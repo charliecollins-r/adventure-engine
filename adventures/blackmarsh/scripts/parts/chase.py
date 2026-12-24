@@ -207,12 +207,22 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     I("look", M("The boiler return, wide open and roaring. Under that, nobody hears a thing.")),
     # (the round 16 panel cut the beat after it, "I can't hear the flushing any more": three hearing lines in 30 s)
     # he hauls the wheel's chain hand over hand (build_deeds.py valve_chain; the panel's round 24: told over him idle)
-    I("hand", [TAKE("take", "left", SF("chase_cover"), times=3, sound="valve_roar"), M(VALVE_OPEN)], [NF("chase_cover")]),
+    # and the wheel turns as he hauls (build_deeds.py valve_turn, over the painted one while the pose plays), four
+    # hauls to "A quarter turn, then a long wet roar", the roar and the steam on the last (panel polish round 1)
+    I("hand", [{"type": "play_pose", "facing": "left", "steps": [
+                    {"sprite_set": "take", "seconds": 1.1, "effects": [SHOW("valve_turn")]},
+                    {"sprite_set": "take", "seconds": 1.1}, {"sprite_set": "take", "seconds": 1.1},
+                    {"sprite_set": "take", "seconds": 1.1, "effects": [SF("chase_cover")], "at_frame": 1, "sound": "valve_roar"}],
+                "then": [HIDE("valve_turn")]}, M(VALVE_OPEN)], [NF("chase_cover")]),
     I("hand", M("It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.")),
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),
     I("talk", M("\"Got any noise in you?\" The pipe ticks, which is a yes.")),
     I("use_item", M("It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."), item="wrapped_blade"),
 ], color=NAV, walk_to=CHAIN_SPOT))
+
+# the painted wheel's spokes turning (build_deeds.py valve_turn: the room's own cells, so no filter), shown while he hauls
+add(obj("valve_turn", "Valve Wheel", "The valve wheel, turning.", 108, 88 * 720 / 270, 40, 64, [], visible=False, color=NAV,
+        sprite=sp("valve_turn", 20, 24, 3, 8, pass_through=True, filter="none"), hover=False))
 
 # the wheel's chain (build_deeds.py): hanging from the painted wheel's rim to his hand, behind him
 add(obj("valve_chain", "Valve Chain", "A chain hanging from the valve wheel.", CHAIN_AT[0], CHAIN_AT[1], 10, 275, [], color=NAV,
@@ -270,10 +280,14 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "valve_chain", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "valve_turn", "valve_chain", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],
+    # the open valve's steam (panel polish round 1): puffs off the boiler return by the wheel while it roars
+    particles=[{"kind": "drift", "region": [[70, 190], [150, 190], [150, 250], [70, 250]], "count": 18, "angle": -95,
+                "spread": 20, "speed": 26, "sway": 6, "period": [2.5, 4.5], "size": [4, 7], "opacity": 0.4,
+                "shape": "puff", "grow": 2.0, "color": [196, 196, 200], "when": [F("chase_cover")]}],
     hints=[
     H("Read the map in your items: left or right?"),
     H("The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.", [ST("left_gate", "locked")], nudge="Birdie's map is very sure of itself. The way it points is locked."),

@@ -47,7 +47,7 @@
       },
       {
         "n": "657",
-        "label": "of 830 different lines voiced (1,725 of 1,980 counting repeats)"
+        "label": "of 830 different lines voiced (1,727 of 1,982 counting repeats)"
       },
       {
         "n": "11",
@@ -75,7 +75,7 @@
         "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
         "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
         "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)",
-        "gus_slot": "paid at the tray, bribe() walks him to the slot pose's own spot (765, 622) before it plays (Dec 24 2026)"
+        "gus_slot": "paid at the tray, bribe() walks him to the slot pose's own spot (PAY_SPOT, the floor point nearest (765, 622)) before it plays (Dec 24 2026)"
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
@@ -138,6 +138,10 @@
         "tank_stand": "the same spot, Tank standing",
         "tank_legs": "the same spot, Tank's legs under the table",
         "tank_stand_legs": "the same spot, Tank standing"
+      },
+      "walk_shuffle": {
+        "tray": "paid at the tray (the door, its window, the slot and Dunleavy each take it in one walk, PAY_STAND), bribe() walks him on to the slot; the tray's own stand spot is where his hand takes the breakfast, a far more common click on a yard morning",
+        "bunk": "the spork and the dummy head on the bunk go straight to the reach spot (in_place) whenever he is up; only from a hiding pose (lying in it, kneeling at the bowl) does he get up, walk to the bunk's side and reach"
       }
     }
   },
@@ -252,6 +256,7 @@
     },
     "max_score": 34,
     "subtitle_style": "box",
+    "subtitle_avoid": true,
     "wake": {
       "hold_seconds": 2.8,
       "fade_seconds": 4.0
@@ -13708,6 +13713,7 @@
         "chase_hole",
         "chase_pipes",
         "valve_wheel",
+        "valve_turn",
         "valve_chain",
         "left_gate",
         "gate_open",
@@ -13752,6 +13758,39 @@
           ],
           "seconds": 0,
           "facing": "right"
+        }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [70, 190],
+            [150, 190],
+            [150, 250],
+            [70, 250]
+          ],
+          "count": 18,
+          "angle": -95,
+          "spread": 20,
+          "speed": 26,
+          "sway": 6,
+          "period": [2.5, 4.5],
+          "size": [4, 7],
+          "opacity": 0.4,
+          "shape": "puff",
+          "grow": 2.0,
+          "color": [
+            196,
+            196,
+            200
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "chase_cover",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -14872,6 +14911,34 @@
       "message": "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.",
       "then": [
         {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "add_score",
           "id": "line",
           "points": 2
@@ -14885,7 +14952,37 @@
       ],
       "result": "hook_line",
       "consumes": true,
-      "message": "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds."
+      "message": "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.",
+      "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "items": [
@@ -14894,7 +14991,37 @@
       ],
       "result": "cleaned_radio",
       "consumes": true,
-      "message": "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though."
+      "message": "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.",
+      "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "items": [
@@ -14903,7 +15030,37 @@
       ],
       "result": "fixed_radio",
       "consumes": true,
-      "message": "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears."
+      "message": "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.",
+      "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "items": [
@@ -14912,7 +15069,37 @@
       ],
       "result": "blank_head",
       "consumes": true,
-      "message": "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting."
+      "message": "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.",
+      "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "items": [
@@ -14923,6 +15110,34 @@
       "consumes": true,
       "message": "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.",
       "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        },
         {
           "type": "set_flag",
           "flag": "dummy_made",
@@ -14937,7 +15152,37 @@
       ],
       "result": "wrapped_blade",
       "consumes": true,
-      "message": "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."
+      "message": "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.",
+      "then": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "items": [
@@ -15065,17 +15310,33 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I wedge the handle in the door frame and lean till it gives. Plastic folded on itself: now it'll turn a screw.",
-              "voice": "audio/voice/c_cell_door_1.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "spork"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bent_spork"
+                    }
+                  ],
+                  "at_frame": 1,
+                  "sound": "combine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I wedge the handle in the door frame and lean till it gives. Plastic folded on itself: now it'll turn a screw.",
+                  "voice": "audio/voice/c_cell_door_1.mp3"
+                }
+              ]
             }
           ]
         },
@@ -23733,7 +23994,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -23845,7 +24106,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -24102,7 +24363,66 @@
         "x": 750,
         "y": 645,
         "facing": "right"
-      }
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_paying",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 757,
+            "y": 634,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "door_window",
@@ -24268,7 +24588,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -24418,7 +24738,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -24865,7 +25185,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [765, 622]
+                        [757, 634]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -24980,7 +25300,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [765, 622]
+                        [757, 634]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -26011,6 +26331,65 @@
           ]
         }
       ],
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_paying",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 757,
+            "y": 634,
+            "facing": "right"
+          }
+        }
+      ],
       "look_range": 190,
       "fallbacks": {
         "use_item": [
@@ -26100,7 +26479,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -26250,7 +26629,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -27570,6 +27949,65 @@
           "right"
         ]
       },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_paying",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 757,
+            "y": 634,
+            "facing": "right"
+          }
+        }
+      ],
       "visible_when": [
         {
           "type": "any_of",
@@ -27727,7 +28165,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -27877,7 +28315,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -29320,7 +29758,66 @@
         "x": 750,
         "y": 645,
         "facing": "right"
-      }
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_paying",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 757,
+            "y": 634,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "tray_slot",
@@ -29441,7 +29938,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -29591,7 +30088,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -30345,31 +30842,18 @@
           ],
           "then": [
             {
+              "type": "start_hiding",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "order_kite"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "reply_kite"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "order_sent",
-                      "value": "true"
-                    },
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
@@ -30378,11 +30862,20 @@
                     {
                       "type": "play_sound",
                       "sound": "slot_clank"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "order_kite"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "order_sent",
+                      "value": "true"
                     }
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.3,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30393,6 +30886,7 @@
                   ]
                 },
                 {
+                  "wait": 0.2,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30401,6 +30895,10 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "reply_kite"
                     }
                   ]
                 }
@@ -30420,31 +30918,18 @@
           ],
           "then": [
             {
+              "type": "start_hiding",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "order_kite"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "reply_kite"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "order_sent",
-                      "value": "true"
-                    },
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
@@ -30453,11 +30938,20 @@
                     {
                       "type": "play_sound",
                       "sound": "slot_clank"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "order_kite"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "order_sent",
+                      "value": "true"
                     }
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.3,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30468,6 +30962,7 @@
                   ]
                 },
                 {
+                  "wait": 0.2,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30476,6 +30971,10 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "reply_kite"
                     }
                   ]
                 }
@@ -30509,35 +31008,45 @@
               "object": "gus_crouch"
             },
             {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_crouch"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
+                      "voice": "audio/voice/line_cast.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kite_received",
+                      "value": "true"
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_crouch"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "kite"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
-              "voice": "audio/voice/line_cast.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
-              "type": "add_item",
-              "item": "kite"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kite_received",
-              "value": "true"
+              ],
+              "in_view": false
             }
           ]
         },
@@ -30566,35 +31075,45 @@
               "object": "gus_crouch"
             },
             {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_crouch"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
+                      "voice": "audio/voice/line_cast.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kite_received",
+                      "value": "true"
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_crouch"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "kite"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.",
-              "voice": "audio/voice/line_cast.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "slot_clank"
-            },
-            {
-              "type": "add_item",
-              "item": "kite"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kite_received",
-              "value": "true"
+              ],
+              "in_view": false
             }
           ]
         },
@@ -30714,31 +31233,18 @@
           ],
           "then": [
             {
+              "type": "start_hiding",
+              "object": "gus_crouch"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crouch"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
-                    {
-                      "type": "start_hiding",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_crouch"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "order_kite"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "reply_kite"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "order_sent",
-                      "value": "true"
-                    },
                     {
                       "type": "message",
                       "text": "I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.",
@@ -30747,11 +31253,20 @@
                     {
                       "type": "play_sound",
                       "sound": "slot_clank"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "order_kite"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "order_sent",
+                      "value": "true"
                     }
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.3,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30762,6 +31277,7 @@
                   ]
                 },
                 {
+                  "wait": 0.2,
                   "after_voice": true,
                   "effects": [
                     {
@@ -30770,6 +31286,10 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "reply_kite"
                     }
                   ]
                 }
@@ -32773,7 +33293,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -39104,22 +39625,168 @@
         {
           "verb": "use_item",
           "item": "spork",
+          "when": [
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [388, 714]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "spork"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "bent_spork"
+                        }
+                      ],
+                      "at_frame": 1,
+                      "sound": "combine"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
+                      "voice": "audio/voice/c_bunk_24.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
-              "voice": "audio/voice/c_bunk_24.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [388, 714]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "spork"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "bent_spork"
+                        }
+                      ],
+                      "at_frame": 1,
+                      "sound": "combine"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
+                      "voice": "audio/voice/c_bunk_24.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dummy_head",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "cell_night"
+            },
+            {
+              "type": "not_hiding"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me.",
+              "voice": "audio/voice/c_bunk_25.mp3"
+            },
+            {
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [388, 637]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1
+                    },
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "dummy_head"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "bunk",
+                          "state": "dummy"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dummy_in_bunk"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "dummy",
+                          "points": 3
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -41170,7 +41837,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -50652,17 +51320,33 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw.",
-              "voice": "audio/voice/c_wall_shelf_1.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "spork"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bent_spork"
+                    }
+                  ],
+                  "at_frame": 1,
+                  "sound": "combine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw.",
+                  "voice": "audio/voice/c_wall_shelf_1.mp3"
+                }
+              ]
             }
           ]
         },
@@ -50883,9 +51567,19 @@
               ],
               "then": [
                 {
-                  "type": "message",
-                  "text": "I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.",
-                  "voice": "audio/voice/c_toothpaste_tube_2.mp3"
+                  "type": "traverse",
+                  "path": [
+                    [561, 651]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "up",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.",
+                      "voice": "audio/voice/c_toothpaste_tube_2.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -52721,7 +53415,8 @@
           "top",
           "right"
         ]
-      }
+      },
+      "layer": "floor"
     },
     {
       "id": "toilet",
@@ -52748,17 +53443,33 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I lever it against the steel rim. The rim doesn't give. The spork does: folded flat, stiff as a screwdriver.",
-              "voice": "audio/voice/c_toilet_1.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "spork"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bent_spork"
+                    }
+                  ],
+                  "at_frame": 1,
+                  "sound": "combine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I lever it against the steel rim. The rim doesn't give. The spork does: folded flat, stiff as a screwdriver.",
+                  "voice": "audio/voice/c_toilet_1.mp3"
+                }
+              ]
             }
           ]
         },
@@ -53132,7 +53843,12 @@
           "then": [
             {
               "type": "start_hiding",
-              "object": "gus_kneel_talk"
+              "object": "gus_kneel_talk",
+              "at": {
+                "x": 590,
+                "y": 612,
+                "facing": "right"
+              }
             },
             {
               "type": "show_object",
@@ -53721,13 +54437,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"Cover me tonight. I'm cutting the grille.\"",
                               "voice": "audio/voice/ch_pipe_cover_me_tonight_i_m_cut.mp3"
@@ -53845,13 +54554,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"Cover me tonight. I'm cutting the grille.\"",
                               "voice": "audio/voice/ch_pipe_cover_me_tonight_i_m_cut.mp3"
@@ -53953,13 +54655,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"What's the plan?\"",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
@@ -53998,13 +54693,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54049,13 +54737,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54105,13 +54786,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54178,13 +54852,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54273,13 +54940,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"What's the plan?\"",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
@@ -54367,13 +55027,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"What's the plan?\"",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
@@ -54436,13 +55089,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54530,13 +55176,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"What's the plan?\"",
                               "voice": "audio/voice/ch_pipe_what_s_the_plan.mp3"
@@ -54612,13 +55251,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What's the plan?\"",
@@ -54696,13 +55328,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "set_flag",
                               "flag": "tunnels_known",
                               "value": "true"
@@ -54751,13 +55376,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"What are you in for?\"",
@@ -54838,13 +55456,6 @@
                         {
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
-                            {
                               "type": "message",
                               "text": "\"Who's Birdie?\"",
                               "voice": "audio/voice/ch_pipe_who_s_birdie.mp3"
@@ -54883,13 +55494,6 @@
                       "beats": [
                         {
                           "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_kneel_talk"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            },
                             {
                               "type": "message",
                               "text": "\"Why help me?\"",
@@ -54963,9 +55567,11 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "voice": "audio/voice/b4_go_on.mp3",
               "speaker": "Preacher"
             }
@@ -54991,32 +55597,42 @@
               "object": "gus_kneel_bail"
             },
             {
-              "type": "delay_then",
-              "seconds": 3.2,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_kneel_bail"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough.",
+                      "voice": "audio/voice/cup_bail.mp3"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "toilet",
+                      "state": "dry"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "bail",
+                      "points": 1
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_kneel_bail"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough.",
-              "voice": "audio/voice/cup_bail.mp3"
-            },
-            {
-              "type": "set_state",
-              "object": "toilet",
-              "state": "dry"
-            },
-            {
-              "type": "add_score",
-              "id": "bail",
-              "points": 1
+              ],
+              "in_view": false
             }
           ]
         },
@@ -55134,6 +55750,7 @@
         "y": 612,
         "facing": "right"
       },
+      "talk_range": 60,
       "fallbacks": {
         "use_item": [
           "Drop that down the bowl? This plumbing keeps everything. Including grudges."
@@ -55177,17 +55794,33 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one.",
-              "voice": "audio/voice/c_sink_2.mp3"
-            },
-            {
-              "type": "remove_item",
-              "item": "spork"
-            },
-            {
-              "type": "add_item",
-              "item": "bent_spork"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "spork"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bent_spork"
+                    }
+                  ],
+                  "at_frame": 1,
+                  "sound": "combine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one.",
+                  "voice": "audio/voice/c_sink_2.mp3"
+                }
+              ]
             }
           ]
         },
@@ -55295,7 +55928,7 @@
       ],
       "walk_to": {
         "x": 561,
-        "y": 639,
+        "y": 651,
         "facing": "up"
       }
     },
@@ -55702,15 +56335,15 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "up",
+              "facing": "left",
               "steps": [
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take",
                   "seconds": 0.6,
                   "sound": "pipe_knock"
                 },
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take",
                   "seconds": 0.6,
                   "sound": "pipe_knock",
                   "effects": [
@@ -55739,15 +56372,15 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "up",
+              "facing": "left",
               "steps": [
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take",
                   "seconds": 0.6,
                   "sound": "pipe_knock"
                 },
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take",
                   "seconds": 0.6,
                   "sound": "pipe_knock",
                   "effects": [
@@ -55810,9 +56443,9 @@
         }
       ],
       "walk_to": {
-        "x": 390,
-        "y": 580,
-        "facing": "up"
+        "x": 412,
+        "y": 566,
+        "facing": "left"
       },
       "fallbacks": {
         "use_item": [
@@ -57196,105 +57829,112 @@
               "object": "gus_mirror"
             },
             {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_mirror"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back.",
+                      "voice": "audio/voice/r_treeline_2.mp3"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [520, 245],
+                      "zoom": 1.7,
+                      "seconds": 1.4
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "signal_sent",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "signal",
+                      "points": 3
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "drone_dropped",
+                      "value": "true"
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_mirror"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.",
+                      "voice": "audio/voice/y3_044.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "drone_buzz"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "drone_flyin"
+                    },
+                    {
+                      "type": "camera_zoom",
+                      "focus": [480, 160],
+                      "zoom": 1.45,
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "yard_crow",
+                      "path": [
+                        [780, 260],
+                        [900, 150],
+                        [1010, 80]
+                      ],
+                      "seconds": 1.1,
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.2,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "drone_flyin"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "sock_on_roof"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.2,
+                  "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [480, 360],
+                      "zoom": 1,
+                      "seconds": 1.4
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back.",
-              "voice": "audio/voice/r_treeline_2.mp3"
-            },
-            {
-              "type": "camera_zoom",
-              "focus": [520, 245],
-              "zoom": 1.7,
-              "seconds": 1.4
-            },
-            {
-              "type": "set_flag",
-              "flag": "signal_sent",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "signal",
-              "points": 3
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.",
-                  "voice": "audio/voice/y3_044.mp3"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "drone_buzz"
-                },
-                {
-                  "type": "show_object",
-                  "object": "drone_flyin"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "drone_dropped",
-                  "value": "true"
-                },
-                {
-                  "type": "camera_zoom",
-                  "focus": [480, 160],
-                  "zoom": 1.45,
-                  "seconds": 1.2
-                },
-                {
-                  "type": "move_object",
-                  "object": "yard_crow",
-                  "path": [
-                    [780, 260],
-                    [900, 150],
-                    [1010, 80]
-                  ],
-                  "seconds": 1.1,
-                  "facing": "right"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 6.2,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "drone_flyin"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sock_on_roof"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 7.4,
-              "effects": [
-                {
-                  "type": "camera_zoom",
-                  "focus": [480, 360],
-                  "zoom": 1,
-                  "seconds": 1.4
-                }
-              ]
+              ],
+              "in_view": false
             }
           ]
         }
@@ -57452,52 +58092,62 @@
               "object": "gus_hook"
             },
             {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_hook"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
+                      "voice": "audio/voice/r_cage_roof_1.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "sock_got",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "sock",
+                      "points": 3
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "hook_thread"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "sock_on_roof"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_hook"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "hook_thread"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "sock_on_roof"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "hacksaw_blade"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "penlight"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "tunnel_map"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
-              "voice": "audio/voice/r_cage_roof_1.mp3"
-            },
-            {
-              "type": "add_item",
-              "item": "hacksaw_blade"
-            },
-            {
-              "type": "add_item",
-              "item": "penlight"
-            },
-            {
-              "type": "add_item",
-              "item": "tunnel_map"
-            },
-            {
-              "type": "set_flag",
-              "flag": "sock_got",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "sock",
-              "points": 3
+              ],
+              "in_view": false
             }
           ]
         },
@@ -57690,52 +58340,62 @@
               "object": "gus_hook"
             },
             {
-              "type": "delay_then",
-              "seconds": 3,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "hide_object",
-                  "object": "gus_hook"
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
+                      "voice": "audio/voice/r_cage_roof_1.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "sock_got",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "sock",
+                      "points": 3
+                    }
+                  ]
                 },
                 {
-                  "type": "stop_hiding"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "hook_thread"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "sock_on_roof"
+                  "wait": 0.2,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_hook"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "hook_thread"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "sock_on_roof"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "hacksaw_blade"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "penlight"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "tunnel_map"
+                    }
+                  ]
                 }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.",
-              "voice": "audio/voice/r_cage_roof_1.mp3"
-            },
-            {
-              "type": "add_item",
-              "item": "hacksaw_blade"
-            },
-            {
-              "type": "add_item",
-              "item": "penlight"
-            },
-            {
-              "type": "add_item",
-              "item": "tunnel_map"
-            },
-            {
-              "type": "set_flag",
-              "flag": "sock_got",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "sock",
-              "points": 3
+              ],
+              "in_view": false
             }
           ]
         },
@@ -57817,7 +58477,7 @@
       "name": "Preacher",
       "description": "An old man in the next cage.",
       "position": {
-        "x": 881,
+        "x": 851,
         "y": 586.7
       },
       "size": {
@@ -58894,7 +59554,7 @@
         }
       ],
       "walk_to": {
-        "x": 694,
+        "x": 764,
         "y": 608,
         "facing": "right"
       }
@@ -62990,6 +63650,16 @@
               "steps": [
                 {
                   "sprite_set": "take",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "valve_turn"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "take",
                   "seconds": 1.1
                 },
                 {
@@ -63008,6 +63678,12 @@
                   ],
                   "at_frame": 1,
                   "sound": "valve_roar"
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "valve_turn"
                 }
               ]
             },
@@ -63080,6 +63756,38 @@
         "facing": "left"
       },
       "look_range": 160
+    },
+    {
+      "id": "valve_turn",
+      "name": "Valve Wheel",
+      "description": "The valve wheel, turning.",
+      "position": {
+        "x": 108,
+        "y": 234.66666666666666
+      },
+      "size": {
+        "width": 40,
+        "height": 64
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Valve Wheel"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/valve_turn.png",
+        "frame_width": 20,
+        "frame_height": 24,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "hover": false
     },
     {
       "id": "valve_chain",
@@ -72026,7 +72734,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -72176,7 +72884,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -72300,7 +73008,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [765, 622]
+                        [757, 634]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -72415,7 +73123,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [765, 622]
+                        [757, 634]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -73372,6 +74080,65 @@
           "right"
         ]
       },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "time",
+              "value": "morning"
+            },
+            {
+              "type": "flag_is",
+              "flag": "sched",
+              "value": "yard"
+            },
+            {
+              "type": "flag_not",
+              "flag": "went_out",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "bribed",
+              "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ruiz_marker"
+                },
+                {
+                  "type": "all_of",
+                  "conditions": [
+                    {
+                      "type": "has_item",
+                      "item": "stamp_book"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "flag_not",
+              "flag": "shoes_paying",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 757,
+            "y": 634,
+            "facing": "right"
+          }
+        }
+      ],
       "visible_when": [
         {
           "type": "flag_is",
@@ -73537,7 +74304,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -73687,7 +74454,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [765, 622]
+                [757, 634]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -73792,6 +74559,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 757,
+        "y": 634,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/dunleavy_in_slot.png",
         "frame_width": 18,

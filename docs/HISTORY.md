@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, the Polish Lead's round 1 fixes
+
+The Polish Lead alone (8.7 at d44019d) found the staging seams a player sees every few minutes. Fixed in the generator and the art scripts (no new pictures, no voices; no voiced line reworded):
+
+- The open grille no longer draws over Gus's legs: `build_state_sprites.py` keeps only the cells the edit changed above the grille's top too (Gemini re-tones every pixel, so the box kept whole carried the wall and floor round it), and the hole is on the floor layer.
+- Poses hold until their words are said: the kite's crouch at the door gap, sending the order, bailing the bowl and hooking the sock stand him up only after the last line (`parts/_kit.py` `held_pose()`: a `sequence` whose last beat hides the pose `after_voice`); the mirror signal plays its beats in a `sequence` the same way.
+- Preacher's talk at the bowl keeps him kneeling for the whole conversation (`start_hiding` `gus_kneel_talk` first, the dialogue returns after each answer, "That's all for now." leaves and stands him up); the toilet has a `talk_range`, so a talk from the bunk walks him over.
+- Told deeds are shown: the valve wheel turns on screen while he hauls the chain (`build_deeds.py` `valve_turn()`, three frames drawn in code) and steam drifts from it once it roars (`view.particles` on `chase_cover`); every real combination plays his hands working (`parts/items.py` `CRAFT`); the spork is bent on a take or reach pose (`shared.py` `bend_spork()`).
+- One walk to each deed: the door, its window, the slot and Dunleavy at the window take the payment from the slot's spot (`PAY_SPOT`, `walk_to_variants` while he is due), the basketball's stand spot is where he picks it up, the spork and the dummy head go straight to the bunk's side (`in_place` while he is up), the shower morning's bunk click is answered where he lies, and the toothpaste ends a step clear of the shelf so the toilet roll no longer sits on his head.
+- `setting.subtitle_avoid`: a line no longer covers his boots.
+- The left wall is knocked facing left from the bunk's head end; Preacher in the yard stands clear of the item strip (x 881 → 851); the flat brown patch on his back reads "D-14" (`build_back_patch.py`).
+- New validator check for every game: `walk then shuffle` (`tools/lint/walk-shuffle.mjs`, a test in `tools/test/lint.test.mjs`): a Hand or item use whose own one-point `from_here` walk starts more than 30 units from the object's stand spots. An advisory note unless the game opts in with `metadata.lint.walk_shuffle` (Blackmarsh does, accepting the tray's payment, which `bribe()` walks on to the slot). It notes one in the Marguerite (`store`'s Hand once the locker is open, 198 units); none elsewhere.
+- Not done: Talk to Ruiz from closer (a closer spot stands Gus on the CO), the US spellings the reviewer listed (all in voiced lines), the opening's length (accepted).
+
+Lesson in the First-Try Checklist (Staging and payoff). Files: `adventures/blackmarsh/scripts/parts/` (`_kit.py`, `shared.py`, `cell.py`, `yard.py`, `chase.py`, `items.py`, `art.py`, `setting.py`, `sound.py`), `build_state_sprites.py`, `build_deeds.py`, `build_back_patch.py`, `make.py`, the sheets they write, `adventure.json`, `puzzle-graph.md`; `tools/lint/walk-shuffle.mjs`, `index.mjs`, `accept.mjs`.
+
 ## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
 
 The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):
