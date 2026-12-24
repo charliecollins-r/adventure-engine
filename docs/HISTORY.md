@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Gus walks straight to the breakfast tray
+
+The owner: "its weird that gus walks over to the tray and then walks up to the left in order to pick it up ... looks jank". The tray's `walk_to` was the door spot (`AT_DOOR`, 750, 645), and its Hand then walked him on to the reach spot (`TRAY_SPOT`, 684, 597) up and left. The tray's `walk_to` is now `TRAY_SPOT`, so the approach ends where the reach starts. Paying Dunleavy at the tray plays the slot pose drawn a step nearer the door, so `bribe()` (parts/shared.py) now walks him to that pose's own spot first (`metadata.lint.pose_fit` names why).
+
 ## Dec 24 2026: Ruiz's mouth on his mouth
 
 The owner: "ruiz mouth is not aligned properly when he talks". His drawn mouth (`build_mouths.py` `MOUTHS['chow_ruiz_r']`) sat on his left cheek on the frame where he looks up at Gus, about six game pixels left of the lips under his moustache, and a pixel or two low on the writing frames. Re-measured at 20x: (41, 33), (41, 31), (35, 29), (41, 33), and `sprites/chow_ruiz_r_mouth.png` and `scripts/mouths.json` rebuilt.
