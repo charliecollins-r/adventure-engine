@@ -443,10 +443,9 @@ def clip_seconds(text, fallback=3.0, hold=1.0):
     v = VOICES.get(text)
     if not v:
         return fallback
-    import subprocess
-    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
-                          os.path.join(SCN, v)], capture_output=True, text=True).stdout.strip()
-    return round(float(out) + hold, 1) if out else fallback
+    from advkit.audio import mp3_seconds      # read from the frames, not ffprobe: the same on every machine (CI)
+    secs = mp3_seconds(os.path.join(SCN, v))
+    return round(secs + hold, 1) if secs else fallback
 # winding: the crank on the square shaft, his fists on its knob (his `wind` frames draw the one crank: the boss on the
 # shaft's end, the arm and the handle in his grip, the clockwork showing its bare shaft under them); then wound, and the
 # payoff if the flame is lit. Round 23 (the panel: a 1.2 s turn against "Ninety turns"): unlit, he goes on winding for
