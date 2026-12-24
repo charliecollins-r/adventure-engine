@@ -38,7 +38,7 @@ export const SHOWCASE_ONLY = new Set(['payoff-voice', 'showcase-checklist', 'sho
 // Advisory classes: printed like any warning, but under --strict an unaccepted one is a note, not a failure (a new
 // rule's first weeks, until the games it names have been looked at). Accepting one in metadata.lint.accept makes it
 // count like any other class.
-export const ADVISORY = new Set(['partly-covered-hotspot', 'key-blue-in-the-hero', 'pose-mouth-advisory', 'climax-hold-advisory']);
+export const ADVISORY = new Set(['partly-covered-hotspot', 'key-blue-in-the-hero', 'pose-mouth-advisory', 'climax-hold-advisory', 'walk-then-shuffle-advisory']);
 
 export function classify(w) {
   for (const [rx, cls] of RULES) {
