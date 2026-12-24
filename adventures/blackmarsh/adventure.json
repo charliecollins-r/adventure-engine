@@ -93,8 +93,7 @@
       "fine_sprites": {
         "sprites/face_dunleavy.png": 2,
         "sprites/face_kroll.png": 2,
-        "sprites/face_shoes.png": 2,
-        "sprites/kroll_slot_night.png": 2
+        "sprites/face_shoes.png": 2
       },
       "locale": "en-US",
       "pickups": true,
@@ -10589,8 +10588,20 @@
       "reach_up": {
         "file": "sprites/gus_reach_up.png",
         "frame_width": 81,
-        "frame_height": 159,
+        "frame_height": 173,
         "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "directions": [
+          "up"
+        ],
+        "loop": false
+      },
+      "reach_jab": {
+        "file": "sprites/gus_reach_jab.png",
+        "frame_width": 81,
+        "frame_height": 193,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "directions": [
@@ -13114,6 +13125,7 @@
         "tank_swing",
         "tank_punch",
         "cornbread_tray",
+        "cornbread_tray_empty",
         "cornbread_stack",
         "ruiz",
         "tank_legs",
@@ -13163,7 +13175,7 @@
                   ]
                 },
                 {
-                  "wait": 0.3,
+                  "wait": 0.7,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13235,6 +13247,14 @@
                                           "beats": [
                                             {
                                               "effects": [
+                                                {
+                                                  "type": "hide_object",
+                                                  "object": "cornbread_tray"
+                                                },
+                                                {
+                                                  "type": "show_object",
+                                                  "object": "cornbread_tray_empty"
+                                                },
                                                 {
                                                   "type": "message",
                                                   "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
@@ -13311,6 +13331,14 @@
                                           "beats": [
                                             {
                                               "effects": [
+                                                {
+                                                  "type": "hide_object",
+                                                  "object": "cornbread_tray"
+                                                },
+                                                {
+                                                  "type": "show_object",
+                                                  "object": "cornbread_tray_empty"
+                                                },
                                                 {
                                                   "type": "message",
                                                   "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
@@ -13962,10 +13990,10 @@
         "sprite_set": "idle"
       },
       "objects": [
+        "marsh_drone_cone",
         "gus_king",
         "gus_wade",
-        "marsh_drone",
-        "marsh_drone_cone"
+        "marsh_drone"
       ],
       "hints": [
         {
@@ -17178,14 +17206,14 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.6,
+                          "wait": 0.7,
                           "after_voice": true,
                           "effects": [
                             {
@@ -17357,7 +17385,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -17676,7 +17704,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -18018,7 +18046,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -18332,7 +18360,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -18570,14 +18598,14 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.6,
+                          "wait": 0.7,
                           "after_voice": true,
                           "effects": [
                             {
@@ -18749,7 +18777,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -19068,7 +19096,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -19410,7 +19438,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -19724,7 +19752,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -19962,14 +19990,14 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.6,
+                          "wait": 0.7,
                           "after_voice": true,
                           "effects": [
                             {
@@ -20141,7 +20169,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -20460,7 +20488,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -20802,7 +20830,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -21116,7 +21144,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -21565,7 +21593,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -21914,7 +21942,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -22263,7 +22291,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -27903,7 +27931,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -31866,14 +31894,14 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/b7_gus_slip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 0.6,
+                                              "wait": 0.7,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -32045,7 +32073,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -32364,7 +32392,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -32706,7 +32734,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -33020,7 +33048,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -33299,14 +33327,14 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.6,
+                          "wait": 0.7,
                           "after_voice": true,
                           "effects": [
                             {
@@ -33478,7 +33506,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -33797,7 +33825,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -34139,7 +34167,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -34453,7 +34481,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -39591,14 +39619,14 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/b7_gus_slip.mp3"
                                                 }
                                               ]
                                             },
                                             {
-                                              "wait": 0.6,
+                                              "wait": 0.7,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -39770,7 +39798,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -40089,7 +40117,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -40431,7 +40459,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -40745,7 +40773,7 @@
                                                                 },
                                                                 {
                                                                   "type": "message",
-                                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                                                  "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                                                   "lock_input": true,
                                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                                 },
@@ -41024,14 +41052,14 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
                           ]
                         },
                         {
-                          "wait": 0.6,
+                          "wait": 0.7,
                           "after_voice": true,
                           "effects": [
                             {
@@ -41203,7 +41231,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -41522,7 +41550,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -41864,7 +41892,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -42178,7 +42206,7 @@
                                             },
                                             {
                                               "type": "message",
-                                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                              "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                               "lock_input": true,
                                               "voice": "audio/voice/c_cell_door_10.mp3"
                                             },
@@ -49422,9 +49450,9 @@
                                       "type": "start_hiding",
                                       "object": "gus_crouch_dark",
                                       "at": {
-                                        "x": 566,
-                                        "y": 640,
-                                        "facing": "right"
+                                        "x": 712,
+                                        "y": 628,
+                                        "facing": "left"
                                       }
                                     },
                                     {
@@ -52932,7 +52960,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [428, 600]
+                [424, 556]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -52975,7 +53003,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [428, 600]
+                [424, 556]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -52984,8 +53012,8 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "reach_up",
-                      "seconds": 1.2,
+                      "sprite_set": "reach_jab",
+                      "seconds": 0.95,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -52996,7 +53024,7 @@
                           "cue": "shake"
                         }
                       ],
-                      "at_frame": 1
+                      "at_frame": 2
                     },
                     {
                       "sprite_set": "collapse",
@@ -53052,7 +53080,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [428, 600]
+                [424, 556]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -53095,7 +53123,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [428, 600]
+                [424, 556]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -53104,8 +53132,8 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "reach_up",
-                      "seconds": 1.2,
+                      "sprite_set": "reach_jab",
+                      "seconds": 0.95,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -53116,7 +53144,7 @@
                           "cue": "shake"
                         }
                       ],
-                      "at_frame": 1
+                      "at_frame": 2
                     },
                     {
                       "sprite_set": "collapse",
@@ -61112,6 +61140,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -61489,6 +61521,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -61866,6 +61902,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -63196,9 +63236,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -63284,9 +63337,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -63778,9 +63844,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -63866,9 +63945,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -64243,6 +64335,36 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/cornbread_tray.png",
+        "frame_width": 30,
+        "frame_height": 9,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "cornbread_tray_empty",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 200,
+        "y": 530
+      },
+      "size": {
+        "width": 60,
+        "height": 24
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/cornbread_tray_empty.png",
         "frame_width": 30,
         "frame_height": 9,
         "columns": 1,
@@ -65946,9 +66068,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -66034,9 +66169,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -66483,9 +66631,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -66571,9 +66732,22 @@
                                     {
                                       "effects": [
                                         {
+                                          "type": "hide_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray_empty"
+                                        },
+                                        {
                                           "type": "play_animation",
                                           "object": "tank",
                                           "frames": [
+                                            2,
+                                            3,
+                                            4,
+                                            3,
+                                            2,
                                             13,
                                             14,
                                             14,
@@ -68390,12 +68564,12 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 774,
-        "y": 480
+        "x": 778,
+        "y": 629
       },
       "size": {
-        "width": 140,
-        "height": 168
+        "width": 204,
+        "height": 317
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -68406,8 +68580,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/marsh_drone_cone.png",
-        "frame_width": 70,
-        "frame_height": 63,
+        "frame_width": 102,
+        "frame_height": 119,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -68415,7 +68589,7 @@
         "pass_through": true,
         "filter": "none"
       },
-      "layer": "front"
+      "layer": "floor"
     },
     {
       "id": "gus_kneel_bail",
@@ -69054,8 +69228,8 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 566,
-        "y": 640
+        "x": 712,
+        "y": 628
       },
       "size": {
         "width": 182,
@@ -69077,7 +69251,8 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.34) saturate(0.55) sepia(0.2) hue-rotate(185deg)",
+        "flip": true,
+        "filter": "brightness(0.5) saturate(0.7) sepia(0.2) hue-rotate(185deg)",
         "talk_overlay": {
           "file": "sprites/gus_crouch_mouth.png",
           "frame_width": 2,
@@ -69276,12 +69451,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/kroll_slot_night.png",
-        "frame_width": 36,
-        "frame_height": 38,
+        "frame_width": 18,
+        "frame_height": 19,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 1.0,
+        "scale": 2.0,
         "pass_through": true,
         "filter": "none"
       }
@@ -72833,6 +73008,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -73210,6 +73389,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -73587,6 +73770,10 @@
                             {
                               "type": "hide_object",
                               "object": "cornbread_tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cornbread_tray_empty"
                             }
                           ]
                         },
@@ -76996,14 +77183,14 @@
                     },
                     {
                       "type": "message",
-                      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+                      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                       "lock_input": true,
                       "voice": "audio/voice/b7_gus_slip.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 0.6,
+                  "wait": 0.7,
                   "after_voice": true,
                   "effects": [
                     {
@@ -77175,7 +77362,7 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                      "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                       "lock_input": true,
                                       "voice": "audio/voice/c_cell_door_10.mp3"
                                     },
@@ -77494,7 +77681,7 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                      "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                       "lock_input": true,
                                       "voice": "audio/voice/c_cell_door_10.mp3"
                                     },
@@ -77836,7 +78023,7 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                      "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                       "lock_input": true,
                                       "voice": "audio/voice/c_cell_door_10.mp3"
                                     },
@@ -78150,7 +78337,7 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+                                      "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
                                       "lock_input": true,
                                       "voice": "audio/voice/c_cell_door_10.mp3"
                                     },

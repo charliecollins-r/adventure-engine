@@ -108,7 +108,9 @@ REACT = {
 
 # a line -> what plays as it is said, wherever it is said (a dialogue choice, a beat, a copy on another hotspot)
 SAID = {
-    "I slide it over. Tank nods once.": [A("tank", TANK_NOD, 3)],
+    # he takes the slid tray's square to his mouth, then nods (round 30: the tray empties as the chew starts, SLID in
+    # chow_hall.py)
+    "I slide it over. Tank nods once.": [A("tank", TANK_CHEW + TANK_NOD, 3)],
     "Tank doesn't look. Tank laughs": [A("tank", TANK_LAUGH, 5)],
     "\"Manners first.\"": [A("tank", TANK_GLARE)],
     "Ruiz clicks it on and closes his eyes": [A("ruiz", RUIZ_LOOK)],
@@ -179,6 +181,8 @@ def react_pass(adventure, voices):
                               ("take_up", ["up"], {"loop": False}),
                               # the Lights Out warning: up on his toes under the cage, the hand up (build_reactions.py)
                               ("reach_up", ["up"], {"loop": False}),
+                              # the Lights Out death: the same reach, then a hop that puts the spork in the cage (round 30)
+                              ("reach_jab", ["up"], {"loop": False}),
                               # the hair out of the drain and the padlock sawn standing (build_deeds.py)
                               ("crouch_down", ["right"], {"loop": False}), ("saw_up", ["up"], {"loop": False})):
         meta = json.load(open(os.path.join(HERE, "..", "sprites", f"gus_{name}.json"), encoding="utf-8"))

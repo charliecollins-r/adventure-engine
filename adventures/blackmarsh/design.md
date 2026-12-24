@@ -307,3 +307,17 @@ warning is: the walk under the cage, the reach, the flash as the hand gets there
 bowl's shadow in his low crouch, darker than the room, while the torch crosses the floor and the bunk over the line.
 Tank has his stack of cornbread, and the slid tray stays in front of him until Gus walks back. In the marsh the drone's
 loop ends low over him, under the tower's painted searchlight, and its own light comes down onto him and the king.
+
+## Round 30 (Dec 24 2026): the independent panel's round 29
+
+No menu opens over a caption any more: a conversation's menu waits for whatever line is being said, whoever says it
+(the player's own rule, every game), and the two questions in the first meal come 0.7 s after the line before them.
+The first meal's two halves are shorter: the walk line is "Cuffs through the slot, two buzzing doors, and then: the
+chow hall." (4.8 s, was 8.0) and the slip loses its cell number (9.95 s, was 11.0), both cut at the takes' own pauses.
+At Lights Out he stands at the floor's back edge under the cage with the spork in his fist; the warning stops on his
+toes, short of the cage ("before I even touch it"), and the death hops the last few inches so the spork goes into the
+fitting as the flash fires. In the marsh the drone's light stands behind him, warm, thinning out into the water; the win
+card draws it the same way, with the drone and Gus graded as the game grades them. In the near miss he crouches at the
+night room's colours dropped only to the painted shadow's value, in that shadow right of the bowl, turned toward it, so
+his grey hair still reads. As Tank chews, the slid tray is bare. Kroll's face at the slot is drawn by hand on the
+game's own grid, so at the 3x push its pixels are the door's.

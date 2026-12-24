@@ -448,7 +448,10 @@ def lit_after(line):
 # where he stands under the caged ceiling light (ceiling_light, 444-520 wide): his raised hand (gus_reach_up's arm, 27
 # game px right of his middle) straight below its middle, a step forward of the wall (round 27: at (482, 562) he stood
 # against the back wall with the grille framed between his legs, the hand a hand's width right of the cage)
-UNDER_CAGE = (428, 600, "up")
+# Round 30 (the independent panel's round 29): a step back to the floor's back edge (y 556, the floor's top at 547), so
+# the spork in his fist (gus_reach_up/gus_reach_jab) is under the cage's foot and the death's hop reaches it; the
+# spork's x is 29 game px right of his middle, so he stands 58 left of the cage's middle (482)
+UNDER_CAGE = (424, 556, "up")
 
 
 def wet_fingers_warning(spork):
@@ -471,14 +474,14 @@ def wet_fingers_warning(spork):
 # it slides back toward the door and fades. Bottom-centre points, 960x720.
 TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
 TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
-NEAR_MISS_AT = (566, 640)   # where he crouches in the bowl's shadow for it (art.py gus_crouch_dark)
+NEAR_MISS_AT = (712, 628)   # where he crouches in the bowl's shadow for it, right of the bowl out of the light's pool (art.py gus_crouch_dark; round 30, was (566, 640) on the lit floor)
 NEAR_MISS_TORCH_S = 6.5   # the near miss's torch, door to the dummy's hair, over most of the line that walks it there (3.2 until round 29)
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
         BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, NEAR_MISS_TORCH_S),
               # round 29: low and dark in the bowl's shadow (art.py gus_crouch_dark), the torch walked slow enough to be
               # seen crossing the floor and the bunk as the line says it (round 20: the pose shown, not only named)
-              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "right"}},
+              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "left"}},
               SHOW("gus_crouch_dark"),
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),

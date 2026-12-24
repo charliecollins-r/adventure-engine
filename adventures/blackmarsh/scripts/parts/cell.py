@@ -15,13 +15,17 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
                 for x in ("hacksaw_blade", "wrapped_blade")]
 # ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
-SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all."
+# its take cut at its pauses: "stamped and initialed" and "Approved the same day." (round 27), "D-14," (round 30): 9.95 s, was 11.0
+SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all."
 NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
 # the first chow's one warning before Tank's question at the table (no near miss there since Dec 19 2026), said by
 # Dunleavy in the hall as Gus walks in toward Tank (round 29: chow_hall.py FIRST_MEAL)
 TANK_TIP = "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\""
 CHOW_PAUSE = 1.2   # seconds of quiet in the cell before the slot bangs for the first chow (round 20; 2.5 until round 26's trim)
-CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall."   # its take cut after "the chow hall." (round 27: the first meal's locked stretch)
+# its take cut at its pauses (voice_cues.json c_cell_door_10): after "the chow hall." (round 27: the first meal's locked
+# stretch), and "the long walk past the other cells, a sally port," (round 30, the independent panel's round 29: the
+# take was still 8.0 s): 4.8 s
+CHOW_WALK = "Cuffs through the slot, two buzzing doors, and then: the chow hall."
 # the drop never goes through the wand (round 17)
 # The stash is real (round 20 Veteran: the line hid the blades behind the bowl and they stayed in his pockets): what
 # is in the sock leaves his items, one flag each (STASHED), and comes back with him from the hall (SOCK_BACK, the
@@ -71,7 +75,7 @@ def forced_chow():
     def chow_beats(slip):
         arrive = [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank")]
         lead = (([BEAT_(*arrive, M(SAME_DAY_SLIP_LINE, lock_input=True), wait=CHOW_PAUSE),
-                  after_said(SAME_DAY_SLIP_LINE, call(slip), gap=0.6)]) if slip else
+                  after_said(SAME_DAY_SLIP_LINE, call(slip), gap=0.7)]) if slip else
                 [BEAT_(*arrive, wait=CHOW_PAUSE), BEAT_(call(slip), wait=0.8)])
         return [SEQ(BEAT_([]), *lead, in_view=False)]
     # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
@@ -812,7 +816,10 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # shown (round 21): a white flash at the cage, the shake, the tier's lights flickering out, and the dark. Round 29 (the
 # independent panel's round 28: the death stood at the old spot with no reach): staged as the warning is, a walk to
 # UNDER_CAGE, up on his toes with the hand at the cage (reach_up), and the flash as the hand gets there (its frame 1)
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_up", "seconds": 1.2, "effects": [CUE("flash"), CUE("shake")], "at_frame": 1},
+# Round 30 (the independent panel's round 29: the hand stopped about 150 px under the cage, no spork): the death's own
+# set, reach_jab (build_reactions.py), the spork in his fist and a hop on its third frame that puts the tines in the
+# cage's foot, the flash as they get there; he is in the air for a beat, then the collapse.
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 0.95, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
                     STEP_(1.1, CUE("flicker"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):

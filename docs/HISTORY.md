@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, panel round 29's fixes
+
+An independent five-reviewer panel at 0914e57 (`reviews/blackmarsh/round-29.json`) averaged 9.37 (critic, player and designer 9.4 and ready; director 9.35 and builder 9.3 not; the polish lead's 9.2 kept apart), red against the 9.4+ goal. Its fixes:
+
+- **Menus over another speaker's caption** (shared player): `menuWaits` in `client/src/dialogueHold.ts` held a dialogue menu only while a line by its own speaker was captioned, so Dunleavy's "You coming or not?" came up over the slip's narration and Tank's "That your cornbread?" over Dunleavy's tip, two portraits on screen. A menu now waits while any captioned line is up, whoever says it (`AdventurePlayer.tsx` `menuHeld`, only while the line has a caption that will leave on its own; tests in `dialogueHold.test.ts`). Presentation only: the dialogue is open in the engine all the while, so routes, co-op and the soft-lock search see nothing new; route-check passes for Blackmarsh, Follow the Water, the Marguerite, Halfmoon Ledge and Tilly. In Blackmarsh the two questions also come 0.7 s after their lines (`after_said(..., gap=0.7)`, was 0.3 and 0.6), past the caption's half-second hold.
+- **The first meal's halves** (about 23 s of listening each): the walk line's take (`c_cell_door_10`) cut at its own pauses to "Cuffs through the slot, two buzzing doors, and then: the chow hall." (4.8 s, was 8.0; "the long walk past the other cells, a sally port," left out) and the slip (`b7_gus_slip`) without "D-14," (9.95 s, was 11.0), both by `scripts/voice_cues.json` parts and `install_voice.py`; no credits.
+- **The Lights Out reach**: the spork is in his raised fist (`build_reactions.py` `_spork`, both reach sheets), he stands at the floor's back edge under the cage (`UNDER_CAGE` (424, 556), was (428, 600)), and the death plays its own set, `reach_jab` (`gus_reach_jab.png`: the reach, the toes, and a hop of 20 game px that puts the spork's tines into the cage's foot, the flash on that frame). The warning keeps `reach_up`, stopping short ("before I even touch it").
+- **The marsh drone's light** (`build_marsh.py` `drone_cone`): warm (`CONE_INK` 255, 222, 168), widened down to the water past his waterline and thinned by an ordered dither as it falls, so it has no edge; drawn behind him (`layer: floor`), never over his face. The win cards lay the light first, then Gus and the drone graded with the marsh's `sprite_filter` (`graded()`), as the game draws them, so the card's drone is no longer light grey against the game's dark one.
+- **The near-miss crouch** (`parts/art.py` `NEAR_MISS_DARK`): the night grade with only its value dropped, to the painted floor's own shadow value (brightness 0.5, was 0.34 with a weaker saturation), so his grey hair and beard read; he crouches in that shadow right of the bowl (`NEAR_MISS_AT` (712, 628), was (566, 640) on the lit floor), turned to the bowl (`flip`).
+- **Tank's square**: as he chews and nods on "I slide it over. Tank nods once." (`reactions.py` SAID: the chew, then the nod), the slid tray gives way to the bare one (`cornbread_tray_empty`, drawn in code from the tray, a crumb left); the walk back puts both away.
+- **Kroll's slot face**: drawn by hand on the game's own grid inside the slot's opening (`KROLL_SLOT_FACE`, 18x19, cap, brim, two lenses with a glint, the nose's light, the moustache, the torch warm on the chin), so at the 3x push its pixels are the door's; `SLOT_DENSITY` and its `fine_sprites` entry are gone.
+- design.md's Round 30 section, scripts/README, the agent guide's checklist, round 29 recorded in reviews/, the README and CLAUDE.md.
+
+The proof's six segments stay stale (the logic changed again: the tray's swap, the meal's beats) and wait for the release run.
+
 ## Dec 24 2026: Blackmarsh, panel round 28's fixes
 
 An independent five-reviewer panel at a679fa4 (`reviews/blackmarsh/round-28.json`) averaged 9.32 (critic 9.35, player 9.35, designer 9.35, director 9.3, builder 9.25; the polish lead's 9.15 kept apart), none ready against the 9.4+ goal. Its fixes:

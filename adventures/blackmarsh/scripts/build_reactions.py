@@ -243,87 +243,56 @@ def tank_swing():
 
 
 # Kroll seen at night (the independent panel's round 26: the night face is a 5-pixel sliver in the door window, so the
-# push-in showed a vertical slit): he bends to the food slot and his face fills its opening, cap brim, mirrored
-# lenses and moustache, read from his own whole-figure sheet (build_props.kroll_frames, his standing frame, on the
-# sheet's own grid: 5.375 raw px a game px) and lit by the night (the corridor's blue, his torch warm from below).
+# push-in showed a vertical slit): he bends to the food slot and his face fills its opening: his duty cap and its dark
+# brim, his mirrored lenses, nose and moustache, lit by the night (the corridor's blue above, his torch warm from below).
 NIGHT_SLOT = (406, 133, 424, 152)       # the night door's food slot, game px of cell_night.webp (x0, y0, x1, y1)
-KROLL_FACE_ROWS = (5, 21)               # his figure's rows from above the lenses to the chin (18, the moustache, until round 29)
-# Round 27 (the independent panel: warm daylight skin in the blue night, the cap cut off): the face is graded by the
-# night cell's own sprite_filter (the CSS chain Gus walks the night cell under, worked in code: brightness, saturate,
-# sepia, hue-rotate), then only the bottom rows warmed a little by his torch from below; his duty cap (the showers'
-# Kroll wears it) is drawn over the top two rows: its crown, then the brim's dark peak across his brow. Half the
-# filter, half his own colours cooled, so the skin stays skin in the dark rather than turning the room's grey.
-NIGHT_FILTER = (0.62, 0.7, 0.2, 185)    # cell_night's sprite_filter (parts/setting.py): brightness, saturate, sepia, hue
-KROLL_CAP, KROLL_BRIM = (74, 92, 88), (30, 38, 40)   # shower_kroll's cap green-grey, and the brim's shadow
-KROLL_NIGHT = np.array([0.62, 0.68, 0.9])   # the other half: his own colours in the corridor's blue
-# Round 29 (the independent panel's round 28: crisp at the 2x push-in but still a smudge, 18x19 game px): read at
-# twice the game's density, like the day faces at the door window (metadata.lint.fine_sprites), so the slot holds a
-# 36x38 face at scale 1.0: brim, lenses and moustache each get their own pixels.
-SLOT_DENSITY = 2
-
-
-def css_filter(rgb, brightness, saturate, sepia, hue):
-    """The CSS filter chain brightness() saturate() sepia() hue-rotate() on RGB pixels (0-255), as browsers apply it
-    (the Filter Effects spec's matrices), so a sprite drawn with filter "none" can carry a room's grade in its pixels."""
-    x = rgb.astype(float) / 255 * brightness
-    s = saturate
-    sat = np.array([[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
-                    [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
-                    [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]])
-    a = 1 - sepia
-    sep = np.array([[0.393 + 0.607 * a, 0.769 - 0.769 * a, 0.189 - 0.189 * a],
-                    [0.349 - 0.349 * a, 0.686 + 0.314 * a, 0.168 - 0.168 * a],
-                    [0.272 - 0.272 * a, 0.534 - 0.534 * a, 0.131 + 0.869 * a]])
-    c, sn = np.cos(np.radians(hue)), np.sin(np.radians(hue))
-    rot = np.array([[0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928],
-                    [0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283],
-                    [0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072]])
-    for m in (sat, sep, rot):
-        x = np.clip(x @ m.T, 0, 1)
-    return x * 255
+# Round 30 (the independent panel's round 29: read at twice the density, its pixels were half the door's at the 3x push,
+# "pasted from another game"; round 28 had found the face read off his sheet at the game's density a smudge): drawn by
+# hand on the game's own grid, one pixel per game pixel, inside the slot's opening (the rows and columns of NIGHT_SLOT;
+# the opening's slant cuts the chin), in the colours the twice-density face had (the night cell's grade, the torch's
+# warm chin), so at the 3x push its pixels are the door's and it still reads: cap, brim, two lenses with a glint each,
+# the nose's light, the moustache.
+KROLL_SLOT_FACE = ["..................",
+                   "..................",
+                   "..CCCCC...........",
+                   "..CCCCCCCCC.......",
+                   "..CCCCCCCCCCCCC...",
+                   "..BBBBBBBBBBBBBBB.",
+                   "..dsssssssssssssd.",
+                   "..dkkkkkskskkkkkd.",
+                   "..dkgLLksSskgLLkd.",
+                   "..dkLLLksNskLLLkd.",
+                   "..dskkksSNSskkksd.",
+                   "..dsSSSSSNSSSSSsd.",
+                   "..dsSSSSSNSSSSSsd.",
+                   "..dSSSmMMMMmSSSSd.",
+                   "..dhWWWmMMmWWWWhd.",
+                   "..dhWWWWWWWWWWWhd.",
+                   "...dhWWWWWWWWWhd..",
+                   "....dhhWWWWWhhd...",
+                   ".................."]
+KROLL_SLOT_INK = {"C": (60, 55, 59), "B": (25, 23, 23), "d": (32, 34, 39), "s": (90, 93, 105), "S": (122, 118, 122),
+                  "N": (146, 137, 136), "k": (5, 5, 4), "L": (43, 45, 51), "g": (138, 138, 146), "m": (76, 57, 37),
+                  "M": (36, 25, 13), "W": (183, 169, 165), "h": (135, 120, 109), ".": (12, 14, 26)}
 
 
 def kroll_slot():
-    import build_props as bp
-    sys.argv = sys.argv[:1]
-    D = SLOT_DENSITY
-    ka, frames = bp.kroll_frames()
-    img, at = frames[0]
-    fig = bp.shrink(img, ka, D / 5.375, at)
-    bg = np.asarray(Image.open("backgrounds/cell_night.webp").convert("RGB"))[4 // D // 2::4 // D, 4 // D // 2::4 // D].astype(int)
-    x0, y0, x1, y1 = (v * D for v in NIGHT_SLOT)
+    bg = np.asarray(Image.open("backgrounds/cell_night.webp").convert("RGB"))[2::4, 2::4].astype(int)
+    x0, y0, x1, y1 = NIGHT_SLOT
     region = bg[y0:y1, x0:x1]
     # the slot's opening: the light panel inside its dark frame (the painting's flat hatch, flood-filled from its middle)
     from scipy import ndimage
     light = region.sum(2) >= 190
     lab, _ = ndimage.label(light)
     hole = lab == lab[(y1 - y0) // 2, (x1 - x0) // 2]
+    assert hole.shape == (len(KROLL_SLOT_FACE), len(KROLL_SLOT_FACE[0])), "kroll_slot: the face is drawn for the slot's size"
     out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-    out[hole] = (12, 14, 26, 255)                                    # the dark corridor behind the open slot
-    r0, r1 = (v * D for v in KROLL_FACE_ROWS)
-    head = fig[r0:r1 + D]
-    cols = np.nonzero(head[..., 3].any(0))[0]
-    head = head[:, cols.min():cols.max() + 1].copy()
-    # the night's grade (round 29: mostly the room's filter, the blue corridor on the rest), dark at the brow and lit
-    # warm from below by his own torch: the classic under-lit face
-    t = np.linspace(0, 1, head.shape[0])[:, None, None]
-    lit = (0.7 * css_filter(head[..., :3], *NIGHT_FILTER) + 0.3 * head[..., :3] * KROLL_NIGHT) * (0.62 + 0.5 * t)
-    warm = np.clip(t * 1.4 - 0.35, 0, 1) ** 1.3 * np.array([70, 40, 6])
-    head[..., :3] = np.clip(lit + warm, 0, 255).astype(np.uint8)
-    solid = head[..., 3] > 0
-    cap, brim = css_filter(np.array([KROLL_CAP]), *NIGHT_FILTER)[0], css_filter(np.array([KROLL_BRIM]), *NIGHT_FILTER)[0]
-    for r in range(D):
-        head[r][solid[r]] = (*cap.astype(np.uint8), 255)
-        head[D + r][solid[D + r]] = (*brim.astype(np.uint8), 255)
-    hy, hx = np.nonzero(hole)
-    oy = hy.min()                                                   # the cap at the opening's top
-    ox = (hx.min() + hx.max() + 1) // 2 - head.shape[1] // 2
-    face = np.zeros_like(out)
-    _over(face, head[: out.shape[0] - oy], ox, oy)
-    keep = hole & (face[..., 3] > 0)
-    out[keep] = face[keep]
-    S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0 / D)
-    return out.shape, ((x0 + x1) / 2 * 2 / D, y1 * 720 / 270 / D)
+    for y, row in enumerate(KROLL_SLOT_FACE):
+        for x, ch in enumerate(row):
+            if hole[y, x]:
+                out[y, x] = (*KROLL_SLOT_INK[ch], 255)
+    S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0)
+    return out.shape, ((x0 + x1) / 2 * 2, y1 * 720 / 270)
 
 
 # The cornbread's tray slid across Tank's table (the independent panel's round 26: the deal was told over a reach at
@@ -366,9 +335,17 @@ def _ink(rows):
     return f
 
 
+# The tray once Tank has had its square (the independent panel's round 29: "Tank eats a square while the tray keeps
+# its own"): the same tray with its well bare, a crumb and a smear of the cornbread's grease left where it sat.
+TRAY_EMPTY = [r.replace("Y", "l").replace("c", "l").replace("s", "l").replace("y", "l") for r in TRAY]
+TRAY_EMPTY[4] = TRAY_EMPTY[4][:9] + "y" + TRAY_EMPTY[4][10:]
+TRAY_EMPTY[5] = TRAY_EMPTY[5][:14] + "cy" + TRAY_EMPTY[5][16:]
+
+
 def cornbread_tray():
     f = _ink(TRAY)
     S.save_sheet([f], "sprites/cornbread_tray.png", frame_rate=0, scale=2.0)
+    S.save_sheet([_ink(TRAY_EMPTY)], "sprites/cornbread_tray_empty.png", frame_rate=0, scale=2.0)
     stack = _ink(STACK)
     S.save_sheet([stack], "sprites/cornbread_stack.png", frame_rate=0, scale=2.0)
     return f.shape, stack.shape
@@ -462,17 +439,58 @@ def ball_bounce():
 REACH_HEADROOM = 8     # rows added over take_up's frame for the stretched arm
 REACH_STRETCH = 7      # how much longer the forearm is on his toes (round 27: the hand stopped far below the cage)
 REACH_CUT = 20         # take_up's forearm row (frame pixels) where the arm is stretched: rows above it move up
+# Round 30 (the independent panel's round 29: "a wave at the wall well under the cage, with no spork in hand"): the
+# spork he is using is in his raised fist (SPORK, its handle in the fist), rows added over the frames for it; and the
+# death's own sheet, gus_reach_jab.png, ends on a hop (REACH_HOP rows off the floor) that puts the spork's tines into
+# the cage's foot: from UNDER_CAGE (shared.py) the tip is at the cage. The warning keeps reach_up (no touch: "my wet
+# fingers tingle before I even touch it").
+SPORK_ROOM = 14        # rows over the reach for the spork
+REACH_HOP = 20         # the jab: how far his sandals leave the floor
+SPORK = ["ow.w.wo",
+         "owwwwwo",
+         ".owwwo.",
+         ".owwwo.",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo..",
+         "..owo.."]
+SPORK_INK = {"w": (222, 226, 222), "o": (70, 74, 80)}
+SPORK_GRIP = 4         # rows of the handle down among his fingers
+
+
+def _spork(f):
+    """The spork in the raised fist: over the hand's top pixel (the frame's highest), its handle SPORK_GRIP rows in."""
+    ys, xs = np.nonzero(f[..., 3])
+    top = ys.min()
+    cx = int(round(xs[ys == top].mean()))
+    y0 = top + SPORK_GRIP - len(SPORK)
+    assert y0 >= 0, "gus_reach_up: no room for the spork"
+    for y, row in enumerate(SPORK):
+        for x, ch in enumerate(row):
+            if ch in SPORK_INK and (y < len(SPORK) - SPORK_GRIP or f[y0 + y, cx - 3 + x, 3] == 0):   # the fist over the grip
+                f[y0 + y, cx - 3 + x] = (*SPORK_INK[ch], 255)
+    return f
 
 
 def gus_reach_up():
     """gus_reach_up.png: his back to us, his right arm up straight with the hand open (take_up's first frame), then up
     on his toes: everything above his sandals two pixels higher, the sandals where they were, and the raised arm
     stretched (the forearm REACH_STRETCH rows longer, its own row repeated, the hand above it moved up whole), the
-    reach to the cage over his head (the Lights Out warning, the independent panel's rounds 26-27)."""
+    reach to the cage over his head (the Lights Out warning, the independent panel's rounds 26-27), the spork in his
+    fist (round 30). gus_reach_jab.png: the same two frames and a hop, the Lights Out death's reach (round 30)."""
     a = np.array(Image.open("sprites/gus_take_up.png").convert("RGBA"))
     fw = json.load(open("sprites/gus_take_up.json"))["frame_width"]
-    f0 = np.zeros((a.shape[0] + REACH_HEADROOM, fw, 4), np.uint8)
-    f0[REACH_HEADROOM:] = a[:, :fw]
+    head = REACH_HEADROOM + SPORK_ROOM
+    f0 = np.zeros((a.shape[0] + head, fw, 4), np.uint8)
+    f0[head:] = a[:, :fw]
     h = f0.shape[0]
     feet = h - 8
     f1 = np.zeros_like(f0)
@@ -480,14 +498,20 @@ def gus_reach_up():
     f1[feet - 2:feet] = f0[feet - 1:feet]                   # his ankles stretched a pixel each
     f1[feet:] = f0[feet:]
     # the arm: right of his head (take_up's raised arm is drawn at x 58 and on, over his shoulders)
-    cut = REACH_HEADROOM + REACH_CUT - 2                   # the same forearm row on the toes frame
+    cut = head + REACH_CUT - 2                             # the same forearm row on the toes frame
     arm = f1[:cut + 1, 58:].copy()
     f1[:cut + 1, 58:] = 0
     f1[: cut + 1 - REACH_STRETCH, 58:] = arm[REACH_STRETCH:]
     f1[cut + 1 - REACH_STRETCH: cut + 1, 58:] = arm[cut]   # the forearm's row, repeated
-    assert not f1[0].any(), "gus_reach_up: the stretched hand leaves the frame"
+    f0, f1 = _spork(f0), _spork(f1)
     S.save_sheet([f0, f1], "sprites/gus_reach_up.png", frame_rate=3, scale=2.0)
-    return f0.shape
+    # the jab: REACH_HOP more rows on top, and a third frame lifted whole off the floor
+    j0, j1 = (np.concatenate([np.zeros((REACH_HOP, fw, 4), np.uint8), f]) for f in (f0, f1))
+    j2 = np.zeros_like(j1)
+    j2[:-REACH_HOP] = j1[REACH_HOP:]
+    assert not j2[0].any(), "gus_reach_jab: the spork leaves the frame"
+    S.save_sheet([j0, j1, j2], "sprites/gus_reach_jab.png", frame_rate=3, scale=2.0)
+    return f0.shape, j2.shape
 
 
 def gus_sets():

@@ -2565,7 +2565,7 @@
   "wait": 9000,
   "expect": {
    "visible": [
-    "cornbread_tray",
+    "cornbread_tray_empty",
     "cornbread_stack"
    ]
   },
