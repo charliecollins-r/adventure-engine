@@ -47,7 +47,7 @@
       },
       {
         "n": "657",
-        "label": "of 830 different lines voiced (1,724 of 1,979 counting repeats)"
+        "label": "of 830 different lines voiced (1,741 of 1,999 counting repeats)"
       },
       {
         "n": "11",
@@ -13146,391 +13146,805 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
+                  "type": "flag_is",
+                  "flag": "chow_dawdled",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "message",
-                      "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
-                      "lock_input": true,
-                      "speaker": "Dunleavy",
-                      "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 2.0,
                       "effects": [
                         {
-                          "type": "traverse",
-                          "from_here": true,
-                          "path": [
-                            [384, 705]
-                          ],
-                          "sprite_set": "walk",
-                          "facing": "left"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.7,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "show_dialogue",
-                      "prompt": "\"That your cornbread?\"",
-                      "choices": [
+                          "type": "message",
+                          "text": "\"Clock's running.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/y3_023.mp3"
+                        },
                         {
-                          "label": "\"It's your cornbread, Tank.\"",
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "\"It's your cornbread, Tank.\"",
-                              "voice": "audio/voice/ch_tank_yours.mp3"
-                            },
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
                             {
                               "type": "traverse",
+                              "from_here": true,
                               "path": [
                                 [384, 705]
                               ],
-                              "from_here": true,
-                              "facing": "left",
+                              "sprite_set": "walk",
+                              "facing": "left"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.7,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "show_dialogue",
+                          "prompt": "\"That your cornbread?\"",
+                          "choices": [
+                            {
+                              "label": "\"It's your cornbread, Tank.\"",
                               "then": [
                                 {
-                                  "type": "play_pose",
-                                  "facing": "left",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "take",
-                                      "seconds": 1.2,
-                                      "sound": "tray_clank",
-                                      "effects": [
-                                        {
-                                          "type": "move_object",
-                                          "object": "cornbread_tray",
-                                          "path": [
-                                            [302, 546]
-                                          ],
-                                          "seconds": 0
-                                        },
-                                        {
-                                          "type": "show_object",
-                                          "object": "cornbread_tray"
-                                        },
-                                        {
-                                          "type": "move_object",
-                                          "object": "cornbread_tray",
-                                          "path": [
-                                            [200, 530]
-                                          ],
-                                          "seconds": 0.9
-                                        }
-                                      ],
-                                      "at_frame": 1
-                                    }
+                                  "type": "message",
+                                  "text": "\"It's your cornbread, Tank.\"",
+                                  "voice": "audio/voice/ch_tank_yours.mp3"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [384, 705]
                                   ],
+                                  "from_here": true,
+                                  "facing": "left",
                                   "then": [
                                     {
-                                      "type": "conditional_effect",
-                                      "when": [
+                                      "type": "play_pose",
+                                      "facing": "left",
+                                      "steps": [
                                         {
-                                          "type": "flag_is",
-                                          "flag": "chow_left",
-                                          "value": "2"
+                                          "sprite_set": "take",
+                                          "seconds": 1.2,
+                                          "sound": "tray_clank",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "cornbread_tray",
+                                              "path": [
+                                                [302, 546]
+                                              ],
+                                              "seconds": 0
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "cornbread_tray"
+                                            },
+                                            {
+                                              "type": "move_object",
+                                              "object": "cornbread_tray",
+                                              "path": [
+                                                [200, 530]
+                                              ],
+                                              "seconds": 0.9
+                                            }
+                                          ],
+                                          "at_frame": 1
                                         }
                                       ],
                                       "then": [
                                         {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "type": "conditional_effect",
+                                          "when": [
                                             {
-                                              "effects": [
-                                                {
-                                                  "type": "hide_object",
-                                                  "object": "cornbread_tray"
-                                                },
-                                                {
-                                                  "type": "show_object",
-                                                  "object": "cornbread_tray_empty"
-                                                },
-                                                {
-                                                  "type": "message",
-                                                  "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
-                                                  "voice": "audio/voice/h3_143.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
-                                                  "speaker": "Tank",
-                                                  "voice": "audio/voice/b4_tank_old.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
-                                                  "speaker": "Tank",
-                                                  "voice": "audio/voice/b7_tank_ruiz_1.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
-                                                  "speaker": "Tank",
-                                                  "voice": "audio/voice/b7_tank_ruiz_2.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
-                                                  "speaker": "Tank",
-                                                  "voice": "audio/voice/b7_tank_ruiz_3.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
-                                                {
-                                                  "type": "message",
-                                                  "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.",
-                                                  "voice": "audio/voice/b7_gus_price.mp3"
-                                                }
-                                              ]
+                                              "type": "flag_is",
+                                              "flag": "chow_left",
+                                              "value": "2"
                                             }
                                           ],
-                                          "in_view": true
-                                        }
-                                      ],
-                                      "else": [
-                                        {
-                                          "type": "sequence",
-                                          "beats": [
+                                          "then": [
                                             {
-                                              "effects": [
+                                              "type": "sequence",
+                                              "beats": [
                                                 {
-                                                  "type": "hide_object",
-                                                  "object": "cornbread_tray"
+                                                  "effects": [
+                                                    {
+                                                      "type": "hide_object",
+                                                      "object": "cornbread_tray"
+                                                    },
+                                                    {
+                                                      "type": "show_object",
+                                                      "object": "cornbread_tray_empty"
+                                                    },
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                                                      "voice": "audio/voice/h3_143.mp3"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "show_object",
-                                                  "object": "cornbread_tray_empty"
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b4_tank_old.mp3"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "message",
-                                                  "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
-                                                  "voice": "audio/voice/h3_143.mp3"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "wait": 0.5,
-                                              "after_voice": true,
-                                              "effects": [
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_1.mp3"
+                                                    }
+                                                  ]
+                                                },
                                                 {
-                                                  "type": "message",
-                                                  "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
-                                                  "speaker": "Tank",
-                                                  "voice": "audio/voice/b4_tank_old.mp3"
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_2.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_3.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.",
+                                                      "voice": "audio/voice/b7_gus_price.mp3"
+                                                    }
+                                                  ]
                                                 }
-                                              ]
+                                              ],
+                                              "in_view": true
                                             }
                                           ],
-                                          "in_view": true
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "hide_object",
+                                                      "object": "cornbread_tray"
+                                                    },
+                                                    {
+                                                      "type": "show_object",
+                                                      "object": "cornbread_tray_empty"
+                                                    },
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                                                      "voice": "audio/voice/h3_143.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b4_tank_old.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
                                   ]
                                 }
                               ]
-                            }
-                          ]
-                        },
-                        {
-                          "label": "\"Get your own.\"",
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "\"Get your own.\"",
-                              "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [384, 705]
-                              ],
-                              "from_here": true,
-                              "facing": "left",
+                              "label": "\"Get your own.\"",
                               "then": [
                                 {
-                                  "type": "set_flag",
-                                  "flag": "tank_standing",
-                                  "value": "true"
+                                  "type": "message",
+                                  "text": "\"Get your own.\"",
+                                  "voice": "audio/voice/ch_tank_own.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "traverse",
+                                  "path": [
+                                    [384, 705]
+                                  ],
+                                  "from_here": true,
+                                  "facing": "left",
+                                  "then": [
                                     {
-                                      "sprite_set": "idle",
-                                      "seconds": 0.6
+                                      "type": "set_flag",
+                                      "flag": "tank_standing",
+                                      "value": "true"
                                     },
                                     {
-                                      "sprite_set": "idle",
-                                      "seconds": 0.5,
-                                      "sound": "tray_clank",
-                                      "effects": [
+                                      "type": "play_pose",
+                                      "steps": [
                                         {
-                                          "type": "set_flag",
-                                          "flag": "tank_swing",
-                                          "value": "true"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "sprite_set": "idle",
-                                      "seconds": 0.5,
-                                      "effects": [
-                                        {
-                                          "type": "move_object",
-                                          "object": "tank_swing",
-                                          "path": [
-                                            [267, 509.3]
-                                          ],
-                                          "seconds": 0.45
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "sprite_set": "collapse",
-                                      "seconds": 1.6,
-                                      "effects": [
-                                        {
-                                          "type": "set_flag",
-                                          "flag": "tank_punch",
-                                          "value": "true"
+                                          "sprite_set": "idle",
+                                          "seconds": 0.6
                                         },
                                         {
-                                          "type": "visual_cue",
-                                          "cue": "flash"
+                                          "sprite_set": "idle",
+                                          "seconds": 0.5,
+                                          "sound": "tray_clank",
+                                          "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tank_swing",
+                                              "value": "true"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "type": "visual_cue",
-                                          "cue": "shake"
+                                          "sprite_set": "idle",
+                                          "seconds": 0.5,
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "tank_swing",
+                                              "path": [
+                                                [267, 509.3]
+                                              ],
+                                              "seconds": 0.45
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "collapse",
+                                          "seconds": 1.6,
+                                          "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tank_punch",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "flash"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Food Fight",
+                                          "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                          "voice": "audio/voice/death_food_fight.mp3"
+                                        }
+                                      ],
+                                      "facing": "left"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Look! A guard!\"",
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Look! A guard!\"",
+                                          "voice": "audio/voice/ch_tank_guard.mp3"
                                         }
                                       ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+                                          "voice": "audio/voice/h3_145.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Who's the man in the corner?\"",
+                              "then": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_left",
+                                      "value": "2"
                                     }
                                   ],
                                   "then": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Food Fight",
-                                      "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                                      "voice": "audio/voice/death_food_fight.mp3"
+                                      "type": "message",
+                                      "text": "\"Manners first.\"",
+                                      "speaker": "Tank"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He taps the bare spot beside his tray where my cornbread ought to be."
                                     }
                                   ],
-                                  "facing": "left"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "label": "\"Look! A guard!\"",
-                          "then": [
-                            {
-                              "type": "sequence",
-                              "beats": [
-                                {
-                                  "effects": [
+                                  "else": [
                                     {
                                       "type": "message",
-                                      "text": "\"Look! A guard!\"",
-                                      "voice": "audio/voice/ch_tank_guard.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "message",
-                                      "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
-                                      "voice": "audio/voice/h3_145.mp3"
+                                      "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                                      "speaker": "Tank"
                                     }
                                   ]
                                 }
-                              ],
-                              "in_view": true
+                              ]
                             }
-                          ]
+                          ],
+                          "voice": "audio/voice/b4_tank_corn.mp3",
+                          "speaker": "Tank"
+                        }
+                      ]
+                    }
+                  ],
+                  "lock_input": true,
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\"",
+                          "lock_input": true,
+                          "speaker": "Dunleavy",
+                          "voice": "audio/voice/b6_dunleavy_tank_tip.mp3"
                         },
                         {
-                          "label": "\"Who's the man in the corner?\"",
-                          "then": [
+                          "type": "delay_then",
+                          "seconds": 2.0,
+                          "effects": [
                             {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "chow_left",
-                                  "value": "2"
-                                }
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [384, 705]
                               ],
-                              "then": [
-                                {
-                                  "type": "message",
-                                  "text": "\"Manners first.\"",
-                                  "speaker": "Tank"
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "He taps the bare spot beside his tray where my cornbread ought to be."
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "message",
-                                  "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
-                                  "speaker": "Tank"
-                                }
-                              ]
+                              "sprite_set": "walk",
+                              "facing": "left"
                             }
                           ]
                         }
-                      ],
-                      "voice": "audio/voice/b4_tank_corn.mp3",
-                      "speaker": "Tank"
+                      ]
+                    },
+                    {
+                      "wait": 0.7,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "show_dialogue",
+                          "prompt": "\"That your cornbread?\"",
+                          "choices": [
+                            {
+                              "label": "\"It's your cornbread, Tank.\"",
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"It's your cornbread, Tank.\"",
+                                  "voice": "audio/voice/ch_tank_yours.mp3"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [384, 705]
+                                  ],
+                                  "from_here": true,
+                                  "facing": "left",
+                                  "then": [
+                                    {
+                                      "type": "play_pose",
+                                      "facing": "left",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "take",
+                                          "seconds": 1.2,
+                                          "sound": "tray_clank",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "cornbread_tray",
+                                              "path": [
+                                                [302, 546]
+                                              ],
+                                              "seconds": 0
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "cornbread_tray"
+                                            },
+                                            {
+                                              "type": "move_object",
+                                              "object": "cornbread_tray",
+                                              "path": [
+                                                [200, 530]
+                                              ],
+                                              "seconds": 0.9
+                                            }
+                                          ],
+                                          "at_frame": 1
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "chow_left",
+                                              "value": "2"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "hide_object",
+                                                      "object": "cornbread_tray"
+                                                    },
+                                                    {
+                                                      "type": "show_object",
+                                                      "object": "cornbread_tray_empty"
+                                                    },
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                                                      "voice": "audio/voice/h3_143.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b4_tank_old.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_1.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_2.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b7_tank_ruiz_3.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.",
+                                                      "voice": "audio/voice/b7_gus_price.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "hide_object",
+                                                      "object": "cornbread_tray"
+                                                    },
+                                                    {
+                                                      "type": "show_object",
+                                                      "object": "cornbread_tray_empty"
+                                                    },
+                                                    {
+                                                      "type": "message",
+                                                      "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
+                                                      "voice": "audio/voice/h3_143.mp3"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "wait": 0.5,
+                                                  "after_voice": true,
+                                                  "effects": [
+                                                    {
+                                                      "type": "message",
+                                                      "text": "\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"",
+                                                      "speaker": "Tank",
+                                                      "voice": "audio/voice/b4_tank_old.mp3"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Get your own.\"",
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Get your own.\"",
+                                  "voice": "audio/voice/ch_tank_own.mp3"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [384, 705]
+                                  ],
+                                  "from_here": true,
+                                  "facing": "left",
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "tank_standing",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 0.6
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 0.5,
+                                          "sound": "tray_clank",
+                                          "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tank_swing",
+                                              "value": "true"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 0.5,
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "tank_swing",
+                                              "path": [
+                                                [267, 509.3]
+                                              ],
+                                              "seconds": 0.45
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "collapse",
+                                          "seconds": 1.6,
+                                          "effects": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tank_punch",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "flash"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Food Fight",
+                                          "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                          "voice": "audio/voice/death_food_fight.mp3"
+                                        }
+                                      ],
+                                      "facing": "left"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Look! A guard!\"",
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
+                                    {
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "\"Look! A guard!\"",
+                                          "voice": "audio/voice/ch_tank_guard.mp3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.5,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "message",
+                                          "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
+                                          "voice": "audio/voice/h3_145.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "in_view": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "\"Who's the man in the corner?\"",
+                              "then": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "chow_left",
+                                      "value": "2"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Manners first.\"",
+                                      "speaker": "Tank"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He taps the bare spot beside his tray where my cornbread ought to be."
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+                                      "speaker": "Tank"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "voice": "audio/voice/b4_tank_corn.mp3",
+                          "speaker": "Tank"
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "lock_input": true,
+                  "in_view": true
                 }
-              ],
-              "lock_input": true,
-              "in_view": true
+              ]
             }
           ]
         }
@@ -17591,12 +18005,25 @@
                                               "type": "set_flag",
                                               "flag": "slip_day",
                                               "value": "old"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -18247,12 +18674,25 @@
                                               "type": "set_flag",
                                               "flag": "ate_chow",
                                               "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -18983,12 +19423,25 @@
                                               "type": "set_flag",
                                               "flag": "slip_day",
                                               "value": "old"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -19639,12 +20092,25 @@
                                               "type": "set_flag",
                                               "flag": "ate_chow",
                                               "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -20375,12 +20841,25 @@
                                               "type": "set_flag",
                                               "flag": "slip_day",
                                               "value": "old"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -21031,12 +21510,25 @@
                                               "type": "set_flag",
                                               "flag": "ate_chow",
                                               "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -32279,12 +32771,25 @@
                                                                   "type": "set_flag",
                                                                   "flag": "slip_day",
                                                                   "value": "old"
+                                                                },
+                                                                {
+                                                                  "type": "set_flag",
+                                                                  "flag": "chow_dawdled",
+                                                                  "value": "true"
                                                                 }
                                                               ]
                                                             },
                                                             {
                                                               "wait": 0.2,
                                                               "effects": [
+                                                                {
+                                                                  "type": "play_sound",
+                                                                  "sound": "door_bang"
+                                                                },
+                                                                {
+                                                                  "type": "visual_cue",
+                                                                  "cue": "shake"
+                                                                },
                                                                 {
                                                                   "type": "message",
                                                                   "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -32935,12 +33440,25 @@
                                                                   "type": "set_flag",
                                                                   "flag": "ate_chow",
                                                                   "value": "true"
+                                                                },
+                                                                {
+                                                                  "type": "set_flag",
+                                                                  "flag": "chow_dawdled",
+                                                                  "value": "true"
                                                                 }
                                                               ]
                                                             },
                                                             {
                                                               "wait": 0.2,
                                                               "effects": [
+                                                                {
+                                                                  "type": "play_sound",
+                                                                  "sound": "door_bang"
+                                                                },
+                                                                {
+                                                                  "type": "visual_cue",
+                                                                  "cue": "shake"
+                                                                },
                                                                 {
                                                                   "type": "message",
                                                                   "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -33712,12 +34230,25 @@
                                               "type": "set_flag",
                                               "flag": "slip_day",
                                               "value": "old"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -34368,12 +34899,25 @@
                                               "type": "set_flag",
                                               "flag": "ate_chow",
                                               "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -40004,12 +40548,25 @@
                                                                   "type": "set_flag",
                                                                   "flag": "slip_day",
                                                                   "value": "old"
+                                                                },
+                                                                {
+                                                                  "type": "set_flag",
+                                                                  "flag": "chow_dawdled",
+                                                                  "value": "true"
                                                                 }
                                                               ]
                                                             },
                                                             {
                                                               "wait": 0.2,
                                                               "effects": [
+                                                                {
+                                                                  "type": "play_sound",
+                                                                  "sound": "door_bang"
+                                                                },
+                                                                {
+                                                                  "type": "visual_cue",
+                                                                  "cue": "shake"
+                                                                },
                                                                 {
                                                                   "type": "message",
                                                                   "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -40660,12 +41217,25 @@
                                                                   "type": "set_flag",
                                                                   "flag": "ate_chow",
                                                                   "value": "true"
+                                                                },
+                                                                {
+                                                                  "type": "set_flag",
+                                                                  "flag": "chow_dawdled",
+                                                                  "value": "true"
                                                                 }
                                                               ]
                                                             },
                                                             {
                                                               "wait": 0.2,
                                                               "effects": [
+                                                                {
+                                                                  "type": "play_sound",
+                                                                  "sound": "door_bang"
+                                                                },
+                                                                {
+                                                                  "type": "visual_cue",
+                                                                  "cue": "shake"
+                                                                },
                                                                 {
                                                                   "type": "message",
                                                                   "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -41437,12 +42007,25 @@
                                               "type": "set_flag",
                                               "flag": "slip_day",
                                               "value": "old"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -42093,12 +42676,25 @@
                                               "type": "set_flag",
                                               "flag": "ate_chow",
                                               "value": "true"
+                                            },
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "chow_dawdled",
+                                              "value": "true"
                                             }
                                           ]
                                         },
                                         {
                                           "wait": 0.2,
                                           "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "door_bang"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "shake"
+                                            },
                                             {
                                               "type": "message",
                                               "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -77567,12 +78163,25 @@
                                       "type": "set_flag",
                                       "flag": "slip_day",
                                       "value": "old"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "chow_dawdled",
+                                      "value": "true"
                                     }
                                   ]
                                 },
                                 {
                                   "wait": 0.2,
                                   "effects": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "door_bang"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake"
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -78223,12 +78832,25 @@
                                       "type": "set_flag",
                                       "flag": "ate_chow",
                                       "value": "true"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "chow_dawdled",
+                                      "value": "true"
                                     }
                                   ]
                                 },
                                 {
                                   "wait": 0.2,
                                   "effects": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "door_bang"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake"
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"That's not a question, first night. Hands through the slot.\"",
@@ -78711,6 +79333,17 @@
                   "seconds": 2.4,
                   "sound": "kroll_round",
                   "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "message",
+                      "text": "\"That's what I thought.\"",
+                      "interrupt": true,
+                      "voice": "audio/voice/c_cell_door_29.mp3",
+                      "speaker": "Kroll"
+                    },
                     {
                       "type": "move_object",
                       "object": "torch_spot",

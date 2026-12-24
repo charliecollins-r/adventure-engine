@@ -249,10 +249,18 @@ WALK_IN_S = 2.0
 # here, behind him in the doorway, as Gus walks in toward the man it names, and Tank's question waits for it.
 # Round 30 (the panel's round 29: Tank's menu came up over Dunleavy's caption, two portraits at once): the question waits
 # 0.7 s after the tip's voice, past its caption's half-second hold, and the player holds any menu while a caption is up.
-FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
-    BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"),
-          DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])),
-    after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)])]
+# Round 31: a player who told Dunleavy "Not yet." at the door (cell.py forced_chow, chow_dawdled) hears his "Clock's
+# running." first (his own recorded line from the yard call), then the tip: the answer remembered, no new take.
+CLOCK_RUNNING = "\"Clock's running.\""
+def _first_meal(dawdled):
+    walk = DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])
+    if dawdled:
+        return SEQ(BEAT_(M(CLOCK_RUNNING, lock_input=True, speaker="Dunleavy"), walk),
+                   after_said(CLOCK_RUNNING, M(TANK_TIP, lock_input=True, speaker="Dunleavy"), gap=0.3),
+                   after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)
+    return SEQ(BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"), walk),
+               after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)
+FIRST_MEAL = [IF([F("chow_left", "2")], [IF([F("chow_dawdled")], [_first_meal(True)], [_first_meal(False)])])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_tray_empty", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",

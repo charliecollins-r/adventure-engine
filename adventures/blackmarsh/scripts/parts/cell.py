@@ -60,9 +60,12 @@ def forced_chow():
     # and a save restored with it open leaves the evening as it was (CHOW_DUE: the door, bunk and blanket call him
     # again). "Not yet." earns Dunleavy's "That's not a question"; either way he is cuffed and walked. Tank's tip is said
     # in the hall over his walk to the table (chow_hall.py FIRST_MEAL), where Tank is in view.
+    # Round 31 (the independent panel's round 30: "Not yet." changed nothing): it gets an answer and is remembered:
+    # Dunleavy bangs the door as he says it (the door's bang and a shake), and in the hall he opens with his own
+    # recorded "Clock's running." before Tank's tip (chow_dawdled, read by chow_hall.py FIRST_MEAL; no new takes)
     def go(slip, nag):
-        deeds = [*chow_count(), *([SF("slip_day", "old")] if slip else [])]
-        nagged = [BEAT_(M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
+        deeds = [*chow_count(), *([SF("slip_day", "old")] if slip else []), *([SF("chow_dawdled")] if nag else [])]
+        nagged = [BEAT_(SOUND("door_bang"), CUE("shake"), M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
         walk = (after_said(NOT_A_QUESTION, *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
         return [SEQ(BEAT_(*deeds), *nagged, walk,
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),

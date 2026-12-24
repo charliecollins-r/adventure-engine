@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, panel round 30's fixes
+
+An independent five-reviewer panel at 5ce6821 (`reviews/blackmarsh/round-30.json`) averaged 9.41 (critic and player 9.45, designer and director 9.4, all four ready; builder 9.35 not; the polish lead's 9.25 kept apart), red against the 9.4+ goal on the builder alone. Its agent fixes, no ElevenLabs or Gemini spending:
+
+- **Lights Out's reach**: the spork stood on the fingertips of an open hand and the hop's frame was gone before a film caught it. `build_reactions.py` now redraws take_up's open hand as a fist seen from behind (`FIST`, `_reach_fist`: knuckles, finger creases, the thumb wrapped on the left, in the arm's own skin inks), the handle going two rows down into it (`SPORK_GRIP` 2), and the jab's hop is 24 rows (was 20), so the tines reach the cage's lower bars (about y 57 in the 960x720 frame; the cage's foot is about 87). The death's first step is 1.3 s (was 0.95), so the hop frame holds about 0.6 s under the flash and shake (`parts/cell.py` `LIGHTS_OUT_STEPS`). The warning's `gus_reach_up.png` gets the same fist.
+- **The marsh's "hold it up"**: the king already went up at the word (`KING_MARK`, `at_voice` 1.75 s from `audio/voice/marks.json`), but the tour's `win-marsh` stop shot as soon as the line appeared. The stop now expects `gus_wade` on its king frame (`frames`), so its picture is the raised king with the line.
+- **Bed Check**: the warning's caption ran through the whole death and Kroll was never seen. Its first staged step now shows `kroll_face` at the glass and says Kroll's own recorded "That's what I thought." (`c_cell_door_29`) with `interrupt: true`, cutting the warning off on the catch (`parts/setting.py`).
+- **The near miss**: right of the bowl his boots sat in the door's yellow strip and his grey hair read near black. He crouches on the bowl's far side from the door, under the sink, facing it as if peeking round (`NEAR_MISS_AT` (560, 628), facing right), in `gus_crouch_dark.png` (`build_reactions.py` `gus_crouch_dark`: the hair's grey pixels lifted toward white so the dark grade, `NEAR_MISS_DARK`, leaves them grey).
+- **"Not yet." at the first chow**: it now gets an answer and is remembered. Dunleavy bangs the door as he says "That's not a question" (the door's bang and a shake), and in the hall a player who dawdled hears his recorded "Clock's running." (`y3_023`, the yard call's) before Tank's tip (`chow_dawdled`, `parts/cell.py` `forced_chow`, `parts/chow_hall.py` `_first_meal`). No new takes.
+- **Kroll's slot face** (`KROLL_SLOT_FACE`): warm skin and his mirrored aviators as his portrait has them (teal lenses with a streak and a glint, not black holes), the moustache, and his torch lighting his chin and the right side of his face.
+- **The trays** (`TRAY_INK`, `TRAY_EMPTY`): the steel in the chow table's own hue, a step under its value, with a rim highlight, a darker front lip, and the bare tray's well shaded inside its far rim and left wall with a dull sheen toward the light.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict` (0 errors, 8 accepted warnings), route-check (163 steps, win, 34 of 34), `chow_paths.py` (13 of 13), the tour's changed stops (0 page or step errors) and `play.cjs --mouse`. The six-segment proof stays stale (0 of 6) by plan: it runs at 9.5 or before release.
+
 ## Dec 24 2026: CI no longer runs Follow the Water's proof
 
 The branch's CI runs were cancelled at the job's 30-minute limit inside "Follow the Water check --strict and proof": its whole-game proof has run in two segments of up to 6 M states since round 17 (Dec 22 2026, over an hour), and the job reached that step about 4 minutes in. CI now runs its `make.py check --strict` alone, as it does for the Marguerite; the proof stays `make.py prove`, run before a release (`.github/workflows/ci.yml`).

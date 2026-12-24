@@ -2002,7 +2002,13 @@
   ],
   "wait": 20000,
   "expect": {
-   "line": "I find the bread king in my pocket"
+   "line": "I find the bread king in my pocket",
+   "visible": [
+    "gus_wade"
+   ],
+   "frames": {
+    "gus_wade": 1
+   }
   },
   "capture": "on_expect"
  },
