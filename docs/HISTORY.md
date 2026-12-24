@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Follow the Water, the in-betweens into the kneel and the reach
+
+The owner saw Nell pop straight from standing into her kneel and her reach and back. One Gemini sheet, `sprites/raw/nell_inbetween.png` (`scripts/prompts/nell_inbetween.txt`, her poses and model sheets attached): her side stand (the scale), a half crouch (both feet flat, knees bent, hands at her knees) and her near arm half raised. Two calls, $0.134: the first drew a second kneel (a knee down) and the arm fully up, three-quarter on, so it was re-prompted once ("a HALF crouch, NOT kneeling: no knee touches the ground", the elbow at shoulder height, the hand no higher than her head; logged under `rejected` in `pictures.json`). Her outline is not redrawn.
+
+- `build_sprites.py` reads the sheet on its own grid at her standing height (whole game pixels, `clean()`: no key blue, no spill, no key holes) into `sprites/nell_crouch_r.png` (35x70) and `nell_reach_half_r.png` (29x86), feet-anchored like the poses; `warm_hair()` holds the blue screen's plum out of her dark hair (it read (32, 16, 29) against her other sheets' (46, 26, 27), and the facing check couldn't find the hair).
+- `build_adventure.py` `ease_poses()`: every `play_pose` of hers gets the half crouch as a 0.15 s step before each run of kneel steps and after it, and the arm half up before and after each reach; her own sets use the new `crouch`/`reach_half` sprite sets, a pose of props at a fixed spot gets a prop of the in-between at the same spot and facing (`<prop>_crouch`, `<prop>_reach_half`). Nothing next to a fall or a death (the snake's bite follows the kneel straight on), nothing after a kneel the game ends on, and a reach followed by a kneel gets the crouch alone. Each in-between is its own step, so no `at_frame` moved and every deed lands where it did. The creek's tube in her fist (`HELD_PROP`) is now shown with the kneel step and put away with the crouch back up, not for the whole pose (it floated at the kneel's hand while she was still on the way down). 57 poses eased; the crouch props listed in `metadata.lint.pose_fit`.
+- `build_pose_talk.py`: a mouth on both new frames (`nell_crouch_r` (28, 13), `nell_reach_half_r` (14, 14)).
+- Filmed through the player's own clicks with the clock driven 33 ms a shot (the crash fire, the fallen figs, the cave bat, the creek fill): stand, crouch for about 0.15 s, kneel, crouch, stand; feet on the same spot, the same scale as the walk at 200%.
+
+Files: `adventures/follow-the-water/scripts/build_sprites.py`, `build_adventure.py`, `build_pose_talk.py`, `pose_talk.json`, `prompts/nell_inbetween.txt`, `prompts/pictures.json`, `scripts/README.md`, `sprites/raw/nell_inbetween.png`, `sprites/raw/imagegen-log.jsonl`, `sprites/nell_crouch_r.*`, `sprites/nell_reach_half_r.*`, `sprites/nell.json`, `adventure.json`; `.claude/skills/adventure-builder/SKILL.md` (First-Try Checklist).
+
 ## Dec 24 2026: Follow the Water, polish round 1 fixes
 
 The Polish Lead alone (9.1 at d44019d) found two room changes cut instead of played, a machete never worn, a dead pause after the falls death, a shut mouth on about a hundred lines said over poses, key spill on Nell's shirt and a few staging misses. Fixed in `scripts/build_adventure.py` and the art scripts, no new pictures or takes:

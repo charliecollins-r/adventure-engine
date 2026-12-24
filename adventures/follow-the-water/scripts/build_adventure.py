@@ -179,6 +179,9 @@ character = {
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
         **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
         **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch')},
+        # Dec 24 2026 (the owner: the kneel and reach popped straight from standing): the in-betweens, a half crouch
+        # and an arm half up (build_sprites.py, one Gemini sheet), played into and out of them by ease_poses below
+        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('crouch', 'reach_half')},
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -3126,7 +3129,11 @@ adventure = {
                               # round 23: the nest's high stroke and the two kneels she gathers on
                               'termite_nest_chop_high': 'the machete raised over her head: her own size, the blade above it',
                               'termite_nest_kneel': 'she kneels: the frame is cropped to the kneeling figure',
-                              'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure'},
+                              'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure',
+                              # Dec 24 2026: the half crouch on her way down to each kneel and back up (ease_poses)
+                              **{f'{k}_crouch': 'her half crouch into and out of the kneel: the frame is cropped to the crouching figure'
+                                 for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel', 'driftwood_kneel_torch',
+                                           'driftwood_kneel_leaves', 'termite_nest_kneel', 'lianas_kneel')}},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
@@ -3963,6 +3970,114 @@ def snake_warn_stage(adventure):
     assert k >= 6, k
 
 
+# ── the in-betweens (Dec 24 2026, the owner: her kneel and reach popped straight from standing to the pose and back):
+# every pose of hers that kneels gets the half crouch as a step before its kneel and after it (unless the pose ends
+# with her on the ground: a death in `then`, or a step that is itself a fall), and every reach gets the arm half up.
+# Each in-between is its own short step, so every deed keeps its step and its `at_frame` (nothing shifts); a pose of
+# props (at a fixed spot) gets a prop of the in-between at the same spot and facing, a pose of her own sets gets the
+# set. Presentation only: nothing a move reads, so the soft-lock proof is unchanged.
+EASE_SECONDS = 0.15
+EASE_LOW = 'crouch'           # into and out of a kneel
+EASE_HIGH = 'reach_half'      # into and out of a reach
+GROUNDED = {'collapse', 'croc_attack', 'getup', 'sit', 'kneel_line', 'descend', *DEATH_SETS}
+
+
+def _ease_class(step, objs):
+    """'low' (a kneel), 'high' (a reach), 'ground' (a fall or a death: no in-between next to it) or None."""
+    if 'sprite_set' in step:
+        n = step['sprite_set']
+        return 'low' if n == 'kneel' else 'high' if n == 'reach' else 'ground' if n in GROUNDED else None
+    f = os.path.basename(objs.get(step.get('object'), {}).get('sprite', {}).get('file', ''))
+    if f.startswith('nell_kneel') and 'line' not in f:
+        return 'low'
+    if f.startswith(('nell_reach_high', 'nell_offer')):
+        return 'high'
+    return None
+
+
+def ease_poses(adventure):
+    objs = {o['id']: o for o in adventure['objects']}
+    views_of = {oid: v for v in adventure['views'] for oid in v['objects']}
+    made = {}
+
+    def tween(step, kind):
+        name = EASE_LOW if kind == 'low' else EASE_HIGH
+        if 'sprite_set' in step:
+            return {'sprite_set': name, 'seconds': EASE_SECONDS}
+        src = objs[step['object']]
+        pid = f"{src['id']}_{name}"
+        if pid not in made:
+            sp = src['sprite']
+            left = os.path.basename(sp['file']).endswith('_l.png') != bool(sp.get('flip'))
+            o = json.loads(json.dumps(src))
+            o['id'] = pid
+            o['sprite'] = {**S(f'nell_{name}_r', pass_through=True), **{k: sp[k] for k in ('filter', 'layer') if k in sp}}
+            if left:
+                o['sprite']['flip'] = True
+            o['sprite'].pop('talk_overlay', None)
+            adventure['objects'].append(o)
+            objs[pid] = o
+            views_of[src['id']]['objects'].append(pid)
+            made[pid] = o
+        return {'object': pid, 'seconds': EASE_SECONDS}
+
+    done = set()
+
+    def ease(pose):
+        # one pose dict can sit in several interactions (the snake's death, shared): eased once
+        if pose.get('hide_player') is False or id(pose) in done:
+            return 0
+        done.add(id(pose))
+        if 'steps' not in pose and 'sprite_set' in pose:
+            pose['steps'] = [{k: pose.pop(k) for k in ('sprite_set', 'seconds', 'sound', 'effects', 'at_frame') if k in pose}]
+        steps = pose.get('steps', [])
+        kinds = [_ease_class(st, objs) for st in steps]
+        if not any(k in ('low', 'high') for k in kinds):
+            return 0
+        down = 'game_over' in json.dumps(pose.get('then', []))
+        out = []
+        for i, (st, k) in enumerate(zip(steps, kinds)):
+            prev = kinds[i - 1] if i else None
+            if k in ('low', 'high') and prev != k and prev != 'ground':
+                out.append(tween(st, k))
+            out.append(st)
+            nxt = kinds[i + 1] if i + 1 < len(steps) else None
+            if k in ('low', 'high') and nxt != k and nxt != 'ground' and not (nxt is None and down) \
+                    and not (k == 'high' and nxt == 'low'):   # a reach then a kneel: the crouch alone between them
+                out.append(tween(st, k))
+        # a thing in her fist for the kneel (HELD_PROP: the tube at the creek) is shown with the kneel, not the whole
+        # pose: in the air at the kneel's hand while she is still on her way down it floated
+        held = [x for x in pose.get('also', []) if x in HELD_PROP.values()]
+        if held:
+            pose['also'] = [x for x in pose['also'] if x not in held]
+            if not pose['also']:
+                del pose['also']
+            first = next(i for i, k in enumerate(kinds) if k == 'low')
+            steps[first]['effects'] = [*[SHOW(x) for x in held], *steps[first].get('effects', [])]
+            last = len(out) - 1 - next(i for i, st in enumerate(reversed(out)) if st in steps and kinds[steps.index(st)] == 'low')
+            if last + 1 < len(out) and out[last + 1] not in steps:      # the crouch on her way back up
+                out[last + 1]['effects'] = [HIDE(x) for x in held]
+            pose['then'] = [*[HIDE(x) for x in held], *pose.get('then', [])]
+        pose['steps'] = out
+        return 1
+
+    n = 0
+
+    def walk(x):
+        nonlocal n
+        if isinstance(x, dict):
+            if x.get('type') == 'play_pose':
+                n += ease(x)
+            for v in list(x.values()):
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk([adventure['objects'], adventure['views'], adventure.get('events', []), adventure['setting'], adventure['items']])
+    assert n >= 50, n
+    return n
+
+
 def pose_mouths(adventure):
     """Her mouth on every pose she speaks from (polish round 1, Ground Rule 27): the talk_overlay blocks that
     build_pose_talk.py drew by code on each pose sheet, put on each sprite set and pose prop drawn from that sheet."""
@@ -3991,8 +4106,9 @@ if __name__ == '__main__':
     pose_props(adventure)
     item_lines(adventure)
     REACTED = react_pass(adventure)
-    pose_mouths(adventure)
     snake_warn_stage(adventure)
+    ease_poses(adventure)
+    pose_mouths(adventure)
     food_flags(adventure)
     named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)
