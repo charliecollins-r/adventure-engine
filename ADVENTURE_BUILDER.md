@@ -32,7 +32,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 14. [Audio](#audio)
 15. [Phases](#phases)
 16. [Win & Lose Conditions](#win--lose-conditions) · [Secrets for Replay](#secrets-for-replay)
-17. [Advanced Features](#advanced-features): keypads, tutorial, dialogue, the character, walking, meters and hunters, [Words on Screen](#words-on-screen), [Poses and Staging](#poses-and-staging), [Endings](#endings), [Young Players and Pixel Art](#young-players-and-pixel-art), [Your Adventure's Card](#your-adventures-card), events, hints, status line, hiding
+17. [Advanced Features](#advanced-features): keypads, tutorial, dialogue, the character, walking, meters and hunters, [Words on Screen](#words-on-screen), [Poses and Staging](#poses-and-staging), [Endings](#endings), [Gentle Games and Pixel Art](#gentle-games-and-pixel-art), [Your Adventure's Card](#your-adventures-card), events, hints, status line, hiding
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
 20. [Packaging and Sharing](#packaging-and-sharing)
@@ -341,7 +341,7 @@ Create `adventures/my-first-escape/adventure.json`:
 
 | Adventure | What to learn from it | Start with |
 |---|---|---|
-| **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
+| **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One gentle room, no deaths: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
 | **Blackmarsh Supermax** (`adventures/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
 | **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a three-zone maze of 25 hand-shaped rooms with a breath meter, a knocked rhythm and a hunter | `FEATURES.md`, `REVAMP.md` |
 | **Follow the Water** (`adventures/follow-the-water/`) | The house style in 480x270 pixel art and the model opening: fifteen screens, Water and Energy meters, warned deaths staged on the hero where she stands, creatures that come and go (`enter`/`leave`), footsteps by floor | `design.md`, `scripts/build_adventure.py` |
@@ -1495,7 +1495,7 @@ Settings for the subtitles, all in `setting`:
 |---|---|---|
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
-| `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
+| `subtitle_scale` | `1` | Bigger text (Tilly: 1.3) |
 | `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor) |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
@@ -1579,9 +1579,9 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - A win shows a bright card with the score, the ending's `image` framed at the top, and confetti (`celebrate: false` turns it off; `true` gives a joke death some).
 - A death shows the dark curtain, with `image` as its backdrop if you give one, its own `sound`, and **Undo last move**, **Restart** and **Main menu**. Write the `reason` as a classic adventure punchline with a hint in it.
-- `setting.score_format` words the score line ("{score} of {max} stars!"); extras off the main path are `add_score` with `bonus: true`, shown as their own line (`setting.max_bonus`, `bonus_format`: "Secret giggles found: 2 of 6"; with none found `bonus_none`: "Secret giggles: none yet. There are six hiding up here.", or no line when unset), so a child who wins without them reads "20 of 20 stars!".
+- `setting.score_format` words the score line ("{score} of {max} stars!"); extras off the main path are `add_score` with `bonus: true`, shown as their own line (`setting.max_bonus`, `bonus_format`: "Secret giggles found: 2 of 6"; with none found `bonus_none`: "Secret giggles: none yet. There are six hiding up here.", or no line when unset), so a player who wins without them reads "20 of 20 stars!".
 
-### Young Players and Pixel Art
+### Gentle Games and Pixel Art
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
@@ -2274,7 +2274,7 @@ Codes are 4 to 12 letters and digits 2-9 (no 0 or 1), matched without case, spac
 Unlike `dev_skip`, passwords ship in the package (a `from_dev_skip` is copied in). If a shortcut says tester lines
 ("Skipped to … (testing only)"), copy its effects without the messages instead of `from_dev_skip` (the validator warns).
 Prove a code's own state with `softlock-search.mjs --from-password <id> --goal win` (it builds the state exactly as the
-game does). In a short or young game, `"passwords_banner": false` keeps reached codes out of play: they go to the
+game does). In a short or gentle game, `"passwords_banner": false` keeps reached codes out of play: they go to the
 journal and ☰ → Codes without a banner. Full reference: ADVENTURE_SCHEMA → Passwords.
 
 ### See the puzzle chain: `tools/puzzle-graph.mjs`

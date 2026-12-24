@@ -37,9 +37,18 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
 # Pressed into the dark beside the bowl while Kroll's torch goes by (the independent panel's round 28: "I flatten myself
 # into the dark" was said over him kneeling upright, plainly lit): his low crouch (gus_crouch, side-on toward the bowl)
 # drawn darker than the night room's own filter, in the bowl's shadow. Shown only for that beat (shared.py near miss).
-NEAR_MISS_DARK = "brightness(0.34) saturate(0.55) sepia(0.2) hue-rotate(185deg)"   # cell_night's grade, half as bright
+# Round 30 (the independent panel's round 29: at half the night grade his grey hair and beard read black and his skin
+# brown, a different man, crouched on the lit floor): the night grade with only its value dropped, by as much as the
+# painting's own floor drops from the light's pool to the shadow right of the bowl (about 86 to 70: 0.62 x 0.81 = 0.5),
+# hue and saturation as the room's; and he crouches in that shadow, between the bowl and the door's wall, turned to the
+# bowl (flip: the sheet faces right).
+# Round 31 (the independent panel's round 30: right of the bowl his boots sat in the door's yellow strip, and his hair
+# still read near black): he crouches on the bowl's far side from the door, in the shadow under the sink, turned to the
+# bowl and the door as if peeking round it (the sheet as drawn, facing right), and the sheet is gus_crouch_dark
+# (build_reactions.py: his grey hair lifted so the grade leaves it grey).
+NEAR_MISS_DARK = "brightness(0.5) saturate(0.7) sepia(0.2) hue-rotate(185deg)"   # cell_night's grade at the shadow's value
 add(obj("gus_crouch_dark", "Gus", "Me.", *NEAR_MISS_AT, 182, int(128 * 2.0 / 0.75), [], visible=False, color=PERSON,
-        sprite=sp("gus_crouch", 91, 128, 1, 0, 2.0, pass_through=True, filter=NEAR_MISS_DARK, **gus_talk("gus_crouch"))))
+        sprite=sp("gus_crouch_dark", 91, 128, 1, 0, 2.0, pass_through=True, filter=NEAR_MISS_DARK, **gus_talk("gus_crouch"))))
 
 # ── the guards' faces at the door window ──
 # Sierra style: only the painted slit shows them (5 x 47 game px, build_people.py); in conversation their talking head
@@ -51,9 +60,9 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
 
 # Kroll bent to the night door's food slot (the independent panel's round 26: the window's 5-pixel sliver read as a
 # slit even with the camera pushed in): his cap brim and mirrored lenses fill the slot's opening, lit by the night and
-# his torch (build_reactions.py kroll_slot, from his own whole-figure sheet). Shown only in Ring of Steel and Count Off.
+# his torch (build_reactions.py kroll_slot, drawn by hand on the game's grid since round 30). Shown only in Ring of Steel and Count Off.
 add(obj("kroll_slot", "Kroll", "Kroll, at the food slot.", 830, 405.3, 36, 51, [], visible=False, color=PERSON,
-        sprite=sp("kroll_slot_night", 36, 38, scale=1.0, pass_through=True, filter="none")))   # graded in its pixels (build_reactions.py kroll_slot: the night filter, his torch below), read at twice the density (round 29)
+        sprite=sp("kroll_slot_night", 18, 19, pass_through=True, filter="none")))   # graded in its pixels (the night's colours, his torch below), drawn on the game's grid so the 3x push shows the door's pixels (build_reactions.py kroll_slot, round 30)
 
 # Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
 # his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,

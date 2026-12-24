@@ -34,7 +34,7 @@ test('new-adventure: the plain scaffold validates with no errors, a placeholder 
   assert.match(run(['tools/validate-adventure.mjs', join(dir, 'adventure.json')]), /^0 error\(s\)/m);
   assert.match(readFileSync(join(dir, 'design.md'), 'utf8'), /## Deaths\n\nNone yet\. Every death needs a warning/);
   run(['tools/new-adventure.mjs', 'scaf-young', '--title', 'Scaf Young', '--audience', 'young', '--out-dir', out]);
-  assert.match(readFileSync(join(out, 'scaf-young', 'design.md'), 'utf8'), /## Deaths\n\nNone, ever: this game is for young players/);
+  assert.match(readFileSync(join(out, 'scaf-young', 'design.md'), 'utf8'), /## Deaths\n\nNone, ever: this is a gentle game/);
 });
 
 test('new-adventure --template showcase: only the hover loop and the opening (the builder\'s to make) fail the showcase checklist', { timeout: 180000 }, () => {

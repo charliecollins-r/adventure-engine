@@ -14,7 +14,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
     # one warning, then the death
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
         # said in the hall first; the steel is found, or the cell comes up, once his line is said (walk_back, shared.py)
-        walk_back("Done. Walk me back.", [HIDE("cornbread_tray")], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
+        walk_back("Done. Walk me back.", [HIDE("cornbread_tray"), HIDE("cornbread_tray_empty")], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
             # walked (the independent panel's round 24): he goes to the arch with the steel on him, it goes off as he
@@ -104,7 +104,11 @@ def TRAY_SLIDE():
     return [MOVE_OBJ("cornbread_tray", [TRAY_FROM], 0), SHOW("cornbread_tray"), MOVE_OBJ("cornbread_tray", [TRAY_TO], 0.9)]
 
 def SLID():
-    return [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
+    # round 30 (the independent panel's round 29: "Tank eats a square while the tray keeps its own"): the slid tray gives
+    # way to the bare one as Tank's chew starts on the first line (reactions.py SAID: the chew, then the nod); a deed, so
+    # in the first beat with the line, never a later one
+    return [HIDE("cornbread_tray"), SHOW("cornbread_tray_empty"),
+            M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
             M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]
 
 # Food Fight's card (round 26: "cornbread" and "Tank" were each said three times; reworded and re-recorded by David)
@@ -168,6 +172,10 @@ _punch["layer"] = "front"
 # the cornbread's tray, slid down Tank's table (TRAY_SLIDE): shown from the slide until he walks back to the cell
 add(obj("cornbread_tray", "", "", TRAY_FROM[0], TRAY_FROM[1], 60, 24, [], visible=False,
         sprite=sp("cornbread_tray", 30, 9, pass_through=True)))
+# the same tray bare in front of Tank (round 30, the panel's round 29: he ate a square while the tray kept its own): it
+# takes the slid tray's place as Tank chews over his line about the old man (reactions.py SAID), until the walk back
+add(obj("cornbread_tray_empty", "", "", TRAY_TO[0], TRAY_TO[1], 60, 24, [], visible=False,
+        sprite=sp("cornbread_tray_empty", 30, 9, pass_through=True)))
 # Tank's stack of cornbread, between his hands on the table (his Look says it is there: build_reactions.py STACK);
 # always shown, clicks go through to Tank
 STACK_AT = (146, 528)
@@ -239,13 +247,18 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
 WALK_IN_S = 2.0
 # Round 29 (the independent panel's round 28: the meal's locked stretch): Dunleavy's tip (TANK_TIP, cell.py) is said
 # here, behind him in the doorway, as Gus walks in toward the man it names, and Tank's question waits for it.
-FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
-    BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"),
-          DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])),
-    after_said(TANK_TIP, tank_talk(), gap=0.3), locked=True)])]
+# Round 30 (the panel's round 29: Tank's menu came up over Dunleavy's caption, two portraits at once): the question waits
+# 0.7 s after the tip's voice, past its caption's half-second hold, and the player holds any menu while a caption is up.
+# Round 32 (the panel's round 31): "Not yet." is answered once, at the door (cell.py forced_chow); the hall's "Clock's
+# running." after it said the same thing again, so it and its flag are gone.
+def _first_meal():
+    walk = DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])
+    return SEQ(BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"), walk),
+               after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)
+FIRST_MEAL = [IF([F("chow_left", "2")], [_first_meal()])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_tray_empty", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
@@ -261,20 +274,25 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # turned to us for his closing lines (the independent panel's round 25, Ground Rule 27: all four were said with his
     # back turned): his front idle frame, then his right arm up with the king (build_marsh.py gus_wade, drawn in code),
     # his own mouth moving on his voice; chase.py swaps him in as the first line starts
-    add(obj("gus_wade", "Gus", "Me, knee-deep in the marsh.", 789, 610, 136, 229, [], color=PERSON, visible=False,
-            sprite=sp("gus_wade", 68, 86, 2, 0, pass_through=True,
+    # Round 32: the king raised a head higher in a closed fist; the sheet has 24 rows of headroom on top (build_marsh.py
+    # raise_king), so it is 110 rows tall and the mouth sits 24 rows lower in it
+    add(obj("gus_wade", "Gus", "Me, knee-deep in the marsh.", 789, 610, 136, 293, [], color=PERSON, visible=False,
+            sprite=sp("gus_wade", 68, 110, 2, 0, pass_through=True,
                       frame_when=[{"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}],
                       talk_overlay={"file": "sprites/gus_wade_mouth.png", "frame_width": 3, "frame_height": 2, "shapes": 3,
-                                    "columns": 2, "anchor": [[32, 19], [32, 19]]})))
+                                    "columns": 2, "anchor": [[32, 43], [32, 43]]})))
     add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to
-    # the drone, so the drone's light read as pointed at the tower; round 29), in front of him, as painted (no grade)
-    _cone = add(obj("marsh_drone_cone", "", "", 774, 480, 140, 168, [], visible=False,
-                    sprite=sp("marsh_drone_cone", 70, 63, pass_through=True, filter="none")))
-    _cone["layer"] = "front"
+    # the drone, so the drone's light read as pointed at the tower; round 29), as painted (no grade). Round 30 (the
+    # independent panel's round 29: in front of him it was a grey veil over his face, cut straight across his chest):
+    # behind him (first in the view's objects: the marsh has no floor, so its sprites are drawn in list order; the floor
+    # layer says the same wherever there is one), warm, down round him to the water and thinning out there
+    _cone = add(obj("marsh_drone_cone", "", "", 778, 629, 204, 317, [], visible=False,
+                    sprite=sp("marsh_drone_cone", 102, 119, pass_through=True, filter="none")))
+    _cone["layer"] = "floor"
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
-                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "gus_wade", "marsh_drone", "marsh_drone_cone"],
+                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["marsh_drone_cone", "gus_king", "gus_wade", "marsh_drone"],   # the light first: behind him (no floor here, so drawn in this order)
                   "hints": [H("You made it. Nothing left to do but stand in the water and watch the sun come up.")],
                   "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
                   "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn

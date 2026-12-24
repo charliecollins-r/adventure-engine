@@ -25,10 +25,12 @@ ending can move:
                             build_props.py) without the sock it carried into the yard.
   sprites/marsh_drone_cone.png   the drone's light down onto him (round 29, the independent panel's round 28: the
                             painted tower's searchlight ran to the drone, so its "light" pointed at the tower, not at Gus):
-                            drawn in code on the game grid, a dithered pale cone from under the drone at DRONE_DIP (the end
-                            of its loop, below the tower's beam) down over his raised hand and head; shown as the loop ends.
+                            drawn in code on the game grid, a dithered warm cone from under the drone at DRONE_DIP (the end
+                            of its loop, below the tower's beam) down round him to the water, thinning out as it falls,
+                            drawn behind him (round 30); shown as the loop ends.
   backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus (arms down), the drone at its dip and its
-                            light pasted at their places in the game (each sprite pixel drawn 4x4, as in the game).
+                            light pasted at their places in the game (each sprite pixel drawn 4x4, as in the game), the light behind him and
+                            the sprites graded with the marsh's sprite_filter, as the game draws them (round 30).
   backgrounds/ending_marsh_card_king.webp   the same with the king held high (the card when he carried the king out).
 Run from the adventure folder, after build_backgrounds.py and build_props.py. Prints the sprite fields for the generator.
 """
@@ -47,8 +49,9 @@ GUS_AT = (790, 610)                       # bottom centre (the waterline), 960x7
                                           # point, the tower beyond him (the marsh redrawn Dec 19 2026)
 DRONE_AT = (690, 160)                     # the drone hovering over him (bottom centre), 960x720
 DRONE_DIP = (770, 312)                    # where its loop ends, low over him and under the tower's painted beam (parts/chase.py DRONE_LOOP)
-CONE_BASE = (388, 180, 32)                # the light's foot, game px: its middle, its row (his chest), its half-width
-CONE_INK = (255, 238, 196)                # the dawn's pale warm white
+CONE_BASE = (392, 236, 46)                # the light's foot, game px: its middle, its row (the water past his waterline), its half-width
+CONE_INK = (255, 222, 168)                # warm, toward the dawn's gold (round 30: the pale white read as a grey veil)
+SPRITE_FILTER = (0.72, 0.8, 0.25)         # the marsh view's sprite_filter (parts/chow_hall.py): brightness, saturate, sepia
 
 def king_frames():
     a, mask = B.keyed(KING_RAW)
@@ -136,7 +139,50 @@ def wade_frames(height):
     by, bx = KING_IN_HAND
     ph, pw = piece.shape[:2]
     B.paste(raised, piece, bx - pw // 2, by - ph)
-    return [f[WADE_TOP:WADE_TOP + height].copy() for f in (idle, raised)]
+    return raise_king([f[WADE_TOP:WADE_TOP + height].copy() for f in (idle, raised)], piece)
+
+# Round 32 (the independent panel's round 31: held at his ear with a spread hand, "he waves at the drone rather than
+# holding a piece up to its camera"): the forearm and hand lifted KING_LIFT rows (a head higher: the fist at his
+# crown), the forearm stretched at FOREARM_CUT, the open hand replaced by a closed fist drawn in code (FIST) with the
+# king standing in it, its foot behind the fingers. Both frames get KING_LIFT rows of headroom on top (the sheet's
+# anchor is its bottom centre, so he stands where he did).
+KING_LIFT = 24        # rows the fist goes up
+FOREARM_CUT = 44      # the forearm's row (in the cut frame) that is repeated to stretch it
+ARM_COLS_LIFT = 14    # columns left of this hold the raised forearm and hand (his sleeve's orange stays put)
+WRIST = 32            # the lifted wrist's row: above it, only the fist and the king
+FIST_X = 1            # the fist's left column
+FIST = ["..kkkkkkkk..",
+        ".kHsHsHsHsk.",
+        "kssksskssksk",
+        "kHssssssssk.",
+        "kdssssssssk.",
+        "kddsssssssk.",
+        ".kdsssssssk.",
+        "..kdssssssk."]
+FIST_INK = {"k": (40, 34, 40), "H": (222, 170, 134), "s": (205, 147, 112), "d": (158, 110, 86)}   # his arm's own skin
+
+def raise_king(frames, piece):
+    L = KING_LIFT
+    pad = lambda f: np.concatenate([np.zeros((L, f.shape[1], 4), np.uint8), f])
+    idle, raised = (pad(f) for f in frames)
+    reg = raised[:FOREARM_CUT + L, :ARM_COLS_LIFT]
+    rgb = reg[..., :3].astype(int)
+    sleeve = (rgb[..., 0] > 150) & (rgb[..., 0] - rgb[..., 2] > 110) & (rgb[..., 1] < 150)
+    arm = np.where(sleeve[..., None], 0, reg).astype(np.uint8)
+    lifted = np.zeros_like(reg)
+    lifted[:FOREARM_CUT] = arm[L:FOREARM_CUT + L]
+    lifted[FOREARM_CUT:FOREARM_CUT + L] = arm[FOREARM_CUT + L - 1]
+    raised[:FOREARM_CUT + L, :ARM_COLS_LIFT] = np.where(sleeve[..., None], reg, lifted)
+    raised[:WRIST, :ARM_COLS_LIFT] = 0                    # the open hand and the old king
+    fh, (ph, pw) = len(FIST), piece.shape[:2]
+    top = WRIST - fh
+    B.paste(raised, piece, FIST_X + len(FIST[0]) // 2 - pw // 2, top - ph + 2)
+    for y, row in enumerate(FIST):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                raised[top + y, FIST_X + x] = (*FIST_INK[ch], 255)
+    assert not raised[0].any(), "raise_king: the king leaves the frame"
+    return [idle, raised]
 
 def drone_frames():
     sheet = np.asarray(Image.open('sprites/source/drone.png').convert('RGBA'))
@@ -144,10 +190,15 @@ def drone_frames():
     body = next(y for y in range(sheet.shape[0] - 1, -1, -1) if (sheet[y, :, 3] > 0).sum() > 0.5 * fw) + 1
     return [sheet[:body, i * fw:(i + 1) * fw] for i in range(2)], fw, body
 
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
+
+
 def drone_cone():
-    """The drone's light, game px: a cone from under the drone at DRONE_DIP to CONE_BASE, flat translucent pixels in a
-    two-level checker (pixel art: no soft gradient), a little stronger toward the drone. Returns (rgba, bottom centre in
-    960x720 units)."""
+    """The drone's light, game px: a cone from under the drone at DRONE_DIP down to the water at CONE_BASE, flat
+    translucent pixels in a two-level checker (pixel art: no soft gradient), thinned out by an ordered dither as it
+    falls, so it fades into the water with no edge. It is drawn behind him (layer floor, parts/chow_hall.py): the light
+    stands round his figure, never over his face (round 30, the independent panel's round 29: drawn in front, it was a
+    grey checker veil over his face with a straight cut across his chest). Returns (rgba, bottom centre in 960x720 units)."""
     ax, ay = DRONE_DIP[0] / UX, DRONE_DIP[1] / UY
     bx, by, half = CONE_BASE
     top, H = int(round(ay)), int(round(by - ay))
@@ -157,11 +208,32 @@ def drone_cone():
     for y in range(H):
         t = (y + 0.5) / H
         cx, hw = ax + (bx - ax) * t - left, 1.5 + (half - 1.5) * t
+        density = 1.1 - t                                  # every pixel near the drone, none at the water
         for x in range(W):
-            if abs(x + 0.5 - cx) <= hw:
+            d = abs(x + 0.5 - cx)
+            edge = 1.0 if d <= hw - 3 else max(0.0, (hw - d) / 3)   # its sides thin out too, over three pixels
+            if d <= hw and BAYER[y % 4, x % 4] < density * edge:
                 strong = (x + y) % 2 == 0
-                f[y, x] = (*CONE_INK, int(round((96 if strong else 56) * (1.25 - 0.5 * t))))
+                f[y, x] = (*CONE_INK, int(round((92 if strong else 58) * (1.2 - 0.4 * t))))
     return f, ((left + W / 2) * UX, (top + H) * UY)
+
+
+def graded(f):
+    """A sprite as the game draws it in the marsh (its view's sprite_filter, CSS brightness, saturate, sepia, in order),
+    for the win card: the card's drone and Gus match the game's (round 30: the card's drone was light grey, the game's
+    near black)."""
+    b, s, a = SPRITE_FILTER
+    rgb = f[..., :3].astype(float) * b
+    rgb = np.clip(rgb, 0, 255)
+    sat = np.array([[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
+                    [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
+                    [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]])
+    rgb = np.clip(rgb @ sat.T, 0, 255)
+    sep = (1 - a) * np.eye(3) + a * np.array([[0.393, 0.769, 0.189], [0.349, 0.686, 0.168], [0.272, 0.534, 0.131]])
+    rgb = np.clip(rgb @ sep.T, 0, 255)
+    out = f.copy()
+    out[..., :3] = np.round(rgb).astype(np.uint8)
+    return out
 
 
 def blend(card, f, x0, y0):
@@ -187,7 +259,7 @@ if __name__ == '__main__':
     mouth = np.asarray(Image.open('sprites/gus_idle_mouth.png').convert('RGBA'))[:, :3]
     Image.fromarray(np.concatenate([mouth, mouth], axis=1), 'RGBA').save('sprites/gus_wade_mouth.png')
     wx = GUS_AT[0] + (WW / 2 - WW // 2 - 0.5) * UX
-    print(f'gus_wade: frame {WW}x{WH}, 2 columns, position ({wx:.1f}, {GUS_AT[1]}), scale 2.0, mouth at [32, {22 - WADE_TOP}]')
+    print(f'gus_wade: frame {WW}x{WH}, 2 columns, position ({wx:.1f}, {GUS_AT[1]}), scale 2.0, mouth at [32, {22 - WADE_TOP + KING_LIFT}]')
     drones, dw, dh = drone_frames()
     Image.fromarray(np.concatenate(drones, axis=1), 'RGBA').save('sprites/marsh_drone.png')
     print(f'marsh_drone: frame {dw}x{dh}, 2 columns, position {DRONE_AT}, scale 2.0')
@@ -205,11 +277,12 @@ if __name__ == '__main__':
     # player who left the king behind, the king held high (the sheet's last frame, as the ending holds it) for one
     # who carried it out
     # since round 25 the cards show him as the ending leaves him: turned to us (gus_wade), arms down or the king up
+    # as the game layers them (round 30): the light behind him, then Gus and the drone graded as the marsh grades them
     for frame, name in ((wade[0], 'ending_marsh_card'), (wade[-1], 'ending_marsh_card_king')):
         card = marsh.copy()
-        put(frame, wx, GUS_AT[1])
         big = np.repeat(np.repeat(cone, 4, 0), 4, 1)
         blend(card, big, int(round(cone_at[0] * 2 - big.shape[1] / 2)), int(round(cone_at[1] * 1.5)) - big.shape[0])
-        put(drones[0], *DRONE_DIP)
+        put(graded(frame), wx, GUS_AT[1])
+        put(graded(drones[0]), *DRONE_DIP)
         Image.fromarray(card[..., :3]).save(f'backgrounds/{name}.webp', lossless=True)
         print(f'wrote backgrounds/{name}.webp')

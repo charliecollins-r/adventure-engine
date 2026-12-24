@@ -268,7 +268,7 @@ adventure["metadata"]["lint"]["accept"] = {
     "exits-answer-different-verbs": {"count": 2, "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"},
 }
 # the day faces at the door window (and Kroll's at the night slot) are read at two sheet pixels a game pixel (art.py face_sp, round 21)
-adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES + ("kroll_slot_night",)}   # and Kroll at the night slot (round 29)
+adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}   # (Kroll at the night slot is on the game's grid again since round 30)
 # one spelling: American, the setting's (tools/lint/locale.mjs)
 adventure["metadata"]["lint"]["locale"] = "en-US"
 # every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)

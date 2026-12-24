@@ -495,13 +495,20 @@
       ]
     },
     "c_cell_door_10": {
-      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
+      "text": "Cuffs through the slot, two buzzing doors, and then: the chow hall.",
       "file": "audio/voice/c_cell_door_10.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_cell_door_10",
           "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy. (the take cut at its pause after \"the chow hall.\": the room's description left to the room, the independent panel's round 27)",
+          "end": 1.55
+        },
+        {
+          "voice": "gus",
+          "take": "c_cell_door_10",
+          "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy. (the take cut at its pause after \"the chow hall.\": the room's description left to the room, the independent panel's round 27) (round 30, the independent panel's round 29: the meal's halves still about 23 s each: \"the long walk past the other cells, a sally port,\" cut at its pauses too)",
+          "start": 4.95,
           "end": 8.1
         }
       ]
@@ -6245,6 +6252,19 @@
         }
       ]
     },
+    "k3_night_feet_catch": {
+      "text": "\"On your feet at two a.m., Mulvaney?\"",
+      "file": "audio/voice/k3_night_feet_catch.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_18_others",
+          "prompt": "[hard, clipped, a flashlight in your face] \"On your feet at two a.m., Mulvaney?\" (round 32: the warning's opening cut from its take for Bed Check's catch)",
+          "start": 5.7,
+          "end": 7.83
+        }
+      ]
+    },
     "y3_054": {
       "text": "\"Every day's a nice day you're still breathing, son.\"",
       "file": "audio/voice/y3_054.mp3",
@@ -8332,7 +8352,7 @@
       ]
     },
     "b7_gus_slip": {
-      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
       "file": "audio/voice/b7_gus_slip.mp3",
       "parts": [
         {
@@ -8344,8 +8364,15 @@
         {
           "voice": "gus",
           "take": "b7_gus_slip",
-          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch)",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch) (round 30, the independent panel's round 29: \"D-14,\" cut at its pauses too)",
           "start": 5.15,
+          "end": 6.48
+        },
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch) (round 30, the independent panel's round 29: \"D-14,\" cut at its pauses too)",
+          "start": 7.7,
           "end": 10.0
         },
         {

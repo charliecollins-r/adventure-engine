@@ -1,277 +1,290 @@
 {
- "adventure": "blackmarsh",
- "title": "Blackmarsh Supermax",
- "date": "2026-12-24",
- "commit": "a679fa4",
- "round": 28,
- "panel": 5,
- "status": "red",
- "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.4+ average",
- "reviewers": "An independent five-reviewer panel (not the building agent) at a679fa4 (critic, player, designer, director, builder), with a Polish Lead's pass beside it, not counted. Material: play.cjs --mouse (162 steps, win, 0 route or page errors), --early-click on toilet, cell_door:hand and bunk:hand (all OK), the 77-stop tour in three chunks (0 errors) with its death films, intro.cjs (30.9 s, all passed), script_dump, audio_facts, voice.py --report, the validator --showcase and --strict, route-check, and the proof's cache status.",
- "average": 9.32,
- "why": "Red at 9.32 (round 27: 9.28) against a 9.4+ target. Round 27's list landed: no pose-mouth advisory left (lines moved into the poses' then and mouths drawn by code), a 30x9 tray from under his hand, a flat ball that squashes without lifting, a whole-number zoom on Kroll's slot, the Lights Out warning under the cage, early clicks held, the moth off the fan, the meal about 10 s shorter. Found: the meal still about 45 s locked, Kroll's slot face crisp but unreadable, the Lights Out death left at the old spot with no reach, 'flatten into the dark' over a lit kneel, Tank's cornbread stack missing, design.md stale, the proof stale.",
- "ceiling": {
-  "without_owner": 9.45,
-  "with_owner": 9.55,
-  "note": "Round 29: the meal's lock, Kroll's face, the Lights Out death, the near miss, the cornbread and the proof are the agent's; the recorded cues and the catch-all voices wait for the owner's go."
- },
- "personas": [
-  {
-   "persona": "critic",
-   "score": 9.35,
-   "potential": 9.5,
-   "ready": false,
-   "verdict": "Independent panel. Gus now talks on screen through every pose (no pose-mouth advisory left), the tray reads, and the ball sits flat. A skeptic still catches words the picture contradicts: 'flatten myself into the dark' over a lit kneel, Tank's missing cornbread stack, and a slot face that doesn't read as a face.",
-   "improvements": [
-    {
-     "title": "'I flatten myself into the dark beside the bowl' over a lit kneel",
-     "summary": "tour cell-night-kroll-near-miss: the line says he flattens into the dark while the torch walks across the bunk, but he kneels upright in front of the toilet, plainly lit, and no torch beam shows in the frame.",
-     "where": "parts/cell.py vent_grille near miss (Kroll's pass between saws)",
-     "fix": "Play the lie-flat or crouch set beside the bowl, dim him with a sprite_filter for that beat, and show the torch crossing the bunk as the line says it.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "Tank's 'stack of cornbread' isn't on his table",
-     "summary": "Look at Tank: 'a stack of cornbread in front of him donated by everyone with sense'. play shot 092: his table is bare, and the slid tray fades out on arrival (hide_at_end), so even Gus's piece is gone a second later. The new 30x9 tray reads well while it slides.",
-     "where": "parts/chow_hall.py TRAY_SLIDE (hide_at_end), tank / table art in build_reactions.py",
-     "fix": "Draw a small stack of cornbread squares in front of Tank (stateless, always on), and let the slid tray stop and stay for the meal.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "Kroll's slot face is crisp now but still a smudge",
-     "summary": "Count Off film frame 4: the zoom is a whole 2x and sharp, but the 18x19 face fills about 110x90 screen px at the right edge of the frame (the camera clamps the slot off-centre); cap, lenses and moustache don't read, and the skin still sits warm against the blue night.",
-     "where": "scripts/build_reactions.py kroll_slot (kroll_slot_night), parts/shared.py count_off and parts/cell.py vent_grille zoom_on(DOOR_SLOT, 2)",
-     "fix": "Read his face at twice the density (as the door-window faces were in round 21) so the slot shows a 36x38 face, push the grade further to the torch-on-blue palette, and aim the zoom's centre where the clamp leaves the slot mid-frame.",
-     "gain": 0.04,
-     "effort": "M",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "327 lines still captions",
-     "summary": "voice.py --report: 1,696 voiced and 327 not (78 catch-alls, 18 combination misses, the hints and nudges). Every route and payoff line is voiced.",
-     "where": "scripts/voice_cues.json, audio/voice/",
-     "fix": "Record the catch-alls and the combination misses in Gus's voice (about 1,500 credits). Needs the owner's go.",
-     "gain": 0.04,
-     "effort": "M",
-     "who": "owner",
-     "status": "todo",
-     "needs_owner": true
-    }
-   ]
+  "adventure": "blackmarsh",
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-24",
+  "commit": "ec6e5d6",
+  "round": 31,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.4+ average",
+  "reviewers": "An independent five-reviewer panel (not the building agent) at ec6e5d6 (critic, player, designer, director, builder), with a Polish Lead's pass beside it, not counted. Material: play.cjs --mouse (163 steps, 0 route or page errors, win 34 of 34), --early-click toilet and tray:look (both OK), a 'Not yet.' route to the hall with films, route-check (163 steps, win), the 78-stop tour in three chunks (0 page or step errors) plus Count Off and Ring of Steel films, intro.cjs (31.3 s, all passed), script_dump, audio_facts, voice.py --report, the validator --showcase --no-media, chow_paths.py (13/13), a generator rebuild (byte-identical), the proof's cache status (0 of 6) and the last segment searched (176,013 states, exhaustive, 0 soft-locked).",
+  "average": 9.45,
+  "why": "Red at 9.45 (round 30: 9.41) against a 9.4+ target: critic and player 9.5, designer and director 9.45 (all four ready), builder 9.35 on the stale proof. Verified on screen: the Lights Out fist with tines in the cage on a held flash frame, the marsh king raised on its line, Bed Check's warning cut on Kroll's portrait and recorded line, the near-miss crouch out of the door strip, 'Not yet.' answered and remembered, Kroll's slot face warm with aviators, the trays shaded. New: the crouch's hair lift turned Gus white-haired in that frame. Open: the full proof, the slot face's flat lighting, the Bed Check window face, the hand-off line ahead of the walk.",
+  "ceiling": {
+    "without_owner": 9.5,
+    "with_owner": 9.58,
+    "note": "Round 32: the crouch hair, the slot face grade, Bed Check's window, the cuffs line and the marsh lift are the agent's, then make.py prove (which alone moves the builder to ready); recorded night, chase and chow cues and the catch-all voices wait for the owner's go."
   },
-  {
-   "persona": "player",
-   "score": 9.35,
-   "potential": 9.5,
-   "ready": false,
-   "verdict": "Independent panel. The route wins with the real mouse (162 steps, 0 errors, 0 page errors), and early clicks on the toilet, the door and the bunk are held through the opening, then played. The first meal is still about 45 s locked.",
-   "improvements": [
+  "personas": [
     {
-     "title": "The first meal is still about 45 s locked",
-     "summary": "play.cjs --mouse logged 'still busy after 45 s' after 'Done. Take me back.' on day 2: the walk back (4.5 s), the slip (11.0 s), Dunleavy's call (3.7), 'That's not a question' (4.3), Tank's tip (10.5) and the walk (7.9) run as one locked chain before Tank's question: about 10 s shorter than round 27's 55 s, still the longest stretch without a click.",
-     "where": "parts/cell.py forced_chow (SAME_DAY_SLIP_LINE, NOT_A_QUESTION, TANK_TIP, CHOW_WALK)",
-     "fix": "Give the cell back between the slip and the call (unlock after the slip; Dunleavy knocks on the player's next click or after 4 s), or move TANK_TIP onto the hall's first beat over Gus walking in so it plays while he moves.",
-     "gain": 0.05,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
+      "persona": "critic",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "verdict": "Independent panel at ec6e5d6. Round 30's skeptic catches are fixed on screen: the Lights Out spork is in a fist with its tines in the cage's lower bars on the held flash frame, the marsh king is raised on the line, Bed Check cuts its warning on Kroll's portrait. New: the near-miss crouch now gives Gus white hair, the one frame an anti-AI viewer would screenshot ('who is that old man?').",
+      "improvements": [
+        {
+          "title": "The near-miss crouch now has white hair: he reads as a different, older man",
+          "summary": "tour cell-night-kroll-near-miss: the crouch is out of the door strip now (left of the bowl, under the sink), but gus_crouch_dark's hair was lifted to near-white, so under the night grade Gus reads bald and silver-haired, while every other frame of him (night idle, the bunk, the chow hall, the marsh) has a dark crown with grey sides. The intro calls him forty; this frame looks sixty.",
+          "where": "scripts/build_reactions.py (the gus_crouch_dark hair lift); sprites/gus_crouch_dark.png; parts/art.py NEAR_MISS_DARK",
+          "fix": "Lift only the grey temples and keep the crown his dark brown (or exempt the hair pixels from the filter by a mask), then compare the frame beside night-kroll-flashlight's standing Gus at 200%.",
+          "gain": 0.02,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": "Side by side at 4x (gus_crouch.png vs gus_crouch_dark.png): the original has a dark crown with a grey fade; the dark sheet's whole head is pale grey-white. A sprite-identity check (hair/skin palette against the idle sheet) would have caught it."
+        },
+        {
+          "title": "Catch-alls, combination misses, hints and nudges are captions",
+          "summary": "voice.py --report: 1,746 voiced, 346 not; 78 catch-alls and 18 combination misses among them (657 of 830 different lines, 79%); the showcase checklist's catch-all row: 0 of 53.",
+          "where": "audio/voice; scripts/voice_cues.json",
+          "fix": "The owner's catch-all and combination-miss batch (name-free lines first).",
+          "gain": 0.02,
+          "effort": "M",
+          "who": "owner",
+          "status": "todo",
+          "needs_owner": true,
+          "detail": ""
+        },
+        {
+          "title": "The marsh 'hold it up' is at shoulder height, read as a wave",
+          "summary": "tour win-marsh (on the king frame) and the win card: the king is raised, fixed since round 30, but held at his ear with a spread hand, so at a glance he waves at the drone rather than holding a piece up to its camera.",
+          "where": "sprites/gus_wade (frame 1); build_marsh.py",
+          "fix": "Raise the fist and king a head higher with the fingers closed round it (whole-pixel edit), or a two-frame lift.",
+          "gain": 0.005,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        }
+      ]
     },
     {
-     "title": "The Lights Out death isn't staged where or how the warning is",
-     "summary": "Round 27's fix moved only the warning to (428, 600) with a reach. The death (tour death-lights-out film) has no reach and no spork toward the cage: Gus stands at the back wall with the grille between his legs, flash, a shudder, a collapse.",
-     "where": "parts/cell.py ceiling_light use_item (LIGHTS_OUT_STEPS, CAUGHT), parts/shared.py UNDER_CAGE / wet_fingers_warning",
-     "fix": "Put the death through the same traverse to UNDER_CAGE and open LIGHTS_OUT_STEPS with the reach_up set before the flash.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
+      "persona": "player",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "verdict": "play.cjs --mouse: 163 steps, 0 route or page errors, win at 34 of 34; --early-click toilet and tray:look both OK; chow_paths 13 of 13; a 'Not yet.' route reaches the hall with Dunleavy's answer and a remembered line. Bed Check now reads as a catch, not a warning. Left: wrong tries fall to captions, and the hand-off line runs ahead of his walk.",
+      "improvements": [
+        {
+          "title": "Catch-alls, combination misses, hints and nudges are captions",
+          "summary": "voice.py --report: 1,746 voiced, 346 not; 78 catch-alls and 18 combination misses among them (657 of 830 different lines, 79%); the showcase checklist's catch-all row: 0 of 53.",
+          "where": "audio/voice; scripts/voice_cues.json",
+          "fix": "The owner's catch-all and combination-miss batch (name-free lines first).",
+          "gain": 0.02,
+          "effort": "M",
+          "who": "owner",
+          "status": "todo",
+          "needs_owner": true,
+          "detail": ""
+        },
+        {
+          "title": "'Cuffs through the slot, two buzzing doors…' plays while Gus stands still",
+          "summary": "notyet route and play 091: the hand-off line says the cuffs, the doors and the hall while he stands idle mid-cell for about four seconds; only then does he walk to the door and the room changes.",
+          "where": "parts/cell.py forced_chow go() (walk vs the line's beat)",
+          "fix": "Start WALK_OFF on the line (at_voice 0) or say the line as the door clunks.",
+          "gain": 0.01,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "'Not yet.' is answered twice in a row by the same idea",
+          "summary": "notyet route: Dunleavy's 'That's not a question, first night' at the door, then his 'Clock's running.' opens the hall; the door bang under it is heard, not seen (no shake reads on the film). It is remembered now, but still changes nothing a player can use.",
+          "where": "parts/cell.py forced_chow; parts/chow_hall.py FIRST_MEAL",
+          "fix": "Keep one of the two lines, or let the dawdle cost something small (Tank's question asked before Gus reaches the table).",
+          "gain": 0.005,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        }
+      ]
     },
     {
-     "title": "Tank's 'stack of cornbread' isn't on his table",
-     "summary": "Look at Tank: 'a stack of cornbread in front of him donated by everyone with sense'. play shot 092: his table is bare, and the slid tray fades out on arrival (hide_at_end), so even Gus's piece is gone a second later. The new 30x9 tray reads well while it slides.",
-     "where": "parts/chow_hall.py TRAY_SLIDE (hide_at_end), tank / table art in build_reactions.py",
-     "fix": "Draw a small stack of cornbread squares in front of Tank (stateless, always on), and let the slid tray stop and stay for the meal.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
+      "persona": "designer",
+      "score": 9.45,
+      "potential": 9.55,
+      "ready": true,
+      "verdict": "Every death is staged and fair (the films of Lights Out, Bed Check, Count Off and Ring of Steel each show the catch before the card); 'Not yet.' is acknowledged and remembered. Still: the choice is flavour, five of seven cues are chiptune, the proof is stale by plan.",
+      "improvements": [
+        {
+          "title": "'Not yet.' is answered twice in a row by the same idea",
+          "summary": "notyet route: Dunleavy's 'That's not a question, first night' at the door, then his 'Clock's running.' opens the hall; the door bang under it is heard, not seen (no shake reads on the film). It is remembered now, but still changes nothing a player can use.",
+          "where": "parts/cell.py forced_chow; parts/chow_hall.py FIRST_MEAL",
+          "fix": "Keep one of the two lines, or let the dawdle cost something small (Tank's question asked before Gus reaches the table).",
+          "gain": 0.005,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "The score is still synthesized stand-ins",
+          "summary": "The card's credits say 'The music and a few chimes are synthesized stand-ins'; audio_facts lists seven pieces (cell, chow, dawn, escape, night, showers, yard), at least five of them chiptune (round 30's count).",
+          "where": "audio/music_*.mp3",
+          "fix": "Recorded cues for the cell, night, chase and chow at least (owner), credits updated.",
+          "gain": 0.02,
+          "effort": "M",
+          "who": "owner",
+          "status": "todo",
+          "needs_owner": true,
+          "detail": ""
+        },
+        {
+          "title": "The soft-lock proof is stale: 0 of 6 segments",
+          "summary": "--cache-status: all six STALE (never proven) after the chow_dawdled flag and the Bed Check change. A spot-check this round: the last segment (dev_skip 0 → win) is exhaustive at 176,013 states, 0 soft-locked (293 s); route-check (163 steps, win, 34 of 34) and chow_paths (13 of 13) pass, and a 'Not yet.' route reaches the hall.",
+          "where": "make.py prove; scripts/proof_cache.json",
+          "fix": "Run make.py prove (two queues, about 3.5 h) and commit the cache status.",
+          "gain": 0.04,
+          "effort": "L",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.45,
+      "potential": 9.6,
+      "ready": true,
+      "verdict": "The reach is now a real strike (fist, tines in the bars, the flash held), the trays are the table's steel a step down, the marsh king rises on its line, the crouch is out of the door strip. New and rough: the crouch's white hair breaks Gus's identity; Kroll's slot face is warm but a flat bright icon at 3x; at Bed Check his window face is an unreadable smudge.",
+      "improvements": [
+        {
+          "title": "The near-miss crouch now has white hair: he reads as a different, older man",
+          "summary": "tour cell-night-kroll-near-miss: the crouch is out of the door strip now (left of the bowl, under the sink), but gus_crouch_dark's hair was lifted to near-white, so under the night grade Gus reads bald and silver-haired, while every other frame of him (night idle, the bunk, the chow hall, the marsh) has a dark crown with grey sides. The intro calls him forty; this frame looks sixty.",
+          "where": "scripts/build_reactions.py (the gus_crouch_dark hair lift); sprites/gus_crouch_dark.png; parts/art.py NEAR_MISS_DARK",
+          "fix": "Lift only the grey temples and keep the crown his dark brown (or exempt the hair pixels from the filter by a mask), then compare the frame beside night-kroll-flashlight's standing Gus at 200%.",
+          "gain": 0.02,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": "Side by side at 4x (gus_crouch.png vs gus_crouch_dark.png): the original has a dark crown with a grey fade; the dark sheet's whole head is pale grey-white. A sprite-identity check (hair/skin palette against the idle sheet) would have caught it."
+        },
+        {
+          "title": "Kroll's slot face is warm now, but a flat bright icon at 3x",
+          "summary": "tour death-count-off / ring-of-steel films (the 3x push): warm skin, a moustache and two cyan diamonds for aviators on an 18x19 face, lit evenly and brighter than anything in the night cell, so it reads as a pasted emoji rather than a man lit from below by his torch.",
+          "where": "sprites/kroll_slot_night.png (build_reactions.py kroll_slot)",
+          "fix": "Grade the face a step into the night (shadow the top half, keep the torch light only on chin and moustache), darken the lenses to near-black with one glint, and add the torch's rim of light on the slot's lower lip.",
+          "gain": 0.01,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "Bed Check: Kroll is a dark smudge at the window; the portrait does the work",
+          "summary": "tour death-bed-check films 01-03: the warning is cut and his recorded 'That's what I thought.' plays with his portrait (good), but kroll_face at the night window is a grey blur five pixels wide; the line itself, reused from the door conversation, answers nothing Gus said.",
+          "where": "parts/setting.py patrols on_caught (SHOW kroll_face); parts/art.py kroll_face",
+          "fix": "Push in on the window (zoom_on the door as Ring of Steel does) or use the night slot face, and pick a recorded Kroll line that fits a catch (e.g. his 'On your feet at two a.m.' warning's opening) or keep the portrait silent.",
+          "gain": 0.01,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "The marsh 'hold it up' is at shoulder height, read as a wave",
+          "summary": "tour win-marsh (on the king frame) and the win card: the king is raised, fixed since round 30, but held at his ear with a spread hand, so at a glance he waves at the drone rather than holding a piece up to its camera.",
+          "where": "sprites/gus_wade (frame 1); build_marsh.py",
+          "fix": "Raise the fist and king a head higher with the fingers closed round it (whole-pixel edit), or a two-frame lift.",
+          "gain": 0.005,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "The score is still synthesized stand-ins",
+          "summary": "The card's credits say 'The music and a few chimes are synthesized stand-ins'; audio_facts lists seven pieces (cell, chow, dawn, escape, night, showers, yard), at least five of them chiptune (round 30's count).",
+          "where": "audio/music_*.mp3",
+          "fix": "Recorded cues for the cell, night, chase and chow at least (owner), credits updated.",
+          "gain": 0.02,
+          "effort": "M",
+          "who": "owner",
+          "status": "todo",
+          "needs_owner": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.35,
+      "potential": 9.5,
+      "ready": false,
+      "verdict": "Validator --showcase --no-media: 0 errors, 8 accepted warnings, checklist 22 pass / 0 fail / 24 by eye; make.py adventure rebuilds byte-identical (git clean); route-check 163 steps win 34; tour 78 stops in three chunks plus two death films: 0 page or step errors; intro.cjs 31.3 s, all passed; last proof segment exhaustive (176 k, 0 soft-locked). Held back by the stale full proof, and by an art edit (the crouch hair) that no check caught.",
+      "improvements": [
+        {
+          "title": "The soft-lock proof is stale: 0 of 6 segments",
+          "summary": "--cache-status: all six STALE (never proven) after the chow_dawdled flag and the Bed Check change. A spot-check this round: the last segment (dev_skip 0 → win) is exhaustive at 176,013 states, 0 soft-locked (293 s); route-check (163 steps, win, 34 of 34) and chow_paths (13 of 13) pass, and a 'Not yet.' route reaches the hall.",
+          "where": "make.py prove; scripts/proof_cache.json",
+          "fix": "Run make.py prove (two queues, about 3.5 h) and commit the cache status.",
+          "gain": 0.04,
+          "effort": "L",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": ""
+        },
+        {
+          "title": "The near-miss crouch now has white hair: he reads as a different, older man",
+          "summary": "tour cell-night-kroll-near-miss: the crouch is out of the door strip now (left of the bowl, under the sink), but gus_crouch_dark's hair was lifted to near-white, so under the night grade Gus reads bald and silver-haired, while every other frame of him (night idle, the bunk, the chow hall, the marsh) has a dark crown with grey sides. The intro calls him forty; this frame looks sixty.",
+          "where": "scripts/build_reactions.py (the gus_crouch_dark hair lift); sprites/gus_crouch_dark.png; parts/art.py NEAR_MISS_DARK",
+          "fix": "Lift only the grey temples and keep the crown his dark brown (or exempt the hair pixels from the filter by a mask), then compare the frame beside night-kroll-flashlight's standing Gus at 200%.",
+          "gain": 0.02,
+          "effort": "S",
+          "who": "agent",
+          "status": "todo",
+          "needs_owner": false,
+          "detail": "Side by side at 4x (gus_crouch.png vs gus_crouch_dark.png): the original has a dark crown with a grey fade; the dark sheet's whole head is pale grey-white. A sprite-identity check (hair/skin palette against the idle sheet) would have caught it."
+        },
+        {
+          "title": "British spellings in an American con's voiced lines",
+          "summary": "validator locale accept 5: maths ×2, aluminium ×2, jewellery in voiced takes.",
+          "where": "voice batch 6",
+          "fix": "Respell and re-record with the next voice batch.",
+          "gain": 0.005,
+          "effort": "S",
+          "who": "owner",
+          "status": "todo",
+          "needs_owner": true,
+          "detail": ""
+        }
+      ]
     }
-   ]
-  },
-  {
-   "persona": "designer",
-   "score": 9.35,
-   "potential": 9.5,
-   "ready": false,
-   "verdict": "Independent panel. The curve is tighter (the meal cut by about 10 s), and the deals and warnings show on screen; the locked first meal and a Lights Out death that drops the warning's staging are what's left.",
-   "improvements": [
+  ],
+  "not_counted": [
     {
-     "title": "The first meal is still about 45 s locked",
-     "summary": "play.cjs --mouse logged 'still busy after 45 s' after 'Done. Take me back.' on day 2: the walk back (4.5 s), the slip (11.0 s), Dunleavy's call (3.7), 'That's not a question' (4.3), Tank's tip (10.5) and the walk (7.9) run as one locked chain before Tank's question: about 10 s shorter than round 27's 55 s, still the longest stretch without a click.",
-     "where": "parts/cell.py forced_chow (SAME_DAY_SLIP_LINE, NOT_A_QUESTION, TANK_TIP, CHOW_WALK)",
-     "fix": "Give the cell back between the slip and the call (unlock after the slip; Dunleavy knocks on the player's next click or after 4 s), or move TANK_TIP onto the hall's first beat over Gus walking in so it plays while he moves.",
-     "gain": 0.05,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "The Lights Out death isn't staged where or how the warning is",
-     "summary": "Round 27's fix moved only the warning to (428, 600) with a reach. The death (tour death-lights-out film) has no reach and no spork toward the cage: Gus stands at the back wall with the grille between his legs, flash, a shudder, a collapse.",
-     "where": "parts/cell.py ceiling_light use_item (LIGHTS_OUT_STEPS, CAUGHT), parts/shared.py UNDER_CAGE / wet_fingers_warning",
-     "fix": "Put the death through the same traverse to UNDER_CAGE and open LIGHTS_OUT_STEPS with the reach_up set before the flash.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "Five of seven pieces are still chiptune",
-     "summary": "audio/CREDITS.md and audio_facts: night, yard, showers, chow and escape are tools/chiptune.py stand-ins next to the recorded blues theme and dawn cue; the radio's sax is synthesized too.",
-     "where": "audio/music_*.mp3, scripts/music_takes.json, audio/CREDITS.md",
-     "fix": "Record night, chase and chow cues in the theme's key and instruments (ElevenLabs Music, about 2,000 credits). Needs the owner's go.",
-     "gain": 0.04,
-     "effort": "M",
-     "who": "owner",
-     "status": "todo",
-     "needs_owner": true
+      "persona": "polish",
+      "score": 9.3,
+      "verdict": "Recorded beside the panel, not counted: at 200% the Lights Out fist and tines are clean in the cage's bars, the trays sit in the table's steel, the crouch is out of the strip. Still: the crouch's near-white hair against every other Gus, Kroll's slot face a flat bright 18x19 icon with cyan diamond lenses at 3x, his Bed Check window face a grey smudge, the sink's toothbrush reading as a tuft on Gus's head when he stands at the sink at night (night-kroll-flashlight), and the marsh king held at the ear like a wave."
     }
-   ]
-  },
-  {
-   "persona": "director",
-   "score": 9.3,
-   "potential": 9.5,
-   "ready": false,
-   "verdict": "Independent panel. The tray slides, the flat ball squashes under his hands, the pose lines turn to camera and the zoom is crisp; Kroll's slot face is still an unreadable smudge at the frame's edge, the near-miss kneel is lit, and five cues are chiptune.",
-   "improvements": [
-    {
-     "title": "Kroll's slot face is crisp now but still a smudge",
-     "summary": "Count Off film frame 4: the zoom is a whole 2x and sharp, but the 18x19 face fills about 110x90 screen px at the right edge of the frame (the camera clamps the slot off-centre); cap, lenses and moustache don't read, and the skin still sits warm against the blue night.",
-     "where": "scripts/build_reactions.py kroll_slot (kroll_slot_night), parts/shared.py count_off and parts/cell.py vent_grille zoom_on(DOOR_SLOT, 2)",
-     "fix": "Read his face at twice the density (as the door-window faces were in round 21) so the slot shows a 36x38 face, push the grade further to the torch-on-blue palette, and aim the zoom's centre where the clamp leaves the slot mid-frame.",
-     "gain": 0.04,
-     "effort": "M",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "'I flatten myself into the dark beside the bowl' over a lit kneel",
-     "summary": "tour cell-night-kroll-near-miss: the line says he flattens into the dark while the torch walks across the bunk, but he kneels upright in front of the toilet, plainly lit, and no torch beam shows in the frame.",
-     "where": "parts/cell.py vent_grille near miss (Kroll's pass between saws)",
-     "fix": "Play the lie-flat or crouch set beside the bowl, dim him with a sprite_filter for that beat, and show the torch crossing the bunk as the line says it.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "The Lights Out death isn't staged where or how the warning is",
-     "summary": "Round 27's fix moved only the warning to (428, 600) with a reach. The death (tour death-lights-out film) has no reach and no spork toward the cage: Gus stands at the back wall with the grille between his legs, flash, a shudder, a collapse.",
-     "where": "parts/cell.py ceiling_light use_item (LIGHTS_OUT_STEPS, CAUGHT), parts/shared.py UNDER_CAGE / wet_fingers_warning",
-     "fix": "Put the death through the same traverse to UNDER_CAGE and open LIGHTS_OUT_STEPS with the reach_up set before the flash.",
-     "gain": 0.03,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "The marsh drone's light points at the tower, not at Gus",
-     "summary": "play shot 162: 'the drone circles me once and dips', but its light cone runs right to the guard tower while Gus holds the king up to it on the far right.",
-     "where": "scripts/build_marsh.py (drone sprite and its cone)",
-     "fix": "Mirror or re-aim the cone down onto Gus for the king beat.",
-     "gain": 0.02,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "Five of seven pieces are still chiptune",
-     "summary": "audio/CREDITS.md and audio_facts: night, yard, showers, chow and escape are tools/chiptune.py stand-ins next to the recorded blues theme and dawn cue; the radio's sax is synthesized too.",
-     "where": "audio/music_*.mp3, scripts/music_takes.json, audio/CREDITS.md",
-     "fix": "Record night, chase and chow cues in the theme's key and instruments (ElevenLabs Music, about 2,000 credits). Needs the owner's go.",
-     "gain": 0.04,
-     "effort": "M",
-     "who": "owner",
-     "status": "todo",
-     "needs_owner": true
-    }
-   ]
-  },
-  {
-   "persona": "builder",
-   "score": 9.25,
-   "potential": 9.45,
-   "ready": false,
-   "verdict": "Independent panel. The validator is clean under --strict (8 warnings, all accepted), pose-mouth is at zero, route-check, the tour (77 stops, 0 errors), intro.cjs (30.9 s, all passed) and --early-click all pass. The proof is stale on all six segments and design.md lags the build.",
-   "improvements": [
-    {
-     "title": "The soft-lock proof is stale: 0 of 6 segments",
-     "summary": "softlock-search --cache-status: all six milestone segments STALE (never proven at this logic). Planned to run before release; route-check still wins (162 steps, 34 points).",
-     "where": "scripts/make.py prove, scripts/proof-cache.json",
-     "fix": "Run make.py prove (two queues, about 3.5 hours) before release and commit the cache.",
-     "gain": 0.04,
-     "effort": "L",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "design.md lags the build",
-     "summary": "design.md has no section for a679fa4's work and still says 'the ball bounces under his hands' (it now squashes); the 'Gus 20% bigger' next step is still listed as open with no status.",
-     "where": "adventures/blackmarsh/design.md (Round 27 section and status paragraph)",
-     "fix": "Add a Round 28 section (pose mouths, tray, squash, Kroll grade, reach spot, the meal cut), fix the ball line, and say whether the 20% size change is still planned.",
-     "gain": 0.02,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    },
-    {
-     "title": "The first meal is still about 45 s locked",
-     "summary": "play.cjs --mouse logged 'still busy after 45 s' after 'Done. Take me back.' on day 2: the walk back (4.5 s), the slip (11.0 s), Dunleavy's call (3.7), 'That's not a question' (4.3), Tank's tip (10.5) and the walk (7.9) run as one locked chain before Tank's question: about 10 s shorter than round 27's 55 s, still the longest stretch without a click.",
-     "where": "parts/cell.py forced_chow (SAME_DAY_SLIP_LINE, NOT_A_QUESTION, TANK_TIP, CHOW_WALK)",
-     "fix": "Give the cell back between the slip and the call (unlock after the slip; Dunleavy knocks on the player's next click or after 4 s), or move TANK_TIP onto the hall's first beat over Gus walking in so it plays while he moves.",
-     "gain": 0.05,
-     "effort": "S",
-     "who": "agent",
-     "status": "todo",
-     "needs_owner": false
-    }
-   ]
-  }
- ],
- "not_counted": [
-  {
-   "persona": "polish",
-   "score": 9.15,
-   "verdict": "Recorded beside the panel, not counted: at 200% the tray, the squash and the pose mouths are clean. Kroll's slot face is a 110x90 px grey-and-tan blob at the frame's edge; Gus kneels lit while the line says dark; Tank's table is bare; the marsh drone's cone points at the tower; the Lights Out death still frames the grille between his legs."
-  }
- ],
- "next": [
-  "Agent (round 29): (1) the first meal's ~45 s lock; (2) Kroll's slot face read at twice the density, regraded and centred; (3) the Lights Out death staged under the cage with the reach; (4) the near miss flat and dim beside the bowl with the torch crossing the bunk; (5) Tank's cornbread stack and a tray that stays; (6) design.md Round 28; (7) the marsh drone's cone; (8) the proof before release. Owner: the recorded night, chase and chow cues and the radio sax; the catch-all voices."
- ],
- "owner_asks": [
-  "Five of seven pieces are still chiptune",
-  "327 lines still captions"
- ]
+  ],
+  "next": [
+    "Agent (round 32): (1) restore Gus's dark crown on the near-miss crouch, lifting only the grey temples (scripts/build_reactions.py gus_crouch_dark; compare at 200% beside the night idle);",
+    "(2) run make.py prove (two queues, ~3.5 h) and commit the cache status: the builder's one block;",
+    "(3) grade Kroll's slot face into the night, near-black lenses with one glint, torchlight only on chin and slot lip (build_reactions.py kroll_slot);",
+    "(4) Bed Check: push in on the window or use the slot face, and a recorded Kroll line that fits a catch (parts/setting.py patrols on_caught);",
+    "(5) start WALK_OFF on 'Cuffs through the slot…' so the walk plays under the words (parts/cell.py forced_chow go());",
+    "(6) lift the marsh king a head higher in a closed fist (gus_wade frame 1, build_marsh.py);",
+    "(7) trim 'Not yet.' to one answer or give it a small cost (parts/chow_hall.py FIRST_MEAL).",
+    "Owner: recorded night, chase and chow cues; the catch-all and combination-miss voice batch (with the locale respellings)."
+  ],
+  "owner_asks": [
+    "The score is still synthesized stand-ins (the credits say so; at least five of seven pieces chiptune)",
+    "Catch-alls, combination misses, hints and nudges are captions (346 lines; 657 of 830 different lines voiced); respell maths/aluminium/jewellery in that batch"
+  ]
 }

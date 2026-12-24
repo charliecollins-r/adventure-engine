@@ -448,7 +448,10 @@ def lit_after(line):
 # where he stands under the caged ceiling light (ceiling_light, 444-520 wide): his raised hand (gus_reach_up's arm, 27
 # game px right of his middle) straight below its middle, a step forward of the wall (round 27: at (482, 562) he stood
 # against the back wall with the grille framed between his legs, the hand a hand's width right of the cage)
-UNDER_CAGE = (428, 600, "up")
+# Round 30 (the independent panel's round 29): a step back to the floor's back edge (y 556, the floor's top at 547), so
+# the spork in his fist (gus_reach_up/gus_reach_jab) is under the cage's foot and the death's hop reaches it; the
+# spork's x is 29 game px right of his middle, so he stands 58 left of the cage's middle (482)
+UNDER_CAGE = (424, 556, "up")
 
 
 def wet_fingers_warning(spork):
@@ -471,7 +474,7 @@ def wet_fingers_warning(spork):
 # it slides back toward the door and fades. Bottom-centre points, 960x720.
 TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
 TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
-NEAR_MISS_AT = (566, 640)   # where he crouches in the bowl's shadow for it (art.py gus_crouch_dark)
+NEAR_MISS_AT = (560, 628)   # where he crouches in the bowl's shadow for it, left of the bowl under the sink, facing it (art.py gus_crouch_dark; round 31: (712, 628) right of it put his boots in the door's light strip; round 29 (566, 640) on the lit floor)
 NEAR_MISS_TORCH_S = 6.5   # the near miss's torch, door to the dummy's hair, over most of the line that walks it there (3.2 until round 29)
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(

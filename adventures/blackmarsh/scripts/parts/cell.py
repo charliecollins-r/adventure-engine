@@ -15,13 +15,17 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
                 for x in ("hacksaw_blade", "wrapped_blade")]
 # ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
-SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all."
+# its take cut at its pauses: "stamped and initialed" and "Approved the same day." (round 27), "D-14," (round 30): 9.95 s, was 11.0
+SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all."
 NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
 # the first chow's one warning before Tank's question at the table (no near miss there since Dec 19 2026), said by
 # Dunleavy in the hall as Gus walks in toward Tank (round 29: chow_hall.py FIRST_MEAL)
 TANK_TIP = "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\""
 CHOW_PAUSE = 1.2   # seconds of quiet in the cell before the slot bangs for the first chow (round 20; 2.5 until round 26's trim)
-CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall."   # its take cut after "the chow hall." (round 27: the first meal's locked stretch)
+# its take cut at its pauses (voice_cues.json c_cell_door_10): after "the chow hall." (round 27: the first meal's locked
+# stretch), and "the long walk past the other cells, a sally port," (round 30, the independent panel's round 29: the
+# take was still 8.0 s): 4.8 s
+CHOW_WALK = "Cuffs through the slot, two buzzing doors, and then: the chow hall."
 # the drop never goes through the wand (round 17)
 # The stash is real (round 20 Veteran: the line hid the blades behind the bowl and they stayed in his pockets): what
 # is in the sock leaves his items, one flag each (STASHED), and comes back with him from the hall (SOCK_BACK, the
@@ -40,6 +44,8 @@ def chow_count():
 def chow_trip():
     """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
     return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+DOOR_BANG_ZOOM = 1.6       # the push in on the door window as Dunleavy bangs it ("Not yet.")
+DOOR_WINDOW = (835, 330)   # the day door's window (art.py SLIT_DAY), a little below for the bang
 def forced_chow():
     """The first evening on step-down Dunleavy comes for him, knock or no knock (the owner, Dec 15 2026: players who
     never knocked never met Ruiz, and the debt and the marker made no sense). Staged like forced_shower: the slot
@@ -56,22 +62,31 @@ def forced_chow():
     # and a save restored with it open leaves the evening as it was (CHOW_DUE: the door, bunk and blanket call him
     # again). "Not yet." earns Dunleavy's "That's not a question"; either way he is cuffed and walked. Tank's tip is said
     # in the hall over his walk to the table (chow_hall.py FIRST_MEAL), where Tank is in view.
+    # Round 31 (the independent panel's round 30: "Not yet." changed nothing): it gets an answer: Dunleavy bangs the
+    # door as he says it. Round 32 (the panel's round 31: answered twice by the same idea, the hall's "Clock's running."
+    # after the door's line, and the bang heard, not seen): one answer, at the door, and the camera jolts in on the
+    # window as his fist hits it (a quick push and a hard shake), easing back out as Gus walks
     def go(slip, nag):
         deeds = [*chow_count(), *([SF("slip_day", "old")] if slip else [])]
-        nagged = [BEAT_(M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
-        walk = (after_said(NOT_A_QUESTION, *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
+        nagged = [BEAT_(SOUND("door_bang"), zoom_on(DOOR_WINDOW, DOOR_BANG_ZOOM, 0.25),
+                        {"type": "visual_cue", "cue": "shake", "shake": 8, "seconds": 0.5},
+                        M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
+        walk = (after_said(NOT_A_QUESTION, zoom_on(CENTRE, 1, 0.6), *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
         return [SEQ(BEAT_(*deeds), *nagged, walk,
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
                     in_view=False)]
+    # Round 32 (the independent panel's round 31: "Cuffs through the slot, two buzzing doors..." played for about 4 s
+    # while he stood idle mid-cell): his walk to the door starts on the line; the room changes once it is said (the
+    # next beat's walk_out finishes the walk if he isn't there yet, and is no walk at all if he is)
     def WALK_OFF():
         return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
-                IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")])]
+                IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), *walk_out([])]
     def call(slip):
         return DLG(CHOW_CALL, [CH("Coming.", go(slip, False)), CH("Not yet.", go(slip, True))], speaker="Dunleavy")
     def chow_beats(slip):
         arrive = [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("slot_clank")]
         lead = (([BEAT_(*arrive, M(SAME_DAY_SLIP_LINE, lock_input=True), wait=CHOW_PAUSE),
-                  after_said(SAME_DAY_SLIP_LINE, call(slip), gap=0.6)]) if slip else
+                  after_said(SAME_DAY_SLIP_LINE, call(slip), gap=0.7)]) if slip else
                 [BEAT_(*arrive, wait=CHOW_PAUSE), BEAT_(call(slip), wait=0.8)])
         return [SEQ(BEAT_([]), *lead, in_view=False)]
     # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
@@ -812,7 +827,13 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # shown (round 21): a white flash at the cage, the shake, the tier's lights flickering out, and the dark. Round 29 (the
 # independent panel's round 28: the death stood at the old spot with no reach): staged as the warning is, a walk to
 # UNDER_CAGE, up on his toes with the hand at the cage (reach_up), and the flash as the hand gets there (its frame 1)
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_up", "seconds": 1.2, "effects": [CUE("flash"), CUE("shake")], "at_frame": 1},
+# Round 30 (the independent panel's round 29: the hand stopped about 150 px under the cage, no spork): the death's own
+# set, reach_jab (build_reactions.py), the spork in his fist and a hop on its third frame that puts the tines in the
+# cage's foot, the flash as they get there; he is in the air for a beat, then the collapse.
+# Round 31 (the independent panel's round 30: the tines short of the cage on an open hand, the hop's frame too quick
+# for a film to catch): the spork in a closed fist and the hop a little higher (build_reactions.py), and the hit frame
+# held about 0.6 s with the flash and shake on it (the step 1.3 s at the sheet's 3 fps; was 0.95, about 0.3 s up).
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
                     STEP_(1.1, CUE("flicker"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):

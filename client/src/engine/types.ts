@@ -5,8 +5,8 @@ export interface Metadata {
   author: string;
   difficulty: string;
   estimated_minutes: number;
-  /** "young" for a game made for young children ("all", the default, otherwise). The validator holds it to the kids'
-   *  rules; the player words a reached password's banner for the grown-up beside the child. */
+  /** "young" for a gentle game with no danger ("all", the default, otherwise). The validator holds it to the gentle
+   *  rules (no deaths); the player keeps a reached password's banner up a little longer. */
   audience?: 'young' | 'all';
   /** Short tags that say what makes this adventure distinct, shown as small chips on its adventure card (the first
    *  few; all of them in its About panel) and, later, as its Steam Workshop tags (docs/STEAM.md). A tag is a
@@ -44,7 +44,7 @@ export interface Metadata {
   /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
    *  the agent brief with this idea filled in. */
   made_prompt?: string;
-  /** How hard it is, 1 (a child can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
+  /** How hard it is, 1 (anyone can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
   /** How long a first play takes, as shown on its menu card, with a plain hyphen, e.g. "15-25 min" or "1-2 hours" (else "about <estimated_minutes> min"). */
   play_time?: string;
@@ -353,7 +353,7 @@ export interface Setting {
    *  `empty` for a click on nothing; `self` for a click on the player character. Verbs: look, move, hand, talk,
    *  use_item. A verb left out keeps the engine's line. See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: Fallbacks;
-  /** One smart click for young players: the starting verb is "auto", and a left-click on a thing runs Hand when it
+  /** One smart click for gentle games: the starting verb is "auto", and a left-click on a thing runs Hand when it
    *  has a Hand interaction, walks through it when it is an exit, and otherwise Looks. Right-click still cycles
    *  look, move, hand and talk (and back to auto). Default false. See ADVENTURE_SCHEMA → Setting. */
   simple_verbs?: boolean;

@@ -30,7 +30,7 @@
 //                 the voices. adventure.json is built by running the scripts (Python 3 with NumPy, SciPy, Pillow and
 //                 OpenCV, and ffmpeg); it validates, the soft-lock search wins it, and play.cjs wins it.
 //   --audience    young, or all (the default; "general" is the same): metadata.audience (young: the validator holds
-//                 it to the kids' rules, and the scaffold turns on simple_verbs and bigger subtitles)
+//                 it to the gentle rules, and the scaffold turns on simple_verbs and bigger subtitles)
 //   --prompt      the builder's ask, on the card as metadata.made_prompt (default: a one-room adventure called <title>)
 //   --hero        who the hero is, written into the runbook's art and voice prompts (default: a young adventurer)
 //   --pronouns    he, she or they (the default): the hero's pronouns in every prompt, stage note and comment the
@@ -91,7 +91,7 @@ const vb = (one, many) => (pronouns === 'they' ? many : one);
 // clothes) in the tone the audience wants
 const heroWho = hero.split(/,|;| with | wearing | in a | in an /)[0].trim();
 const heroVoice = opt('--voice') || (audience === 'young'
-  ? `the hero, ${heroWho}: bright, warm and playful, clear enough for a young child to follow`
+  ? `the hero, ${heroWho}: bright, warm and playful, clear enough for anyone to follow`
   : `the hero, ${heroWho}: warm and curious, quietly wry, speaking to ${PR.himself}`);
 // every other character who speaks: --speaker "Name=voice", once each (their lines carry speaker "Name")
 const speakers = args.flatMap((a, i) => (a === '--speaker' && args[i + 1] ? [args[i + 1]] : [])).map((x) => {
@@ -237,7 +237,7 @@ One or two sentences: who the hero is, where they are, what they want, what stan
 ## Deaths
 
 ${audience === 'young'
-    ? 'None, ever: this game is for young players (metadata.audience "young"), and the validator errors on a game_over that loses. A wrong move gets a funny, harmless answer instead.'
+    ? 'None, ever: this is a gentle game (metadata.audience "young"), and the validator errors on a game_over that loses. A wrong move gets a funny, harmless answer instead.'
     : 'None yet. Every death needs a warning first (a line, a sound or a sign the player can read in time), its own sound and card, and Undo.'}
 
 ## Hero
@@ -520,7 +520,7 @@ adventure = {
                 'wake': {'hold_seconds': 0.3, 'fade_seconds': 2.5},
                 'sprite_grain': 0.3,   # paper grain on the flat sprites, so they sit in a painted room (0 in pixel art)
                 'look_range': 220,     # small details make ${PR.him} walk closer to look (ADVENTURE_SCHEMA → Look range)${young ? `
-                'subtitle_scale': 1.2,   # a little bigger for young readers
+                'subtitle_scale': 1.2,   # a little bigger, easier to read
                 'simple_verbs': True,    # one smart click: Hand if it answers, else Look` : ''}
                 **({'sounds': SOUNDS} if SOUNDS else {}),
                 **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),

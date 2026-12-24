@@ -1,9 +1,9 @@
 {
   "file": "sprites/kroll_slot_night.png",
-  "frame_width": 36,
-  "frame_height": 38,
+  "frame_width": 18,
+  "frame_height": 19,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "scale": 1.0
+  "scale": 2.0
 }

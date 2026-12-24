@@ -30,7 +30,7 @@ const GENRES: Genre[] = [
   { id: 'M', name: 'Island of machines', short: 'Machines', line: 'A lonely place full of strange devices, and nobody to explain them.' },
   { id: 'O', name: 'Frontier western', short: 'Western', line: 'A dusty town, a stranger, and a showdown at noon.' },
   { id: 'I', name: 'Interactive story', short: 'Story', line: 'Mostly words and choices: a tale that branches and remembers.' },
-  { id: 'K', name: "Kids' storybook", short: 'Kids', line: 'Gentle puzzles, friendly voices, and nothing that can hurt you.' },
+  { id: 'K', name: 'Gentle storybook', short: 'Gentle', line: 'Gentle puzzles, friendly voices, and nothing that can hurt you.' },
 ];
 const ALL = GENRES.map((g) => g.id).join('');
 

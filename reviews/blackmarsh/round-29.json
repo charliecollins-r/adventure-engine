@@ -1,0 +1,288 @@
+{
+ "adventure": "blackmarsh",
+ "title": "Blackmarsh Supermax",
+ "date": "2026-12-24",
+ "commit": "0914e57",
+ "round": 29,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.4+ average",
+ "reviewers": "An independent five-reviewer panel (not the building agent) at 0914e57 (critic, player, designer, director, builder), with a Polish Lead's pass beside it, not counted. Material: play.cjs --mouse (163 steps, win 34 of 34, 0 route or page errors), a second play of the first meal on the 'Not yet.' branch filmed every 0.4 s (--film 090,092), --early-click on toilet, cell_door:hand and bunk:hand (all OK), the 78-stop tour in three chunks (0 errors) with its death films, a filmed re-check of Preacher's Hand, intro.cjs (31.2 s, all passed), script_dump, audio_facts, voice.py --report, the validator --showcase, route-check, chow_paths.py, a generator rebuild compared byte for byte, and the proof's cache status.",
+ "average": 9.37,
+ "why": "Red at 9.37 (round 28: 9.32) against a 9.4+ target; critic, player and designer reach 9.4. Round 28's list landed on screen: the first meal broken by Dunleavy's question with Tank's tip said in the hall, Kroll's slot face at twice the density and centred at 3x, the Lights Out death walked and reached, the near miss crouched dark with the torch crossing, Tank's cornbread stack and a tray that stays, the drone dipping low with its light, design.md's Round 29. Found: menus open over another speaker's caption, the death reach falls short of the cage, the drone's light is a grey veil over his face, the dark crouch loses his grey hair, the meal's choice changes nothing, the proof stale.",
+ "ceiling": {
+  "without_owner": 9.47,
+  "with_owner": 9.55,
+  "note": "Round 30: the menu hold, the reach, the cone, the crouch grade, the meal's trims, the tray and the proof are the agent's; the recorded cues and the catch-all voices wait for the owner's go."
+ },
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel. The skeptic's round-28 catches are fixed on screen: he presses down dark by the bowl, Tank has his stack, Kroll's slot face reads as a face. What a skeptic still catches is smaller: a Lights Out reach that waves at the wall well under the cage, and menus that pop over the last speaker's caption.",
+   "improvements": [
+    {
+     "title": "The Lights Out reach stops about 150 px under the cage, with no spork in hand",
+     "summary": "tour death-lights-out film 02: he stands in front of the grille, arm up, fingertips at y~290 px while the cage is at y~20-130; the flash fires there. It reads as a wave at the wall, not a spork in a live fitting.",
+     "where": "parts/cell.py LIGHTS_OUT_STEPS / lights_out (UNDER_CAGE, reach_up set)",
+     "fix": "Put him on the toilet rim or the bunk's end under the cage for the reach (a traverse up, as the hook climb does), or move the death's camera push to the cage so the hand meets it; draw the spork in the reach frame's hand.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Menus open over another speaker's caption (two portraits at once)",
+     "summary": "play shots 090 and 092 (both runs, --mouse and the 'Not yet.' film): Dunleavy's 'You coming or not?' menu comes up while the slip narration is still captioned, and Tank's 'That your cornbread?' menu comes up over Dunleavy's tip with his portrait still at the bottom right, so Tank's and Dunleavy's portraits, a menu and a caption share the screen. dialogueHold.ts only holds a menu for its own speaker's caption.",
+     "where": "client/src/dialogueHold.ts menuWaits (and AdventurePlayer menuHeld); parts/chow_hall.py FIRST_MEAL after_said(TANK_TIP, gap=0.3), parts/cell.py chow_beats after_said(SAME_DAY_SLIP_LINE, gap=0.6)",
+     "fix": "Hold any menu while a caption from a different line is still up (its captionTime), or raise those two gaps past the caption's own hold; add a play.cjs/tour overlap check for a menu over a caption.",
+     "gain": 0.03,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The near-miss crouch's grade turns Gus into a different-looking man",
+     "summary": "tour cell-night-kroll-near-miss: NEAR_MISS_DARK halves the night grade, so his grey hair and beard read black and his skin brown at full view; and he crouches on open floor, not in any painted shadow.",
+     "where": "scripts/parts/art.py NEAR_MISS_DARK, parts/shared.py NEAR_MISS_AT",
+     "fix": "Drop value less on the head (or keep the night grade and lay a cast shadow sprite over his lower body), and move him into the bowl's painted shadow between the toilet and the wall.",
+     "gain": 0.015,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Catch-alls, combination misses, hints and nudges are captions",
+     "summary": "voice.py --report: 1,729 voiced, 343 not (78 catch-alls, 18 combination lines, the hints and nudges); 657 of 830 different lines (79%). Every route and payoff line is voiced; 0 unvoiced payoff lines.",
+     "where": "scripts/voice_cues.json, audio/voice/",
+     "fix": "Record the catch-alls and combination misses in Gus's voice (about 1,500 credits), then decide on the hints. Needs the owner's go on credits.",
+     "gain": 0.04,
+     "effort": "M",
+     "who": "owner",
+     "status": "todo",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel. The route wins with the real mouse (163 steps, 0 route or page errors), early clicks on the toilet, door and bunk are held and played, and the first meal now has a beat to answer in the middle. It is broken, not shorter: about 23 s of listening on each side of a choice that changes nothing.",
+   "improvements": [
+    {
+     "title": "The first meal's new choice is cosmetic, and each half is still about 23 s of listening",
+     "summary": "Measured from the takes: Done 1.6 + walk-back 4.5 + slip 11.0 + call 3.7 s before the menu; then Coming 0.9 + walk line 8.0 + door and fade + tip 10.5 + question 1.3 s. Both answers lead to the same walk; the stretch is broken, not shortened.",
+     "where": "parts/cell.py forced_chow (CHOW_WALK 8.0 s take, SAME_DAY_SLIP_LINE 11.0 s), parts/chow_hall.py FIRST_MEAL",
+     "fix": "Cut CHOW_WALK at 'and then: the chow hall' as its comment says (the take is still 8.0 s) and trim the slip line's second sentence, or let 'Not yet.' buy a real minute (the door and bunk call him again) so the choice means something.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Menus open over another speaker's caption (two portraits at once)",
+     "summary": "play shots 090 and 092 (both runs, --mouse and the 'Not yet.' film): Dunleavy's 'You coming or not?' menu comes up while the slip narration is still captioned, and Tank's 'That your cornbread?' menu comes up over Dunleavy's tip with his portrait still at the bottom right, so Tank's and Dunleavy's portraits, a menu and a caption share the screen. dialogueHold.ts only holds a menu for its own speaker's caption.",
+     "where": "client/src/dialogueHold.ts menuWaits (and AdventurePlayer menuHeld); parts/chow_hall.py FIRST_MEAL after_said(TANK_TIP, gap=0.3), parts/cell.py chow_beats after_said(SAME_DAY_SLIP_LINE, gap=0.6)",
+     "fix": "Hold any menu while a caption from a different line is still up (its captionTime), or raise those two gaps past the caption's own hold; add a play.cjs/tour overlap check for a menu over a caption.",
+     "gain": 0.03,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The Lights Out reach stops about 150 px under the cage, with no spork in hand",
+     "summary": "tour death-lights-out film 02: he stands in front of the grille, arm up, fingertips at y~290 px while the cage is at y~20-130; the flash fires there. It reads as a wave at the wall, not a spork in a live fitting.",
+     "where": "parts/cell.py LIGHTS_OUT_STEPS / lights_out (UNDER_CAGE, reach_up set)",
+     "fix": "Put him on the toilet rim or the bunk's end under the cage for the reach (a traverse up, as the hook climb does), or move the death's camera push to the cage so the hand meets it; draw the spork in the reach frame's hand.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel. Round 28's design items landed: the meal is cut in two by Dunleavy's question with Tank's tip said where Tank is, and the Lights Out death plays the warning's walk and reach. Left: the choice is flavour only, and five of seven cues are chiptune.",
+   "improvements": [
+    {
+     "title": "The first meal's new choice is cosmetic, and each half is still about 23 s of listening",
+     "summary": "Measured from the takes: Done 1.6 + walk-back 4.5 + slip 11.0 + call 3.7 s before the menu; then Coming 0.9 + walk line 8.0 + door and fade + tip 10.5 + question 1.3 s. Both answers lead to the same walk; the stretch is broken, not shortened.",
+     "where": "parts/cell.py forced_chow (CHOW_WALK 8.0 s take, SAME_DAY_SLIP_LINE 11.0 s), parts/chow_hall.py FIRST_MEAL",
+     "fix": "Cut CHOW_WALK at 'and then: the chow hall' as its comment says (the take is still 8.0 s) and trim the slip line's second sentence, or let 'Not yet.' buy a real minute (the door and bunk call him again) so the choice means something.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Five of seven pieces are still chiptune",
+     "summary": "audio_facts: the night, chase and chow cues and the radio sax are chiptune stand-ins; the rest is recorded.",
+     "where": "audio/music/, parts/sound.py",
+     "fix": "The owner picks recorded cues from a casting page (ElevenLabs Music), cut into loops by the build.",
+     "gain": 0.04,
+     "effort": "M",
+     "who": "owner",
+     "status": "todo",
+     "needs_owner": true
+    },
+    {
+     "title": "The soft-lock proof is stale: 0 of 6 segments",
+     "summary": "--cache-status: all six segments STALE (logic, engine, tool changed). The new chow-call dialogue and the tray that stays are new state; chow_paths.py (13 of 13) and route-check pass, but nothing proves the whole game.",
+     "where": "make.py prove (scripts/proof-cache.json)",
+     "fix": "Run make.py prove detached before release (about 3.4 h, two queues) and commit the cache.",
+     "gain": 0.04,
+     "effort": "L",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.35,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. Kroll's face at the slot is now legible and centred at 3x, the near miss is low and dark with the torch crossing, and the drone dips over him. The new pieces are crude in places: the drone's light is a grey checker veil over his face, the death reach falls short of the cage, the dark crouch loses his grey hair, and two portraits share the screen at Tank's question.",
+   "improvements": [
+    {
+     "title": "The marsh drone's light is a grey checker veil over his face with a hard cut at his chest",
+     "summary": "play shot 163 at 200%: the new cone (marsh_drone_cone, layer front, filter none) is a two-level checker in front of Gus, greying his face and raised hand, and its foot ends in a straight line across his chest; the in-game drone is near-black while the win card's drone is light grey.",
+     "where": "scripts/build_marsh.py drone_cone / CONE_BASE, parts/chase.py marsh_drone_cone (layer front)",
+     "fix": "Draw it behind him (or as a lit rim on his head and shoulders), let it widen down to the water and fade there, warm it toward the dawn, and paste the card's drone from the same graded frame the game shows.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The Lights Out reach stops about 150 px under the cage, with no spork in hand",
+     "summary": "tour death-lights-out film 02: he stands in front of the grille, arm up, fingertips at y~290 px while the cage is at y~20-130; the flash fires there. It reads as a wave at the wall, not a spork in a live fitting.",
+     "where": "parts/cell.py LIGHTS_OUT_STEPS / lights_out (UNDER_CAGE, reach_up set)",
+     "fix": "Put him on the toilet rim or the bunk's end under the cage for the reach (a traverse up, as the hook climb does), or move the death's camera push to the cage so the hand meets it; draw the spork in the reach frame's hand.",
+     "gain": 0.02,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Menus open over another speaker's caption (two portraits at once)",
+     "summary": "play shots 090 and 092 (both runs, --mouse and the 'Not yet.' film): Dunleavy's 'You coming or not?' menu comes up while the slip narration is still captioned, and Tank's 'That your cornbread?' menu comes up over Dunleavy's tip with his portrait still at the bottom right, so Tank's and Dunleavy's portraits, a menu and a caption share the screen. dialogueHold.ts only holds a menu for its own speaker's caption.",
+     "where": "client/src/dialogueHold.ts menuWaits (and AdventurePlayer menuHeld); parts/chow_hall.py FIRST_MEAL after_said(TANK_TIP, gap=0.3), parts/cell.py chow_beats after_said(SAME_DAY_SLIP_LINE, gap=0.6)",
+     "fix": "Hold any menu while a caption from a different line is still up (its captionTime), or raise those two gaps past the caption's own hold; add a play.cjs/tour overlap check for a menu over a caption.",
+     "gain": 0.03,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The near-miss crouch's grade turns Gus into a different-looking man",
+     "summary": "tour cell-night-kroll-near-miss: NEAR_MISS_DARK halves the night grade, so his grey hair and beard read black and his skin brown at full view; and he crouches on open floor, not in any painted shadow.",
+     "where": "scripts/parts/art.py NEAR_MISS_DARK, parts/shared.py NEAR_MISS_AT",
+     "fix": "Drop value less on the head (or keep the night grade and lay a cast shadow sprite over his lower body), and move him into the bowl's painted shadow between the toilet and the wall.",
+     "gain": 0.015,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Kroll's slot face is on a finer grid than the door at the 3x push",
+     "summary": "death-count-off film 04: the face now reads (cap brim, lenses, moustache, centred), but its pixels are half the size of the door's around it at 3x, so it looks pasted from another game.",
+     "where": "scripts/build_reactions.py kroll_slot (twice the density), parts/shared.py SLOT_ZOOM",
+     "fix": "Either draw it at game density and let the 3x push make it big, or hold the push to 2x with the twice-density face so both grids show at the same screen size.",
+     "gain": 0.01,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Five of seven pieces are still chiptune",
+     "summary": "audio_facts: the night, chase and chow cues and the radio sax are chiptune stand-ins; the rest is recorded.",
+     "where": "audio/music/, parts/sound.py",
+     "fix": "The owner picks recorded cues from a casting page (ElevenLabs Music), cut into loops by the build.",
+     "gain": 0.04,
+     "effort": "M",
+     "who": "owner",
+     "status": "todo",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.45,
+   "ready": false,
+   "verdict": "Independent panel. The validator is clean (0 errors, 8 accepted warnings), the generator rebuilds adventure.json byte-identical, route-check, chow_paths (13 of 13), the tour (78 stops, 0 errors), intro.cjs (31.2 s, all passed) and --early-click all pass, and design.md has its Round 29 section. The proof is stale on all six segments, and the menu-over-caption overlap is a shared player gap no lint catches.",
+   "improvements": [
+    {
+     "title": "The soft-lock proof is stale: 0 of 6 segments",
+     "summary": "--cache-status: all six segments STALE (logic, engine, tool changed). The new chow-call dialogue and the tray that stays are new state; chow_paths.py (13 of 13) and route-check pass, but nothing proves the whole game.",
+     "where": "make.py prove (scripts/proof-cache.json)",
+     "fix": "Run make.py prove detached before release (about 3.4 h, two queues) and commit the cache.",
+     "gain": 0.04,
+     "effort": "L",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Menus open over another speaker's caption (two portraits at once)",
+     "summary": "play shots 090 and 092 (both runs, --mouse and the 'Not yet.' film): Dunleavy's 'You coming or not?' menu comes up while the slip narration is still captioned, and Tank's 'That your cornbread?' menu comes up over Dunleavy's tip with his portrait still at the bottom right, so Tank's and Dunleavy's portraits, a menu and a caption share the screen. dialogueHold.ts only holds a menu for its own speaker's caption.",
+     "where": "client/src/dialogueHold.ts menuWaits (and AdventurePlayer menuHeld); parts/chow_hall.py FIRST_MEAL after_said(TANK_TIP, gap=0.3), parts/cell.py chow_beats after_said(SAME_DAY_SLIP_LINE, gap=0.6)",
+     "fix": "Hold any menu while a caption from a different line is still up (its captionTime), or raise those two gaps past the caption's own hold; add a play.cjs/tour overlap check for a menu over a caption.",
+     "gain": 0.03,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "British spellings in an American con's voiced lines",
+     "summary": "Validator (accepted): 'maths' (bunk, blanket), 'aluminium' (dish cart, pie tin), 'jewellery' (left table) in an en-US game; all voiced.",
+     "where": "parts/cell.py bunk lines, parts/chow_hall.py dish_cart/left_table, items pie_tin",
+     "fix": "Fix the text and re-record the five clips with the next voice batch.",
+     "gain": 0.005,
+     "effort": "S",
+     "who": "owner",
+     "status": "todo",
+     "needs_owner": true
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.2,
+   "verdict": "Recorded beside the panel, not counted: at 200% Kroll's face reads, the stack and tray are clean and the crouch is low. The drone's cone is a checker veil in front of his face with a straight cut across his chest, its card drone light grey against the game's near-black; Kroll's twice-density face sits on half the door's grid at 3x; the Lights Out hand stops ~150 px under the cage with no spork; Tank eats a square while the tray keeps its own; two portraits and a menu over a caption at Tank's question."
+  }
+ ],
+ "next": [
+  "Agent (round 30): (1) hold menus while another line's caption is up (dialogueHold) or widen the two gaps; (2) the Lights Out reach up to the cage with the spork in hand; (3) the marsh cone behind him, fading to the water, warm, and the card's drone graded as in game; (4) the near-miss crouch graded without losing his hair, in the bowl's shadow; (5) cut the 8 s walk take and trim the slip line, or give 'Not yet.' a real effect; (6) the tray's square gone as Tank eats; (7) Kroll's face grid matched to the zoom; (8) the proof before release. Owner: the recorded night, chase and chow cues and the radio sax; the catch-all and combination voices (and the five British spellings with them)."
+ ],
+ "owner_asks": [
+  "Five of seven pieces are still chiptune",
+  "Catch-alls, combination misses, hints and nudges are captions (343 lines; 657 of 830 different lines voiced)"
+ ]
+}

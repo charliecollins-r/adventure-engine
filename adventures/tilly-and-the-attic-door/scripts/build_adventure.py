@@ -892,10 +892,10 @@ metadata = {
     "tagline": "Grandpa's cocoa is ready, but the attic door is one of his puzzles.",
     "author": "builder",
     "difficulty": "easy",
-    "audience": "young",   # the validator holds it to the kids' rules (no deaths)
+    "audience": "young",   # the validator holds it to the gentle rules (no deaths)
     "estimated_minutes": 15,
     # what makes it distinct (ADVENTURE_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
-    "tags": ["theme: for kids", "theme: one-room escape", "feature: color-code lock", "style: painterly",
+    "tags": ["theme: cozy", "theme: one-room escape", "feature: color-code lock", "style: painterly",
              "feature: poses", "theme: no deaths", "style: fully voiced"],
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
@@ -926,7 +926,7 @@ metadata = {
                "Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs "
                "Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
     # the owner's rule (Dec 12): no studio named in public copy, so the prompt's "Sierra-style" reads as the style it meant
-    "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy "
+    "made_prompt": "A gentle one-room escape room. An early-90s point-and-click style background, easy "
                    "difficulty, just a couple of items and a couple of puzzles.",
     # the visual editor refuses to save into a generated adventure (the next build would wipe the edit)
     "generated_by": "scripts/build_adventure.py",

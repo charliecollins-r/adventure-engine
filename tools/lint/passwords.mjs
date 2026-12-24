@@ -112,7 +112,7 @@ export function check(s) {
   const out = [];
   const ps = passwords(s);
   const milestones = skips(s).filter((d) => d?.effects?.length);
-  // passwords are for games longer than a sitting: a short game, or one for young children, needs none
+  // passwords are for games longer than a sitting: a short game, or a gentle one, needs none
   const md = s.metadata || {};
   const short = md.audience === 'young' || (typeof md.estimated_minutes === 'number' && md.estimated_minutes < 20);
   if (milestones.length && !ps.length && !short)
