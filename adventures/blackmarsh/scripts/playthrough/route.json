@@ -442,8 +442,13 @@
  },
  {
   "do": "choose",
+  "label": "Coming.",
+  "wait": 14000
+ },
+ {
+  "do": "choose",
   "label": "It's your cornbread",
-  "wait": 16000
+  "wait": 14000
  },
  {
   "do": "interact",

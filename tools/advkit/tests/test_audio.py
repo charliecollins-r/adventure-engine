@@ -303,3 +303,37 @@ def test_regrained_with_jitter_avoids_the_calls_and_keeps_the_length():
     assert audio.self_correlation(audio.joined([x, y], sr), sr)[0] < audio.REPEAT_CORR
     again = audio.regrained(x, sr, grain=0.8, crossfade=0.15, jitter=0.4, seed=3, avoid=c)
     assert np.array_equal(y, again)                        # seeded: the same bed every build
+
+
+def _mp3_frames(n, kbps=128, rate=44100, xing=False):
+    """n silent MPEG-1 layer III frame shells (a header and zeros): enough for a frame counter, no decoder needed."""
+    bi = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320).index(kbps)
+    ri = (44100, 48000, 32000).index(rate)
+    size = 1152 // 8 * kbps * 1000 // rate
+    hdr = bytes([0xFF, 0xFB, (bi << 4) | (ri << 2), 0x44])        # MPEG-1, layer III, no CRC, joint stereo
+    frame = hdr + bytes(size - 4)
+    out = b""
+    if xing:
+        out += hdr + bytes(32) + b"Info" + bytes(size - 4 - 32 - 4)
+    return out + frame * n
+
+
+def test_mp3_seconds_counts_frames_and_skips_tags_and_the_info_frame(tmp_path):
+    p = tmp_path / "a.mp3"
+    tag = b"ID3" + bytes([4, 0, 0, 0, 0, 0, 20]) + bytes(20)       # a 20-byte ID3v2 tag
+    p.write_bytes(tag + _mp3_frames(100, xing=True))
+    assert abs(audio.mp3_seconds(str(p)) - 100 * 1152 / 44100) < 1e-9
+    q = tmp_path / "b.mp3"
+    q.write_bytes(b"not audio at all")
+    assert audio.mp3_seconds(str(q)) == 0.0
+
+
+def test_mp3_seconds_agrees_with_ffprobe_on_a_real_clip(tmp_path):
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        return
+    p = tmp_path / "tone.mp3"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=440:d=2.5", "-c:a", "libmp3lame",
+                    "-b:a", "96k", str(p)], check=True)
+    assert abs(audio.mp3_seconds(str(p)) - audio.duration(str(p))) < 0.06

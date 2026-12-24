@@ -31,6 +31,13 @@ export function pixelStageScale(pa: PixelArtSetting, fitWidthCss: number, dpr: n
 }
 
 /** Hard pixels everywhere in the game (backgrounds, close-ups, sprites, portraits, icons) while this attribute is on body. */
+/** A camera_zoom push in a pixel-art game: from 2x up it lands on the nearest whole number (2.4 → 2, 2.6 → 3), so the
+ *  settled picture draws every game pixel at one whole size (a fractional push left them uneven and soft); under 2x
+ *  it is left as written (a gentle drift toward something). */
+export function pixelPushZoom(z: number): number {
+  return z >= 2 ? Math.round(z) : z;
+}
+
 export const PIXEL_ART_CSS = 'body[data-pixel-art] img, body[data-pixel-art] [data-game-view] *, body[data-pixel-art] [data-closeup] *, body[data-pixel-art] [data-portrait] * { image-rendering: pixelated !important; }';
 
 /**

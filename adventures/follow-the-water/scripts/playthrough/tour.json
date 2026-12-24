@@ -63,14 +63,14 @@
         "item": "lighter"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "pose": "fire_pit_kneel",
       "hidden": [
         "machete_tin"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "crash-tinder-laid",
@@ -180,11 +180,11 @@
         "item": "machete"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 50,
     "expect": {
       "pose": "bamboo_chop_up"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "creek-fill-kneel",
@@ -206,14 +206,14 @@
         "item": "bamboo_tube"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "visible": [
         "creek_tube"
       ],
       "pose": "creek_water_kneel"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "falls",
@@ -266,7 +266,8 @@
         "mirror_ground",
         "capuchin_eat"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "fig-chop-liana",
@@ -288,11 +289,11 @@
         "item": "machete"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "pose": "lianas_chop_high"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "fig-liana-falls",
@@ -317,7 +318,8 @@
     "wait": 1700,
     "expect": {
       "pose": "lianas_kneel"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "fig-liana-coiled",
@@ -342,7 +344,8 @@
     "wait": 3300,
     "expect": {
       "pose": "lianas_coil"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "fig-chop-nest",
@@ -364,11 +367,11 @@
         "item": "machete"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "pose": "termite_nest_chop_high"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "fig-nest-cut",
@@ -390,14 +393,14 @@
         "item": "machete"
       }
     ],
-    "wait": 5000,
+    "wait": 1600,
     "expect": {
       "visible": [
         "nest_cut"
       ],
       "pose": "termite_nest_kneel"
     },
-    "capture": "on_expect"
+    "clicks": true
   },
   {
     "name": "canopy",
@@ -476,11 +479,11 @@
         "verb": "hand"
       }
     ],
-    "wait": 1800,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "line": "Hand over hand"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "ridge-start",
@@ -530,11 +533,11 @@
         "item": "machete"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "pose": "stump_chop_down"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "ridge-berry-death",
@@ -561,7 +564,8 @@
     "wait": 500,
     "expect": {
       "game_over": "lose"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "cave-with-torch",
@@ -641,8 +645,7 @@
         "item": "torch"
       }
     ],
-    "wait": 8000,
-    "capture": "on_expect",
+    "wait": 1300,
     "expect": {
       "frames": {
         "snake_rear": [
@@ -652,6 +655,36 @@
           14
         ]
       }
+    },
+    "clicks": true
+  },
+  {
+    "name": "river-cane-snake-refuses",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cane",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "wait": 600,
+    "expect": {
+      "line": "The snake first, then the leaves",
+      "visible": [
+        "snake"
+      ]
     }
   },
   {
@@ -812,11 +845,11 @@
         "item": "mirror"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "wait": 300,
     "expect": {
       "pose": "launch_look_mirror"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "river-mirror-flash",
@@ -873,7 +906,8 @@
     "wait": 6500,
     "expect": {
       "pose": "launch_look_mirror"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "death-falls-lip",
@@ -901,7 +935,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Downhill the Fast Way"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "death-raw-water",
@@ -929,7 +964,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Clear as Gin"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "death-gully-mud",
@@ -1017,7 +1053,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Brown Water"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "death-snake",
@@ -1050,7 +1087,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Yellow Chin"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "pose-collapse-water",
@@ -1167,7 +1205,8 @@
     "score_ok": true,
     "expect": {
       "game_over": "win"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "pool-start",
@@ -1277,7 +1316,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Ancient History"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "aguada-start",
@@ -1341,6 +1381,27 @@
     "wait": 1200,
     "expect": {
       "line": "two knobs turn my way"
+    }
+  },
+  {
+    "name": "aguada-croc-no-machete",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 11500,
+    "expect": {
+      "line": "Bare hands against that"
     }
   },
   {
@@ -1772,7 +1833,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Mycology 101"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "swath-beads-look",
@@ -1824,7 +1886,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "Pretty as Beads"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "crash-water-solved",
@@ -1861,7 +1924,8 @@
       "hidden": [
         "machete_tin"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "react-capuchin-flash",

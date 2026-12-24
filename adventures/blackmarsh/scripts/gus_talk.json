@@ -522,5 +522,103 @@
         36
       ]
     ]
+  },
+  "gus_kneel_reach": {
+    "file": "sprites/gus_kneel_reach_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        66,
+        25
+      ],
+      [
+        68,
+        25
+      ],
+      [
+        66,
+        25
+      ]
+    ]
+  },
+  "gus_crouch": {
+    "file": "sprites/gus_crouch_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        66,
+        55
+      ]
+    ]
+  },
+  "take": {
+    "file": "sprites/gus_take_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        67,
+        49
+      ],
+      [
+        67,
+        49
+      ]
+    ]
+  },
+  "reach": {
+    "file": "sprites/gus_reach_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        57,
+        34
+      ]
+    ]
+  },
+  "scratch": {
+    "file": "sprites/gus_scratch_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        22
+      ],
+      [
+        38,
+        22
+      ]
+    ]
+  },
+  "crouch_down": {
+    "file": "sprites/gus_crouch_down_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        66,
+        55
+      ],
+      [
+        66,
+        56
+      ]
+    ]
   }
 }

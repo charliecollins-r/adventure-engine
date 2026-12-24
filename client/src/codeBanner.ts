@@ -17,11 +17,14 @@ export interface CodeBannerCover {
   widget: boolean;
   closeup: boolean;
   gameOver: boolean;
+  /** A staged moment (staged.ts: a pose, a locked moment such as a death's catch or the pipe chase's climb): the
+   *  banner waits it out (Blackmarsh's round 25 saw it over the chase and over deaths). */
+  staged?: boolean;
 }
 
 /** May the banner show now (nothing open over the picture)? */
 export function codeBannerMayShow(c: CodeBannerCover): boolean {
-  return !c.dialogue && !c.widget && !c.closeup && !c.gameOver;
+  return !c.dialogue && !c.widget && !c.closeup && !c.gameOver && !c.staged;
 }
 
 /** What the banner saw as it appeared. `lines`: the lines on screen then (the moment that earned it). */

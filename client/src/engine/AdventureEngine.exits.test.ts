@@ -35,15 +35,41 @@ const make = () => new AdventureEngine({
 } as unknown as Adventure);
 
 describe('exitHint', () => {
-  it('names the room a way out leads to, even while it is shut for now', () => {
+  it('names the room a way out leads to; shut for now, only a room the player has been in', () => {
     const e = make();
-    expect(e.exitHint('door')).toBe('Exercise Yard');   // locked: the Move that holds only says so; a later one leads out
+    expect(e.exitHint('door')).toBeNull();   // locked, the yard never seen: no spoiler (Blackmarsh's grille, round 25)
     e.interact('door', 'hand');
-    expect(e.exitHint('door')).toBe('Exercise Yard');
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // open: the Move that holds leads out
+    (e as unknown as { flags: Record<string, string> }).flags.open = 'false';
+    expect(e.exitHint('door')).toBeNull();
+    e.interact('gate', 'move');                         // into the yard and back: now it is a room he knows
+    e.interact('back', 'move');
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // shut for now (boots on, a locked hour), but a known room
     expect(e.exitHint('wall')).toBeNull();
     expect(e.exitHint('late_door')).toBe('chow');
     expect(e.exitHint('hatch')).toBe('Exercise Yard');   // through a dialogue choice
     expect(e.exitHint('shaft')).toBe('Exercise Yard');   // after a carried walk (traverse.then): a float up a shaft   // inside delay_then; a view without a name falls back to its id
+  });
+});
+
+describe('exitHint after a code start (seen_views)', () => {
+  it('names a shut way out\'s room once the milestone seeds it as visited, as after playing there', () => {
+    const e = make();
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', effects: [], seen_views: ['yard', 'nowhere'] });
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // locked, but the yard is a room he has been in by now
+    expect(e.getViewStack()[0]).toBe('yard');            // at the bottom of the history, never where Back reads
+  });
+  it('a dev_skip\'s seen_views count too, for a code started from it', () => {
+    const e = make();
+    const a = e.getAdventure() as unknown as { setting: { dev_skip: unknown[] } };
+    a.setting.dev_skip = [{ label: 'Skip', effects: [], seen_views: ['yard'] }];
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', from_dev_skip: 0 });
+    expect(e.exitHint('door')).toBe('Exercise Yard');
+  });
+  it('without seen_views a code start knows only its own room', () => {
+    const e = make();
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', effects: [] });
+    expect(e.exitHint('door')).toBeNull();
   });
 });
 

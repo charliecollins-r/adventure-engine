@@ -415,8 +415,17 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
           <div data-intro-line style={{
             ...(card ? styles.card : styles.band),
             opacity: lineVisible ? 1 : 0,
+            // the dark band comes up first and goes last, so its first and last frames are never bare words over a
+            // bright painting (the Marguerite's round 20: the line faded in over the reef's sand ahead of its backing)
+            // (a scene's first line mounts already visible, so the same order is kept on mount by `backwards` animations,
+            // which hand back to the inline opacity once they end)
+            ...(card ? null : { transition: lineVisible ? 'opacity 0.3s ease' : 'opacity 0.45s ease 0.2s',
+              animation: 'intro-band-in 0.3s ease backwards' }),
           }}>
-            <div style={line.style === 'radio' ? styles.radio : card ? styles.cardText : styles.narration}>
+            <div style={{ ...(line.style === 'radio' ? styles.radio : card ? styles.cardText : styles.narration),
+              ...(card ? null : { opacity: lineVisible ? 1 : 0,
+                transition: lineVisible ? 'opacity 0.45s ease 0.3s' : 'opacity 0.35s ease',
+                animation: 'intro-text-in 0.75s ease backwards' }) }}>
               {line.style === 'radio' && <span style={styles.radioTag}>RADIO</span>}
               {line.text.split('\n').map((t, i) => <div key={i}>{t}</div>)}
             </div>
@@ -807,6 +816,8 @@ if (typeof document !== 'undefined' && !document.getElementById('intro-cinematic
   const el = document.createElement('style');
   el.id = 'intro-cinematic-kf';
   el.textContent = '@keyframes intro-title { 0% { opacity: 0 } 12% { opacity: 0 } 50% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }'
+    + ' @keyframes intro-band-in { 0% { opacity: 0 } 100% { opacity: 1 } }'
+    + ' @keyframes intro-text-in { 0% { opacity: 0 } 40% { opacity: 0 } 100% { opacity: 1 } }'
     + ' @keyframes intro-title-card { 0% { opacity: 0; transform: scale(1.06) } 5% { opacity: 1; transform: scale(1) } 88% { opacity: 1 } 100% { opacity: 0 } }';
   document.head.appendChild(el);
 }

@@ -237,7 +237,15 @@
       "lufs": -27,
       "loop": true,
       "prompt": "An old still pond deep in a tropical rainforest: many frogs croaking and peeping, insects humming over calm water, a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people",
-      "regrain": true
+      "regrain": {
+        "grain": 0.5,
+        "seed": 12
+      },
+      "under": {
+        "take": "ambient_ruin",
+        "db": -5,
+        "seed": 1
+      }
     },
     {
       "name": "ambient_ruin",

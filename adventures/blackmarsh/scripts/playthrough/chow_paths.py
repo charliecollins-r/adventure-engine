@@ -5,7 +5,7 @@ tools/playthrough/route-check.mjs to a closing `reach` of the chow hall; exit 1 
 
 The request is written in the morning (approved by that evening), the evening or the night (approved at the next wake);
 then the day is slept away ("Sleep till chow"), refused at the door ("Not today."), spent in the yard, or dawdled in the
-cell. route-check runs delays at once, as the soft-lock search does: the real-time windows (a click while he lies there
+cell; Dunleavy's call is answered "Coming." or "Not yet." (both take him). route-check runs delays at once, as the soft-lock search does: the real-time windows (a click while he lies there
 after "Sleep till chow") are closed in the generator (cell.py, chow_now()) and played in the browser by hand.
 
     python3 adventures/blackmarsh/scripts/playthrough/chow_paths.py [--keep DIR]   (make.py check runs it)"""
@@ -23,6 +23,8 @@ def C(label, **k): return {"do": "choose", "label": label, **k}
 
 
 REACH = {"do": "reach", "view": "chow_hall"}
+# round 29: Dunleavy's call is a question ("Coming." / "Not yet."); both answers take him, so the dawdling days say no
+COMING, NOT_YET = C("Coming.", wait=9000), C("Not yet.", wait=9000)
 SHOWERS = [I("cell_door", "hand", wait=10500), I("shower_bars", "hand"), C("Done. Take me back.")]   # day 2: Kroll comes, straight back
 WRITE = [I("request_form", "use_item", item="pencil_stub"), C("On the front"), C("Nothing more.")]
 TO_MORNING = [I("bunk", "hand", wait=600), C("Sleep right through to morning.", wait=5500)]
@@ -35,11 +37,12 @@ DAY = {   # the chow day (a yard day), from its morning
     "dawdle": [I("bible", "look"), I("chess_set", "look"), I("toilet", "talk"), C("Tell me about this cell", wait=12000),
                I("cell_door", "hand"), C("Not today.")],
 }
-ROUTES = {"written-morning-shower-day": BASE + WRITE + SHOWERS + [REACH]}
+ROUTES = {"written-morning-shower-day": BASE + WRITE + SHOWERS + [COMING, REACH]}
 for how, day in DAY.items():
-    ROUTES[f"written-evening-{how}"] = BASE + SHOWERS + WRITE + TO_MORNING + day + [REACH]
-    ROUTES[f"written-night-{how}"] = BASE + SHOWERS + VIA_NIGHT + WRITE + NIGHT_TO_MORNING + day + [REACH]
-    ROUTES[f"written-morning-yard-day-{how}"] = BASE + SHOWERS + TO_MORNING + WRITE + day + [REACH]
+    answer = NOT_YET if how in ("dawdle", "not-today") else COMING
+    ROUTES[f"written-evening-{how}"] = BASE + SHOWERS + WRITE + TO_MORNING + day + [answer, REACH]
+    ROUTES[f"written-night-{how}"] = BASE + SHOWERS + VIA_NIGHT + WRITE + NIGHT_TO_MORNING + day + [answer, REACH]
+    ROUTES[f"written-morning-yard-day-{how}"] = BASE + SHOWERS + TO_MORNING + WRITE + day + [answer, REACH]
 
 
 def main():

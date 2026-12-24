@@ -1,5 +1,5 @@
 {
-  "about": "Halfmoon's recorded sounds (round 21, the owner's go: replace the sounds made in code with professional ones, a 1,000-credit cap). One ElevenLabs sound generation per sound (tools/advkit/soundgen.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in its credits.log), trimmed and mastered by make_recorded_sfx.py over the stand-in make_audio.py wrote at the same `out`, to `lufs`. `trim` keeps [start, end] seconds of the take (a bed's steady part); `out` null: fetched but not installed (its `note` says why). `loop`: a room bed, its end crossfaded into its start (`crossfade` seconds) so it plays seamlessly; kept stereo. `steady` (dB): its loudness evened out half a second at a time, at most that far; `mirror`: played forward then backward before the loop closes, twice as long with no new take (round 22).  (dB): its loudness evened out half a second at a time, at most that far; : played forward then backward before the loop closes, twice as long with no new take (round 22).",
+  "about": "Halfmoon's recorded sounds (round 21, the owner's go: replace the sounds made in code with professional ones, a 1,000-credit cap). One ElevenLabs sound generation per sound (tools/advkit/soundgen.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in its credits.log), trimmed and mastered by make_recorded_sfx.py over the stand-in make_audio.py wrote at the same `out`, to `lufs`. `trim` keeps [start, end] seconds of the take (a bed's steady part); `out` null: fetched but not installed (its `note` says why). `loop`: a room bed, its end crossfaded into its start (`crossfade` seconds) so it plays seamlessly; kept stereo. `steady` (dB): its loudness evened out half a second at a time, at most that far; `mirror`: played forward then backward before the loop closes, twice as long with no new take (round 22). `regrain` N: N re-cuts of the take, pieces drawn forward from anywhere in it, laid after (round 24: 40 s or more before a bed comes round).",
   "sounds": [
     {
       "name": "ambient_room",
@@ -26,7 +26,8 @@
         11.5
       ],
       "steady": 6,
-      "mirror": true
+      "mirror": true,
+      "regrain": 3
     },
     {
       "name": "ambient_lamp",
@@ -38,7 +39,8 @@
       "crossfade": 1.5,
       "influence": 0.4,
       "steady": 6,
-      "mirror": true
+      "mirror": true,
+      "regrain": 2
     },
     {
       "name": "ambient_gallery",
@@ -54,7 +56,8 @@
         10.0
       ],
       "steady": 6,
-      "mirror": true
+      "mirror": true,
+      "regrain": 5
     },
     {
       "name": "stair_climb",

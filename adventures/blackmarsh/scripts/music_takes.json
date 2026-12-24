@@ -1,0 +1,17 @@
+{
+  "note": "ElevenLabs Music takes for Blackmarsh's recorded score (Dec 24 2026, the owner's go: about 1,400 credits, hard cap 1,500). One take each, fetched by tools/advkit/musicgen.py into audio/music/source/; scripts/make_audio.py music cuts and masters them. est_credits: about 15 a second (the Marguerite's dusk logged 540 for 36 s).",
+  "pieces": [
+    {
+      "name": "cell_theme",
+      "seconds": 50,
+      "est_credits": 750,
+      "prompt": "Instrumental main theme for a 1950s Southern prison-break adventure game, a man alone in a concrete cell in a swamp prison, daytime. A minor blues, 72 BPM in 4/4, a slow steady groove that holds the same intensity from the first bar to the last, no intro, no ending, no fade. A small real band in a dry room: muted upright bass walking slowly, brushed snare on two and four, a low piano chord on each bar, and a lonely harmonica carrying a four-bar blues melody in the middle register that never quite resolves, answered now and then by a breathy tenor saxophone. Tired but not hopeless, wry, patient. Leave space for dialogue: no busy high parts, no drum fills, no solos. Acoustic instruments only, no synths, no vocals"
+    },
+    {
+      "name": "dawn",
+      "seconds": 40,
+      "est_credits": 600,
+      "prompt": "Instrumental ending cue for a 1950s Southern prison-break adventure game: an escaped man stands up to his knees in a misty marsh as the sun comes up, free. Starts in A minor at 66 BPM, slow and quiet: a solo tenor saxophone plays a tired blues melody over a soft warm organ, then a slow swell of strings and upright bass lifts under it and the harmony turns to A major as the sun clears the reeds; the saxophone rises and ends on a long held note over the major chord, ringing out. Warm, open, relieved, a little bittersweet. Acoustic instruments and organ only, no synths, no drums, no vocals"
+    }
+  ]
+}

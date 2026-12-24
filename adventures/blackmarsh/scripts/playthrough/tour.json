@@ -217,15 +217,17 @@
     "item": "wrapped_blade"
    }
   ],
-  "wait": 30000,
+  "wait": 4500,
   "expect": {
-   "pose": "gus_kneel_talk",
+   "pose": "gus_crouch_dark",
    "hidden": [
     "gus_saw"
    ],
    "line": "Keys. Boots."
   },
-  "capture": "on_expect"
+  "clicks": true,
+  "wait_for": "sprite:gus_crouch_dark",
+  "wait_for_ms": 30000
  },
  {
   "name": "yard-unbribed",
@@ -426,7 +428,19 @@
     "type": "set_view",
     "view": "showers"
    }
-  ]
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "mirror_gone",
+    "verb": "look"
+   }
+  ],
+  "clicks": true,
+  "wait": 2500,
+  "expect": {
+   "line": "four screw holes"
+  }
  },
  {
   "name": "chow-hall",
@@ -473,7 +487,8 @@
     "obj": "left_table",
     "verb": "hand"
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "chase-dark",
@@ -1018,7 +1033,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-ring-of-steel",
@@ -1060,7 +1076,8 @@
    "line": "rings like a dinner bell"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-ring-of-steel",
@@ -1112,7 +1129,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-lights-out",
@@ -1137,7 +1155,8 @@
    "line": "my wet fingers tingle"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-lights-out",
@@ -1172,7 +1191,9 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true,
+  "dark": true
  },
  {
   "name": "warning-lights-camera-lockdown",
@@ -1228,7 +1249,8 @@
    "line": "scratch my ear"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-lights-camera-lockdown",
@@ -1294,7 +1316,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-beep-beep",
@@ -1329,7 +1352,12 @@
     "do": "choose",
     "label": "Done. Walk me back."
    }
-  ]
+  ],
+  "clicks": true,
+  "wait": 4500,
+  "expect": {
+   "line": "two steps from the arch"
+  }
  },
  {
   "name": "death-beep-beep",
@@ -1379,7 +1407,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "death-food-fight",
@@ -1461,8 +1490,7 @@
   "expect": {
    "line": "the heat slaps my face"
   },
-  "capture": "on_expect",
-  "wait": 4000
+  "wait": 7000
  },
  {
   "name": "death-steam-bath",
@@ -1569,7 +1597,8 @@
   "capture": "on_expect",
   "expect": {
    "line": "A quarter turn"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-echo-chamber",
@@ -1620,7 +1649,8 @@
   "capture": "on_expect",
   "expect": {
    "line": "shrieks off the brick"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "death-echo-chamber",
@@ -1681,7 +1711,9 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true,
+  "dark": true
  },
  {
   "name": "chase-padlock-sleep-tight",
@@ -1740,7 +1772,8 @@
    "visible": [
     "gate_open"
    ]
-  }
+  },
+  "clicks": true
  },
  {
   "name": "chase-gate-opens-at-saw-spot",
@@ -1792,14 +1825,14 @@
     "item": "wrapped_blade"
    }
   ],
-  "clicks": true,
-  "wait": 2500,
+  "wait": 8000,
   "expect": {
    "line": "The lock swings open on its hasp",
    "visible": [
     "gate_open"
    ]
-  }
+  },
+  "clicks": true
  },
  {
   "name": "chase-torch-cut",
@@ -2224,7 +2257,8 @@
   "expect": {
    "game_over": "lose",
    "reason": "Shakedown"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "kite-decode",
@@ -2254,7 +2288,8 @@
     "verb": "use_item",
     "item": "kite"
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "reply-pick-the-book",
@@ -2280,7 +2315,8 @@
     "item": "reply_kite"
    }
   ],
-  "wait": 1500
+  "wait": 1500,
+  "clicks": true
  },
  {
   "name": "night-kroll-flashlight",
@@ -2427,7 +2463,8 @@
     "item": "wrapped_blade"
    }
   ],
-  "wait": 9500
+  "wait": 9500,
+  "clicks": true
  },
  {
   "name": "r4-goodbye-preacher",
@@ -2491,6 +2528,50 @@
   "wait": 3000
  },
  {
+  "name": "chow-tank-cornbread-slid",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chow_left",
+    "value": "1"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "It's your cornbread"
+   }
+  ],
+  "wait": 9000,
+  "expect": {
+   "visible": [
+    "cornbread_tray",
+    "cornbread_stack"
+   ]
+  },
+  "clicks": true
+ },
+ {
   "name": "chow-tank-stands",
   "effects": [
    {
@@ -2552,7 +2633,8 @@
     "verb": "hand"
    }
   ],
-  "wait": 1500
+  "wait": 1500,
+  "clicks": true
  },
  {
   "name": "bunk-night-lie-still",
@@ -2589,7 +2671,8 @@
     "label": "keep my ears open"
    }
   ],
-  "wait": 2500
+  "wait": 2500,
+  "clicks": true
  },
  {
   "name": "pipe-goodbye-live",
@@ -2877,7 +2960,8 @@
      9
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-tank-catch-all",
@@ -2919,7 +3003,8 @@
      4
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-ruiz-talk",
@@ -2991,7 +3076,8 @@
      4
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-preacher-hand",
@@ -3028,7 +3114,8 @@
      8
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-crow-talk",

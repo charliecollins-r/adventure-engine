@@ -169,11 +169,11 @@ def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3
     return low
 
 
-def dedither(low, rows, cols=None):
+def dedither(low, rows, cols=None, min_step=14):
     """A two-colour checker dither in rows `rows` (a cell unlike its right neighbour but like the cell two along and
     the one diagonally below-right, so the pattern holds both ways) flattened to solid steps: every cell of the pattern
     takes the mean of its 2x2 block, which over a checker is one flat colour, in whole game pixels. Levels are summed
-    over RGB; "unlike" is more than 14 apart."""
+    over RGB; "unlike" is more than `min_step` apart (14; the funnel's faint checker on its pale band, 6)."""
     a = low.astype(np.int32)
     y0, y1 = rows
     x0, x1 = cols or (0, low.shape[1])
@@ -188,7 +188,7 @@ def dedither(low, rows, cols=None):
             # (a level or two) never does
             step = np.abs(p - a[y, x + 1]).sum()
             like = max(12, step * 0.45)
-            if (step > 14 and np.abs(p - a[y, x + 2]).sum() < like
+            if (step > min_step and np.abs(p - a[y, x + 2]).sum() < like
                     and (x + 3 >= low.shape[1] or np.abs(a[y, x + 1] - a[y, x + 3]).sum() < like)
                     and np.abs(p - a[y + 1, x + 1]).sum() < like):
                 hit[y:y + 2, x:x + 2] = True
@@ -199,6 +199,15 @@ def dedither(low, rows, cols=None):
         yb -= (yb - y0) % 2 if yb > y0 else 0        # blocks on an even grid from the band's top, so a cell and its
         xb -= xb % 2                                 # partner always share one block
         out[y, x] = a[yb:yb + 2, xb:xb + 2].reshape(-1, 3).mean(0).round().astype(np.uint8)
+    # round 20 (the polish lead): a lone 2x2 checker cell left where the run is too short for the test above (a pair
+    # of columns along a seam): its diagonals alike and unlike each other by more than 40 levels, flattened the same way
+    b = out.astype(np.int32)
+    for y in range(y0, min(y1, low.shape[0] - 1)):
+        for x in range(x0, min(x1, low.shape[1] - 1)):
+            p, q, r, t = b[y, x], b[y, x + 1], b[y + 1, x], b[y + 1, x + 1]
+            if (np.abs(p - t).sum() < 24 and np.abs(q - r).sum() < 24 and np.abs(p - q).sum() > 40):
+                out[y:y + 2, x:x + 2] = ((p + q + r + t) / 4).round().astype(np.uint8)
+                b[y:y + 2, x:x + 2] = out[y:y + 2, x:x + 2]
     return out
 
 
@@ -289,8 +298,11 @@ def grade(low, room):
         # dither, as the picture came, flattened to solid steps
         # Round 19 (the polish lead: checker patches were left lower down, in the band where it slopes down to the left
         # edge and in the black hull under it): the same flattening over the band's left run and the hull beneath it
-        out = dedither(np.clip(out, 0, 255).astype(np.uint8), rows=(0, 30))
-        return dedither(out, rows=(30, 86), cols=(0, 132))
+        # (round 20: and the faint checker, a step of 6-14 levels, the 200% look still found on the pale band)
+        out = dedither(np.clip(out, 0, 255).astype(np.uint8), rows=(0, 30), min_step=6)
+        # Round 20 (the polish lead: checker left on the band's upper edge and in a patch right of col 132, down to
+        # row 100): the second pass widened to rows 30-100, columns 0-160
+        return dedither(out, rows=(30, 100), cols=(0, 160), min_step=6)
     if room == 'ballroom':
         # round 13 (the director): the ballroom was the brightest and most cyan interior (Lab L 43, a -17), and the house
         # read as two ships. Graded toward the others (about L 30): darker overall, the pale cyan cells a step more,

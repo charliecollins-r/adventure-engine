@@ -32,4 +32,7 @@ describe('reached-code banner', () => {
     expect(codeBannerClose(watch, now({ now: watch.shownAt + CODE_BANNER_MS - 1 }))).toBeNull();
     expect(codeBannerClose(watch, now({ now: watch.shownAt + CODE_BANNER_MS }))).toBe('timeout');
   });
+  it('waits out a staged moment and goes when one starts (Blackmarsh round 25: over the chase and deaths)', () => {
+    expect(codeBannerClose(watch, now({ staged: true }))).toBe('covered');
+  });
 });

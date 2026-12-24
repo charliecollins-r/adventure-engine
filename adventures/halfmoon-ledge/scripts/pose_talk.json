@@ -1,0 +1,302 @@
+{
+  "keeper_reach": {
+    "file": "sprites/keeper_reach_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_wind": {
+    "file": "sprites/keeper_wind_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_fish": {
+    "file": "sprites/keeper_fish_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_fish_up": {
+    "file": "sprites/keeper_fish_up_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        45,
+        22
+      ]
+    ]
+  },
+  "keeper_crank": {
+    "file": "sprites/keeper_crank_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book": {
+    "file": "sprites/keeper_book_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ],
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_strike": {
+    "file": "sprites/keeper_strike_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_grip": {
+    "file": "sprites/keeper_grip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_pour": {
+    "file": "sprites/keeper_pour_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        23
+      ]
+    ]
+  },
+  "keeper_kneel_tap_r": {
+    "file": "sprites/keeper_kneel_tap_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        56,
+        23
+      ],
+      [
+        71,
+        36
+      ],
+      [
+        71,
+        36
+      ]
+    ]
+  },
+  "keeper_kneel_can_r": {
+    "file": "sprites/keeper_kneel_can_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        56,
+        23
+      ],
+      [
+        71,
+        36
+      ],
+      [
+        71,
+        36
+      ]
+    ]
+  },
+  "keeper_kneel_fill_r": {
+    "file": "sprites/keeper_kneel_fill_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        56,
+        23
+      ],
+      [
+        71,
+        36
+      ],
+      [
+        71,
+        36
+      ]
+    ]
+  },
+  "keeper_kneel_box_r": {
+    "file": "sprites/keeper_kneel_box_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        56,
+        23
+      ],
+      [
+        51,
+        25
+      ],
+      [
+        51,
+        25
+      ]
+    ]
+  },
+  "keeper_kneel_dish_l": {
+    "file": "sprites/keeper_kneel_dish_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        43,
+        23
+      ],
+      [
+        28,
+        36
+      ],
+      [
+        28,
+        36
+      ]
+    ]
+  },
+  "keeper_kneel_dish_hold_l": {
+    "file": "sprites/keeper_kneel_dish_hold_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        43,
+        23
+      ],
+      [
+        28,
+        36
+      ],
+      [
+        28,
+        36
+      ]
+    ]
+  },
+  "keeper_doze": {
+    "file": "sprites/keeper_doze_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        26,
+        20
+      ],
+      [
+        26,
+        20
+      ],
+      [
+        26,
+        20
+      ]
+    ]
+  }
+}

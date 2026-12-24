@@ -74,25 +74,34 @@ def take_spot(set_, grab, facing):
 FLOOR_FOOT = 714
 
 
-def TAKE(set_, facing, *deed, times=1, sound=None):
+def TAKE(set_, facing, *deed, times=1, sound=None, then=()):
     """The reach: his hand out to it, open (frame 0), then closed on it (frame 1, half a second in), where `deed` (the
     item, the thing hidden, its flag) lands; he is drawn standing where take_spot() put him. `times` > 1 repeats the
-    reach first (a screw turned twice, a chain hauled), the deed on the last; `sound` plays as the last one shows."""
+    reach first (a screw turned twice, a chain hauled), the deed on the last; `sound` plays as the last one shows.
+    `then`: what follows the pose (his line about it: said after the reach, turned to us, never with his back to us
+    while his hand is up at a shelf or a wall: the independent panel's round 25, Ground Rule 27)."""
     last = {"sprite_set": set_, "seconds": 1.1, "effects": list(deed), "at_frame": 1}
     if sound:
         last["sound"] = sound
     if not deed:
         del last["effects"], last["at_frame"]
-    return {"type": "play_pose", "facing": facing,
+    pose = {"type": "play_pose", "facing": facing,
             "steps": [{"sprite_set": set_, "seconds": 1.1} for _ in range(times - 1)] + [last]}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
-def KNOCK(facing, sound, *deed, times=2, set_="take"):
-    """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece)."""
+def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
+    """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece); `then`: his
+    line after it, turned to us (a knock from behind keeps his face away while it plays)."""
     steps = [{"sprite_set": set_, "seconds": 0.6, "sound": sound} for _ in range(times)]
     if deed:
         steps[-1].update(effects=list(deed), at_frame=1)
-    return {"type": "play_pose", "facing": facing, "steps": steps}
+    pose = {"type": "play_pose", "facing": facing, "steps": steps}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
 def REACH(spot, set_, *deed, times=1, sound=None):
@@ -102,12 +111,16 @@ def REACH(spot, set_, *deed, times=1, sound=None):
             "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound)]}
 
 
-def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None):
-    """A pose object of his in its own place (the bowl, the grille: build_deeds.py), the deed on `at_frame`."""
+def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
+    """A pose object of his in its own place (the bowl, the grille: build_deeds.py), the deed on `at_frame`; `then`:
+    what follows it (his line, turned to us, for a pose drawn with his back to us)."""
     st = {"object": obj_id, "seconds": seconds, "effects": list(deed), "at_frame": at_frame}
     if sound:
         st["sound"] = sound
-    return {"type": "play_pose", "steps": [st]}
+    pose = {"type": "play_pose", "steps": [st]}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
 def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
@@ -229,6 +242,11 @@ SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shaked
 # proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
 KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
 DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
+DOOR_SLOT = (830, 385)    # the night door's food slot (kroll_slot, 367-405), for a push in
+# Round 29 (the independent panel's round 28: at 2x the camera's clamp left the slot at the frame's right edge, its face
+# about 110x90 px): at 3x the clamp lets the camera centre within 30 game units of the slot, and the face (read at twice
+# the density) fills about a sixth of the frame. A whole number, so the pixel-art camera stays on the grid.
+SLOT_ZOOM = 3
 CENTRE = (480, 360)
 LIGHTS_OUT = [
     *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
@@ -392,7 +410,11 @@ def count_off():
     return [{"type": "start_hiding", "object": "gus_crawl"}, SHOW("gus_crawl"),
             CAUGHT(COUNT_OFF,
                    STEP_(2.2),
-                   STEP_(3.0, SHOW("kroll_face"), *torch_walks(TORCH_IN, 2.6), sound="kroll_round"),
+                   # round 25: the camera pushes in on the window as Kroll's face comes to it (a slit otherwise), then
+                   # back out as his torch walks up the empty bunk
+                   # round 26: his face at the food slot, not the window's 5-pixel slit (kroll_slot, build_reactions.py)
+                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6), sound="kroll_round"),
+                   STEP_(2.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
                    STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
 def crawl_warning(verb, when):
@@ -423,8 +445,20 @@ def lit_after(line):
     mid-line, he comes back to the lit tunnel."""
     return SEQ(BEAT_(M(line), *LIT), after_said(line, *light_up(deeds=False), gap=0.3))
 
+# where he stands under the caged ceiling light (ceiling_light, 444-520 wide): his raised hand (gus_reach_up's arm, 27
+# game px right of his middle) straight below its middle, a step forward of the wall (round 27: at (482, 562) he stood
+# against the back wall with the grille framed between his legs, the hand a hand's width right of the cage)
+UNDER_CAGE = (428, 600, "up")
+
+
 def wet_fingers_warning(spork):
-    return I("use_item", [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."), SF("light_warned")],
+    # shown (the independent panel's round 25): his hand up toward the cage first, then the line turned to us. Round
+    # 26: he reached from wherever he stood; now he walks under the cage and goes up on his toes, the hand up at it
+    # (gus_reach_up, build_reactions.py), then the line
+    return I("use_item", [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk",
+                           "facing": "up", "then": [
+                               {"type": "play_pose", "facing": "up", "steps": [{"sprite_set": "reach_up", "seconds": 1.6, "effects": [SF("light_warned")], "at_frame": 1}],
+                                "then": [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.")]}]}],
              [NF("light_warned")], item=spork)
 
 
@@ -437,17 +471,21 @@ def wet_fingers_warning(spork):
 # it slides back toward the door and fades. Bottom-centre points, 960x720.
 TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
 TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
+NEAR_MISS_AT = (566, 640)   # where he crouches in the bowl's shadow for it (art.py gus_crouch_dark)
+NEAR_MISS_TORCH_S = 6.5   # the near miss's torch, door to the dummy's hair, over most of the line that walks it there (3.2 until round 29)
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
-        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, 3.2),
-              {"type": "start_hiding", "object": "gus_kneel_talk", "at": {"x": 560, "y": 612, "facing": "right"}},
-              SHOW("gus_kneel_talk"),   # round 20: without it he stood through the beat (the pose named, never drawn)
+        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, NEAR_MISS_TORCH_S),
+              # round 29: low and dark in the bowl's shadow (art.py gus_crouch_dark), the torch walked slow enough to be
+              # seen crossing the floor and the bunk as the line says it (round 20: the pose shown, not only named)
+              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "right"}},
+              SHOW("gus_crouch_dark"),
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),
               after_voice=True, wait=0.5),
         BEAT_(HIDE("kroll_face"), MOVE_OBJ("torch_spot", TORCH_OUT, 0.9, hide_at_end=True, fade_out=0.6),
               M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
-        BEAT_(HIDE("gus_kneel_talk"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
+        BEAT_(HIDE("gus_crouch_dark"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
         [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
 
 # ── a death shown before its card ──

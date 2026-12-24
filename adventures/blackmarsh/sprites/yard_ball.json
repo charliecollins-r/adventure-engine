@@ -1,0 +1,10 @@
+{
+  "file": "sprites/yard_ball.png",
+  "frame_width": 38,
+  "frame_height": 34,
+  "columns": 9,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false
+}

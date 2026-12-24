@@ -608,7 +608,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"reach\", \"seconds\": 8.8 }],\n      \"facing\": \"left\",\n      \"ends_with_line\": true\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -2750,7 +2750,7 @@
         "line": "Eighteen pounds of cat hits the floor like a dropped sea bag."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"kneel_dish\",\n          \"seconds\": 1.4,\n          \"effects\": […],\n          \"at_frame\": 2\n        }\n      ],\n      \"then\": [\n        {\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 1 before, { \"wait\": 1.4, \"effects\": […] }, … 2 more],\n      \"lock_input\": true,\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       }
@@ -3238,7 +3238,7 @@
       "room": "The Keeper's Room",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 2\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[470, 676]],\n      \"seconds\": 1,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n  …",
+        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 2\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },

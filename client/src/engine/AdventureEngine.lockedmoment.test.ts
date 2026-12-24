@@ -88,6 +88,34 @@ describe('isLockedMoment: a staged moment still playing', () => {
     expect(e.isLockedMoment()).toBe(false);
   });
 
+  it('a sequence marked lock_input holds with no locked line: its pose, then the cutscene it starts (a climax in pictures)', () => {
+    // Halfmoon's round 24: the strike, the lamp catching (a pose's hold step) and the cutscene's beat, no line said;
+    // a click on the log walked him off the lit lamp mid-payoff
+    const a = adventure();
+    a.character = { sprite_sets: { strike: { columns: 1, frame_rate: 6 }, reach: { columns: 1, frame_rate: 6 } } } as unknown as Adventure['character'];
+    (a.objects as unknown[]).push(obj('lamp', [{ verb: 'hand', when: [], then: [{ type: 'sequence', lock_input: true, beats: [
+      { effects: [{ type: 'play_pose', steps: [{ sprite_set: 'strike', seconds: 1.3 }, { sprite_set: 'reach', seconds: 4.2, effects: [flag('lit')] }],
+        then: [{ type: 'play_cutscene', cutscene: 'lamp_lit', then: [flag('card')] }] }] },
+    ] }] }]));
+    (a.views[0].objects as string[]).push('lamp');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    e.interact('lamp', 'hand');
+    for (let t = 0; t < 5.5; t += 0.25) {
+      expect(e.isLockedMoment()).toBe(true);
+      vi.advanceTimersByTime(250);
+    }
+    expect(e.getFlags().lit).toBe('true');
+    // the cutscene the pose's `then` started is part of the moment while it plays (a click under it once walked him)
+    expect(e.getCutscene()?.id).toBe('lamp_lit');
+    vi.advanceTimersByTime(5000);
+    expect(e.isLockedMoment()).toBe(true);
+    e.finishCutscene();
+    expect(e.getFlags().card).toBe('true');
+    expect(e.isLockedMoment()).toBe(false);
+  });
+
   it('a pose begun outside a staged moment holds nothing', () => {
     const a = adventure();
     a.character = { sprite_sets: { strike: { columns: 1, frame_rate: 6 } } } as unknown as Adventure['character'];

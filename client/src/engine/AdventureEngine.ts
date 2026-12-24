@@ -1,6 +1,6 @@
 import { depthScaleAt, facingFromDelta, findPath, floorPointAbove, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
-import { passwordEffects, passwordList } from './passwords';
+import { passwordEffects, passwordList, passwordSeenViews } from './passwords';
 import { inRegion } from './sizes';
 import { enterPath, leavePath, leaveWith, runFade, runFlip, runSeconds, runSprite, sendsOff } from './comings';
 import type {
@@ -322,7 +322,7 @@ export class AdventureEngine {
   /** Last phase seen per cycle (for its sound and message). */
   private cyclePhaseSeen: Record<string, string> = {};
   /** A cutscene waiting to be played by the UI (play_cutscene). */
-  private _pendingCutscene: { id: string; wake: boolean; then: Effect[] } | null = null;
+  private _pendingCutscene: { id: string; wake: boolean; then: Effect[]; locked?: boolean } | null = null;
   /** How message lines are delivered (style "radio"/"comms"), keyed by text and by voice file. */
   private lineStyles = new Map<string, { style: 'radio' | 'comms' | 'telepathic'; static?: number }>();
   /** message.portrait: the talking head shown beside a line (by its text). */
@@ -795,7 +795,10 @@ export class AdventureEngine {
   /**
    * setting.exit_hints: the name of the room a Move on this object would take the player to right now (the first Move
    * interaction whose `when` holds, and a `set_view` among its effects, including inside delay_then,
-   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment.
+   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment. A way out that
+   * is shut for now (boots on, a locked hour) names its room only if the player has been there (`viewHistory`): a
+   * known door keeps its name, and a way out not yet open never names a room still to come (Blackmarsh's bolted grille
+   * said "→ The Pipe Chase" on day one: the independent panel's round 25).
    */
   exitHint(objectId: string): string | null {
     const obj = this.objectIndex.get(objectId);
@@ -822,13 +825,15 @@ export class AdventureEngine {
       }
       return null;
     };
-    // The Move that runs now names the room; a way out that is shut for now (boots on, a locked hour) still names the
-    // room its later Moves lead to, so every exit can be found by hovering.
+    // The Move that runs now names the room; a way out that is shut for now names the room its later Moves lead to
+    // only when the player has already been there, so the hint never gives away a room the game hasn't opened yet.
     const now = moves.find((i) => this.evaluateConditions(i.when));
     let viewId = now ? dest(now.then) : null;
+    const seen = (id: string | null) => !!id && this.viewHistory.includes(id);
     for (const m of moves) {
       if (viewId) break;
-      viewId = dest(m.then);
+      const d = dest(m.then);
+      if (seen(d)) viewId = d;
     }
     if (!viewId || viewId === this._currentViewId) return null;
     const view = this.adventure.views.find((v) => v.id === viewId);
@@ -1391,6 +1396,10 @@ export class AdventureEngine {
     const e = this._turnAfterPose;
     this._turnAfterPose = null;
     if (!e || this._gameOver || this._isHiding || this.posingAsHero() || this._heroPose) return;
+    // only for the rest of the line: a pose held past its line (pose_outlasts_line) ends with the line said, and a
+    // turn to us then is a frontal frame popping in before his next deed (Halfmoon's round 24: between the pour and
+    // the strike)
+    if (typeof e.text === 'string' && !(this.isTalking() && this._lines.includes(e.text))) return;
     this.turnToTalk(e);
   }
 
@@ -2123,6 +2132,7 @@ export class AdventureEngine {
    */
   isLockedMoment(): boolean {
     if (this.lockedWork > 0 || (this.lockedPoses.epoch === this.epoch && this.lockedPoses.n > 0)) return true;
+    if (this._pendingCutscene?.locked) return true;   // a cutscene a staged moment started, still playing
     // a lock_input line still waiting its turn behind the line being said (a staged moment's last beat ran, its line
     // queued behind Teo's): the moment isn't over until it has been said (the Marguerite's round 16)
     if (this.lineQueue.some((q) => q.effect.lock_input === true && !q.stale())) return true;
@@ -2215,7 +2225,7 @@ export class AdventureEngine {
     const hushed = () => chain !== 0 && this.hushedChains.has(chain);
     // a staged moment (a sequence that says a `lock_input` line, the opening's included): its beats still to come
     // count in lockedWork, so the UI holds a click that would move the hero until the moment is over
-    const locked = AdventureEngine.saysLockedLine(beats);
+    const locked = AdventureEngine.saysLockedLine(beats) || AdventureEngine.lockedSequences.has(beats);
     const work = (d: number) => { this.addChainWork(chain, d, true); if (locked) this.lockedWork += d; };
     for (; i < beats.length; i++) {
       const b = beats[i];
@@ -2230,6 +2240,7 @@ export class AdventureEngine {
         const epoch = this.epoch;
         // the mark's beat has waited; a later `after_voice` beat still waits for the same line (its clip goes on)
         const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
+        if (locked) AdventureEngine.lockedSequences.add(rest);
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
         this.pendingWork++;
         work(1);
@@ -2265,6 +2276,7 @@ export class AdventureEngine {
       if (!this.immediateDelays && (wait > 0 || forVoice || forReading)) {
         const epoch = this.epoch;
         const rest = beats.map((x, j) => (j === i ? { ...x, wait: 0, after_voice: false } : x));   // beat i has waited
+        if (locked) AdventureEngine.lockedSequences.add(rest);
         const go = () => {
           if (epoch !== this.epoch) return;
           if (view && this._currentViewId !== view) return;
@@ -3274,6 +3286,7 @@ export class AdventureEngine {
   startFromPassword(p: Password): string[] {
     this.gameBegun = true;   // the opening (the first phase's on_enter) is not played: he is past it
     const messages = this.runEffects(passwordEffects(this.adventure, p));
+    this.seedSeenViews(passwordSeenViews(this.adventure, p));
     const list = passwordList(this.adventure);
     const at = list.findIndex((q) => q.id === p.id);
     for (const [i, q] of list.entries()) {
@@ -3282,6 +3295,20 @@ export class AdventureEngine {
     this.passwordsRevealed.add(p.id);
     this.passwordReveals = [];
     return messages;
+  }
+
+  /**
+   * Rooms a player has been in by a milestone (a password's or dev_skip's `seen_views`), counted as visited: put at
+   * the bottom of the view history (never on top, where a close-up's Back reads), each once, so the exit hints after a
+   * code start name the rooms a player who got there has seen (the independent panel's Blackmarsh round 26: after a
+   * code every shut door read as somewhere new).
+   */
+  seedSeenViews(ids: string[] | undefined): void {
+    const known = new Set(this.adventure.views.map((v) => v.id));
+    const add = [...new Set(ids ?? [])].filter((id) => known.has(id) && !this.viewHistory.includes(id) && id !== this._currentViewId);
+    if (!add.length) return;
+    this.viewHistory.unshift(...add);
+    this.posHistory.unshift(...add.map(() => null));
   }
 
   /** Run a list of effects outside any interaction (setting.dev_skip, tools). Returns the messages they produced. */
@@ -3683,7 +3710,10 @@ export class AdventureEngine {
           break;
 
         case 'sequence': {
-          if (this.talkChain && AdventureEngine.saysLockedLine(e.beats)) this.stagedChains.add(this.talkChain);
+          // `lock_input: true` on the sequence: a staged moment with or without a locked line (a climax played in
+          // pictures alone: the strike, the lamp catching, the cutscene; Halfmoon's round 24)
+          if (e.lock_input && e.beats) AdventureEngine.lockedSequences.add(e.beats);
+          if (this.talkChain && (AdventureEngine.saysLockedLine(e.beats) || (e.beats && AdventureEngine.lockedSequences.has(e.beats)))) this.stagedChains.add(this.talkChain);
           const view = e.in_view === true ? this._currentViewId : typeof e.in_view === 'string' ? e.in_view : null;
           messages.push(...this.runSequence(e.beats ?? [], 0, view, null, ''));
           break;
@@ -3812,7 +3842,9 @@ export class AdventureEngine {
         case 'play_cutscene': {
           if (!e.cutscene) break;
           if (this.autoCutscenes) { messages.push(...this.applyEffects(e.then ?? [])); break; }
-          this._pendingCutscene = { id: e.cutscene, wake: !!e.wake, then: e.then ?? [] };
+          // started inside a staged moment (a climax's pose's `then`: Halfmoon's lamp_lit, round 24): the cutscene is
+          // part of the moment until it is over, so a click under it is never answered in the room behind it
+          this._pendingCutscene = { id: e.cutscene, wake: !!e.wake, then: e.then ?? [], locked: this.isLockedMoment() };
           break;
         }
 
@@ -4073,6 +4105,9 @@ export class AdventureEngine {
 
   /** An engine line in the adventure's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
   private static lockedLineCache = new WeakMap<object, boolean>();
+  /** Sequences marked `lock_input: true` (and the remainders runSequence makes of them): staged moments even when no
+   *  line in them is locked. */
+  private static lockedSequences = new WeakSet<object>();
   /** Does a sequence say a `lock_input` line anywhere (a staged moment)? */
   private static saysLockedLine(beats: SequenceStep[] | undefined): boolean {
     if (!beats) return false;

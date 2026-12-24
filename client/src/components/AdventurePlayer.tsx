@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
+import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
@@ -29,7 +30,7 @@ import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
 import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
-import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
+import { PIXEL_ART_CSS, pixelPushZoom, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { menuWaits } from '../dialogueHold';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
@@ -61,7 +62,7 @@ import { displayName } from '../coop/labels';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
-import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
+import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
 
@@ -1341,13 +1342,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
       const rest = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() && !codeScreenOpen && !journalOpen && !hudMenuOpen;
       calm = rest ? calm + 1 : 0;
-      if (calm >= 4 || Date.now() - since > 30000) setRevealReady(true);
+      if (calm >= 4 || (Date.now() - since > 30000 && !stagedMoment(e))) setRevealReady(true);
     }, 250);
     return () => window.clearInterval(t);
   }, [revealing, revealReady, talkingNow, codeScreenOpen, journalOpen, hudMenuOpen]);
   const closeBanner = useCallback(() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }, []);
   const bannerUp = !!revealing && revealReady && codeBannerMayShow({
-    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver() });
+    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver(), staged: stagedMoment(engine) });
   // Once up, the banner goes at the first of: the player's next action (any click or key but one on the banner), a
   // new line that isn't the moment that earned it, something opening over the picture, or about 6 s (codeBanner.ts)
   useEffect(() => {
@@ -1358,7 +1359,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (done) return;
       const e = engineRef.current;
       const why = codeBannerClose(watch, { now: Date.now(), lines: e.getMessages(), acted,
-        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver() });
+        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver(), staged: stagedMoment(e) });
       if (why) { done = true; closeBanner(); }
     };
     const onInput = (ev: Event) => {
@@ -1507,13 +1508,18 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       return;
     }
     clearTimeout(fxCamOut.current);
+    // setting.pixel_art: a push of 2x or more lands on a whole number (2.4 → 2) and on whole picture pixels, so every
+    // game pixel is drawn the same whole size once it settles (a 2.4x push smeared the pixel art); gentler pushes
+    // (under 2x, a drift toward something) keep their size
+    const zz = adventure.setting.pixel_art && z >= 2 ? pixelPushZoom(z) : z;
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
-    const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
+    let tx = Math.min(0, Math.max(960 - 960 * zz, 480 - fx * zz)), ty = Math.min(0, Math.max(540 - 540 * zz, 270 - fy * zz));
+    if (adventure.setting.pixel_art) { tx = Math.round(tx); ty = Math.round(ty); }
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
     // the push starts two frames later (so the transition runs from 1). Not cancelled by a re-render in between: the
     // zoom has been taken from the engine, so a cancelled push would never come back (it once never ran at all).
     cancelAnimationFrame(fxCamRaf.current);
-    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
+    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z: zz, tx, ty, seconds: c.seconds })); });
   });
   useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); }, []);
   const fxCamUp = useRef(false);
@@ -2533,6 +2539,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     quietCodes.current = new Set(loadReachedCodes(adventure.metadata.id));
     if (t.then?.length) engineRef.current.runEffects(t.then);
     setTutIndex(null);
+    if (startHoldsItems(t)) setItemTip('done');   // items already in hand: no first-item tip (testStarts.ts)
     playPendingSounds();
     setCodeToast(`Test start · ${t.label}`);
     bump();
@@ -2920,9 +2927,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const e = engineRef.current;
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
       const talking = talkingNow() || e.isTalking();
-      calm = e.isAtRest() && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      calm = e.isAtRest() && !stagedMoment(e, !!walkRef.current?.locked) && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
       if (!talking) quiet += 250;
-      if (calm >= 8 || quiet > 30000) setItemTip('shown');
+      if (calm >= 8 || (quiet > 30000 && !stagedMoment(e))) setItemTip('shown');
     }, 250);
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
@@ -3822,6 +3829,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 stopWalk();
                 undoRef.current = engine.snapshot();
                 engine.runEffects(skip.effects);
+                engine.seedSeenViews(skip.seen_views);
                 setTutIndex(null);
                 playPendingSounds();
                 bump();
@@ -3953,6 +3961,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
+          scriptedWalk={!!walkRef.current?.locked}
         />
         </div>
         </div>
@@ -4011,7 +4020,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !engine.isGameOver() && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
               : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text

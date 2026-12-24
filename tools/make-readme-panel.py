@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""README.md's review-panel picture: every round of the panel for the four games in the push, from reviews/.
+"""README.md's review-panel picture: every round of the panel for each of the eight adventures on the Play page
+(adventures/manifest.json's order), from reviews/.
 
-One small chart per game: the average score by round (the line), the spread from the lowest
+One small chart per game, two rows of four: the average score by round (the line), the spread from the lowest
 reviewer to the highest (the band), and the bar every reviewer has to reach (9, dashed). Over
-each chart, its rounds and findings; under all four, the six reviewers. The panel changed size over
+each chart, its rounds and findings; under all eight, the six reviewers. A round's line point is its
+recorded `average` when the file has one (the five-reviewer games keep the polish lead's score apart), else the
+mean of its personas; a round saved with its average alone (no per-reviewer scores) has no band there. The panel changed size over
 the month (five personas, then up to twelve, six reviewers since Dec 20 2026): each round is drawn
 with the reviewers it had, and a thin tick marks the first six-reviewer round. A round that reviewed
 only some personas (a `"panel"` note in words, e.g. new personas joining) is drawn with every other
@@ -22,7 +25,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "images", "readme-panel.svg")
 
 GAMES = [("follow-the-water", "Follow the Water"), ("wreck-of-the-marguerite", "The Wreck of the Marguerite"),
-         ("halfmoon-ledge", "The Light at Halfmoon Ledge"), ("blackmarsh", "Blackmarsh Supermax")]
+         ("halfmoon-ledge", "The Light at Halfmoon Ledge"), ("blackmarsh", "Blackmarsh Supermax"),
+         ("tilly-and-the-attic-door", "Tilly and the Attic Door"), ("as-big-as-it-looks", "As Big as It Looks"),
+         ("moon-in-the-millpond", "The Moon Fell in the Millpond"), ("wren-and-the-frozen-flame", "Wren and the Frozen Flame")]
+PER_ROW = 4
 PANELISTS = [  # (id, name, what they judge): the six reviewers, each with the older personas it folded in
     ("critic", "Critic", "is it good, is it human?"),
     ("player", "Player", "first minutes, fair puzzles"),
@@ -34,9 +40,10 @@ PANELISTS = [  # (id, name, what they judge): the six reviewers, each with the o
 BAR = 9.0
 Y0, Y1 = 5.5, 10.0          # the score axis
 
-W, H = 1200, 520
-PW, PH = 226, 230           # one chart's plot area
-LEFT, TOP, GAP = 62, 104, 56
+W, H = 1200, 748
+PW, PH = 226, 170           # one chart's plot area
+LEFT, TOP, GAP = 62, 92, 56
+ROW_H = PH + 116            # one row of charts, its titles and round numbers
 
 
 def rounds(game):
@@ -48,8 +55,9 @@ def rounds(game):
         latest.update({p["persona"]: p["score"] for p in d["personas"]})
         scores = list(latest.values())
         findings = sum(len(p.get("improvements") or []) for p in d["personas"])
-        out.append((d["round"], sum(scores) / len(scores), min(scores), max(scores), len(scores), findings,
-                    d.get("panel") == len(PANELISTS)))
+        avg = d["average"] if isinstance(d.get("average"), (int, float)) else sum(scores) / len(scores)
+        lo, hi = (min(scores), max(scores)) if scores else (avg, avg)   # an average-only round: no band
+        out.append((d["round"], avg, lo, hi, len(scores), findings, d.get("panel") == len(PANELISTS)))
     return out
 
 
@@ -58,10 +66,11 @@ def latest_average(game):
     return round(rounds(game)[-1][1], 2)
 
 
-def chart(x0, game, title):
+def chart(x0, top, game, title):
     rs = rounds(game)
     n = len(rs)
-    def X(r): return x0 + (r - 1) / max(1, n - 1) * PW
+    TOP = top
+    def X(r): return x0 + (r - 1) / max(1, n - 1) * PW if n > 1 else x0 + PW / 2
     def Y(s): return TOP + (Y1 - s) / (Y1 - Y0) * PH
     g = [f'<text class="t" x="{x0}" y="{TOP - 54}">{escape(title)}</text>']
     for s in (6, 7, 8, 9, 10):  # recessive grid
@@ -76,14 +85,15 @@ def chart(x0, game, title):
     g.append('<polyline class="avg" points="%s"/>' % " ".join(f"{X(r):.1f},{Y(a):.1f}" for r, a, *_ in rs))
     r, a, lo, hi, k, *_ = rs[-1]
     g.append(f'<circle class="dot" cx="{X(r):.1f}" cy="{Y(a):.1f}" r="5"/>')
-    g.append(f'<text class="v" x="{X(r) - 8:.1f}" y="{Y(a) + (22 if a >= 8.8 else -12):.1f}" text-anchor="end">{a:.2f}</text>')
+    g.append(f'<text class="v" x="{X(r) - 8:.1f}" y="{Y(a) + (-12 if a >= 9.15 or a < 8.4 else 22):.1f}" text-anchor="end">{a:.2f}</text>')
     first = rs[0][1]
-    g.append(f'<circle class="dot" cx="{X(1):.1f}" cy="{Y(first):.1f}" r="4"/>')
-    g.append(f'<text class="v" x="{X(1) + 8:.1f}" y="{Y(first) + 20:.1f}">{first:.2f}</text>')
+    if n > 1:
+        g.append(f'<circle class="dot" cx="{X(1):.1f}" cy="{Y(first):.1f}" r="4"/>')
+        g.append(f'<text class="v" x="{X(1) + 8:.1f}" y="{Y(first) + 20:.1f}">{first:.2f}</text>')
     for t in sorted({1, n} | {x for x in range(5, n - 1, 5)}):   # no tick crowding the last round
         g.append(f'<text class="ax" x="{X(t):.1f}" y="{TOP + PH + 18}" text-anchor="middle">{t}</text>')
     total = sum(f for *_, f, _ in rs)
-    g.append(f'<text class="s" x="{x0}" y="{TOP - 34}">{n} rounds · {total:,} findings raised</text>')
+    g.append(f'<text class="s" x="{x0}" y="{TOP - 34}">{n} round{"s" if n != 1 else ""} · {total:,} findings raised</text>')
     g.append(f'<text class="s" x="{x0}" y="{TOP - 16}">lowest reviewer now {lo:g}</text>')
     return "\n".join(g)
 
@@ -91,8 +101,8 @@ def chart(x0, game, title):
 def main():
     parts = []
     for i, (game, title) in enumerate(GAMES):
-        parts.append(chart(LEFT + i * (PW + GAP), game, title))
-    ly = TOP + PH + 34
+        parts.append(chart(LEFT + (i % PER_ROW) * (PW + GAP), TOP + (i // PER_ROW) * ROW_H, game, title))
+    ly = TOP + (len(GAMES) - 1) // PER_ROW * ROW_H + PH + 34
     parts.append(f'<text class="ax" x="{LEFT}" y="{ly}">round</text>')
     # the key
     kx, ky = LEFT, ly + 30
@@ -106,7 +116,7 @@ def main():
                  f'<text class="k" x="{kx + 814}" y="{ky}">the first six-reviewer round</text>')
     # the panelists
     py = ky + 46
-    parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: {len(PANELISTS)} reviewers play each build in full and score it out of 10; the fixes go in between rounds</text>')
+    parts.append(f'<text class="t2" x="{LEFT}" y="{py}">The panel: {len(PANELISTS)} reviewers (five since Dec 22, the polish lead folded into the director) play each build and score it out of 10</text>')
     per_row = 6             # one row of six
     cw = (W - 2 * LEFT + 10) / per_row
     for i, (_, name, what) in enumerate(PANELISTS):
@@ -115,15 +125,16 @@ def main():
         parts.append(f'<rect class="chip" x="{x:.1f}" y="{y + 14}" width="{cw - 10:.1f}" height="54" rx="8"/>'
                      f'<text class="cn" x="{x + 12:.1f}" y="{y + 36}">{escape(name)}</text>'
                      f'<text class="cw" x="{x + 12:.1f}" y="{y + 56}">{escape(what)}</text>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for four of the adventures, round by round">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for the eight adventures, round by round">
 <style>
   .bg {{ fill: #ffffff; }}
   text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
-  .t {{ font-size: 16px; font-weight: 600; fill: #191919; }}
+  .t {{ font-size: 18px; font-weight: 600; fill: #191919; }}
   .t2 {{ font-size: 15px; font-weight: 600; fill: #191919; }}
-  .s, .k, .cw {{ font-size: 13px; fill: #666666; }}
-  .ax {{ font-size: 12px; fill: #666666; }}
-  .v {{ font-size: 13px; font-weight: 600; fill: #191919; }}
+  .k, .cw {{ font-size: 13px; fill: #666666; }}
+  .s {{ font-size: 14.5px; fill: #666666; }}
+  .ax {{ font-size: 13.5px; fill: #666666; }}
+  .v {{ font-size: 15px; font-weight: 600; fill: #191919; }}
   .cn {{ font-size: 14px; font-weight: 600; fill: #191919; }}
   .grid {{ stroke: #e6e6e6; stroke-width: 1; }}
   .band {{ fill: #257de0; fill-opacity: 0.16; stroke: none; }}

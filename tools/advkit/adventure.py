@@ -122,7 +122,7 @@ def DELAY(seconds, effects, **kw):
     d.update(kw)
     return d
 
-def SEQ(*beats, in_view=True):
+def SEQ(*beats, in_view=True, locked=False):
     """sequence: a staged moment, beat by beat (each a BEAT). The first beat runs at once. By default (in_view=True)
     the remaining beats are dropped if the player leaves the room the moment started in, so a conversation, its
     choice box or a voiced line never follows him into the next room (name a view id to tie it to another room).
@@ -132,8 +132,13 @@ def SEQ(*beats, in_view=True):
         SEQ(BEAT(M("Something moves on the feed.", voice="audio/voice/glimpse_1.mp3")),
             BEAT(M("It's at my pod.", voice="audio/voice/glimpse_2.mp3"), after_voice=True, wait=0.4),
             BEAT(ZOOM((480, 360), 1, 1.6), after_voice=True))
+
+    locked=True writes `lock_input: true`: a locked moment even with no locked line in it (a climax in pictures:
+    clicks held, its poses part of the moment until their `then` has run).
     """
     d = {"type": "sequence", "beats": list(beats)}
+    if locked:
+        d["lock_input"] = True
     if in_view is not None:
         d["in_view"] = in_view   # false is written too: it says "this follows him on purpose" (tools/lint/roaming-talk)
     return d
@@ -1092,14 +1097,15 @@ def check_score(adventure):
         raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
 
-def password_from_route(adventure, route, id, title, code, reveal_when=None, repo=None):
+def password_from_route(adventure, route, id, title, code, reveal_when=None, repo=None, seen=False):
     """A setting.passwords entry whose state is the one a player reaches by playing `route` (route.json steps:
     tools/playthrough/README.md) from the start, replayed through the real engine (route-check.mjs --state): flags,
     object states, shown and hidden things, animations, the points by id (so none is earned twice), items, and a
     set_view last. Never a hand-typed list: a puzzle change (a new flag, a renamed state) changes the code's state with
     it, and a route a player can no longer take fails the build. With `reveal_when`, the build also fails unless it
-    holds where the route ends (the code is shown where it starts). `adventure` is the dict being built (its own
-    passwords are not read)."""
+    holds where the route ends (the code is shown where it starts). `seen=True` adds `seen_views`: the rooms the route
+    has been in, so the exit hints after the code name the rooms a player who got there has seen. `adventure` is the
+    dict being built (its own passwords are not read)."""
     import subprocess
     import tempfile
     repo = repo or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1112,10 +1118,15 @@ def password_from_route(adventure, route, id, title, code, reveal_when=None, rep
         cmd = ["node", os.path.join(repo, "tools", "playthrough", "route-check.mjs"), sp, rp, "--state"]
         if reveal_when:
             cmd += ["--reveal", json.dumps(reveal_when)]
+        if seen:
+            cmd += ["--seen-views"]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=repo)
     if r.returncode != 0:
         raise AssertionError(f"password {id}: {(r.stderr or r.stdout).strip()}")
-    p = {"id": id, "title": title, "code": code, "effects": json.loads(r.stdout)}
+    out = json.loads(r.stdout)
+    p = {"id": id, "title": title, "code": code, "effects": out["effects"] if seen else out}
+    if seen and out["seen_views"]:
+        p["seen_views"] = out["seen_views"]
     if reveal_when:
         p["reveal_when"] = list(reveal_when)
     return p

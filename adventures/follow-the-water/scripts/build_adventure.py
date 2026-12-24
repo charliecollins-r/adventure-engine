@@ -1267,7 +1267,16 @@ MIRROR_HOLD = round(FLASH_AT + FLASH_CUE, 2)
 HAIL_AFTER = round(FLASH_CUE + 0.1, 2)
 # round 24: the dip to black waits, after his line, until she has walked down to the boat: three waves from her call
 # (BEAT wait HAIL_AFTER), then the walk; his line starts after her 1.9 s call and runs about 4.1 s
-FINALE_REST = 1.0   # the wave starts as the aim is put away (MIRROR_HOLD)
+# round 30 (the panel: a click 0.8 s into the boatman's line cut his take, the dip to black came 1 s after it and her
+# walk down to the boat played under the black, never seen): the dip waits for the picture, not the words. Its beat is
+# timed from the boatman's beat with a plain `wait` (a skip cuts a voice, never a wait), long enough for her three
+# waves and her walk to MEET_AT to be over and the launch to be in even when her hail was skipped at once (the
+# boatman's beat then comes 0.1 s into the wave); with no clicks it comes about 1.7 s after his line ends. The moment
+# stays a locked one all the while (beats still to come), so a click in the hold is held for the card.
+WALK_DOWN_S = round(1.5 * float(np.hypot(MEET_AT[0] - LAUNCH_MARK[0], MEET_AT[1] - LAUNCH_MARK[1]))
+                    / PACE['walk_speed'], 2)   # her walk down to the boat, with room for the depth's slower pace
+MET_REST = 0.8                                  # she stands at the bow a beat before the dip
+DIP_WAIT = round(max(WAVE_TIMES * ANIM('wave') + WALK_DOWN_S + MET_REST - 0.1, LAUNCH_RUN + MET_REST), 2)
 # round 23 (the panel: the flash was a faint warm lift of the whole frame): a star of sun opens on her mirror's glass
 # and a patch of light sits on the boatman's face (build_sprites.py mirror_glint, flash_spot), each held a moment and
 # gone (a run on the spot with hide_at_end: the object is hidden again as the run ends). The mirror's glass is read
@@ -1310,11 +1319,12 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
              # back runs behind the card); round 25 (the panel: the room brightened behind the card about 1.5 s
              # later): a game that ends in the black now keeps it under the card (the player, fadeCue.ts holdsBlack)
-             BEAT(CUE('fade_to_black', seconds=1.2, hold=3.0, fade_back=0.8), after_voice=True, wait=FINALE_REST),
+             BEAT(CUE('fade_to_black', seconds=1.2, hold=3.0, fade_back=0.8), wait=DIP_WAIT),
              BEAT(WIN_CARD, wait=1.4), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
 # reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
+CANE_SNAKE_LINE = "Not with a fer-de-lance coiled a few feet from the cane. The snake first, then the leaves."
 # the bite is staged on her own `bitten` set (the snake composed at her side, build_sprites.py): she walks round to
 # stand just right of where it lies, facing it, so the drawn snake lands on the real one's spot (660, 470)
 # round 24 (the panel: she walked through the heap and stood on the snake's spot, the snake gone behind her): the spot
@@ -1448,13 +1458,18 @@ river_objs = [
         I('look', SAY("Wild cane, green and full of sap. Green leaves on a hot fire make thick white smoke, the "
                       "kind you can see for miles against the trees.")),
         I('hand', SAY("The leaves have edges like paper cuts. The machete, then.")),
+        # round 30 (the panel: from the warning's spot the cut's blade came down on the reared coil, and from the
+        # cane's own spot her body covered it; every way round to the cane passes in front of the coil): while the
+        # snake lies there she won't swing a blade beside it, answered where she stands; the river's own hint says
+        # the same ("The snake first"), and the cane's leaves are no use before the heap can be lit anyway
+        U('machete', SAY(CANE_SNAKE_LINE), [SNAKE_HERE], in_place=True),
         U('machete', SAY("I've an armful already."), [HAS('green_leaves')]),
         U('machete', SAY("The smoke's going up. I don't need more."), [F('smoke')]),
         U('machete', [ADD('green_leaves'), *SFX('chop'),
                       SAY("I cut an armful of the green leaves. They're heavy with sap.")]),
     ], walk_to=(676, 560, 'right'), look_range=False,
         # round 29 (the panel: at the cane's spot her body covered the live coil until the snake was rapped): while
-        # it lies there she cuts from where the warning leaves her, the coil clear of her right shoulder
+        # it lies there a Hand is answered from where the warning leaves her, the coil clear of her right shoulder
         walk_to_variants=[{'when': [SNAKE_HERE], 'walk_to': {'x': RECOIL_AT[0], 'y': RECOIL_AT[1], 'facing': 'right'}}]),
     obj('river_water', 'The river', 'A wide, brown, slow river.', 170, 300, 600, 115, [   # ends at the driftwood's top
         I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
@@ -1773,6 +1788,7 @@ def CROC_DEATH(facing):
 # back onto the clay (`croc_warned`; the zone's flag cleared at once so the strike below doesn't fire in the same
 # pass); the second time she comes to rest there, it takes her.
 CROC_BACK = {'west': (440, 600), 'east': (620, 586)}
+CROC_NO_BLADE_LINE = "Bare hands against that. My machete's still lying in the survival tin by the Cub."
 CROC_LOOK = 5.2                                     # round 29: "... turn my way." ends about 5.0 s into its take
 # round 25: the swimming croc of the warning (build_reactions.py croc_glide), CROC_GLIDE_DOWN rows of wake below it
 CROC_GLIDE_REST = (CROC_REST[0], CROC_REST[1] + round(5 * 720 / 270))
@@ -1795,11 +1811,12 @@ CROC_EVENTS = [
                    {'type': 'play_pose', 'facing': facing, 'steps': [{'sprite_set': 'idle', 'seconds': CROC_LOOK}],
                     'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
                                       then=[{'type': 'set_character', 'facing': 'down'},
-                                            # not once she has it: a click on the tin made on the walk out is
-                                            # played as it ends (round 20: it was dropped), and can land before
-                                            # this line
+                                            # round 30 (the panel: the opening's "First things first: the
+                                            # machete in the survival tin." came here, out of place at the
+                                            # reservoir): without the machete the scare is her own reason to go back
+                                            # for it
                                             {'type': 'conditional_effect', 'when': [NHAS('machete')],
-                                             'then': [SAY("First things first: the machete in the survival tin.")]}])]},
+                                             'then': [SAY(CROC_NO_BLADE_LINE)]}])]},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
                    # round 25 (the panel: the glide was five game pixels out and back): the croc swims in at her,

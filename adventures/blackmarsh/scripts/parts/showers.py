@@ -54,8 +54,8 @@ add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
 
 NO_PLAN_SOAP = M("Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.")
 def take_soap():
-    return [M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs."),
-            TAKE("take_up", "up", ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken"))]
+    return [TAKE("take_up", "up", ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken"),   # his back to us: the line after
+                 then=[M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.")])]
 
 SOAP_SPOT = take_spot("take_up_fist", (595, 330), "up")   # below the dish, his hand on the bar (shared.py TAKE)
 
@@ -85,10 +85,11 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
                      M("Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.")],
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
-    *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
-                     M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
-                     TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
-                          times=2, sound="mirror_rattle")], item=x)
+    # the two turns first, then his lines about it turned to us (the independent panel's round 25: said back turned)
+    *[I("use_item", [TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
+                          times=2, sound="mirror_rattle",
+                          then=[M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
+                                M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")])], item=x)
       for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))
 

@@ -34,6 +34,13 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
     if oid in BED_EXIT:
         o["exit_steps"] = BED_EXIT[oid]   # how he gets up from this bunk pose when a click walks him off
 
+# Pressed into the dark beside the bowl while Kroll's torch goes by (the independent panel's round 28: "I flatten myself
+# into the dark" was said over him kneeling upright, plainly lit): his low crouch (gus_crouch, side-on toward the bowl)
+# drawn darker than the night room's own filter, in the bowl's shadow. Shown only for that beat (shared.py near miss).
+NEAR_MISS_DARK = "brightness(0.34) saturate(0.55) sepia(0.2) hue-rotate(185deg)"   # cell_night's grade, half as bright
+add(obj("gus_crouch_dark", "Gus", "Me.", *NEAR_MISS_AT, 182, int(128 * 2.0 / 0.75), [], visible=False, color=PERSON,
+        sprite=sp("gus_crouch", 91, 128, 1, 0, 2.0, pass_through=True, filter=NEAR_MISS_DARK, **gus_talk("gus_crouch"))))
+
 # ── the guards' faces at the door window ──
 # Sierra style: only the painted slit shows them (5 x 47 game px, build_people.py); in conversation their talking head
 # sits beside the line (PORTRAITS below). Bottom-centre anchors on the slit: by day game x 415-419, at night x 417-421, bottom y 108.
@@ -41,6 +48,12 @@ SLIT_DAY, SLIT_NIGHT = (835, 288), (839, 288)
 for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_DAY), ("kroll", "Kroll", "face_kroll_night", SLIT_NIGHT), ("kroll_day", "Kroll", "face_kroll", SLIT_DAY)):
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
             sprite=face_sp(face, 8, pass_through=True, **mouth(face, name))))
+
+# Kroll bent to the night door's food slot (the independent panel's round 26: the window's 5-pixel sliver read as a
+# slit even with the camera pushed in): his cap brim and mirrored lenses fill the slot's opening, lit by the night and
+# his torch (build_reactions.py kroll_slot, from his own whole-figure sheet). Shown only in Ring of Steel and Count Off.
+add(obj("kroll_slot", "Kroll", "Kroll, at the food slot.", 830, 405.3, 36, 51, [], visible=False, color=PERSON,
+        sprite=sp("kroll_slot_night", 36, 38, scale=1.0, pass_through=True, filter="none")))   # graded in its pixels (build_reactions.py kroll_slot: the night filter, his torch below), read at twice the density (round 29)
 
 # Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
 # his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,

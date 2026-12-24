@@ -629,6 +629,54 @@ def sounds_by_role(scn, views=None, exclude=None):
 SHORT_BED_SECONDS = 30
 
 
+_MP3_RATES = {3: (44100, 48000, 32000), 2: (22050, 24000, 16000), 0: (11025, 12000, 8000)}   # MPEG version id -> rates
+_MP3_KBPS = {(3, 1): (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320),       # MPEG-1 layer III
+             (2, 1): (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)}            # MPEG-2/2.5 layer III
+
+
+def mp3_seconds(path):
+    """An MP3's length in seconds from its own frame headers: every audio frame counted and its samples added, no
+    decoder involved, so it is the same on every machine (ffprobe's figure moves by a tenth of a second between
+    ffmpeg versions on some clips, which made a generator that rounds it to 0.1 s rebuild differently in CI:
+    Halfmoon Ledge, Dec 24 2026). An ID3v2 tag is skipped and a Xing/Info header frame is not counted as audio.
+    Returns 0.0 for a file with no MPEG layer III frames."""
+    with open(path, "rb") as f:
+        data = f.read()
+    i = 0
+    if data[:3] == b"ID3" and len(data) >= 10:
+        i = 10 + ((data[6] & 0x7F) << 21 | (data[7] & 0x7F) << 14 | (data[8] & 0x7F) << 7 | (data[9] & 0x7F))
+    samples, rate, first = 0, 0, True
+    n = len(data)
+    while i + 4 <= n:
+        if data[i] != 0xFF or (data[i + 1] & 0xE0) != 0xE0:
+            i += 1
+            continue
+        ver, layer = (data[i + 1] >> 3) & 3, (data[i + 1] >> 1) & 3
+        bi, ri, pad = data[i + 2] >> 4, (data[i + 2] >> 2) & 3, (data[i + 2] >> 1) & 1
+        if ver == 1 or layer != 1 or bi in (0, 15) or ri == 3:
+            i += 1
+            continue
+        r = _MP3_RATES[ver][ri]
+        kbps = _MP3_KBPS[(3, 1) if ver == 3 else (2, 1)][bi]
+        per = 1152 if ver == 3 else 576
+        size = per // 8 * kbps * 1000 // r + pad
+        if size < 4:
+            i += 1
+            continue
+        if first:
+            first = False
+            mono = (data[i + 3] >> 6) == 3
+            side = (17 if mono else 32) if ver == 3 else (9 if mono else 17)
+            tag = data[i + 4 + side:i + 8 + side]
+            if tag in (b"Xing", b"Info"):
+                i += size
+                continue
+        samples += per
+        rate = r
+        i += size
+    return samples / rate if rate else 0.0
+
+
 def duration(path):
     """A sound file's length in seconds (ffprobe)."""
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],

@@ -1,4 +1,5 @@
 import { exitArrow, exitHintPlace } from '../exitHint';
+import { stagedMoment } from '../staged';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -59,6 +60,8 @@ interface GameViewProps {
   labelRight?: number;
   /** "Show me what I can click" (setting.hotspot_reveal): while true, every clickable thing gets a soft marker. */
   reveal?: boolean;
+  /** A scripted walk (a traverse) under way: the hover name and exit hint stand back as for a pose (staged.ts). */
+  scriptedWalk?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
   /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
@@ -233,6 +236,7 @@ export function GameView({
   heroBox,
   showRoomName = true,
   reveal = false,
+  scriptedWalk = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
   const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
@@ -746,7 +750,7 @@ export function GameView({
       })}
 
       {/* setting.hover_names: the name of the thing under the mouse, beside the cursor (never a hidden thing: hoverName) */}
-      {hoverText && !exitHinted && !hideVerbLabel && !engine.isPosing() && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
+      {hoverText && !exitHinted && !hideVerbLabel && !stagedMoment(engine, scriptedWalk) && !engine.getDialogue() && !engine.getActiveWidget() && (
         <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
           position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
           border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',
@@ -755,7 +759,7 @@ export function GameView({
       )}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
-      {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && (() => {
+      {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && !stagedMoment(engine, scriptedWalk) && (() => {
         const obj = objects.find((o) => o.id === hoveredObject);
         const name = obj ? engine.exitHint(obj.id) : null;
         if (!obj || !name) return null;

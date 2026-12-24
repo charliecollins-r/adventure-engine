@@ -1,0 +1,63 @@
+{
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "date": "2026-12-23",
+ "commit": "f88d5bc",
+ "round": 19,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play. Recorded afterwards from docs/HISTORY.md, which keeps the scores; the findings are there too.",
+ "average": 9.44,
+ "average_six": 9.42,
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.3,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director.",
+   "improvements": []
+  }
+ ],
+ "why": "Red at 9.44 on the five reviewers against the 9.5 push: clicks on things during a locked moment were held, the stern's lines after the climax, the win card at 1280x720 (docs/HISTORY.md, \"the Marguerite's round 19 fixes\").",
+ "next": [],
+ "owner_asks": [],
+ "since": "round 18 (9.38).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "player",
+   "score": 9.5,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "director",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "builder",
+   "score": 9.5,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  }
+ ]
+}

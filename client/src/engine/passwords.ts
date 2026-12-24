@@ -43,6 +43,13 @@ export function passwordEffects(adventure: Adventure, p: Password): Effect[] {
   return [...base, ...(p.effects ?? [])];
 }
 
+/** The rooms counted as visited after starting from a password: its dev_skip entry's `seen_views`, then its own. */
+export function passwordSeenViews(adventure: Adventure, p: Password): string[] {
+  const skips = ([] as DevSkip[]).concat(adventure.setting?.dev_skip ?? []);
+  const base = p.from_dev_skip != null ? skips[p.from_dev_skip]?.seen_views ?? [] : [];
+  return [...new Set([...base, ...(p.seen_views ?? [])])];
+}
+
 /** Where a game started with a start id begins: a setting.passwords id, or `dev_skip:N` (setting.dev_skip N's state, as
  *  a password with from_dev_skip N: tools/playthrough's route "start" step, ?devSkip=N). null when there is none. */
 export function startingPassword(adventure: Adventure, id: string): Password | null {
@@ -57,7 +64,9 @@ export function startingPassword(adventure: Adventure, id: string): Password | n
 export function inlinePasswords(adventure: Adventure): Password[] {
   return passwordList(adventure).map((p) => {
     const { from_dev_skip: _, ...rest } = p;
-    return p.from_dev_skip == null ? p : { ...rest, effects: passwordEffects(adventure, p) };
+    if (p.from_dev_skip == null) return p;
+    const seen = passwordSeenViews(adventure, p);
+    return { ...rest, effects: passwordEffects(adventure, p), ...(seen.length ? { seen_views: seen } : {}) };
   });
 }
 

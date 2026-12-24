@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line).",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/.",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -495,13 +495,14 @@
       ]
     },
     "c_cell_door_10": {
-      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
       "file": "audio/voice/c_cell_door_10.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_cell_door_10",
-          "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
+          "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy. (the take cut at its pause after \"the chow hall.\": the room's description left to the room, the independent panel's round 27)",
+          "end": 8.1
         }
       ]
     },
@@ -8305,6 +8306,152 @@
           "voice": "ruiz",
           "take": "b6_ruiz_again",
           "prompt": "[smooth, unhurried] Mulvaney. Something I can do for you?"
+        }
+      ]
+    },
+    "b7_gus_night_wall": {
+      "text": "And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.",
+      "file": "audio/voice/b7_gus_night_wall.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_night_wall",
+          "prompt": "[thinking] And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever."
+        }
+      ]
+    },
+    "b7_gus_sax": {
+      "text": "Down the tier, faint and tinny, a saxophone. Shoes's radio, working the shift with him. I did that.",
+      "file": "audio/voice/b7_gus_sax.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_sax",
+          "prompt": "[small smile] Down the tier, faint and tinny, a saxophone. Shoes's radio, working the shift with him. I did that."
+        }
+      ]
+    },
+    "b7_gus_slip": {
+      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
+      "file": "audio/voice/b7_gus_slip.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+          "end": 3.45
+        },
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch)",
+          "start": 5.15,
+          "end": 10.0
+        },
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch)",
+          "start": 11.4
+        }
+      ]
+    },
+    "b7_dunleavy_slot": {
+      "text": "\"That's not a question, first night. Hands through the slot.\"",
+      "file": "audio/voice/b7_dunleavy_slot.mp3",
+      "parts": [
+        {
+          "voice": "dunleavy",
+          "take": "b7_dunleavy_slot",
+          "prompt": "[weary] That's not a question, first night. Hands through the slot."
+        }
+      ]
+    },
+    "b7_tank_ruiz_1": {
+      "text": "\"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\"",
+      "file": "audio/voice/b7_tank_ruiz_1.mp3",
+      "parts": [
+        {
+          "voice": "tank",
+          "take": "b7_tank_ruiz_1",
+          "prompt": "[slow] Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab."
+        }
+      ]
+    },
+    "b7_tank_ruiz_2": {
+      "text": "\"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\"",
+      "file": "audio/voice/b7_tank_ruiz_2.mp3",
+      "parts": [
+        {
+          "voice": "tank",
+          "take": "b7_tank_ruiz_2",
+          "prompt": "[slow] Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page."
+        }
+      ]
+    },
+    "b7_tank_ruiz_3": {
+      "text": "\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
+      "file": "audio/voice/b7_tank_ruiz_3.mp3",
+      "parts": [
+        {
+          "voice": "tank",
+          "take": "b7_tank_ruiz_3",
+          "prompt": "[warmer] And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man."
+        }
+      ]
+    },
+    "b7_gus_price": {
+      "text": "A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.",
+      "file": "audio/voice/b7_gus_price.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_price",
+          "prompt": "[dry] A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."
+        }
+      ]
+    },
+    "b7_gus_keys_walk": {
+      "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on.",
+      "file": "audio/voice/b7_gus_keys_walk.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_keys_walk",
+          "prompt": "[whispering] Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+        }
+      ]
+    },
+    "b7_gus_sock": {
+      "text": "First thing, I fish the sock out from behind the bowl. Damp, and all there.",
+      "file": "audio/voice/b7_gus_sock.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_sock",
+          "prompt": "[relieved] First thing, I fish the sock out from behind the bowl. Damp, and all there."
+        }
+      ]
+    },
+    "b7_gus_thank_abel": {
+      "text": "\"Thank you, Abel.\"",
+      "file": "audio/voice/b7_gus_thank_abel.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b7_gus_thank_abel",
+          "prompt": "[warm] Thank you, Abel."
+        }
+      ]
+    },
+    "b8_preacher_abel": {
+      "text": "\"...Abel. Thirty-one years, and you're the first one to say it back. Don't you go making an old man cry into his plumbing. Go on, son.\"",
+      "file": "audio/voice/b8_preacher_abel.mp3",
+      "parts": [
+        {
+          "voice": "preacher",
+          "take": "b8_preacher_abel",
+          "prompt": "[slow, warm, moved, a catch in his throat] ...Abel. Thirty-one years, and you're the first one to say it back. Don't you go making an old man cry into his plumbing. Go on, son."
         }
       ]
     }

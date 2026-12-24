@@ -43,3 +43,10 @@ export function fullSnap(adventure: Adventure, snap: TestStart['snap']): EngineS
   if (out.checkpoint?.snap) out.checkpoint = { ...out.checkpoint, snap: fill(out.checkpoint.snap as TestStart['snap']) };
   return out;
 }
+
+/** Does a start already hold items (Follow the Water's round 30: a test start mid-game, items in hand, brought the
+ *  one-time "how items work" tip nine seconds later, over the first thing the tester did)? The tip is for a player
+ *  finding a first item, so a start that hands over items retires it. */
+export function startHoldsItems(t: Pick<TestStart, 'snap'>): boolean {
+  return Array.isArray(t.snap.inventory) && t.snap.inventory.length > 0;
+}

@@ -1,0 +1,273 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-24",
+ "commit": "6c26eff",
+ "round": 25,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.4+ average, then 9.5",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director, builder; the polish lead scored apart) at 6c26eff, from real play frames with impatient clicks, play.cjs and the full tour.",
+ "average": 9.42,
+ "why": "Red at 9.42 (round 24: 9.35): the 9.4+ goal is met and four of five are ready, but the director is not (the frontal pop before each told death's blast, bokeh fire, the window death with no open sash). Halfmoon has met its goal and is paused like Follow the Water and the Marguerite.",
+ "next": [
+  "Paused (the 9.4+ goal met): (1) A 1 s frontal idle frame shows before the blast in the window, reading-lamp, stove-oil and rail deaths.; (2) The fire particles read as soft orange blobs, not flame.; (3) The window death shows no open sash and almost no sea.; (4) The matchbox's steam can't be seen against the wall.; (5) keeper_song and lamp_lit loop at 31.5 s, the gale at 28.8 s.; (6) The fixed-light line is skippable 0.3 s in.; (7) Clicks in the climax's 4 s hold get no feedback.; (8) A soft disk shows in the gallery sky (an ambient light).; (9) The cutscene lingers about 3 s after the ship leaves, and a cream blob flashes in the lit glass.; (10) 58 key-blue fringe pixels on 15 keeper sets."
+ ],
+ "owner_asks": [],
+ "ceiling": "9.5 needs the director ready: each death's blast chained to its pose, flame tongues, the open sash and sea, a wait cursor in the hold.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.45,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: what is left is small staging, short loops and fire that reads soft.",
+   "improvements": [
+    {
+     "title": "A frontal idle pops before each told death's blast",
+     "summary": "A 1 s frontal idle frame shows before the blast in the window, reading-lamp, stove-oil and rail deaths.",
+     "where": "build_adventure.py (the death poses)",
+     "fix": "Chain the blast into the pose's `then`, or hold the last frame until it lands.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The window death shows no open sash",
+     "summary": "The window death shows no open sash and almost no sea.",
+     "where": "build_idle_life.py / build_adventure.py",
+     "fix": "Draw the sash up and the sea through it before the gale.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The cutscene lingers",
+     "summary": "The cutscene lingers about 3 s after the ship leaves, and a cream blob flashes in the lit glass.",
+     "where": "build_adventure.py cutscenes",
+     "fix": "End it as she clears the frame; clean the lit glass.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.5,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: the climax holds; a wait cursor in its hold and a longer fixed-light line would finish it.",
+   "improvements": [
+    {
+     "title": "The fixed-light line can be skipped at once",
+     "summary": "The fixed-light line is skippable 0.3 s in.",
+     "where": "build_adventure.py (LIT_FIXED)",
+     "fix": "Hold it at least 1.5 s.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "No click feedback in the climax's hold",
+     "summary": "Clicks in the climax's 4 s hold get no feedback.",
+     "where": "player (locked moment)",
+     "fix": "A wait cursor while a moment holds.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.45,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: setup and payoff land; the short music loops are the most heard flaw.",
+   "improvements": [
+    {
+     "title": "The music loops are short",
+     "summary": "keeper_song and lamp_lit loop at 31.5 s, the gale at 28.8 s.",
+     "where": "make_audio.py recorded_loop()",
+     "fix": "Longer loops (only with the owner's go on new music).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The fixed-light line can be skipped at once",
+     "summary": "The fixed-light line is skippable 0.3 s in.",
+     "where": "build_adventure.py (LIT_FIXED)",
+     "fix": "Hold it at least 1.5 s.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.3,
+   "potential": 9.55,
+   "ready": false,
+   "verdict": "Independent panel. Not ready: the frontal pop before each blast, bokeh fire, the window death's missing sash and sea, the cutscene's tail.",
+   "improvements": [
+    {
+     "title": "A frontal idle pops before each told death's blast",
+     "summary": "A 1 s frontal idle frame shows before the blast in the window, reading-lamp, stove-oil and rail deaths.",
+     "where": "build_adventure.py (the death poses)",
+     "fix": "Chain the blast into the pose's `then`, or hold the last frame until it lands.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Fire reads as orange bokeh",
+     "summary": "The fire particles read as soft orange blobs, not flame.",
+     "where": "build_adventure.py particles",
+     "fix": "Opaque stepped flame tongues at the source, on the game grid.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The window death shows no open sash",
+     "summary": "The window death shows no open sash and almost no sea.",
+     "where": "build_idle_life.py / build_adventure.py",
+     "fix": "Draw the sash up and the sea through it before the gale.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The matchbox steam is invisible",
+     "summary": "The matchbox's steam can't be seen against the wall.",
+     "where": "build_idle_life.py",
+     "fix": "A lighter steam colour.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "A soft disk in the gallery sky",
+     "summary": "A soft disk shows in the gallery sky (an ambient light).",
+     "where": "build_adventure.py lighting",
+     "fix": "Move or drop that light.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The cutscene lingers",
+     "summary": "The cutscene lingers about 3 s after the ship leaves, and a cream blob flashes in the lit glass.",
+     "where": "build_adventure.py cutscenes",
+     "fix": "End it as she clears the frame; clean the lit glass.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.4,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: one fringe pass and a wait cursor are the engine and pipeline asks.",
+   "improvements": [
+    {
+     "title": "Key-blue fringe on the keeper",
+     "summary": "58 key-blue fringe pixels on 15 keeper sets.",
+     "where": "build_sprites.py",
+     "fix": "Despill the fringe.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "No click feedback in the climax's hold",
+     "summary": "Clicks in the climax's 4 s hold get no feedback.",
+     "where": "player (locked moment)",
+     "fix": "A wait cursor while a moment holds.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.3,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director.",
+   "improvements": [
+    {
+     "title": "Key-blue fringe on the keeper",
+     "summary": "58 key-blue fringe pixels on 15 keeper sets.",
+     "where": "build_sprites.py",
+     "fix": "Despill the fringe.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The matchbox steam is invisible",
+     "summary": "The matchbox's steam can't be seen against the wall.",
+     "where": "build_idle_life.py",
+     "fix": "A lighter steam colour.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The cutscene lingers",
+     "summary": "The cutscene lingers about 3 s after the ship leaves, and a cream blob flashes in the lit glass.",
+     "where": "build_adventure.py cutscenes",
+     "fix": "End it as she clears the frame; clean the lit glass.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}

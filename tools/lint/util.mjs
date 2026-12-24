@@ -5,10 +5,12 @@
 export function children(e) {
   const out = [];
   if (!e || typeof e !== 'object') return out;
+  // play_pose steps' deeds first: they land while the pose plays, before its `then` (Halfmoon's round 24: the payoff's
+  // schooner run on the hold step read as coming after the win in its `then`)
+  for (const st of e.steps || []) if (st && Array.isArray(st.effects)) out.push(st.effects);
   for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) out.push(e[k]);
   for (const b of e.beats || []) if (Array.isArray(b.effects)) out.push(b.effects);
   for (const c of e.choices || []) if (Array.isArray(c.then)) out.push(c.then);
-  for (const st of e.steps || []) if (st && Array.isArray(st.effects)) out.push(st.effects);   // play_pose steps' deeds
   return out;
 }
 

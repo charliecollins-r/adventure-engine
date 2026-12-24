@@ -49,6 +49,21 @@ POSES = {
     'gus_lie_back': (109, 54, [(87, 7), (87, 7)], 2),    # on his back along the bunk, head tilted back; frame 1 eyes shut
     'gus_sit_edge': (67, 112, [(32, 22)], 3),            # on the bunk's edge, facing us
     'gus_slot': (91, 128, [(54, 36)], 2),                # bent to the food slot, profile to the right
+    # the mirror pushed behind the bowl: three frames, profile to the right; the middle one leans in (the independent
+    # panel's round 27: 22 lines were said over poses with his mouth shut, Ground Rule 27)
+    'gus_kneel_reach': (98, 123, [(67, 25), (69, 25), (67, 25)], 2),
+    # crouched low at the door's gap, and pressed into the dark beside the bowl as Kroll's torch goes by (round 29: the
+    # near miss's line was said over a lit kneel; art.py gus_crouch_dark wears this overlay under its darker filter)
+    'gus_crouch': (91, 128, [(67, 55)], 2),
+}
+# his own sprite sets that face us or side-on, said over (the take, the reach, the chin scratch, the crouch at a drain:
+# parts/reactions.py wires each set's talk_overlay); the sets drawn from behind (take_up, saw_up, the grille's lift)
+# have no face to draw on, so their lines are said after the pose, turned to us (shared.py TAKE/KNOCK/POSE_AT `then`)
+SETS = {
+    'take': (102, 151, [(68, 49), (68, 49)], 2),         # side-on to a door, a bunk or a table (one head, two arms)
+    'reach': (91, 128, [(58, 34)], 2),                   # a hand held out, side-on
+    'scratch': (68, 129, [(33, 22), (39, 22)], 3),       # facing us, then three-quarter with a hand to his chin (as idle's)
+    'crouch_down': (91, 128, [(67, 55), (67, 56)], 2),   # crouched over a drain, side-on; the second frame a pixel lower
 }
 
 
@@ -115,6 +130,11 @@ for name, (fw, fh, pts, width) in POSES.items():
     base = sheet(name)
     assert base.shape[0] == fh and base.shape[1] == fw * len(pts), (name, base.shape)
     specs[name] = overlay(name, base, fw, fh, pts, width)
+
+for name, (fw, fh, pts, width) in SETS.items():
+    base = sheet(f'gus_{name}')
+    assert base.shape[0] == fh and base.shape[1] == fw * len(pts), (name, base.shape)
+    specs[name] = overlay(f'gus_{name}', base, fw, fh, pts, width)
 
 with open('scripts/gus_talk.json', 'w') as f:
     json.dump(specs, f, indent=2)

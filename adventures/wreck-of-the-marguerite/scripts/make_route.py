@@ -68,7 +68,10 @@ ROUTE = [
                                     # "I'm coming up"; play.cjs fails if a click takes her off mid-climax
                                     'walk_away': {'exit': 'stern_to_funnel', 'until': "I'm coming up", 'every': 1500}},
     N("Up the shot line, into the gold"),
-    MV('stern_to_funnel'), MV('funnel_to_promenade'), MV('promenade_to_bow'), MV('bow_to_descent'), MV('shot_line'),
+    MV('stern_to_funnel'), MV('funnel_to_promenade'), MV('promenade_to_bow'), MV('bow_to_descent'),
+    # round 20 (the builder: play.cjs logged 'still busy after 45 s'): the finale is one locked sequence of about 75 s
+    # from the climb to the win card, no looping timer, so this step's rest is allowed two minutes
+    {**MV('shot_line'), 'maxWait': 120000},
     {'do': 'wait', 'ms': 60000},
 ]
 out = os.path.join(HERE, 'playthrough', 'route.json')

@@ -33,6 +33,9 @@
       "pickups": true,
       "early_hint": true,
       "pose_outlasts_line": true,
+      "told_deed": true,
+      "pose_mouth": true,
+      "climax_hold": true,
       "pose_short_of_line": {
         "allow": [
           "stove",
@@ -716,24 +719,27 @@
         {
           "kind": "drift",
           "region": {
-            "x": 198,
-            "y": 400,
-            "width": 34,
+            "x": 200,
+            "y": 396,
+            "width": 30,
             "height": 62
           },
-          "count": 7,
+          "count": 9,
           "angle": -90,
-          "spread": 12,
-          "speed": 12,
+          "spread": 10,
+          "speed": 14,
           "sway": 3,
           "period": [2.0, 3.2],
-          "size": 2,
-          "opacity": 0.72,
+          "size": [4, 6],
+          "grow": 1.8,
+          "shape": "puff",
+          "opacity": 0.7,
           "color": [
             92,
             108,
             146
           ],
+          "first": 0,
           "when": [
             {
               "type": "flag_is",
@@ -743,6 +749,286 @@
             {
               "type": "flag_not",
               "flag": "matches_dry",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 108,
+            "y": 310,
+            "width": 170,
+            "height": 180
+          },
+          "count": 44,
+          "angle": -90,
+          "spread": 16,
+          "speed": 48,
+          "sway": 4,
+          "period": [0.6, 1.1],
+          "size": [12, 20],
+          "shape": "puff",
+          "opacity": 0.95,
+          "color": [
+            255,
+            140,
+            36
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 143,
+            "y": 350,
+            "width": 100,
+            "height": 130
+          },
+          "count": 24,
+          "angle": -90,
+          "spread": 10,
+          "speed": 40,
+          "sway": 2,
+          "period": [0.4, 0.8],
+          "size": [8, 13],
+          "shape": "puff",
+          "opacity": 1,
+          "color": [
+            255,
+            232,
+            140
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 118,
+            "y": 380,
+            "width": 150,
+            "height": 35
+          },
+          "count": 14,
+          "every": [0.3, 0.7],
+          "first": 0,
+          "speed": 190,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 388,
+            "y": 248,
+            "width": 72,
+            "height": 196
+          },
+          "count": 44,
+          "angle": -90,
+          "spread": 16,
+          "speed": 48,
+          "sway": 4,
+          "period": [0.6, 1.1],
+          "size": [12, 20],
+          "shape": "puff",
+          "opacity": 0.95,
+          "color": [
+            255,
+            140,
+            36
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "reading_lamp_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 406,
+            "y": 288,
+            "width": 34,
+            "height": 146
+          },
+          "count": 24,
+          "angle": -90,
+          "spread": 10,
+          "speed": 40,
+          "sway": 2,
+          "period": [0.4, 0.8],
+          "size": [8, 13],
+          "shape": "puff",
+          "opacity": 1,
+          "color": [
+            255,
+            232,
+            140
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "reading_lamp_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 398,
+            "y": 318,
+            "width": 52,
+            "height": 43
+          },
+          "count": 14,
+          "every": [0.3, 0.7],
+          "first": 0,
+          "speed": 190,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "reading_lamp_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 658,
+            "y": 290,
+            "width": 150,
+            "height": 210
+          },
+          "count": 44,
+          "angle": -90,
+          "spread": 16,
+          "speed": 48,
+          "sway": 4,
+          "period": [0.6, 1.1],
+          "size": [12, 20],
+          "shape": "puff",
+          "opacity": 0.95,
+          "color": [
+            255,
+            140,
+            36
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "butt_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 689,
+            "y": 330,
+            "width": 86,
+            "height": 160
+          },
+          "count": 24,
+          "angle": -90,
+          "spread": 10,
+          "speed": 40,
+          "sway": 2,
+          "period": [0.4, 0.8],
+          "size": [8, 13],
+          "shape": "puff",
+          "opacity": 1,
+          "color": [
+            255,
+            232,
+            140
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "butt_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 668,
+            "y": 360,
+            "width": 130,
+            "height": 50
+          },
+          "count": 14,
+          "every": [0.3, 0.7],
+          "first": 0,
+          "speed": 190,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "butt_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 248,
+            "y": 170,
+            "width": 330,
+            "height": 520
+          },
+          "count": 90,
+          "angle": 62,
+          "spread": 14,
+          "speed": 340,
+          "sway": 0,
+          "period": [0.6, 1.1],
+          "size": [2, 4],
+          "opacity": 0.85,
+          "color": [
+            196,
+            226,
+            222
+          ],
+          "first": 0,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sash_open",
               "value": "true"
             }
           ]
@@ -3749,6 +4035,17 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 14.0
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true
+            },
+            {
               "type": "message",
               "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.",
               "voice": "audio/voice/amos_061.mp3"
@@ -3771,10 +4068,26 @@
                 {
                   "effects": [
                     {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "reach",
+                          "seconds": 8.9
+                        }
+                      ],
+                      "facing": "left",
+                      "ends_with_line": true
+                    },
+                    {
                       "type": "message",
                       "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.",
                       "lock_input": true,
                       "voice": "audio/voice/amos_062.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "sash_open",
+                      "value": "true"
                     },
                     {
                       "type": "visual_cue",
@@ -3937,9 +4250,9 @@
         }
       ],
       "walk_to": {
-        "x": 300,
-        "y": 630,
-        "facing": "up"
+        "x": 382,
+        "y": 636,
+        "facing": "left"
       },
       "look_range": 60
     },
@@ -4230,6 +4543,17 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "pour",
+                  "seconds": 9.0
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true
+            },
+            {
               "type": "message",
               "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it.",
               "voice": "audio/voice/amos_078.mp3"
@@ -4252,6 +4576,17 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "pour",
+                          "seconds": 6.5
+                        }
+                      ],
+                      "facing": "left",
+                      "ends_with_line": true
+                    },
                     {
                       "type": "message",
                       "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron.",
@@ -4286,6 +4621,11 @@
                               "cue": "shake",
                               "shake": 7,
                               "seconds": 0.9
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "stove_blaze",
+                              "value": "true"
                             }
                           ]
                         }
@@ -4501,33 +4841,50 @@
               "points": 2
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "object": "kneel_dish",
-                  "seconds": 1.4,
                   "effects": [
                     {
-                      "type": "show_object",
-                      "object": "kipper_in_dish"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "kneel_dish",
+                          "seconds": 1.4,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "kipper_in_dish"
+                            }
+                          ],
+                          "at_frame": 2
+                        }
+                      ]
                     }
-                  ],
-                  "at_frame": 2
-                }
-              ],
-              "then": [
+                  ]
+                },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [470, 676]
-                  ],
-                  "seconds": 1.0,
-                  "sprite_set": "walk",
-                  "then": [
+                  "wait": 1.4,
+                  "effects": [
                     {
-                      "type": "set_character",
-                      "facing": "left"
-                    },
+                      "type": "traverse",
+                      "path": [
+                        [470, 676]
+                      ],
+                      "seconds": 1.0,
+                      "sprite_set": "walk",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "left"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "effects": [
                     {
                       "type": "hide_object",
                       "object": "cat"
@@ -4546,26 +4903,32 @@
                       ],
                       "seconds": 1.0,
                       "hide_at_end": true,
-                      "fade_out": 0.05,
-                      "then": [
-                        {
-                          "type": "show_object",
-                          "object": "cat_eating"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/cat_thump.mp3"
-                        },
-                        {
-                          "type": "message",
-                          "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
-                          "voice": "audio/voice/cat_jumps.mp3"
-                        }
-                      ]
+                      "fade_out": 0.05
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.0,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "cat_eating"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/cat_thump.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
+                      "voice": "audio/voice/cat_jumps.mp3",
+                      "lock_input": true
                     }
                   ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -4807,6 +5170,17 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 8.8
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true
+            },
+            {
               "type": "message",
               "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions.",
               "voice": "audio/voice/amos_104.mp3"
@@ -4829,6 +5203,17 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "reach",
+                          "seconds": 5.9
+                        }
+                      ],
+                      "facing": "left",
+                      "ends_with_line": true
+                    },
                     {
                       "type": "message",
                       "text": "I top up the little lamp while it burns. The kerosene finds the flame first.",
@@ -4863,6 +5248,11 @@
                               "cue": "shake",
                               "shake": 7,
                               "seconds": 0.9
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "reading_lamp_blaze",
+                              "value": "true"
                             }
                           ]
                         }
@@ -4934,9 +5324,9 @@
         }
       ],
       "walk_to": {
-        "x": 426,
-        "y": 640,
-        "facing": "up"
+        "x": 486,
+        "y": 614,
+        "facing": "left"
       }
     },
     {
@@ -6375,6 +6765,17 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 10.3
+                }
+              ],
+              "facing": "right",
+              "ends_with_line": true
+            },
+            {
               "type": "message",
               "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.",
               "voice": "audio/voice/amos_164.mp3"
@@ -6393,41 +6794,69 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "blast",
-                  "seconds": 1.2,
-                  "sound": "audio/boom.mp3",
                   "effects": [
                     {
-                      "type": "visual_cue",
-                      "cue": "flash",
-                      "seconds": 0.7,
-                      "color": [
-                        255,
-                        168,
-                        72
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "strike",
+                          "seconds": 0.9
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "blast",
+                              "seconds": 1.2,
+                              "sound": "audio/boom.mp3",
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.7,
+                                  "color": [
+                                    255,
+                                    168,
+                                    72
+                                  ]
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 7,
+                                  "seconds": 0.9
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "butt_blaze",
+                                  "value": "true"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Regulation Fifteen",
+                              "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                              "voice": "audio/voice/death_regulation_fifteen.mp3"
+                            }
+                          ]
+                        }
                       ]
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "shake": 7,
-                      "seconds": 0.9
                     }
                   ]
                 }
               ],
-              "then": [
-                {
-                  "type": "game_over",
-                  "result": "lose",
-                  "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
-                  "voice": "audio/voice/death_regulation_fifteen.mp3"
-                }
-              ]
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -6759,6 +7188,17 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 10.3
+                }
+              ],
+              "facing": "right",
+              "ends_with_line": true
+            },
+            {
               "type": "message",
               "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.",
               "voice": "audio/voice/amos_164.mp3"
@@ -6777,41 +7217,69 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "blast",
-                  "seconds": 1.2,
-                  "sound": "audio/boom.mp3",
                   "effects": [
                     {
-                      "type": "visual_cue",
-                      "cue": "flash",
-                      "seconds": 0.7,
-                      "color": [
-                        255,
-                        168,
-                        72
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "strike",
+                          "seconds": 0.9
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "blast",
+                              "seconds": 1.2,
+                              "sound": "audio/boom.mp3",
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.7,
+                                  "color": [
+                                    255,
+                                    168,
+                                    72
+                                  ]
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 7,
+                                  "seconds": 0.9
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "butt_blaze",
+                                  "value": "true"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Regulation Fifteen",
+                              "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                              "voice": "audio/voice/death_regulation_fifteen.mp3"
+                            }
+                          ]
+                        }
                       ]
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "shake": 7,
-                      "seconds": 0.9
                     }
                   ]
                 }
               ],
-              "then": [
-                {
-                  "type": "game_over",
-                  "result": "lose",
-                  "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
-                  "voice": "audio/voice/death_regulation_fifteen.mp3"
-                }
-              ]
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -7691,7 +8159,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_dish_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [43, 23],
+            [28, 36],
+            [28, 36]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7721,7 +8201,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_dish_hold_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [43, 23],
+            [28, 36],
+            [28, 36]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7751,7 +8243,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_tap_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [71, 36],
+            [71, 36]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7781,7 +8285,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_fill_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [71, 36],
+            [71, 36]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7811,7 +8327,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_box_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [51, 25],
+            [51, 25]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7843,7 +8371,19 @@
         "pass_through": true,
         "sequence": [
           2
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_doze_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [26, 20],
+            [26, 20],
+            [26, 20]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -7876,7 +8416,19 @@
         "pass_through": true,
         "sequence": [
           0
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_doze_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [26, 20],
+            [26, 20],
+            [26, 20]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7908,7 +8460,19 @@
         "pass_through": true,
         "sequence": [
           1
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_doze_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [26, 20],
+            [26, 20],
+            [26, 20]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -8481,118 +9045,14 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "strike",
-                  "seconds": 1.3
-                }
-              ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "remove_item",
-                  "item": "dry_matches"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "flame_lit",
-                  "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "lamp_lit",
-                  "points": 3
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/lamp_lit.mp3"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "lamp_lit",
-                  "value": "true"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "flash",
-                  "seconds": 0.8,
-                  "color": [
-                    255,
-                    230,
-                    160
-                  ]
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
+                  "effects": [
                     {
-                      "type": "flag_is",
-                      "flag": "schooner_4",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "show_object",
-                      "object": "up_ship_away_4"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "up_ship_away_4",
-                      "path": [
-                        [97.0, 346.3]
-                      ],
-                      "seconds": 4.2
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "schooner_3",
-                          "value": "true"
-                        }
-                      ],
+                      "type": "play_pose",
+                      "facing": "left",
                       "then": [
-                        {
-                          "type": "show_object",
-                          "object": "up_ship_away_3"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "up_ship_away_3",
-                          "path": [
-                            [99.0, 320.7]
-                          ],
-                          "seconds": 4.2
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "show_object",
-                          "object": "up_ship_away_2"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "up_ship_away_2",
-                          "path": [
-                            [100.0, 307.3]
-                          ],
-                          "seconds": 4.2
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "sequence",
-                  "beats": [
-                    {
-                      "wait": 4.2,
-                      "effects": [
                         {
                           "type": "play_cutscene",
                           "cutscene": "lamp_lit",
@@ -8663,12 +9123,122 @@
                             }
                           ]
                         }
+                      ],
+                      "steps": [
+                        {
+                          "sprite_set": "strike",
+                          "seconds": 1.3
+                        },
+                        {
+                          "sprite_set": "reach",
+                          "seconds": 4.2,
+                          "effects": [
+                            {
+                              "type": "remove_item",
+                              "item": "dry_matches"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "flame_lit",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "lamp_lit",
+                              "points": 3
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/lamp_lit.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "lamp_lit",
+                              "value": "true"
+                            },
+                            {
+                              "type": "visual_cue",
+                              "cue": "flash",
+                              "seconds": 0.8,
+                              "color": [
+                                255,
+                                230,
+                                160
+                              ]
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "schooner_4",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "up_ship_away_4"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "up_ship_away_4",
+                                  "path": [
+                                    [97.0, 346.3]
+                                  ],
+                                  "seconds": 4.2
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "schooner_3",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "up_ship_away_3"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "up_ship_away_3",
+                                      "path": [
+                                        [99.0, 320.7]
+                                      ],
+                                      "seconds": 4.2
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "up_ship_away_2"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "up_ship_away_2",
+                                      "path": [
+                                        [100.0, 307.3]
+                                      ],
+                                      "seconds": 4.2
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     }
-                  ],
-                  "in_view": false
+                  ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -8678,44 +9248,56 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "strike",
-                  "seconds": 1.3
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "strike",
+                          "seconds": 1.3
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "remove_item",
+                          "item": "dry_matches"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "flame_lit",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "lamp_lit",
+                          "points": 3
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/lamp_lit.mp3"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "clock_seen",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock.",
+                          "lock_input": true,
+                          "voice": "audio/voice/amos_308.mp3"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "remove_item",
-                  "item": "dry_matches"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "flame_lit",
-                  "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "lamp_lit",
-                  "points": 3
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/lamp_lit.mp3"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "clock_seen",
-                  "value": "true"
-                },
-                {
-                  "type": "message",
-                  "text": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock.",
-                  "voice": "audio/voice/amos_308.mp3"
-                }
-              ]
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -9571,111 +10153,14 @@
               ],
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "sprite_set": "wind",
-                      "seconds": 3.0,
-                      "sound": "audio/clock_wind.mp3"
-                    }
-                  ],
-                  "facing": "left",
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "clock_wound",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "wound",
-                      "points": 1
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "lamp_lit",
-                      "value": "true"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "flash",
-                      "seconds": 0.8,
-                      "color": [
-                        255,
-                        230,
-                        160
-                      ]
-                    },
-                    {
-                      "type": "conditional_effect",
-                      "when": [
+                      "effects": [
                         {
-                          "type": "flag_is",
-                          "flag": "schooner_4",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "show_object",
-                          "object": "up_ship_away_4"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "up_ship_away_4",
-                          "path": [
-                            [97.0, 346.3]
-                          ],
-                          "seconds": 4.2
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "schooner_3",
-                              "value": "true"
-                            }
-                          ],
+                          "type": "play_pose",
+                          "facing": "left",
                           "then": [
-                            {
-                              "type": "show_object",
-                              "object": "up_ship_away_3"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "up_ship_away_3",
-                              "path": [
-                                [99.0, 320.7]
-                              ],
-                              "seconds": 4.2
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "show_object",
-                              "object": "up_ship_away_2"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "up_ship_away_2",
-                              "path": [
-                                [100.0, 307.3]
-                              ],
-                              "seconds": 4.2
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "wait": 4.2,
-                          "effects": [
                             {
                               "type": "play_cutscene",
                               "cutscene": "lamp_lit",
@@ -9746,12 +10231,115 @@
                                 }
                               ]
                             }
+                          ],
+                          "steps": [
+                            {
+                              "sprite_set": "wind",
+                              "seconds": 3.0,
+                              "sound": "audio/clock_wind.mp3"
+                            },
+                            {
+                              "sprite_set": "reach",
+                              "seconds": 4.2,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "clock_wound",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "wound",
+                                  "points": 1
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "lamp_lit",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.8,
+                                  "color": [
+                                    255,
+                                    230,
+                                    160
+                                  ]
+                                },
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "schooner_4",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "up_ship_away_4"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "up_ship_away_4",
+                                      "path": [
+                                        [97.0, 346.3]
+                                      ],
+                                      "seconds": 4.2
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "schooner_3",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "up_ship_away_3"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "up_ship_away_3",
+                                          "path": [
+                                            [99.0, 320.7]
+                                          ],
+                                          "seconds": 4.2
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "up_ship_away_2"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "up_ship_away_2",
+                                          "path": [
+                                            [100.0, 307.3]
+                                          ],
+                                          "seconds": 4.2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
                           ]
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
-                  ]
+                  ],
+                  "lock_input": true,
+                  "in_view": false
                 }
               ],
               "else": [
@@ -10740,7 +11328,19 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_can_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [71, 36],
+            [71, 36]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -11795,6 +12395,17 @@
                 {
                   "effects": [
                     {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "grip",
+                          "seconds": 6.4
+                        }
+                      ],
+                      "facing": "right",
+                      "ends_with_line": true
+                    },
+                    {
                       "type": "message",
                       "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
                       "lock_input": true,
@@ -11868,6 +12479,17 @@
               "beats": [
                 {
                   "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "grip",
+                          "seconds": 6.4
+                        }
+                      ],
+                      "facing": "right",
+                      "ends_with_line": true
+                    },
                     {
                       "type": "message",
                       "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
@@ -13895,7 +14517,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_strike_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
       },
       "pour": {
         "file": "sprites/keeper_pour.png",
@@ -13907,7 +14539,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 23]
+          ]
+        }
       },
       "gale": {
         "file": "sprites/keeper_gale.png",
@@ -13944,7 +14586,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
       },
       "grip": {
         "file": "sprites/keeper_grip.png",
@@ -13962,6 +14614,16 @@
             [
               [61, 34]
             ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/keeper_grip_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
           ]
         }
       },
@@ -13987,6 +14649,21 @@
               [62, 29]
             ]
           ]
+        },
+        "talk_overlay": {
+          "file": "sprites/keeper_wind_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22],
+            [37, 22],
+            [37, 22],
+            [37, 22],
+            [37, 22],
+            [37, 22]
+          ]
         }
       },
       "fish_up": {
@@ -13999,7 +14676,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_fish_up_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [45, 22]
+          ]
+        }
       },
       "fish": {
         "file": "sprites/keeper_fish.png",
@@ -14011,7 +14698,20 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_fish_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22],
+            [37, 22],
+            [37, 22],
+            [37, 22]
+          ]
+        }
       },
       "crank": {
         "file": "sprites/keeper_crank.png",
@@ -14023,7 +14723,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_crank_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
       },
       "book": {
         "file": "sprites/keeper_book.png",
@@ -14035,7 +14745,18 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22],
+            [37, 22]
+          ]
+        }
       },
       "in_gale": {
         "file": "sprites/keeper_in_gale.png",

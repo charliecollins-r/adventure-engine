@@ -1699,10 +1699,10 @@ test('camera count: a line naming more cameras than the security feed shows warn
   assert.deepEqual(find(s), []);
 });
 
-test('a play_pose step\'s effects are walked like any nested list (util.children/deep)', async () => {
+test('a play_pose step\'s effects are walked like any nested list, before its then (util.children/deep)', async () => {
   const { deep } = await import('../lint/util.mjs');
   const es = [{ type: 'play_pose', steps: [{ object: 'reach', seconds: 1, at_frame: 3, effects: [{ type: 'add_item', item: 'magnet' }] }], then: [{ type: 'message', text: 'Got it.' }] }];
-  assert.deepEqual(deep(es).map((e) => e.type), ['play_pose', 'message', 'add_item']);
+  assert.deepEqual(deep(es).map((e) => e.type), ['play_pose', 'add_item', 'message']);   // the deed lands first
 });
 
 test('day words: a line that says the day or time with nothing gating it, in a game with a day loop', async () => {
@@ -2613,6 +2613,13 @@ test('showcase walk-out row: the win follows a move, and a dip to black that fad
   assert.match(r.fadeBack[0], /card's beat waits 5 s/);
   // no fade back: fine; a delay_then holding the win past the black: fails
   assert.deepEqual(winFinale([seq({ effects: [ride] }, { effects: [fade({ fade_back: 0 })] }, { wait: 9, effects: [win] })]).fadeBack, []);
+  // round 30: the dip on the clock after the boatman's line, its wait outlasting his clip (measured): the card can't
+  // find his line still being said; shorter than the clip, or unmeasured, it still fails
+  const timed = seq({ effects: [{ ...said, lock_input: true }, ride] }, { wait: 6.2, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] });
+  assert.deepEqual(winFinale([timed], () => 4.1).fadeBack, []);
+  assert.equal(winFinale([timed], () => 7.0).fadeBack.length, 1);
+  assert.equal(winFinale([timed], () => null).fadeBack.length, 1);
+  assert.equal(winFinale([timed]).fadeBack.length, 1);
   assert.equal(winFinale([[ride, fade({ fade_back: 1 }), { type: 'delay_then', seconds: 6, then: [win] }]]).fadeBack.length, 1);
   // nothing brought in before the win: moves false (a walk alone, or a run off, is not it)
   assert.equal(winFinale([[said, win]]).moves, false);
@@ -2647,6 +2654,39 @@ test('stray-row: a band in a frame\'s top rows cut off from the figure warns; jo
   assert.deepEqual(check(s, { file }), []);
 });
 
+test('key-blue: the key\'s own navy in a hero frame warns (an advisory class); her outline colour, a faint fringe, or accepted, passes (round 30)', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/key-blue.mjs');
+  const A = await import('../lint/accept.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'key-blue-'));
+  mkdirSync(join(dir, 'sprites'));
+  const draw = (cap, fill = '#000047') => {
+    const c = createCanvas(40, 40); const g = c.getContext('2d');
+    g.fillStyle = '#c08040'; g.fillRect(6, 3, 8, 34); g.fillRect(26, 3, 8, 34);
+    if (cap) { g.fillStyle = fill; g.fillRect(...cap); }
+    writeFileSync(join(dir, 'sprites', 'walk_torch.png'), c.toBuffer('image/png'));
+  };
+  const s = { character: { sprite_sets: { walk_torch: { file: 'sprites/walk_torch.png', frame_width: 20, frame_height: 40, columns: 2, rows: 1 } } } };
+  const file = join(dir, 'adventure.json');
+  writeFileSync(file, JSON.stringify(s));
+  draw(null);
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1]);                               // frame 1: a 5-cell cap of #000047 on her hair (Follow the Water's round 30)
+  const w = check(s, { file });
+  assert.match(w.join('\n'), /key blue in the hero: sprite set walk_torch .* 5 opaque pixel\(s\).* 0:1 \(5 px\)/);
+  assert.equal(A.classify(w[0]).cls, 'key-blue-in-the-hero');
+  assert.deepEqual(A.judge(w, {}).failures, []);    // advisory: a note under --strict until the games it names are looked at
+  draw([27, 2, 5, 1], '#18141e');                    // her hair outline: no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1], 'rgba(0, 0, 71, 0.2)');        // a faint fringe nobody sees: no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1]);
+  s.metadata = { lint: { key_blue: { walk_torch: 'a navy cap, on purpose' } } };
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
+
 test('walk through a sprite: a deadly thing\'s warning or death at a far stand spot warns; in place passes (round 29)', async () => {
   const wt = await import('../lint/walk-through.mjs');
   const warnLine = { type: 'message', text: "I don't." };
@@ -2672,4 +2712,64 @@ test('walk through a sprite: a deadly thing\'s warning or death at a far stand s
   // staged where the snake is, in place (snake_warn_stage), or a stand spot beside it: no finding
   assert.deepEqual(wt.find(room(stagedWarn, true)), []);
   assert.deepEqual(wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false, { x: 640, y: 540, facing: 'right' })), []);
+});
+
+test('pose mouth: a voiced hero line over a pose set with no mouth art (advisory unless opted in)', async () => {
+  const { check } = await import('../lint/pose-mouth.mjs');
+  const sc = clone(BASE);
+  sc.character = { name: 'Amos', sprite_sets: { idle: { talk: 'talk' }, reach: {}, wind: { talk_overlay: { file: 'm.png' } } } };
+  const line = { type: 'message', text: 'I open the little door.', voice: 'audio/voice/a.mp3' };
+  sc.objects.find((o) => o.id === 'lamp').interactions.push(
+    { verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 2 }], ends_with_line: true }, line] },
+    { verb: 'move', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'wind', seconds: 2 }] }, line] },
+    { verb: 'talk', when: [], then: [{ type: 'play_pose', hide_player: false, steps: [{ object: 'cat_react', seconds: 2 }] }, line] });
+  let w = check(sc);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^pose mouth advisory: the hero speaks over his pose "reach"/);
+  sc.metadata.lint = { pose_mouth: true };
+  w = check(sc);
+  assert.match(w[0], /^pose mouth: /);
+  sc.metadata.lint = { pose_mouth: { allow: ['reach'] } };
+  assert.deepEqual(check(sc), []);
+  // another speaker's line, or an unvoiced one, moves no hero mouth: no finding
+  sc.metadata.lint = {};
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[1] = { type: 'message', text: 'Hm.', voice: 'x.mp3', speaker: 'Teo' };
+  sc.objects.find((o) => o.id === 'lamp').interactions[2].then[1] = { type: 'message', text: 'Hm.' };
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].steps[0].sprite_set = 'reach';
+  assert.equal(check(sc).length, 1);   // still only the ends_with_line pose on 'hand'
+});
+
+test('climax hold: a win after staging no locked sequence holds (advisory unless opted in)', async () => {
+  const { check, find } = await import('../lint/climax-hold.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'T', reason: 'R' };
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'strike', seconds: 1 }], then: [win] }] });
+  let w = check(sc);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^climax hold advisory: 1 win\(s\) .*lamp hand \(after a play_pose\)/);
+  // inside a sequence marked lock_input: held
+  lamp.interactions[1].then = [{ type: 'sequence', lock_input: true, beats: [{ effects: lamp.interactions[1].then }] }];
+  assert.deepEqual(find(sc), []);
+  // a sequence that says a lock_input line holds it too
+  lamp.interactions[1].then = [{ type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'Lit.', lock_input: true }] }, { wait: 1, effects: [win] }] }];
+  assert.deepEqual(find(sc), []);
+  // an immediate win (no staging) is never flagged; a later unlocked beat is
+  lamp.interactions[1].then = [win];
+  assert.deepEqual(find(sc), []);
+  lamp.interactions[1].then = [{ type: 'sequence', beats: [{ effects: [] }, { wait: 2, effects: [win] }] }];
+  sc.metadata.lint = { climax_hold: true };
+  assert.match(check(sc)[0], /^climax hold: .*after a later sequence beat/);
+});
+
+test('climax hold: a delay_then chain written as one effect is walked, not a crash', async () => {
+  const { find } = await import('../lint/climax-hold.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'T', reason: 'R' };
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // The Harvest writes some chains as a single effect object, not a list (the lint crashed on it in CI)
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'delay_then', seconds: 1, then: [], chain: { type: 'message', text: 'x' } }] });
+  assert.deepEqual(find(sc), []);
+  lamp.interactions[1].then[0].chain = win;
+  assert.equal(find(sc).length, 1);
 });
