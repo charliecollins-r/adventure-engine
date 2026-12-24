@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: The Light at Halfmoon Ledge, polish round 2 fixes
+
+A Polish Lead reviewer scored Halfmoon 8.9 against a 9.6 bar; these are the fixes made without the owner (the score is the next reviewer's to give).
+
+- **His hand deeds are his own.** One chest-high `reach` stood in for about ten deeds, empty-handed, stopping short of the thing and held 3-6 s through the line. Now (`build_clockwork.py`, all in code from his own sheets, whole game pixels): at the lens he leans in over the burner (the lamp room's floor ends a stride short, so `lean_reach()` shears the body from the hip and carries the forearm out and up, the sleeve filled in the coat's colours) with the scissors for the trim and the wick for the fit (`reach_in_scissors`, `reach_in_wick`, `reach_in`); at the stove he leans low with his hands at the stove top (`reach_low`), laying the kipper (`reach_low_kipper`), setting the wet matchbox to dry and taking the dry one back (`reach_low_matches`, `reach_low_dry`); the plate, the scissors, the hook and the twine come away in his hands (`reach_kipper`, `reach_scissors`, `reach_hook`, `reach_twine`, `holding()`); the Instructions are thumbed while he says it (`book_shut`, `book_open`, `book_flick`, `THUMBING`). Every deed pose is two steps over about 1.4 s (`DEED_HOLD`), the deed on its step, the line running on after it. New mouth overlays for every set (`build_pose_talk.py`).
+- **The stove's stand spot** moved right to x 304 (`MATCHES_SPOT` from the low reach's hand offset, `reach_low_dx/dy` in `clockwork.json`), so the stove's leg no longer runs through his hand when he turns to talk.
+- **No grey box over the empty plate:** `prop_plate_empty` and `prop_box_open`, cut from the painting, take `filter: 'none'` (the room's sprite filter drew them as a box over the painting they came from).
+- **The trimmed burner is a brass collar** (`BRASS_COLLAR` in `build_idle_life.py`), not the block of teal sampled beside it.
+- **Winding:** his fists sit two cells nearer the shaft (`WIND_DX` -2) and the crank's arm is brass, so the crank reads on the shaft with the handle in his grip.
+- **The beam on the sea** lies on every other wave row, broken by troughs that move each frame, so it glitters instead of reading as a pale lozenge at the turned ship's stern.
+- **The lit lamp room is warmer on him** (`LIT_FILTER` sepia 0.55, brightness 1.1).
+- **After the cat's leap he turns left to her** (the walk's end facing); his next line still turns him to us, as the owner's always-talk rule says.
+- **Recorded footsteps:** the 18 code-made steps (pine boards in the keeper's and watch rooms, the lamp room's iron plates, the gallery's grating) are ElevenLabs sound-generation takes (`scripts/recorded_sfx.json`, one generation each, no retries, 0.8 s at 9 credits: **162 credits**), trimmed, faded and mastered to -24 LUFS by `make_recorded_sfx.py`. The account's balance could not be read (the key lacks `user_read`), so the 30,000 reserve couldn't be checked; the spend stayed well inside the 400-credit cap.
+- **Gemini: $0 spent.** The owner allowed $1.25 for a painted low reach; the code-made lean, checked at 200% beside the stove, already does the job in his own pixels, so no picture was made.
+- **Not done:** the intro's caption band over the waves (the band is the shared player's, `IntroCinematic.tsx`; changing it moves every game's opening), and a code-made turn frame between side poses and the camera.
+- Tour stops updated for the new sets (`kipper-on-stove`, `trim-reach`, `book-in-hand`).
+
 ## Dec 24 2026: Follow the Water, polish round 1 fixes
 
 The Polish Lead alone (9.1 at d44019d) found two room changes cut instead of played, a machete never worn, a dead pause after the falls death, a shut mouth on about a hundred lines said over poses, key spill on Nell's shirt and a few staging misses. Fixed in `scripts/build_adventure.py` and the art scripts, no new pictures or takes:

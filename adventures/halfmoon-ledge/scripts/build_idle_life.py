@@ -269,7 +269,10 @@ def beam(painting, glass, frames=20, sweep=10):
             for y in range(h):
                 for x in range(w):
                     r = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                    if r <= 1:
+                    # polish round 2 (the reviewer: a crude two-tone pale lozenge at her stern): the light lies on the
+                    # wave rows, every other row, each streak broken where a trough runs through it (the gaps moving
+                    # frame to frame, so it glitters), not a solid oval
+                    if r <= 1 and (int(np.floor(y - cy)) % 2 == 0) and (x + 5 * y + 3 * i) % 7 != 0:
                         k = 0.8 if r <= 0.35 else 0.52
                         c = crop[y, x] + (BEAM_GOLD - crop[y, x]) * k
                         f[y, x] = (*np.clip(np.round(c / 8) * 8, 0, 255), 255)
@@ -281,18 +284,20 @@ def beam(painting, glass, frames=20, sweep=10):
 # lamp's states over it: the stub trimmed away, a new wick in its place, and the flame.
 STUB_AT = (237, 119)                 # build_room.py's stub, 4x3 game pixels
 STUB_BOX = (234, 116, 246, 124)      # the box the states are drawn in (x0, y0, x1, y1)
+# the trimmed burner's mouth (polish round 2: the stub's pixels filled from six to the left took the lens glass's teal,
+# a flat block on the burner): a brass collar in three warm values, lit on its rim, its wick slot dark down the middle
+BRASS_COLLAR = ['LMML',
+                'DkkD',
+                'DMMD']
+BRASS = {'L': (176, 140, 82), 'M': (128, 96, 52), 'D': (84, 60, 32), 'k': (22, 18, 24)}
 def burner_clean():
-    """The burner mouth with the stub gone: each stub pixel takes the burner's own colour six pixels to its left, as
-    build_room.py filled the flame."""
-    lo = np.asarray(sprites.load_rgb(UPPER)).astype(np.uint8)
+    """The burner mouth with the stub gone: a brass collar over the stub's 4x3 pixels."""
     x0, y0, x1, y1 = STUB_BOX
     f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
     sx, sy = STUB_AT
-    for dy in range(3):
-        for dx in range(4):
-            x, y = sx + dx, sy + dy
-            f[y - y0, x - x0, :3] = lo[y, x - 6]
-            f[y - y0, x - x0, 3] = 255
+    for dy, row in enumerate(BRASS_COLLAR):
+        for dx, ch in enumerate(row):
+            f[sy + dy - y0, sx + dx - x0] = (*BRASS[ch], 255)
     return [f]
 
 WICK = ['....',  # the new wick, flat cotton standing a pixel proud of the burner, in the stub's place
