@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: no "for kids" wording anywhere a player or builder reads it
+
+The owner: "remove all 'for kids' tags on tilly or elsewhere. any mention of kid stuff could be a liability." Tilly's card tag "theme: for kids" is now "theme: cozy", and its starting prompt reads "A gentle one-room escape room". The password banner no longer says "For grown-ups" in a `young` game (it only stays up longer). The Build page's genre "Kids' storybook" is "Gentle storybook", the agent prompt asks "everyone (gentle, no deaths) or grown-ups", and the README, the builder guide, the schema, the agent guide, CLAUDE.md, types.ts and the scaffold say "gentle game" where they said kids, children or young players (the builder guide's "Young Players and Pixel Art" heading is "Gentle Games and Pixel Art"). The schema field `audience: "young"` keeps its name and its rules (no deaths). Story words such as the children's kite in As Big as It Looks stay. `schema-keys.json` regenerated (types.ts comments changed).
+
 ## Dec 24 2026: CI green again: clip lengths from the MP3's own frames, and a lint that crashed
 
 CI had failed on every push since Halfmoon Ledge's round 24 (6c26eff): `make.py check --strict` found drift in five `play_pose` step lengths (5.9 against 5.8 and the like). Halfmoon's generator timed poses held through a recorded line with `ffprobe`'s duration rounded to 0.1 s, and the CI runner's ffmpeg reads some clips a hair shorter than ours, enough to cross a rounding edge. `advkit.audio.mp3_seconds(path)` (new, tested in `tools/advkit/tests/test_audio.py`) counts the MPEG layer III frames and their samples itself (an ID3v2 tag skipped, a Xing/Info frame not counted), so the figure is the same on every machine; `clip_seconds` in `adventures/halfmoon-ledge/scripts/build_adventure.py` uses it, and the rebuilt adventure.json is byte-identical to the committed one. The lesson (CLAUDE.md, Gotchas → Sound and voice): a generator never reads a measurement that depends on the machine's ffmpeg into adventure.json.

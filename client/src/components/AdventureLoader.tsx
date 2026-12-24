@@ -198,7 +198,7 @@ SETUP
 
 INTERVIEW ME FIRST (one short question at a time, offer 2-4 suggestions for each, and accept "you pick")
 - The idea: a theme, a place and a goal in one line ("Escape a flooding submarine", "Find Grandma's lost cat in a haunted toy shop").
-- Who plays it: kids, everyone, or grown-ups (scary, deaths allowed?).
+- Who plays it: everyone (gentle, no deaths) or grown-ups (scary, deaths allowed?).
 - Size: one room (about 10 minutes), a few rooms, or bigger. Recommend one room for a first adventure.
 - Difficulty and tone: cosy, funny, tense, spooky.
 - The hero: who they are and how they talk (lines are first person, short and a little wry).

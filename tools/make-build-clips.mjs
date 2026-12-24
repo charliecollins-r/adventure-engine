@@ -358,7 +358,7 @@ const FEATURES = [
     what: 'Interactions are read top down and the first whose conditions hold runs; hints are the opposite: the last that holds is shown.',
     doc: 'interaction-resolution', snip: [HM, 'lamp_room', null, (s) => { const m = obj(s, 'lamp').interactions.filter((i) => i.item === 'dry_matches').map((i) => ({ verb: i.verb, item: i.item, when: i.when, then: i.then.length > 1 || i.then[0]?.type !== 'message' ? '…' : i.then })); return [m[0], { __raw: `… ${m.length - 2} more, each with its own when` }, m.at(-1)]; }] },
   { key: 'verbs', family: 'help', keys: ['verb_nudge', 'simple_verbs', 'tutorial'], demo: 'verbs', title: 'Four verbs, one right-click',
-    what: 'Right-click cycles Look, Move, Hand and Talk, each with its own cursor; verb_nudge shows the badge, simple_verbs makes one smart click for young players.',
+    what: 'Right-click cycles Look, Move, Hand and Talk, each with its own cursor; verb_nudge shows the badge, simple_verbs makes one smart click for a gentler game.',
     doc: 'interaction-verbs', snip: [TL, null, null, (s) => ({ verb_nudge: s.setting.verb_nudge, simple_verbs: s.setting.simple_verbs })] },
   { key: 'passwords', family: 'help', keys: ['passwords', 'reveal_when'], title: 'Codes for a milestone',
     what: 'setting.passwords: reach a milestone and the game shows a code; type it on the card next time to start right there.',

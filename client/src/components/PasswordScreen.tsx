@@ -124,8 +124,8 @@ export function wrongCodeLine(code: string, adventure: string): string {
 /**
  * The password reveal: a banner over the game ("Password PEPPER · write it down"), drawn like the win card (cream and
  * gold, serif), never in the subtitle band: `at` says which edge of the picture it sits at (the player puts it at the
- * top while the lines are at the bottom, and the other way round). `young` (metadata.audience "young") words it for
- * the grown-up beside the child. The player shows it only once the game is at rest (AdventureEngine.isAtRest).
+ * top while the lines are at the bottom, and the other way round). `young` (metadata.audience "young") keeps it up
+ * a little longer. The player shows it only once the game is at rest (AdventureEngine.isAtRest).
  */
 export function PasswordReveal({ title, code, onDone, at = 'top', young = false }: {
   title: string; code: string; onDone: () => void; at?: 'top' | 'bottom'; young?: boolean;
@@ -139,12 +139,10 @@ export function PasswordReveal({ title, code, onDone, at = 'top', young = false 
     <div data-code-reveal data-code-reveal-at={at} role="status" style={{ ...st.reveal, ...(at === 'bottom' ? st.revealBottom : null) }} onClick={onDone}>
       <style>{CSS}</style>
       <div style={st.revealInner} />
-      <div style={st.revealKicker}>{young ? 'For grown-ups · a password' : 'Password'}</div>
+      <div style={st.revealKicker}>Password</div>
       <div data-code-reveal-code style={st.revealCode}>{code}</div>
       <div style={st.revealTitle}>{title}</div>
-      <div style={st.revealNote}>{young
-        ? <>Grown-ups: the code <b>{code}</b> starts the game here next time (☰ → Codes).</>
-        : 'Write it down: it brings you back here. (In the menu ☰ under Codes, too.)'}</div>
+      <div style={st.revealNote}>Write it down: it brings you back here. (In the menu ☰ under Codes, too.)</div>
     </div>
   );
 }
