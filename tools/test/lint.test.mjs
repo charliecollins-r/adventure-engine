@@ -2613,6 +2613,13 @@ test('showcase walk-out row: the win follows a move, and a dip to black that fad
   assert.match(r.fadeBack[0], /card's beat waits 5 s/);
   // no fade back: fine; a delay_then holding the win past the black: fails
   assert.deepEqual(winFinale([seq({ effects: [ride] }, { effects: [fade({ fade_back: 0 })] }, { wait: 9, effects: [win] })]).fadeBack, []);
+  // round 30: the dip on the clock after the boatman's line, its wait outlasting his clip (measured): the card can't
+  // find his line still being said; shorter than the clip, or unmeasured, it still fails
+  const timed = seq({ effects: [{ ...said, lock_input: true }, ride] }, { wait: 6.2, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] });
+  assert.deepEqual(winFinale([timed], () => 4.1).fadeBack, []);
+  assert.equal(winFinale([timed], () => 7.0).fadeBack.length, 1);
+  assert.equal(winFinale([timed], () => null).fadeBack.length, 1);
+  assert.equal(winFinale([timed]).fadeBack.length, 1);
   assert.equal(winFinale([[ride, fade({ fade_back: 1 }), { type: 'delay_then', seconds: 6, then: [win] }]]).fadeBack.length, 1);
   // nothing brought in before the win: moves false (a walk alone, or a run off, is not it)
   assert.equal(winFinale([[said, win]]).moves, false);
@@ -2643,6 +2650,39 @@ test('stray-row: a band in a frame\'s top rows cut off from the figure warns; jo
   assert.deepEqual(check(s, { file }), []);
   draw([24, 0, 13, 1]);
   s.metadata = { lint: { stray_row: { walk: 'a halo, on purpose' } } };
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
+
+test('key-blue: the key\'s own navy in a hero frame warns (an advisory class); her outline colour, a faint fringe, or accepted, passes (round 30)', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/key-blue.mjs');
+  const A = await import('../lint/accept.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'key-blue-'));
+  mkdirSync(join(dir, 'sprites'));
+  const draw = (cap, fill = '#000047') => {
+    const c = createCanvas(40, 40); const g = c.getContext('2d');
+    g.fillStyle = '#c08040'; g.fillRect(6, 3, 8, 34); g.fillRect(26, 3, 8, 34);
+    if (cap) { g.fillStyle = fill; g.fillRect(...cap); }
+    writeFileSync(join(dir, 'sprites', 'walk_torch.png'), c.toBuffer('image/png'));
+  };
+  const s = { character: { sprite_sets: { walk_torch: { file: 'sprites/walk_torch.png', frame_width: 20, frame_height: 40, columns: 2, rows: 1 } } } };
+  const file = join(dir, 'adventure.json');
+  writeFileSync(file, JSON.stringify(s));
+  draw(null);
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1]);                               // frame 1: a 5-cell cap of #000047 on her hair (Follow the Water's round 30)
+  const w = check(s, { file });
+  assert.match(w.join('\n'), /key blue in the hero: sprite set walk_torch .* 5 opaque pixel\(s\).* 0:1 \(5 px\)/);
+  assert.equal(A.classify(w[0]).cls, 'key-blue-in-the-hero');
+  assert.deepEqual(A.judge(w, {}).failures, []);    // advisory: a note under --strict until the games it names are looked at
+  draw([27, 2, 5, 1], '#18141e');                    // her hair outline: no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1], 'rgba(0, 0, 71, 0.2)');        // a faint fringe nobody sees: no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([27, 2, 5, 1]);
+  s.metadata = { lint: { key_blue: { walk_torch: 'a navy cap, on purpose' } } };
   writeFileSync(file, JSON.stringify(s));
   assert.deepEqual(check(s, { file }), []);
 });

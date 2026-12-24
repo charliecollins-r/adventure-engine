@@ -245,7 +245,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   // finale that dipped to black, came back up on the same shot and only then showed the card passed it. Now the win
   // must follow something seen to move in the action that wins (a walk out as before, or a move_object bringing
   // the ride in), and a fade_to_black that fades back up before the card fails it.
-  const finale = winFinale(lists);
+  const finale = winFinale(lists, (line) => clipSeconds(line, dir, null));
   const walkOk = lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
     || finale.moves;
   if (winOut) outOfScope(WALK_ROW, 'no winning game_over in the views in scope');
@@ -372,7 +372,7 @@ export function format(rows) {
  *  each fade_to_black that fades back up before the card: a sequence beat with it followed by the winning beat whose
  *  wait is at least the fade's seconds + hold, or whose fade beat is timed by the clock after a voiced line (the card
  *  waits for the line, which can outlast the black), or a delay_then holding the win no sooner than that. */
-export function winFinale(lists) {
+export function winFinale(lists, clipLen = null) {
   const isWin = (e) => e?.type === 'game_over' && /win/i.test(String(e.result ?? ''));
   const fadeOf = (es) => (es || []).find((x) => x?.type === 'visual_cue' && x.cue === 'fade_to_black');
   const black = (f) => (f.seconds ?? 1.5) + (f.hold ?? 0.8);
@@ -396,6 +396,14 @@ export function winFinale(lists) {
           for (; k >= 0; k--) {
             if (deep(e.beats[k]?.effects).some((x) => x.type === 'message' && x.voice)) break;
             if (e.beats[k]?.after_voice) { k = -1; break; }
+          }
+          // round 30 (Follow the Water: the dip timed by `wait` from the boatman's beat, so a skip of his line can't
+          // bring it before her walk to the boat): a clock wait that outlasts the voiced line's clip (`clipLen`,
+          // measured) can't find the line still being said, so the card isn't held for it
+          if (k >= 0 && clipLen) {
+            const longest = Math.max(0, ...deep(e.beats[k].effects).filter((x) => x.type === 'message' && x.voice).map((x) => clipLen(x) ?? Infinity));
+            const waited = e.beats.slice(k + 1, i + 1).reduce((t, x) => t + (x?.wait ?? 0), 0);
+            if (waited >= longest) k = -1;
           }
           if (k >= 0) fadeBack.push(`the fade_to_black beat is timed by the clock (wait ${b.wait ?? 0} s) after a voiced line, so the card waits for the line and comes after the fade is back up (give the fade's beat after_voice)`);
         }
