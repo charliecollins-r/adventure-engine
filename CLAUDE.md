@@ -29,7 +29,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ```
 /
 ├── CLAUDE.md                     ← YOU ARE HERE: the project bible for AI agents
-├── README.md                     ← Public-facing overview (KEEP IN SYNC)
+├── README.md                     ← Public-facing overview (KEEP IN SYNC): the pitch, Trailers (two posters, each with a `<!-- TRAILER_MAIN_URL -->`/`<!-- TRAILER_BUILDER_URL -->` comment where the GitHub-hosted video's URL goes; no video in the repo), the adventures (five in-game shots), Play together, Steam, Run it, Playing, Build your own, the engine, tools, roadmap, attribution
 ├── ADVENTURE_BUILDER.md          ← The builder's guide (KEEP IN SYNC)
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
@@ -113,7 +113,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── SPATIAL_MOVEMENT_DESIGN.md ← Deferred spatial-movement design
 │   ├── STEAM.md                  ← The Steam plan: the Electron app, Workshop (package → item, tags, the publish gate), co-op for up to four cursors (host decides, followers replay), cloud saves, achievements, the store, milestones
 │   ├── HISTORY.md                ← The project's build log (everything that used to be "Current State")
-│   └── images/
+│   └── images/                   ← Diagrams and the docs' pictures; the README's are `readme-*.webp` (trailer posters, `readme-shot-<id>`, menu and co-op shots taken on the dev server) and `readme-panel.svg`
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-adventure.mjs     ← Referential/schema lint (run before every commit that touches an adventure)
 │   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache (--cache-status), --profile, --emit-skip (+ tools/test/)

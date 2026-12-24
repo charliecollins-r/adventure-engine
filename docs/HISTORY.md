@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: the README brought up to date, with the trailers
+
+- **Why:** the owner: "the whole readme probably needs updating too to be latest and not stale across all its content", and the two trailers in it ("github wont bloat the repo size").
+- **Order:** the pitch, then **Trailers**, then **The adventures** (moved up from below the run instructions), then Play together, Steam, how it was made, Run it, Playing (now its own section), Build your own and the rest.
+- **Trailers:** the game trailer and the builder trailer (60 s each) as two posters side by side (`docs/images/readme-trailer-main.webp` 115 KB, `readme-trailer-builder.webp` 35 KB) with a caption each and no link yet; `<!-- TRAILER_MAIN_URL -->` and `<!-- TRAILER_BUILDER_URL -->` comments mark where the GitHub-hosted video URLs go (a bare URL on its own line becomes a player). No video file is in the repository.
+- **Pictures:** the four older in-game shots (`readme-play-<id>.webp`, deleted) are replaced by the five store screenshots (`readme-shot-<id>.webp`, 109-126 KB each: the Marguerite's launch, Follow the Water's falls, Blackmarsh's chow hall in co-op, As Big as It Looks' mouse village, Tilly's attic); the splash, the doors, the Build page, the Play page and the lobby re-shot in the Lantern Glass menu (Dec 22) on the dev server, the lobby from `?lobbyDemo=host` with the sample host renamed. The seven new pictures are about 740 KB; with the four deleted and the five re-shot, the repository grows by about 50 KB.
+- **Facts brought current:** eight adventures (was nine), voiced counts from `voice.py --report` (Follow the Water 891 of 922, the Marguerite 1,333, Halfmoon 553, Blackmarsh 1,625 of 2,008, Tilly 184 of 217), recorded music in four games and recorded room sounds in Follow the Water and the Marguerite (Dec 22), Halfmoon's clockwork, secrets and hover names among the features, the Build page's gallery counted from its index (126 tiles: 30 patterns, 24 conditions, 42 effects and 30 more; 63 filmed), the start-with-an-agent path first, the Tilly JSON sample as the game has it (the nose strap, `rocking_horse_2n`), card credits instead of the retired "how it was made" on cards, and the As Big as It Looks and Millpond blurbs reframed (the agent laid the foundation; people's play reshaped it).
+- **Checked:** `check-docs.mjs`, `node --test tools/test/*.test.mjs`, and the README rendered with marked and screenshotted at 1280 and 400 px (no broken picture but the shields badge, which this sandbox can't fetch).
+
 ## Dec 23 2026: the Marguerite, round 18's fixes
 
 An independent panel of six scored the Marguerite 9.38 (Critic 9.4, Player 9.4, Designer 9.4, Director 9.3, Builder 9.4, polish lead 9.3) against the 9.5 goal. Fixed without spending anything (no Gemini, no ElevenLabs):
