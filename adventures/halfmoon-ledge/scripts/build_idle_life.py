@@ -131,7 +131,8 @@ def schooner(L, sails, foam=False, frame=0, length=None):
     for i in range(hh):
         for x in range(i + 1 if i else 0, n - i):  # the bow rakes back more than the stern
             g[deck + 1 + i][x] = 'H'
-    g[deck + hh + 1][n - 1] = 'R'                    # the lantern on the water
+    # round 24 (the panel: a stray orange pixel under her hull, stage 3 and the lit glass): her lantern's reflection
+    # is drawn only at the far stages (stage 1's own frame); under a drawn hull it read as a fleck of paint
     fx, mx = round(n * 0.32), round(n * 0.66)        # fore and main masts
     for m, top in ((fx, 1), (mx, 0)):
         for y in range(top, deck):
@@ -212,7 +213,6 @@ def lit(rows):
 # her off and fades her: lit broadside, turning (her length shortening), stern-on, smaller, her lantern alone. Drawn
 # at the stage she was at (round 22: the same sizes as the stages), every frame's deck on one row.
 GOLD = {tuple(INK['S'][:3]): INK['Y'], tuple(INK['s'][:3]): INK['y']}
-GILT = {tuple(INK['M'][:3]): INK['Y']}
 def recolour(b, table):
     b = b.copy()
     for src, dst in table.items():
@@ -223,10 +223,12 @@ def away(n):
     her length closing to about half as she turns stern-on, and HELD there (the sheet is played once, loop false, and
     the engine keeps its last frame up): she stays in the glass, turned, until the payoff cuts away."""
     L = SIZE_OF[n]
-    table = GOLD if n >= 3 else GILT                  # sails caught gold; bare masts gilt (round 21: not a buoy)
+    # round 24 (the panel: lit at stage 2 the glass showed two bare gilt masts while the lamp_lit cutscene shows her
+    # under sail): the beam finds her with her canvas set at every stage, caught gold, as the cutscene draws her
+    table = GOLD
     foam = n == 4
     def ship(length=None, frame=0):
-        return schooner(L, n >= 3, foam=foam, frame=frame, length=length)
+        return schooner(L, True, foam=foam, frame=frame, length=length)
     pics = [ship(), ship(frame=1)] + [ship(length=max(4, round(L * k)), frame=2 + i)
                                       for i, k in enumerate((0.82, 0.66, 0.55))]
     pics = [recolour(p, table) for p in pics]

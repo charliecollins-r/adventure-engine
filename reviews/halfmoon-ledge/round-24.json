@@ -1,0 +1,210 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-23",
+ "commit": "0b9fa02",
+ "round": 24,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.4+ average, then 9.5",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director, builder; the polish lead scored apart) at 0b9fa02, from real play frames with impatient clicks, play.cjs and the full tour.",
+ "average": 9.35,
+ "why": "Red at 9.35 (round 23: 9.23): every score over 9 and three ready, but the climax and the cat moment answer impatient clicks, the deaths and warnings are told over a standing figure, and his mouth is shut in every pose.",
+ "next": [
+  "Agent: the climax one locked moment on both branches (strike, payoff, cutscene)",
+  "Agent: every death and warning shown on him at its spot, with fire or sea; told_deed on",
+  "Agent: mouths on every face-showing pose set; a pose-mouth lint for every game",
+  "Agent: the cat moment one locked moment",
+  "Agent: the hull's stray pixel, sails in the lit glass, the frontal frame, longer beds, the win card at 1280x720, the matchbox steam",
+  "Agent: a climax-hold lint; 'clicks': true on the tour's Hand stops"
+ ],
+ "owner_asks": [],
+ "ceiling": "9.5 needs the director and builder ready: the deeds on his body, the climax held, his mouth on every line.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.4,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: the deaths and the climax are the last things that read as told rather than shown.",
+   "improvements": [
+    {
+     "title": "The climax isn't held",
+     "summary": "Clicks during the strike, the lamp catching and the cutscene are answered: a Hand on the log walks him off the lit lamp mid-payoff and 'Granite…' is said over the flash; on the lit-first branch his lines play over the winding.",
+     "where": "build_adventure.py (CLIMAX, LIT_FIXED, WIND)",
+     "fix": "One locked moment on both branches (strike, payoff, cutscene), filmed with real impatient clicks.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Deaths and warnings are told, not shown",
+     "summary": "'I throw the sash up', 'I top up the little lamp', 'I tip the can' and 'I lean out over the rail' play over Amos standing to camera; Regulation Fifteen cuts to its card about 0.5 s in with no strike; the window, stove, butt and reading-lamp warnings are words only.",
+     "where": "build_adventure.py (FIRE, STOVE_OIL, LAMP_OIL, WINDOW_GALE, GALLERY_DEATH)",
+     "fix": "A pose for each line at the right spot, facing the thing, with the fire or the sea the words name; opt in metadata.lint.told_deed.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.45,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready: an impatient click mid-climax or mid-cat still breaks the moment.",
+   "improvements": [
+    {
+     "title": "The climax isn't held",
+     "summary": "Clicks during the strike, the lamp catching and the cutscene are answered: a Hand on the log walks him off the lit lamp mid-payoff and 'Granite…' is said over the flash; on the lit-first branch his lines play over the winding.",
+     "where": "build_adventure.py (CLIMAX, LIT_FIXED, WIND)",
+     "fix": "One locked moment on both branches (strike, payoff, cutscene), filmed with real impatient clicks.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The cat moment breaks under impatient clicks",
+     "summary": "A click between the feed, the kneel and the leap walks him off with the cat still in the air.",
+     "where": "build_adventure.py (the dish)",
+     "fix": "Hold the feed, kneel, step back and leap as one locked moment.",
+     "detail": "",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.55,
+   "ready": true,
+   "verdict": "Independent panel. Ready on the 9.4 bar; the warnings should be seen, not only heard.",
+   "improvements": [
+    {
+     "title": "Deaths and warnings are told, not shown",
+     "summary": "'I throw the sash up', 'I top up the little lamp', 'I tip the can' and 'I lean out over the rail' play over Amos standing to camera; Regulation Fifteen cuts to its card about 0.5 s in with no strike; the window, stove, butt and reading-lamp warnings are words only.",
+     "where": "build_adventure.py (FIRE, STOVE_OIL, LAMP_OIL, WINDOW_GALE, GALLERY_DEATH)",
+     "fix": "A pose for each line at the right spot, facing the thing, with the fire or the sea the words name; opt in metadata.lint.told_deed.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The climax isn't held",
+     "summary": "Clicks during the strike, the lamp catching and the cutscene are answered: a Hand on the log walks him off the lit lamp mid-payoff and 'Granite…' is said over the flash; on the lit-first branch his lines play over the winding.",
+     "where": "build_adventure.py (CLIMAX, LIT_FIXED, WIND)",
+     "fix": "One locked moment on both branches (strike, payoff, cutscene), filmed with real impatient clicks.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. The deaths are staged as words over a standing figure; his mouth is shut in every pose.",
+   "improvements": [
+    {
+     "title": "Deaths and warnings are told, not shown",
+     "summary": "'I throw the sash up', 'I top up the little lamp', 'I tip the can' and 'I lean out over the rail' play over Amos standing to camera; Regulation Fifteen cuts to its card about 0.5 s in with no strike; the window, stove, butt and reading-lamp warnings are words only.",
+     "where": "build_adventure.py (FIRE, STOVE_OIL, LAMP_OIL, WINDOW_GALE, GALLERY_DEATH)",
+     "fix": "A pose for each line at the right spot, facing the thing, with the fire or the sea the words name; opt in metadata.lint.told_deed.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "No mouth on lines said in his poses",
+     "summary": "Every line said kneeling, reaching, pouring, winding, fishing or holding the book keeps his face shut (Ground Rule 27).",
+     "where": "sprites/keeper_*.png, build_adventure.py",
+     "fix": "Mouths drawn by code on every face-showing pose set; a lint for a line said over a pose with no mouth, in every game.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Small polish",
+     "summary": "A stray orange pixel under the hull (room window stage 3, the lit glass); the lit glass shows bare masts where the cutscene shows sails; a frontal frame pops in between the pour and the strike; the room beds loop short; the long win card is tight at 1280x720; the matchbox steam.",
+     "where": "build_idle_life.py, make_recorded_sfx.py, build_adventure.py",
+     "fix": "Drop the reflection under a drawn hull, sails at every payoff stage, hold the reach after the strike, re-cut the beds longer (regrain), check the card at 1280x720.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. The tools let an unheld climax and pose lines with no mouth through.",
+   "improvements": [
+    {
+     "title": "Tools",
+     "summary": "No lint catches a win or payoff that isn't held, or a line said over a pose with no mouth; 17 tour stops still play Hand on the engine.",
+     "where": "tools/lint/, scripts/playthrough/tour.json",
+     "fix": "A climax-hold lint, a pose-mouth lint, 'clicks': true on the tour's Hand stops.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "No mouth on lines said in his poses",
+     "summary": "Every line said kneeling, reaching, pouring, winding, fishing or holding the book keeps his face shut (Ground Rule 27).",
+     "where": "sprites/keeper_*.png, build_adventure.py",
+     "fix": "Mouths drawn by code on every face-showing pose set; a lint for a line said over a pose with no mouth, in every game.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The climax isn't held",
+     "summary": "Clicks during the strike, the lamp catching and the cutscene are answered: a Hand on the log walks him off the lit lamp mid-payoff and 'Granite…' is said over the flash; on the lit-first branch his lines play over the winding.",
+     "where": "build_adventure.py (CLIMAX, LIT_FIXED, WIND)",
+     "fix": "One locked moment on both branches (strike, payoff, cutscene), filmed with real impatient clicks.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.25,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director.",
+   "improvements": [
+    {
+     "title": "Small polish",
+     "summary": "A stray orange pixel under the hull (room window stage 3, the lit glass); the lit glass shows bare masts where the cutscene shows sails; a frontal frame pops in between the pour and the strike; the room beds loop short; the long win card is tight at 1280x720; the matchbox steam.",
+     "where": "build_idle_life.py, make_recorded_sfx.py, build_adventure.py",
+     "fix": "Drop the reflection under a drawn hull, sails at every payoff stage, hold the reach after the strike, re-cut the beds longer (regrain), check the card at 1280x720.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}

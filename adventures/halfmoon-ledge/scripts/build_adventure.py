@@ -123,8 +123,14 @@ def ASIDE(text, id):
                [line])]
 
 R = SCN   # sheet() reads each sprite's sidecar beside its picture (the art scripts' own numbers)
+# his mouth on the poses he speaks from (round 24, Ground Rule 27: only idle and in_gale had mouth art):
+# build_pose_talk.py draws a talk_overlay for each of his pose sheets, the kneel and doze props included
+POSE_TALK = json.load(open(os.path.join(HERE, 'pose_talk.json'), encoding='utf-8'))
 def S(name, **kw):
-    return sheet(f'sprites/{name}.png', root=R, **kw)
+    blk = sheet(f'sprites/{name}.png', root=R, **kw)
+    if name in POSE_TALK:
+        blk['talk_overlay'] = POSE_TALK[name]
+    return blk
 
 def U2(x, y):
     """A game pixel (480x270) in 960x720 units: 2 across, 8/3 down."""
@@ -239,7 +245,12 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_f
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
-BY_WINDOW = (300, 630)          # under the window, clear of the stove
+WINDOW_SPOT = (382, 636)        # right of the window, facing it: his reaching hands at its sill (round 24: the sash
+                                # warning and death played on him; from (300, 630) under it he faced the wall), his
+                                # head left of the reading lamp
+READING_LAMP_SPOT = (486, 614)  # right of the reading lamp, on the floor's back edge: his reaching hands at its font
+                                # (keeper_reach's hands 60 units left of and 227 above his feet, facing left; the
+                                # pour's spout, 212 above, came out under the lamp's foot)
 START = (366, 672)              # where play begins: on the open boards between the window and the table, his boots
                                 # clear of Commodore's dish (round 10: he started standing on it), his head left of the
                                 # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
@@ -391,13 +402,31 @@ def RUN_OFF():
 # lit first, the lens stands still (a fixed light, another station's mark: he says so, and the schooner keeps coming);
 # wound first, the clock waits for a flame. Whichever is second plays the payoff.
 LIGHT = [REM('dry_matches'), SF('flame_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit')]
-PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF(),
-          SEQ(BEAT(CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD,
-                   wait=4.2), in_view=False)]
-CLIMAX = POSE('strike', 1.3, facing='left', then=[*LIGHT, *PAYOFF])
+# the light working: the flash, the lens turning, the schooner going about in the pane (RUN_OFF, 4.2 s)
+PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF()]
+PAYOFF_HOLD = 4.2
+# then the opening's own shot answered (setting.cutscenes.lamp_lit), then the card
+PAYOFF_END = [CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD]
+# Round 24 (the panel: a click during the strike, the payoff or the cutscene was answered: the log walked him away
+# from the lit lamp mid-payoff and "Granite..." played over the flash; on the lit-first branch the floor and hatch
+# lines played over the winding): the whole climax is one locked moment (`sequence` with `lock_input`, the
+# Marguerite's rule): its pose is part of the moment until its `then` has run, so a click on a thing only skips and a
+# click on a way out waits. And he watches the lamp take instead of snapping back to his idle frame for the 4.2 s
+# before the cut (his hands still forward from the strike: `reach`, the strike frame without its match).
+def CLIMAX_OF(first, effects):
+    """The payoff, whichever deed comes second: `first` (the strike, or the winding), then he holds the reach while the
+    light takes, `effects` (the deed's own, the flash, the schooner going about) landing on that step; then the
+    cutscene and the card, all one locked moment."""
+    return SEQ(BEAT({'type': 'play_pose', 'facing': 'left', 'then': PAYOFF_END, 'steps': [
+        first, {'sprite_set': 'reach', 'seconds': PAYOFF_HOLD, 'effects': list(effects)}]}), in_view=False, locked=True)
+CLIMAX = CLIMAX_OF({'sprite_set': 'strike', 'seconds': 1.3}, [*LIGHT, *PAYOFF])
 FIXED_LINE = ("Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong "
               "rock.")
-LIT_FIXED = POSE('strike', 1.3, facing='left', then=[*LIGHT, SF('clock_seen'), SAY(FIXED_LINE)])
+# lit before the clock is wound: the strike, the flame, and his line (held: the lens standing still is the story's
+# turn), one locked moment too
+LIT_FIXED = SEQ(BEAT(POSE('strike', 1.3, facing='left', then=[*LIGHT, SF('clock_seen'), SAY(FIXED_LINE, lock=True)])),
+                in_view=False, locked=True)
+
 # the clockwork on the pedestal: run down, its winding crank gone down the weight tube; Halfmoon's mark said here,
 # before it matters (a white flash every ten seconds; a fixed light is another station's)
 CLOCK_LOOK = ("The clockwork that turns the lens. Run down, and its crank's gone off the shaft. Something rattled "
@@ -427,7 +456,8 @@ WIND_SOUND = 'audio/clock_wind.mp3' if have('audio/clock_wind.mp3') else None
 WOUND = [SF('clock_wound'), SCORE('wound', 1)]
 WIND = [REM('winding_crank'), SF('clock_seen'),
         IF([F('flame_lit')],
-           [POSE('wind', WIND_TURNS, facing='left', sound=WIND_SOUND, then=[*WOUND, *PAYOFF])],
+           [CLIMAX_OF({'sprite_set': 'wind', 'seconds': WIND_TURNS, **({'sound': WIND_SOUND} if WIND_SOUND else {})},
+                      [*WOUND, *PAYOFF])],
            [POSE('wind', max(WIND_TURNS, clip_seconds(WIND_LINE)), facing='left', sound=WIND_SOUND, then=WOUND,
                  with_line=True), SAY(WIND_LINE)])]
 FISH_HOLD = 1.6                                  # the crank held up in his fist at the end of the fishing
@@ -466,10 +496,18 @@ COLD_KIPPER = ("I hold it over his dish and wait. He opens one eye, smells cold 
                "the Mary Pell the cook warmed his.")
 FONT_FULL = "The font takes the whole can and asks for nothing more."
 CAT_AT, CAT_EATS = U2(319, 180), U2(172, 214)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
-CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
-            MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], 1.0, hide_at_end=True, fade_out=0.05,
-                     then=[SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps')])]
-STEP_ASIDE = TRAVERSE([STEP_BACK], 1.0, 'walk', then=[SET_CHAR(facing='left'), *CAT_LEAP])
+# Round 24 (the panel: impatient clicks broke it, a Look answered over the leap, a Hand walked him off mid-kneel): the
+# kneel, the step back, the leap and the landing are one locked moment, each beat timed to the one before it (the
+# kneel's 1.4 s, the step's 1.0 s, the leap's 1.0 s), so every pause between them holds the clicks too
+CAT_KNEEL, CAT_STEP, CAT_FLIGHT = 1.4, 1.0, 1.0
+CAT_MOMENT = SEQ(
+    BEAT(KNEEL('kneel_dish', CAT_KNEEL, [SHOW('kipper_in_dish')])),
+    BEAT(TRAVERSE([STEP_BACK], CAT_STEP, 'walk', then=[SET_CHAR(facing='left')]), wait=CAT_KNEEL),
+    BEAT(HIDE('cat'), SHOW('cat_leap'),
+         MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], CAT_FLIGHT, hide_at_end=True, fade_out=0.05),
+         wait=CAT_STEP),
+    BEAT(SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps', lock=True), wait=CAT_FLIGHT),
+    in_view=False, locked=True)
 
 # Commodore answers on screen, not only in words (owner, Dec 21 2026: "what the words say, the screen shows"; Follow
 # the Water's capuchin is the model). Each reaction is a hidden prop in his place (build_reactions.py's sheet: 0 shut,
@@ -505,55 +543,80 @@ def CAT_SEEN(react, hero=None, hero_seconds=None):
 
 # ── the deaths (owner, Dec 17 2026: King's Quest V danger, every one fair): each is said or seen first, the first
 # careless try only warns (a flag), the second is the card, played on him where he stands. Unvoiced.
-def BLAST(title, reason, line=None):
-    """Kerosene going up: his line (what he does), then the flash and the boom as the blast throws him down
-    (keeper_blast, held on its last frame under the card)."""
+# Round 24 (the panel: "I throw the sash up", "I top up the little lamp", "I tip the can" and "I lean out over the
+# rail" each played over him standing to camera, often away from what he named; Regulation Fifteen cut to its card
+# half a second after the try with no strike; the warnings were words only): every warning and every death is played
+# on him where he stands, facing the thing, for its whole line (his own sets: the reach, the can tipped, the match
+# struck, his fists on the rail), with the fire or the sea the words name (view.particles on a flag the death sets).
+def TOLD(sprite_set, line, facing, lock=False):
+    """A warning or a deadly try shown, not told: `sprite_set` held on him for the whole `line` (ends with it)."""
+    return [POSE(sprite_set, clip_seconds(line), facing=facing, with_line=True), SAY(line, lock=lock)]
+def BLAST(title, reason, line=None, pose=None, facing=None, fire=None):
+    """Kerosene going up: what he does (his `pose` held for his `line`, or a struck match for a beat), then the flash,
+    the boom and the flames (`fire`: the flag the room's flames show on) as the blast throws him down (keeper_blast,
+    held on its last frame under the card)."""
     boom = POSE('blast', 1.2, sound='audio/boom.mp3' if have('audio/boom.mp3') else None,
-                effects=[CUE('flash', seconds=0.7, color=[255, 168, 72]), CUE('shake', shake=7, seconds=0.9)],
+                effects=[CUE('flash', seconds=0.7, color=[255, 168, 72]), CUE('shake', shake=7, seconds=0.9),
+                         *([SF(fire)] if fire else [])],
                 then=[DIE(title, reason)])
     if not line:
-        return boom
-    said = SAY(line, lock=True)
-    return SEQ(BEAT(said), after_line(said, boom), in_view=False)
-def WARNED(flag, warn, death, verb='use_item', item=None):
+        return SEQ(BEAT(POSE(pose, 0.9, facing=facing, then=[boom])), in_view=False, locked=True) if pose else boom
+    told = TOLD(pose, line, facing, lock=True) if pose else [SAY(line, lock=True)]
+    return SEQ(BEAT(*told), after_line(told[-1], boom), in_view=False)
+def WARNED(flag, warn, death, verb='use_item', item=None, pose=None, facing=None, step_to=None):
+    """A warning on the first try, the death on the second. `step_to`: a spot he steps to first (from where the
+    thing's stand spot left him, which serves its other uses), facing `facing`, so the pose lands on the thing."""
     mk = (lambda then, when: U(item, then, when)) if verb == 'use_item' else (lambda then, when: I(verb, then, when))
-    return [mk([SF(flag), SAY(warn)], [NF(flag)]), mk(death, [F(flag)])]
-# Regulation Fifteen: a match struck near the oil
+    said = TOLD(pose, warn, facing) if pose else [SAY(warn)]
+    death = death if isinstance(death, list) else [death]
+    if step_to:
+        go = lambda then: [TRAVERSE([step_to], None, 'walk', from_here=True, facing=facing, then=then)]
+        said, death = go(said), go(death)
+    return [mk([SF(flag), *said], [NF(flag)]), mk(death, [F(flag)])]
+# Regulation Fifteen: a match struck near the oil (at the tap, facing the butt: the match half out of the box, then struck)
 FIRE = WARNED('fire_warned', "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled "
               "right there on the butt. The match is for the lamp, up top.",
               BLAST("Regulation Fifteen", "You struck a match to see the oil better. You saw it very well, for about a "
-                    "second. In Portland, Haskell slept on, proved right."), item='dry_matches')
+                    "second. In Portland, Haskell slept on, proved right.", pose='strike', facing='right',
+                    fire='butt_blaze'), item='dry_matches', pose='reach', facing='right')
+# the can over the stove (from beside the stove, where he stands the matches on it: the spout over its top)
 STOVE_OIL = WARNED('stove_oil_warned', "I have the can over the stove top before my arm stops me. Kerosene on hot "
                    "iron. That's a bonfire with a lighthouse round it.",
                    BLAST("Flash Point", "You warmed the oil to make it burn better. It burned better. Kerosene and a hot "
                          "stove don't mix: the can goes up the stairs, cold.",
-                         "I tip the can to warm the oil a little. A little runs down the side and finds the iron."),
-                   item='oil_can_full')
+                         "I tip the can to warm the oil a little. A little runs down the side and finds the iron.",
+                         pose='pour', facing='left', fire='stove_blaze'),
+                   item='oil_can_full', pose='pour', facing='left')
+# his hands at the reading lamp's cap (from READING_LAMP_SPOT, right of the table's lamp: his hands at its font)
 LAMP_OIL = WARNED('lamp_oil_warned', "I have the cap off before I see the flame under my hand. Filling a lit lamp: "
                   "that's how keepers' widows get their pensions.",
                   BLAST("Topped Up", "Never fill a lamp that's burning. The Board's book says so on page nine, "
                         "and you never cut page nine either. The full can is for the lamp up top.",
-                        "I top up the little lamp while it burns. The kerosene finds the flame first."),
-                  item='oil_can_full')
+                        "I top up the little lamp while it burns. The kerosene finds the flame first.",
+                        pose='reach', facing='left', fire='reading_lamp_blaze'),
+                  item='oil_can_full', pose='reach', facing='left')
+# the window: his hands up on the sash from WINDOW_SPOT; the sea comes in through it on the line (`sash_open`)
 SASH = SAY("I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through "
            "it, green and solid.", lock=True)
 WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale nearly takes it out of my hands. Spray "
                      "comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the "
                      "next sea comes in with it.",
-                     SEQ(BEAT(SASH, CUE('shake', shake=9, seconds=1.2), *SFX('intro_thunder')),
+                     SEQ(BEAT(POSE('reach', clip_seconds(SASH['text']), facing='left', with_line=True), SASH,
+                              SF('sash_open'), CUE('shake', shake=9, seconds=1.2), *SFX('intro_thunder')),
                          after_line(SASH, POSE('blast', 1.2, effects=[CUE('flash', seconds=0.9, color=[200, 230, 240])],
                                                then=[DIE("Nor'easter", "Nineteen years on this rock, and you opened a "
                                                          "window to a November sea. Nobody out there could have heard "
                                                          "you anyway. Light the lamp up top: that's how a keeper "
                                                          "shouts.")])),
                          in_view=False),
-                     verb='hand')
+                     verb='hand', pose='reach', facing='left')
 # the gallery: the iron walkway round the lantern, in a full gale. The rail is waist-high and wet.
 GALLERY_WARNING = ("I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and "
                    "nothing past it but the ledge. Waving won't turn her. The light will.")
 LEAN = SAY("I lean out over the rail to wave her off. The wind takes my cap, then my footing.", lock=True)
+# his fists on the rail for the lean's line, then the gale takes him
 GALLERY_DEATH = SEQ(
-    BEAT(LEAN, *SFX('intro_thunder')),
+    BEAT(POSE('grip', clip_seconds(LEAN['text']), facing='right', with_line=True), LEAN, *SFX('intro_thunder')),
     after_line(LEAN, POSE('gale', 1.4, facing='right', effects=[CUE('shake', shake=8, seconds=1.2)],
                           then=[CUE('flash', seconds=0.9, color=[200, 230, 240]),
                                 DIE("Over the Rail", "A keeper on the gallery in a nor'easter is a weathervane with "
@@ -615,7 +678,7 @@ down = [
                       "From out there this tower is a rock with no light on it, same as the ledge.")),
         *WINDOW_GALE,
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
-    ], walk_to=(*BY_WINDOW, 'up'), look_range=60),
+    ], walk_to=(*WINDOW_SPOT, 'left'), look_range=60),
     obj('stove', 'Stove', 'The cast-iron stove.', *U2(26, 160), 184, 250, [
         I('look', SAY("The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has "
                       "never let me down.")),
@@ -651,7 +714,7 @@ down = [
         U('kipper', [*SFX('cat_grumble'), CAT_SEEN('cat_sniff', 'kneel_dish_hold', clip_seconds(COLD_KIPPER)),
                      SAY(COLD_KIPPER)]),
         U('warm_kipper', [REM('warm_kipper'), SF('cat_fed'), SCORE('cat', 2),
-                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish')], [STEP_ASIDE])]),
+                     CAT_MOMENT]),
     ], walk_to=(*DISH_SPOT, 'left')),
     obj('table', 'Table', 'The keeper’s table.', *U2(186, 148), 228, 176, [
         I('look', SAY("My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading "
@@ -666,7 +729,7 @@ down = [
         I('hand', SAY("It's the only light down here. It stays where it is.")),
         U('dry_matches', SAY("It's lit already. The one up top isn't.")),
         *LAMP_OIL,
-    ], walk_to=(426, 640, 'up')),
+    ], walk_to=(*READING_LAMP_SPOT, 'left')),
     obj('ledger', 'Letter', 'An unfinished letter to the Lighthouse Board.', *U2(219, 146), 68, 32, [
         I('look', SAY("My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best "
                       "thing I've written since March."), [F('key_found')]),
@@ -1677,6 +1740,8 @@ adventure = {
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"pose_hands": POSE_HANDS, "locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
+                 "told_deed": True,   # round 24: every first-person deed shown on him (the sash, the pour, the lean)
+                 "pose_mouth": True, "climax_hold": True,   # round 24: his mouth on every pose; the climax held
                  # a deed pose done long before the line telling it (round 21: the fishing). Accepted: the matchbox set
                  # on the stove and the can lifted from under the table are done in a second; the line after is his
                  # comment on the thing, not the deed told ("I stand the matchbox on the stove top. A hot box...")
@@ -1782,9 +1847,31 @@ adventure = {
             # steam off the wet matchbox drying on the stove: rising from the box's top, wherever MATCHBOX_AT stands it
             # (round 23, the panel: its near-white was lost on the pale wall behind it at 1x: a darker, cooler
             # blue-grey that reads on the wall and on the stove's dark alike)
-            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 14, 'y': MATCHBOX_AT[1] - 56, 'width': 34, 'height': 62}, 'count': 7, 'angle': -90,
-             'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.72,
-             'color': [92, 108, 146], 'when': [F('matches_drying'), NF('matches_dry')]},
+            # round 24 (the panel: single dots, easy to miss): soft puffs that grow as they rise off the box
+            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 12, 'y': MATCHBOX_AT[1] - 60, 'width': 30, 'height': 62}, 'count': 9, 'angle': -90,
+             'spread': 10, 'speed': 14, 'sway': 3, 'period': [2.0, 3.2], 'size': [4, 6], 'grow': 1.8, 'shape': 'puff',
+             'opacity': 0.7, 'color': [92, 108, 146], 'first': 0, 'when': [F('matches_drying'), NF('matches_dry')]},
+            # round 24 (the panel: the deaths were told over him standing still): the fire and the sea the death
+            # words name, from the blast's first frame (flags set on the blast step, read by nothing else)
+            *[e for (x, y, w, h, flag) in [(118, 380, 150, 70, 'stove_blaze'), (398, 318, 52, 86, 'reading_lamp_blaze'),
+                                         (668, 360, 130, 100, 'butt_blaze')] for e in [
+                # flames: a tall region (a drift fades within 20 units of its edges), big puffs, no growth (a growing
+                # drift is born at the region's foot, where it is faded out) and no `first` (full at once): the first
+                # try read as a few sparks
+                {'kind': 'drift', 'region': {'x': x - 10, 'y': y - 70, 'width': w + 20, 'height': h + 110}, 'count': 44,
+                 'angle': -90, 'spread': 16, 'speed': 48, 'sway': 4, 'period': [0.6, 1.1], 'size': [12, 20],
+                 'shape': 'puff', 'opacity': 0.95, 'color': [255, 140, 36], 'layer': 'front',
+                 'when': [F(flag)]},
+                {'kind': 'drift', 'region': {'x': x + w // 6, 'y': y - 30, 'width': w * 2 // 3, 'height': h + 60},
+                 'count': 24, 'angle': -90, 'spread': 10, 'speed': 40, 'sway': 2, 'period': [0.4, 0.8],
+                 'size': [8, 13], 'shape': 'puff', 'opacity': 1, 'color': [255, 232, 140],
+                 'layer': 'front', 'when': [F(flag)]},
+                {'kind': 'sparks', 'region': {'x': x, 'y': y, 'width': w, 'height': h // 2}, 'count': 14,
+                 'every': [0.3, 0.7], 'first': 0, 'speed': 190, 'layer': 'front', 'when': [F(flag)]}]],
+            # the sash thrown up: the sea comes in through the window, green-white, across the floor
+            {'kind': 'drift', 'region': {'x': 248, 'y': 170, 'width': 330, 'height': 520}, 'count': 90, 'angle': 62,
+             'spread': 14, 'speed': 340, 'sway': 0, 'period': [0.6, 1.1], 'size': [2, 4], 'opacity': 0.85,
+             'color': [196, 226, 222], 'first': 0, 'layer': 'front', 'when': [F('sash_open')]},
         ],
         'hints': DOWN_HINTS,
     }, {

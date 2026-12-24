@@ -102,7 +102,8 @@
     "capture": "on_expect",
     "expect": {
       "line": "fourteen"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "pose-kneel-tap",
@@ -165,7 +166,8 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_tap"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "padlock-open",
@@ -254,7 +256,8 @@
       "line": "cold herring",
       "pose": "kneel_dish_hold"
     },
-    "note": "the cold kipper held over the dish in his hands for the whole line (kneel_dish_hold, round 20)"
+    "note": "the cold kipper held over the dish in his hands for the whole line (kneel_dish_hold, round 20)",
+    "clicks": true
   },
   {
     "name": "pose-kneel-dish",
@@ -290,7 +293,8 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_dish"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "cat-midair",
@@ -322,7 +326,8 @@
         "item": "warm_kipper"
       }
     ],
-    "wait": 3000
+    "wait": 3000,
+    "clicks": true
   },
   {
     "name": "cat-eating",
@@ -441,7 +446,8 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_box"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "matches-drying",
@@ -458,7 +464,8 @@
       "visible": [
         "matches_wet_prop"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "matches-dried",
@@ -478,7 +485,8 @@
         "item": "wet_matches"
       }
     ],
-    "capture": "on_expect"
+    "capture": "on_expect",
+    "clicks": true
   },
   {
     "name": "matches-dry-upstairs",
@@ -501,7 +509,8 @@
       "line": "ought to be dry",
       "view": "watch_room"
     },
-    "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)"
+    "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)",
+    "clicks": true
   },
   {
     "name": "stair-dip-to-black",
@@ -1059,7 +1068,8 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_can"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "tube-open",
@@ -1232,7 +1242,8 @@
     "wait": 3500,
     "expect": {
       "line": "Shoo"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "book-in-hand",
@@ -1265,7 +1276,8 @@
       "line": "thumb it",
       "sprite_set": "book"
     },
-    "note": "the green book in his hands for the whole line (his book set), round 19"
+    "note": "the green book in his hands for the whole line (his book set), round 19",
+    "clicks": true
   },
   {
     "name": "clockwork-look",
@@ -1360,7 +1372,8 @@
       "sprite_set": "wind"
     },
     "dark": true,
-    "note": "he stands at CLOCK_SPOT, right of the pedestal, as the clockwork's walk_to puts him (a non-click stop would wind where the room set him down)"
+    "note": "he stands at CLOCK_SPOT, right of the pedestal, as the clockwork's walk_to puts him (a non-click stop would wind where the room set him down)",
+    "clicks": true
   },
   {
     "name": "cat-ear",
@@ -1390,7 +1403,8 @@
     "wait": 1400,
     "expect": {
       "pose": "kneel_box"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "cat-heavier",
@@ -3030,7 +3044,8 @@
     "dark": true,
     "wait_for": "game_over",
     "wait_for_ms": 20000,
-    "wait": 500
+    "wait": 500,
+    "clicks": true
   },
   {
     "name": "wick-fitted",
@@ -3652,7 +3667,8 @@
         "lens_fixed"
       ],
       "line": "fixed light"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "climax-lit",
@@ -3924,7 +3940,8 @@
         "lamp_fire",
         "lens_lit"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "win",
@@ -4195,7 +4212,147 @@
     "expect": {
       "game_over": "win",
       "reason": "Her crew never knew how near they'd come."
-    }
+    },
+    "clicks": true
+  },
+  {
+    "name": "fire-warning",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "barrel",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "line": "half out",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only)"
   },
   {
     "name": "death-regulation-fifteen",
@@ -4340,7 +4497,174 @@
     "dark": true,
     "wait_for": "game_over",
     "wait_for_ms": 20000,
-    "wait": 500
+    "wait": 500,
+    "clicks": true
+  },
+  {
+    "name": "stove-oil-warning",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_view",
+        "view": "room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "line": "stove top",
+      "sprite_set": "pour"
+    },
+    "clicks": true,
+    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only)"
   },
   {
     "name": "death-flash-point",
@@ -4512,7 +4836,174 @@
     "dark": true,
     "wait_for": "game_over",
     "wait_for_ms": 20000,
-    "wait": 500
+    "wait": 500,
+    "clicks": true
+  },
+  {
+    "name": "lamp-oil-warning",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_view",
+        "view": "room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "reading_lamp",
+        "verb": "use_item",
+        "item": "oil_can_full"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "line": "cap off",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only)"
   },
   {
     "name": "death-topped-up",
@@ -4684,7 +5175,8 @@
     "dark": true,
     "wait_for": "game_over",
     "wait_for_ms": 20000,
-    "wait": 500
+    "wait": 500,
+    "clicks": true
   },
   {
     "name": "window-warning",
@@ -4695,11 +5187,13 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500,
-    "capture": "on_expect",
+    "wait": 1200,
     "expect": {
-      "line": "gale"
-    }
+      "line": "gale",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 24: his hands up on the sash for the whole warning (reach), from beside the window, facing it"
   },
   {
     "name": "death-noreaster",
@@ -4724,7 +5218,8 @@
     "dark": true,
     "wait_for": "game_over",
     "wait_for_ms": 20000,
-    "wait": 500
+    "wait": 500,
+    "clicks": true
   },
   {
     "name": "schooner-1",
@@ -5574,6 +6069,7 @@
     "expect": {
       "game_over": "win",
       "reason": "She'd been in the white water when the light found her."
-    }
+    },
+    "clicks": true
   }
 ]

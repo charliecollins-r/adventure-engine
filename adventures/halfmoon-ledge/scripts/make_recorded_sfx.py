@@ -7,7 +7,8 @@ mono, mastered to its `lufs` by advkit.audio. A room bed (`loop`): kept stereo a
 blended into its first so the file wraps without a seam (equal-power), then mastered to its `lufs`. `trim` [start, end] keeps the steady part of a bed's take;
 `steady`: the bed's loudness evened out (a slow gain, each half second toward the take's median level, at most
 `steady` dB either way), so no gust or wave stands out of it as it loops; `mirror`: the take played forward and then
-backward before the loop is closed (round 22, the Director: the 7-8 s beds were heard to repeat; rain, wind and a
+backward before the loop is closed, and `regrain` N re-cuts of the take laid after that (round 24: 40 s or more
+before a bed comes round; round 22, the Director: the 7-8 s beds were heard to repeat; rain, wind and a
 far sea read the same either way, so a bed twice as long costs no new take). Then every bed goes through the shared
 advkit.audio helpers (round 23, the panel: a 17 dB, 3 s hole in the gallery's bed every loop, where its take dies away
 and the mirror doubled it; a tick at the watch room's seam): `steady` turns down any gust above the bed's median,
@@ -63,8 +64,16 @@ def bed(s, tmp):
         t = (np.arange(n) + 0.5) * win
         gain = 10 ** (np.interp(np.arange(len(x)), t, g) / 20)
         x = x * gain[:, None]
+    take = x
     if s.get('mirror'):                                                  # forward, then backward: twice as long
         x = np.concatenate([x, x[::-1]])
+    # round 24 (the panel: the beds came round every 15-27 s): `regrain` N re-cuts of the take laid after it, each its
+    # pieces drawn forward from anywhere in the take at jittered lengths, never one holding a gust or a crack
+    # (advkit.audio.regrained, as Follow the Water's beds), each with its own seed, so a bed runs 40 s or more
+    for k in range(int(s.get('regrain', 0))):
+        x = audio.joined([x, audio.regrained(take, sr, grain=0.8, crossfade=0.15, jitter=0.4,
+                                             seed=(sum(map(ord, s['name'])) + 101 * k) % 997,
+                                             avoid=audio.calls(take, sr))], sr)
     x = audio.steady(x, sr)                                              # no gust over the bed (advkit, shared)
     c = int(s.get('crossfade', 1.5) * sr)
     loop = audio.make_loop(x, sr, len(x) - c, s.get('crossfade', 1.5))   # the tail runs on into the head
