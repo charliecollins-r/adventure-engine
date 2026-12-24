@@ -1670,7 +1670,7 @@ def payoff_cutscene():
     a = INTRO_ART['schooner_lit']
     ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
             'frame_rate': 0, 'scale': 2.0, 'at': a['at'], 'bob': {'amount': 2, 'period': 2.4},
-            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 5.0, 'delay': 0.4}, 'until': 4.6, 'fade': 1.0}
+            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 4.4, 'delay': 0.4}, 'until': 4.3, 'fade': 0.9}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
                           # the same file the game's music turns to on lamp_lit, so it carries on into the card
@@ -1678,7 +1678,7 @@ def payoff_cutscene():
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
                           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
                                        'size': 2, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
-                          'hold': 4.8, 'tail': 0, 'transition': 'fade'}]}
+                          'hold': 4.4, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
 
 # the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines

@@ -461,11 +461,11 @@
               },
               "move": {
                 "to": [1151, 586.667],
-                "seconds": 5.0,
+                "seconds": 4.4,
                 "delay": 0.4
               },
-              "until": 4.6,
-              "fade": 1.0
+              "until": 4.3,
+              "fade": 0.9
             },
             {
               "file": "sprites/intro_sea_band_lit.png",
@@ -507,7 +507,7 @@
               "speed": 520
             }
           ],
-          "hold": 4.8,
+          "hold": 4.4,
           "tail": 0,
           "transition": "fade"
         }
