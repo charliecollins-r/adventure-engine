@@ -545,6 +545,41 @@ def by_helmet(frames):
     return out
 
 
+def tan_suit(frames, ref, belt=0.48):
+    """Polish round 1 (the strike's sleeves and chest came out all teal against her tan idle): the teal cloth above
+    the belt (green and blue both well over red) is matched by brightness rank to the cloth above her standing
+    frame's belt, tan and its teal shadows both, so the lit folds come out tan and the shadowed ones keep the idle's
+    teal, in her own palette. The legs already match and are left alone."""
+    def cloth(a):
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        tealish = (g > r + 18) & (b > r + 14)
+        tan = (r > g) & (g > b) & (r - b > 25) & (r - b < 75) & (r > 90) & (g * 100 > r * 82)   # not copper
+        return (a[..., 3] > 0) & (r + g + b > 120), tealish, tan
+
+    def upper(a):
+        ys = np.nonzero((a[..., 3] > 0).any(1))[0]
+        m = np.zeros(a.shape[:2], bool)
+        m[:int(ys[0] + (ys[-1] - ys[0]) * belt)] = True
+        return m
+    lit, tealish, tan = cloth(ref)
+    pool = ref[lit & (tealish | tan) & upper(ref)][:, :3]
+    pool = pool[np.argsort(pool.astype(int).sum(1), kind='stable')]
+    lum = lambda px: px[:, :3].astype(int).sum(1)
+    masks = []
+    for f in frames:
+        lit, tealish, _ = cloth(f)
+        masks.append(lit & tealish & upper(f))
+    every = np.sort(np.concatenate([lum(f[m]) for f, m in zip(frames, masks)]))
+    out = []
+    for f, m in zip(frames, masks):
+        f = f.copy()
+        rank = np.searchsorted(every, lum(f[m])) / max(1, len(every) - 1)
+        f[m, :3] = pool[np.clip((rank * (len(pool) - 1)).astype(int), 0, len(pool) - 1)]
+        out.append(f)
+    return out
+
+
+STRIKE = tan_suit(STRIKE, idle_side)
 STRIKE_C = by_helmet(STRIKE)
 print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall (idle side {idle_side.shape[0]})')
 for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
@@ -642,9 +677,27 @@ def helmet_middle(cell):
     return [int(round((xs[band].min() + xs[band].max()) / 2)), int(round((ys[band].min() + ys[band].max()) / 2))]
 
 
+def chest_facing(cell, facing):
+    """chest() for a row facing `facing`. Polish round 1 (the lamp sat on her back on every walk away, and side-on
+    mid-torso on her shoulder blade): facing away there is no point (the engine draws no lamp on that row: it is on
+    her front, out of sight), and side-on (drawn facing right, mirrored for left) the point is on the breastplate's
+    front edge at that height, three pixels in so the lamp's six-pixel disc sits on it."""
+    if facing == 'up':
+        return None
+    x, y = chest(cell)
+    if facing == 'right':
+        xs = np.nonzero(cell[y, :, 3] > 0)[0]
+        x = int(xs[-1]) - 3
+    return [x, y]
+
+
+def chest_rows(rows, dirs):
+    return [[] if d == 'up' else [chest_facing(c, d) for c in row] for row, d in zip(rows, dirs)]
+
+
 anchors = {
-    'idle': [[chest(c) for c in row] for row in idle],
-    'walk': [[chest(c) for c in row] for row in walk],
+    'idle': chest_rows(idle, ['down', 'right', 'up']),
+    'walk': chest_rows(walk, ['right', 'down', 'up']),
     'float': [[chest_prone(c) for c in row] for row in FLOAT],
     'swim': [[chest_prone(c) for c in row] for row in SWIM],
 }

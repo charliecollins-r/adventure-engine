@@ -12,7 +12,12 @@ reads every frame and reports, per set:
   - a point outside its frame, or on a transparent pixel with nothing of the figure within 2 pixels (off the figure);
   - a point within 6 pixels of the set's `head` point (a worn thing that isn't a hat sits on the head or face;
     `metadata.lint.wearable_anchor`: {item: why} accepts an item worn on the head on purpose);
-  - a point list whose shape is not the sheet's rows x columns (a stale sidecar: the sheet was redrawn);
+  - a point list whose shape is not the sheet's rows x columns (a stale sidecar: the sheet was redrawn); an empty row
+    is fine: the engine draws nothing on that row (a chest lamp not drawn from behind);
+  - for a thing worn on the front of the body (`slot` or `anchor` "chest"; the Marguerite's polish round 1: the lamp
+    sat on her back on every walk away, and on her shoulder blade side-on): a point on a row facing up with no `back`
+    picture (drawn on the back; give the row no points, or a `back` picture), and, on a row facing left or right, a
+    point in the back half of the figure at its height (facing right the front is the right edge; left, the left);
   - for a thing held in the hand (`slot` or `anchor` "hand"), a frame facing us or away where more than a third of the
     held picture, away from its grip (over 3 pixels from the pivot), lies over the figure (side-on the near arm is in
     front of the body, so what it holds may cross it) (Follow the Water's round 18: the torch
@@ -58,7 +63,7 @@ def check(adv_path):
     s = json.load(open(adv_path, encoding='utf-8'))
     ch = s.get('character') or {}
     sets = ch.get('sprite_sets') or {}
-    worn, held = {}, {}
+    worn, held, front = {}, {}, {}
     on_head_ok = ((s.get('metadata') or {}).get('lint') or {}).get('wearable_anchor') or {}
     for it in s.get('items') or []:
         w = it.get('wearable') or {}
@@ -66,6 +71,8 @@ def check(adv_path):
             worn.setdefault(w['anchor'], []).append(it.get('id'))
             if 'hand' in (w.get('slot'), w['anchor']) and it.get('id') not in on_head_ok:
                 held.setdefault(w['anchor'], []).append(w)
+            if 'chest' in (w.get('slot'), w['anchor']) and it.get('id') not in on_head_ok:
+                front.setdefault(w['anchor'], []).append(w)
 
     def pic_of(w, facing):
         p = w.get('back') if facing == 'up' else w.get('side') if facing in ('left', 'right') else None
@@ -87,7 +94,7 @@ def check(adv_path):
             if not pts:
                 continue
             who = ', '.join(i for i in items if i)
-            if len(pts) != rows or any(len(r) != cols for r in pts):
+            if len(pts) != rows or any(len(r) not in (0, cols) for r in pts):
                 out.append({'set': set_id, 'anchor': name, 'items': who, 'kind': 'stale',
                             'detail': f'{len(pts)} row(s) of {[len(r) for r in pts]} points for a {rows}x{cols} sheet'})
                 continue
@@ -97,7 +104,7 @@ def check(adv_path):
             head = anchors.get('head') if name != 'head' and not all(i in on_head_ok for i in items) else None
             bad, face = [], []
             for r in range(rows):
-                for c in range(cols):
+                for c in range(len(pts[r])):
                     x, y = (int(round(v)) for v in pts[r][c])
                     f = frames[r][c]
                     if not (0 <= x < fw and 0 <= y < fh):
@@ -111,6 +118,30 @@ def check(adv_path):
                         if abs(hx - x) <= 6 and abs(hy - y) <= 6:
                             face.append(f'{r}:{c}')
             dirs = st.get('directions') or ['down', 'left', 'right', 'up']
+            back, rear = [], []
+            for w in front.get(name, []):
+                for r in range(rows):
+                    facing = dirs[r] if r < len(dirs) else 'down'
+                    if facing == 'up' and pts[r] and not w.get('back'):
+                        back.append(f'row {r}')
+                    if facing not in ('left', 'right'):
+                        continue
+                    for c in range(len(pts[r])):
+                        x, y = (int(round(v)) for v in pts[r][c])
+                        if not (0 <= y < fh):
+                            continue
+                        xs = np.nonzero(frames[r][c][y, :, 3] > 0)[0]
+                        if len(xs) < 4:
+                            continue
+                        mid = (xs[0] + xs[-1]) / 2
+                        if (x < mid) if facing == 'right' else (x > mid):
+                            rear.append(f'{r}:{c} ({x}, {y}; the front edge is x {xs[-1] if facing == "right" else xs[0]})')
+            if back:
+                out.append({'set': set_id, 'anchor': name, 'items': who, 'kind': 'back',
+                            'detail': ', '.join(back)})
+            if rear:
+                out.append({'set': set_id, 'anchor': name, 'items': who, 'kind': 'rear',
+                            'detail': ', '.join(rear[:4]) + (f' and {len(rear) - 4} more' if len(rear) > 4 else '')})
             over = []
             for w in held.get(name, []):
                 for r in range(rows):
@@ -120,7 +151,7 @@ def check(adv_path):
                     pic, pivot = pic_of(w, facing)
                     if pic is None:
                         continue
-                    for c in range(cols):
+                    for c in range(len(pts[r])):
                         share = held_over(frames[r][c], pic, pivot, pts[r][c])
                         if share > HELD_OVER:
                             over.append(f'{r}:{c} ({round(share * 100)}%)')

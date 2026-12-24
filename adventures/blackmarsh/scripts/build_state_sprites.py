@@ -136,7 +136,12 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
             changed[int(cy0):int(np.ceil(cy1)), int(cx0):int(np.ceil(cx1))] = False
         if name in WHOLE_ABOVE:
             changed = ndimage.binary_dilation(changed, iterations=1)      # the rubble's dark outlines
-            changed[:WHOLE_ABOVE[name]] = True
+            # above it, the hole and its broken frame only (panel polish round 1: the whole painted box of wall over
+            # the hole sorted in front of Gus at the shelf, and its top edge read as a band): every cell that changed
+            # even a little, grown two cells and filled, so the frame's crumbled rim stays whole and the wall is the room's
+            top = np.abs(e.astype(int) - base.astype(int)).sum(2) > 90
+            top = ndimage.binary_fill_holes(ndimage.binary_dilation(top, iterations=2))
+            changed[:WHOLE_ABOVE[name]] = top[:WHOLE_ABOVE[name]]
         if name in DILATE:
             changed = ndimage.binary_dilation(changed, iterations=DILATE[name])
         if name in MIN_PIECE:

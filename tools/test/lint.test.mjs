@@ -2150,6 +2150,28 @@ test('wearable-anchor: a worn point on the face, off the figure or of a stale sh
   assert.deepEqual(run(), []);
 });
 
+test('wearable-anchor: a chest lamp drawn on the back (facing up, or the back half side-on) warns; an empty row passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/wearable-anchor.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'wearable-back-'));
+  mkdirSync(join(dir, 'sprites'));
+  const c = createCanvas(20, 40); const g = c.getContext('2d');
+  g.fillStyle = '#c08040'; g.fillRect(4, 4, 12, 20); g.fillRect(4, 24, 12, 20);   // two rows: side-on (right), away
+  writeFileSync(join(dir, 'sprites', 'hero.png'), c.toBuffer('image/png'));
+  const set = { file: 'sprites/hero.png', frame_width: 20, frame_height: 20, columns: 1, rows: 2, directions: ['right', 'up'],
+    anchors: { chest: [[[13, 10]], [[10, 10]]] } };
+  const s = { character: { sprite_sets: { walk: set } },
+    items: [{ id: 'lamp', wearable: { slot: 'chest', anchor: 'chest', sprite_file: 'x.png', frame_width: 2, frame_height: 2 } }] };
+  const file = join(dir, 'adventure.json');
+  const run = () => { writeFileSync(file, JSON.stringify(s)); return check(s, { file }); };
+  assert.match(run().join('\n'), /chest point of sprite set walk \(worn by lamp\) is drawn on the back .* row 1/);
+  set.anchors.chest = [[[6, 10]], []];                 // facing away: not drawn; side-on: on her back half
+  assert.match(run().join('\n'), /sits on the back half of the figure side-on .* 0:0/);
+  set.anchors.chest = [[[13, 10]], []];                // on the front edge, nothing facing away
+  assert.deepEqual(run(), []);
+});
+
 test('wearable-anchor: a thing held in the hand drawn up the arm, over the figure, warns; out from the fist passes', async () => {
   const { createCanvas } = await import('canvas');
   const { mkdirSync } = await import('fs');
@@ -2772,4 +2794,27 @@ test('climax hold: a delay_then chain written as one effect is walked, not a cra
   assert.deepEqual(find(sc), []);
   lamp.interactions[1].then[0].chain = win;
   assert.equal(find(sc).length, 1);
+});
+
+test('walk then shuffle: a reach walk that starts away from the stand spot', async () => {
+  const { find, check } = await import('../lint/walk-shuffle.mjs');
+  const reach = (x, y, extra = {}) => ({ type: 'traverse', from_here: true, path: [[x, y]], sprite_set: 'walk', ...extra });
+  const s = { objects: [
+    { id: 'ball', walk_to: { x: 694, y: 608 }, interactions: [{ verb: 'hand', then: [reach(764, 608)] }] },
+    { id: 'tray', walk_to: { x: 760, y: 610 }, interactions: [{ verb: 'hand', then: [reach(764, 608)] }] },   // within 30
+    { id: 'door', walk_to: { x: 700, y: 600 }, walk_to_variants: [{ when: [], walk_to: { x: 760, y: 630 } }],
+      interactions: [{ verb: 'use_item', item: 'stamps', then: [{ type: 'conditional_effect', when: [], then: [reach(757, 634)] }] }] },
+    { id: 'bunk', walk_to: { x: 350, y: 660 }, interactions: [
+      { verb: 'use_item', item: 'spork', in_place: true, then: [reach(388, 714)] },            // straight there
+      { verb: 'hand', then: [{ type: 'play_pose', then: [reach(300, 700)] }] },                // a step after the deed
+      { verb: 'move', then: [reach(100, 600)] },                                               // a way out
+      { verb: 'hand', then: [reach(100, 600, { then: [{ type: 'set_view', view: 'x' }] })] },  // walks out of the room
+      { verb: 'hand', then: [reach(100, 600, { sprite_set: 'swim' })] }] },                    // a passage, not a reach
+    { id: 'shelf', walk_to: false, interactions: [{ verb: 'hand', then: [reach(10, 10)] }] }] };
+  assert.deepEqual(find(s).map((x) => [x.object, x.d]), [['ball', 70]]);
+  assert.match(check(s)[0], /^walk then shuffle advisory: 1 /);
+  s.metadata = { lint: { walk_shuffle: true } };
+  assert.match(check(s)[0], /^walk then shuffle: 1 .*ball \(hand, 70 units\)/);
+  s.metadata.lint.walk_shuffle = { ball: 'why' };
+  assert.deepEqual(check(s), []);
 });

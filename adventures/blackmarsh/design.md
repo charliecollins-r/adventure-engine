@@ -224,7 +224,7 @@ fades up over 4 s as Gus's first line starts. He gets off the bunk, walks toward
 screen (owner, Dec 21 2026, reversing the Dec 8 call that kept his mouth still): he turns to the camera for every line of
 his (`talk_facing: "camera"`) and a mouth drawn by code opens with his voice, his asides to us included
 (`lip_sync: "always"`; `scripts/build_gus_talk.py`), standing, walking, lying on the bunk, sitting on its edge, kneeling
-at the pipe and bent at the slot. In the marsh he wades out with his back to us, then turns to us for his four closing lines (round 26: `gus_wade`, his own front frame with a mouth, the king raised in his hand on "hold it up").
+at the pipe and bent at the slot. The marsh is the one exception, on the owner's word (Dec 24 2026: "have him crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff"): he crawls out of the outfall pipe (`gus_emerge`), walks down the bank and wades in (`gus_marsh_walk`, `gus_wade_in`), and says his closing lines with his back to us, looking out at the drone, the king raised in a closed fist against the sky on "hold it up" (`gus_king`, frames on `king_up`/`king_high`); the win card follows about a second after his last word.
 
 Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
 speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the

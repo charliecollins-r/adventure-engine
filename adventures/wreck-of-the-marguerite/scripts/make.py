@@ -300,8 +300,9 @@ TOUR = [
     dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
     dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), extra=FLOAT, wait=1500,
          expect={'visible': ['net_cleared']}),
-    dict(name='promenade-net-cut', at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')], wait=2000,
-         expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
+    dict(name='promenade-net-cut', clicks=True, at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')],
+         wait=500, film={'every': 0.5, 'max': 5}, expect={'visible': ['net_cleared']}),
+    # polish round 1: she saws at the cords three strokes (grab_float) and the net drifts off in front of her     # net_drift is a move_object run: hidden at its end in the state
     # the funnel and the stern
     dict(name='funnel', at=('after', 'promenade_to_funnel', 'move'), wait=1500),
     # round 11: the ring struck side-on with her own strike sets, shot on the blow (the shake and the rust)
@@ -309,7 +310,9 @@ TOUR = [
          steps=[I('funnel_obj', 'use_item', 'hammer')], wait=1000, film={'every': 0.25, 'max': 6},
          expect={'line': 'swing the hammer', 'heroes': 1}),
     dict(name='funnel-grouper-out', at=('after', 'promenade_to_funnel', 'move'),
-         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=2500),   # Bartholomew swims out (a move_object run)
+         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=500, film={'every': 1.5, 'max': 28}),
+    # polish round 1: Bartholomew noses out, faces her through "He looks at me", turns to the funnel, and rises
+    # over the hull top right (filmed: a move_object run)
     dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
     dict(name='stern-dusk-charge', at=('after', 'funnel_to_stern', 'move'), wait=1500,
          expect={'visible': ['charge', 'sully_charge']}),
@@ -342,8 +345,9 @@ TOUR = [
          stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
     # Dec 21 2026: every character answers on screen (play_animation `frames`, build_reactions.py and
     # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
-    dict(name='react-sully-shove', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
-         capture='on_expect', wait=3000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': 2}}),
+    # polish round 1: her glove goes out to his shoulder (grab_high, from SULLY_SPOT) and the shove lands on it
+    dict(name='react-sully-shove', clicks=True, at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
+         capture='on_expect', wait=6000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': 2}}),
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
@@ -354,7 +358,8 @@ TOUR = [
          steps=[I('moray', 'use_item', 'hammer')], capture='on_expect', wait=4000, expect={'frames': {'moray': 5}}),
     dict(name='react-grouper-snap', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'grouper': [2, 3]}}),
-    dict(name='react-grouper-snap-film', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+    # polish round 1: played by a click, so she glides to his flank and her glove meets him as the gills flare
+    dict(name='react-grouper-snap-film', clicks=True, at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
          film={'every': 0.25, 'max': 3}, wait=500, expect={'line': 'gills flare'}),
     dict(name='react-grouper-roost-turn', at=('after', 'funnel_obj', 'use_item', 'hammer'), go='ballroom',
          steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
@@ -397,7 +402,8 @@ TOUR = [
          wait=1500),
     # round 13: the page seen torn from the ledger as her glove closes on it (ledger_torn)
     dict(name='pose-ledger-page', kind='pose', clicks=True, at=('after', 'ledger', 'look'), steps=[I('ledger', 'hand')],
-         wait=1500, expect={'visible': ['ledger_torn']}),
+         wait=300, film={'every': 0.4, 'max': 4}, expect={'visible': ['ledger_torn']}),
+    # polish round 1 (filmed): afloat she glides in over the desk's corner until her glove is on the page
     dict(name='purser-safe-lock', at=('after', 'ledger', 'hand'), steps=[I('safe', 'hand')], wait_for='widget', wait=600),
     dict(name='purser-safe-open', at=('after', 'safe_open', 'hand'), wait=1500, expect={'visible': ['safe_open']}),
     # up the ventilator
@@ -410,7 +416,8 @@ TOUR = [
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
     # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=600, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float']}),
+         wait=4000, capture='on_expect', expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float']}),
+    # polish round 1: the 600 ms shot came before the walk and the deed (1.2 s into the reach): shot as they show
     # round 18: the page in her glove (log_page_held_float) as her line is said; the shot waits from the line, which
     # comes at the deed's frame
     # below: the hold, the engine room, the boiler room (the lamp on her helmet)
@@ -443,7 +450,7 @@ TOUR = [
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
     # round 16: the tin cut filmed (the lamp on her breastplate on every frame; the cylinder up to her faceplate on
     # "He spoke it here")
-    dict(name='boiler-tin-cut-film', at=('after', 'grating', 'use_item', 'crowbar'),
+    dict(name='boiler-tin-cut-film', clicks=True, at=('after', 'grating', 'use_item', 'crowbar'),
          steps=[I('tin_obj', 'use_item', 'knife')], film={'every': 1.0, 'max': 16}, wait=500),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
     # (the first time is a warning)

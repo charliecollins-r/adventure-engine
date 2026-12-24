@@ -367,6 +367,10 @@ _untag_hero(adventure)
 # The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
 # shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
 adventure["setting"]["passwords"] = __import__("passwords").build(adventure)
+# walk then shuffle (tools/lint/walk-shuffle.mjs, from this game's tray, Dec 24 2026): on, with the one shuffle kept
+adventure["metadata"]["lint"]["walk_shuffle"] = {
+    "tray": "paid at the tray (the door, its window, the slot and Dunleavy each take it in one walk, PAY_STAND), bribe() walks him on to the slot; the tray's own stand spot is where his hand takes the breakfast, a far more common click on a yard morning",
+    "bunk": "the spork and the dummy head on the bunk go straight to the reach spot (in_place) whenever he is up; only from a hiding pose (lying in it, kneeling at the bowl) does he get up, walk to the bunk's side and reach"}
 # the slot pose played from the tray: bribe() walks him to the pose's own spot first (a traverse the lint doesn't follow)
 adventure["metadata"]["lint"].setdefault("pose_fit", {})["gus_slot"] = (
-    "paid at the tray, bribe() walks him to the slot pose's own spot (765, 622) before it plays (Dec 24 2026)")
+    "paid at the tray, bribe() walks him to the slot pose's own spot (PAY_SPOT, the floor point nearest (765, 622)) before it plays (Dec 24 2026)")
