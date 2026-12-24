@@ -67,19 +67,32 @@ async function idle(page, { maxMs = 15000, lines = true, still = 200, onPoll = n
   return false;
 }
 
-/** What keeps the game from resting (for a log line when idle() gives up). */
-function busyReasons(page) {
-  return page.evaluate(() => {
+/** What keeps the game from resting (for a log line when idle() gives up): only what idle() itself waits on, with the
+ *  same `lines` mode (with lines: 'last' a line being said is not a reason: idle() lets it stay on screen), each with
+ *  what holds it (the timer count, the voice and how long it has played, the object being run). Round 20 of the
+ *  Marguerite: the log listed every reason, the line being said and the input lock included, which idle() never read. */
+function busyReasons(page, { lines = 'last' } = {}) {
+  return page.evaluate((lines) => {
     const e = window.__engine; const r = [];
     if (!e) return ['no engine'];
-    if (e.isTalking && e.isTalking()) r.push('a line is being said');
-    if (e.getQueuedLines && e.getQueuedLines().length) r.push(`${e.getQueuedLines().length} line(s) waiting their turn`);
-    if (e.isBusy({ lines: false })) r.push('timed work (a delay, a sequence beat, a pose, a cutscene or traverse)');
-    if (e.isLockedMoment && e.isLockedMoment()) r.push('a staged moment (a lock_input sequence) still playing');
-    if (window.__inputLocked && window.__inputLocked()) r.push('input locked');
+    if (lines !== 'last' && lines !== false && e.isTalking && e.isTalking()) {
+      const v = e.voicePlaying;
+      r.push(`a line is being said${v ? ` (voice ${v.file}, ${((Date.now() - v.at) / 1000).toFixed(1)} s in)` : ''}`);
+    }
+    const q = e.getQueuedLines ? e.getQueuedLines() : [];
+    if (q.length && lines !== false) r.push(`${q.length} line(s) waiting their turn ("${String(q[0]).slice(0, 40)}")`);
+    if (lines === true && e.voiceWaiters && e.voiceWaiters.length) r.push(`${e.voiceWaiters.length} beat(s) waiting for a voice`);
+    if (e.pendingWork > 0) r.push(`${e.pendingWork} timer(s) running (a delay or a sequence beat)`);
+    if (e._pendingCutscene) r.push('a cutscene the player has not started');
+    if (e._traverse) r.push('a traverse the player has not taken');
+    if (e._walkIn) r.push('a walk-in the player has not taken');
+    if (e._lineRider !== null && e._lineRider !== undefined) r.push('the hero riding a line');
+    const moves = e.getObjectMoves ? e.getObjectMoves() : [];
+    if (moves.length) r.push(`object run(s): ${moves.map((m) => m.object ?? m.id ?? '?').join(', ')}`);
+    if (e.isLockedMoment && e.isLockedMoment()) r.push(`a staged moment (a lock_input sequence) still playing (${e.lockedWork ?? 0} locked beat(s), lines ${JSON.stringify((e._lines || []).map((l) => String(l).slice(0, 30)))})`);
     if (window.__uiBusy && window.__uiBusy()) r.push('the player is animating (a walk, a traverse, a cinematic)');
     return r;
-  });
+  }, lines);
 }
 
 /** The on-screen boxes that must never cover each other: the subtitle, the password banner, the keypad and the HUD's

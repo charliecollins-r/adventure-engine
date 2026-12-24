@@ -146,7 +146,7 @@ def unpurple(cell, whole=True):
     return c
 
 
-SOURCE_ONLY = {'odile_doll', 'sully_charge'}
+SOURCE_ONLY = {'odile_doll', 'sully_charge', 'sully_point'}   # sully_point: build_reactions.py's sully_point_react (round 20)
 
 
 def save(cells, name, **kw):
@@ -731,6 +731,22 @@ def uncoil(cell):
 k_sully = step_for([PS[9], PS[10], PS[12]], HERO_H)
 sully = [read(P_RGB, PS[i], k_sully) for i in (9, 10, 11, 12)]
 sully[0] = uncoil(sully[0])
+
+
+def unnavy(cell):
+    """Round 20 (the polish lead: a navy strip at his right hip on every sheet read as a key fringe): the key's blue
+    left on the coat's edge, a cell far bluer than it is red or green and dark, turned to the coat's own dark brown at
+    its own brightness. The faceplate's glass (blue-grey, lighter) is never that saturated, so it stays."""
+    c = cell.copy()
+    r, g, b = (c[..., i].astype(int) for i in range(3))
+    navy = (c[..., 3] > 0) & (r < 45) & (g < 45) & (b > 40) & (b > 2 * np.maximum(r, g) + 10)
+    c[navy, 0] = (b[navy] * 0.42).astype(np.uint8)
+    c[navy, 1] = (b[navy] * 0.36).astype(np.uint8)
+    c[navy, 2] = (b[navy] * 0.40).astype(np.uint8)
+    return c
+
+
+sully = [unnavy(f) for f in sully]
 sc, _, _ = S.cells(sully, anchor='feet', pad=1)
 save([sc[0], sc[1]], 'sully', frame_rate=2)
 save([sc[2]], 'sully_charge', frame_rate=0)

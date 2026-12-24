@@ -321,7 +321,20 @@ TOUR = [
          steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
-    dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
+    dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000,
+         expect={'visible': ['sully_point', 'lashings_slack']}),
+    # round 20: after the lift every line shows on screen: Sully re-points on Talk (Ida lifts her glove at him) and
+    # jabs up the line on Hand (sully_point_react), the empty lashings are drawn and stood at clear of him
+    dict(name='after-sully-talk', at=('before', 'Up the shot line'), go='stern', steps=[I('sully_point', 'talk')],
+         capture='on_expect', wait=4000, expect={'frames': {'sully_point': 1}}),
+    dict(name='after-sully-talk-film', at=('before', 'Up the shot line'), go='stern', steps=[I('sully_point', 'talk')],
+         clicks=True, film={'every': 0.5, 'max': 16}, wait=500),
+    dict(name='after-sully-hand', at=('before', 'Up the shot line'), go='stern', steps=[I('sully_point', 'hand')],
+         clicks=False, capture='on_expect', wait=4000, expect={'frames': {'sully_point': 2}}),
+    dict(name='after-lashings', at=('before', 'Up the shot line'), go='stern', steps=[I('charge_lashings', 'hand')],
+         clicks=True, wait=3000, expect={'visible': ['lashings_slack']}),
+    dict(name='after-corbett-line', at=('before', 'Up the shot line'), go='stern', steps=[I('corbett_line', 'look')],
+         wait=2500),
     # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
     # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)

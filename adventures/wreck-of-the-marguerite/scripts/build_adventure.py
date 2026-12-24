@@ -1121,7 +1121,16 @@ STERN_AFTER = {
     'sully_item': "Not down here. Whatever I have for him can wait for the sunlight.",
     'lashings_look': "Where the charge sat under her screws: two loose lashings, and nothing in them now.",
     'lashings_hand': "Only rope left there. Sully carried the crate off her plates himself.",
+    # round 20 (the critic and the designer): the line's Look still read out the permit after the charge had gone up
+    # it (batch v14, one take)
+    'corbett_look': "The Corbetts' shot line, with nothing on the end of it now. Mine waits at the reef.",
 }
+# Round 20 (the director and the designer: "he points up the line again" over one still picture, and Ida never moved
+# for "I lift my glove"): Sully's sheet has a re-point and a firmer jab drawn in code (build_reactions.py
+# sully_point_react), played on Talk and Hand, and Ida lifts her glove toward him on Talk (her own grab_high set, booted
+# only: afloat she has no such frame and the line plays alone)
+SULLY_POINT = 'sully_point_react' if REACT.get('sully_point_react') else 'sully_point'
+IDA_GLOVE_UP = [IF([NF('afloat')], [{'type': 'play_pose', 'steps': [{'sprite_set': 'grab_high', 'seconds': 1.4}]}])]
 stern_objs = [
     obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
         I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
@@ -1154,6 +1163,7 @@ stern_objs = [
         I('hand', SAY("Between the blades and the hull there's room for a diver to hide.")),
     ], walk_to=(640, 560, 'up'), hiding_spot=True, look_range=False),
     obj('corbett_line', "Corbetts' line", "The Corbetts' shot line.", 340, 0, 60, 520, [
+        I('look', SAY(STERN_AFTER['corbett_look']), [F('charge_lifted')]),
         I('look', SAY("The Corbetts' shot line. Their permit says slack water, this evening. That's the tide "
                       "turning, a little before dusk.")),
         I('hand', SAY("Not my line, and not my business to cut it.")),
@@ -1182,15 +1192,22 @@ stern_objs = [
     # on him fell through to the stale hull)
     obj('sully_point', 'Sully Corbett', 'Sully Corbett, pointing up the line.', 0, 0, 1, 1, [
         I('look', SAY(STERN_AFTER['sully_look'])),
-        I('talk', SAY(STERN_AFTER['sully_talk'])),
-        I('hand', SAY(STERN_AFTER['sully_hand'])),
-    ], sprite=S('sully_point'), visible=False, walk_to=(560, 600, 'right'), look_range=False, talk_range=False,
+        I('talk', [*IDA_GLOVE_UP, *REACTS('sully_point', SULLY_POINT, 'again'), SAY(STERN_AFTER['sully_talk'])]),
+        I('hand', [*REACTS('sully_point', SULLY_POINT, 'jab'), SAY(STERN_AFTER['sully_hand'])]),
+        # round 20 (the polish lead: at 560 her glove touched his arm): her spot a little farther off, and a Talk
+        # walks her there first, so the glove she lifts is lifted at him, not from across the stern
+    ], sprite=S(SULLY_POINT), visible=False, walk_to=(530, 600, 'right'), look_range=False, talk_range=60,
         fallbacks={'use_item': STERN_AFTER['sully_item']}),
     # where the charge was lashed, once it has gone up (round 19): a click there used to fall through to the screws
     obj('charge_lashings', 'Empty lashings', 'Where the charge was lashed.', 672, 430, 56, 48, [
         I('look', SAY(STERN_AFTER['lashings_look'])),
         I('hand', SAY(STERN_AFTER['lashings_hand'])),
-    ], walk_to=(560, 600, 'right'), look_range=False, visible_when=[F('charge_lifted'), GONE('charge')]),
+    # round 20 (the polish lead): its own stand spot, clear of Sully (it shared his, and she stood in him)
+    ], walk_to=(500, 600, 'right'), look_range=False, visible_when=[F('charge_lifted'), GONE('charge')]),
+    # round 20 (the designer and the polish lead: "two loose lashings" over bare plating): the two slack rope ends
+    # drawn in code where the crate sat (build_overlays.py), shown with the hotspot under them
+    *([prop('lashings_slack', 'Empty lashings', 700, 478, S('lashings_slack', pass_through=True), layer='floor',
+            visible_when=[F('charge_lifted'), GONE('charge')])] if have('sprites/lashings_slack.png') else []),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 300, 150, 400),
              (290, 640, 'left'), [VIEW('funnel', at=(735, 620))], "Forward, to the funnel."),
 ]

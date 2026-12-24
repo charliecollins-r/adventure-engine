@@ -1,0 +1,63 @@
+{
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "date": "2026-12-23",
+ "commit": "2aa00f1",
+ "round": 18,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play. Recorded afterwards from docs/HISTORY.md, which keeps the scores; the findings are there too.",
+ "average": 9.38,
+ "average_six": 9.37,
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.3,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director.",
+   "improvements": []
+  }
+ ],
+ "why": "Red at 9.38 on the five reviewers, none ready at the 9.5 bar: a held click on Ida played her Look after the climax, and staging slips (docs/HISTORY.md, \"the Marguerite, round 18's fixes\").",
+ "next": [],
+ "owner_asks": [],
+ "since": "round 17 (9.34).",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "player",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "director",
+   "score": 9.3,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  },
+  {
+   "persona": "builder",
+   "score": 9.4,
+   "ready": false,
+   "verdict": "Not ready at the 9.5 push (per-reviewer findings are in docs/HISTORY.md for this round).",
+   "improvements": []
+  }
+ ]
+}

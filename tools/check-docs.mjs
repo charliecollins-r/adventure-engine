@@ -22,11 +22,14 @@
  * CLAUDE.md's "N rows ...; M work" lines match.
  *
  * And the repository (repoDrift): every github.com/<owner>/<repo> in the Build page (REPO, the agent prompt's clone
- * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names.
+ * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names (GitHub-hosted uploads,
+ * github.com/user-attachments/..., such as the README's trailers, are not a repository).
  *
- * And the README's facts (readmeDrift): its adventure blurbs come in adventures/manifest.json's order, each quotes its
- * card's `metadata.play_time` as written (plain hyphen), and every panel average it gives beside a game's name in "How
- * they are reviewed", and in the chart's alt text, is the one in reviews/<id>/latest.json.
+ * And the README's facts (readmeDrift): the adventures table's rows ("| [**Title**](adventures/<id>/) | …") come in
+ * adventures/manifest.json's order, each quoting its card's `metadata.play_time` as written (plain hyphen); every row of
+ * the scores table ("| Title | [N](reviews/<id>/round-N.json) … | **avg** | … |") names the newest round and gives the
+ * panel average in reviews/<id>/latest.json, every game in the adventures table has a scores row, and the averages in
+ * the chart's alt text are newest averages too.
  *
  * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026),
  * and no card words (an adventure's `metadata` strings: credits, made_note, …) open with "Made by an AI agent"
@@ -175,7 +178,8 @@ export function repoDrift({ pkg, texts } = {}) {
   const out = [];
   for (const [f, src] of Object.entries(texts)) {
     for (const m of src.matchAll(/github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/\s)'"`#]|$)/gm)) {
-      if (m[1] !== want) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
+      // GitHub-hosted uploads (the README's trailers) live under github.com/user-attachments, not a repository
+      if (m[1] !== want && !m[1].startsWith('user-attachments/')) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
     }
   }
   return [...new Set(out)];
@@ -355,32 +359,41 @@ export function readmeDrift({ root = ROOT, readme } = {}) {
   if (text === null || !existsSync(manifestFile)) return out;
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
   const lines = text.split('\n');
-  const blurbs = [];
-  lines.forEach((line, i) => { const m = line.match(/^\*\*[^*]+\*\* \(`([\w-]+)`\)/); if (m && manifest.includes(m[1])) blurbs.push({ id: m[1], line, n: i + 1 }); });
-  if (!blurbs.length) return out;   // a README with no blurbs has nothing to drift
-  const order = blurbs.map((b) => b.id);
-  for (const id of manifest) if (!order.includes(id)) out.push(`README.md: no blurb for \`${id}\`, which adventures/manifest.json lists (add "**Title** (\`${id}\`): …")`);
+  const rows = [];
+  lines.forEach((line, i) => { const m = line.match(/^\|\s*\[\*\*[^*]+\*\*\]\(adventures\/([\w-]+)\/\)/); if (m && manifest.includes(m[1])) rows.push({ id: m[1], line, n: i + 1 }); });
+  if (!rows.length) return out;   // a README with no adventures table has nothing to drift
+  const order = rows.map((b) => b.id);
+  for (const id of manifest) if (!order.includes(id)) out.push(`README.md: no row in the adventures table for \`${id}\`, which adventures/manifest.json lists (add "| [**Title**](adventures/${id}/) | … |")`);
   const want = manifest.filter((id) => order.includes(id));
-  if (order.join() !== want.join()) out.push(`README.md:${blurbs[0].n}: the adventure blurbs are in the order ${order.join(', ')}; the Play page's (adventures/manifest.json) is ${want.join(', ')}`);
-  const scores = new Map();
-  for (const b of blurbs) {
+  if (order.join() !== want.join()) out.push(`README.md:${rows[0].n}: the adventures table is in the order ${order.join(', ')}; the Play page's (adventures/manifest.json) is ${want.join(', ')}`);
+  const scores = new Map(), newest = new Map();
+  for (const b of rows) {
     const f = join(root, 'adventures', b.id, 'adventure.json');
     if (existsSync(f)) {
       let md = {};
       try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { /* the validator reports a broken file */ }
-      if (md.play_time && !b.line.includes(md.play_time)) out.push(`README.md:${b.n}: \`${b.id}\`'s blurb doesn't say its card's play time, "${md.play_time}" (metadata.play_time, written the same way)`);
+      if (md.play_time && !b.line.includes(md.play_time)) out.push(`README.md:${b.n}: \`${b.id}\`'s row doesn't say its card's play time, "${md.play_time}" (metadata.play_time, written the same way)`);
     }
     const r = join(root, 'reviews', b.id, 'latest.json');
     if (existsSync(r)) {
-      let avg = null;
-      try { avg = panelAverage(JSON.parse(readFileSync(r, 'utf8'))); } catch { /* not ours to report */ }
-      if (avg !== null) scores.set(b.id, avg.toFixed(2));
+      let latest = null;
+      try { latest = JSON.parse(readFileSync(r, 'utf8')); } catch { /* not ours to report */ }
+      const avg = latest && panelAverage(latest);
+      if (avg !== null && avg !== undefined) scores.set(b.id, avg.toFixed(2));
+      if (typeof latest?.round === 'number') newest.set(b.id, latest.round);
     }
   }
-  const at = lines.findIndex((l) => l.startsWith('**How they are reviewed.**'));
-  if (at >= 0) for (const [id, avg] of scores) {
-    if (!new RegExp(`(^|[^\\d.])${avg.replace('.', '\\.')}(?![\\d])`).test(lines[at])) out.push(`README.md:${at + 1}: "How they are reviewed" doesn't give \`${id}\`'s newest panel average, ${avg} (reviews/${id}/latest.json)`);
-  }
+  const scored = new Set();
+  lines.forEach((line, i) => {
+    const m = line.match(/^\|.*\]\(reviews\/([\w-]+)\/round-(\d+)\.json\)/);
+    if (!m) return;
+    const [, id, round] = m;
+    scored.add(id);
+    if (newest.has(id) && Number(round) !== newest.get(id)) out.push(`README.md:${i + 1}: the scores table gives \`${id}\`'s round ${round}; its newest is round ${newest.get(id)} (reviews/${id}/latest.json)`);
+    const avg = scores.get(id);
+    if (avg && !line.includes(`**${avg}**`)) out.push(`README.md:${i + 1}: the scores table doesn't give \`${id}\`'s newest panel average, **${avg}** (reviews/${id}/latest.json)`);
+  });
+  for (const id of scores.keys()) if (!scored.has(id)) out.push(`README.md: the scores table has no row for \`${id}\` (link its newest round: [N](reviews/${id}/round-N.json))`);
   const current = new Set(scores.values());
   lines.forEach((line, i) => {
     const m = line.match(/readme-panel\.svg[^>]*\(now ([^)]+)\)/);
@@ -410,6 +423,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log(feats.length ? `${feats.length} FEATURES.md row(s) name a module that doesn't build the id` : 'FEATURES.md: every "Built by" module holds the ids its row names');
   console.log(names.errors.length ? `${names.errors.length} studio or console name(s) in public copy` : `public copy: no studio or console names${names.notes.length ? ` in the README (${names.notes.length} in card words, notes above)` : ''}`);
   console.log(shots.length ? `${shots.length} place(s) in public copy that claim a game from one prompt` : 'public copy: no one-prompt claims (an agent lays the foundation; people make it lovable)');
-  console.log(facts.length ? `${facts.length} README fact(s) out of step with the adventures or the reviews` : "README: blurbs in the Play page's order, play times and panel averages as the data has them");
+  console.log(facts.length ? `${facts.length} README fact(s) out of step with the adventures or the reviews` : "README: the adventures in the Play page's order, play times, newest rounds and panel averages as the data has them");
   process.exit(facts.length || hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length ? 1 : 0);
 }

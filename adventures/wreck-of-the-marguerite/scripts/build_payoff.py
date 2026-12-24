@@ -175,11 +175,14 @@ def held_up(a):
                 px(a, 51 + dx, 35 + dy, pal[ch])
     # round 19 (the polish lead: the cylinder and glove sat over the faceplate as one mauve block): held lower and
     # a little forward, below the glass, so the faceplate shows above it; the glove a small fist round the sleeve's foot
-    upright(a, (54, 36), (62, 27), width=4)    # the forearm up from the elbow to the wrist, under the faceplate
-    cylinder(a, 66, 17)
-    rect(a, 64, 23, 69, 27, GLOVE, OUT)      # the glove round the sleeve's foot
-    px(a, 65, 26, GLOVE_D); px(a, 66, 26, GLOVE_D); px(a, 67, 26, GLOVE_D)
-    px(a, 66, 24, GLOVE_D)
+    # round 20 (the polish lead): the forearm shaded in the suit's three tones (lit, mid, shadow; no teal), the
+    # cylinder two cells lower so it is plainly under the faceplate, and the glove a small fist under its foot, so the
+    # sleeve shows its whole length in off-white (the glove over its lower half read as a mauve sleeve)
+    upright(a, (54, 36), (62, 29), width=4, ramp=[SUIT_L, SUIT, SUIT_D, SUIT_D],
+            crease_dark=SUIT_D)
+    cylinder(a, 66, 19)
+    rect(a, 65, 26, 69, 29, GLOVE, OUT)      # the fist round the sleeve's foot
+    px(a, 66, 28, GLOVE_D); px(a, 67, 28, GLOVE_D)
 
 
 def tin_frames():
@@ -231,13 +234,13 @@ def press_frame():
     return a
 
 
-def upright(a, p0, p1, width=4):
+def upright(a, p0, p1, width=4, ramp=None, crease_dark=None):
     """A forearm raised steeply: a span `width` pixels wide on every row from p0 (the elbow) up to p1 (the wrist),
     outlined left and right, lit down its left edge and shaded round to the teal of the suit's shadow on its right,
     with a crease every few rows (round 16, the panel: it read as a flat pale plank)."""
     (x0, y0), (x1, y1) = p0, p1
     n = max(abs(y1 - y0), 1)
-    ramp = [SUIT_L, SUIT, SUIT, SUIT_D, SUIT_T, SUIT_T]
+    ramp = ramp or [SUIT_L, SUIT, SUIT, SUIT_D, SUIT_T, SUIT_T]
     for i in range(n + 1):
         y = y0 - i if y1 < y0 else y0 + i
         left = round(x0 + (x1 - x0) * i / n)
@@ -250,7 +253,7 @@ def upright(a, p0, p1, width=4):
             else:
                 c = ramp[min(k - 1, len(ramp) - 1)]
                 if crease and k > 1:
-                    c = SUIT_D if c == SUIT else SUIT_T
+                    c = SUIT_D if c == SUIT else (crease_dark or SUIT_T)
             px(a, left + k, y, c)
 
 

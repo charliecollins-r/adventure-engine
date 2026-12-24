@@ -1,0 +1,12 @@
+{
+  "file": "sprites/sully_point_react.png",
+  "frame_width": 53,
+  "frame_height": 92,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "sequence": [
+    0
+  ]
+}

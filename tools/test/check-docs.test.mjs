@@ -56,6 +56,7 @@ test('the clone URL on the Build page and in the README is the repository packag
     'README.md': '[![CI](https://github.com/owner/adventure-engine/actions/workflows/ci.yml/badge.svg)]\ngit clone https://github.com/owner/adventure-engine.git',
   };
   assert.deepEqual(repoDrift({ pkg, texts }), ["AdventureLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
+  assert.deepEqual(repoDrift({ pkg, texts: { 'README.md': 'https://github.com/user-attachments/assets/fa6d3413-04ef-4774-97f3-4e35476da076' } }), []);
   assert.match(repoDrift({ pkg: {}, texts })[0], /no "repository"/);
 });
 
@@ -146,29 +147,34 @@ test('card words may not open with "Made by an AI agent"', async () => {
     assert.ok(!AI_BOAST_OPENING.test(s), s);
 });
 
-test("the README's blurbs, play times and panel averages are the data's", () => {
+test("the README's adventures, play times, rounds and panel averages are the data's", () => {
   assert.deepEqual(readmeDrift(), []);
 });
 
-test('a stale README score, play time or blurb order is caught', () => {
+test('a stale README score, round, play time or order is caught', () => {
   const root = mkdtempSync(join(tmpdir(), 'readme-drift-'));
   const adv = (id, play_time) => { mkdirSync(join(root, 'adventures', id), { recursive: true }); writeFileSync(join(root, 'adventures', id, 'adventure.json'), JSON.stringify({ metadata: { play_time } })); };
   const review = (id, data) => { mkdirSync(join(root, 'reviews', id), { recursive: true }); writeFileSync(join(root, 'reviews', id, 'latest.json'), JSON.stringify(data)); };
   mkdirSync(join(root, 'adventures'), { recursive: true });
   writeFileSync(join(root, 'adventures', 'manifest.json'), JSON.stringify(['river', 'tower', 'cellar']));
   adv('river', '40-60 min'); adv('tower', '15-25 min'); adv('cellar', '1-2 hours');
-  review('river', { personas: [{ score: 9.4 }, { score: 9.42 }] });   // mean 9.41
-  review('tower', { average: 8.5, personas: [{ score: 1 }] });        // a written average wins
-  const good = ['**River** (`river`): *Wet.* 40-60 min of it.', '', '**Tower** (`tower`): *Tall.* 15-25 min.', '', '**Cellar** (`cellar`): *Dark.* 1-2 hours.', '',
-    '**How they are reviewed.** River stands at 9.41 and Tower at 8.50.', '<img src="docs/images/readme-panel.svg" alt="rising (now 9.41 and 8.50), six reviewers" />'].join('\n');
+  review('river', { round: 4, personas: [{ score: 9.4 }, { score: 9.42 }] });   // mean 9.41
+  review('tower', { round: 2, average: 8.5, personas: [{ score: 1 }] });        // a written average wins
+  const good = ['| Adventure | Hook | Time |', '|---|---|---|',
+    '| [**River**](adventures/river/) | Wet. | 40-60 min |', '| [**Tower**](adventures/tower/) | Tall. | 15-25 min |', '| [**Cellar**](adventures/cellar/) | Dark. | 1-2 hours |', '',
+    '| Adventure | Round | Average |', '|---|---|---|',
+    '| River | [4](reviews/river/round-4.json) | **9.41** |', '| Tower | [2](reviews/tower/round-2.json) | **8.50** |', '',
+    '<img src="docs/images/readme-panel.svg" alt="rising (now 9.41 and 8.50), six reviewers" />'].join('\n');
   assert.deepEqual(readmeDrift({ root, readme: good }), []);
   const has = (readme, re) => { const out = readmeDrift({ root, readme }); assert.ok(out.some((l) => re.test(l)), out.join('\n') || '(nothing reported)'); };
-  has(good.replace('40-60 min', '40–60 min'), /`river`'s blurb doesn't say its card's play time, "40-60 min"/);
-  has(good.replace('stands at 9.41', 'stands at 8.89'), /doesn't give `river`'s newest panel average, 9\.41/);
+  has(good.replace('40-60 min', '40–60 min'), /`river`'s row doesn't say its card's play time, "40-60 min"/);
+  has(good.replace('**9.41**', '**8.89**'), /doesn't give `river`'s newest panel average, \*\*9\.41\*\*/);
+  has(good.replace('[4](reviews/river/round-4.json)', '[3](reviews/river/round-3.json)'), /`river`'s round 3; its newest is round 4/);
+  has(good.replace('| Tower | [2](reviews/tower/round-2.json) | **8.50** |\n', ''), /scores table has no row for `tower`/);
   has(good.replace('(now 9.41 and', '(now 8.64 and'), /alt text says 8\.64/);
-  has(good.split('\n').slice(2).join('\n'), /no blurb for `river`/);
-  const swapped = good.split('\n'); [swapped[0], swapped[2]] = [swapped[2], swapped[0]];
-  has(swapped.join('\n'), /blurbs are in the order tower, river, cellar/);
+  has(good.replace('| [**River**](adventures/river/) | Wet. | 40-60 min |\n', ''), /no row in the adventures table for `river`/);
+  const swapped = good.split('\n'); [swapped[2], swapped[3]] = [swapped[3], swapped[2]];
+  has(swapped.join('\n'), /adventures table is in the order tower, river, cellar/);
   assert.equal(panelAverage({ personas: [] }), null);
   assert.deepEqual(readmeDrift({ root, readme: 'No blurbs here.' }), []);
 });
