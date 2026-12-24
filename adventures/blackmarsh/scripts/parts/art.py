@@ -42,9 +42,13 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
 # painting's own floor drops from the light's pool to the shadow right of the bowl (about 86 to 70: 0.62 x 0.81 = 0.5),
 # hue and saturation as the room's; and he crouches in that shadow, between the bowl and the door's wall, turned to the
 # bowl (flip: the sheet faces right).
+# Round 31 (the independent panel's round 30: right of the bowl his boots sat in the door's yellow strip, and his hair
+# still read near black): he crouches on the bowl's far side from the door, in the shadow under the sink, turned to the
+# bowl and the door as if peeking round it (the sheet as drawn, facing right), and the sheet is gus_crouch_dark
+# (build_reactions.py: his grey hair lifted so the grade leaves it grey).
 NEAR_MISS_DARK = "brightness(0.5) saturate(0.7) sepia(0.2) hue-rotate(185deg)"   # cell_night's grade at the shadow's value
 add(obj("gus_crouch_dark", "Gus", "Me.", *NEAR_MISS_AT, 182, int(128 * 2.0 / 0.75), [], visible=False, color=PERSON,
-        sprite=sp("gus_crouch", 91, 128, 1, 0, 2.0, pass_through=True, flip=True, filter=NEAR_MISS_DARK, **gus_talk("gus_crouch"))))
+        sprite=sp("gus_crouch_dark", 91, 128, 1, 0, 2.0, pass_through=True, filter=NEAR_MISS_DARK, **gus_talk("gus_crouch"))))
 
 # ── the guards' faces at the door window ──
 # Sierra style: only the painted slit shows them (5 x 47 game px, build_people.py); in conversation their talking head

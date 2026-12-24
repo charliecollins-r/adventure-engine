@@ -474,14 +474,14 @@ def wet_fingers_warning(spork):
 # it slides back toward the door and fades. Bottom-centre points, 960x720.
 TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
 TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
-NEAR_MISS_AT = (712, 628)   # where he crouches in the bowl's shadow for it, right of the bowl out of the light's pool (art.py gus_crouch_dark; round 30, was (566, 640) on the lit floor)
+NEAR_MISS_AT = (560, 628)   # where he crouches in the bowl's shadow for it, left of the bowl under the sink, facing it (art.py gus_crouch_dark; round 31: (712, 628) right of it put his boots in the door's light strip; round 29 (566, 640) on the lit floor)
 NEAR_MISS_TORCH_S = 6.5   # the near miss's torch, door to the dummy's hair, over most of the line that walks it there (3.2 until round 29)
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
         BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, NEAR_MISS_TORCH_S),
               # round 29: low and dark in the bowl's shadow (art.py gus_crouch_dark), the torch walked slow enough to be
               # seen crossing the floor and the bunk as the line says it (round 20: the pose shown, not only named)
-              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "left"}},
+              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "right"}},
               SHOW("gus_crouch_dark"),
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),

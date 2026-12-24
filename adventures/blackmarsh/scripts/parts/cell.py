@@ -819,7 +819,10 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Round 30 (the independent panel's round 29: the hand stopped about 150 px under the cage, no spork): the death's own
 # set, reach_jab (build_reactions.py), the spork in his fist and a hop on its third frame that puts the tines in the
 # cage's foot, the flash as they get there; he is in the air for a beat, then the collapse.
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 0.95, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
+# Round 31 (the independent panel's round 30: the tines short of the cage on an open hand, the hop's frame too quick
+# for a film to catch): the spork in a closed fist and the hop a little higher (build_reactions.py), and the hit frame
+# held about 0.6 s with the flash and shake on it (the step 1.3 s at the sheet's 3 fps; was 0.95, about 0.3 s up).
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
                     STEP_(1.1, CUE("flicker"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):

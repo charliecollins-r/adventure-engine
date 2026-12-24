@@ -252,28 +252,33 @@ NIGHT_SLOT = (406, 133, 424, 152)       # the night door's food slot, game px of
 # the opening's slant cuts the chin), in the colours the twice-density face had (the night cell's grade, the torch's
 # warm chin), so at the 3x push its pixels are the door's and it still reads: cap, brim, two lenses with a glint each,
 # the nose's light, the moustache.
+# Round 31 (the independent panel's round 30: "flat grey skin, two black goggle eyes and a brown mouth patch, unlit by the
+# torch, reads more raccoon than man"): his own face as his portrait has it, warm skin and his mirrored aviators (teal
+# lenses with the torch's streak and a glint in each, not black holes), the moustache, and the torch he holds low
+# lighting his chin and the right side of his face warmer than the left.
 KROLL_SLOT_FACE = ["..................",
                    "..................",
                    "..CCCCC...........",
                    "..CCCCCCCCC.......",
                    "..CCCCCCCCCCCCC...",
                    "..BBBBBBBBBBBBBBB.",
-                   "..dsssssssssssssd.",
-                   "..dkkkkkskskkkkkd.",
-                   "..dkgLLksSskgLLkd.",
-                   "..dkLLLksNskLLLkd.",
-                   "..dskkksSNSskkksd.",
-                   "..dsSSSSSNSSSSSsd.",
-                   "..dsSSSSSNSSSSSsd.",
-                   "..dSSSmMMMMmSSSSd.",
-                   "..dhWWWmMMmWWWWhd.",
-                   "..dhWWWWWWWWWWWhd.",
-                   "...dhWWWWWWWWWhd..",
-                   "....dhhWWWWWhhd...",
+                   "..dsssSSSSSSSSSSd.",
+                   "..dkkkkkSSSkkkkkd.",
+                   "..dkgrLkSNSkgrLkd.",
+                   "..dkrLLkSNSkrLLkd.",
+                   "..dskLkSSNSSkLkSd.",
+                   "..dsSkSSSNNSSkShd.",
+                   "..dsSSSSNNNSSSShd.",
+                   "..dSSSmMMMMmSShhd.",
+                   "..dsSWWmMMmWWhhhd.",
+                   "..dsWWWWWWWWWhhhd.",
+                   "...dsWWWWWWWWhhd..",
+                   "....dsWWWWWWhhd...",
                    ".................."]
-KROLL_SLOT_INK = {"C": (60, 55, 59), "B": (25, 23, 23), "d": (32, 34, 39), "s": (90, 93, 105), "S": (122, 118, 122),
-                  "N": (146, 137, 136), "k": (5, 5, 4), "L": (43, 45, 51), "g": (138, 138, 146), "m": (76, 57, 37),
-                  "M": (36, 25, 13), "W": (183, 169, 165), "h": (135, 120, 109), ".": (12, 14, 26)}
+KROLL_SLOT_INK = {"C": (52, 56, 70), "B": (22, 22, 28), "d": (42, 30, 30), "s": (118, 84, 66), "S": (164, 118, 90),
+                  "N": (196, 146, 108), "k": (16, 16, 18), "L": (58, 88, 98), "r": (104, 140, 146), "g": (214, 236, 232),
+                  "m": (96, 62, 36), "M": (62, 38, 22), "W": (198, 148, 108), "h": (226, 180, 128), ".": (12, 14, 26)}
+assert all(len(r) == 18 for r in KROLL_SLOT_FACE)
 
 
 def kroll_slot():
@@ -308,8 +313,13 @@ TRAY = ["..oooooooooooooooooooooooooo..",
         "oWlllllsssssssssssslllllllllmo",
         "ommmmmmmmmmmmmmmmmmmmmmmmmmmmo",
         ".oooooooooooooooooooooooooooo."]
-TRAY_INK = {"o": (44, 52, 58), "W": (214, 222, 222), "l": (176, 186, 188), "m": (128, 138, 142),
-            "y": (178, 118, 40), "Y": (236, 188, 84), "c": (150, 98, 34), "s": (140, 148, 150)}
+# Round 31 (the independent panel's round 30: the bare tray "a flat light-grey slab brighter than the table, it reads as
+# a UI bar"): the steel in the table's own light, its hue and a step under its value (the chow table's top reads about
+# (155, 205, 193)): the rim's highlight just over the table, the well under it, the front lip darker again, and the bare
+# well shaded inside its far rim and left wall ("i"), with a dull sheen toward the light ("h").
+TRAY_INK = {"o": (28, 42, 46), "W": (196, 228, 220), "l": (128, 172, 164), "m": (88, 120, 116),
+            "y": (178, 118, 40), "Y": (236, 188, 84), "c": (150, 98, 34), "s": (104, 142, 136),
+            "i": (104, 142, 136), "h": (146, 190, 182)}
 
 
 # Tank's stack (the independent panel's round 28: "a stack of cornbread in front of him donated by everyone with sense",
@@ -340,6 +350,11 @@ def _ink(rows):
 TRAY_EMPTY = [r.replace("Y", "l").replace("c", "l").replace("s", "l").replace("y", "l") for r in TRAY]
 TRAY_EMPTY[4] = TRAY_EMPTY[4][:9] + "y" + TRAY_EMPTY[4][10:]
 TRAY_EMPTY[5] = TRAY_EMPTY[5][:14] + "cy" + TRAY_EMPTY[5][16:]
+TRAY_EMPTY[2] = TRAY_EMPTY[2][:2] + "i" * 26 + TRAY_EMPTY[2][28:]           # the far rim's shadow in the well
+for _r in range(3, 7):
+    TRAY_EMPTY[_r] = TRAY_EMPTY[_r][:2] + "i" + TRAY_EMPTY[_r][3:]           # the left wall's
+TRAY_EMPTY[5] = TRAY_EMPTY[5][:20] + "hhhh" + TRAY_EMPTY[5][24:]             # a dull sheen toward the light
+TRAY_EMPTY[6] = TRAY_EMPTY[6][:18] + "hhhhhhh" + TRAY_EMPTY[6][25:]
 
 
 def cornbread_tray():
@@ -445,7 +460,23 @@ REACH_CUT = 20         # take_up's forearm row (frame pixels) where the arm is s
 # the cage's foot: from UNDER_CAGE (shared.py) the tip is at the cage. The warning keeps reach_up (no touch: "my wet
 # fingers tingle before I even touch it").
 SPORK_ROOM = 14        # rows over the reach for the spork
-REACH_HOP = 20         # the jab: how far his sandals leave the floor
+REACH_HOP = 24         # the jab: how far his sandals leave the floor (round 31: 20 before the fist closed)
+# Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
+# cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
+# knuckles to us and the spork's handle going down into it, in the arm's own skin inks; the hop is 4 rows higher, so
+# the tines still reach the cage's lower bars from the lower fist.
+FIST_WRIST = 20        # take_up's wrist row (its forearm 9 px wide there, x 65-73)
+FIST_X = 62            # the fist's left column in take_up's frame (its foot's outline on the forearm's, x 65 and 73)
+FIST = ["..ooooooooo.",       # the knuckles, the finger creases, the thumb wrapped on the left, wider than the wrist
+        ".oLLoLLoLLMo",
+        ".oLLoLLoLLDo",
+        "ooMLLMLLMLDo",
+        "oLLooLLLLLDo",
+        "oLLLoLLLLDDo",
+        "oMLLoMLLLDDo",
+        ".ooooMLLLDDo",
+        "...oMLLLLLDo"]
+FIST_INK = {"o": (40, 34, 40), "L": (203, 140, 108), "M": (176, 125, 104), "D": (130, 90, 82)}
 SPORK = ["ow.w.wo",
          "owwwwwo",
          ".owwwo.",
@@ -463,7 +494,18 @@ SPORK = ["ow.w.wo",
          "..owo..",
          "..owo.."]
 SPORK_INK = {"w": (222, 226, 222), "o": (70, 74, 80)}
-SPORK_GRIP = 4         # rows of the handle down among his fingers
+SPORK_GRIP = 2         # rows of the handle down in his fist (round 31: 4 among open fingers)
+
+
+def _reach_fist(f):
+    """take_up's open hand (every pixel right of x 58 above FIST_WRIST) cleared and FIST drawn on the wrist."""
+    f[:FIST_WRIST, 58:] = 0
+    top = FIST_WRIST - len(FIST)
+    for y, row in enumerate(FIST):
+        for x, ch in enumerate(row):
+            if ch in FIST_INK:
+                f[top + y, FIST_X + x] = (*FIST_INK[ch], 255)
+    return f
 
 
 def _spork(f):
@@ -485,9 +527,10 @@ def gus_reach_up():
     on his toes: everything above his sandals two pixels higher, the sandals where they were, and the raised arm
     stretched (the forearm REACH_STRETCH rows longer, its own row repeated, the hand above it moved up whole), the
     reach to the cage over his head (the Lights Out warning, the independent panel's rounds 26-27), the spork in his
-    fist (round 30). gus_reach_jab.png: the same two frames and a hop, the Lights Out death's reach (round 30)."""
+    hand (round 30), the hand a closed fist round it (round 31). gus_reach_jab.png: the same two frames and a hop, the Lights Out death's reach (round 30)."""
     a = np.array(Image.open("sprites/gus_take_up.png").convert("RGBA"))
     fw = json.load(open("sprites/gus_take_up.json"))["frame_width"]
+    a = _reach_fist(a[:, :fw].copy())
     head = REACH_HEADROOM + SPORK_ROOM
     f0 = np.zeros((a.shape[0] + head, fw, 4), np.uint8)
     f0[head:] = a[:, :fw]
@@ -512,6 +555,25 @@ def gus_reach_up():
     assert not j2[0].any(), "gus_reach_jab: the spork leaves the frame"
     S.save_sheet([j0, j1, j2], "sprites/gus_reach_jab.png", frame_rate=3, scale=2.0)
     return f0.shape, j2.shape
+
+
+# Round 31 (the independent panel's round 30: in the near miss's dark grade his grey hair read near black): the crouch
+# drawn again for the dark (gus_crouch_dark.png), his hair's grey pixels (little colour, above HAIR_ROWS' foot) lifted
+# toward white, so under cell_night's shadow grade (art.py NEAR_MISS_DARK, brightness 0.5) they still read as grey hair
+HAIR_ROWS = (34, 53)   # gus_crouch.png's hair, rows
+HAIR_LIFT = 0.45       # each hair pixel's distance from white kept (0.45: a value of 90 becomes 181)
+
+
+def gus_crouch_dark():
+    a = np.array(Image.open("sprites/gus_crouch.png").convert("RGBA"))
+    rgb = a[..., :3].astype(int)
+    grey = (rgb.max(-1) - rgb.min(-1) < 22) & (rgb.max(-1) > 45) & (a[..., 3] > 0)
+    grey[:HAIR_ROWS[0]] = False
+    grey[HAIR_ROWS[1]:] = False
+    lifted = 255 - (255 - rgb) * HAIR_LIFT
+    a[..., :3] = np.where(grey[..., None], np.round(lifted), rgb).astype(np.uint8)
+    S.save_sheet([a], "sprites/gus_crouch_dark.png", frame_rate=0, scale=2.0)
+    return int(grey.sum())
 
 
 def gus_sets():
@@ -563,6 +625,7 @@ def main():
     print('cornbread_tray', cornbread_tray())
     print('yard_ball', ball_bounce())
     print('gus_reach_up', gus_reach_up())
+    print('gus_crouch_dark', gus_crouch_dark(), 'hair pixels lifted')
     json.dump(meta, open(os.path.join(HERE, "reactions.json"), "w"), indent=2)
     print("scripts/reactions.json")
 
