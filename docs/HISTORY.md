@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: the Marguerite, polish round 1 fixes
+
+The Polish Lead's first solo round on the Marguerite (9.0, not ready) found Blackmarsh-class tells at 200%. Fixed in the generator and build scripts, no new pictures or takes:
+
+- **The engine-room spanner**: she walked to the cage's middle and then 200 units back left to the spanner. Once the store is open its stand spot is the reach spot (`walk_to_variants` by `store` state and boots; the extra `traverse` gone), so the click is one walk and the reach.
+- **The lamp on her back**: the chest points of the idle and walk sheets put the lamp on her back facing away and on her shoulder blade side-on. `build_sprites.py` `chest_rows()`: no point on the rows facing away (an empty row: the engine draws nothing there), and side-on the breastplate's front edge, three pixels in. The `wearable anchor` lint now warns on a front-worn thing (`slot`/`anchor` `chest`) with points on a row facing up and no `back` picture, or in the back half of the figure side-on, and allows an empty row (`tools/lint/wearable_anchor.py`, a test in `tools/test/lint.test.mjs`).
+- **The item strip over the stern's moray**: a view's `items_tray: "folded"` (new, presentation only) folds the tray to its tab while the player is there and pins it again on the way out, as a staged moment does (`AdventurePlayer.tsx`, `trayFold.ts`); the stern sets it.
+- **Dead air before the win card**: a second zoom to 1.0 (a no-op) and 2.2 s more left about 2.8 s after Odile's last word; the card now comes 0.7 s after it.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_sprites.py`, `sprites/ida.json`, `adventure.json`, `client/src/engine/types.ts`, `client/src/components/AdventurePlayer.tsx`, `tools/schema-keys.json`, `tools/lint/wearable_anchor.py`, `wearable-anchor.mjs`, `docs/ADVENTURE_SCHEMA.md`.
+
 ## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
 
 The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):
