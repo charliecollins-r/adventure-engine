@@ -201,7 +201,10 @@ const win = {
   secretsRow: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', width: '92%' } as CSSProperties,
   secretFound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#5a3608', background: '#fbe7b4', border: '1px solid #c8952e', borderRadius: 999, padding: '2px 10px' } as CSSProperties,
   secretUnfound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#8a6a3c', border: '1px dashed #c8a46a', borderRadius: 999, padding: '2px 10px', letterSpacing: '0.08em' } as CSSProperties,
-  bonus: { fontSize: 'clamp(0.98rem, 1.2vw, 1.3rem)', fontStyle: 'italic', color: '#6a3e0c', margin: '0 0 clamp(14px, 2.4vh, 28px)' } as CSSProperties,
+  /** The bonus line, set like the secrets' head under it (Follow the Water's polish round 2: one tally in italic and
+   *  the next in bold read as two styles on one card). */
+  bonus: { fontSize: 'clamp(0.95rem, 1.15vw, 1.25rem)', fontWeight: 600, letterSpacing: '0.02em', color: '#5a3608',
+    margin: '0 0 clamp(14px, 2.4vh, 28px)' } as CSSProperties,
   buttons: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 } as CSSProperties,
   primary: {
     padding: '0.55em 1.5em', fontSize: 'clamp(16px, 1.15vw, 20px)', fontFamily: '"Georgia", serif', cursor: 'pointer',
