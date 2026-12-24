@@ -2,7 +2,7 @@
   "file": "sprites/valve_turn.png",
   "frame_width": 20,
   "frame_height": 24,
-  "columns": 3,
+  "columns": 8,
   "rows": 1,
   "frame_rate": 8,
   "scale": 2.0

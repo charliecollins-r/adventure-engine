@@ -357,8 +357,12 @@ def bribe(lines, paid_with):
     # walked to the pose's own spot first (Dec 24 2026): the tray's walk_to is now its reach spot, 85 units from the
     # slot pose, so paid at the tray he jumped to the slot; from the door's spot it is a step
     return [{"type": "traverse", "from_here": True, "path": [list(PAY_SPOT[:2])], "sprite_set": "walk", "facing": "right",
-             "then": one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
-                     + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)]}]
+             # his face stays at the glass until the last line is said (polish round 2: a 5 s delay took it away
+             # while his own "I smoke slow" still played)
+             "then": one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"),
+                     SEQ(BEAT_(lines[0], REM(paid_with), SF("bribed"), SCORE("bribe", 3)),
+                         *[BEAT_(l, after_voice=True) for l in lines[1:]],
+                         BEAT_(HIDE("dunleavy_face"), after_voice=True, wait=0.4), in_view=False)]}]
 
 SMOKE_SLOW = "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\""   # Dunleavy, once he's paid
 SHOES_MAGIC = "\"Listen to THAT. Mulvaney, you're a magician.\""

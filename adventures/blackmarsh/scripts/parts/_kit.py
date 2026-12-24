@@ -145,7 +145,8 @@ def zoom_on(focus, zoom, seconds=1.2):
 
 # Where Gus stands for things.
 AT_DOOR = (750, 645, "right")
-START = (620, 660)          # Gus's start spot in the cell: clear of the grille, so the grille reads first
+START = (575, 672)          # Gus's start spot in the cell: between the grille and the bowl, clear of both (polish round 2:
+                            # at (620, 660) he stood in front of the toilet, and a Look at it covered what he described)
 AT_GRILLE = (484, 660, "up")   # a step back from the wall: where he kneels to saw it and crawls in (Gus's second drawing)
 UNDER_ROOF = (465, 600, "up")
 AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the mirror, off the drain grate

@@ -237,7 +237,9 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
 # us, never up by the toilet). Shown exactly while the tray is (visible_with).
 add(obj("tray_slot", "Food Slot", "The food slot, open.", 796, 464, 152, 115, [],
         color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none", pass_through=True), visible_with="tray"))
-TRAY_SPOT = take_spot("take", (772, 430), "right")   # his hand on the tray on the open slot
+# his hand on the tray's near half, so he stands right of the bowl (polish round 2: from (684, 597) his seat was over
+# the toilet as he reached, as if he sat on it to take breakfast)
+TRAY_SPOT = take_spot("take", (830, 450), "right")
 add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 384, 140, 64, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
     # he eats at the slot side-on, facing it, then turns to face us as he talks (owner: never his back to us)
@@ -684,7 +686,7 @@ def goodbye_choices():
     Director asked for one (GOODBYE_HOLD), and he gets up only after "Tell the river I said hello." has hung there.
     One hand-built sequence per answer (kit.CH: no automatic talk), so chain_all leaves its timing alone; the lines
     keep their recorded takes (attached by exact text)."""
-    up = [HIDE("gus_kneel_talk"), STOP_HIDING]
+    up = [HIDE("gus_kneel_talk"), STOP_HIDING, STEP_OFF_BOWL]
     def said(label, deeds, *steps):
         beats = [BEAT_(M(label, speaker="Gus"), *deeds)]
         for line, wait, sound in steps:
@@ -715,18 +717,24 @@ def goodbye_choices():
 
 PIPE_QUIET = 20   # seconds after Preacher's first pipe scene before Dunleavy's yard call may come (the panel's round 11)
 
+# Up from a kneel at the bowl, he steps back and left of it, facing us (polish round 2: stood up where he knelt, his
+# figure overlapped the bowl, as if he sat on it)
+OFF_BOWL = (572, 664, "down")
+STEP_OFF_BOWL = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
+
+
 def stand_up(choice):
     """A dialogue answer that ends the kneeling-at-the-bowl pose."""
-    choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING] + choice["then"]
+    choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING, STEP_OFF_BOWL] + choice["then"]
     return choice
 
 add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 604, 370, 94, 202, [
     bend_spork("I lever it against the steel rim. The rim doesn't give. The spork does: folded flat, stiff as a screwdriver."),
     # the stash: behind the bowl, where the pipe goes into the wall (Kroll looks in toilets, not behind them)
     I("use_item", [M("I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them."),
-                   POSE_AT("gus_kneel_reach", 1.5, 1, REM("steel_mirror"), SF("mirror_stashed"))], item="steel_mirror"),
+                   POSE_AT("gus_kneel_reach", 3.4, 1, REM("steel_mirror"), SF("mirror_stashed"), then=[STEP_OFF_BOWL])], item="steel_mirror"),
     I("hand", [M("I fish the mirror out from behind the bowl. Damp, but it still throws the light."),
-               POSE_AT("gus_kneel_reach", 1.5, 1, ADD("steel_mirror"), SF("mirror_stashed", "false"))], [F("mirror_stashed")]),
+               POSE_AT("gus_kneel_reach", 3.0, 1, ADD("steel_mirror"), SF("mirror_stashed", "false"), then=[STEP_OFF_BOWL])], [F("mirror_stashed")]),
     *[I("use_item", M("Drop Shoes's radio in a toilet? He'd never forgive me. Neither would the radio."), item=x) for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
     I("use_item", M("Not down the pipe. Preacher can mail it, but it goes to him on the line, under the door."), item="danny_letter"),
     I("look", M("A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."), [ST("toilet", "full")]),
@@ -813,7 +821,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         stand_up(CH("That's all for now.", [M("\"Go with God, and go quiet.\"")], leave=True)),
     ]], return_=True)], [ST("toilet", "dry")]),
     I("use_item", held_pose("gus_kneel_bail", M("I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."),
-                            now=[SS("toilet", "dry"), SCORE("bail", 1)]),
+                            now=[SS("toilet", "dry"), SCORE("bail", 1)], late=[STEP_OFF_BOWL]),
       [ST("toilet", "full")], item="styrofoam_cup"),
     I("use_item", M("It's already dry."), item="styrofoam_cup"),
     I("use_item", M("I am not flushing my only roll of toilet paper. It has a destiny."), item="toilet_paper"),
@@ -876,7 +884,10 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
     I("hand", [KNOCK("left", "pipe_knock", SF("knocked"), then=[M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
     I("hand", [KNOCK("left", "pipe_knock", SF("knocked")), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
-], color=NAV, walk_to=(412, 566, "left")))   # at the bunk's head, side-on to the left wall he knocks (panel polish round 1: facing up, he knocked the back wall)
+# at the bunk's head on the floor's back edge, side-on to the wall he knocks (panel polish round 1: facing up, he
+# knocked the back wall; polish round 2: from (412, 566) his knuckles landed on the pillow, so it read as patting it;
+# from here they meet the bricks above the bunk's head)
+], color=NAV, walk_to=(410, 551, "left")))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach",

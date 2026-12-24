@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.45",
- "total_usd_est": 5.555,
+ "total_usd_est": 5.689,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -902,6 +902,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the crash room's fallen tops redrawn (round 20, the panel: the crossed pair read as an X of sticks, not treetops): four uneven treetops lying at angles, mostly leaf masses, pale splintered ends, a thorny vine; read at 84 game pixels wide, graded to the lane's shade, the ends warmed to ochre and a dithered shadow under them (build_sprites.py); first try. The first pile's raw is sprites/raw/source/fallen_tops_v1.png"
+  },
+  {
+   "out": "sprites/raw/nell_inbetween.png",
+   "prompt": "scripts/prompts/nell_inbetween.txt",
+   "refs": [
+    "sprites/raw/nell_poses.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "use": "Nell's in-betweens (Dec 24 2026, the owner: the kneel and reach popped straight from standing): her side stand (the scale), a half crouch (feet flat, knees bent, hands at her knees) and an arm half raised; read by build_sprites.py into nell_crouch / nell_reach_half, played as the first and last steps of every kneel and reach (build_adventure.py ease_poses); second try (the first drew a second kneel)"
   }
  ],
  "rejected": [
@@ -957,6 +969,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "why": "asked for a kapok trunk in the narrow strip: it drew a huge kapok and buttress over half the room and the water vine; re-prompted to stay inside the strip (tree ferns)"
+  },
+  {
+   "out": "sprites/raw/nell_inbetween.png",
+   "prompt": "scripts/prompts/nell_inbetween.txt (first wording)",
+   "refs": [
+    "sprites/raw/nell_poses.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "1:1",
+   "usd_est": 0.067,
+   "why": "asked for a half crouch and an arm half raised: it drew a second kneel (a knee on the ground) and the arm stretched fully up, three-quarter on; re-prompted once ('a HALF crouch, NOT kneeling: no knee touches the ground', the elbow at shoulder height, the hand no higher than her head)"
   }
  ]
 }
