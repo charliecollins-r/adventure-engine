@@ -150,8 +150,9 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
-Gus's second drawing (Dec 22 2026, the owner: "20% bigger", so he fits the rooms beside Shoes, Tank and the guards): he
-stands 146 game pixels (was 119), every sheet of his redrawn in Gemini on his first drawing's model with the cell count
+Gus's second drawing (Dec 22 2026, the owner: "20% bigger", so he fits the rooms beside Shoes, Tank and the guards): drawn
+146 game pixels (was 119) and, since Dec 23 2026 (the owner approved the size), read down to stand 126 beside the cast,
+under Tank's 139 and Kroll's 133 (`gus_v2.HEIGHT`). The size change is done; none is planned. Every sheet of his redrawn in Gemini on his first drawing's model with the cell count
 kept and read one cell a game pixel (`scripts/gus_v2.py`): idle, walk, the kneel, slot, mirror, hook, crawl, caught,
 take and the marsh's king; the bunk's six in-between poses (lie, elbow, swing, sit, push, rise) as edits of the cell
 painting itself, each made on the one before so getting up reads lie → standing in one motion; the grille's saw as an
@@ -259,7 +260,7 @@ his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and 
 cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
 dashboard). Open, all with the owner: a recorded theme and
-dawn cue, the next voice batch (the silent route lines and catch-alls). Agent, next: Gus 20% bigger (the owner's go, Dec 22 2026: the height audit found him about 60-80% of a 1.8 m man against the rooms' doors, bunk and fixtures). `setting.dev_skip` holds the milestones: the proof and the passwords
+dawn cue, the next voice batch (the silent route lines and catch-alls). Gus's size is settled (126 game px, Dec 23 2026; see Look and sound). Agent, next: re-run the six-segment proof before release (`make.py prove`; stale since the rounds 25-29 changes). `setting.dev_skip` holds the milestones: the proof and the passwords
 start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the package and copies each password's state in.
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:
@@ -280,8 +281,29 @@ The blows land and the faces read: Tank comes along his table with his fist cock
 (`chow_tank_swing`, `chow_tank_punch`: his own arm and fist from his standing frame); at night Kroll's face fills the food
 slot, cap, mirrored lenses and moustache (`kroll_slot_night`), not the window's sliver. The cornbread is answered from
 the end of Tank's table with a tray sliding down it to Tank, who nods. The Lights Out warning is a reach up on his toes
-under the cage; the ball bounces under his hands and he steps back beside it. The first meal's walk is one locked
+under the cage; the flat ball squashes under his hands (it never leaves the floor) and he steps back beside it. The first meal's walk is one locked
 moment straight to Tank's question (the stools line is cut, the radio's sax plays under Dunleavy's walk on that
 evening). "Thank you, Abel." gets Preacher's own moved answer. Food Fight and Extended Stay say no word three times
 (re-recorded by David). The marsh and yard beds no longer come round. After a code, the exit hints know the rooms the
 code's milestone has seen (`seen_views`).
+
+## Round 28 (Dec 24 2026): the independent panel's round 27
+
+Gus's mouth moves on every line said in a pose (mouths drawn by code for the take, the reach, the chin scratch, the
+crouch at the drain and the kneeling reach; lines over a pose with his back to us come after it, turned to us). The
+cornbread's tray is a real 30x9 tray starting under his hand. The flat ball squashes in place, no lift. Kroll at the
+night slot is graded to the torch with his cap brim, and a pixel-art push-in of 2x or more is drawn at a whole number.
+The Lights Out warning stands under the cage with a longer arm. The first meal's locked lines were cut at word gaps in
+their own takes (about 10 s shorter). Early clicks during the opening are held, then played; the moth is off the fan.
+
+## Round 29 (Dec 24 2026): the independent panel's round 28
+
+The first meal is no longer one locked stretch: Dunleavy's "You coming or not?" is a question the player answers
+(Gus's own "Coming." or "Not yet.", the second earning "That's not a question, first night"), and his tip about Tank is
+said in the hall over Gus's walk in toward the man it names. Kroll's slot face is read at twice the density (36x38,
+brim, lenses and moustache each their own pixels), graded deeper into the night with his torch warm from below, and the
+push-in is 3x, so the camera's clamp leaves the slot near the middle of the frame. The Lights Out death is staged as the
+warning is: the walk under the cage, the reach, the flash as the hand gets there. In the near miss he presses into the
+bowl's shadow in his low crouch, darker than the room, while the torch crosses the floor and the bunk over the line.
+Tank has his stack of cornbread, and the slid tray stays in front of him until Gus walks back. In the marsh the drone's
+loop ends low over him, under the tower's painted searchlight, and its own light comes down onto him and the king.

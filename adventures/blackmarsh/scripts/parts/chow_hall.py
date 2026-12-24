@@ -14,7 +14,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
     # one warning, then the death
     *same_as(I("hand", DLG("\"Done, Mulvaney?\"", [
         # said in the hall first; the steel is found, or the cell comes up, once his line is said (walk_back, shared.py)
-        walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
+        walk_back("Done. Walk me back.", [HIDE("cornbread_tray")], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
             # walked (the independent panel's round 24): he goes to the arch with the steel on him, it goes off as he
@@ -96,11 +96,12 @@ RUIZ_LESSON = [
 # The deal shown (the independent panel's round 26: the reach landed on the dish cart behind, and no tray moved): he
 # stands at the end of Tank's table (AT_TABLE: his hand on its top, side-on), and with his hand on it the tray slides
 # down the table to Tank (cornbread_tray, build_reactions.py: a steel tray and its square of cornbread, drawn in code),
-# then Tank nods (reactions.py SAID) as he says so. The tray is shown and hidden in the same move (hide_at_end), so no
-# state is left (a new meal each visit; nothing in the proof).
+# then Tank nods (reactions.py SAID) as he says so. Round 29 (the independent panel's round 28: the tray faded out as it
+# arrived): it stops in front of Tank, beside his stack (cornbread_stack, below), and stays for the meal; the walk back
+# to the cell puts it away (the detector's walk_back), so each visit starts with the table as it was.
 TRAY_FROM, TRAY_TO = (302, 546), (200, 530)    # the tray's bottom-centre under his hand (frame 1's hand at x 308), and in front of Tank
 def TRAY_SLIDE():
-    return [SHOW("cornbread_tray"), MOVE_OBJ("cornbread_tray", [TRAY_FROM, TRAY_TO], 0.9, hide_at_end=True, fade_out=0.4)]
+    return [MOVE_OBJ("cornbread_tray", [TRAY_FROM], 0), SHOW("cornbread_tray"), MOVE_OBJ("cornbread_tray", [TRAY_TO], 0.9)]
 
 def SLID():
     return [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
@@ -129,8 +130,8 @@ def tank_talk():
                 # one talk per branch (chain_all: a branch inside a talk holds one voiced line, and the Ruiz lesson is
                 # voiced since batch 7): the first meal's goes on to Ruiz
                 IF([F("chow_left", "2")], SLID() + copy.deepcopy(RUIZ_LESSON), SLID())]}])]),
-        # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
-        # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
+        # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him as he walked
+        # in (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
         # the blow lands (the independent panel's round 26: a fist thrown from a table-width away): Tank up (0.6 s),
         # his fist cocked, along the table to the end where Gus stands (TANK_COMES), then the punch as Gus buckles
         CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_standing"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.6), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
@@ -164,9 +165,13 @@ add(obj("tank_swing", "Tank", "A very large man, swinging.", TANK_SWING_X, TANK_
 _punch = add(obj("tank_punch", "Tank", "A very large man, punching.", TANK_PUNCH_X, TANK_EDGE_Y, 250, 206, [],
         color=PERSON, sprite=sp("chow_tank_punch", 125, 79, pass_through=True), visible_when=[F("tank_punch")]))
 _punch["layer"] = "front"
-# the cornbread's tray, slid down Tank's table (TRAY_SLIDE): shown only while it slides
+# the cornbread's tray, slid down Tank's table (TRAY_SLIDE): shown from the slide until he walks back to the cell
 add(obj("cornbread_tray", "", "", TRAY_FROM[0], TRAY_FROM[1], 60, 24, [], visible=False,
         sprite=sp("cornbread_tray", 30, 9, pass_through=True)))
+# Tank's stack of cornbread, between his hands on the table (his Look says it is there: build_reactions.py STACK);
+# always shown, clicks go through to Tank
+STACK_AT = (146, 528)
+add(obj("cornbread_stack", "", "", *STACK_AT, 30, 24, [], sprite=sp("cornbread_stack", 15, 9, pass_through=True)))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -223,23 +228,24 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
-# The first meal: the one table where nobody stares is across from Tank (Dunleavy's tip on the walk over named him);
+# The first meal: the one table where nobody stares is across from Tank (Dunleavy's tip, said as he walks in, names him);
 # Gus walks in from the door and on to the end of Tank's table, and Tank opens with the cornbread question. Round 26
 # (the independent panel: about 65 s locked from the showers' "Done" to Tank's question): the stools line that said
 # so again is cut (the walk shows it), and the walk to the table is the walk-in's own continuation, held as one locked
 # moment (SEQ locked: no click lands mid-walk), so the question comes about 3 s after the door.
 # The walk to Tank waits for his walk in from the door to end (WALK_IN_S: a traverse taken during the walk-in is dropped
-# by the player's walk-in, so he stood in the aisle while the game had him at the table), then the menu once he is
-# there (TO_TABLE_S, his walk from the door's arrival spot to the table's end).
+# by the player's walk-in, so he stood in the aisle while the game had him at the table); the menu waits for the tip,
+# which outlasts both walks (about 4.4 s) by several seconds.
 WALK_IN_S = 2.0
-TO_TABLE_S = 2.4
+# Round 29 (the independent panel's round 28: the meal's locked stretch): Dunleavy's tip (TANK_TIP, cell.py) is said
+# here, behind him in the doorway, as Gus walks in toward the man it names, and Tank's question waits for it.
 FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
-    BEAT_([]),
-    BEAT_({"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}, wait=WALK_IN_S),
-    BEAT_(tank_talk(), wait=TO_TABLE_S), locked=True)])]
+    BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"),
+          DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])),
+    after_said(TANK_TIP, tank_talk(), gap=0.3), locked=True)])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
@@ -262,8 +268,13 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
                                     "columns": 2, "anchor": [[32, 19], [32, 19]]})))
     add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
+    # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to
+    # the drone, so the drone's light read as pointed at the tower; round 29), in front of him, as painted (no grade)
+    _cone = add(obj("marsh_drone_cone", "", "", 774, 480, 140, 168, [], visible=False,
+                    sprite=sp("marsh_drone_cone", 70, 63, pass_through=True, filter="none")))
+    _cone["layer"] = "front"
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
-                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "gus_wade", "marsh_drone"],
+                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "gus_wade", "marsh_drone", "marsh_drone_cone"],
                   "hints": [H("You made it. Nothing left to do but stand in the water and watch the sun come up.")],
                   "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
                   "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn

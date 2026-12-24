@@ -242,7 +242,11 @@ SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shaked
 # proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
 KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
 DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
-DOOR_SLOT = (830, 330)    # the night door's food slot (kroll_slot, 365-405) with the window above it, for a push in
+DOOR_SLOT = (830, 385)    # the night door's food slot (kroll_slot, 367-405), for a push in
+# Round 29 (the independent panel's round 28: at 2x the camera's clamp left the slot at the frame's right edge, its face
+# about 110x90 px): at 3x the clamp lets the camera centre within 30 game units of the slot, and the face (read at twice
+# the density) fills about a sixth of the frame. A whole number, so the pixel-art camera stays on the grid.
+SLOT_ZOOM = 3
 CENTRE = (480, 360)
 LIGHTS_OUT = [
     *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
@@ -409,7 +413,7 @@ def count_off():
                    # round 25: the camera pushes in on the window as Kroll's face comes to it (a slit otherwise), then
                    # back out as his torch walks up the empty bunk
                    # round 26: his face at the food slot, not the window's 5-pixel slit (kroll_slot, build_reactions.py)
-                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2, 0.6), sound="kroll_round"),
+                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6), sound="kroll_round"),
                    STEP_(2.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
                    STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
@@ -467,17 +471,21 @@ def wet_fingers_warning(spork):
 # it slides back toward the door and fades. Bottom-centre points, 960x720.
 TORCH_IN = [(740, 690), (560, 668), (430, 640), (340, 540), (318, 423)]
 TORCH_OUT = [(318, 423), (430, 560), (600, 660)]
+NEAR_MISS_AT = (566, 640)   # where he crouches in the bowl's shadow for it (art.py gus_crouch_dark)
+NEAR_MISS_TORCH_S = 6.5   # the near miss's torch, door to the dummy's hair, over most of the line that walks it there (3.2 until round 29)
 def kroll_torch():
     return [IF([INV("cell_night"), ST("vent_grille", "half")], [IF([ST("bunk", "dummy")], [SEQ(
-        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, 3.2),
-              {"type": "start_hiding", "object": "gus_kneel_talk", "at": {"x": 560, "y": 612, "facing": "right"}},
-              SHOW("gus_kneel_talk"),   # round 20: without it he stood through the beat (the pose named, never drawn)
+        BEAT_(SOUND("kroll_round"), SHOW("kroll_face"), SHOW("torch_spot"), MOVE_OBJ("torch_spot", TORCH_IN, NEAR_MISS_TORCH_S),
+              # round 29: low and dark in the bowl's shadow (art.py gus_crouch_dark), the torch walked slow enough to be
+              # seen crossing the floor and the bunk as the line says it (round 20: the pose shown, not only named)
+              {"type": "start_hiding", "object": "gus_crouch_dark", "at": {"x": NEAR_MISS_AT[0], "y": NEAR_MISS_AT[1], "facing": "right"}},
+              SHOW("gus_crouch_dark"),
               M("Keys. Boots. I flatten myself into the dark beside the bowl. The torch hits the window and walks across the bunk... across the hair from the drain... and stops.", lock_input=True)),
         BEAT_(M(SLEEP_TIGHT, sfx="kroll_round", lock_input=True, speaker="Kroll"),
               after_voice=True, wait=0.5),
         BEAT_(HIDE("kroll_face"), MOVE_OBJ("torch_spot", TORCH_OUT, 0.9, hide_at_end=True, fade_out=0.6),
               M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
-        BEAT_(HIDE("gus_kneel_talk"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
+        BEAT_(HIDE("gus_crouch_dark"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
         [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
 
 # ── a death shown before its card ──

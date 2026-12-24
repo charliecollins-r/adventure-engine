@@ -217,16 +217,17 @@
     "item": "wrapped_blade"
    }
   ],
-  "wait": 30000,
+  "wait": 4500,
   "expect": {
-   "pose": "gus_kneel_talk",
+   "pose": "gus_crouch_dark",
    "hidden": [
     "gus_saw"
    ],
    "line": "Keys. Boots."
   },
-  "capture": "on_expect",
-  "clicks": true
+  "clicks": true,
+  "wait_for": "sprite:gus_crouch_dark",
+  "wait_for_ms": 30000
  },
  {
   "name": "yard-unbribed",
@@ -2525,6 +2526,50 @@
    }
   ],
   "wait": 3000
+ },
+ {
+  "name": "chow-tank-cornbread-slid",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chow_left",
+    "value": "1"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "It's your cornbread"
+   }
+  ],
+  "wait": 9000,
+  "expect": {
+   "visible": [
+    "cornbread_tray",
+    "cornbread_stack"
+   ]
+  },
+  "clicks": true
  },
  {
   "name": "chow-tank-stands",

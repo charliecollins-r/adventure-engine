@@ -247,7 +247,7 @@ def tank_swing():
 # lenses and moustache, read from his own whole-figure sheet (build_props.kroll_frames, his standing frame, on the
 # sheet's own grid: 5.375 raw px a game px) and lit by the night (the corridor's blue, his torch warm from below).
 NIGHT_SLOT = (406, 133, 424, 152)       # the night door's food slot, game px of cell_night.webp (x0, y0, x1, y1)
-KROLL_FACE_ROWS = (5, 18)               # his figure's rows from above the lenses to the moustache's foot
+KROLL_FACE_ROWS = (5, 21)               # his figure's rows from above the lenses to the chin (18, the moustache, until round 29)
 # Round 27 (the independent panel: warm daylight skin in the blue night, the cap cut off): the face is graded by the
 # night cell's own sprite_filter (the CSS chain Gus walks the night cell under, worked in code: brightness, saturate,
 # sepia, hue-rotate), then only the bottom rows warmed a little by his torch from below; his duty cap (the showers'
@@ -256,6 +256,10 @@ KROLL_FACE_ROWS = (5, 18)               # his figure's rows from above the lense
 NIGHT_FILTER = (0.62, 0.7, 0.2, 185)    # cell_night's sprite_filter (parts/setting.py): brightness, saturate, sepia, hue
 KROLL_CAP, KROLL_BRIM = (74, 92, 88), (30, 38, 40)   # shower_kroll's cap green-grey, and the brim's shadow
 KROLL_NIGHT = np.array([0.62, 0.68, 0.9])   # the other half: his own colours in the corridor's blue
+# Round 29 (the independent panel's round 28: crisp at the 2x push-in but still a smudge, 18x19 game px): read at
+# twice the game's density, like the day faces at the door window (metadata.lint.fine_sprites), so the slot holds a
+# 36x38 face at scale 1.0: brim, lenses and moustache each get their own pixels.
+SLOT_DENSITY = 2
 
 
 def css_filter(rgb, brightness, saturate, sepia, hue):
@@ -282,11 +286,12 @@ def css_filter(rgb, brightness, saturate, sepia, hue):
 def kroll_slot():
     import build_props as bp
     sys.argv = sys.argv[:1]
+    D = SLOT_DENSITY
     ka, frames = bp.kroll_frames()
     img, at = frames[0]
-    fig = bp.shrink(img, ka, 1 / 5.375, at)
-    bg = np.asarray(Image.open("backgrounds/cell_night.webp").convert("RGB"))[2::4, 2::4].astype(int)
-    x0, y0, x1, y1 = NIGHT_SLOT
+    fig = bp.shrink(img, ka, D / 5.375, at)
+    bg = np.asarray(Image.open("backgrounds/cell_night.webp").convert("RGB"))[4 // D // 2::4 // D, 4 // D // 2::4 // D].astype(int)
+    x0, y0, x1, y1 = (v * D for v in NIGHT_SLOT)
     region = bg[y0:y1, x0:x1]
     # the slot's opening: the light panel inside its dark frame (the painting's flat hatch, flood-filled from its middle)
     from scipy import ndimage
@@ -294,18 +299,22 @@ def kroll_slot():
     lab, _ = ndimage.label(light)
     hole = lab == lab[(y1 - y0) // 2, (x1 - x0) // 2]
     out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-    out[hole] = (16, 18, 30, 255)                                    # the dark corridor behind the open slot
-    r0, r1 = KROLL_FACE_ROWS
-    head = fig[r0:r1 + 1]
+    out[hole] = (12, 14, 26, 255)                                    # the dark corridor behind the open slot
+    r0, r1 = (v * D for v in KROLL_FACE_ROWS)
+    head = fig[r0:r1 + D]
     cols = np.nonzero(head[..., 3].any(0))[0]
     head = head[:, cols.min():cols.max() + 1].copy()
-    lit = 0.5 * css_filter(head[..., :3], *NIGHT_FILTER) + 0.5 * head[..., :3] * KROLL_NIGHT   # half the room's grade
-    warm = np.clip(np.linspace(-0.4, 1.0, head.shape[0]), 0, 1)[:, None, None] * np.array([46, 26, 4])   # his torch, from below
+    # the night's grade (round 29: mostly the room's filter, the blue corridor on the rest), dark at the brow and lit
+    # warm from below by his own torch: the classic under-lit face
+    t = np.linspace(0, 1, head.shape[0])[:, None, None]
+    lit = (0.7 * css_filter(head[..., :3], *NIGHT_FILTER) + 0.3 * head[..., :3] * KROLL_NIGHT) * (0.62 + 0.5 * t)
+    warm = np.clip(t * 1.4 - 0.35, 0, 1) ** 1.3 * np.array([70, 40, 6])
     head[..., :3] = np.clip(lit + warm, 0, 255).astype(np.uint8)
     solid = head[..., 3] > 0
     cap, brim = css_filter(np.array([KROLL_CAP]), *NIGHT_FILTER)[0], css_filter(np.array([KROLL_BRIM]), *NIGHT_FILTER)[0]
-    head[0][solid[0]] = (*cap.astype(np.uint8), 255)
-    head[1][solid[1]] = (*brim.astype(np.uint8), 255)
+    for r in range(D):
+        head[r][solid[r]] = (*cap.astype(np.uint8), 255)
+        head[D + r][solid[D + r]] = (*brim.astype(np.uint8), 255)
     hy, hx = np.nonzero(hole)
     oy = hy.min()                                                   # the cap at the opening's top
     ox = (hx.min() + hx.max() + 1) // 2 - head.shape[1] // 2
@@ -313,8 +322,8 @@ def kroll_slot():
     _over(face, head[: out.shape[0] - oy], ox, oy)
     keep = hole & (face[..., 3] > 0)
     out[keep] = face[keep]
-    S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0)
-    return out.shape, ((x0 + x1) / 2 * 2, y1 * 720 / 270)
+    S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0 / D)
+    return out.shape, ((x0 + x1) / 2 * 2 / D, y1 * 720 / 270 / D)
 
 
 # The cornbread's tray slid across Tank's table (the independent panel's round 26: the deal was told over a reach at
@@ -334,14 +343,35 @@ TRAY_INK = {"o": (44, 52, 58), "W": (214, 222, 222), "l": (176, 186, 188), "m": 
             "y": (178, 118, 40), "Y": (236, 188, 84), "c": (150, 98, 34), "s": (140, 148, 150)}
 
 
-def cornbread_tray():
-    f = np.zeros((len(TRAY), len(TRAY[0]), 4), np.uint8)
-    for y, row in enumerate(TRAY):
+# Tank's stack (the independent panel's round 28: "a stack of cornbread in front of him donated by everyone with sense",
+# and his table was bare): three squares of the tray's cornbread piled a pixel off true, a top face and each square's
+# side with a darker seam between them, in the same inks. Stateless, always on his table (parts/chow_hall.py).
+STACK = ["...cYYYYYYYc...",
+         "..cYYYYYYYcy...",
+         ".cYYYYYYYcyy...",
+         ".yyyyyyyyyyyc..",
+         ".cccccccccccc..",
+         "..yyyyyyyyyyyy.",
+         "..cccccccccccc.",
+         ".yyyyyyyyyyyy..",
+         ".cccccccccccc.."]
+
+
+def _ink(rows):
+    f = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch in TRAY_INK:
                 f[y, x] = (*TRAY_INK[ch], 255)
+    return f
+
+
+def cornbread_tray():
+    f = _ink(TRAY)
     S.save_sheet([f], "sprites/cornbread_tray.png", frame_rate=0, scale=2.0)
-    return f.shape
+    stack = _ink(STACK)
+    S.save_sheet([stack], "sprites/cornbread_stack.png", frame_rate=0, scale=2.0)
+    return f.shape, stack.shape
 
 
 # The flat basketball, dribbled (the independent panel's round 26: the crouch over it played and the ball never moved):

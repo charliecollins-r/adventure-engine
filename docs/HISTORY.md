@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, panel round 28's fixes
+
+An independent five-reviewer panel at a679fa4 (`reviews/blackmarsh/round-28.json`) averaged 9.32 (critic 9.35, player 9.35, designer 9.35, director 9.3, builder 9.25; the polish lead's 9.15 kept apart), none ready against the 9.4+ goal. Its fixes:
+
+- **The first meal's lock** (about 45 s with no click from "Done. Take me back." to Tank's question): Dunleavy's "You coming or not?" is now a question the player answers (`parts/cell.py` `forced_chow`: the slot bangs, the slip if it came today, then a `show_dialogue` with Gus's own recorded "Coming." and "Not yet."). The meal is counted and the slip read in the answer, so a dialogue that can't be left without one, or a save restored while it is open, leaves the evening as it was (the door, bunk and blanket still call him). "Not yet." earns "That's not a question, first night. Hands through the slot." Tank's tip is said in the hall by Dunleavy over Gus's walk in toward Tank (`parts/chow_hall.py` `FIRST_MEAL`: the walk starts after the walk-in, inside a `delay_then`, and Tank's question waits for the tip's voice). Two stretches, about 20 s and 22 s, with a click between. `route.json` answers "Coming."; `chow_paths.py` answers on all 13 ways ("Not yet." on the refused and dawdled days): 13 of 13 reach the hall. No credits.
+- **Kroll's slot face** (`build_reactions.py` `kroll_slot`): read at twice the game's density (`SLOT_DENSITY` 2: 36x38 at scale 1.0, his rows to the chin), graded mostly by the night's filter, dark at the brow and warm from below by his torch; `metadata.lint.fine_sprites` lists it. The push-in is 3x on `DOOR_SLOT` (830, 385) (`SLOT_ZOOM`), so the camera's clamp leaves the slot near the frame's middle (it sat at the right edge at 2x).
+- **The Lights Out death** walks to `UNDER_CAGE` as the warning does and opens with the `reach_up` set, the flash and shake on its frame 1, then the collapse (`lights_out()`, `LIGHTS_OUT_STEPS`).
+- **The near miss** ("I flatten myself into the dark beside the bowl"): his low crouch, `gus_crouch_dark` (the `gus_crouch` sheet under a filter half as bright as the night room's, at `NEAR_MISS_AT` in the bowl's shadow, its mouth drawn by `build_gus_talk.py`), and the torch walked over 6.5 s (`NEAR_MISS_TORCH_S`, was 3.2) so it is seen crossing the floor and the bunk over the line. The tour stop shoots it mid-line (`wait_for` the crouch).
+- **Tank's cornbread**: a stack of three squares in front of him (`cornbread_stack`, drawn in code, always on, clicks through to Tank), and the slid tray stays where it lands until the walk back to the cell puts it away. A new tour stop, `chow-tank-cornbread-slid`.
+- **The marsh drone's light**: the painted tower searchlight ran to the drone, so its light read as aimed at the tower. The drone's loop now ends low over Gus, under the beam (`DRONE_DIP`), and its own light comes on down over him and the king (`build_marsh.py` `drone_cone`: a dithered cone on the game grid, drawn in front of him, no grade); the win cards show the drone at its dip with the light.
+- **design.md**: Round 28 and Round 29 sections, the ball's squash, and Gus's size settled at 126 game px (no change planned).
+
+The proof's six segments stay stale (logic changed: the first meal's question, the tray's visibility) and wait for the release run. Validator `--showcase --strict` 0 errors; the route wins with 163 steps.
+
 ## Dec 24 2026: Blackmarsh, panel round 27's fixes
 
 An independent five-reviewer panel at b841f1d (`reviews/blackmarsh/round-27.json`) averaged 9.28 (critic 9.3, player 9.35, designer 9.3, director 9.25, builder 9.2; the polish lead's 9.1 kept apart), every score over 9 and none ready against the 9.4+ goal. Its fixes:

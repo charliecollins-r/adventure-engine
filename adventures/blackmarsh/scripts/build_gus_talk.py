@@ -52,6 +52,9 @@ POSES = {
     # the mirror pushed behind the bowl: three frames, profile to the right; the middle one leans in (the independent
     # panel's round 27: 22 lines were said over poses with his mouth shut, Ground Rule 27)
     'gus_kneel_reach': (98, 123, [(67, 25), (69, 25), (67, 25)], 2),
+    # crouched low at the door's gap, and pressed into the dark beside the bowl as Kroll's torch goes by (round 29: the
+    # near miss's line was said over a lit kneel; art.py gus_crouch_dark wears this overlay under its darker filter)
+    'gus_crouch': (91, 128, [(67, 55)], 2),
 }
 # his own sprite sets that face us or side-on, said over (the take, the reach, the chin scratch, the crouch at a drain:
 # parts/reactions.py wires each set's talk_overlay); the sets drawn from behind (take_up, saw_up, the grille's lift)

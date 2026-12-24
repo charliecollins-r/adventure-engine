@@ -73,12 +73,14 @@ LINES_AFTER = [IF([HAS("white_king")],
                   [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
                                           [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low
-DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 192), (715, 204), (612, 190), (650, 214), (700, 226)]
+# round 29: it ends low over him, under the tower's painted beam (build_marsh.py DRONE_DIP), and its light comes on
+DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 192), (715, 204), (612, 190), (680, 250), (770, 312)]
+DRONE_LIGHT = [SHOW("marsh_drone_cone")] if MARSH else []
 # the first line (voiced) as the marsh comes up and the drone circles; the rest after its voice (the marsh has no way out)
 # he wades out with his back to us (gus_king) and turns to us as he starts to speak (gus_wade: round 25)
 TURN_TO_US = [HIDE("gus_king"), SHOW("gus_wade")] if MARSH else []
 ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), *TURN_TO_US, LINE_OUT),
-                    BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
+                    BEAT_(*DRONE_LIGHT, *LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (336, 592, "up")   # in the arch, behind the open leaf: where the walk out through the gate starts
 # Where he saws the padlock and walks up to the gate from: right of the open leaf's free end (the leaf reaches x 457 at
 # its foot, build_state_sprites.py), outside its sweep (GATE_SWEEP in sound.py), facing the lock. Round 20.
