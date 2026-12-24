@@ -205,10 +205,53 @@ def no_key_blue(cell):
     return c
 
 
+def no_spill(cell):
+    """Polish round 1 (the panel: saturated teal cells on the khaki shirt's sides and sleeves, 37 on the walk sheet, read
+    as key spill under the jungle's warm light): a teal pixel (green over red, blue near red) with two or more khaki
+    shirt neighbours takes their khaki a shade down (the shadowed side it sat in), repeated so a cluster fills in from
+    its rim. The trousers' own teal shade has olive neighbours, not khaki, and stays. Alpha is untouched."""
+    c = np.array(cell, copy=True)
+    k8 = np.ones((3, 3)); k8[1, 1] = 0
+    for _ in range(6):
+        rgb = c[..., :3].astype(int); a = c[..., 3] > 0
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        kh = a & (r > 120) & (g > 100) & (r >= g - 4) & (g > b + 15) & (r - b < 110)
+        te = a & (g > r + 10) & (b >= r - 6) & (g + b > 90)
+        m = te & (ndimage.convolve(kh.astype(int), k8, mode='constant') >= 2)
+        if not m.any():
+            break
+        for y, x in zip(*np.nonzero(m)):
+            ys, xs = slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2)
+            c[y, x, :3] = np.clip(rgb[ys, xs][kh[ys, xs]].mean(0) * 0.82, 0, 255).astype(np.uint8)
+    return c
+
+
+def no_key_holes(cell):
+    """Polish round 1 (the panel: on the kneel, dark #18141e fills between thigh and forearm read as holes): `read`
+    fills the figure's holes so its dark details stay, and `fringe` turns the key blue left in them to OUTLINE, so a
+    gap between an arm and the body came out a solid dark patch. A patch of exactly OUTLINE (6+ cells, touching no
+    transparent pixel) is such a gap: its inside is cleared, its rim kept as the arm's and body's outline there."""
+    c = np.array(cell, copy=True)
+    a = c[..., 3] > 0
+    plus = [[0, 1, 0], [1, 1, 1], [0, 1, 0]]
+    ol = a & np.all(c[..., :3] == OUTLINE, axis=-1)
+    outside = ndimage.binary_dilation(~a, structure=plus)
+    lab, n = ndimage.label(ol)
+    for i in range(1, n + 1):
+        blob = lab == i
+        if blob.sum() >= 6 and not (blob & outside).any():
+            c[ndimage.binary_erosion(blob, structure=plus), 3] = 0
+    return c
+
+
+def clean(c):
+    return no_key_holes(no_spill(no_key_blue(c)))
+
+
 def save(cells, name, **kw):
     if name.startswith('nell_'):
-        cells = ([[no_key_blue(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple))
-                 else [no_key_blue(c) for c in cells])
+        cells = ([[clean(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple))
+                 else [clean(c) for c in cells])
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
