@@ -49,6 +49,22 @@ The Polish Lead's first solo round on the Marguerite (9.0, not ready) found Blac
 - **Told deeds**: the net is sawn on screen (three `grab_float` strokes with a cut on each, the net letting go on the last and drifting off in front of her, `net_drift` on the front layer, from `NET_SPOT`); at the biscuit tin she steps in from her spot to the kneel and back out (her stand spot stays clear of the tin so a click reaches it; the pose no longer jumps her 26 units). The turtle's brass button lies clear of the funnel's new stand spot.
 
 Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_sprites.py`, `make.py` (tour stops filmed and played by clicks), `sprites/ida.json`, `sprites/ida_strike_*.png`, `audio/voice/marks.json`, `adventure.json`, `client/src/engine/types.ts`, `client/src/components/AdventurePlayer.tsx`, `tools/schema-keys.json`, `tools/lint/wearable_anchor.py`, `wearable-anchor.mjs`, `docs/ADVENTURE_SCHEMA.md`.
+## Dec 24 2026: Halfmoon Ledge, polish round 1 (every deed on his hands)
+
+The Polish Lead, run alone at d44019d, scored The Light at Halfmoon Ledge 8.6: two climax duties and both kipper deeds told with no hand moving, the wick pulled from thin air, the cat reach holding a wick he didn't have, the win sitting about 13 s wordless before its card. Fixed in the generator and one new art script, no new pictures and no paid generation:
+
+- The trim and the fit are his reach into the lens's open door, held for the line, the deed on the pose's second step (`AT_LAMP`); the pour and the strike already were.
+- The plate's Hand is a reach from a spot that puts his hands on the kipper (`PLATE_SPOT`); the stove's kipper is laid on the stove top (`kipper_on_stove`, a steam drift on `kipper_warming`), held for the line, and taken back up warm with a second reach that turns the item (`transform_item` in the pose's `then`, so a cut-short pose still turns it).
+- The wick box: his kneel 45 units nearer (`BOX_HANDS`), so his hands land on its lid, and the lid stands open while he kneels (`wick_box_open`, drawn in code from the painting's own wood by `scripts/build_deeds.py`); the cat's Hand and Move kneel with empty hands (`kneel_reach`, the sheet without its wick frame).
+- Every kneel's stoop is one frame at 6 fps (`KNEEL_SEQ` [0, 1, 1, 2], `DEED_FRAME` 3): a third of a second on the squat read as a stumble.
+- The cat moment: he stands back right of the dish (`CAT_STEP_BACK`) and the leap arcs left of and above him (it ran through his shoulders); the eating cat 10 units left, his head in the dish.
+- The stove's Hand, the wet matches and the dry matches are each held on his reach for their line (talking to us there, the stove's curved leg read as a horn in his hand); the coat hook's spot moved clear of the leg; the matches still dry about 15 s after the click.
+- The win: the held reach 2.4 s (was 4.2) with the schooner's going-about frames fitted into it, the payoff cutscene 4.8 s, ending as she leaves the frame (was 7.0 with an empty sea): the card about 8.5 s after the click.
+- Into the watch room he comes up at the stairwell's lip and steps onto the boards as the picture comes up (`WATCH_STEP_IN`), the first line said after the fade, never over black.
+- The opening's camera settles on the dark shot's framing (zoom 1.0) before the dissolve, so rocks and horizon don't double; the bright sea mid-dissolve is the caption band lifting between lines.
+- Checked and not changed: the twine and the oil can are sprite objects, clicked on their drawn sprite (and the twine's 36-unit pad), not on a top-left box from `position`/`size`; `play.cjs --mouse` reaches both.
+
+Tour stops `plate-reach`, `kipper-on-stove` and `trim-reach` added, `pose-kneel-box` expects the open lid, `cat-growl`/`cat-heavier` expect `kneel_reach`. Left for the owner: recorded footsteps (ElevenLabs), a low reach for the matchbox (one Gemini pose sheet). A lesson in the First-Try Checklist (Staging and payoff). Files: `adventures/halfmoon-ledge/scripts/build_adventure.py`, `scripts/build_deeds.py` (new), `scripts/make.py`, `scripts/README.md`, `scripts/playthrough/tour.json`, `design.md`, `sprites/prop_box_open.png`, `adventure.json`.
 
 ## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
 
