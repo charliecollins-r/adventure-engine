@@ -3087,9 +3087,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [endKey, gameOverResult?.sound, adventure, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
-  // full screen: a conversation's menu waits while its own speaker's caption is still up (dialogueHold.ts)
-  const menuHeld = !!dialogue && fullscreen && menuWaits(dialogue.portrait,
-    engine.getMessages().map((m) => ({ portrait: engine.getPortrait(m), speaker: engine.getSpeaker(m) })));
+  // full screen: a conversation's menu waits while any line's caption is still up, whoever says it (dialogueHold.ts);
+  // only a captioned line (lineKey) holds it, since that caption is sure to leave on its own
+  const menuHeld = !!dialogue && fullscreen && !!lineKey && menuWaits(
+    engine.getMessages().map((m) => ({ portrait: engine.getPortrait(m), speaker: engine.getSpeaker(m), text: m })));
   const activeWidget = engine.getActiveWidget();
   // the line beside an open widget fits the room left of its panel as drawn (a keypad with its reference beside the
   // keys is wider than a plain one), so it never runs over the panel's edge
