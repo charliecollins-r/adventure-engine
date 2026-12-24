@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick } from './heldClick';
+import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from './heldClick';
 
 const held = { objectId: 'machete_tin', verb: 'hand', viewId: 'crash', at: 1000 };
 const now = { viewId: 'crash', gameOver: false, inputLocked: false, overlay: false, coop: false, walking: 'none' as const, ms: 2000 };
@@ -71,5 +71,23 @@ describe('a click on the hero himself during a staged moment or a scripted walk'
     expect(heroClickIsEmpty({ ...base, objectId: 'hull' })).toBe(false);     // a thing is still held (holdsForMoment)
     expect(heroClickIsEmpty({ ...base, heroObject: undefined })).toBe(false);
     expect(heroClickIsEmpty({ ...base, coop: true })).toBe(false);
+  });
+});
+
+// round 19: real clicks on the stern hull through the climax were held and its Look said after "Teo, I'm coming up."
+describe('thingClickIsEmpty', () => {
+  const base = { locked: true, coop: false, exit: false, opening: false };
+  it('a thing clicked mid-moment only skips the line (never held, never answered after)', () => {
+    expect(thingClickIsEmpty(base)).toBe(true);
+  });
+  it('a way out is still held and taken once the moment ends', () => {
+    expect(thingClickIsEmpty({ ...base, exit: true })).toBe(false);
+  });
+  it("the opening still holds a thing's click and answers it after (Follow the Water's round 22: the tin)", () => {
+    expect(thingClickIsEmpty({ ...base, opening: true })).toBe(false);
+  });
+  it('not outside a moment, never in a shared game', () => {
+    expect(thingClickIsEmpty({ ...base, locked: false })).toBe(false);
+    expect(thingClickIsEmpty({ ...base, coop: true })).toBe(false);
   });
 });

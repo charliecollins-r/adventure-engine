@@ -1,7 +1,7 @@
 {
   "file": "sprites/tenant_crab.png",
   "frame_width": 16,
-  "frame_height": 13,
+  "frame_height": 15,
   "columns": 3,
   "rows": 1,
   "frame_rate": 4,

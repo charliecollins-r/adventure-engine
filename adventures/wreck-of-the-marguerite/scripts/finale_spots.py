@@ -30,5 +30,10 @@ ZOOM = 1.25
 # 206) ends above the launch's funnel tip (216) and Ida's boots (627) are still in at its foot (643); the frame's right
 # edge on the room's (960), the furthest left it can go, puts Sully (x about 877) 11% in from the right, clear of the tab
 # (he can't come further in: the room ends 83 units past him, and the launch can't move left onto the Edison's horn)
-CAP_FOCUS = (604, 377)
-CAP_ZOOM = 1.35
+# Round 19 (the director: a two-line caption, Sully's "He pulled me out of the stokehold...", covered the launch's
+# funnel): a two-line box ends a quarter of the way down the screen (180 of 720 at 1280x720), and the funnel's tip is
+# at about y 182 in the room, Ida's boots at about 624. At 1.15 (626 units tall) on 325 the tip shows at about 188 on a
+# 720 screen, under the box, and the boots at about 704, inside the foot; its right edge on the room's (960) keeps
+# Sully clear of the tab (filmed at 1280x720 and 1920x1080: playthrough-out tour `win-finale-film`)
+CAP_FOCUS = (576, 325)
+CAP_ZOOM = 1.15

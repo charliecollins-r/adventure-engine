@@ -50,3 +50,14 @@ test('a line in the room after the moment that is not one of its own is a click 
 test('the moment\'s own lines after it, then she leaves by the held way out: ok', () => {
   assert.equal(strayAfterMoment([S('stern', false, "His name. Teo, I'm coming up."), S('funnel', false, 'The funnel.')], 'stern', LOCKED), null);
 });
+
+// round 19: real clicks on the stern hull were held through the climax and its Look said after it, gone stale
+const { WALK_AWAY_ALSO } = require('../playthrough/play.cjs');
+test('a walk-away clicks a thing that is no way out too (the real mouse on the stern hull)', () => {
+  assert.ok(WALK_AWAY_ALSO.includes('thing'));
+  assert.deepEqual(WALK_AWAY_ALSO, ['empty', 'self', 'hero', 'thing']);
+});
+test("a thing's Look said after the moment is a click answered late", () => {
+  const r = strayAfterMoment([S('stern', false, "His name. Teo, I'm coming up."), S('stern', false, "Sully's charge, on her plates. You could play it, if you had something to say.")], 'stern', LOCKED, ["His name. Teo, I'm coming up."]);
+  assert.match(r.error, /answered "Sully's charge/);
+});

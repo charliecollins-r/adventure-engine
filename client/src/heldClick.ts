@@ -53,6 +53,18 @@ export function heroClickIsEmpty(now: { objectId: string; heroObject?: string | 
   return !now.coop && !!now.heroObject && now.objectId === now.heroObject && (now.locked || !!now.walkLocked);
 }
 
+/** Is a click on a thing (not the hero, not a way out) made while a staged moment plays an empty click? Then it only
+ *  skips the line being said and is never held or replayed (the Marguerite's round 19: real clicks on the stern hull
+ *  through the climax were held and the hull's Look said 0.5 s after "Teo, I'm coming up.", a line gone stale with
+ *  the charge lifted). A way out (`exit`: a Move that leads out, clicked with any verb but Look or Talk) is still held
+ *  and taken once the moment ends: that is a player who means to leave. The opening is the one moment that holds a
+ *  thing's click too (`opening`: no action of the player's has run yet this game, or a playable prologue still
+ *  plays): Follow the Water's round 22 held an early Look on the tin through her waking lines and answered it after,
+ *  which a player who clicked before the game began expects. Never in a shared game: the host orders the clicks. */
+export function thingClickIsEmpty(now: { locked: boolean; coop: boolean; exit: boolean; opening: boolean }): boolean {
+  return now.locked && !now.coop && !now.exit && !now.opening;
+}
+
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */
 export const HELD_CLICK_MS = 8000;
 

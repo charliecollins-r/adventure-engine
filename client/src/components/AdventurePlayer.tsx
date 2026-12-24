@@ -11,7 +11,7 @@ import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
-import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick } from '../heldClick';
+import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -1618,9 +1618,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     prevItemCount.current = count;
   });
 
+  /** Has an action of the player's run yet this game? Until it has, a locked moment is the opening's, which holds a
+   *  click on a thing and answers it after (heldClick.ts `thingClickIsEmpty`). */
+  const playerActedRef = useRef(false);
   /** Run an interaction now (also used when a walk arrives). */
   const runInteraction = useCallback(
     (objectId: string, verb: string, itemId?: string) => {
+      playerActedRef.current = true;
       if (!engine.isGameOver()) undoRef.current = engine.snapshot();
       const invBefore = new Set(engine.getInventory().map((i) => i.id));
       if (verb === 'use_item' && itemId) engine.interact(objectId, 'use_item', itemId);
@@ -2127,6 +2131,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       // A staged moment still playing (an opening's lines said sitting down, engine.isLockedMoment()): a click that
       // would move him is held and played once the moment is over, never run in a pause between its lines (heldClick.ts)
       if (!stamp && !coopRef.current && engine.isLockedMoment()) {
+        // a click on a thing mid-moment only skips the line: never answered after it, with a line gone stale (round 19).
+        // A way out is still held; so is anything in the opening, before the player's first action (heldClick.ts)
+        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening: !playerActedRef.current || prologueRef.current.active,
+          exit: engine.isExit(objectId) && verb !== 'look' && verb !== 'talk' && !itemId })) {
+          skipTalk(true);
+          return;
+        }
         const from = drawnAt() ?? undefined;
         const movesHero = walkableNow() && !engine.actsInPlace(objectId, verb, itemId)
           && (verb === 'look' ? !!engine.getLookApproach(objectId, from) : verb === 'talk' ? !!engine.getTalkApproach(objectId, from) : true);

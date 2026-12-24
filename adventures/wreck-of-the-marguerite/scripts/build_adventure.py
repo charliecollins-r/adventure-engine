@@ -1110,10 +1110,25 @@ CHARGE_CUT = HAZARD('charge_warned',
                      "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
                      staging=lambda card: DIE_POSE('blast', card, lead=[CUE('flash'), CUE('shake', seconds=1.2),
                                                                         *SFX('intro_crash')]))
+# The stern after the climax (round 19: the hull still said "You could play it, if you had something to say."). New
+# words in Ida's voice (batch v13, audio/voice/source/v13, attached by exact text from voices.json).
+STERN_AFTER = {
+    'hull_look': "Her counter, iron under the weed, and nothing lashed to it now. She's said all she needed to.",
+    'hull_card': "Said, and heard. The card can ride home in my bag.",
+    'sully_look': "Sully Corbett, pointing up the line. He's done arguing with iron.",
+    'sully_talk': "No use shouting through copper. I lift my glove, and he points up the line again.",
+    'sully_hand': "He points up the line, firmer. Go on, girl. I'm going.",
+    'sully_item': "Not down here. Whatever I have for him can wait for the sunlight.",
+    'lashings_look': "Where the charge sat under her screws: two loose lashings, and nothing in them now.",
+    'lashings_hand': "Only rope left there. Sully carried the crate off her plates himself.",
+}
 stern_objs = [
     obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
         I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
                       "under the screws."), [PHASE('dusk'), NF('charge_lifted')]),
+        # round 19 (the critic and the designer): once the charge is lifted her counter has had its say; "if you had
+        # something to say" went stale after the climax. Captions until the owner's next batch (STERN_AFTER below).
+        I('look', SAY(STERN_AFTER['hull_look']), [F('charge_lifted')]),
         I('look', SAY("Her counter, iron under the weed, ringing faintly when the swell knocks the rudder. You could play it, if you had something to say.")),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
         U('hammer', SAY("Morse. I know S-O-S and not much else. There must be a Morse card in the wireless "
@@ -1128,6 +1143,7 @@ stern_objs = [
                              "but every one of them true."), *MORSE_SEQ],
           [PHASE('dusk'), NF('charge_lifted'), F('morse_card_f3'), HAS('hammer')]),
         U('morse_card', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted'), HAS('hammer')]),
+        U('morse_card', SAY(STERN_AFTER['hull_card']), [F('charge_lifted')]),
         U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
     ], walk_to=(480, 560, 'up'), look_range=False),
     obj('screws', 'Screws', 'The two bronze screws.', 515, 140, 305, 420, [
@@ -1162,7 +1178,19 @@ stern_objs = [
         fallbacks={'use_item': SULLY_ITEM}),
     prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
     prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
-    prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
+    # round 19: Sully pointing up the line after the climax answers too (he was a pass-through picture, so a click
+    # on him fell through to the stale hull)
+    obj('sully_point', 'Sully Corbett', 'Sully Corbett, pointing up the line.', 0, 0, 1, 1, [
+        I('look', SAY(STERN_AFTER['sully_look'])),
+        I('talk', SAY(STERN_AFTER['sully_talk'])),
+        I('hand', SAY(STERN_AFTER['sully_hand'])),
+    ], sprite=S('sully_point'), visible=False, walk_to=(560, 600, 'right'), look_range=False, talk_range=False,
+        fallbacks={'use_item': STERN_AFTER['sully_item']}),
+    # where the charge was lashed, once it has gone up (round 19): a click there used to fall through to the screws
+    obj('charge_lashings', 'Empty lashings', 'Where the charge was lashed.', 672, 430, 56, 48, [
+        I('look', SAY(STERN_AFTER['lashings_look'])),
+        I('hand', SAY(STERN_AFTER['lashings_hand'])),
+    ], walk_to=(560, 600, 'right'), look_range=False, visible_when=[F('charge_lifted'), GONE('charge')]),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 300, 150, 400),
              (290, 640, 'left'), [VIEW('funnel', at=(735, 620))], "Forward, to the funnel."),
 ]
@@ -3403,7 +3431,7 @@ for o in adventure['objects']:
     if o['id'] in EVERY_ITEM:
         answered = {i.get('item') for i in o['interactions'] if i.get('verb') == 'use_item'}
         o['interactions'] += [U(it_['id'], EVERY_ITEM[o['id']]()) for it_ in items if it_['id'] not in answered]
-FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330), 'sully_charge': (640, 600),
+FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330), 'sully_charge': (640, 600), 'sully_point': (640, 600),
         'watch': (660, 645), 'safe_open': ANCHOR('safe_open'), TIN: (612, 326), 'cap_badge_obj': (548, 588),
         'brass_button_obj': (560, 604)}
 for o in adventure['objects']:
