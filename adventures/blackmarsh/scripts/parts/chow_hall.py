@@ -249,18 +249,13 @@ WALK_IN_S = 2.0
 # here, behind him in the doorway, as Gus walks in toward the man it names, and Tank's question waits for it.
 # Round 30 (the panel's round 29: Tank's menu came up over Dunleavy's caption, two portraits at once): the question waits
 # 0.7 s after the tip's voice, past its caption's half-second hold, and the player holds any menu while a caption is up.
-# Round 31: a player who told Dunleavy "Not yet." at the door (cell.py forced_chow, chow_dawdled) hears his "Clock's
-# running." first (his own recorded line from the yard call), then the tip: the answer remembered, no new take.
-CLOCK_RUNNING = "\"Clock's running.\""
-def _first_meal(dawdled):
+# Round 32 (the panel's round 31): "Not yet." is answered once, at the door (cell.py forced_chow); the hall's "Clock's
+# running." after it said the same thing again, so it and its flag are gone.
+def _first_meal():
     walk = DELAY(WALK_IN_S, [{"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}])
-    if dawdled:
-        return SEQ(BEAT_(M(CLOCK_RUNNING, lock_input=True, speaker="Dunleavy"), walk),
-                   after_said(CLOCK_RUNNING, M(TANK_TIP, lock_input=True, speaker="Dunleavy"), gap=0.3),
-                   after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)
     return SEQ(BEAT_(M(TANK_TIP, lock_input=True, speaker="Dunleavy"), walk),
                after_said(TANK_TIP, tank_talk(), gap=0.7), locked=True)
-FIRST_MEAL = [IF([F("chow_left", "2")], [IF([F("chow_dawdled")], [_first_meal(True)], [_first_meal(False)])])]
+FIRST_MEAL = [IF([F("chow_left", "2")], [_first_meal()])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_tray_empty", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
@@ -279,11 +274,13 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # turned to us for his closing lines (the independent panel's round 25, Ground Rule 27: all four were said with his
     # back turned): his front idle frame, then his right arm up with the king (build_marsh.py gus_wade, drawn in code),
     # his own mouth moving on his voice; chase.py swaps him in as the first line starts
-    add(obj("gus_wade", "Gus", "Me, knee-deep in the marsh.", 789, 610, 136, 229, [], color=PERSON, visible=False,
-            sprite=sp("gus_wade", 68, 86, 2, 0, pass_through=True,
+    # Round 32: the king raised a head higher in a closed fist; the sheet has 24 rows of headroom on top (build_marsh.py
+    # raise_king), so it is 110 rows tall and the mouth sits 24 rows lower in it
+    add(obj("gus_wade", "Gus", "Me, knee-deep in the marsh.", 789, 610, 136, 293, [], color=PERSON, visible=False,
+            sprite=sp("gus_wade", 68, 110, 2, 0, pass_through=True,
                       frame_when=[{"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}],
                       talk_overlay={"file": "sprites/gus_wade_mouth.png", "frame_width": 3, "frame_height": 2, "shapes": 3,
-                                    "columns": 2, "anchor": [[32, 19], [32, 19]]})))
+                                    "columns": 2, "anchor": [[32, 43], [32, 43]]})))
     add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to

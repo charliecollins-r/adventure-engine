@@ -309,10 +309,15 @@ adventure = {
               speaker="Kroll")],
             # shown (round 21): his torch comes in under the window and sweeps across the empty bunk, the siren.
             # Round 31 (the independent panel's round 30: the warning's caption stayed up through the whole death and
-            # Kroll was never seen): his face at the glass as the torch comes in, and his own recorded "That's what I
-            # thought." said at once (interrupt), cutting the warning off on the catch
+            # Kroll was never seen): his line said at once (interrupt), cutting the warning off on the catch
             [CAUGHT(DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."),
-                    STEP_(2.4, SHOW("kroll_face"), M("\"That's what I thought.\"", interrupt=True), *torch_walks(TORCH_IN, 2.2), sound="kroll_round"),
+            # Round 32 (the independent panel's round 31: the window face a five-pixel smudge, and "That's what I
+            # thought." answered nothing): the camera pushes in on his face at the food slot (as Count Off's does),
+            # and he says his warning's own opening, cut from its take, on the catch
+                    STEP_(0.3),   # a beat for the catch: a push in the catch's own tick is never drawn
+                    STEP_(2.0, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6),
+                          M("\"On your feet at two a.m., Mulvaney?\"", speaker="Kroll", interrupt=True), sound="kroll_round"),
+                    STEP_(2.4, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
                     STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught"))])],
     }],
 }

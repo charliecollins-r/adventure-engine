@@ -6252,6 +6252,19 @@
         }
       ]
     },
+    "k3_night_feet_catch": {
+      "text": "\"On your feet at two a.m., Mulvaney?\"",
+      "file": "audio/voice/k3_night_feet_catch.mp3",
+      "parts": [
+        {
+          "voice": "kroll",
+          "take": "b3_18_others",
+          "prompt": "[hard, clipped, a flashlight in your face] \"On your feet at two a.m., Mulvaney?\" (round 32: the warning's opening cut from its take for Bed Check's catch)",
+          "start": 5.7,
+          "end": 7.83
+        }
+      ]
+    },
     "y3_054": {
       "text": "\"Every day's a nice day you're still breathing, son.\"",
       "file": "audio/voice/y3_054.mp3",

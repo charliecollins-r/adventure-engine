@@ -139,7 +139,50 @@ def wade_frames(height):
     by, bx = KING_IN_HAND
     ph, pw = piece.shape[:2]
     B.paste(raised, piece, bx - pw // 2, by - ph)
-    return [f[WADE_TOP:WADE_TOP + height].copy() for f in (idle, raised)]
+    return raise_king([f[WADE_TOP:WADE_TOP + height].copy() for f in (idle, raised)], piece)
+
+# Round 32 (the independent panel's round 31: held at his ear with a spread hand, "he waves at the drone rather than
+# holding a piece up to its camera"): the forearm and hand lifted KING_LIFT rows (a head higher: the fist at his
+# crown), the forearm stretched at FOREARM_CUT, the open hand replaced by a closed fist drawn in code (FIST) with the
+# king standing in it, its foot behind the fingers. Both frames get KING_LIFT rows of headroom on top (the sheet's
+# anchor is its bottom centre, so he stands where he did).
+KING_LIFT = 24        # rows the fist goes up
+FOREARM_CUT = 44      # the forearm's row (in the cut frame) that is repeated to stretch it
+ARM_COLS_LIFT = 14    # columns left of this hold the raised forearm and hand (his sleeve's orange stays put)
+WRIST = 32            # the lifted wrist's row: above it, only the fist and the king
+FIST_X = 1            # the fist's left column
+FIST = ["..kkkkkkkk..",
+        ".kHsHsHsHsk.",
+        "kssksskssksk",
+        "kHssssssssk.",
+        "kdssssssssk.",
+        "kddsssssssk.",
+        ".kdsssssssk.",
+        "..kdssssssk."]
+FIST_INK = {"k": (40, 34, 40), "H": (222, 170, 134), "s": (205, 147, 112), "d": (158, 110, 86)}   # his arm's own skin
+
+def raise_king(frames, piece):
+    L = KING_LIFT
+    pad = lambda f: np.concatenate([np.zeros((L, f.shape[1], 4), np.uint8), f])
+    idle, raised = (pad(f) for f in frames)
+    reg = raised[:FOREARM_CUT + L, :ARM_COLS_LIFT]
+    rgb = reg[..., :3].astype(int)
+    sleeve = (rgb[..., 0] > 150) & (rgb[..., 0] - rgb[..., 2] > 110) & (rgb[..., 1] < 150)
+    arm = np.where(sleeve[..., None], 0, reg).astype(np.uint8)
+    lifted = np.zeros_like(reg)
+    lifted[:FOREARM_CUT] = arm[L:FOREARM_CUT + L]
+    lifted[FOREARM_CUT:FOREARM_CUT + L] = arm[FOREARM_CUT + L - 1]
+    raised[:FOREARM_CUT + L, :ARM_COLS_LIFT] = np.where(sleeve[..., None], reg, lifted)
+    raised[:WRIST, :ARM_COLS_LIFT] = 0                    # the open hand and the old king
+    fh, (ph, pw) = len(FIST), piece.shape[:2]
+    top = WRIST - fh
+    B.paste(raised, piece, FIST_X + len(FIST[0]) // 2 - pw // 2, top - ph + 2)
+    for y, row in enumerate(FIST):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                raised[top + y, FIST_X + x] = (*FIST_INK[ch], 255)
+    assert not raised[0].any(), "raise_king: the king leaves the frame"
+    return [idle, raised]
 
 def drone_frames():
     sheet = np.asarray(Image.open('sprites/source/drone.png').convert('RGBA'))
@@ -216,7 +259,7 @@ if __name__ == '__main__':
     mouth = np.asarray(Image.open('sprites/gus_idle_mouth.png').convert('RGBA'))[:, :3]
     Image.fromarray(np.concatenate([mouth, mouth], axis=1), 'RGBA').save('sprites/gus_wade_mouth.png')
     wx = GUS_AT[0] + (WW / 2 - WW // 2 - 0.5) * UX
-    print(f'gus_wade: frame {WW}x{WH}, 2 columns, position ({wx:.1f}, {GUS_AT[1]}), scale 2.0, mouth at [32, {22 - WADE_TOP}]')
+    print(f'gus_wade: frame {WW}x{WH}, 2 columns, position ({wx:.1f}, {GUS_AT[1]}), scale 2.0, mouth at [32, {22 - WADE_TOP + KING_LIFT}]')
     drones, dw, dh = drone_frames()
     Image.fromarray(np.concatenate(drones, axis=1), 'RGBA').save('sprites/marsh_drone.png')
     print(f'marsh_drone: frame {dw}x{dh}, 2 columns, position {DRONE_AT}, scale 2.0')

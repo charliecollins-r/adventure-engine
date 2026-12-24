@@ -44,6 +44,8 @@ def chow_count():
 def chow_trip():
     """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
     return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+DOOR_BANG_ZOOM = 1.6       # the push in on the door window as Dunleavy bangs it ("Not yet.")
+DOOR_WINDOW = (835, 330)   # the day door's window (art.py SLIT_DAY), a little below for the bang
 def forced_chow():
     """The first evening on step-down Dunleavy comes for him, knock or no knock (the owner, Dec 15 2026: players who
     never knocked never met Ruiz, and the debt and the marker made no sense). Staged like forced_shower: the slot
@@ -60,19 +62,25 @@ def forced_chow():
     # and a save restored with it open leaves the evening as it was (CHOW_DUE: the door, bunk and blanket call him
     # again). "Not yet." earns Dunleavy's "That's not a question"; either way he is cuffed and walked. Tank's tip is said
     # in the hall over his walk to the table (chow_hall.py FIRST_MEAL), where Tank is in view.
-    # Round 31 (the independent panel's round 30: "Not yet." changed nothing): it gets an answer and is remembered:
-    # Dunleavy bangs the door as he says it (the door's bang and a shake), and in the hall he opens with his own
-    # recorded "Clock's running." before Tank's tip (chow_dawdled, read by chow_hall.py FIRST_MEAL; no new takes)
+    # Round 31 (the independent panel's round 30: "Not yet." changed nothing): it gets an answer: Dunleavy bangs the
+    # door as he says it. Round 32 (the panel's round 31: answered twice by the same idea, the hall's "Clock's running."
+    # after the door's line, and the bang heard, not seen): one answer, at the door, and the camera jolts in on the
+    # window as his fist hits it (a quick push and a hard shake), easing back out as Gus walks
     def go(slip, nag):
-        deeds = [*chow_count(), *([SF("slip_day", "old")] if slip else []), *([SF("chow_dawdled")] if nag else [])]
-        nagged = [BEAT_(SOUND("door_bang"), CUE("shake"), M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
-        walk = (after_said(NOT_A_QUESTION, *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
+        deeds = [*chow_count(), *([SF("slip_day", "old")] if slip else [])]
+        nagged = [BEAT_(SOUND("door_bang"), zoom_on(DOOR_WINDOW, DOOR_BANG_ZOOM, 0.25),
+                        {"type": "visual_cue", "cue": "shake", "shake": 8, "seconds": 0.5},
+                        M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
+        walk = (after_said(NOT_A_QUESTION, zoom_on(CENTRE, 1, 0.6), *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
         return [SEQ(BEAT_(*deeds), *nagged, walk,
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
                     in_view=False)]
+    # Round 32 (the independent panel's round 31: "Cuffs through the slot, two buzzing doors..." played for about 4 s
+    # while he stood idle mid-cell): his walk to the door starts on the line; the room changes once it is said (the
+    # next beat's walk_out finishes the walk if he isn't there yet, and is no walk at all if he is)
     def WALK_OFF():
         return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
-                IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")])]
+                IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), *walk_out([])]
     def call(slip):
         return DLG(CHOW_CALL, [CH("Coming.", go(slip, False)), CH("Not yet.", go(slip, True))], speaker="Dunleavy")
     def chow_beats(slip):
