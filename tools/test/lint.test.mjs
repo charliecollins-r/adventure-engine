@@ -2761,3 +2761,15 @@ test('climax hold: a win after staging no locked sequence holds (advisory unless
   sc.metadata.lint = { climax_hold: true };
   assert.match(check(sc)[0], /^climax hold: .*after a later sequence beat/);
 });
+
+test('climax hold: a delay_then chain written as one effect is walked, not a crash', async () => {
+  const { find } = await import('../lint/climax-hold.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'T', reason: 'R' };
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  // The Harvest writes some chains as a single effect object, not a list (the lint crashed on it in CI)
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'delay_then', seconds: 1, then: [], chain: { type: 'message', text: 'x' } }] });
+  assert.deepEqual(find(sc), []);
+  lamp.interactions[1].then[0].chain = win;
+  assert.equal(find(sc).length, 1);
+});

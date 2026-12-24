@@ -3,7 +3,7 @@
 
 Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Eight adventures ship with it, all free, and every one is co-op out of the box.
 
-https://github.com/user-attachments/assets/afe459a4-bd37-4435-bc9d-a544a3cd1e5c
+https://github.com/user-attachments/assets/179bd33d-d0ea-4c9d-8753-542c27f03c41
 
 <p align="center"><sub><b>The trailer</b> · 60 s · Building your own has <a href="#build-your-own">its own trailer</a>.</sub></p>
 

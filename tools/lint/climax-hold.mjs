@@ -20,20 +20,22 @@ export function find(s) {
   // timed: on the way through staging that plays out over time; held: inside a locked sequence
   const walk = (es, timed, held, how) => {
     let hit = null;
-    for (const e of es || []) {
+    // a list, or one effect written on its own (The Harvest's delay_then chains are single effects)
+    const list = Array.isArray(es) ? es : es && typeof es === 'object' ? [es] : [];
+    for (const e of list) {
       if (!e || typeof e !== 'object') continue;
       if (isWin(e) && timed && !held) return how;
       const h = held || lockedSeq(e);
       const sub = (l, t, why) => { if (!hit) hit = walk(l, t, h, why); };
       if (e.type === 'play_pose') {
-        for (const st of e.steps || []) sub(st?.effects, true, how || 'a play_pose');
+        for (const st of Array.isArray(e.steps) ? e.steps : []) sub(st?.effects, true, how || 'a play_pose');
         sub(e.then, true, how || 'a play_pose');
       } else if (e.type === 'traverse' || e.type === 'move_object' || e.type === 'start_hiding') sub(e.then, true, how || `a ${e.type}`);
       else if (e.type === 'delay_then') { sub(e.then, true, how || 'a delay_then'); sub(e.chain, true, how || 'a delay_then'); }
-      else if (e.type === 'sequence') (e.beats || []).forEach((b, i) => sub(b?.effects, timed || i > 0, how || (i > 0 ? 'a later sequence beat' : null)));
+      else if (e.type === 'sequence') (Array.isArray(e.beats) ? e.beats : []).forEach((b, i) => sub(b?.effects, timed || i > 0, how || (i > 0 ? 'a later sequence beat' : null)));
       else if (e.type === 'play_cutscene') sub(e.then, true, how || 'a cutscene');
       else for (const k of ['then', 'else', 'effects']) if (Array.isArray(e[k])) sub(e[k], timed, how);
-      for (const c of e.choices || []) sub(c?.then, timed, how);
+      for (const c of Array.isArray(e.choices) ? e.choices : []) sub(c?.then, timed, how);
     }
     return hit;
   };

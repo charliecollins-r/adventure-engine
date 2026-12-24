@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: CI green again: clip lengths from the MP3's own frames, and a lint that crashed
+
+CI had failed on every push since Halfmoon Ledge's round 24 (6c26eff): `make.py check --strict` found drift in five `play_pose` step lengths (5.9 against 5.8 and the like). Halfmoon's generator timed poses held through a recorded line with `ffprobe`'s duration rounded to 0.1 s, and the CI runner's ffmpeg reads some clips a hair shorter than ours, enough to cross a rounding edge. `advkit.audio.mp3_seconds(path)` (new, tested in `tools/advkit/tests/test_audio.py`) counts the MPEG layer III frames and their samples itself (an ID3v2 tag skipped, a Xing/Info frame not counted), so the figure is the same on every machine; `clip_seconds` in `adventures/halfmoon-ledge/scripts/build_adventure.py` uses it, and the rebuilt adventure.json is byte-identical to the committed one. The lesson (CLAUDE.md, Gotchas → Sound and voice): a generator never reads a measurement that depends on the machine's ffmpeg into adventure.json.
+
+That failure hid a second one further down the job: The Harvest's `make.py check` stopped on `lint-crashed` because the new climax-hold lint (`tools/lint/climax-hold.mjs`, Halfmoon round 24) iterated a `delay_then` `chain` that The Harvest writes as one effect object, not a list. The lint now walks a single effect as a list of one (and guards `steps`, `beats` and `choices` the same way), with a test in `tools/test/lint.test.mjs`.
+
 ## Dec 24 2026: Blackmarsh, panel round 29's fixes
 
 An independent five-reviewer panel at 0914e57 (`reviews/blackmarsh/round-29.json`) averaged 9.37 (critic, player and designer 9.4 and ready; director 9.35 and builder 9.3 not; the polish lead's 9.2 kept apart), red against the 9.4+ goal. Its fixes:
