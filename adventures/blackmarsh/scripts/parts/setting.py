@@ -137,7 +137,7 @@ WAKE_HOLD = 2.8
 adventure = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music and a few chimes are synthesized stand-ins.",
+        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music is ElevenLabs Music, recorded for this game: the cell by day and by night, the yard and showers, the chow hall, the pipe chase and the dawn. The win jingle and a few chimes are synthesized.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",
         "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",

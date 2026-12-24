@@ -9,7 +9,7 @@ from .setting import *  # noqa: F401,F403  (everything the parts before this one
 # ═════════════════════════════════════════════════════════════════════════
 ROOM_SOUND = {   # view: (room bed, music)
     "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
-    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_showers"),
+    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_yard"),
     "chow_hall": ("ambient_chow", "music_chow"), "chase_dark": ("ambient_chase", "music_escape"),
     "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_dawn"),
 }

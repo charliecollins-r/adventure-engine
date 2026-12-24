@@ -1,5 +1,5 @@
 {
-  "note": "ElevenLabs Music takes for Blackmarsh's recorded score (Dec 24 2026, the owner's go: about 1,400 credits, hard cap 1,500). One take each, fetched by tools/advkit/musicgen.py into audio/music/source/; scripts/make_audio.py music cuts and masters them. est_credits: about 15 a second (the Marguerite's dusk logged 540 for 36 s).",
+  "note": "ElevenLabs Music takes for Blackmarsh's recorded score (Dec 24 2026, the owner's go: about 1,400 credits, hard cap 1,500). One take each, fetched by tools/advkit/musicgen.py into audio/music/source/; scripts/make_audio.py music cuts and masters them. est_credits: about 15 a second (the Marguerite's dusk logged 540 for 36 s). Dec 24 2026, the owner's second go ('music the rest of it ... 3-4 scores'): four more 40 s pieces in the cell theme's band and key, about 600 credits each, fetched one at a time and judged before the next: the cell at night, the yard and showers, the chow hall, the pipe chase.",
   "pieces": [
     {
       "name": "cell_theme",
@@ -12,6 +12,30 @@
       "seconds": 40,
       "est_credits": 600,
       "prompt": "Instrumental ending cue for a 1950s Southern prison-break adventure game: an escaped man stands up to his knees in a misty marsh as the sun comes up, free. Starts in A minor at 66 BPM, slow and quiet: a solo tenor saxophone plays a tired blues melody over a soft warm organ, then a slow swell of strings and upright bass lifts under it and the harmony turns to A major as the sun clears the reeds; the saxophone rises and ends on a long held note over the major chord, ringing out. Warm, open, relieved, a little bittersweet. Acoustic instruments and organ only, no synths, no drums, no vocals"
+    },
+    {
+      "name": "night",
+      "seconds": 40,
+      "est_credits": 600,
+      "prompt": "Instrumental night cue for a 1950s Southern prison-break adventure game: lights out in a concrete cell in a swamp prison, a man lying awake planning. A minor, 72 BPM in 4/4. A small real band in a dry room, the same band as the game's main theme (a slow A minor blues with upright bass, brushed snare, piano, harmonica and tenor saxophone), played very quietly late at night: the upright bass on slow half notes, a soft low piano chord every bar with long pedal, the harmonica far off playing a few notes of the blues melody and leaving long gaps, brushes barely touching the snare. Hushed, lonely, patient, a little tense. Leave space for dialogue: no busy high parts, no drum fills, no solos. It holds the same intensity from the first bar to the last: no intro, no ending, no fade. Acoustic instruments only, no synths, no vocals"
+    },
+    {
+      "name": "yard",
+      "seconds": 40,
+      "est_credits": 600,
+      "prompt": "Instrumental cue for the exercise yard and the shower block of a 1950s Southern swamp prison in an adventure game, hot afternoon, men killing time under guards. A minor blues, 84 BPM in 4/4, an easy loping groove. A small real band in a dry room, the same band as the game's main theme (a slow A minor blues with upright bass, brushed snare, piano, harmonica and tenor saxophone), with a slide guitar (dobro) carrying a lazy four-bar riff over walking upright bass and brushes, the harmonica answering it now and then. Sweaty, wary, sly, biding time. Leave space for dialogue: no busy high parts, no drum fills, no solos. It holds the same intensity from the first bar to the last: no intro, no ending, no fade. Acoustic instruments only, no synths, no vocals"
+    },
+    {
+      "name": "chow",
+      "seconds": 40,
+      "est_credits": 600,
+      "prompt": "Instrumental cue for the chow hall of a 1950s Southern swamp prison in an adventure game: long tables, trays, a crowd of convicts eating under guard. A minor blues shuffle, 92 BPM in 4/4, a low rolling boogie piano left hand with walking upright bass and brushed snare, the tenor saxophone dropping short low honks between phrases. Wry, crowded, a little dangerous, mischievous. Leave space for dialogue: no busy high parts, no drum fills, no solos. It holds the same intensity from the first bar to the last: no intro, no ending, no fade. Acoustic instruments only, no synths, no vocals"
+    },
+    {
+      "name": "escape",
+      "seconds": 40,
+      "est_credits": 600,
+      "prompt": "Instrumental chase cue for a 1950s Southern prison-break adventure game: crawling through a dark pipe chase under the prison during an escape, guards searching above. A minor, 100 BPM in 4/4. A small real band in a dry room, the same band as the game's main theme (a slow A minor blues with upright bass, brushed snare, piano, harmonica and tenor saxophone), played tight and tense: the upright bass on a driving repeated two-bar ostinato, a muted floor tom on every beat instead of brushes, tremolo electric guitar low and quiet, the harmonica bending one long anxious note now and then. Urgent, hunted, never resolving. Leave space for dialogue: no busy high parts, no drum fills, no solos. It holds the same intensity from the first bar to the last: no intro, no ending, no fade. Acoustic instruments only, no synths, no vocals"
     }
   ]
 }

@@ -185,7 +185,7 @@ up" (a mark in the take, `audio/voice/marks.json`).
 
 Sound (round 24): every effect but the chimes and the radio's sax, Gus's footsteps on concrete, tile and brick, and the
 cell's and chow hall's room sound are ElevenLabs sound generations, one take each (906 credits, the owner's go;
-`audio/CREDITS.md`). The music: the cell's theme (by day, and the game's theme) and the marsh's dawn cue are recorded (ElevenLabs Music, Dec 23 2026: a minor-key blues on harmonica and tenor sax at 72 BPM, cut to a 40 s loop; the dawn's sax over organ and strings turning to A major); night, yard, showers, chow and the chase are still chiptune.
+`audio/CREDITS.md`). The music: the cell's theme (by day, and the game's theme) and the marsh's dawn cue are recorded (ElevenLabs Music, Dec 23 2026: a minor-key blues on harmonica and tenor sax at 72 BPM, cut to a 40 s loop; the dawn's sax over organ and strings turning to A major); since Dec 24 2026 the rest are recorded too, in the theme's band and key, in four pieces: the cell at night (hushed, 72 BPM), the yard and showers (a dobro blues, 84 BPM), the chow hall (a boogie shuffle with sax honks, 92 BPM) and the pipe chase (a bass ostinato and muted tom, 100 BPM). Only the win jingle is chiptune.
 
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
@@ -208,7 +208,7 @@ Every room has a bed of room sound. Two are built on ElevenLabs sound-effect tak
 freesound clips): a man's cough down the tier at night and a chain-link fence rattling in the yard
 (`scripts/recorded_sources.json`, raw takes in `audio/source/sfx/`). The rest, and every effect, is synthesized by `scripts/make_audio.py` with
 `tools/sfx.py`, among them the six o'clock count siren far across the water as the
-game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is seven cues and the win jingle (every room has its own; the marsh, a dawn cue played once) written as song files in `audio/songs/` and played by AdLib-style FM voices
+game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is recorded (see Sound above); only the win jingle is a song file in `audio/songs/` played by AdLib-style FM voices
 (`tools/chiptune.py`).
 
 Voices (Eleven v4, cues in `scripts/voice_cues.json`; batches 4 and 5 are longer takes cut at their word timings by

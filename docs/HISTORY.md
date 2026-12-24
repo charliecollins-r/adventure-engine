@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh's whole score recorded, and softer steps in the cell
+
+The owner loved the cell's recorded theme ("go ahead and use your best judgement to music the rest of it ... 3-4 scores"). Four more ElevenLabs Music takes, 40 s each in the theme's band and key, fetched one at a time and judged before the next (about 2,400 credits estimated, `scripts/music_takes.json`, `audio/source/music/credits.log`): the cell at night (hushed, 72 BPM, a 28-beat loop), the yard and the showers sharing one piece (a dobro blues, 84 BPM, 40 beats; the showers' chiptune cue is gone), the chow hall (a boogie shuffle with low sax honks, 92 BPM, 48 beats) and the pipe chase (a bass ostinato and a muted tom, 100 BPM, 56 beats). The chase came back mostly bass (15 dB under on a small speaker), so `recorded_loop()` takes an `eq` and lifts its tune before the cut (`advkit.audio.eq`, low shelf 250 Hz -14 dB, bell 1.2 kHz +8 dB), 9 dB now. Only the win jingle is chiptune; the five replaced song files are deleted, and the card's credits, `audio/CREDITS.md` and design.md say so.
+
+Also the owner: "gus footsteps in the cell are a little too slappy". The concrete steps (the cell, the yard, the chow hall) are the sandal take's onsets low-passed at 1.8 kHz, eased in over 6 ms, cut to 0.22 s and 3 dB under the other floors (`make_audio.py` `softened()`, `SOFT_LUFS` -27): their spectral centre fell from 2.6-4.9 kHz to about 1 kHz.
+
 ## Dec 24 2026: Blackmarsh, panel round 31's fixes
 
 An independent five-reviewer panel at ec6e5d6 (`reviews/blackmarsh/round-31.json`) averaged 9.45 (critic and player 9.5, designer and director 9.45, all four ready; builder 9.35 not, only for the stale proof; the polish lead's 9.3 kept apart). Its agent fixes, no ElevenLabs or Gemini spending:
