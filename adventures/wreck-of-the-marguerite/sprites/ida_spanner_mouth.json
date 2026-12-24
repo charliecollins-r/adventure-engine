@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ida_spanner_mouth.png",
+  "frame_width": 2,
+  "frame_height": 2,
+  "shapes": 3,
+  "columns": 1,
+  "anchor": [
+    [
+      31,
+      18
+    ]
+  ]
+}

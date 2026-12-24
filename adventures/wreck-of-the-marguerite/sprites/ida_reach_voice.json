@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ida_reach_voice.png",
+  "frame_width": 14,
+  "frame_height": 16,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+    [
+      30,
+      0
+    ]
+  ]
+}

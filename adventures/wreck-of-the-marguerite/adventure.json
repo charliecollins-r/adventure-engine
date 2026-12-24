@@ -25,6 +25,20 @@
     "lint": {
       "locale": "en-GB",
       "secrets_off_route": true,
+      "pose_mouth": {
+        "allow": [
+          "grab_high",
+          "grating_pry",
+          "pose_tin_knife",
+          "pose_tin_knife2",
+          "pose_tin_open",
+          "pose_tin_raised",
+          "pose_tin_pouch",
+          "pose_tin_fold",
+          "pose_tin_tied",
+          "pose_tin_hold"
+        ]
+      },
       "pickups": true,
       "edge_copies": {
         "descent|stern": "the open water's plain gradient at the top left, no shared art",
@@ -44196,6 +44210,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_hammer_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [30, 18]
+          ]
+        },
         "tether": {
           "from": [0, 668],
           "front_anchor": "hose_front",
@@ -44243,6 +44267,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_spanner_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [31, 18]
+          ]
+        },
         "tether": {
           "from": [100, 545],
           "front_anchor": "hose_front",
@@ -44290,6 +44324,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
         "tether": {
           "from": [100, 545],
           "front_anchor": "hose_front",
@@ -44337,6 +44381,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_reach_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [30, 0]
+          ]
+        },
         "tether": {
           "from": [100, 545],
           "front_anchor": "hose_front",
@@ -44384,6 +44438,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
         "tether": {
           "from": [128, 20],
           "front_anchor": "hose_front",
@@ -44502,6 +44566,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
         "tether": {
           "from": [40, 690],
           "front_anchor": "hose_front",
@@ -44543,6 +44617,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
         "tether": {
           "from": [110, 525],
           "front_anchor": "hose_front",
@@ -44590,6 +44674,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
         "tether": {
           "from": [0, 668],
           "front_anchor": "hose_front",
@@ -45205,6 +45299,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_press_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [27, 19]
+          ]
+        },
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
@@ -45273,6 +45377,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_faceplate_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [27, 19]
+          ]
+        },
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
@@ -45342,6 +45456,17 @@
         "scale": 2.0,
         "pass_through": true,
         "sequence": [0, 1],
+        "talk_overlay": {
+          "file": "sprites/ida_idle_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [27, 19],
+            [27, 18]
+          ]
+        },
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
@@ -45822,7 +45947,17 @@
         },
         "directions": [
           "down"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/ida_reach_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [30, 0]
+          ]
+        }
       },
       "strike_up": {
         "file": "sprites/ida_strike_up.png",
@@ -45840,6 +45975,16 @@
             [
               [37, 11]
             ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_up_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [16, 1]
           ]
         }
       },
@@ -45860,6 +46005,16 @@
               [37, 12]
             ]
           ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_mid_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [14, 1]
+          ]
         }
       },
       "strike_hit": {
@@ -45878,6 +46033,16 @@
             [
               [37, 11]
             ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_hit_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [17, 1]
           ]
         }
       },
@@ -45940,6 +46105,17 @@
               [107, 66],
               [102, 65]
             ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_grab_float_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [91, 62],
+            [87, 61]
           ]
         },
         "shadow": {

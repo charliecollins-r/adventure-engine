@@ -59,6 +59,15 @@ def MOUTH(name, w, h, shapes, anchor):
             'columns': 1, 'anchor': anchor}
 
 
+def POSE_TALK(sheet):
+    """Her mouth (or, with no face showing underwater, her bubbles) on a pose sheet (build_talk.py POSE_MOUTHS and
+    POSE_VOICES; polish round 1): the `talk_overlay` for a pose object or sprite set, nothing if the sheet has none."""
+    got = TALK(f'{sheet}_mouth') or TALK(f'{sheet}_voice')
+    if got:
+        got['talk_overlay'].pop('directions', None)
+    return got
+
+
 def TALK(name):
     """One of Ida's talk cues (build_talk.py): the overlay's sidecar is its whole `talk_overlay` block. Nothing until
     the overlay is built."""
@@ -308,17 +317,17 @@ character = {
         # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
-        'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
+        'reach': {**S('ida_reach', directions=['down']), **POSE_TALK('ida_reach')},   # one row: every facing draws it (left mirrored)
         # the hammer on the hull, side-on (round 9, ida_strike.png): raised behind her helmet, half-way, the blow;
         # the climax's answer struck in Morse on the plating where she stands, facing it
-        **{f'strike_{n}': S(f'ida_strike_{n}') for n in ('up', 'mid', 'hit')},
+        **{f'strike_{n}': {**S(f'ida_strike_{n}'), **POSE_TALK(f'ida_strike_{n}')} for n in ('up', 'mid', 'hit')},
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
         # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
         # polish round 1 (afloat in Cabin 14 the reach dropped a standing shadow on the boards under her): the prone
         # reach casts the float's own shadow (its cell is the float's, padded above, so the body sits the same)
         'grab_high': S('ida_grab_high'),
-        'grab_float': {**S('ida_grab_float'), **({'shadow': hero_set('ida_float')['shadow']}
+        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), **({'shadow': hero_set('ida_float')['shadow']}
                                                   if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
@@ -3360,6 +3369,10 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'secrets_off_route': True,
+                 # polish round 1: every pose she speaks from moves her mouth (or her bubbles), but these: the
+                 # reach standing (on the launch's deck in the open air, and side-on, the face behind the side
+                 # port), the pry and the tin kneels in the boiler room's dry air pocket (side-on: no face, no water)
+                 'pose_mouth': {'allow': ['grab_high', 'grating_pry', *(f'pose_{n}' for n in TIN_POSES if n != 'tin_press')]},
                  # every pickup is seen taken (Dec 22 2026): a kneel for the floor, a reach for the bench, the store's
                  # door and the top bunk, the thing coming away as the hand closes (tools/lint/pickups.mjs)
                  'pickups': True,
@@ -3745,7 +3758,7 @@ def pose_props(adventure):
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         pid = f'{oid}_{kind}'
         flip = o['walk_to'].get('facing') == 'left'
-        spr = S(f'ida_{kind}', pass_through=True)
+        spr = {**S(f'ida_{kind}', pass_through=True), **POSE_TALK(f'ida_{kind}')}
         if flip:
             spr['flip'] = True
         if oid == 'grating':   # up on the boiler crowns, in the dark beside the air pocket's glow
@@ -3799,9 +3812,9 @@ def payoff_props(adventure):
         view['objects'].append(pid)
     for k, name in enumerate(TIN_POSES):
         add(f'pose_{name}', TIN_KNEEL_AT, S('ida_tin', pass_through=True, frame_rate=1, sequence=[k]))
-    add('pose_tin_press', TIN_STAND_AT, S('ida_press', pass_through=True))
-    add('pose_air_crack', AIR_AT, S('ida_faceplate', pass_through=True))
-    add('pose_air_breathe', AIR_AT, S('ida_idle', pass_through=True, sequence=[0, 1]))
+    add('pose_tin_press', TIN_STAND_AT, {**S('ida_press', pass_through=True), **POSE_TALK('ida_press')})
+    add('pose_air_crack', AIR_AT, {**S('ida_faceplate', pass_through=True), **POSE_TALK('ida_faceplate')})
+    add('pose_air_breathe', AIR_AT, {**S('ida_idle', pass_through=True, sequence=[0, 1]), **POSE_TALK('ida_idle')})
 
 
 if __name__ == '__main__':
