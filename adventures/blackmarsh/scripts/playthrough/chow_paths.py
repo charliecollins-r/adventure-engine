@@ -34,8 +34,9 @@ DAY = {   # the chow day (a yard day), from its morning
     "sleep": [I("bunk", "hand", wait=600), C("Sleep till chow.", wait=9000)],
     "not-today": [I("cell_door", "hand"), C("Not today.")],
     "yard": [I("cell_door", "hand"), C("Yard. Yes."), I("yard_gate", "hand"), C("Done. Take me back in.")],
+    # Preacher's talk comes back after each answer (return: true) until "That's all for now."
     "dawdle": [I("bible", "look"), I("chess_set", "look"), I("toilet", "talk"), C("Tell me about this cell", wait=12000),
-               I("cell_door", "hand"), C("Not today.")],
+               C("That's all for now."), I("cell_door", "hand"), C("Not today.")],
 }
 ROUTES = {"written-morning-shower-day": BASE + WRITE + SHOWERS + [COMING, REACH]}
 for how, day in DAY.items():

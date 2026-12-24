@@ -87,6 +87,10 @@
   "wait": 12000
  },
  {
+  "do": "choose",
+  "label": "That's all for now."
+ },
+ {
   "do": "interact",
   "obj": "blanket",
   "verb": "hand"
@@ -237,22 +241,16 @@
   "label": "What are you in for?"
  },
  {
-  "do": "interact",
-  "obj": "toilet",
-  "verb": "talk"
- },
- {
   "do": "choose",
   "label": "Why help me?"
  },
  {
-  "do": "interact",
-  "obj": "toilet",
-  "verb": "talk"
+  "do": "choose",
+  "label": "Tell me about this cell"
  },
  {
   "do": "choose",
-  "label": "Tell me about this cell"
+  "label": "That's all for now."
  },
  {
   "do": "interact",
@@ -543,6 +541,10 @@
   "label": "What's the plan?"
  },
  {
+  "do": "choose",
+  "label": "That's all for now."
+ },
+ {
   "do": "interact",
   "obj": "toilet",
   "verb": "use_item",
@@ -692,6 +694,10 @@
  {
   "do": "choose",
   "label": "Cover me tonight"
+ },
+ {
+  "do": "choose",
+  "label": "That's all for now."
  },
  {
   "do": "examine",
