@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: CI no longer runs Follow the Water's proof
+
+The branch's CI runs were cancelled at the job's 30-minute limit inside "Follow the Water check --strict and proof": its whole-game proof has run in two segments of up to 6 M states since round 17 (Dec 22 2026, over an hour), and the job reached that step about 4 minutes in. CI now runs its `make.py check --strict` alone, as it does for the Marguerite; the proof stays `make.py prove`, run before a release (`.github/workflows/ci.yml`).
+
 ## Dec 24 2026: no "for kids" wording anywhere a player or builder reads it
 
 The owner: "remove all 'for kids' tags on tilly or elsewhere. any mention of kid stuff could be a liability." Tilly's card tag "theme: for kids" is now "theme: cozy", and its starting prompt reads "A gentle one-room escape room". The password banner no longer says "For grown-ups" in a `young` game (it only stays up longer). The Build page's genre "Kids' storybook" is "Gentle storybook", the agent prompt asks "everyone (gentle, no deaths) or grown-ups", and the README, the builder guide, the schema, the agent guide, CLAUDE.md, types.ts and the scaffold say "gentle game" where they said kids, children or young players (the builder guide's "Young Players and Pixel Art" heading is "Gentle Games and Pixel Art"). The schema field `audience: "young"` keeps its name and its rules (no deaths). Story words such as the children's kite in As Big as It Looks stay. `schema-keys.json` regenerated (types.ts comments changed).

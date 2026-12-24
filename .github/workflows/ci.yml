@@ -146,12 +146,12 @@ jobs:
           python adventures/moon-in-the-millpond/scripts/make.py check --strict
           python adventures/moon-in-the-millpond/scripts/make.py prove
 
-      # Fourteen screens, pictures and voices by the agent; its whole
-      # soft-lock proof (meters on, 4.45 M states) takes about 16 minutes.
-      - name: Follow the Water check --strict and proof
-        run: |
-          python adventures/follow-the-water/scripts/make.py check --strict
-          python adventures/follow-the-water/scripts/make.py prove
+      # Fifteen screens, pictures and voices by the agent: the showcase bar
+      # under --strict, the route, every floor, no drift. Its proof (two
+      # segments of up to 6 M states, over an hour since Dec 22 2026) is
+      # too long for CI's 30 minutes: make.py prove, before a release.
+      - name: Follow the Water check --strict
+        run: python adventures/follow-the-water/scripts/make.py check --strict
 
       # Eighteen rooms, pictures by the agent: the showcase bar under
       # --strict, the route, every floor against its mask, pixel art, no
