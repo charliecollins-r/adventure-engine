@@ -89,49 +89,69 @@ def read(piece, cells_wide):
 EEL, _, SCORP, _, ANGEL, _, PARROT, BARRACUDA, JACK_TAIL, JACK, LOBSTER, JELLY, OCTO = range(13)
 eel = read(pieces[1], 34)                  # the moray without the drawn box, head right, jaws open
 scorp = read(pieces[2], 17)
-angel = read(pieces[4], 16)
 
 
-def angel_fins(f):
-    """Round 14 (the director: a dark spotted ball by her glove in the dining saloon): the drawn angelfish read as a disc
-    at its size, so its French-angel outline is drawn on in code, facing right: a square tail with a yellow rim behind
-    the body, the long dorsal and anal filaments trailing back past it, and the yellow ring round the eye, all in the
-    sheet's own black and yellow (whole game pixels)."""
-    al = f[..., 3] > 0
-    ys, xs = np.where(al)
-    dark = np.median(f[al & (f[..., :3].astype(int).sum(2) < 200)][:, :3], axis=0).astype(np.uint8)
-    yel = np.array([226, 196, 60], np.uint8)
-    h, w = f.shape[:2]
-    c = np.zeros((h + 6, w + 6, 4), np.uint8)
-    c[3:3 + h, 5:5 + w] = f
-    cy = 3 + (ys.min() + ys.max()) // 2
-    back = 5 + xs.min()
+def draw_angel():
+    """Polish round 1 (round 14's fins drawn round the read disc still read as a beetle at 200%: a spotted blob and
+    a detached yellow bar): the whole fish drawn in code. A French angelfish facing right, whole game pixels: a tall black disc scaled in yellow crescents, the dorsal
+    and anal fins swept back into long trailing filaments, a rounded tail edged yellow, a yellow ring round the eye
+    and a pale chin."""
+    W, H = 24, 27
+    c = np.zeros((H, W, 4), np.uint8)
+    dark, mid, yel, pale, eye = (22, 22, 34), (44, 46, 66), (226, 196, 60), (196, 190, 160), (10, 10, 16)
     def dot(x, y, col):
-        c[y, x, :3] = col
-        c[y, x, 3] = 255
-    for dx in range(1, 5):                 # the tail: a fan widening backwards, its trailing edge yellow
-        for dy in range(-(1 + dx // 2), 2 + dx // 2):
-            dot(back - dx, cy + dy, yel if dx == 4 else dark)
-    fx = back + 5                          # the filaments: from the body's edge a third along, trailing past the tail
-    col = c[:, fx, 3] > 0
-    top, bot = np.where(col)[0].min(), np.where(col)[0].max()
-    for k in range(1, 9):
-        x, rise = fx - k, (k + 1) // 3
-        for y, side in ((top - rise, -1), (bot + rise, 1)):
-            if not c[y, x, 3]:
-                dot(x, y, yel if k == 8 else dark)
-            if side < 0 and k < 4 and not c[y + 1, x, 3]:
-                dot(x, y + 1, dark)         # the fin's root, filled down to the body
-            if side > 0 and k < 4 and not c[y - 1, x, 3]:
-                dot(x, y - 1, dark)
-    ex = 5 + xs.max() - 3                  # the eye: a yellow ring with a dark pupil
+        if 0 <= x < W and 0 <= y < H:
+            c[y, x, :3] = col
+            c[y, x, 3] = 255
+    cx, cy, rx, ry = 14.0, 13.0, 5.6, 6.2         # the body: a disc a little taller than long
+    for y in range(H):
+        for x in range(W):
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                dot(x, y, dark)
+    # the fins: from the body's top and bottom, swept back and out to filaments past the tail
+    for k in range(9):
+        x = 14 - k
+        top = int(round(cy - ry - 0.4 - k * 0.55))
+        bot = int(round(cy + ry + 0.4 + k * 0.55))
+        for y in range(top, int(cy - 2)):
+            if c[y, x, 3] == 0 or k < 6:
+                dot(x, y, dark)
+        for y in range(int(cy + 3), bot + 1):
+            if c[y, x, 3] == 0 or k < 6:
+                dot(x, y, dark)
+        if k >= 6:                                 # the filaments thin to a yellow tip
+            for y in range(top + 2, int(cy - 2)):
+                c[y, x, 3] = 0
+            for y in range(int(cy + 3), bot - 1):
+                c[y, x, 3] = 0
+        if k == 8:
+            dot(x, top, yel)
+            dot(x, bot, yel)
+    # the tail: a rounded fan behind the body, its trailing edge yellow
+    for dx in range(1, 5):
+        half = 1 + dx // 2
+        for dy in range(-half, half + 1):
+            dot(int(cx - rx) + 1 - dx, int(cy) + dy, yel if dx == 4 else dark)
+    # yellow crescents on the scales, in staggered rows over the body
+    for y in range(int(cy - ry) + 2, int(cy + ry) - 1, 2):
+        off = (y // 2) % 2
+        for x in range(int(cx - rx) + 2 + off, int(cx + rx) - 2, 3):
+            if ((x - cx) / (rx - 1)) ** 2 + ((y - cy) / (ry - 1)) ** 2 <= 1.0:
+                dot(x, y, yel)
+                dot(x - 1, y, mid)
+    # the face: a pale chin and mouth at the front, the eye ringed in yellow
+    for y in (int(cy) + 1, int(cy) + 2):
+        dot(int(cx + rx), y, pale)
+        dot(int(cx + rx) - 1, y + 1, pale)
+    ex, ey = int(cx + rx) - 2, int(cy) - 2
     for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-        dot(ex + dx, cy - 1 + dy, yel)
-    dot(ex, cy - 1, (12, 12, 20))
-    return S.crop_to_content(c)
+        dot(ex + dx, ey + dy, yel)
+    dot(ex, ey, eye)
+    ys, xs = np.nonzero(c[..., 3])
+    return c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-angel = angel_fins(angel)
+angel = draw_angel()
 parrot = read(pieces[6], 15)
 barracuda = read(pieces[7], 34)
 jack = read(union(pieces[8], pieces[9]), 7)

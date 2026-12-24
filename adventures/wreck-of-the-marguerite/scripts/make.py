@@ -66,8 +66,9 @@ def py(script, *args):
 # reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
-ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_payoff.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+# build_talk.py after build_payoff.py: it draws mouths on the payoff's press and faceplate sheets (polish round 1)
+ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
+       'build_reactions.py', 'build_payoff.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():

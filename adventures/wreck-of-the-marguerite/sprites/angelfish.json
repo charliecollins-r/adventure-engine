@@ -1,7 +1,7 @@
 {
   "file": "sprites/angelfish.png",
-  "frame_width": 83,
-  "frame_height": 18,
+  "frame_width": 79,
+  "frame_height": 25,
   "columns": 66,
   "rows": 1,
   "frame_rate": 5,
