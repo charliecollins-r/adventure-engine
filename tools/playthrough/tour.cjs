@@ -312,7 +312,7 @@ async function main(argv) {
         if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
         clickBefore = await page.evaluate(() => {
           const e = window.__engine; e.dismissMessages();
-          return JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+          return JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget(), e.getCharacterPlacement()?.sprite_set ?? null, !!(e.getCutscene && e.getCutscene())]);
         });
         const bad = await page.evaluate((st) => {
           const e = window.__engine; const w = window;
@@ -332,10 +332,11 @@ async function main(argv) {
         if (bad) r.bad.push(bad);
       }
       // the last step: only until he has walked there and the thing answers (its pose or line is the shot's moment;
+      // since Halfmoon's round 24 one of his own sets played on him, or a cutscene, answers too: a climax with no line)
       // the stop's own `wait` and `wait_for` then apply as usual)
       await page.waitForFunction((before) => {
         const e = window.__engine;
-        const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget()]);
+        const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget(), e.getCharacterPlacement()?.sprite_set ?? null, !!(e.getCutscene && e.getCutscene())]);
         return now !== before;
       }, clickBefore, { timeout: 15000, polling: 50 }).catch(() => r.bad.push('clicks: nothing answered within 15 s of the last click'));
       r.said.push(...await page.evaluate(() => window.__engine.getMessages()));

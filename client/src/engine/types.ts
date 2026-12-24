@@ -1264,7 +1264,8 @@ export interface Effect {
   static?: number;
   /** message with a voice: the player must hear it. While its clip plays (and 1.2 s after, so a back-and-forth of
    *  locked lines stays locked between them), clicks in the picture are ignored and the cursor waits. Skip intro and
-   *  the menu still work. */
+   *  the menu still work. On a `sequence`: the sequence is a staged moment (clicks held, its poses part of it) even
+   *  when none of its lines is locked (a climax in pictures alone). */
   lock_input?: boolean;
   /** message and show_dialogue: a talking-head portrait of who speaks, framed beside the subtitle or the dialogue
    *  box (Sierra KQ5/KQ6 style). A string is the picture's path. See ADVENTURE_SCHEMA → Portraits. */

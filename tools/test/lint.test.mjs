@@ -1699,10 +1699,10 @@ test('camera count: a line naming more cameras than the security feed shows warn
   assert.deepEqual(find(s), []);
 });
 
-test('a play_pose step\'s effects are walked like any nested list (util.children/deep)', async () => {
+test('a play_pose step\'s effects are walked like any nested list, before its then (util.children/deep)', async () => {
   const { deep } = await import('../lint/util.mjs');
   const es = [{ type: 'play_pose', steps: [{ object: 'reach', seconds: 1, at_frame: 3, effects: [{ type: 'add_item', item: 'magnet' }] }], then: [{ type: 'message', text: 'Got it.' }] }];
-  assert.deepEqual(deep(es).map((e) => e.type), ['play_pose', 'message', 'add_item']);
+  assert.deepEqual(deep(es).map((e) => e.type), ['play_pose', 'add_item', 'message']);   // the deed lands first
 });
 
 test('day words: a line that says the day or time with nothing gating it, in a game with a day loop', async () => {
@@ -2712,4 +2712,52 @@ test('walk through a sprite: a deadly thing\'s warning or death at a far stand s
   // staged where the snake is, in place (snake_warn_stage), or a stand spot beside it: no finding
   assert.deepEqual(wt.find(room(stagedWarn, true)), []);
   assert.deepEqual(wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false, { x: 640, y: 540, facing: 'right' })), []);
+});
+
+test('pose mouth: a voiced hero line over a pose set with no mouth art (advisory unless opted in)', async () => {
+  const { check } = await import('../lint/pose-mouth.mjs');
+  const sc = clone(BASE);
+  sc.character = { name: 'Amos', sprite_sets: { idle: { talk: 'talk' }, reach: {}, wind: { talk_overlay: { file: 'm.png' } } } };
+  const line = { type: 'message', text: 'I open the little door.', voice: 'audio/voice/a.mp3' };
+  sc.objects.find((o) => o.id === 'lamp').interactions.push(
+    { verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 2 }], ends_with_line: true }, line] },
+    { verb: 'move', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'wind', seconds: 2 }] }, line] },
+    { verb: 'talk', when: [], then: [{ type: 'play_pose', hide_player: false, steps: [{ object: 'cat_react', seconds: 2 }] }, line] });
+  let w = check(sc);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^pose mouth advisory: the hero speaks over his pose "reach"/);
+  sc.metadata.lint = { pose_mouth: true };
+  w = check(sc);
+  assert.match(w[0], /^pose mouth: /);
+  sc.metadata.lint = { pose_mouth: { allow: ['reach'] } };
+  assert.deepEqual(check(sc), []);
+  // another speaker's line, or an unvoiced one, moves no hero mouth: no finding
+  sc.metadata.lint = {};
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[1] = { type: 'message', text: 'Hm.', voice: 'x.mp3', speaker: 'Teo' };
+  sc.objects.find((o) => o.id === 'lamp').interactions[2].then[1] = { type: 'message', text: 'Hm.' };
+  sc.objects.find((o) => o.id === 'lamp').interactions[1].then[0].steps[0].sprite_set = 'reach';
+  assert.equal(check(sc).length, 1);   // still only the ends_with_line pose on 'hand'
+});
+
+test('climax hold: a win after staging no locked sequence holds (advisory unless opted in)', async () => {
+  const { check, find } = await import('../lint/climax-hold.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'T', reason: 'R' };
+  const sc = clone(BASE);
+  const lamp = sc.objects.find((o) => o.id === 'lamp');
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ sprite_set: 'strike', seconds: 1 }], then: [win] }] });
+  let w = check(sc);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^climax hold advisory: 1 win\(s\) .*lamp hand \(after a play_pose\)/);
+  // inside a sequence marked lock_input: held
+  lamp.interactions[1].then = [{ type: 'sequence', lock_input: true, beats: [{ effects: lamp.interactions[1].then }] }];
+  assert.deepEqual(find(sc), []);
+  // a sequence that says a lock_input line holds it too
+  lamp.interactions[1].then = [{ type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'Lit.', lock_input: true }] }, { wait: 1, effects: [win] }] }];
+  assert.deepEqual(find(sc), []);
+  // an immediate win (no staging) is never flagged; a later unlocked beat is
+  lamp.interactions[1].then = [win];
+  assert.deepEqual(find(sc), []);
+  lamp.interactions[1].then = [{ type: 'sequence', beats: [{ effects: [] }, { wait: 2, effects: [win] }] }];
+  sc.metadata.lint = { climax_hold: true };
+  assert.match(check(sc)[0], /^climax hold: .*after a later sequence beat/);
 });

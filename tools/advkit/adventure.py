@@ -122,7 +122,7 @@ def DELAY(seconds, effects, **kw):
     d.update(kw)
     return d
 
-def SEQ(*beats, in_view=True):
+def SEQ(*beats, in_view=True, locked=False):
     """sequence: a staged moment, beat by beat (each a BEAT). The first beat runs at once. By default (in_view=True)
     the remaining beats are dropped if the player leaves the room the moment started in, so a conversation, its
     choice box or a voiced line never follows him into the next room (name a view id to tie it to another room).
@@ -132,8 +132,13 @@ def SEQ(*beats, in_view=True):
         SEQ(BEAT(M("Something moves on the feed.", voice="audio/voice/glimpse_1.mp3")),
             BEAT(M("It's at my pod.", voice="audio/voice/glimpse_2.mp3"), after_voice=True, wait=0.4),
             BEAT(ZOOM((480, 360), 1, 1.6), after_voice=True))
+
+    locked=True writes `lock_input: true`: a locked moment even with no locked line in it (a climax in pictures:
+    clicks held, its poses part of the moment until their `then` has run).
     """
     d = {"type": "sequence", "beats": list(beats)}
+    if locked:
+        d["lock_input"] = True
     if in_view is not None:
         d["in_view"] = in_view   # false is written too: it says "this follows him on purpose" (tools/lint/roaming-talk)
     return d

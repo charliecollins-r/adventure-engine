@@ -206,6 +206,14 @@ describe('character.talk_facing', () => {
       e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }] } as never, { type: 'message', text: 'Sit, sit.', speaker: 'Tito' }]);
       vi.advanceTimersByTime(1100);
       expect(e.getCharacterPlacement()?.facing).toBe('right');
+      // a pose held past its line: the line is over when it ends, so no turn to us (Halfmoon's round 24: a frontal
+      // frame popped in between the pour and the strike)
+      e = make({ talk_facing: 'camera', sprite_sets: sets });
+      e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+      e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 6 }] } as never, { type: 'message', text: 'Done.' }]);
+      vi.advanceTimersByTime(6200);
+      expect(e.isTalking()).toBe(false);
+      expect(e.getCharacterPlacement()?.facing).toBe('right');
     } finally { vi.useRealTimers(); }
   });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
