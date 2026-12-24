@@ -37,6 +37,7 @@ An independent five-reviewer panel at ec6e5d6 (`reviews/blackmarsh/round-31.json
 - **"Not yet."**: answered twice by the same idea (the door's line, then "Clock's running." in the hall). One answer is kept, at the door; the hall's line and the `chow_dawdled` flag are gone (`parts/chow_hall.py` `_first_meal`). The bang is seen as well as heard: the camera jolts in on the door window (`DOOR_BANG_ZOOM` 1.6) under a harder shake (8 px, 0.5 s) and eases back out as he walks.
 - **The marsh's "hold it up"**: held at his ear with a spread hand, it read as a wave. `build_marsh.py` `raise_king` lifts the forearm and hand 24 rows (the fist at his crown), stretching the forearm at its row 44, replaces the open hand with a closed fist drawn in code (`FIST`, his arm's own skin inks) with the king standing in it, and gives both `gus_wade` frames 24 rows of headroom (110 rows tall; the mouth anchor moved down to match). The king card (`ending_marsh_card_king.webp`) follows.
 - Left: the toothbrush painted on the night sink still pokes above his head when he stands in front of it (a painting edit; not done).
+- The six-segment soft-lock proof (`make.py prove`) was started after these fixes and stopped about an hour in on the owner's call (the memory was needed for other work; no proofs until the owner asks or before release). It stays stale, 0 of 6; no segment finished, so the proof cache is unchanged.
 
 ---
 
