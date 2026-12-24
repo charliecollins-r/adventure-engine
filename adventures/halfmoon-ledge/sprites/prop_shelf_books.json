@@ -1,0 +1,13 @@
+{
+  "file": "sprites/prop_shelf_books.png",
+  "frame_width": 20,
+  "frame_height": 31,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    648.0,
+    229.3
+  ]
+}

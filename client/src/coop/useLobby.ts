@@ -352,6 +352,26 @@ export function useLobby(opts: {
     };
   }, [phase, step]);
 
+  /**
+   * The version a host names with its pick (`s`: its own copy), and for a Workshop item Steam's update time, with the
+   * item written into the Steam lobby's data first (a guest's app gets a Workshop item only when its lobby names it).
+   * A string: why it can't be chosen.
+   */
+  const pickInfoOf = async (id: string, s: Adventure, l: Live): Promise<Omit<PickInfo, 'adventure'> | string> => {
+    const bridge = l.steam ? steamBridge() : null;
+    const info: Omit<PickInfo, 'adventure'> = { hash: adventureHash(s) };
+    const title = typeof s.metadata?.title === 'string' ? s.metadata.title : undefined;
+    if (title) info.title = title;
+    if (isWorkshopId(id)) {
+      const list = await workshopBridge()?.workshopList().catch(() => null);
+      const it = list && list.ok ? list.items.find((x) => x.id === id) : undefined;
+      if (!it || it.state !== 'installed') return "That Workshop adventure isn't ready on this computer yet.";
+      if (it.updated) info.updated = it.updated;
+      if (bridge?.setLobbyPick && !(await bridge.setLobbyPick(id))) return "Steam didn't take the choice. Try again.";
+    } else void bridge?.setLobbyPick?.(id);
+    return info;
+  };
+
   const invite = useCallback(async () => {
     const l = liveRef.current;
     if (l && l.session.role === 'guest') return;
@@ -371,6 +391,15 @@ export function useLobby(opts: {
     if (!opened) { step({ t: 'failed' }); say("Steam's invite window didn't open. Is the Steam overlay turned on?", 'error'); }
   }, [attach, say, step]);
 
+  const leave = useCallback(() => {
+    const l = liveRef.current;
+    if (!l) return;
+    l.session.close();
+    if (l.steam) void steamBridge()?.leaveLobby();
+    else { l.transport.close(); loopbackMade = null; }
+    setLive(null); setSt(null); setChat([]); setInviteSeat(null); setStatus(null); setStarting(false);
+  }, []);
+
   /** Host: choose an adventure for everyone (again: none), with this copy's version for the guests to check theirs. */
   const choose = useCallback(async (id: string) => {
     const l = liveRef.current;
@@ -384,21 +413,60 @@ export function useLobby(opts: {
     const s = await loadAdventure(id);
     if (liveRef.current !== l) return;
     if (!s) { say("That adventure couldn't be loaded.", 'error'); return; }
-    const info: Omit<PickInfo, 'adventure'> = { hash: adventureHash(s) };
-    const title = typeof s.metadata?.title === 'string' ? s.metadata.title : undefined;
-    if (title) info.title = title;
-    if (isWorkshopId(id)) {
-      const list = await workshopBridge()?.workshopList().catch(() => null);
-      if (liveRef.current !== l) return;
-      const it = list && list.ok ? list.items.find((x) => x.id === id) : undefined;
-      if (!it || it.state !== 'installed') { say("That Workshop adventure isn't ready on this computer yet.", 'error'); return; }
-      if (it.updated) info.updated = it.updated;
-      // the lobby's data first: a guest's app gets a Workshop item only when its lobby names it
-      if (bridge?.setLobbyPick && !(await bridge.setLobbyPick(id))) { say("Steam didn't take the choice. Try again.", 'error'); return; }
-      if (liveRef.current !== l) return;
-    } else void bridge?.setLobbyPick?.(id);
+    const info = await pickInfoOf(id, s, l);
+    if (liveRef.current !== l) return;
+    if (typeof info === 'string') { say(info, 'error'); return; }
     l.session.choose(id, info);
   }, [say]);
+
+  /**
+   * Host, from a game played alone: make it this lobby's game, already on (docs/STEAM.md → Part 3, "Play together
+   * mid-game"). No lobby yet: a Steam lobby is opened, as Invite does. The adventure is chosen and started in the
+   * lobby without loading anything here (the game on screen is it), so a friend who joins is taken straight into it
+   * like any late joiner, and Steam's invite window opens. The co-op setup for the game on screen, or null (why is
+   * in the lobby's status).
+   */
+  const hostGame = useCallback(async (s: Adventure): Promise<CoopSetup | null> => {
+    const id = s?.metadata?.id;
+    if (typeof id !== 'string' || !ADVENTURE_ID.test(id)) return null;
+    let l = liveRef.current;
+    if (l && (l.session.role !== 'host' || l.session.state.game)) return null;
+    let fresh = false;
+    if (!l) {
+      const bridge = steamBridge();
+      if (!bridge) return null;
+      const me = await bridge.available();
+      if (!me.ok || !me.id) return null;
+      const made = await bridge.hostLobby();
+      if (!made.ok) return null;
+      l = attach(new SteamTransport(bridge, me.id), 'host', me.name ?? 'Host', true);
+      fresh = true;
+    }
+    const info = await pickInfoOf(id, s, l);
+    if (liveRef.current !== l || typeof info === 'string' || l.session.state.game) {
+      if (fresh && liveRef.current === l) leave();
+      return null;
+    }
+    l.session.choose(id, info);
+    const game = l.session.startGame(id, info.hash);
+    // the game is on screen already: the lobby's game effect must not load and start it again here
+    started.current = game.n; left.current = 0;
+    lastMode.current = l.session.state.mode;
+    if (l.steam) { void steamBridge()?.setLobbyAdventure({ adventure: id, hash: info.hash }); void invite(); }
+    const lobbyNow = l;
+    return {
+      transport: l.transport, role: 'host', name: l.name, mode: l.session.state.mode,
+      ...(l.steam ? { onInvite: () => { void invite(); } } : {}),
+      // End co-op (the chip): the lobby's game ends for the friends (back to their lobby), and this player plays on
+      // alone, the lobby kept; started is cleared first so the game effect doesn't take this player off the game too
+      onEnd: (reason) => {
+        if (reason !== 'left' || liveRef.current !== lobbyNow) return;
+        started.current = 0;
+        lobbyNow.session.endGame();
+        if (lobbyNow.steam) void steamBridge()?.setLobbyAdventure(null);
+      },
+    };
+  }, [attach, invite, leave]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = useCallback(async () => {
     const l = liveRef.current;
@@ -418,14 +486,6 @@ export function useLobby(opts: {
     if (l.steam) void steamBridge()?.setLobbyAdventure({ adventure: pick, hash });
   }, [say]);
 
-  const leave = useCallback(() => {
-    const l = liveRef.current;
-    if (!l) return;
-    l.session.close();
-    if (l.steam) void steamBridge()?.leaveLobby();
-    else { l.transport.close(); loopbackMade = null; }
-    setLive(null); setSt(null); setChat([]); setInviteSeat(null); setStatus(null); setStarting(false);
-  }, []);
 
   /** The player leaves the lobby's game (☰ or the end card). The host ends it for everyone. */
   const leaveGame = useCallback(() => {
@@ -514,6 +574,9 @@ export function useLobby(opts: {
   const acceptInvite = useCallback(() => { const i = pending; if (i) void joinFriend(i.connect); }, [pending, joinFriend]);
   const declineInvite = useCallback(() => setPending(null), []);
   const sendChat = useCallback((text: string) => liveRef.current?.session.sendChat(text) ?? false, []);
-  return { view, openPlay, inLobby: !!live, chat, sendChat, mySlot: st?.slot ?? 0, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1,
+  /** A game played alone can become this player's lobby game (hostGame): in a lobby this player hosts with no game
+   *  on, or with Steam to open one. Not as a guest in someone else's lobby. */
+  const canHostGame = live ? live.session.role === 'host' && !st?.game : canSteam;
+  return { view, openPlay, inLobby: !!live, canHostGame, hostGame, chat, sendChat, mySlot: st?.slot ?? 0, leaveGame, isHost: live?.session.role === 'host', players: st?.players.length ?? 1,
     invite: pending && { leaving: pending.leaving, others: pending.others }, acceptInvite, declineInvite };
 }

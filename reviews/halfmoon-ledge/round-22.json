@@ -1,0 +1,239 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-22",
+ "commit": "a902a7b",
+ "round": 22,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at a902a7b, from real play frames, play.cjs and the full tour.",
+ "average": 9.18,
+ "why": "Red at 9.18 (round 21: 9.39): the director at 8.85 and not ready (two schooners in the lit glass, Amos unlit by the lamp, the schooner's stage 4 and size, deeds told not done); the other four ready.",
+ "next": [
+  "Agent: one schooner in the lit glass and a lint for stage sprites shown together",
+  "Agent: Amos lit by the lit lamp (sprite_filter by condition)",
+  "Agent: the schooner's stages grow, stage 4 in the white water",
+  "Agent: the rail, the tube door, the winding and the fishing on his hands",
+  "Agent: longer, steady recorded room beds"
+ ],
+ "owner_asks": [],
+ "ceiling": "9.5 needs the director over 9: one ship, the lamp's light on Amos and the deeds on his hands.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at a902a7b. Strong, but the lit lamp room shows two ships and stage 4's words outrun its picture.",
+   "improvements": [
+    {
+     "title": "Two schooners in the lamp room's glass once the lamp is lit",
+     "summary": "The stage 0-3 ship icon stays while the 'going about' silhouette appears; the win card's backdrop has both.",
+     "where": "build_adventure.py (the lamp room's ship sprites), the ending",
+     "fix": "Hide the stage sprites once the turned ship shows; a lint for two stage sprites of one thing showing together in a view.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage 4 of the schooner doesn't match its words, and she is small",
+     "summary": "'In the broken water now, white all round her', but stage 4 is drawn as stage 3, mid-horizon; at stages 3-4 'I can count her sails' and she shows none.",
+     "where": "build_idle_life.py (the schooner)",
+     "fix": "Stage 4 in white water at the ledge's surf; one size step per stage, sails and hull at 3 and 4; her bell heard at stage 4 wherever he is.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the twine, the hook, 'black as a boot', the win card, the stairs",
+     "summary": "The twine on its nail reads as a gold ring; the unlit S-hook is grey on navy; the unlit room is not 'black as a boot'; the win card runs about seven lines; repeat stair climbs feel padded.",
+     "where": "build_clockwork.py, build_adventure.py",
+     "fix": "Tarred brown coiled twine, a warm glint on the hook, a darker room, a trimmed card (unvoiced parts only), the double-click quick exit on the stairs.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at a902a7b. Fair and friendly; repeat stair climbs feel padded, the unlit hook and the twine are hard to read.",
+   "improvements": [
+    {
+     "title": "Small things: the twine, the hook, 'black as a boot', the win card, the stairs",
+     "summary": "The twine on its nail reads as a gold ring; the unlit S-hook is grey on navy; the unlit room is not 'black as a boot'; the win card runs about seven lines; repeat stair climbs feel padded.",
+     "where": "build_clockwork.py, build_adventure.py",
+     "fix": "Tarred brown coiled twine, a warm glint on the hook, a darker room, a trimmed card (unvoiced parts only), the double-click quick exit on the stairs.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The matchbox reads upright, label out",
+     "summary": "On the stove's back rim it reads as a box standing on end rather than lying flat.",
+     "where": "build_sprites.py (prop_matchbox)",
+     "fix": "Draw it lying flat on the stove top, still on the iron; the steam still rising from it.",
+     "detail": "",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Tour stops with Amos asleep or missing",
+     "summary": "schooner-2, schooner-4 and gallery-schooner-4 show him asleep or not at all.",
+     "where": "scripts/playthrough/tour.json",
+     "fix": "Reach them through route steps; expect the hero visible.",
+     "detail": "",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.25,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at a902a7b. The clock and the clockwork pay off; the threat's last stage isn't seen.",
+   "improvements": [
+    {
+     "title": "Stage 4 of the schooner doesn't match its words, and she is small",
+     "summary": "'In the broken water now, white all round her', but stage 4 is drawn as stage 3, mid-horizon; at stages 3-4 'I can count her sails' and she shows none.",
+     "where": "build_idle_life.py (the schooner)",
+     "fix": "Stage 4 in white water at the ledge's surf; one size step per stage, sails and hull at 3 and 4; her bell heard at stage 4 wherever he is.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Deeds the words say but the hands don't do",
+     "summary": "The rail warning plays ~150 px from the rail; 'I open the little door' faces us, hands down; the wind is one 0.4 s frame, fists off the knob; the crank on the hook not shown coming out; the twine dark on the dark tube; check the pour's spot.",
+     "where": "build_adventure.py, build_clockwork.py",
+     "fix": "Walk him to the rail with a grip; a reach at the tube door; a 2-3 s cycling wind on the knob with its sound; the crank on the hook at the door; a lighter line.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.85,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel at a902a7b. Two schooners in the lit glass, Amos not lit by his own lamp, stage 4 not in the white water, and deeds told rather than done.",
+   "improvements": [
+    {
+     "title": "Two schooners in the lamp room's glass once the lamp is lit",
+     "summary": "The stage 0-3 ship icon stays while the 'going about' silhouette appears; the win card's backdrop has both.",
+     "where": "build_adventure.py (the lamp room's ship sprites), the ending",
+     "fix": "Hide the stage sprites once the turned ship shows; a lint for two stage sprites of one thing showing together in a view.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Amos isn't lit by the lamp",
+     "summary": "In the lit lamp room the walls turn gold, but his sprite keeps the dark navy filter.",
+     "where": "build_adventure.py (lamp_room sprite_filter)",
+     "fix": "A sprite filter that follows lamp_lit, so he is warmer and lit.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage 4 of the schooner doesn't match its words, and she is small",
+     "summary": "'In the broken water now, white all round her', but stage 4 is drawn as stage 3, mid-horizon; at stages 3-4 'I can count her sails' and she shows none.",
+     "where": "build_idle_life.py (the schooner)",
+     "fix": "Stage 4 in white water at the ledge's surf; one size step per stage, sails and hull at 3 and 4; her bell heard at stage 4 wherever he is.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Deeds the words say but the hands don't do",
+     "summary": "The rail warning plays ~150 px from the rail; 'I open the little door' faces us, hands down; the wind is one 0.4 s frame, fists off the knob; the crank on the hook not shown coming out; the twine dark on the dark tube; check the pour's spot.",
+     "where": "build_adventure.py, build_clockwork.py",
+     "fix": "Walk him to the rail with a grip; a reach at the tube door; a 2-3 s cycling wind on the knob with its sound; the crank on the hook at the door; a lighter line.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The matchbox reads upright, label out",
+     "summary": "On the stove's back rim it reads as a box standing on end rather than lying flat.",
+     "where": "build_sprites.py (prop_matchbox)",
+     "fix": "Draw it lying flat on the stove top, still on the iron; the steam still rising from it.",
+     "detail": "",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Room beds short and quiet",
+     "summary": "The gallery gale is a 7 s loop with an audible periodic gust, 8-10 dB under target; the watch-room bed 7.5 s; the lamp room's 12.5 s with a 9 dB swing; all heard about -37 to -40. Short one-shots (pour 1.3 s, chain 0.9 s, hiss 0.7 s).",
+     "where": "scripts/recorded_sfx.json, make_recorded_sfx.py",
+     "fix": "Re-cut longer, steady loops (20 s+), mastered to TARGETS as heard; lengthen one-shots where cheap.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at a902a7b. Generated, proved and checked; a lint would have caught two stage sprites showing together.",
+   "improvements": [
+    {
+     "title": "Two schooners in the lamp room's glass once the lamp is lit",
+     "summary": "The stage 0-3 ship icon stays while the 'going about' silhouette appears; the win card's backdrop has both.",
+     "where": "build_adventure.py (the lamp room's ship sprites), the ending",
+     "fix": "Hide the stage sprites once the turned ship shows; a lint for two stage sprites of one thing showing together in a view.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Room beds short and quiet",
+     "summary": "The gallery gale is a 7 s loop with an audible periodic gust, 8-10 dB under target; the watch-room bed 7.5 s; the lamp room's 12.5 s with a 9 dB swing; all heard about -37 to -40. Short one-shots (pour 1.3 s, chain 0.9 s, hiss 0.7 s).",
+     "where": "scripts/recorded_sfx.json, make_recorded_sfx.py",
+     "fix": "Re-cut longer, steady loops (20 s+), mastered to TARGETS as heard; lengthen one-shots where cheap.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Tour stops with Amos asleep or missing",
+     "summary": "schooner-2, schooner-4 and gallery-schooner-4 show him asleep or not at all.",
+     "where": "scripts/playthrough/tour.json",
+     "fix": "Reach them through route steps; expect the hero visible.",
+     "detail": "",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}

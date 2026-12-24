@@ -40,7 +40,7 @@ def run(cmd, cwd):
 
 def art():
     # order matters: state sprites read the rebuilt backgrounds; props composite onto the state sprites
-    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_lie_bunk.py', 'build_bunk_sit.py', 'build_bed_poses.py', 'build_people.py', 'build_props.py', 'build_mouths.py', 'build_marsh.py', 'build_sunbar.py', 'build_idle_life.py', 'build_intro.py', 'build_cover.py'):
+    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_bed_poses.py', 'build_people.py', 'build_props.py', 'build_caught.py', 'build_take.py', 'build_deeds.py', 'build_reactions.py', 'build_mouths.py', 'build_gus_talk.py', 'build_marsh.py', 'build_sunbar.py', 'build_idle_life.py', 'build_intro.py', 'build_cover.py'):
         run([sys.executable, f'scripts/{script}'], SCN)
 
 def audio():
@@ -217,9 +217,10 @@ def proof_status(strict=False):
 # 17 MB even at 48 kbps, so the 24 MB aim is out of reach without cutting lines. The budget is the measured size + 1,
 # so the package can only shrink; lower it when it does. Dec 9 2026: 28.1 MB, after the showers, chow hall and dawn
 # music (about 2.7 MB at 128 kbps) and the round 11 voice lines (20 clips, about 0.6 MB). Dec 10 2026: 31.8 MB, after
-# voice batch 4 (133 clips: Ruiz, Tank, the CO, the death cards and Gus's last silent lines, about 3.7 MB).
-PACK_BUDGET_MB = 32.8
-VOICE_KBPS = 48       # voice clips (audio/voice/) mono at this rate in the package; music and effects as pack-adventure does
+# voice batch 4 (133 clips: Ruiz, Tank, the CO, the death cards and Gus's last silent lines, about 3.7 MB). Dec 22 2026:
+# 33.4 MB at 48 kbps after the later batches and Gus's mouths, over the budget; voices at mono 44 kbps measure 29.8 MB.
+PACK_BUDGET_MB = 30.8
+VOICE_KBPS = 44       # voice clips (audio/voice/) mono at this rate in the package; music and effects as pack-adventure does
 
 def pack():
     # the shareable package: the validator gates it, the dev_skip shortcuts are left out, PNGs are shrunk losslessly

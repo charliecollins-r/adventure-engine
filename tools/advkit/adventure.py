@@ -188,12 +188,13 @@ def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=No
     d.update(kw)
     return d
 
-def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=()):
+def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=(), size=None):
     """move_object: run a sprite object (an animal, a guard; not the hero) from where it stands along `path`
     ([(x, y), ...] its bottom-centre feet, 960x720) in `seconds` (or at `speed` units a second). facing "left"/"right";
     hide_at_end=True: gone when it arrives, fading over `fade_out` seconds. A cat running off through a doorway:
     [HIDE("cat_sitting"), SHOW("cat_running"), MOVE_OBJ("cat_running", [(740, 610), (775, 585)], 1.2, facing="right",
-    hide_at_end=True, fade_out=0.3)]."""
+    hide_at_end=True, fade_out=0.3)]. size=(start, end): the run drawn growing (or shrinking) through the sprite's
+    drawn `sizes`, evenly by ratio (a boat coming up a river from far off)."""
     d = {"type": "move_object", "object": obj_id, "path": [list(p) for p in path]}
     if seconds is not None:
         d["seconds"] = seconds
@@ -205,13 +206,22 @@ def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=Fa
         d["hide_at_end"] = True
     if fade_out is not None:
         d["fade_out"] = fade_out
+    if size is not None:
+        d["size"] = [float(size[0]), float(size[1])]
     if then:
         d["then"] = list(then)
     return d
 
-def PLAY_ANIM(obj_id):
-    """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing)."""
-    return {"type": "play_animation", "object": obj_id}
+def PLAY_ANIM(obj_id, frames=None, fps=None):
+    """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing). frames= (column
+    indexes of its sheet) play those once, at fps= (default the sprite's frame_rate), then its own loop again: a
+    character's reaction drawn on its idle sheet, a different one per verb."""
+    d = {"type": "play_animation", "object": obj_id}
+    if frames:
+        d["frames"] = [int(f) for f in frames]
+        if fps:
+            d["fps"] = fps
+    return d
 
 def CUE(cue, **kw):
     """visual_cue: "shake", "red_pulse", "flash", "flicker", "dim", "fade_to_black" (kw: seconds=, hold=, color=...)."""
@@ -662,7 +672,7 @@ def prop(id, name, x, y, spr, visible=True, desc=None, **extra):
     return d
 
 def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=None, flee=None, fly=None, size=(30, 30),
-             hide=True, fx=(), stateless=False, enter=None):
+             hide=True, fx=(), stateless=False, enter=None, group=None):
     """A small creature that answers Look, Hand and Talk where the hero stands, and goes off when she reaches for it
     (Ground Rule 25: a living world; Follow the Water's toucan, coatis and butterflies). Returns a list of objects:
     the creature, and its runner when it has one.
@@ -687,7 +697,10 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
              time she comes in, with no hide, show or move in the game's state at all (so nothing for the soft-lock
              search, no on_enter and no `<id>_run` prop; `hide` doesn't apply). on_enter is not needed.
     enter=   with stateless=True: ([(x, y), ...], seconds, facing[, sprite]) the way it comes in to `at` each time she
-             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`)."""
+             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`).
+    group=   with stateless=True and flee: the ids of a pair or herd it belongs to (itself may be listed): a Hand on any
+             one sends the rest off too, each along its own flee path (`leave.with`), so a plural line ("They trot
+             off") is true whichever one she reaches for."""
     x, y = at
     room = room or id.split("_")[0]
     facing = "left" if spr.get("flip") else "right"
@@ -697,6 +710,11 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
         if flee:
             path, secs, way = flee
             extra["leave"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": fly} if fly else {})}
+            mates = [g for g in (group or ()) if g != id]
+            if mates:
+                extra["leave"]["with"] = mates
+        elif group:
+            raise ValueError(f"creature {id}: group= needs flee= (the way it goes)")
         if enter:
             path, secs, way, *rest = enter
             espr = rest[0] if rest else fly
@@ -706,8 +724,8 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
             I("hand", [*line(hand), *fx], in_place=True),
             I("talk", line(talk), in_place=True),
         ], sprite=spr, look_range=False, walk_to=False, **extra)]
-    if enter:
-        raise ValueError(f"creature {id}: enter= needs stateless=True")
+    if enter or group:
+        raise ValueError(f"creature {id}: {'enter' if enter else 'group'}= needs stateless=True")
     if on_enter is None:
         raise ValueError(f"creature {id}: on_enter= (a dict, view id -> effects) is needed unless stateless=True")
     away = []

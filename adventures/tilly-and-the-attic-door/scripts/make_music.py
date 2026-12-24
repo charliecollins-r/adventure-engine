@@ -6,8 +6,8 @@
                           Mastered to -20 LUFS (heard at music_volume 0.2: about -34, under her voice).
   audio/win_applause.mp3  "The Secret Round Door", the win (setting.sounds.win): it plays under the end card while
                           she says her last line, so it is cut to 40 s with a 7 s fade from 33 s, the applause
-                          (audio/source/applause_jppi_stu.flac, "SW_DHBP_Applause_3" by jppi_Stu, freesound.org/s/33564,
-                          CC BY 4.0) under its first 7 s, mastered to -22 LUFS (an effect at 0.5: about -28 heard).
+                          (audio/source/sfx/applause.mp3, a take from ElevenLabs sound generation, recorded_sfx.json)
+                          under its first 7 s, mastered to -22 LUFS (an effect at 0.5: about -28 heard).
 The music-box sting make_ambience.py writes (audio/win.mp3) is only kept as a source: moved to audio/source/.
 Run from the adventure folder: python3 scripts/make_music.py (needs ffmpeg, NumPy)."""
 import os, subprocess, sys, tempfile
@@ -49,9 +49,9 @@ LEN, FADE_AT = 40.0, 33.0
 w = w[:int(LEN * SR)].copy()
 k = np.arange(len(w)) / SR
 w *= np.clip((LEN - k) / (LEN - FADE_AT), 0, 1)[:, None] ** 1.5
-ap = decode(ROOT / 'audio/source/applause_jppi_stu.flac')[:int(7 * SR)]
+ap = decode(ROOT / 'audio/source/sfx/applause.mp3')[:int(7 * SR)]   # ElevenLabs (fetch_recorded_sfx.py)
 ka = np.arange(len(ap)) / SR
-ap *= (np.clip(ka / 0.4, 0, 1) * np.clip((7 - ka) / 2.5, 0, 1))[:, None]
+ap *= (np.clip(ka / 0.4, 0, 1) * np.clip((len(ap) / SR - ka) / 2.5, 0, 1))[:, None]
 d = int(0.3 * SR)
 w[d:d + len(ap)] += ap * 10 ** (-8 / 20) * (np.abs(w).max() / max(1e-9, np.abs(ap).max()))
 write(w, ROOT / 'audio/win_applause.mp3', -22.0)

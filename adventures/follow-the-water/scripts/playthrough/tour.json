@@ -46,6 +46,10 @@
         "view": "crash"
       },
       {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
         "type": "set_state",
         "object": "fire_pit",
         "state": "laid"
@@ -62,7 +66,10 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
-      "pose": "fire_pit_kneel"
+      "pose": "fire_pit_kneel",
+      "hidden": [
+        "machete_tin"
+      ]
     }
   },
   {
@@ -71,6 +78,10 @@
       {
         "type": "set_view",
         "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
       },
       {
         "type": "set_state",
@@ -82,6 +93,9 @@
     "expect": {
       "visible": [
         "pit_tinder"
+      ],
+      "hidden": [
+        "machete_tin"
       ]
     }
   },
@@ -91,6 +105,10 @@
       {
         "type": "set_view",
         "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
       },
       {
         "type": "set_state",
@@ -106,6 +124,29 @@
     "expect": {
       "visible": [
         "crash_fire"
+      ],
+      "hidden": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
+    "name": "crash-lane-open",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "lane_cut",
+        "value": "true"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "crash_path_open",
+        "lane_debris"
+      ],
+      "hidden": [
+        "lane_brush"
       ]
     }
   },
@@ -168,6 +209,9 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
+      "visible": [
+        "creek_tube"
+      ],
       "pose": "creek_water_kneel"
     }
   },
@@ -247,8 +291,113 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
-      "pose": "lianas_chop_down"
+      "pose": "lianas_chop_high"
     }
+  },
+  {
+    "name": "fig-liana-falls",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lianas",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 1700,
+    "expect": {
+      "pose": "lianas_kneel"
+    }
+  },
+  {
+    "name": "fig-liana-coiled",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lianas",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3300,
+    "expect": {
+      "pose": "lianas_coil"
+    }
+  },
+  {
+    "name": "fig-chop-nest",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "termite_nest",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "termite_nest_chop_high"
+    }
+  },
+  {
+    "name": "fig-nest-cut",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "termite_nest",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "nest_cut"
+      ],
+      "pose": "termite_nest_kneel"
+    },
+    "capture": "on_expect"
   },
   {
     "name": "canopy",
@@ -344,6 +493,24 @@
     "wait": 1500
   },
   {
+    "name": "trail-tito-feeds",
+    "effects": [
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 1
+      },
+      {
+        "type": "set_view",
+        "view": "trail"
+      }
+    ],
+    "wait": 7000,
+    "expect": {
+      "line": "take a tortilla"
+    }
+  },
+  {
     "name": "ridge-chop-ocote",
     "effects": [
       {
@@ -411,6 +578,25 @@
     "wait": 1500
   },
   {
+    "name": "cave-torch-side",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "cave"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "idle",
+        "facing": "right"
+      }
+    ],
+    "wait": 1500
+  },
+  {
     "name": "river-start",
     "effects": [
       {
@@ -436,6 +622,39 @@
     }
   },
   {
+    "name": "river-snake-warns",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "torch"
+      }
+    ],
+    "wait": 8000,
+    "capture": "on_expect",
+    "expect": {
+      "frames": {
+        "snake_rear": [
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    }
+  },
+  {
     "name": "river-snake-rapped",
     "effects": [
       {
@@ -455,11 +674,11 @@
         "item": "machete"
       }
     ],
-    "wait": 2600,
-    "capture": "on_expect",
+    "wait": 900,
     "expect": {
-      "pose": "driftwood_kneel"
-    }
+      "sprite_set": "chop_down"
+    },
+    "clicks": true
   },
   {
     "name": "river-signal-fire",
@@ -600,6 +819,63 @@
     }
   },
   {
+    "name": "river-mirror-flash",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "set_flag",
+        "flag": "smoke",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "launch_here",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "launch_look"
+      },
+      {
+        "type": "add_item",
+        "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_look",
+        "verb": "use_item",
+        "item": "mirror"
+      }
+    ],
+    "wait": 6500,
+    "expect": {
+      "pose": "launch_look_mirror"
+    }
+  },
+  {
     "name": "death-falls-lip",
     "effects": [
       {
@@ -624,7 +900,7 @@
     "wait": 500,
     "expect": {
       "game_over": "lose",
-      "reason": "Follow the Water"
+      "reason": "Downhill the Fast Way"
     }
   },
   {
@@ -1047,6 +1323,57 @@
     }
   },
   {
+    "name": "aguada-croc-warns",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 1200,
+    "expect": {
+      "line": "two knobs turn my way"
+    }
+  },
+  {
+    "name": "aguada-walk-left",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          300,
+          600
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "aguada_to_ruin",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "ruin_roots"
+      ]
+    }
+  },
+  {
     "name": "aguada-croc-burst",
     "effects": [
       {
@@ -1055,6 +1382,11 @@
       }
     ],
     "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      },
       {
         "do": "interact",
         "obj": "bank",
@@ -1078,6 +1410,11 @@
       }
     ],
     "steps": [
+      {
+        "do": "interact",
+        "obj": "bank",
+        "verb": "move"
+      },
       {
         "do": "interact",
         "obj": "bank",
@@ -1498,6 +1835,10 @@
       },
       {
         "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
         "item": "tube_boiled"
       },
       {
@@ -1516,7 +1857,120 @@
     ],
     "wait": 3000,
     "expect": {
-      "line": "stop worrying about"
+      "line": "stop worrying about",
+      "hidden": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
+    "name": "react-capuchin-flash",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "capuchin",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 4
+    },
+    "wait": 300,
+    "expect": {
+      "line": "little burglar"
+    }
+  },
+  {
+    "name": "react-ruin-stair-fumble",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 5
+    },
+    "wait": 300,
+    "expect": {
+      "line": "cat comes down a tree"
+    }
+  },
+  {
+    "name": "react-fig-eat",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fallen_figs",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 3
+    },
+    "wait": 300,
+    "expect": {
+      "line": "pink seeds"
+    }
+  },
+  {
+    "name": "react-tito-machete",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tito",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 2
+    },
+    "wait": 100,
+    "expect": {
+      "line": "Keep it sharp"
     }
   }
 ]

@@ -1,0 +1,11 @@
+{
+  "about": "The Marguerite's recorded music takes still to fetch or kept for reproduction (Dec 22 2026): one ElevenLabs Music generation per piece (tools/advkit/musicgen.py: the raw take to audio/music/source/<name>.mp3, never fetched twice, credits in audio/music/source/credits.log; the Music API sends no cost header, so `est_credits` is what is counted). scripts/make_audio.py cuts each into a seamless loop (recorded_loop). The three themes (salvage_folk, ghost_waltz, deep_water) were fetched before this file.",
+  "pieces": [
+    {
+      "name": "dusk",
+      "seconds": 36,
+      "est_credits": 540,
+      "prompt": "Instrumental suspense cue for a 1920s deep-sea salvage adventure game, at dusk inside a sunken ocean liner: the rival crew has set a charge and time is running out. A minor, 96 BPM in 4/4, a steady pulse that holds the same intensity from the first bar to the last, no intro, no ending, no fade. A detuned upright piano striking a low repeated A eighth-note ostinato, pizzicato cello and double bass on the off-beats, a muffled heartbeat bass drum on beats one and three, a ticking clock played on woodblock rim clicks, a ship's bell tolling once every two bars, a glass harmonica and bowed vibraphone holding tense high minor seconds above, a far-off muted horn answering. Murky and underwater, acoustic instruments only, no synths, no vocals"
+    }
+  ]
+}

@@ -21,6 +21,18 @@
           6
         ]
       ]
+    ],
+    "hose_front": [
+      [
+        [
+          46,
+          47
+        ],
+        [
+          46,
+          47
+        ]
+      ]
     ]
   },
   "hitbox": {
@@ -30,11 +42,11 @@
     "height": 49
   },
   "shadow": {
-    "width": 150,
-    "height": 10,
+    "width": 132,
+    "height": 12,
     "offset_x": -52,
-    "offset_y": -86,
-    "color": "rgba(10,30,50,0.55)",
-    "opacity": 0.35
+    "offset_y": -62,
+    "color": "rgba(10,30,50,0.6)",
+    "opacity": 0.62
   }
 }

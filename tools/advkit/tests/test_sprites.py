@@ -593,6 +593,17 @@ class DrawnMouthOverlay(unittest.TestCase):
         self.assertEqual(tuple(sheet[11, 0, :3]), tuple(base[9, 3, :3]))
         self.assertEqual(tuple(sheet[11, 1, :3]), (200, 150, 110))
 
+    def test_small_mouth_with_a_lip(self):
+        base = self.sheet()
+        dark, lip = (60, 26, 28), (122, 66, 58)
+        sheet, spec = S.drawn_mouth_overlay(base, 10, 20, 3, [(4, 7)] * 3, width=2, shapes=3, colours=(dark, lip),
+                                            lip_from=2)
+        self.assertEqual((spec["frame_width"], spec["frame_height"]), (2, 2))
+        # one pixel open: a dark line; two: dark over a lip, the whole width (no corners on a two-pixel mouth)
+        self.assertEqual({tuple(p) for p in sheet[2, :, :3]}, {dark})
+        self.assertEqual({tuple(p) for p in sheet[4, :, :3]}, {dark})
+        self.assertEqual({tuple(p) for p in sheet[5, :, :3]}, {lip})
+
     def test_same_patch_folds_to_one_column_and_saves(self):
         base = self.sheet()
         base[5, 25] = base[5, 5]
@@ -613,3 +624,32 @@ class DrawnMouthOverlay(unittest.TestCase):
     def test_rejects_wrong_counts(self):
         with self.assertRaises(ValueError):
             S.drawn_mouth_overlay(self.sheet(), 10, 20, 3, [(4, 7)])
+
+
+class HeadFacingTest(unittest.TestCase):
+    """head_facing: the face (skin) lies on the side of the hair the figure looks (Follow the Water round 23)."""
+
+    @staticmethod
+    def figure(face_right=True):
+        a = np.zeros((40, 16, 4), np.uint8)
+        a[2:9, 4:12] = (60, 40, 28, 255)                      # hair
+        fx = slice(9, 13) if face_right else slice(3, 7)
+        a[4:9, fx] = (220, 170, 130, 255)                      # the face, on one side of the hair
+        a[9:38, 5:11] = (90, 110, 70, 255)                     # body
+        return a
+
+    def test_right_and_left(self):
+        self.assertEqual(S.head_facing(self.figure(True)), 'right')
+        self.assertEqual(S.head_facing(self.figure(False)), 'left')
+        self.assertEqual(S.head_facing(S.mirror(self.figure(True))), 'left')
+
+    def test_unreadable_is_none(self):
+        self.assertIsNone(S.head_facing(np.zeros((10, 10, 4), np.uint8)))
+        bald = self.figure(True)
+        bald[..., :3][(bald[..., 0] == 60)] = (90, 110, 70)    # no hair: can't tell
+        self.assertIsNone(S.head_facing(bald))
+
+    def test_check_sheet_facing(self):
+        cells = [self.figure(True), self.figure(False)]
+        self.assertEqual(S.check_sheet_facing(cells, 'right'), [(1, 'left')])
+        self.assertEqual(S.check_sheet_facing(cells[:1], 'right'), [])

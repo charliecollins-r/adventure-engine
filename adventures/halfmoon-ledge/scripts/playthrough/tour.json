@@ -1,6 +1,7 @@
 [
   {
     "name": "wake-at-table",
+    "opening": true,
     "wait": 600,
     "expect": {
       "visible": [
@@ -13,7 +14,7 @@
   },
   {
     "name": "room-start",
-    "wait": 7500,
+    "wait": 800,
     "expect": {
       "visible": [
         "chair"
@@ -78,6 +79,15 @@
         "type": "add_score",
         "id": "notice",
         "points": 2
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
       }
     ],
     "steps": [
@@ -239,11 +249,12 @@
         "item": "kipper"
       }
     ],
-    "wait": 2500,
-    "capture": "on_expect",
+    "wait": 4200,
     "expect": {
-      "line": "cold herring"
-    }
+      "line": "cold herring",
+      "pose": "kneel_dish_hold"
+    },
+    "note": "the cold kipper held over the dish in his hands for the whole line (kneel_dish_hold, round 20)"
   },
   {
     "name": "pose-kneel-dish",
@@ -259,7 +270,7 @@
       },
       {
         "type": "add_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       },
       {
         "type": "set_flag",
@@ -272,7 +283,7 @@
         "do": "interact",
         "obj": "dish",
         "verb": "use_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       }
     ],
     "wait": 1500,
@@ -295,7 +306,7 @@
       },
       {
         "type": "add_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       },
       {
         "type": "set_flag",
@@ -308,7 +319,7 @@
         "do": "interact",
         "obj": "dish",
         "verb": "use_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       }
     ],
     "wait": 3000
@@ -351,6 +362,14 @@
         "type": "add_score",
         "id": "cat",
         "points": 2
+      },
+      {
+        "type": "set_view",
+        "view": "room",
+        "at": {
+          "x": 470,
+          "y": 640
+        }
       }
     ],
     "wait": 1500,
@@ -358,6 +377,16 @@
       "visible": [
         "cat_eating",
         "kipper_in_dish"
+      ],
+      "in_front": [
+        [
+          "cat_eating",
+          "chair"
+        ],
+        [
+          "kipper_in_dish",
+          "chair"
+        ]
       ]
     }
   },
@@ -430,6 +459,49 @@
         "matches_wet_prop"
       ]
     }
+  },
+  {
+    "name": "matches-dried",
+    "wait": 24000,
+    "expect": {
+      "visible": [
+        "matches_prop"
+      ],
+      "line": "stopped steaming"
+    },
+    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21)",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "wet_matches"
+      }
+    ],
+    "capture": "on_expect"
+  },
+  {
+    "name": "matches-dry-upstairs",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "wet_matches"
+      },
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 24000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "ought to be dry",
+      "view": "watch_room"
+    },
+    "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)"
   },
   {
     "name": "stair-dip-to-black",
@@ -987,6 +1059,387 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_can"
+    }
+  },
+  {
+    "name": "tube-open",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "weight_tube",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "visible": [
+        "tube_open"
+      ],
+      "line": "little door",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays"
+  },
+  {
+    "name": "hook-and-line",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "iron_hook"
+      },
+      {
+        "type": "add_item",
+        "item": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "combine",
+        "a": "iron_hook",
+        "b": "twine"
+      }
+    ],
+    "wait": 2000,
+    "expect": {
+      "line": "hook and line"
+    }
+  },
+  {
+    "name": "fishing-the-crank",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hook_line"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "weight_tube",
+        "verb": "use_item",
+        "item": "hook_line"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "line": "up she comes",
+      "sprite_set": "fish"
+    },
+    "note": "the hook lowered down the tube on its twine for the whole line (his fish set), round 21",
+    "clicks": true
+  },
+  {
+    "name": "moth-shooed",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crate_moth",
+        "verb": "hand"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "line": "Shoo"
+    }
+  },
+  {
+    "name": "book-in-hand",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      },
+      {
+        "type": "set_character",
+        "x": 392,
+        "y": 600,
+        "facing": "right"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "book",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "line": "thumb it",
+      "sprite_set": "book"
+    },
+    "note": "the green book in his hands for the whole line (his book set), round 19"
+  },
+  {
+    "name": "clockwork-look",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_character",
+        "x": 580,
+        "y": 678,
+        "facing": "left"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "clockwork",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "crank",
+      "visible": [
+        "clock_bare"
+      ]
+    },
+    "dark": true,
+    "note": "he stands at the clockwork's spot, as a Look walks him there (look_range 40); a non-click stop would look from where the room set him down"
+  },
+  {
+    "name": "winding",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_character",
+        "x": 580,
+        "y": 678,
+        "facing": "left"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "winding_crank"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "clockwork",
+        "verb": "use_item",
+        "item": "winding_crank"
+      }
+    ],
+    "wait": 1800,
+    "expect": {
+      "sprite_set": "wind"
+    },
+    "dark": true,
+    "note": "he stands at CLOCK_SPOT, right of the pedestal, as the clockwork's walk_to puts him (a non-click stop would wind where the room set him down)"
+  },
+  {
+    "name": "cat-ear",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "talk"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "pose": "cat_ear"
+    }
+  },
+  {
+    "name": "cat-growl",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1400,
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "cat-heavier",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "move"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "gulls-sent-home",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "g_gulls",
+        "verb": "talk"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "Go home"
     }
   },
   {
@@ -1980,6 +2433,35 @@
     }
   },
   {
+    "name": "gallery-gale",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "wait": 2000,
+    "expect": {
+      "sprite_set": "in_gale"
+    },
+    "note": "the gallery's own idle: the gale in his coat and beard, round 19"
+  },
+  {
     "name": "gallery-ledge",
     "effects": [
       {
@@ -2347,11 +2829,13 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500,
-    "capture": "on_expect",
+    "wait": 1200,
     "expect": {
-      "line": "drunk"
-    }
+      "line": "drunk",
+      "sprite_set": "grip"
+    },
+    "clicks": true,
+    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays; round 23: his fists grip the rail (`grip`)"
   },
   {
     "name": "death-over-the-rail",
@@ -2942,8 +3426,233 @@
         "item": "oil_can_full"
       }
     ],
-    "wait": 1000,
-    "dark": true
+    "wait": 1200,
+    "dark": true,
+    "clicks": true,
+    "expect": {
+      "sprite_set": "pour"
+    },
+    "note": "round 22: played through his own clicks, so he walks to the lamp's stand spot; the pour is held for its line"
+  },
+  {
+    "name": "fixed-light",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_filled",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "fill",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "lamp_fire",
+        "lens_fixed"
+      ],
+      "line": "fixed light"
+    }
   },
   {
     "name": "climax-lit",
@@ -3145,6 +3854,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],
@@ -3364,6 +4126,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],
@@ -3930,24 +4745,19 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_1"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "schooner-2",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      }
-    ],
     "steps": [
       {
         "do": "interact",
@@ -3958,9 +4768,17 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_2"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 335
   },
   {
     "name": "schooner-3",
@@ -3991,9 +4809,16 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_3"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "watch-window-schooner-3",
@@ -4034,8 +4859,10 @@
     "expect": {
       "visible": [
         "w_schooner_light_3"
-      ]
-    }
+      ],
+      "heroes": 1
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "gallery-schooner-2",
@@ -4232,33 +5059,13 @@
     "expect": {
       "visible": [
         "g_schooner_light_2"
-      ]
-    }
+      ],
+      "heroes": 1
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "schooner-4",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_3",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_4",
-        "value": "true"
-      }
-    ],
     "steps": [
       {
         "do": "interact",
@@ -4269,10 +5076,19 @@
     "wait": 2500,
     "expect": {
       "visible": [
-        "schooner_light_3"
+        "chair",
+        "schooner_light_4"
       ],
-      "line": "She's in the broken water now"
-    }
+      "line": "She's in the broken water now",
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken",
+        "schooner_light_3"
+      ]
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 725
   },
   {
     "name": "gallery-schooner-4",
@@ -4440,26 +5256,6 @@
       },
       {
         "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_3",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_4",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
         "flag": "been_out",
         "value": "true"
       },
@@ -4478,10 +5274,16 @@
     "wait": 2500,
     "expect": {
       "visible": [
-        "g_schooner_light_3"
+        "g_schooner_light_4"
       ],
-      "line": "She's in the broken water, and her bell"
-    }
+      "line": "She's in the broken water, and her bell",
+      "heroes": 1,
+      "hidden": [
+        "g_schooner_light_3"
+      ]
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 725
   },
   {
     "name": "win-white-water",
@@ -4703,6 +5505,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],

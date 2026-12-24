@@ -1,13 +1,16 @@
 import { useRef, useEffect } from 'react';
 import type { AmbientLighting } from '../engine/types';
+import { lightCentre } from '../engine/lightCentre';
 
 interface AmbientCanvasProps {
   lighting?: AmbientLighting;
   width: number;
   height: number;
+  /** The hero's feet on the canvas (px), read every frame: lights with `follow: "hero"` are drawn there. */
+  heroRef?: { current: { x: number; y: number } | null };
 }
 
-export function AmbientCanvas({ lighting, width, height }: AmbientCanvasProps) {
+export function AmbientCanvas({ lighting, width, height, heroRef }: AmbientCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -31,8 +34,9 @@ export function AmbientCanvas({ lighting, width, height }: AmbientCanvasProps) {
       }
 
       for (const light of lighting.lights) {
-        const cx = light.x * width;
-        const cy = light.y * height;
+        const at = lightCentre(light, width, height, heroRef?.current ?? null);
+        if (!at) continue;
+        const [cx, cy] = at;
 
         const phase = light.phase ?? 0;
         const pulse1 = Math.sin(t * light.pulse_speed * Math.PI * 2 + phase);
@@ -55,12 +59,14 @@ export function AmbientCanvas({ lighting, width, height }: AmbientCanvasProps) {
       animRef.current = requestAnimationFrame(render);
     };
 
-    animRef.current = requestAnimationFrame(render);
+    // the first frame now, not on the next animation frame: a lighting change (a phase's lighting_variants) shows at
+    // once, and a held clock (the tour's paused shots, a backgrounded tab) never leaves the last room's light up
+    render(performance.now());
 
     return () => {
       cancelAnimationFrame(animRef.current);
     };
-  }, [lighting, width, height]);
+  }, [lighting, width, height, heroRef]);
 
   if (!lighting) return null;
 
@@ -77,6 +83,7 @@ export function AmbientCanvas({ lighting, width, height }: AmbientCanvasProps) {
         height: '100%',
         pointerEvents: 'none',
         zIndex: 1,
+        mixBlendMode: lighting.blend === 'screen' ? 'screen' : undefined,
       }}
     />
   );

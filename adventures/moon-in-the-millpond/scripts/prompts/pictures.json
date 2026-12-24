@@ -1,6 +1,6 @@
 {
-  "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2 Tamsin was redrawn on Dec 17 2026 (six pictures, $0.40): her first sheets are in sprites/raw/source/v1/, their prompts in scripts/prompts/v1/.",
-  "total_usd_est": 1.741,
+  "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2 Tamsin was redrawn on Dec 17 2026 (six pictures, $0.40): her first sheets are in sprites/raw/source/v1/, their prompts in scripts/prompts/v1/. Tamsin was restyled after Follow the Water's Nell on Dec 22 2026, at a child's 80 game pixels (five pictures, $0.34): sprites/raw/nell_style/, prompts in scripts/prompts/nell_style/.",
+  "total_usd_est": 2.076,
   "pictures": [
     {
       "out": "backgrounds/raw/pond.png",
@@ -359,6 +359,67 @@
       "aspect": "16:9",
       "usd_est": 0.039,
       "use": "Mister Hob woken, fists up (capped and bare-headed): the Woken at Midnight death shown before its card (build_sprites.py reads the first and last millers)"
+    },
+    {
+      "out": "sprites/raw/nell_style/tamsin_model.png",
+      "prompt": "scripts/prompts/nell_style/tamsin_model.txt",
+      "refs": [
+        "../follow-the-water/sprites/raw/nell_model.png",
+        "backgrounds/raw/pond.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Tamsin restyled after Follow the Water's Nell (owner, Dec 22 2026): front, side, back and a talking front, realistic child proportions, Nell's blocks, outline and simple face; first try. The identity every sheet below attaches (not read into the game itself: its sleeves stop at the elbow and the bow sits on a headband)"
+    },
+    {
+      "out": "sprites/raw/nell_style/tamsin_side.png",
+      "prompt": "scripts/prompts/nell_style/tamsin_side.txt",
+      "refs": [
+        "sprites/raw/nell_style/tamsin_model.png",
+        "sprites/raw/refs/pose_guide.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "facing us and the four-frame side walk (stride, lift, stride with the near arm forward, lift), long sleeves; first try (the headband came back anyway: build_sprites.py unband() leaves only the bow)"
+    },
+    {
+      "out": "sprites/raw/nell_style/tamsin_front_back.png",
+      "prompt": "scripts/prompts/nell_style/tamsin_front_back.txt",
+      "refs": [
+        "sprites/raw/nell_style/tamsin_side.png",
+        "sprites/raw/nell_style/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "walking toward us and away: seven came back and three of the four toward us turned three-quarters, so only the back standing frame is read; both rows are walked in code from the standing frames (walk_legs.straight_walk)"
+    },
+    {
+      "out": "sprites/raw/nell_style/tamsin_poses.png",
+      "prompt": "scripts/prompts/nell_style/tamsin_poses.txt",
+      "refs": [
+        "sprites/raw/nell_style/tamsin_side.png",
+        "sprites/raw/nell_style/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "the crouch, the reach up (hand above her hair), singing open and shut; first try"
+    },
+    {
+      "out": "backgrounds/raw/edits/nell_style/ending_tamsin.png",
+      "prompt": "scripts/prompts/nell_style/ending_tamsin.txt",
+      "refs": [
+        "backgrounds/raw/edits/ending_tamsin_mask.png",
+        "sprites/raw/nell_style/tamsin_front_back.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the win picture's waving girl in her Nell-style look (a magenta-mask edit; build_room.py merges only her box); first try"
     }
   ]
 }

@@ -47,7 +47,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"wet_matches\" },\n    { \"type\": \"show_object\", \"object\": \"matches_wet_prop\" },\n    { \"type\": \"show_object\", \"object\": \"matches_spot\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach\", \"seconds\": 0.45 },\n        { \"sprite_set\": \"reach\", \"seconds\": 0.55, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 14, \"effects\": […] }]\n    },\n    { \"type\": \"set_flag\", \"flag\": \"matches_drying\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I stand the matchbox on the stove top. A quarter of a minute on…\",\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -254,9 +254,9 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"oil_key\" },\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"sprite_set\": \"book\",\n          \"seconds\": 9.6,\n          \"effects\": […],\n          \"at_frame\": 1\n        }\n      ],\n  …",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -370,7 +370,7 @@
       "showcase": "Follow the Water",
       "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch_lean\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Cave Mouth"
       },
@@ -529,7 +529,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"kipper\" },\n    { \"type\": \"set_flag\", \"flag\": \"cat_fed\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cat\", \"points\": 2 },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"warm_kipper\" },\n    { \"type\": \"set_flag\", \"flag\": \"cat_fed\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cat\", \"points\": 2 },\n    … 1 more\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -608,7 +608,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -883,7 +883,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour\", \"seconds\": 2, \"sound\": \"audio/pour.mp3\" }],\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"set_flag\", \"flag\": \"lamp_filled\", \"value\": \"true\" },\n        {\n          \"type\": \"message\",\n          \"text\": \"The font takes the whole can and asks for nothing more.\"\n        }\n      ]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"left\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        {\n          \"sprite_set\": \"pour\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/pour.mp3\"\n        },\n        { \"sprite_set\": \"pour\", \"seconds\": 3.9, \"effects\": […] }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -1250,9 +1250,9 @@
         "no": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"add_item\", \"item\": \"oil_key\" }, … 3 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" }, … 3 more]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -1455,14 +1455,14 @@
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "phase_is dusk",
-        "verb": "talk",
+        "cond": "phase_is morning",
+        "verb": "look",
         "obj": "Ida",
-        "yes": "Teo, they've set it. What do I do?",
-        "no": "Teo, the bag's getting heavy."
+        "yes": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell.",
+        "no": "Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere inside it. The helmet smells of Teo's pipe."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [\n    {\n      \"type\": \"any_of\",\n      \"conditions\": [{ \"type\": \"phase_is\", \"phase\": \"morning\" }, … 1 more]\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Twenty-one years down, and I'm the first visitor. My breath roa…\",\n      \"voice\": \"audio/voice/ida_8ae32292.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1486,11 +1486,11 @@
         "cond": "widget_solved rising_song",
         "verb": null,
         "obj": null,
-        "yes": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one.",
+        "yes": "I sang the Rising Song right through the first time. The frogs say I was flat on the last one.",
         "no": null
       },
       "snippet": {
-        "text": "{\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"rising_song\" }],\n  \"text\": \"I sang every note of the Rising Song myself. The frogs say I wa…\"\n}",
+        "text": "{\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"rising_song\" }, … 1 more],\n  \"text\": \"I sang the Rising Song right through the first time. The frogs…\"\n}",
         "note": false,
         "from": "The Moon Fell in the Millpond"
       }
@@ -1987,9 +1987,9 @@
         "line": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    … 1 before,\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" }, … 3 more]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -2105,7 +2105,7 @@
         "line": "The font takes the whole can and asks for nothing more."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [{ \"type\": \"remove_item\", \"item\": \"oil_can_full\" }, … 2 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [{ \"type\": \"remove_item\", \"item\": \"oil_can_full\" }, … 3 more]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -2197,7 +2197,7 @@
         "line": "I brace my boots and lean. The first bolt shrieks, gives, turns. Then the next, and the next. The hatch swings in on the dark."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"greased\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"boiler_hatch_spanner\",\n          \"seconds\": 1.4,\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"greased\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        … 3 before,\n        {\n          \"object\": \"boiler_hatch_spanner\",\n  …",
         "note": false,
         "from": "The Wreck of the Marguerite · The Engine Room"
       },
@@ -2320,7 +2320,7 @@
         "line": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"wade_warned\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[560, 636], [490, 570]],\n      \"seconds\": 1.4,\n      \"sprite_set\": \"walk\",\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_animation\", \"object\": \"splash_shallows\" },\n        … 3 more\n      ]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"wade_warned\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[541, 631], [490, 570]],\n      \"seconds\": 1.4,\n      \"sprite_set\": \"walk\",\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_animation\", \"object\": \"splash_shallows\" },\n        … 3 more\n      ]\n    }\n  ]\n}",
         "note": false,
         "from": "The Moon Fell in the Millpond · The Millpond"
       }
@@ -2571,10 +2571,10 @@
         "obj": "Stove",
         "item": "Wet Matches",
         "args": "seconds: 14",
-        "line": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
+        "line": "The matchbox on the stove has stopped steaming."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    … 5 before,\n    {\n      \"type\": \"delay_then\",\n      \"seconds\": 14,\n      \"effects\": [\n        { \"type\": \"set_flag\", \"flag\": \"matches_dry\", \"value\": \"true\" },\n        { \"type\": \"hide_object\", \"object\": \"matches_wet_prop\" },\n        { \"type\": \"show_object\", \"object\": \"matches_prop\" },\n        … 2 more\n      ]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach\", \"seconds\": 0.45 },\n        { \"sprite_set\": \"reach\", \"seconds\": 0.55, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 14, \"effects\": […] }]\n    },\n    … 2 more\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -2647,7 +2647,7 @@
         "line": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[400, 532], [398, 500], [394, 474], … 1 more],\n      \"seconds\": 1.8,\n      \"sprite_set\": \"walk_away\",\n      \"front\": { \"object\": \"door_rim_front\", \"from_y\": 462 },\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_sound\", \"sound\": \"audio/sfx/stair_creak.mp3\" },\n        … 1 more\n      ]\n    },\n    … 4 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[400, 532], [398, 500], [394, 474], … 1 more],\n      \"seconds\": 1.8,\n      \"sprite_set\": \"walk_away\",\n      \"fade_out\": 0.9,\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_sound\", \"sound\": \"audio/sfx/stair_creak.mp3\" },\n        … 1 more\n      ]\n    },\n    … 4 more\n  ]\n}",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
       }
@@ -2745,12 +2745,12 @@
         "type": "set_character",
         "verb": "use_item",
         "obj": "Cat's Dish",
-        "item": "Kipper",
+        "item": "Warm Kipper",
         "args": "facing: \"left\"",
         "line": "Eighteen pounds of cat hits the floor like a dropped sea bag."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"play_pose\",\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"then\": [\n        … 1 before,\n        {\n          \"type\": \"traverse\",\n          \"path\": […],\n          \"seconds\": 1,\n          \"sprite_set\": \"walk\",\n          \"then\": […]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"kneel_dish\",\n          \"seconds\": 1.4,\n          \"effects\": […],\n          \"at_frame\": 2\n        }\n      ],\n      \"then\": [\n        {\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       }
@@ -3196,6 +3196,31 @@
       "poster": "/menu/clips/walk.webp"
     },
     {
+      "key": "comings",
+      "family": "more",
+      "group": "Rooms and staging",
+      "kind": "clip",
+      "keys": [
+        "enter",
+        "leave",
+        "with"
+      ],
+      "title": "Coming and going",
+      "what": "object.enter walks a creature in as the player arrives; object.leave sends it off when she reaches for it, its with list taking the pair along, back next visit. Presentation only: no flag, nothing to prove.",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Strangler Fig",
+      "doc": "coming-and-going-objectenter-and-objectleave",
+      "snippet": {
+        "text": "{\n  \"id\": \"ruin_coati\",\n  \"enter\": {\n    \"path\": [[1010, 500], [824, 504], [734, 530]],\n    \"seconds\": 4,\n    \"facing\": \"left\",\n    \"sprite\": \"…\"\n  },\n  \"leave\": {\n    \"path\": [[548, 528], [516, 494], [500, 456], … 6 more],\n    \"seconds\": 3,\n    \"facing\": \"right\",\n    \"sprite\": \"…\",\n    \"with\": [\"ruin_coati2\"],\n    \"fade_out\": 0.3\n  }\n}",
+        "note": false,
+        "from": "Follow the Water · The Ruin"
+      },
+      "webm": "/menu/clips/comings.webm",
+      "mp4": "/menu/clips/comings.mp4",
+      "poster": "/menu/clips/comings.webp"
+    },
+    {
       "key": "chain",
       "family": "more",
       "group": "Rooms and staging",
@@ -3213,7 +3238,7 @@
       "room": "The Keeper's Room",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"play_pose\",\n  \"object\": \"kneel_dish\",\n  \"seconds\": 1.4,\n  \"then\": [\n    { \"type\": \"show_object\", \"object\": \"kipper_in_dish\" },\n    {\n      \"type\": \"traverse\",\n      \"path\": [[470, 676]],\n      \"seconds\": 1,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n        { \"type\": \"set_character\", \"facing\": \"left\" },\n        { \"type\": \"hide_object\", \"object\": \"cat\" },\n        { \"type\": \"show_object\", \"object\": \"cat_leap\" },\n        … 1 more\n      ]\n  …",
+        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 2\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[470, 676]],\n      \"seconds\": 1,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -3240,7 +3265,7 @@
       "room": "The Keeper's Room",
       "doc": "objects",
       "snippet": {
-        "text": "{\n  \"events\": [\n    {\n      \"id\": \"schooner_1\",\n      \"trigger\": { \"type\": \"all_of\", \"conditions\": [{…}, {…}] },\n      \"one_shot\": true,\n      \"effects\": [{ \"type\": \"set_flag\", \"flag\": \"schooner_1\", \"value\": \"true\" }]\n    }\n  ],\n  \"schooner_light_1\": {\n    \"visible_when\": [\n      { \"type\": \"flag_is\", \"flag\": \"schooner_1\", \"value\": \"true\" },\n      { \"type\": \"flag_not\", \"flag\": \"schooner_2\", \"value\": \"true\" }\n    ]\n  }\n}",
+        "text": "{\n  \"events\": [\n    {\n      \"id\": \"schooner_1\",\n      \"trigger\": { \"type\": \"all_of\", \"conditions\": [{…}, {…}] },\n      \"one_shot\": true,\n      \"effects\": [{ \"type\": \"set_flag\", \"flag\": \"schooner_1\", \"value\": \"true\" }]\n    }\n  ],\n  \"schooner_light_1\": {\n    \"visible_when\": [\n      { \"type\": \"flag_is\", \"flag\": \"schooner_1\", \"value\": \"true\" },\n      { \"type\": \"flag_not\", \"flag\": \"schooner_2\", \"value\": \"true\" },\n      { \"type\": \"flag_not\", \"flag\": \"lamp_lit\", \"value\": \"true\" }\n    ]\n  }\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -3487,24 +3512,29 @@
       "key": "rhythm",
       "family": "more",
       "group": "Puzzles",
-      "kind": "clip",
+      "kind": "demo",
       "keys": [
         "rhythm"
       ],
       "title": "Answer in time",
-      "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space. Use it only where it can't fail a player: our games solve puzzles by noticing and remembering, never by reflexes.",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
       "doc": "rhythm-widget",
       "snippet": {
-        "text": "{\n  \"id\": \"rising_song\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"The Rising Song\",\n    \"prompt\": \"The Moon hums a phrase. Hum it back: hold for a long note, tap…\",\n    \"phrases\": [\"LSS\", \"SLSL\", \"LLSS\"],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 9,\n    \"slow_after\": 1,\n    \"slow_factor\": 1.4,\n    \"hint_when\": [{ \"type\": \"flag_is\", \"flag\": \"heard_tune\", \"value\": \"true\" }],\n    \"lines\": {\n      \"start\": \"Listen\",\n      \"call\": \"The Moon hums...\",\n  …",
+        "text": "{\n  \"id\": \"gut_greeting\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"She Who Breathes For Us\",\n    \"prompt\": \"She knocks a phrase back through her shell. Answer it: hold for…\",\n    \"phrases\": [\"LSL\", \"LSLL\", \"LSSLS\"],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 3,\n    \"slow_after\": 2,\n    \"slow_factor\": 1.5,\n    \"hint_when\": [],\n    \"long_sound\": \"breath_long\",\n    \"short_sound\": \"breath_short\",\n    \"lines\": {\n  …",
         "note": false,
-        "from": "The Moon Fell in the Millpond"
+        "from": "The Harvest"
       },
-      "webm": "/menu/clips/rhythm.webm",
-      "mp4": "/menu/clips/rhythm.mp4",
-      "poster": "/menu/clips/rhythm.webp"
+      "demo": "fx",
+      "data": {
+        "verb": "hand",
+        "obj": "The Queen's shell",
+        "type": "open_widget",
+        "args": "widget: gut_greeting (rhythm, phrases LSL LSLL LSSLS)",
+        "line": "She knocks a phrase back through her shell. Answer it: hold for a long knock, tap for a short one (mouse or Space), in time."
+      }
     },
     {
       "key": "combinations",
@@ -3833,7 +3863,7 @@
       "room": "The Lamp Room",
       "doc": "interaction-resolution",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\"\n      }\n    ]\n  },\n  … 2 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
+        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\",\n        \"voice\": \"audio/voice/amos_210.mp3\"\n      }\n    ]\n  },\n  … 3 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -3861,8 +3891,14 @@
             "line": "A dry wick in a dry font burns half a minute and chars. Oil first."
           },
           {
-            "when": [],
+            "when": [
+              "flag_is clock_wound"
+            ],
             "line": "He strikes the match, and the lamp is lit."
+          },
+          {
+            "when": [],
+            "line": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock."
           }
         ]
       }

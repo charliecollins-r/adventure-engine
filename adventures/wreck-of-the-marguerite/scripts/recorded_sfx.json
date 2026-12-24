@@ -1,0 +1,338 @@
+{
+ "about": "The Marguerite's recorded effects (Dec 22 2026, the owner: replace the sounds made in code with professional ElevenLabs sound effects). One ElevenLabs sound generation per sound (scripts/fetch_recorded_sfx.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice), trimmed and mastered by scripts/make_recorded_sfx.py to `out` at `lufs` (advkit.audio TARGETS). `loop`: a room bed, its ends crossfaded into a seamless loop. make_audio.py builds the stand-in only for a sound with no take; the hull Morse (tap, tap_name) is laid out from the recorded taps.",
+ "sounds": [
+  {
+   "name": "funnel_bell",
+   "out": "audio/funnel_bell.mp3",
+   "seconds": 4.0,
+   "lufs": -18,
+   "prompt": "A huge steel ship's funnel lying on the seabed struck once with a hammer: one deep, low, booming bell clang that rings and slowly decays, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "fade": 0.6
+  },
+  {
+   "name": "blub",
+   "out": "audio/blub.mp3",
+   "seconds": 1.0,
+   "lufs": -21,
+   "prompt": "A small sea creature darting away in a quick burst of bubbles, a soft blub, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "tap_short",
+   "out": "audio/tap_short.mp3",
+   "seconds": 0.6,
+   "lufs": -19,
+   "prompt": "One sharp hammer tap on a thick iron ship's hull plate: a hard metallic clink with a short ring, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "tap_long",
+   "out": "audio/tap_long.mp3",
+   "seconds": 1.2,
+   "lufs": -19,
+   "prompt": "One firm hammer strike on a thick iron hull plate left ringing: a metallic clang with a ringing tail, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "skitter",
+   "out": "audio/skitter.mp3",
+   "seconds": 1.0,
+   "lufs": -22,
+   "prompt": "A crab's claws skittering quickly across rusted iron, a few light clicks, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "boot_1",
+   "out": "audio/steps/boot_1.mp3",
+   "seconds": 0.5,
+   "lufs": -24,
+   "prompt": "One heavy weighted diving boot stepping down on a sunken ship's wooden deck: a dull thud with a little silt, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "boot_2",
+   "out": "audio/steps/boot_2.mp3",
+   "seconds": 0.5,
+   "lufs": -24,
+   "prompt": "One heavy lead-soled diving boot setting down on silt and iron: a soft dull thump, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "boots_off",
+   "out": "audio/boots_off.mp3",
+   "seconds": 2.0,
+   "lufs": -19,
+   "prompt": "Brass buckles unclipping from heavy lead diving boots, then a rush of bubbles as the diver floats up, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=3500"
+  },
+  {
+   "name": "boots_on",
+   "out": "audio/boots_on.mp3",
+   "seconds": 2.0,
+   "lufs": -19,
+   "prompt": "A diver buckling heavy lead diving boots back on: two brass buckles fastened one after the other with metal clicks, a strap pulled tight, then the boots set down with a heavy thud on the deck, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "note": "the first take (Dec 22 2026) was a single 0.2 s click against boots_off's 1.4 s: fetched once more"
+  },
+  {
+   "name": "whoosh",
+   "out": "audio/whoosh.mp3",
+   "seconds": 1.2,
+   "lufs": -20,
+   "prompt": "A diver swimming quickly past: a soft swirl of water and a few bubbles, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "grouper",
+   "out": "audio/grouper.mp3",
+   "seconds": 1.0,
+   "lufs": -19,
+   "prompt": "A huge fish opening its mouth and gulping water: a deep wet gulp and a low thump, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "clang",
+   "out": "audio/clang.mp3",
+   "seconds": 1.2,
+   "lufs": -18,
+   "prompt": "A heavy iron railing breaking off and clanging down against metal, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "clamp",
+   "out": "audio/clamp.mp3",
+   "seconds": 0.8,
+   "lufs": -19,
+   "prompt": "A brass hose clamp tightened with a wrench: a few metallic clicks and a firm clank, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=3500"
+  },
+  {
+   "name": "cut",
+   "out": "audio/cut.mp3",
+   "seconds": 1.5,
+   "lufs": -20,
+   "prompt": "A knife sawing through thick old rope netting: a few rough rasping strokes, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "hatch_open",
+   "out": "audio/hatch_open.mp3",
+   "seconds": 2.6,
+   "lufs": -18,
+   "prompt": "A rusted iron hatch forced open: a long groaning creak, then a heavy clunk as it falls open, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "safe_open",
+   "out": "audio/safe_open.mp3",
+   "seconds": 2.2,
+   "lufs": -21,
+   "prompt": "An old iron safe door: two latch clicks, then a slow heavy hinge creak swinging open, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=2800",
+   "note": "a gentle clunk as the safe gives"
+  },
+  {
+   "name": "breath",
+   "out": "audio/breath.mp3",
+   "seconds": 2.6,
+   "lufs": -19,
+   "prompt": "A diver breathing slowly inside a brass helmet: one deep inhale and exhale with air hissing in the hose"
+  },
+  {
+   "name": "gasp",
+   "out": "audio/gasp.mp3",
+   "seconds": 1.2,
+   "lufs": -19,
+   "prompt": "A woman diver gasping sharply for air inside a brass diving helmet"
+  },
+  {
+   "name": "helmet_hiss",
+   "out": "audio/helmet_hiss.mp3",
+   "seconds": 1.8,
+   "lufs": -21,
+   "prompt": "Air hissing into a brass diving helmet from the hose, a steady soft hiss",
+   "af": ",lowpass=f=3500"
+  },
+  {
+   "name": "basket",
+   "out": "audio/basket.mp3",
+   "seconds": 2.4,
+   "lufs": -20,
+   "prompt": "A wicker basket on a rope bumping down against a ship's hull and settling on the deck, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=3500"
+  },
+  {
+   "name": "hull_bed",
+   "out": "audio/ambient_hull.mp3",
+   "seconds": 20.0,
+   "lufs": -30,
+   "prompt": "Ambience inside a sunken ocean liner: deep quiet water, distant slow groans of iron plates, occasional drips and tiny bubbles, very sparse and still, no music",
+   "loop": true,
+   "also": "hull_bed_b",
+   "steady": true,
+   "channels": 1,
+   "bitrate": "64k"
+  },
+  {
+   "name": "reef_bed",
+   "out": "audio/ambient_reef.mp3",
+   "seconds": 15.0,
+   "lufs": -30,
+   "prompt": "Ambience of a quiet coral reef underwater on a calm day: a soft deep wash of the open sea, faint crackling of reef shrimp, now and then a few small bubbles rising, gentle and spacious, no music",
+   "loop": true,
+   "also": "reef_bed_b",
+   "steady": true,
+   "channels": 1,
+   "bitrate": "64k"
+  },
+  {
+   "name": "leak_whistle",
+   "out": "audio/leak_whistle.mp3",
+   "seconds": 6.0,
+   "lufs": -24,
+   "prompt": "A thin wavering whistle of air leaking from a cracked hose coupling, with a steady hiss and a stream of bubbles, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "loop": true,
+   "steady": true
+  },
+  {
+   "name": "intro_crash",
+   "out": "audio/intro_crash.mp3",
+   "seconds": 4.0,
+   "lufs": -17,
+   "prompt": "An ocean liner's iron hull striking a reef at night: a huge deep grinding crunch of steel on rock and a long groan, no music"
+  },
+  {
+   "name": "intro_splash",
+   "out": "audio/intro_splash.mp3",
+   "seconds": 1.6,
+   "lufs": -20,
+   "prompt": "A diver in a heavy suit dropping into the sea from a boat: one splash, then the water closing over and bubbles, no music",
+   "note": "-25 sat about 6 dB under its neighbours (the panel, Dec 22 2026), and it is reused for the ladder"
+  },
+  {
+   "name": "piano",
+   "out": "audio/piano.mp3",
+   "seconds": 3.0,
+   "lufs": -20,
+   "prompt": "One key pressed on a drowned, waterlogged grand piano: a dull muted plonk of a single detuned note that dies quickly, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "unlock",
+   "out": "audio/unlock.mp3",
+   "seconds": 1.0,
+   "lufs": -19,
+   "prompt": "An old iron key turning stiffly in a rusted lock and the bolt clunking back, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "paper",
+   "out": "audio/paper.mp3",
+   "seconds": 0.8,
+   "lufs": -21,
+   "prompt": "A soggy sheet of wet paper peeled away and folded, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "dial",
+   "out": "audio/dial.mp3",
+   "seconds": 0.5,
+   "lufs": -25,
+   "prompt": "One click of a heavy brass safe dial turning a notch, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=2200",
+   "note": "the safe's key click, five in a row as the code goes in (the owner: the old one was 'really loud and jarring'): muffled and well under the effects"
+  },
+  {
+   "name": "launch_bed",
+   "out": "audio/ambient_launch.mp3",
+   "seconds": 22,
+   "lufs": -30,
+   "loop": true,
+   "regrain": true,
+   "prompt": "A small wooden salvage launch at anchor on a calm open sea on a bright morning: gentle waves lapping against the wooden hull, the boat creaking softly, a light sea breeze, a few seagulls far off, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people, no engine",
+   "bitrate": "64k"
+  },
+  {
+   "name": "intro_night",
+   "out": "audio/intro_night.mp3",
+   "seconds": 10,
+   "lufs": -24,
+   "fade": 1.0,
+   "prompt": "The open ocean at night far from land: a calm dark sea swelling slowly, soft waves breaking far off and a light wind over the water, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people, no ship"
+  },
+  {
+   "name": "crackle",
+   "out": "audio/crackle.mp3",
+   "seconds": 3,
+   "lufs": -22,
+   "fade": 0.3,
+   "prompt": "Close-up surface noise of an old 1900s wax cylinder phonograph record spinning: constant dense crackle, steady hiss and frequent small pops all the way through, no gaps, no music, no voice",
+   "note": "the first take (Dec 22 2026) was a few pops and then silence (-76 dB in its second second): rejected, fetched once more"
+  },
+  {
+   "name": "hiss",
+   "out": "audio/hiss.mp3",
+   "seconds": 1.6,
+   "lufs": -21,
+   "af": ",lowpass=f=4000",
+   "prompt": "A rubber diving air hose cut through underwater: a sudden sharp rush of escaping air and a burst of bubbles, close, no music"
+  },
+  {
+   "name": "item_pickup",
+   "out": "audio/item_pickup.mp3",
+   "seconds": 1.0,
+   "lufs": -18,
+   "fade": 0.15,
+   "prompt": "A single soft clear ring of a small brass ship's bell tapped lightly once, short and bright, a game item pickup sound, no music"
+  },
+  {
+   "name": "combine",
+   "out": "audio/combine.mp3",
+   "seconds": 1.2,
+   "lufs": -18,
+   "fade": 0.15,
+   "prompt": "Two small glass harmonica tones ringing one after the other, rising, short and bright, a game item sound, no music"
+  },
+  {
+   "name": "score",
+   "out": "audio/score.mp3",
+   "seconds": 2.0,
+   "lufs": -18,
+   "fade": 0.3,
+   "prompt": "A short bright rising three-note phrase on a French musette accordion in A major, cheerful, ending cleanly, a game reward sound, solo instrument"
+  },
+  {
+   "name": "win",
+   "out": "audio/win.mp3",
+   "seconds": 4.0,
+   "lufs": -18,
+   "fade": 0.8,
+   "prompt": "A short joyful flourish on a French musette accordion and nylon guitar ending on a ringing A major chord with one stroke of a ship's bell, a game victory sound, no vocals"
+  },
+  {
+   "name": "reef_bed_b",
+   "seconds": 30,
+   "prompt": "Ambience of a quiet coral reef underwater on a calm day: a soft deep wash of the open sea, faint crackling of reef shrimp, a few small bubbles rising now and then, gentle and spacious, steady and even from start to finish, no sudden or loud sounds, no music",
+   "note": "no `out`: laid after reef_bed's take into one bed over 40 s (make_recorded_sfx.py `also`)"
+  },
+  {
+   "name": "hull_bed_b",
+   "seconds": 30,
+   "prompt": "Ambience inside a sunken ocean liner: deep quiet still water, very faint soft creaks of iron far away, a drip and a few tiny bubbles now and then, very sparse and still, steady and even from start to finish, no sudden or loud sounds, no music",
+   "note": "no `out`: laid after hull_bed's take into one bed over 40 s"
+  },
+  {
+   "name": "iron_1",
+   "out": "audio/steps/iron_1.mp3",
+   "seconds": 0.6,
+   "lufs": -24,
+   "prompt": "One heavy lead-soled diving boot stepping down on the rusted iron deck plating of a sunken ship: a dull metallic clank and thud, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "iron_2",
+   "out": "audio/steps/iron_2.mp3",
+   "seconds": 0.6,
+   "lufs": -24,
+   "prompt": "One heavy lead-soled diving boot setting down on a thick iron plate inside a wreck: a hollow muffled clunk, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "sand_1",
+   "out": "audio/steps/sand_1.mp3",
+   "seconds": 0.6,
+   "lufs": -24,
+   "prompt": "One heavy lead-soled diving boot stepping down into soft sand on the seabed: a soft muffled crunch and a puff of sand, heard underwater through a diver's brass helmet, muffled and close, no music"
+  },
+  {
+   "name": "sand_2",
+   "out": "audio/steps/sand_2.mp3",
+   "seconds": 0.6,
+   "lufs": -24,
+   "prompt": "One heavy diving boot pressing into fine wet sand on the sea floor: a dull soft thump and a hiss of settling grains, heard underwater through a diver's brass helmet, muffled and close, no music"
+  }
+ ]
+}

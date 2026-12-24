@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AdventureEngine } from './AdventureEngine';
 import type { Adventure } from './types';
 
@@ -177,6 +177,36 @@ describe('character.talk_facing', () => {
     e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
     say(e, { text: 'Another day.' });
     expect(e.getCharacterPlacement()?.facing).toBe('right');
+  });
+  it('never turns him mid-action: a line said over one of his own sets playing on him keeps its facing', () => {
+    const e = make({ talk_facing: 'camera', sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'] },
+      slip: { file: 's.png', columns: 3, frame_rate: 6, loop: false, directions: ['right'] } } });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'slip', seconds: 1 }] } as never, { type: 'message', text: 'I slip.' }]);
+    expect(e.getCharacterPlacement()?.facing).toBe('up');
+    say(e, { text: 'Still on the stair.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('up');   // the pose is still playing
+  });
+  it('"camera": once the pose has played to its end, he turns to us for the line he said over it', () => {
+    vi.useFakeTimers();
+    try {
+      const sets = { idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'], talk: 'talk' },
+        talk: { file: 't.png', columns: 4, rows: 1, directions: ['down'] },
+        kneel: { file: 'k.png', columns: 1, frame_rate: 0, directions: ['right'] } };
+      let e = make({ talk_facing: 'camera', sprite_sets: sets });
+      e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+      e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }] } as never, { type: 'message', text: 'I heap the crumbs.' }]);
+      expect(e.getCharacterPlacement()?.facing).toBe('right');   // the deed plays side-on
+      vi.advanceTimersByTime(1100);
+      expect(e.getCharacterPlacement()?.sprite_set).not.toBe('kneel');
+      expect(e.getCharacterPlacement()?.facing).toBe('down');    // then she tells it to us
+      // someone else's line over a pose never turns him afterwards
+      e = make({ talk_facing: 'camera', sprite_sets: sets });
+      e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+      e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }] } as never, { type: 'message', text: 'Sit, sit.', speaker: 'Tito' }]);
+      vi.advanceTimersByTime(1100);
+      expect(e.getCharacterPlacement()?.facing).toBe('right');
+    } finally { vi.useRealTimers(); }
   });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });

@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { tetherPath } from './tetherPath';
+
+const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
+
+describe('tetherPath', () => {
+  it('hangs one sagging curve with no points', () => {
+    expect(tetherPath([0, 0], 30, [], [100, 0])).toBe('M 0 0 Q 50 30 100 0');
+  });
+
+  it('bends through via and rest points with curves, never straight corners', () => {
+    const d = tetherPath([0, 0], 30, [[100, 100], [200, 100], [200, 200]], [200, 150]);
+    expect(d).not.toContain(' L ');
+    expect(d.match(/ C /g)).toHaveLength(3);
+    expect(d.startsWith('M 0 0 Q 50 130 100 100')).toBe(true);
+    expect(d.endsWith(' 200 150')).toBe(true);
+  });
+
+  it('leaves the first point along the sag curve (no kink)', () => {
+    const d = tetherPath([0, 0], 30, [[100, 100], [300, 100]], [300, 50]);
+    const n = nums(d);
+    // Q control (50, 130), point (100, 100); first C control c1 = p1 + (p2 - q) / 6
+    const [qx, qy, ax, ay, c1x, c1y] = n.slice(2, 8);
+    const inDir = [ax - qx, ay - qy], outDir = [c1x - ax, c1y - ay];
+    const cross = inDir[0] * outDir[1] - inDir[1] * outDir[0];
+    const dot = inDir[0] * outDir[0] + inDir[1] * outDir[1];
+    expect(dot).toBeGreaterThan(0);
+    expect(Math.abs(cross) / (Math.hypot(...inDir) * Math.hypot(...outDir))).toBeLessThan(0.75);
+  });
+
+  it('makes the same commands for the same points, so a bob can animate between two', () => {
+    const shape = (d: string) => d.replace(/[-\d.]+/g, '#');
+    expect(shape(tetherPath([0, 0], 20, [[50, 60], [90, 60]], [90, 40])))
+      .toBe(shape(tetherPath([0, 0], 20, [[50, 60], [90, 64]], [90, 44])));
+  });
+});
+
+describe('a resting line rises up his back (rest_behind)', () => {
+  it('comes down behind him on a side-on frame, under the clip otherwise', async () => {
+    const { restX, sideBehind } = await import('./tetherPath');
+    expect(sideBehind('right', false)).toBe(-1);   // facing right, his back to the left
+    expect(sideBehind('right', true)).toBe(1);     // the right row flipped to face left
+    expect(sideBehind('left', false)).toBe(1);
+    expect(sideBehind('down', false)).toBe(0);
+    expect(sideBehind('up', true)).toBe(0);
+    expect(restX(100, -1, 20, 2)).toBe(60);
+    expect(restX(100, 1, 20, 2)).toBe(140);
+    expect(restX(100, 0, 20, 2)).toBe(100);
+    expect(restX(100, -1, undefined, 2)).toBe(100);
+    // rest_side: a front or back frame lays it to the side the line comes from; a side-on frame ignores it
+    expect(restX(100, 0, 20, 2, 15, -1)).toBe(70);
+    expect(restX(100, 0, 20, 2, 15, 1)).toBe(130);
+    expect(restX(100, -1, 20, 2, 15, 1)).toBe(60);
+    expect(restX(100, 0, undefined, 2, undefined, 1)).toBe(100);
+  });
+});

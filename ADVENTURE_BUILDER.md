@@ -17,7 +17,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 ## Table of Contents
 
 1. [Package Structure](#package-structure)
-2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the three showcases to learn from)
+2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the shipped adventures to learn from)
 3. [The Four Verbs](#the-four-verbs)
 4. [Coordinate System](#coordinate-system)
 5. [Views](#views)
@@ -31,7 +31,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 13. [Visual Effects](#visual-effects)
 14. [Audio](#audio)
 15. [Phases](#phases)
-16. [Win & Lose Conditions](#win--lose-conditions)
+16. [Win & Lose Conditions](#win--lose-conditions) · [Secrets for Replay](#secrets-for-replay)
 17. [Advanced Features](#advanced-features): keypads, tutorial, dialogue, the character, walking, meters and hunters, [Words on Screen](#words-on-screen), [Poses and Staging](#poses-and-staging), [Endings](#endings), [Young Players and Pixel Art](#young-players-and-pixel-art), [Your Adventure's Card](#your-adventures-card), events, hints, status line, hiding
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
@@ -337,13 +337,15 @@ Create `adventures/my-first-escape/adventure.json`:
 
 **Check it.** Run `node tools/validate-adventure.mjs adventures/my-first-escape/adventure.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs adventures/my-first-escape/adventure.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
 
-**Where to go next.** The three showcase adventures are the worked examples for everything after this, and each one is built by scripts you can read:
+**Where to go next.** The nine shipped adventures (`adventures/manifest.json`) are the worked examples for everything after this, and each one is built by scripts you can read. Five to start with:
 
 | Adventure | What to learn from it | Start with |
 |---|---|---|
 | **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
 | **Blackmarsh Supermax** (`adventures/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
-| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
+| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a three-zone maze of 25 hand-shaped rooms with a breath meter, a knocked rhythm and a hunter | `FEATURES.md`, `REVAMP.md` |
+| **Follow the Water** (`adventures/follow-the-water/`) | The house style in 480x270 pixel art and the model opening: fifteen screens, Water and Energy meters, warned deaths staged on the hero where she stands, creatures that come and go (`enter`/`leave`), footsteps by floor | `design.md`, `scripts/build_adventure.py` |
+| **The Wreck of the Marguerite** (`adventures/wreck-of-the-marguerite/`) | Two ways of moving with their own click box and shadow, a tether, a worn lamp, a rival on a patrol, checkpoints, a climax staged at marks in the recorded lines | `design.md`, `scripts/build_adventure.py` |
 
 ---
 
@@ -358,9 +360,9 @@ Players interact with the world through four verbs, as in the classic painted ad
 | **Hand** | hand | Physical manipulation — push, pull, open, take, touch. | "You can't do anything useful with {name} right now." |
 | **Talk** | speech bubble | Speak, listen, read aloud. | "Talking to {name} doesn't accomplish anything." |
 
-There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The same choice has three more ways in, for trackpads and habits: the keys **1**-**4** (look, move, hand, talk; with `simple_verbs` 1 is the smart click and 2-5 the four), the **mouse wheel** (down is the next verb, up the one before; full-screen play), and a click on the verb chip. A right-click with an item in hand only puts the item away: the verb stays as it was. The fail messages above are one of several random variants per verb.
+There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The same choice has three more ways in, for trackpads and habits: the keys **1**-**4** (look, move, hand, talk; with `simple_verbs` 1 is the smart click and 2-5 the four), the **mouse wheel** (down is the next verb, up the one before; full-screen play), and a click on the verb chip. A right-click with an item in hand only puts the item away: the verb stays as it was. **A click on open floor walks him there whichever verb is up** (verbs are for things; a click off the floor still gets the verb's `empty` line; `setting.floor_click: "verb"` brings back the older rule where only Move walks). **A double-click on a way out leaves at once** (`setting.quick_exit`, on by default; `quick_exit: false` on a view keeps the walk where it is the tension): only the walk to the exit is skipped, so a gated exit still refuses and a staged walk out still plays. Rooms fade up in 0.9 s unless a view sets `enter_fade`. A pose the player has already watched once plays twice as fast the next time (`setting.pose_replay_speed`; `replay_speed: 1` on a `play_pose` keeps one at full length every time): nothing it does is skipped. Skip intro also skips the first room's `lock_input` lines (words only: every effect still lands), so keep nothing a player must know only in those lines. The fail messages above are one of several random variants per verb.
 
-The verb in use also shows as a gold chip in the top-right corner that pulses when it changes (a click on it steps the verb). The ☰ menu's **Controls** entry lists every key for the player; the menu closes on Esc or a click outside it (that click does nothing in the room), and a single player's game clock waits while it is open. Holding **Tab** (or Space) marks everything clickable in the room (gold dots; blue arrows on exits), and the ☰ menu has the same; it is on by default (`setting.hotspot_reveal: false` turns it off, an object's `reveal: false` keeps one secret).
+The verb in use also shows as a gold chip in the top-right corner that pulses when it changes (a click on it steps the verb). With a mouse, the cursor lights up over anything clickable and the thing's `name` shows beside it (`setting.hover_names`, on by default; an object's `hover: false` keeps one quiet, and `reveal: false` implies it), so give every object a name a player may read. The ☰ menu's **Controls** entry lists every key for the player; the menu closes on Esc or a click outside it (that click does nothing in the room), and a single player's game clock waits while it is open. Holding **Tab** (or Space) marks everything clickable in the room (gold dots; blue arrows on exits), and the ☰ menu has the same; it is on by default (`setting.hotspot_reveal: false` turns it off, an object's `reveal: false` keeps one secret).
 
 ### Using Inventory Items
 
@@ -822,10 +824,10 @@ Effects change the game world. They execute in order within a `then` array.
 | `transform_item` | `item`, `into` | Replace one inventory item with another |
 | `set_view` | `view`, `at`?, `sound`?, `walk_in`? | Navigate to a different view (`sound`: this move's transition sound, `null` = silent; `walk_in: false`: he appears standing at `at` instead of walking in) |
 | `add_score` | `points`, `id`?, `bonus`? | Award points (once per `id`). Set `setting.max_score` to show "Score: x of max". `bonus: true`: an extra off the main path, counted apart from the score and `max_score` and shown on the end card as its own line (`setting.max_bonus`, `bonus_format`; none found: `bonus_none`, else no line). |
-| `play_animation` | `object` | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations) |
+| `play_animation` | `object`, `frames`?, `fps`? | Show an object and replay its sprite from frame 1 (use `sprite.loop: false` for one-shot animations); with `frames`, play those frames of its sheet once, then back to its loop: a character's own reaction to each verb |
 | `show_object` | `object` | Make a hidden object visible |
 | `hide_object` | `object` | Make an object invisible |
-| `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run. Give a figure that runs into the distance `sprite.scale_with_depth: true` so it shrinks with the floor's depth like the hero. |
+| `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `size`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `size` `[start, end]` to grow or shrink it on the way (through its drawn `sizes`: a boat coming near), `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run. Give a figure that runs into the distance `sprite.scale_with_depth: true` so it shrinks with the floor's depth like the hero. |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
 | `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`?, `epilogue`? | End the game. `epilogue` (`[{when?, text, voice?}]`) adds parts after `reason` where their conditions hold: an ending that remembers what the player did (Danny's letter, Shoes's radio) in one effect. With no `voice` on the `game_over`, the first shown part's `voice` is the card's (a take reading the reason and that part: one per variant). Or set `voice_parts: true` and record each piece alone: the `game_over`'s `voice` reads the reason, then each shown part's `voice` its part, in turn. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
@@ -845,7 +847,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `open_widget` | `widget` | Open a puzzle widget overlay. See [Puzzle Widgets](#puzzle-widgets-keypads). |
 | `play_sound` | `sound` | Play a sound: a key of `setting.sounds` (e.g. `"discovery"`) or a path like `"audio/click.wav"`. |
 
-**Atmosphere fields** (all optional, see ADVENTURE_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
+**Atmosphere fields** (all optional, see ADVENTURE_SCHEMA): `setting.music` + view `music` (a music channel that carries on across rooms), view `enter_sound` (`null` for silent close-ups, `"crawl"` in ducts), view `lighting_variants` (lighting that changes with game state, with its own `sprite_filter` for the sprites if it wants one), `setting.noise_decay` (noise fades as the player moves on), `setting.noise_sound_min`, and `setting.max_score` with `add_score` for a KQ-style score.
 
 ### Advanced Effects
 
@@ -1075,7 +1077,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
 
 ### Mazes (Classic Adventure Style)
 
-A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`adventures/the-harvest/vent-maze-design.md`):
+A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's first vent maze was built this way (its design notes: `adventures/the-harvest/vent-maze-design.md`; the game now has 25 hand-shaped rooms instead, `REVAMP.md`, but the method stands):
 
 - **Fixed compass.** The camera always faces north. The left opening is west, the right is east, the tunnel straight ahead is north, and a strip along the bottom edge goes back south. Walking west lands you in the next cell still facing north, so the passage you came through is now on your right. Draw the in-game map north-up and it matches the screens one-to-one.
 - **Few frames, many cells.** Classify each cell by which of N/W/E it shows: left + forward, right + forward, left turn, right turn, dead end, and so on. Generate one frame per class, mirror the left-handed ones for the right-handed classes, and point every cell's `background_file` at its class frame. South needs no art; it's behind the viewer.
@@ -1084,7 +1086,7 @@ A maze is just many views that **share background files**. Nothing in the engine
 - **Make the map the key.** Give the player a map item whose examine shows a `show_closeup` image of the grid, and add a per-cell hint that only fires `has_item` map and names the right direction from that cell.
 - **Art.** Make the generic frames as edits of one "hero" frame, mirror for the right-handed variants, and preview each against the shared hotspot boxes with `tools/preview-hotspots.mjs --image`. The full step-by-step recipe, with prompts, is in [docs/ART_GUIDE.md → Case Study: The Vent Maze](docs/ART_GUIDE.md#case-study-the-vent-maze-rooms-that-belong-together).
 - **Fairness.** Make every passage two-way, and have nothing in a generic cell consume or block. Getting lost should cost time, never progress. Then prove it with `tools/softlock-search.mjs`.
-- **Bigger mazes.** The Harvest's v6 maze (`scripts/build_vent_maze_v6.py`) adds zones with their own checkpoints, a breath meter, breathing ducts on cycles, patrols you hide from in folds, and a pursuer behind the walls, all from one grid file. See "Breath, rhythms, checkpoints and hunters" below.
+- **Bigger mazes.** Add zones with their own checkpoints, a breath meter, ducts on cycles, patrols you hide from and a pursuer behind the walls: The Harvest's maze declares them one zone per generator module (`scripts/maze/`). See "Breath, rhythms, checkpoints and hunters" below.
 
 ### Locked Navigation
 
@@ -1306,6 +1308,22 @@ End the game when conditions are met:
 
 Multiple win/lose conditions give players different endings. The engine checks these after every interaction. You can also trigger game over directly with the `game_over` effect inside any interaction.
 
+### Secrets for Replay
+
+A finished adventure is worth playing again when the end card says there was more: "Secrets: 2 of 5", with the two found by name and the rest as `???`. That's `setting.secrets` (ADVENTURE_SCHEMA → [Secrets](docs/ADVENTURE_SCHEMA.md#secrets)): each one a combination of things the game already tracks, found the first time its conditions all hold, with a soft chime and a quiet toast.
+
+```json
+"secrets": [
+  { "id": "close_shaves", "title": "Three close shaves", "points": 1,
+    "when": [{ "type": "flag_is", "flag": "light_warned" }, { "type": "flag_is", "flag": "steam_warned" }, { "type": "flag_is", "flag": "detector_warned" }] }
+]
+```
+
+- **Keep them inconsequential.** Nothing can read a secret, so it never opens a door or saves a life; it's a pat on the back. That's also why the soft-lock proof ignores them.
+- **Keep them fair.** Reachable by curious play (eat every food, hear every story, greet every creature), never a pixel hunt, never needed to win.
+- **Keep the mystery.** The title names the deed, not the recipe. The card shows how many and which were found, never what the rest need (`secrets_reveal: "titles"` names the unfound ones as hints; `"none"` hides the tally).
+- Three to five is plenty. One the direct route stumbles on teaches the player they exist; the rest belong off the beaten path.
+
 ---
 
 ## Advanced Features
@@ -1443,7 +1461,7 @@ Full reference: [ADVENTURE_SCHEMA.md → Walkable Areas](docs/ADVENTURE_SCHEMA.m
 
 ### Breath, rhythms, checkpoints and hunters
 
-These general features built The Harvest's vent maze. Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
+These general features built The Harvest's maze (Follow the Water's Water and Energy and the Marguerite's air use the meters too). Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
 
 - **Meters** (`meters`): a HUD counter with a `max`, a `cost_per_move` (taken on every `set_view` while `active_when` holds; close-ups are free), `warnings` (a line and a sound at a value) and `on_empty` (usually a `game_over`). Refill with `meter_set` in a view's **`on_enter`** effects (a room with air). `meter_transfer` pours one meter into another (a lung-sac into your breath). Conditions: `meter_below`, `meter_above`.
 - **Cycles** (`cycles`): a rhythm on the game clock with named phases (a lung breathing in and out). Gate an exit with `cycle_is`; make a sprite follow it with `sprite.sync_cycle`, or pick a still frame by state with `sprite.frame_when`. Give a timing-critical exit `walk_to: false` so it acts the moment the player clicks.
@@ -1451,7 +1469,7 @@ These general features built The Harvest's vent maze. Full fields: [ADVENTURE_SC
 - **Pursuers** (`pursuers`): hunt the player from behind walls, one step per move, and strike only at `strike_views` after a hum and `strike_seconds`. Leaving, or setting `silent_flag` (holding your breath), loses it; `pursuer_divert` sends it away.
 - **Sensing patrols**: a patrol stop with `sense: {radius, only_while_moving, masked_when}` notices only a player who moves close to it, not while a cycle masks him, and not in the floor's `shadows`. With `walk_area.scale` (a tiny figure) and `speed`, that's a King's Quest city crossing.
 - **Player actions** (`setting.actions`): HUD buttons that run effects (Listen, Squeeze the lung-sac). A game's main action gets `"prominent": true` (a big button bottom left that never fades) and a `"key"` (the Marguerite's boots: B). The **`sense`** effect names what is within N screens, with compass directions from each view's `map_xy`.
-- **Rhythm widget** (`widget_type: "rhythm"`): call and response in long and short presses, with retries, a slower tempo after failures and an optional hint.
+- **Rhythm widget** (`widget_type: "rhythm"`): call and response in long and short presses, with retries, a slower tempo after failures and an optional hint. Use it only where it can't fail a player: puzzles in our adventures test noticing and memory, never timing (a tune is better as a clued sequence on a picture keypad, like the Millpond's Rising Song).
 - **Map layers**: `show_closeup` with `layers: [{image, when}]` draws images over a map while their conditions hold (a torn half filled in, routes scratched on).
 
 ### Words on Screen
@@ -1478,7 +1496,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text for young readers (Tilly: 1.3) |
-| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never |
+| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor) |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
 | `sprite_grain` | off | Paper grain on the sprites (0-1, about 0.35), so flat sprite art sits in a painted room; a view's `sprite_grain` overrides it, a sprite's `grain: false` opts out |
@@ -1547,7 +1565,7 @@ Other staging tools:
 
 **Every adventure opens with a narrated animated intro** (owner, Dec 16 and 19 2026): 20-30 seconds of `setting.intro_scenes` in two or three scenes that blend like a film (`"transition": "dissolve"`, best on a matching shape: smoke into smoke), 3-6 short lines of back story read by the platform's one narrator (who, where, when; captions until the takes are recorded), the inciting event shown with a sprite moving along a path or particles, a few sounds and an impact, ending on the first room's painting so play starts on the same picture. The same narrator reads the death cards and closes the win card (an epilogue part with `"narrator": true`). Reuse pictures you already have; the player can skip it. Full reference: [ADVENTURE_SCHEMA.md → Intro Cinematic](docs/ADVENTURE_SCHEMA.md#intro-cinematic); `validate-adventure.mjs --showcase` checks it (the opening row).
 
-**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. **Everyone who speaks on screen moves their mouth**, not just the hero: give the object sprite that draws a person `speaker` (their lines' `speaker` name, or a list) and a `talk_overlay`, `talk` or `mouth`, and it moves on their voiced lines and only theirs (a pixel-art face needs no new picture: `advkit.sprites.drawn_mouth_overlay` draws the patches from a mouth point per column; the validator's `npc-mouth` check names every still mouth; ADVENTURE_SCHEMA → Lip movement for other people). `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; `"camera"` also turns him from a side his talking art has no frames for (Blackmarsh: a talk sheet facing us only), so his mouth moves on every line; a pose or a `set_character` facing in the same click still wins. Full fields: [ADVENTURE_SCHEMA.md → Character Sprite](docs/ADVENTURE_SCHEMA.md#character-sprite).
+**Talking mouths.** Only lines the hero says out loud move his mouth (a quotation mark in the text, or `"spoken": true`); `character.lip_sync: "always"` moves it for every voiced line (Tilly narrates out loud). **The hero always talks on screen** (the house standard since Dec 21 2026): set `lip_sync: "always"` and `talk_facing: "camera"`, and draw the mouth facing us on every set and pose the hero speaks from, so every line of theirs, thinking aloud included, is said to the player's face (Follow the Water, the Marguerite and Blackmarsh do). The mouth comes from one of three places, cheapest first: `mouth` points on a sprite set (a dark oval opens there, no art), a `talk_overlay` (small mouth patches drawn over the current frame; Tilly's chair and ride use them), or a `talk` sprite set (a whole sheet per mouth shape). Poses talk too: give the pose's `sprite` a `talk_overlay`. **Everyone who speaks on screen moves their mouth**, not just the hero: give the object sprite that draws a person `speaker` (their lines' `speaker` name, or a list) and a `talk_overlay`, `talk` or `mouth`, and it moves on their voiced lines and only theirs (a pixel-art face needs no new picture: `advkit.sprites.drawn_mouth_overlay` draws the patches from a mouth point per column; the validator's `npc-mouth` check names every still mouth; ADVENTURE_SCHEMA → Lip movement for other people). `tools/advkit/sprites.py` → `talk_overlay()` cuts one from a full talk sheet. **Never his back to us while he talks.** `character.talk_facing: "side"` (or `"camera"`) turns him side-on (or to face us) when he says his own line standing with his back to the player after walking up to something; `"camera"` also turns him from a side his talking art has no frames for (Blackmarsh: a mouth drawn facing us only), so his mouth moves on every line; a pose or a `set_character` facing in the same click still wins, and with `"camera"` he turns to us once his pose has played out, for the rest of a line said over it. Full fields: [ADVENTURE_SCHEMA.md → Character Sprite](docs/ADVENTURE_SCHEMA.md#character-sprite).
 
 ### Endings
 
@@ -1567,7 +1585,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 320, "height": 180}`** (the default look for a new adventure; Blackmarsh uses a finer 480x270): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 320, "height": 180}`** (a chunky early look; new adventures default to `{"width": 480, "height": 270}`, as seven of the nine shipped games use): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -1592,7 +1610,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs adventures/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files. If an agent built your adventure, say so plainly and say what people added: an agent and a one-line prompt lay the foundation fast, and the playing, judging and polishing rounds after it are what make a game people want to play. Never present a finished game as one prompt's work: players won't believe it until they play it, and many won't try.
-- `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
+- `status: "under_construction"` puts a gold "Still being built" ribbon across the card's cover corner (the painting dimmed under it) and a short notice before play; players see no more detail than that (`status_note` is a note for builders only).
 - `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (ADVENTURE_SCHEMA → Tags).
 
 ### Killer AI (not built yet)
@@ -2121,11 +2139,6 @@ Without `--generated` you get just `adventure.json`, `design.md` and a placehold
 adventure somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
 one. `--force` writes into an existing folder, overwriting its files.
 
-From the menu: with the dev server running (`cd client && npm run dev`), **Build your own → Two ways to build → Build it
-by hand → Start a new adventure** does the same without a terminal. Type a title (the id follows it, or type your
-own), press **Create**, and it answers with **Play it** and **Open it in the editor**. It makes the plain one-room
-adventure (no `--generated`); an id that already exists is refused. A built or packaged copy of the menu doesn't show it.
-
 | File | What it is |
 | --- | --- |
 | `scripts/build_adventure.py` | the generator, on advkit: grow the game here |
@@ -2198,7 +2211,7 @@ python3 tools/playthrough/walkthrough.py blackmarsh /tmp/blackmarsh/play/log.md 
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
 error**. The run must end with the win and 0 route errors. The walkthrough is generated from the route, so it can never
-describe a route that doesn't win. The nine-persona review panel (agent guide, "The Review Panel") reads these files and
+describe a route that doesn't win. The six-reviewer review panel (agent guide, "The Review Panel") reads these files and
 judges what a player sees, hears and reads.
 
 ### Prove it in milestones
@@ -2296,8 +2309,8 @@ builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 M
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
 [`scripts/make.py`](adventures/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
 `adventure`, `check`, `idempotence`, `prove` and `play`. Its `adventure.json` is generated in two parts that each
-patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the 180-screen
-vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
+patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the three-zone
+maze with the ending (`build_maze.py`, one module per zone in `scripts/maze/`). Each generator writes its lines in their final words and declares its death sounds
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
 "voice pass", death sounds, footsteps); they were folded into the generators, and an adventure should never need one.
 

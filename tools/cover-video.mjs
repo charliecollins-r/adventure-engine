@@ -74,6 +74,8 @@ async function setRoom(page, panel) {
     Object.assign(e.flags, r.flags);
     const place = e.getCurrentView().character || {};
     if (hero) {
+      // a game that starts with him in a hiding pose (Blackmarsh's bunk) would keep him out of the picture
+      if (e.isHiding?.()) e.runEffects([{ type: 'stop_hiding' }]);
       const [x, y] = hero.at || [place.x, place.y];
       e._characterPos = { x, y, facing: hero.facing || place.facing };
       e._characterOverride = { ...(e._characterOverride || {}), x, y, facing: hero.facing || place.facing,

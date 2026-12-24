@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice. Dec 22 2026, batch v8 (round 10's panel: coral can't grow in a sealed salon): the piano's Look re-recorded as 'Silt in the strings.', 1 take, 36 credits, the same voice; and (the owner's no-timing rule) the stern's slow-hands hint, 'Card up, one letter at a time.', 1 take, 34 credits, the two rhythm retry lines and the old hint removed. Dec 22 2026, batch v9 (round 11 and the owner's ask): the funnel's early ring re-recorded to hint at Bartholomew ('Somewhere deep inside the ship, something big turns over in the dark.', 55 credits) and its hint ('I'd look in the ballroom', 37), the same voice; the knife's own death card at the firing wire in David with his tag (62); 154 credits; the old early-ring take removed. Dec 23 2026, batch v10 (round 13's panel: the keepsakes named unprompted): Teo's keepsake line as she first steps inside, Odile's two named keepsakes, and Ida's five keepsake counts, 7 takes, 458 characters (about 210 credits), the same voices and tags. Dec 23 2026, batch v11 (round 14's panel: Teo's first-inside keepsake line named only the button; now it says there are five): 1 take, 74 credits, the same voice, tag and radio master; the take it replaces removed. Dec 23 2026, batch v12 (round 17's panel: the win card's 'Saint Ilse. Home, if a salvage launch has a home.' read as a fragment pasted onto the ending): Ida's win line as one sentence, 'And Teo turns us for Saint Ilse, which is home, if a salvage launch has a home.', 1 take, 35 credits, the same voice, no tag; the island's Look keeps the old take. Dec 24 2026, batch v13 (round 19's panel: the stern after the climax still said the hull's pre-lift line; the owner approved the spend): the stern's eight post-climax lines (the hull, the Morse card at the hull, Sully pointing up the line, the empty lashings), 8 takes, 248 credits, the same voice, no tag.",
  "target_lufs": -16,
  "takes": [
   {
@@ -29,11 +29,6 @@
    "text": "I should ring the funnel with my hammer: a big noise will draw Bartholomew out."
   },
   {
-   "take": "audio/voice/source/v1/ida_000c1ca4.mp3",
-   "clip": "ida_000c1ca4",
-   "text": "Promenade deck, aft."
-  },
-  {
    "take": "audio/voice/source/v1/ida_002a5bb5.mp3",
    "clip": "ida_002a5bb5",
    "text": "Milner made these to stop men with hammers. It would take dynamite. Which is the Corbetts' plan."
@@ -47,11 +42,6 @@
    "take": "audio/voice/source/v1/ida_03208424.mp3",
    "clip": "ida_03208424",
    "text": "The purser's ledger names the safe's combination: the Master's door on the bridge (up the shaft in the stair hall), then the year on the builder's plate at the bow."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_032dd7f6.mp3",
-   "clip": "ida_032dd7f6",
-   "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the promenade deck out there, and my hose going back through to Teo."
   },
   {
    "take": "audio/voice/source/v1/ida_0378eae9.mp3",
@@ -220,8 +210,9 @@
   },
   {
    "take": "audio/voice/source/v1/ida_1c4f1f53.mp3",
-   "clip": "ida_1c4f1f53",
-   "text": "Hull plates the reef peeled off her when she struck, lying where they fell. Thirty feet of iron, folded like paper."
+   "clip": "ida_1c4f1f53_fell",
+   "text": "Hull plates the reef peeled off her when she struck, lying where they fell.",
+   "end": 4.9
   },
   {
    "take": "audio/voice/source/v1/ida_1c74dc50.mp3",
@@ -234,9 +225,9 @@
    "text": "Saint Ilse. Home, if a salvage launch has a home."
   },
   {
-   "take": "audio/voice/source/v1/ida_1f3df04d.mp3",
-   "clip": "ida_1f3df04d",
-   "text": "A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings."
+   "take": "audio/voice/source/v8/ida_33c6da05.mp3",
+   "clip": "ida_33c6da05",
+   "text": "A Broadwood grand, lid up, as if somebody had just finished. Silt in the strings."
   },
   {
    "take": "audio/voice/source/v1/ida_2160c312.mp3",
@@ -1069,11 +1060,6 @@
    "text": "Whatever's in there, it isn't what Odile needs. I'll leave him be."
   },
   {
-   "take": "audio/voice/source/v1/ida_9422dcce.mp3",
-   "clip": "ida_9422dcce",
-   "text": "BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, then come back to see what made it."
-  },
-  {
    "take": "audio/voice/source/v1/ida_94bed831.mp3",
    "clip": "ida_94bed831",
    "text": "That hiss is a Corbett helmet."
@@ -1144,19 +1130,9 @@
    "text": "An Edison business phonograph: you speak into the horn and it cuts your words into a wax cylinder. It won't work now, but the wax would keep."
   },
   {
-   "take": "audio/voice/source/v1/ida_9d25b122.mp3",
-   "clip": "ida_9d25b122",
-   "text": "Aft along her side, to the promenade deck."
-  },
-  {
    "take": "audio/voice/source/v1/ida_9d4a9a80.mp3",
    "clip": "ida_9d4a9a80",
    "text": "Lard from the galley crock, packed in a mess tin. It should loosen anything rusted."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_9db62b41.mp3",
-   "clip": "ida_9db62b41",
-   "text": "Garbled. Sully doesn't even look up. Again, slower: the card's in my bag."
   },
   {
    "take": "audio/voice/source/v1/ida_9e4d5c9c.mp3",
@@ -1269,11 +1245,6 @@
    "text": "Gold, which can stay down here. It's paid for enough."
   },
   {
-   "take": "audio/voice/source/v1/ida_b1d5fa9e.mp3",
-   "clip": "ida_b1d5fa9e",
-   "text": "The promenade deck, standing up like a wall, and a porthole open at the top of it."
-  },
-  {
    "take": "audio/voice/source/v1/ida_b2064e14.mp3",
    "clip": "ida_b2064e14",
    "text": "The moray, back in its hole, opening and shutting that mouth. I know what's in it now."
@@ -1297,11 +1268,6 @@
    "take": "audio/voice/source/v1/ida_b3235be7.mp3",
    "clip": "ida_b3235be7",
    "text": "I push my helmet into the net to see if I'll fit through. The cords catch the rim, and it's a long, slow minute working free. Not through it. It needs cutting."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_b4bee907.mp3",
-   "clip": "ida_b4bee907",
-   "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line."
   },
   {
    "take": "audio/voice/source/v1/ida_b4e970ff.mp3",
@@ -1374,11 +1340,6 @@
    "text": "I unbuckle the tool roll. A tyre lever, flat and long: as good as a crowbar."
   },
   {
-   "take": "audio/voice/source/v1/ida_bc4e0a32.mp3",
-   "clip": "ida_bc4e0a32",
-   "text": "Deck chairs, still hooked to the rail where the stewards stowed them for the night. Nobody sat out that night."
-  },
-  {
    "take": "audio/voice/source/v1/ida_bc7ce703.mp3",
    "clip": "ida_bc7ce703",
    "text": "The open porthole. My way inside."
@@ -1442,11 +1403,6 @@
    "take": "audio/voice/source/v1/ida_c8a7dc5e.mp3",
    "clip": "ida_c8a7dc5e",
    "text": "Wax cracks in seawater."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_c9470ac5.mp3",
-   "clip": "ida_c9470ac5",
-   "text": "Two Scotch boilers on their sides, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
   },
   {
    "take": "audio/voice/source/v1/ida_cc427cfb.mp3",
@@ -1562,11 +1518,6 @@
    "take": "audio/voice/source/v1/ida_ddc62367.mp3",
    "clip": "ida_ddc62367",
    "text": "A drift net somebody lost years ago, still fishing on its own. It's caught on the porthole rim and on the davit."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_debc7612.mp3",
-   "clip": "ida_debc7612",
-   "text": "Forward, to the promenade deck."
   },
   {
    "take": "audio/voice/source/v1/ida_dfd770db.mp3",
@@ -1747,11 +1698,6 @@
    "take": "audio/voice/source/v1/ida_f77670b9.mp3",
    "clip": "ida_f77670b9",
    "text": "A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_f8c7b8d2.mp3",
-   "clip": "ida_f8c7b8d2",
-   "text": "The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still hangs from the gallery like a dropped necklace, by one bracket, and it groans when the swell moves it."
   },
   {
    "take": "audio/voice/source/v1/ida_f8db234c.mp3",
@@ -2073,13 +2019,6 @@
    "take": "audio/voice/source/v1/teo_a8572ae6.mp3",
    "clip": "teo_a8572ae6",
    "text": "Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
-   "target": -24.6,
-   "fx": "highpass=f=300,lowpass=f=3400"
-  },
-  {
-   "take": "audio/voice/source/v1/teo_b0e7f7b0.mp3",
-   "clip": "teo_b0e7f7b0",
-   "text": "That overhang's her deck above you. Under it you can unclip your boots and float up. Boots off, and only there.",
    "target": -24.6,
    "fx": "highpass=f=300,lowpass=f=3400"
   },
@@ -2460,6 +2399,652 @@
    "take": "audio/voice/source/v4/ida_cb736b7f.mp3",
    "clip": "ida_cb736b7f",
    "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_7dfcc219.mp3",
+   "clip": "ida_7dfcc219",
+   "text": "A brass uniform button with the Line's anchor on its face, and a thread of blue serge in the shank. The turtle found it under the funnel. Anton's, or I'm a herring."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_d0c084a1.mp3",
+   "clip": "ida_d0c084a1",
+   "text": "A cabin boy's brass cap badge, a wreath round an anchor, with 'S. Corbett, 14' on the back. From the stokehold, where Anton pulled him out."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f7551ad3.mp3",
+   "clip": "ida_f7551ad3",
+   "text": "Not down here among the boilers. Boots stay on."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e0458f0e.mp3",
+   "clip": "ida_e0458f0e",
+   "text": "Is there anything of his you'd want?"
+  },
+  {
+   "take": "audio/voice/source/v5/odile_3bd082d8.mp3",
+   "clip": "odile_3bd082d8",
+   "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5ba72405.mp3",
+   "clip": "ida_5ba72405",
+   "text": "I hold up the badge from the stokehold. 'S. Corbett, 14.'"
+  },
+  {
+   "take": "audio/voice/source/v5/sully_25247cfb.mp3",
+   "clip": "sully_25247cfb",
+   "text": "I lost that cap on the stokehold ladder, with his hand on my collar. Keep it a minute. Then I'll have it back."
+  },
+  {
+   "take": "audio/voice/source/v5/narr_deda9580.mp3",
+   "clip": "narr_deda9580",
+   "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked."
+  },
+  {
+   "take": "audio/voice/source/v5/narr_f7f605cd.mp3",
+   "clip": "narr_f7f605cd",
+   "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_89517f23.mp3",
+   "clip": "ida_89517f23",
+   "text": "There she is, the whole length of her along the reef, bow toward me. Twenty-one years down, and she still looks as if she means to arrive."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_eaca6e89.mp3",
+   "clip": "ida_eaca6e89",
+   "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_db906e15.mp3",
+   "clip": "ida_db906e15",
+   "text": "\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_67a45706.mp3",
+   "clip": "ida_67a45706",
+   "text": "The conger ducks into his pipe at the rattle. Whoever kept that key kept it somewhere safer than a hook."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6c599a80.mp3",
+   "clip": "ida_6c599a80",
+   "text": "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers worked."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_78a3ac80.mp3",
+   "clip": "ida_78a3ac80",
+   "text": "Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's sprung, and the coal has slid out across the plates."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f27986b4.mp3",
+   "clip": "ida_f27986b4",
+   "text": "Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_2a3709d3.mp3",
+   "clip": "ida_2a3709d3",
+   "text": "A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are still jammed in its mouth, waiting for a shovel since 1901."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_a24a0171.mp3",
+   "clip": "ida_a24a0171",
+   "text": "Out of reach from the plates, and nothing in it I want but coal."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6a833b9e.mp3",
+   "clip": "ida_6a833b9e",
+   "text": "Coal in a black fan from the sprung door, and something small and bright at the edge of it."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6d510ffe.mp3",
+   "clip": "ida_6d510ffe",
+   "text": "Coal in a black fan from the sprung door. Somebody was shovelling it when the water came."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_d10f8ce4.mp3",
+   "clip": "ida_d10f8ce4",
+   "text": "Soft with silt, and my glove still blacks on it, even down here."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_d096ec0e.mp3",
+   "clip": "ida_d096ec0e",
+   "text": "Four coal shovels in their rack, the handles worn pale by hands. Nobody stopped for a shovel when the water came in."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f3884f16.mp3",
+   "clip": "ida_f3884f16",
+   "text": "I leave them racked. They belong to the men who used them."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6906036d.mp3",
+   "clip": "ida_6906036d",
+   "text": "A brass speaking tube, its whistle cap hanging open on its chain. The bridge blew down it and the stokehold answered. Anton refused the captain's order on a tube like this one."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_8d270fa8.mp3",
+   "clip": "ida_8d270fa8",
+   "text": "I put my faceplate to the mouthpiece. 'Bridge?' Only the sea answers, a long way up."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_7506b78b.mp3",
+   "clip": "ida_7506b78b",
+   "text": "The cap swings on its chain and taps the brass. Nobody at the other end any more."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_c1e5ce98.mp3",
+   "clip": "ida_c1e5ce98",
+   "text": "The furnace mouths, their doors hanging open, black inside. This is the room Anton went back to. Sully was one of the boys in it."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6e15d11d.mp3",
+   "clip": "ida_6e15d11d",
+   "text": "Cold. It's been a long time since anyone needed a glove to touch these."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_ed4a1034.mp3",
+   "clip": "ida_ed4a1034",
+   "text": "A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the size of it."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_aa819869.mp3",
+   "clip": "ida_aa819869",
+   "text": "A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his cap down here the night Anton pulled him out. I'll take it up."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_c578ddf1.mp3",
+   "clip": "ida_c578ddf1",
+   "text": "The way back through the bulkhead door, to the boiler room and the ladder up into the air."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5c60e616.mp3",
+   "clip": "ida_5c60e616",
+   "text": "Up go both claws, and he clacks them at the chart table, where the log lies open. A page in it sticks out. Even the crab can see it."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_77658b9b.mp3",
+   "clip": "ida_77658b9b",
+   "text": "'Steady as she goes.' He clacks at the chart table behind me, as if the log were his to keep and a page in it were out of order."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_9d3387a7.mp3",
+   "clip": "ida_9d3387a7",
+   "text": "He backs off the pigeonholes with a rattle and waves his feelers down at the ledger on the desk, like a clerk who wants the accounts looked at."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_8050de2c.mp3",
+   "clip": "ida_8050de2c",
+   "text": "'Any letters for Marchand?' He backs off and points both feelers at the ledger below him. Ask the accounts."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f14b312e.mp3",
+   "clip": "ida_f14b312e",
+   "text": "An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. Teo says a turtle will chase anything that flashes."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e180b31c.mp3",
+   "clip": "ida_e180b31c",
+   "text": "The old hawksbill, back on her funnel, very pleased with herself."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_768b7c19.mp3",
+   "clip": "ida_768b7c19",
+   "text": "I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and settles back where she was."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_83ae79fc.mp3",
+   "clip": "ida_83ae79fc",
+   "text": "'That's my air you're chewing.' She drifts off a little way, offended, and comes back."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_98934427.mp3",
+   "clip": "ida_98934427",
+   "text": "I flash the spoon at her. She noses after it, loses interest, and noses into the sand under the funnel's lip instead. Up comes something that glints."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_c7cb186b.mp3",
+   "clip": "ida_c7cb186b",
+   "text": "She's had her treasure hunt for today."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_b4679f47.mp3",
+   "clip": "ida_b4679f47",
+   "text": "Hit a turtle? She drifts off before I could, as if she knew."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_bb042eae.mp3",
+   "clip": "ida_bb042eae",
+   "text": "She drifts out of reach of the blade, unhurried. Fair enough."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f07021d4.mp3",
+   "clip": "ida_f07021d4",
+   "text": "A brass uniform button, an anchor on its face, turned up out of the sand by the turtle."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5e8b9a9c.mp3",
+   "clip": "ida_5e8b9a9c",
+   "text": "The Line's anchor on its face, and a thread of blue serge still in the shank: off an engineer's jacket. Anton went over the side in his. I'll take it to Odile."
+  },
+  {
+   "take": "audio/voice/source/v5/teo_27c9f95b.mp3",
+   "clip": "teo_27c9f95b",
+   "text": "Ida. Hold the card up again and I'll count every one with you.",
+   "target": -24.6,
+   "fx": "highpass=f=300,lowpass=f=3400"
+  },
+  {
+   "take": "audio/voice/source/v5/ida_a52e6a6d.mp3",
+   "clip": "ida_a52e6a6d",
+   "text": "S is three dots, T one dash, O three dashes, P dot dash dash dot. I practise on my own helmet till Teo asks if I'm well."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_3d983764.mp3",
+   "clip": "ida_3d983764",
+   "text": "It's wrapped already."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_18cc1ac7.mp3",
+   "clip": "ida_18cc1ac7",
+   "text": "The same doll, the same red bow. She hasn't aged a day."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_2e9f8a73.mp3",
+   "clip": "ida_2e9f8a73",
+   "text": "That goes back to the boy who lost it. He's a man now, on the Corbetts' launch."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_4a6f896e.mp3",
+   "clip": "ida_4a6f896e",
+   "text": "She noses at it once and loses interest. It doesn't flash enough."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_c0f34859.mp3",
+   "clip": "ida_c0f34859",
+   "text": "A sea turtle, rowing through the light shafts with all the time in the world. Hers is the only unhurried job on this reef."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_2c476fbe.mp3",
+   "clip": "ida_2c476fbe",
+   "text": "I put a glove out. She tips one flipper, banks round me like a tram on a corner, and rows off over the plates. No offence taken, I think."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_ac9e588a.mp3",
+   "clip": "ida_ac9e588a",
+   "text": "\"Good morning. Have you seen a ship?\" One old eye, and no answer. She has seen every ship."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_d48db008.mp3",
+   "clip": "ida_d48db008",
+   "text": "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_8f877a9f.mp3",
+   "clip": "ida_8f877a9f",
+   "text": "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_0cca77e9.mp3",
+   "clip": "ida_0cca77e9",
+   "text": "\"Carry on.\" They do. Nobody down here needs my leave."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f26b064e.mp3",
+   "clip": "ida_f26b064e",
+   "text": "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's watching my brass."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_b9a43c08.mp3",
+   "clip": "ida_b9a43c08",
+   "text": "No. He likes bright things, and my helmet is the brightest thing on this reef. I keep my hands to myself."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_44a5196f.mp3",
+   "clip": "ida_44a5196f",
+   "text": "\"I'm only passing through.\" He doesn't blink. They can't, Teo says, which doesn't help."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_84a4fffa.mp3",
+   "clip": "ida_84a4fffa",
+   "text": "A jellyfish, opening and closing like a lady's parasol on its way down."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_05bd3c1c.mp3",
+   "clip": "ida_05bd3c1c",
+   "text": "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e5d70787.mp3",
+   "clip": "ida_e5d70787",
+   "text": "\"After you.\" It has no ears and no hurry."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5cf08a64.mp3",
+   "clip": "ida_5cf08a64",
+   "text": "A hermit crab has moved into a first-class teacup, gold rim and all. Better lodgings than the stokers ever had."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_d38d441d.mp3",
+   "clip": "ida_d38d441d",
+   "text": "I tap the cup. In he goes, claws last, and the cup rocks on the table. He'll be out again when I've gone."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_2cfe91cb.mp3",
+   "clip": "ida_2cfe91cb",
+   "text": "'Good morning.' He tucks himself away in the cup. Then one claw comes out again, which I take as a welcome."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_92725f4b.mp3",
+   "clip": "ida_92725f4b",
+   "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_30aea18b.mp3",
+   "clip": "ida_30aea18b",
+   "text": "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers. Odile would have liked him."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_684fe256.mp3",
+   "clip": "ida_684fe256",
+   "text": "I reach for him and he goes black and white in stripes, like the keys under him, and backs off. Point taken."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_860e0fb3.mp3",
+   "clip": "ida_860e0fb3",
+   "text": "'Play something.' He flashes his stripes at me. A critic."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_30d1e528.mp3",
+   "clip": "ida_30d1e528",
+   "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_df511a52.mp3",
+   "clip": "ida_df511a52",
+   "text": "A red crab has the wheel. He holds her steadier than the last man did."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_386fc0fb.mp3",
+   "clip": "ida_386fc0fb",
+   "text": "He throws both claws up at me. Mutiny on the bridge. I let him keep her."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_0d84f00b.mp3",
+   "clip": "ida_0d84f00b",
+   "text": "'Steady as she goes, Captain.' Up go both claws. Not the order he wanted."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_07e92309.mp3",
+   "clip": "ida_07e92309",
+   "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e0bbc03b.mp3",
+   "clip": "ida_e0bbc03b",
+   "text": "A conger eel lives in an old pipe stub by the cage, grey as the iron. He watches me with one round eye."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_97795a99.mp3",
+   "clip": "ida_97795a99",
+   "text": "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_10b34c69.mp3",
+   "clip": "ida_10b34c69",
+   "text": "'Hello down there.' Down he goes into the pipe. Shy, for something with that many teeth."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_47e476ad.mp3",
+   "clip": "ida_47e476ad",
+   "text": "He ducks into his pipe before I'm halfway there. I'd do the same."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_ed216093.mp3",
+   "clip": "ida_ed216093",
+   "text": "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very dignified."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_05aefafd.mp3",
+   "clip": "ida_05aefafd",
+   "text": "I reach out and it turns its back on me, slowly, like a duchess."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e19518a6.mp3",
+   "clip": "ida_e19518a6",
+   "text": "'Was this your cabin?' It turns away, as if I'd asked its age."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_1d806331.mp3",
+   "clip": "ida_1d806331",
+   "text": "It turns its back on that, the way a duchess turns from a tradesman."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6fc3efb0.mp3",
+   "clip": "ida_6fc3efb0",
+   "text": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right through."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_07c33f30.mp3",
+   "clip": "ida_07c33f30",
+   "text": "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f3e11ac0.mp3",
+   "clip": "ida_f3e11ac0",
+   "text": "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5a837836.mp3",
+   "clip": "ida_5a837836",
+   "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_91535307.mp3",
+   "clip": "ida_91535307",
+   "text": "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself since 1901, and arranged it the way she likes."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_628423da.mp3",
+   "clip": "ida_628423da",
+   "text": "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as if I'd come in without knocking."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_bd69fbe0.mp3",
+   "clip": "ida_bd69fbe0",
+   "text": "'Sorry to barge in.' A puff of ink. Apology not accepted."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_1086d7e2.mp3",
+   "clip": "ida_1086d7e2",
+   "text": "Ink, all over the stove. She's quicker than any cook."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f40440ac.mp3",
+   "clip": "ida_f40440ac",
+   "text": "A spiny lobster on top of the pigeonholes, feelers out over the post. The office has a new clerk."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_4fd6e71d.mp3",
+   "clip": "ida_4fd6e71d",
+   "text": "He backs off with a rattle and waves his feelers at me. Office hours are over."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_ef650fb5.mp3",
+   "clip": "ida_ef650fb5",
+   "text": "'Any letters for Marchand?' He backs away into the dark. No forwarding address."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_cd4c3c0b.mp3",
+   "clip": "ida_cd4c3c0b",
+   "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_342d27c1.mp3",
+   "clip": "ida_342d27c1",
+   "text": "Aft along her side, to the open porthole."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_5b9f6df6.mp3",
+   "clip": "ida_5b9f6df6",
+   "text": "Forward, along her side."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_b42d5e7e.mp3",
+   "clip": "ida_b42d5e7e",
+   "text": "An open porthole, aft."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_3761062e.mp3",
+   "clip": "ida_3761062e",
+   "text": "Her side, high as a church, and one porthole open in it. My way in."
+  },
+  {
+   "take": "audio/voice/source/v6/teo_5d40efee.mp3",
+   "clip": "teo_5d40efee",
+   "text": "Right up against her side there, you can unclip your boots and float up to that porthole, a hand on her iron. Boots off, and only there.",
+   "target": -24.6,
+   "fx": "highpass=f=300,lowpass=f=3400"
+  },
+  {
+   "take": "audio/voice/source/v6/ida_57674c5b.mp3",
+   "clip": "ida_57674c5b",
+   "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the sea along her side out there, and my hose going back through to Teo."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_797c85b3.mp3",
+   "clip": "ida_797c85b3",
+   "text": "Two Scotch boilers, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_556b52bd.mp3",
+   "clip": "ida_556b52bd",
+   "text": "The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the only way up now."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_4095df89.mp3",
+   "clip": "ida_4095df89",
+   "text": "He turns his glass to look at it, and back to the charge. It's not what he's listening for."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_69fc3fe4.mp3",
+   "clip": "ida_69fc3fe4",
+   "text": "He turns his glass to the hammer. Not on him: on her plates, where he'll hear it."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_79358f95.mp3",
+   "clip": "ida_79358f95",
+   "text": "I put a glove on his shoulder. He comes up off the charge and jabs a finger at it, then at me. Not with my hands, then."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_c1d50a67.mp3",
+   "clip": "ida_c1d50a67",
+   "text": "Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have to go through iron."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_e000234f.mp3",
+   "clip": "ida_e000234f",
+   "text": "Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron carries; air doesn't."
+  },
+  {
+   "take": "audio/voice/source/v8/ida_1916de3f.mp3",
+   "clip": "ida_1916de3f",
+   "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me."
+  },
+  {
+   "take": "audio/voice/source/v9/ida_b276daf6.mp3",
+   "clip": "ida_b276daf6",
+   "text": "BONNNG. Fifty feet of steel, and every foot of it hums. Somewhere deep inside the ship, something big turns over in the dark."
+  },
+  {
+   "take": "audio/voice/source/v9/ida_b423ba3e.mp3",
+   "clip": "ida_b423ba3e",
+   "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall."
+  },
+  {
+   "take": "audio/voice/source/v9/narrator_12d527e0.mp3",
+   "clip": "narrator_12d527e0",
+   "text": "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire."
+  },
+  {
+   "take": "audio/voice/source/v11/teo_65a945c8.mp3",
+   "clip": "teo_65a945c8",
+   "text": "And Ida: Odile asks for anything of her papa's. Five little keepsakes down there, a brass button with the Line's anchor, anything small. Bring them up.",
+   "target": -24.6,
+   "fx": "highpass=f=300,lowpass=f=3400"
+  },
+  {
+   "take": "audio/voice/source/v10/odile_18c1e333.mp3",
+   "clip": "odile_18c1e333",
+   "text": "His jacket had brass buttons with the line's anchor on them. And the boys who fed the fires wore caps with a badge. Little things like that."
+  },
+  {
+   "take": "audio/voice/source/v10/ida_7a605918.mp3",
+   "clip": "ida_7a605918",
+   "text": "One keepsake for Odile. Four more down here."
+  },
+  {
+   "take": "audio/voice/source/v10/ida_1658b330.mp3",
+   "clip": "ida_1658b330",
+   "text": "Two keepsakes for Odile. Three to go."
+  },
+  {
+   "take": "audio/voice/source/v10/ida_d53fe3b3.mp3",
+   "clip": "ida_d53fe3b3",
+   "text": "Three for Odile. Two more somewhere in her."
+  },
+  {
+   "take": "audio/voice/source/v10/ida_c70d1d35.mp3",
+   "clip": "ida_c70d1d35",
+   "text": "Four for Odile. One left down here."
+  },
+  {
+   "take": "audio/voice/source/v10/ida_9e29e11b.mp3",
+   "clip": "ida_9e29e11b",
+   "text": "All five keepsakes for Odile."
+  },
+  {
+   "take": "audio/voice/source/v12/ida_085294ae.mp3",
+   "clip": "ida_085294ae",
+   "text": "And Teo turns us for Saint Ilse, which is home, if a salvage launch has a home."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_ddc0194e.mp3",
+   "clip": "ida_ddc0194e",
+   "text": "Her counter, iron under the weed, and nothing lashed to it now. She's said all she needed to."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_e8282d09.mp3",
+   "clip": "ida_e8282d09",
+   "text": "Said, and heard. The card can ride home in my bag."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_49814d89.mp3",
+   "clip": "ida_49814d89",
+   "text": "Sully Corbett, pointing up the line. He's done arguing with iron."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_86bb9d9e.mp3",
+   "clip": "ida_86bb9d9e",
+   "text": "No use shouting through copper. I lift my glove, and he points up the line again."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_bd53dc43.mp3",
+   "clip": "ida_bd53dc43",
+   "text": "He points up the line, firmer. Go on, girl. I'm going."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_a574bad6.mp3",
+   "clip": "ida_a574bad6",
+   "text": "Not down here. Whatever I have for him can wait for the sunlight."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_1165e69d.mp3",
+   "clip": "ida_1165e69d",
+   "text": "Where the charge sat under her screws: two loose lashings, and nothing in them now."
+  },
+  {
+   "take": "audio/voice/source/v13/ida_78d5b3ab.mp3",
+   "clip": "ida_78d5b3ab",
+   "text": "Only rope left there. Sully carried the crate off her plates himself."
   }
  ]
 }

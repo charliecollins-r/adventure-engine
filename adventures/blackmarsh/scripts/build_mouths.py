@@ -34,11 +34,12 @@ MOUTHS = {
     'shower_kroll': (34, 133, [(29, 24), (30, 24), (29, 24), (28, 24)]),        # under the moustache
     'shower_dunleavy': (56, 125, [(25, 21), (27, 22)]),                        # in profile by the bar; then to us
     'dunleavy_smoke': (64, 201, [None, (22, 71), (27, 71), (26, 73)]),         # the cigarette at his lips; profile
+    'chow_guard': (78, 105, [(42, 19), (32, 19), None, (42, 19)]),            # the CO at the detector; the wand raised turns his head; the yawn covers it
     'chow_shoes': (56, 46, [(29, 19), (20, 19), None, (29, 20)]),              # the sneeze; the grin opens wider
     'preacher': (41, 108, [(20, 18), None, (23, 19), (21, 18)]),               # the cough
-    'chow_tank': (60, 58, [(30, 19), None, (31, 19), None]),                   # the cornbread; the shout
+    'chow_tank_r': (60, 58, [(30, 19), None, (31, 19), None, (30, 20), (30, 21)]),   # build_reactions.py: + the nod's two dips                   # the cornbread; the shout
     'chow_tank_stand': (67, 79, [(33, 21)]),   # two rows of crown on top (build_props.py crown, round 21)
-    'chow_ruiz': (64, 58, [(39, 27)]),                                        # the mouth above the chin, head bent over the paper
+    'chow_ruiz_r': (64, 65, [(39, 34), (39, 32), (29, 27), (39, 34)]),          # build_reactions.py: 7 rows of headroom; head lifted 2, then looking up at Gus (under his moustache), writing
 }
 
 

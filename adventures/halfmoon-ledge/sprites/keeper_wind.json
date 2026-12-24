@@ -1,0 +1,42 @@
+{
+  "file": "sprites/keeper_wind.png",
+  "frame_width": 67,
+  "frame_height": 117,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "anchors": {
+    "hands": [
+      [
+        [
+          62,
+          27
+        ],
+        [
+          62,
+          29
+        ],
+        [
+          62,
+          35
+        ],
+        [
+          62,
+          37
+        ],
+        [
+          62,
+          35
+        ],
+        [
+          62,
+          29
+        ]
+      ]
+    ]
+  }
+}

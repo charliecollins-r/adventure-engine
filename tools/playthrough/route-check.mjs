@@ -105,7 +105,7 @@ const stepViews = new Set();
 let stepEnds = [];
 {
   const apply = e.applyEffects;
-  e.applyEffects = function (effects) {
+  e.applyEffects = function (effects, ...rest) {
     for (const x of effects || []) {
       if (!x || typeof x !== 'object') continue;
       if (x.type === 'game_over') stepEnds.push(x);
@@ -113,7 +113,7 @@ let stepEnds = [];
       if (x.type === 'show_dialogue' && x.prompt) said.push({ step: stepNow, text: x.prompt, voice: x.voice || null });
       if (x.type === 'game_over' && x.reason) said.push({ step: stepNow, text: x.reason, voice: x.voice || (x.epilogue || []).find((p) => p?.voice)?.voice || null });
     }
-    const r = apply.call(this, effects);
+    const r = apply.call(this, effects, ...rest);
     stepViews.add(this.getCurrentView().id);
     return r;
   };
@@ -397,6 +397,22 @@ if (!end) {
   process.exit(1);
 }
 console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
+// setting.secrets: which the route happens to find (a note, never a failure: secrets are for replays)
+if ((adventure.setting?.secrets ?? []).length) {
+  const found = e.getSecretsFound();
+  console.log(`route-check: secrets found on the route: ${found.length} of ${adventure.setting.secrets.length}${found.length ? ` (${found.join(', ')})` : ''}`);
+  // a secret the winning route finds is found on every first play: not a secret (the Marguerite's round 15). Opt in
+  // with metadata.lint.secrets_off_route: true (every secret off the route: a failure) or a list of the ids that
+  // may stay on it; without it, a warning.
+  const rule = adventure.metadata?.lint?.secrets_off_route;
+  const allowed = new Set(Array.isArray(rule) ? rule : []);
+  const onRoute = found.filter((id) => !allowed.has(id));
+  if (onRoute.length) {
+    const say = `secret${onRoute.length > 1 ? 's' : ''} on the winning route, found on every first play: ${onRoute.join(', ')} (make ${onRoute.length > 1 ? 'them' : 'it'} an off-route deed)`;
+    if (rule) { console.log(`route-check: ${say}`); process.exitCode = 1; }
+    else console.log(`route-check: warning: ${say}`);
+  }
+}
 // a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
 // them all (a warning, not a failure: the soft-lock search's --goal win says which)
 { const max = adventure.setting?.max_score;

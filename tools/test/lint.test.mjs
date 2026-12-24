@@ -17,6 +17,7 @@ import { lint } from '../lint/index.mjs';
 import * as shadowed from '../lint/shadowed.mjs';
 import * as reworded from '../lint/reworded.mjs';
 import * as tagsLint from '../lint/tags.mjs';
+import * as deedFacing from '../lint/deed-facing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -108,6 +109,13 @@ test('exit verbs: a door that answers only Hand, and a Move that answers only so
   const u = clone(BASE);
   u.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'slept' }, ...go('yard')] });
   assert.deepEqual(exitVerbs.check(u), []);
+  // a pose on the way through that Move plays too (the torch held out at the cave mouth) is still a door both ways
+  const v = clone(BASE);
+  const through = [{ type: 'play_pose', steps: [{ object: 'lean', seconds: 1 }], then: go('cellar') }];
+  v.objects[2].interactions = [{ verb: 'move', when: [], then: through }, { verb: 'hand', when: [], then: through }];
+  assert.deepEqual(exitVerbs.check(v), []);
+  v.objects[2].interactions = [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: through }];
+  assert.ok(has(exitVerbs.check(v), /take you through on move only/));
 });
 
 test('exit verbs: a first line said on the way through keeps a Hand door a door', () => {
@@ -120,6 +128,12 @@ test('exit verbs: a first line said on the way through keeps a Hand door a door'
   // one that also changes something else is still an action
   s.objects[2].interactions[1].then = [...go('cellar'), { ...first, then: [...first.then, { type: 'add_item', item: 'x' }] }];
   assert.ok(has(exitVerbs.check(s), /take you through on move only/));
+  // a first line said as the played walk in ends, as a sequence of lines (the Marguerite's landing tip)
+  const landed = [{ type: 'traverse', path: [[0, 0], [10, 10]], then: [{ ...first, then: [first.then[0],
+    { type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'My bag.' }] }, { after_voice: true, effects: [{ type: 'message', text: 'My boots.' }] }] }] }] }];
+  s.objects[2].interactions = [{ verb: 'move', when: [], then: [...go('cellar'), ...landed] },
+                               { verb: 'hand', when: [], then: [...go('cellar'), ...landed] }];
+  assert.deepEqual(exitVerbs.check(s), []);
 });
 
 const huntAdventure = () => {
@@ -706,6 +720,32 @@ test('stand spot: every sprite that can show, a run\'s end, and (opt-in) a watch
   assert.deepEqual(check(sc), []);
 });
 
+test('stand spot (g, opt-in): a reaction played behind him, and an arrival off every floor', async () => {
+  const { check } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const sheet = { file: 'x.png', frame_width: 30, frame_height: 20, columns: 2, rows: 1, scale: 1 };
+  // the crates: a Hand flares the fish on their lid, a sprite farther back right behind where he stands
+  sc.views[0].objects.push('crates', 'fish');
+  sc.objects.push(
+    obj('fish', [], { position: { x: 400, y: 540 }, sprite: sheet }),
+    obj('crates', [hand([{ type: 'play_animation', object: 'fish', frames: [1] }, { type: 'message', text: 'Spines!' }])],
+      { position: { x: 360, y: 540 }, size: { width: 80, height: 60 }, walk_to: { x: 400, y: 620, facing: 'left' } }),
+  );
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions[0].then = [{ type: 'set_view', view: 'hall', at: { x: 480, y: 420 } }];   // above the floor (y 500-700)
+  let ws = check(sc);
+  assert.ok(!has(ws, /the click plays on|off every floor/), 'check (g) is opt-in');
+  sc.metadata.lint = { stand_spot_over: true };
+  ws = check(sc);
+  assert.ok(has(ws, /in front of the sprite the click plays on.*crates \(400,620\) in front of fish/), ws.join('\n'));
+  assert.ok(has(ws, /1 arrival spot\(s\) are off every floor.*\(480,420\)/), ws.join('\n'));
+  // a step aside shows the fish; an "at" on a variant's floor counts as on the floor
+  sc.objects.find((o) => o.id === 'crates').walk_to = { x: 520, y: 620, facing: 'left' };
+  sc.views[0].walk_area_variants = [{ when: [{ type: 'flag_is', flag: 'afloat' }], walk_area: { floor: [[100, 380], [860, 380], [860, 700], [100, 700]] } }];
+  ws = check(sc);
+  assert.ok(!has(ws, /the click plays on|off every floor/), ws.join('\n'));
+});
+
 test('stand spot: an arrival spot (set_view "at", from a choice or a delay too) on top of a person', async () => {
   const { check } = await import('../lint/stand-spot.mjs');
   const sc = walkRoom(clone(BASE));
@@ -832,6 +872,24 @@ test('words vs picture: the hero\'s own deed on a thing ("I close his eyes") mus
   sc.metadata.lint = { words_picture: { body: 'the repaint with his eyes shut is on its way' } };
   assert.deepEqual(check(sc, { showcase: true }), []);
   sc.metadata.lint = { deed_words: false };
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
+test('words vs picture: a piece that "comes away" from a thing must show where it came from', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('stump', 'stump_split');
+  // Follow the Water round 21: the machete splits a stick off the stump, and the stump looks the same after
+  const split = [{ type: 'add_item', item: 'ocote' }, { type: 'set_flag', flag: 'stump_split', value: 'true' },
+    { type: 'message', text: 'Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky.' }];
+  sc.objects.push(obj('stump', [{ verb: 'use_item', item: 'machete', when: [], then: split }]), obj('stump_split', []));
+  assert.ok(has(check(sc, { showcase: true }), /stump use_item machete says "comes away"/), check(sc, { showcase: true }).join('\n'));
+  for (const t of ['A strip of bark peels away.', 'The vine is cut through.', 'The plank splits in two.']) {
+    split[2].text = t;
+    assert.ok(has(check(sc, { showcase: true }), /stump use_item machete says/), t);
+  }
+  // the notch drawn: a sprite shown on the flag the deed sets
+  sc.objects.find((o) => o.id === 'stump_split').visible_when = [{ type: 'flag_is', flag: 'stump_split' }];
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
@@ -1395,6 +1453,28 @@ test('reactions: a talk line where the thing reacts but nothing is shown or play
   assert.deepEqual(re.check(s), []);
 });
 
+test('reactions_strict: a sound answers a sound word, never a movement (the capuchin\'s flash)', async () => {
+  const re = await import('../lint/reactions.mjs');
+  const s = clone(BASE);
+  const lamp = s.objects.find((o) => o.id === 'lamp');
+  const line = { type: 'message', text: 'Give that back. He tilts the mirror and flashes me in the eye.' };
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_sound', sound: 'audio/monkey.mp3' }, line] }];
+  // off by default: the chatter counts, and "tilts" is not read
+  assert.deepEqual(re.check(s), []);
+  s.metadata.lint = { reactions_strict: true };
+  const ws = re.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /lamp talk: "tilts"/);
+  // a sound word with its sound is fine under strict too
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_sound', sound: 'audio/creak.mp3' }, { type: 'message', text: 'It creaks.' }] }];
+  assert.deepEqual(re.check(s), []);
+  // shown: a reaction pose
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_pose', steps: [{ object: 'lamp', seconds: 1 }], hide_player: false }, line] }];
+  assert.deepEqual(re.check(s), []);
+  assert.deepEqual(re.reactionWords('He tilts the mirror.'), []);
+  assert.deepEqual(re.reactionWords('He tilts the mirror and flashes me.', true), ['tilts', 'flashes me']);
+});
+
 test('reworded: a take for the reason and one epilogue part pairs with the split card', () => {
   const s = clone(BASE);
   s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'win', reason: 'I walked out, and for once,',
@@ -1532,6 +1612,7 @@ test('read-foley: a voiced narration line that only names the sound beside it', 
     { verb: 'look', then: [msg('I bang on the door.'), snd] },                       // first person: his own deed
     { verb: 'talk', then: [msg('The door bangs.')] },                               // no sound beside it
     { verb: 'move', then: [msg('The door bangs.', { voice: undefined }), snd] },     // not voiced
+    { verb: 'use_item', item: 'mirror', then: [msg('Here! Over here!'), snd] },      // a shout at someone, not foley
   ] }] };
   const w = check(s, {});
   assert.equal(w.length, 1);
@@ -1833,6 +1914,62 @@ test('traverse off the floor: a scripted walk across water, but not a climb, a d
   assert.ok(lint(sc).some((w) => w.startsWith('traverse off the floor:')));
 });
 
+test('reach out of range: "I reach for" said a body length from the thing, with no pose on him (told deed, opt-in)', async () => {
+  const { check, reachGap } = await import('../lint/told-deed.mjs');
+  assert.equal(reachGap({ x: 480, y: 625 }, [262, 462, 378, 570]), 102);   // the Marguerite's crate, round 12's spot
+  assert.equal(reachGap({ x: 440, y: 657 }, [262, 462, 378, 570]), 62);
+  const sc = clone(BASE);
+  sc.metadata.lint = { told_deed: true };
+  const lamp = sc.objects[3];
+  lamp.position = { x: 100, y: 400 }; lamp.size = { width: 60, height: 60 };
+  lamp.walk_to = { x: 400, y: 600, facing: 'left' };
+  const say = { type: 'message', text: 'I reach for the lamp and it bites.' };
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'play_animation', object: 'lamp', frames: [1, 0] }, say] });
+  assert.ok(check(sc).some((w) => /^reach out of range: 1 .*lamp hand \(240 units off\)/.test(w)), check(sc).join('\n'));
+  // a pose only in the branch not taken (the second try's death) shows nothing on this way through
+  lamp.interactions.at(-1).then = [{ type: 'conditional_effect', when: [], then: [say], else: [{ type: 'play_pose', steps: [{ sprite_set: 'die', seconds: 1 }] }] }];
+  assert.equal(check(sc).filter((w) => w.startsWith('reach out of range')).length, 1);
+  lamp.interactions.at(-1).then = [{ type: 'play_pose', steps: [{ sprite_set: 'grab', seconds: 1 }] }, say];
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('reach out of range')), []);
+  lamp.interactions.at(-1).then = [say];
+  lamp.walk_to = { x: 180, y: 560 };                                        // close enough: no pose needed
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('reach out of range')), []);
+  lamp.walk_to = { x: 400, y: 600 };
+  sc.metadata.lint = { told_deed: { lamp: 'its own reasons' } };
+  assert.deepEqual(check(sc), []);
+});
+
+test('path through solid: a swim across the desk, a door walk-in through it, and a floor over it (opt-in)', async () => {
+  const { check, find } = await import('../lint/path-solid.mjs');
+  const sc = clone(BASE);
+  sc.views[0].walk_area = { floor: [[100, 300], [800, 300], [800, 700], [100, 700]] };
+  sc.objects[3].interactions.push({ verb: 'move', when: [], then: [{ type: 'traverse', path: [[150, 690], [500, 690]], seconds: 2 }] });
+  assert.deepEqual(find(sc), []);                                   // no metadata.lint.solid: off
+  sc.metadata.lint = { solid: { hall: [[200, 400, 200, 200]] } };
+  // the floor holds the desk's middle
+  assert.ok(find(sc).some((w) => /hall\.walk_area: the floor runs over solid/.test(w)));
+  sc.views[0].walk_area.blocked = [[[200, 400], [400, 400], [400, 600], [200, 600]]];
+  assert.deepEqual(find(sc), []);                                   // cut out: the path below it is fine
+  // afloat, no set: across the desk's middle on a leg whose ends are both clear
+  sc.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'traverse', path: [[150, 500], [500, 500]], seconds: 2 }] });
+  assert.ok(/lamp \[hand\]: \(2\d\d, 500\) through something solid in hall/.test(check(sc)[0]), check(sc)[0]);
+  sc.objects[3].interactions.pop();
+  // in at a door, the room set inside a conditional branch: its middle points count
+  sc.objects[3].interactions.push({ verb: 'hand', when: [], then: [
+    { type: 'conditional_effect', when: [], then: [{ type: 'set_view', view: 'hall' }] },
+    { type: 'traverse', path: [[40, 300], [300, 500], [500, 690]], seconds: 2 }] });
+  assert.equal(find(sc).length, 1);
+  // a ladder set is staging: not checked
+  sc.objects[3].interactions.at(-1).then[1].sprite_set = 'ladder';
+  assert.deepEqual(find(sc), []);
+  sc.objects[3].interactions.at(-1).then[1].sprite_set = 'walk';
+  sc.metadata.lint.path_solid = ['lamp'];
+  assert.deepEqual(check(sc), []);
+  const { lint } = await import('../lint/index.mjs');
+  delete sc.metadata.lint.path_solid;
+  assert.ok(lint(sc).some((w) => w.startsWith('path through solid:')));
+});
+
 test('particle count: an emitter asking for more than the engine draws', async () => {
   const { check } = await import('../lint/particle-count.mjs');
   const sc = clone(BASE);
@@ -1842,6 +1979,77 @@ test('particle count: an emitter asking for more than the engine draws', async (
   assert.ok(/hall\.particles\[0\] \(drift\) count 420/.test(ws[0]), ws[0]);
   sc.views[0].particles[0].count = 120;
   assert.deepEqual(check(sc), []);
+});
+
+test('early hint: a hint that holds from the start, listed after conditional ones (opt-in)', async () => {
+  const { check, find } = await import('../lint/early-hint.mjs');
+  const sc = clone(BASE);
+  sc.phases = [{ id: 'p', on_enter: [{ type: 'add_item', item: 'wet_matches' }] }];
+  sc.views[0].hints = [
+    { text: 'Look around.' },
+    { text: 'Feed the cat.', when: [{ type: 'flag_is', flag: 'lamp_seen' }] },
+    { text: 'Dry the matches.', when: [{ type: 'has_item', item: 'wet_matches' }] },
+  ];
+  assert.deepEqual(check(sc), []);                                 // off unless asked for
+  sc.metadata.lint = { early_hint: true };
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(/hall\.hints\[2\] "Dry the matches\." holds from the start and follows 1 conditional hint/.test(ws[0]), ws[0]);
+  sc.views[0].hints = [sc.views[0].hints[0], sc.views[0].hints[2], sc.views[0].hints[1]];   // listed first: fine
+  assert.deepEqual(find(sc), []);
+  sc.views[0].hints.push({ text: 'Wind it.', when: [{ type: 'meter_below', meter: 'x', threshold: 1 }] });
+  assert.deepEqual(find(sc), []);                                  // undecided at the start: never warned
+  sc.metadata.lint = { early_hint: { allow: ['hall'] } };
+  sc.views[0].hints.push({ text: 'Not yet lit.', when: [{ type: 'flag_not', flag: 'lit' }] });
+  assert.equal(find(sc).length, 1);
+  assert.deepEqual(check(sc), []);                                 // allowed by view
+});
+
+test('pose outlasts line: a play_pose held for its voiced line without ends_with_line (opt-in)', async (t) => {
+  if (spawnSync('ffmpeg', ['-version']).status !== 0) { t.skip('no ffmpeg'); return; }
+  const { check } = await import('../lint/pose-outlasts-line.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'pose-line-'));
+  spawnSync('mkdir', ['-p', join(dir, 'audio')]);
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono', '-t', '6', '-q:a', '9', join(dir, 'audio', 'l.mp3')]);
+  const file = join(dir, 'adventure.json');
+  const sc = clone(BASE);
+  const pose = { type: 'play_pose', sprite_set: 'book', seconds: 7 };
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose, { type: 'message', text: 'I thumb it.', voice: 'audio/l.mp3' }] }];
+  assert.deepEqual(check(sc, { file }), []);                       // off unless asked for
+  sc.metadata.lint = { pose_outlasts_line: true };
+  const ws = check(sc, { file });
+  assert.equal(ws.length, 1);
+  assert.ok(/door_a\.hand\[0\] 7\.0 s against a 6\.\d s line/.test(ws[0]), ws[0]);
+  pose.ends_with_line = true;
+  assert.deepEqual(check(sc, { file }), []);                       // a skip ends it: fine
+  delete pose.ends_with_line; pose.seconds = 1.5;
+  assert.deepEqual(check(sc, { file }), []);                       // only the motion: fine
+});
+
+test('pose short of line: a deed pose that ends long before the line telling it (opt-in)', async (t) => {
+  if (spawnSync('ffmpeg', ['-version']).status !== 0) { t.skip('no ffmpeg'); return; }
+  const { check } = await import('../lint/pose-short-of-line.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'pose-short-'));
+  spawnSync('mkdir', ['-p', join(dir, 'audio')]);
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono', '-t', '6', '-q:a', '9', join(dir, 'audio', 'l.mp3')]);
+  const file = join(dir, 'adventure.json');
+  const sc = clone(BASE);
+  const said = { type: 'message', text: 'Down the tube, and up she comes.', voice: 'audio/l.mp3' };
+  const pose = { type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 2.4 }], then: [{ type: 'add_item', item: 'key' }, said] };
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose] }];
+  assert.deepEqual(check(sc, { file }), []);                       // off unless asked for
+  sc.metadata.lint = { pose_short_of_line: true };
+  const ws = check(sc, { file });
+  assert.equal(ws.length, 1);
+  assert.ok(/door_a\.hand\[0\] 2\.4 s against a 6\.\d s line/.test(ws[0]), ws[0]);
+  pose.then = [said]; pose.steps[0].effects = [{ type: 'add_item', item: 'key' }];
+  assert.deepEqual(check(sc, { file }), []);                       // a grab, then a comment: its own beat
+  sc.objects[0].interactions[0].then = [{ ...pose, then: [], steps: [{ sprite_set: 'fish', seconds: 5.6, effects: [{ type: 'add_item', item: 'key' }] }], ends_with_line: true }, said];
+  assert.deepEqual(check(sc, { file }), []);                       // held for the line: fine
+  sc.objects[0].interactions[0].then = [{ type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 1, effects: [{ type: 'show_object', object: 'x' }] }] }, said];
+  assert.equal(check(sc, { file }).length, 1);                     // said beside a short deed pose
+  sc.metadata.lint = { pose_short_of_line: { allow: ['door_a'] } };
+  assert.deepEqual(check(sc, { file }), []);
 });
 
 test('stand spot (e): an arrival at the foot of something cut from the floor (opt-in), not at its back edge', async () => {
@@ -1942,6 +2150,29 @@ test('wearable-anchor: a worn point on the face, off the figure or of a stale sh
   assert.deepEqual(run(), []);
 });
 
+test('wearable-anchor: a thing held in the hand drawn up the arm, over the figure, warns; out from the fist passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/wearable-anchor.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'wearable-held-'));
+  mkdirSync(join(dir, 'sprites'));
+  const c = createCanvas(20, 40); const g = c.getContext('2d');
+  g.fillStyle = '#c08040'; g.fillRect(6, 4, 8, 34); g.fillRect(3, 22, 3, 4);  // one frame facing us: a body 8 wide, a fist
+  writeFileSync(join(dir, 'sprites', 'hero.png'), c.toBuffer('image/png'));
+  const t = createCanvas(2, 16); const tg = t.getContext('2d'); tg.fillStyle = '#402010'; tg.fillRect(0, 0, 2, 16);
+  writeFileSync(join(dir, 'sprites', 'torch.png'), t.toBuffer('image/png'));    // a stick, its grip at its foot
+  const set = { file: 'sprites/hero.png', frame_width: 20, frame_height: 40, columns: 1, rows: 1, directions: ['down'],
+    anchors: { hand: [[[7, 24]]] } };
+  const s = { character: { sprite_sets: { idle: set } },
+    items: [{ id: 'torch', wearable: { slot: 'hand', anchor: 'hand', sprite_file: 'sprites/torch.png', frame_width: 2,
+      frame_height: 16, pivot: [1, 15] } }] };
+  const file = join(dir, 'adventure.json');
+  const run = () => { writeFileSync(file, JSON.stringify(s)); return check(s, { file }); };
+  assert.match(run().join('\n'), /hand point of sprite set idle \(worn by torch\) puts the held picture over the figure .* 0:0/);
+  set.anchors.hand = [[[4, 24]]];                                               // the stick out beside the body
+  assert.deepEqual(run(), []);
+});
+
 test('design opening (opt-in): design.md says the opening the game plays', async () => {
   const { check, compare, stated, openingSection } = await import('../lint/design-opening.mjs');
   const sc = clone(BASE);
@@ -2032,4 +2263,413 @@ test('end cards: the --showcase checklist prints every variant as a by-eye row',
   assert.ok(rows.some((r) => r.item === 'End card, read whole: Done (holding cat)' && r.detail === 'You win. The cat came too.'));
   assert.ok(rows.some((r) => r.item === 'End card, read whole: Done (no conditional part)' && r.detail === 'You win.'));
   assert.ok(rows.some((r) => r.item === 'End cards with no epilogue, read whole (1)' && r.detail === 'Splash: You fell in.'));
+});
+
+test('stage sprites together: two stages of one thing that can show at once', async () => {
+  const { find, check } = await import('../lint/stage-sprites.mjs');
+  const F = (flag) => ({ type: 'flag_is', flag }), NF = (flag) => ({ type: 'flag_not', flag });
+  const spr = { frame_width: 15, frame_height: 12, scale: 2 };
+  const s = {
+    views: [{ id: 'room', objects: ['ship_1', 'ship_2', 'ship_away', 'lamp'] }],
+    objects: [
+      { id: 'ship_1', position: { x: 100, y: 100 }, sprite: spr, visible_when: [F('s1'), NF('lit')] },
+      { id: 'ship_2', position: { x: 102, y: 104 }, sprite: spr, visible_when: [F('s2'), NF('lit')] },
+      { id: 'ship_away', position: { x: 100, y: 100 }, sprite: spr, initially_visible: false },
+      { id: 'lamp', position: { x: 500, y: 300 }, interactions: [{ verb: 'hand', when: [], then: [
+        { type: 'show_object', object: 'ship_away' }, { type: 'set_flag', flag: 'lit', value: 'true' }] }] },
+    ],
+    events: [{ id: 'a', trigger: { type: 'time_after', seconds: 10 }, one_shot: true, effects: [{ type: 'set_flag', flag: 's1', value: 'true' }] },
+             { id: 'b', trigger: { type: 'time_after', seconds: 20 }, one_shot: true, effects: [{ type: 'set_flag', flag: 's2', value: 'true' }] }],
+  };
+  // stage 1 has no flag_not for stage 2, and the payoff shows its ship before it sets `lit`
+  assert.deepEqual(find(s).map((f) => `${f.a}+${f.b}`).sort(), ['ship_1+ship_2', 'ship_1+ship_away', 'ship_2+ship_away']);
+  assert.match(check(s)[0], /^stage sprites together: in room/);
+  s.objects[0].visible_when.push(NF('s2'));
+  s.objects[3].interactions[0].then.reverse();      // lit first, then the turned ship
+  assert.deepEqual(find(s), []);
+  s.objects[0].visible_when.pop();
+  s.metadata = { lint: { stage_sprites: { 'ship_1+ship_2': 'a wake trailing her' } } };
+  assert.deepEqual(check(s), []);
+});
+
+test('pose-hands: a pose whose hands miss the thing it works is reported; opt-in', async () => {
+  const poseHands = await import('../lint/pose-hands.mjs');
+  const s = {
+    setting: { pixel_art: { width: 480, height: 270 } },
+    character: { scale: 2, frame_width: 10, frame_height: 20, sprite_sets: {
+      wind: { file: 'w.png', frame_width: 10, frame_height: 20, scale: 2, columns: 2, rows: 1, directions: ['right'],
+        anchors: { hands: [[[8, 5], [8, 15]]] } } } },
+    objects: [{ id: 'crank', walk_to: { x: 100, y: 400, facing: 'right' },
+      interactions: [{ verb: 'hand', then: [{ type: 'play_pose', steps: [{ sprite_set: 'wind', seconds: 1 }] }] }] }],
+    metadata: { lint: {} },
+  };
+  assert.deepEqual(poseHands.check(s), [], 'off unless listed');
+  // feet (100, 400): left edge at game x 45, feet at row 150; point (8, 5) lands at game (53.5, 135.5)
+  const [x, y] = poseHands.placePoint(s, s.character.sprite_sets.wind, 0, [8, 5], [100, 400], false);
+  assert.equal(x, 107); assert.ok(Math.abs(y - 361.33) < 0.01);
+  s.metadata.lint.pose_hands = { wind: { target: [107, 361.3], within: 4 } };
+  const w = poseHands.check(s);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /pose hands: sprite set wind, played from crank .* on frame 1 \(/);
+  // mirrored when played facing the other way: x from the frame's other side
+  const [mx] = poseHands.placePoint(s, s.character.sprite_sets.wind, 0, [8, 5], [100, 400], true);
+  assert.equal(mx, 93);
+  s.objects[0].walk_to.facing = 'left';
+  assert.equal(poseHands.check(s).length, 1, 'both frames miss when mirrored away from the target');
+  assert.match(poseHands.check({ ...s, metadata: { lint: { pose_hands: { nope: { target: [0, 0] } } } } })[0], /doesn't have/);
+});
+
+test('move near: a run that ends on the hero, or a pose turned from what she acts on (opt-in)', async () => {
+  const { check, find } = await import('../lint/move-near.mjs');
+  const sc = clone(BASE);
+  sc.character = { sprite_sets: { idle: { frame_width: 40, frame_height: 80, scale: 2 } } };
+  sc.objects.push(obj('boat', [], { sprite: { file: 'b.png', frame_width: 100, frame_height: 45, scale: 2, pass_through: true } }));
+  const fire = sc.objects[3];                                                                      // the lamp stands in for the fire
+  fire.walk_to = { x: 360, y: 560, facing: 'right' };
+  fire.position = { x: 420, y: 420 }; fire.size = { width: 200, height: 160 };
+  const run = (end) => ({ type: 'move_object', object: 'boat', path: [[600, 300], end], seconds: 3, size: [0.2, 1.0] });
+  fire.interactions.push({ verb: 'use_item', item: 'leaves', when: [], then: [run([420, 420])] });   // behind her head
+  assert.deepEqual(find(sc), []);                                                                  // opt-in
+  sc.metadata.lint = { move_near: true };
+  assert.equal(find(sc).length, 1);
+  assert.ok(/lamp use_item leaves: boat ends at \(420, 420\) over her at \(360, 560\)/.test(check(sc)[0]), check(sc)[0]);
+  // she walks off to a mark first: the run ends clear of where she stands
+  fire.interactions[1].then = [{ type: 'traverse', path: [[150, 560]], sprite_set: 'walk', from_here: true }, run([420, 420])];
+  assert.deepEqual(find(sc), []);
+  // a pose turned from what she acts on (the thing's box is to her right); a death's own staging is not counted
+  fire.interactions[1].then = [{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }], facing: 'left' }];
+  assert.ok(/lamp use_item leaves: play_pose faces left with the thing at x 520 the other way/.test(find(sc)[0]), find(sc)[0]);
+  fire.interactions[1].then = [{ type: 'traverse', path: [[700, 500]], sprite_set: 'walk', facing: 'left',
+    then: [{ type: 'play_pose', steps: [{ sprite_set: 'bitten', seconds: 2 }], facing: 'left', then: [{ type: 'game_over', reason: 'Bitten.' }] }] }];
+  assert.deepEqual(find(sc), []);
+  // a way out and an accepted one are skipped
+  fire.interactions[1].then = [run([420, 420]), ...go('yard')];
+  assert.deepEqual(find(sc), []);
+  fire.interactions[1].then = [run([420, 420])];
+  sc.metadata.lint = { move_near: { accept: { 'lamp use_item leaves': 'it docks behind her on purpose' } } };
+  assert.deepEqual(find(sc), []);
+});
+
+test('stand over: a thing used twice under the hero at its own stand spot (the Marguerite\'s tin), opt-in', async () => {
+  const { check, heroBox } = await import('../lint/stand-over.mjs');
+  const use = (item, eff) => ({ verb: 'use_item', item, then: [eff, { type: 'message', text: 'Done.' }] });
+  const sc = {
+    metadata: { lint: { stand_over: true } },
+    character: { frame_width: 58, frame_height: 95, scale: 2, sprite_sets: { idle: { file: 'i.png', frame_width: 58, frame_height: 95, scale: 2 } } },
+    views: [{ id: 'boiler', walk_area: { floor: [[396, 322], [396, 328], [882, 328], [882, 322]] }, objects: ['tin', 'grating'] }],
+    objects: [
+      { id: 'tin', position: { x: 612, y: 326 }, sprite: { file: 't.png', frame_width: 10, frame_height: 10, scale: 2 },
+        walk_to: { x: 570, y: 326, facing: 'right' },
+        interactions: [use('knife', { type: 'set_state', object: 'tin', state: 'open' }), use('oilskin', { type: 'add_item', item: 'cyl' })] },
+      // used once: the click is already made by the time he stands there
+      { id: 'grating', position: { x: 440, y: 326 }, sprite: { file: 'g.png', frame_width: 10, frame_height: 10, scale: 2 },
+        walk_to: { x: 440, y: 326 }, interactions: [use('crowbar', { type: 'set_state', object: 'grating', state: 'off' })] },
+    ],
+  };
+  let ws = check(sc);
+  assert.equal(ws.length, 1, ws.join('\n'));
+  assert.match(ws[0], /^stand over: `tin` in boiler: at its stand spot \(570, 326\) the hero's click box covers 100% of it/);
+  sc.objects[0].walk_to.x = 538;          // his frame (116 wide) ends at 596, short of the tin's left edge at 602
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].walk_to.x = 570;
+  sc.objects[0].position.y = 340;         // feet nearer than his: the tin is drawn over him
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].position.y = 326;
+  sc.metadata.lint.stand_over = { tin: 'the second use is from the ledge step' };
+  assert.deepEqual(check(sc), []);
+  delete sc.metadata.lint.stand_over;     // opt-in: off unless metadata.lint.stand_over is set
+  assert.deepEqual(check(sc), []);
+  // a set hitbox is his click box, mirrored facing left
+  const b = heroBox(sc.character, { frame_width: 100, frame_height: 60, scale: 2, hitbox: { x: 0, y: 0, width: 40, height: 30 } }, 500, 600, 1, 'left');
+  assert.deepEqual([b.x, b.w], [520, 80]);
+});
+
+test('reaction hidden: a tenant whose own reaction plays under the hero standing at its stand spot', async () => {
+  const { check } = await import('../lint/stand-over.mjs');
+  const sc = {
+    metadata: { lint: { stand_over: true } },
+    character: { frame_width: 58, frame_height: 95, scale: 2, sprite_sets: {
+      idle: { file: 'i.png', frame_width: 58, frame_height: 95, scale: 2 },
+      // prone afloat: the body is the top half of a wide frame
+      float: { file: 'f.png', frame_width: 162, frame_height: 98, scale: 2, walk: 'swim', hitbox: { x: 2, y: 3, width: 106, height: 49 } } } },
+    views: [{ id: 'bridge', walk_area: { floor: [[100, 300], [700, 300], [700, 700], [100, 700]] }, objects: ['crab'] }],
+    objects: [{ id: 'crab', position: { x: 322, y: 338 }, sprite: { file: 'c.png', frame_width: 16, frame_height: 13, scale: 2 },
+      walk_to: { x: 320, y: 610, facing: 'up' },
+      interactions: [{ verb: 'hand', then: [{ type: 'play_animation', object: 'crab', frames: [0, 0] }, { type: 'message', text: 'Up go both claws.' }] }] }],
+  };
+  assert.deepEqual(check(sc), []);          // below the wheel: his body is clear of the crab
+  sc.objects[0].walk_to = { x: 250, y: 450, facing: 'right' };   // afloat there her glove lies on it (as meant); standing he is beside it
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].walk_to = { x: 320, y: 610, facing: 'up' };
+  sc.objects[0].walk_to.y = 450;            // up level with it: the prone body lies over the crab
+  const ws = check(sc);
+  assert.equal(ws.length, 1, ws.join('\n'));
+  assert.match(ws[0], /^reaction hidden: `crab` in bridge: its reaction plays under the hero, whose idle set at its stand spot \(320, 450\)/);
+  sc.metadata.lint.stand_over = { crab: 'he climbs out from under her' };
+  assert.deepEqual(check(sc), []);
+});
+
+test('pose before cue: a pose that ends before the sequence beat it stages plays its cue', async () => {
+  const { find, firstShow, check } = await import('../lint/pose-before-cue.mjs');
+  const clip = (v) => ({ 'audio/l.mp3': 7.4 }[v]);
+  const said = { type: 'message', text: 'Tilt the mirror till the spot sits on him.', voice: 'audio/l.mp3' };
+  const flash = { type: 'visual_cue', cue: 'flash', seconds: 0.6 };
+  const seq = (b2) => ({ type: 'sequence', beats: [{ effects: [said] }, { ...b2, effects: [flash, { type: 'show_object', object: 'launch' }] }] });
+  const pose = (secs, s) => ({ type: 'play_pose', steps: [{ object: 'aim', seconds: secs, effects: [s] }] });
+  const sc = clone(BASE);
+  // the flash waits for the 7.4 s line, the mirror is down at 2.6 s: reported (in a step's effects)
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose(2.6, seq({ after_voice: true }))] }];
+  const f = find(sc, {}, clip);
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].where, f[0].at, f[0].beat], ['door_a.hand[0]', 7.4, 1]);
+  // beside the pose, timed by a mark inside the line, and the pose held through it: fine
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose(8.0, seq({ at_voice: 7.0 }))] }];
+  assert.deepEqual(find(sc, {}, clip), []);
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ object: 'aim', seconds: 2 }] }, seq({ at_voice: 7.0 })] }];
+  assert.equal(find(sc, {}, clip).length, 1);
+  // a beat that only shows an object (the world answering after) is not the pose's cue
+  const showOnly = { type: 'sequence', beats: [{ effects: [said] }, { after_voice: true, effects: [{ type: 'show_object', object: 'fish' }] }] };
+  assert.equal(firstShow(showOnly, clip), null);
+  // a beat that stages its own walk first (at any depth) ends the pose's claim
+  const walked = { type: 'sequence', beats: [{ effects: [said] }, { after_voice: true, effects: [{ type: 'conditional_effect', when: [], then: [{ type: 'traverse', path: [[1, 1]], seconds: 1 }] }] }, { wait: 1, effects: [flash] }] };
+  assert.equal(firstShow(walked, clip), null);
+  // a line with no known length: no check; off by metadata
+  assert.equal(firstShow(seq({ after_voice: true }), () => undefined), null);
+  sc.metadata.lint = { pose_before_cue: false };
+  assert.deepEqual(check(sc, { file: '/nonexistent/adventure.json' }), []);
+});
+
+test('deed facing: a chop facing away from the thing it acts on warns; facing it, under it or accepted passes', () => {
+  const nest = (walkX, poseFacing, file, extra = {}) => ({
+    objects: [
+      { id: 'nest', position: { x: 600, y: 150 }, size: { width: 60, height: 100 }, walk_to: { x: walkX, y: 520 },
+        interactions: [{ verb: 'use_item', item: 'machete', then: [{ type: 'play_pose', ...(poseFacing ? { facing: poseFacing } : {}),
+          steps: [{ object: 'nest_chop', seconds: 1 }] }] }] },
+      { id: 'nest_chop', position: { x: walkX, y: 520 }, sprite: { file } },
+    ],
+    ...extra,
+  });
+  const w = deedFacing.find(nest(560, null, 'sprites/nell_chop_up_l.png'));
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^nest \(use_item machete\): nest_chop faces left, the thing is to her right/);
+  assert.match(deedFacing.check(nest(560, null, 'sprites/nell_chop_up_l.png'))[0], /^deed facing away:/);
+  assert.equal(deedFacing.find(nest(560, null, 'sprites/nell_chop_up_r.png')).length, 0);       // faces it
+  assert.equal(deedFacing.find(nest(700, null, 'sprites/nell_chop_up_l.png')).length, 0);       // spot right of it
+  assert.equal(deedFacing.find(nest(625, null, 'sprites/nell_chop_up_l.png')).length, 0);       // under it
+  assert.equal(deedFacing.find(nest(560, 'right', 'sprites/nell_chop_up_l.png')).length, 0);    // the pose's facing
+  assert.equal(deedFacing.find(nest(560, null, 'sprites/nell_chop_up_l.png',
+    { metadata: { lint: { deed_facing: { nest: 'chops a root behind her' } } } })).length, 0);
+});
+
+test('walk through a sprite: a scripted walk, a walk to a death too, through or onto a sprite standing in the room warns (opt-in)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const room = (path, extra = {}) => ({
+    metadata: { lint: { walk_through: true } },
+    views: [{ id: 'river', objects: ['heap', 'snake'], walk_area: { floor: [[0, 400], [960, 400], [960, 720], [0, 720]] } }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, size: { width: 90, height: 40 }, sprite: { file: 'sprites/snake.png', frame_width: 45, frame_height: 12, scale: 2 } },
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [{ verb: 'hand', then: [{ type: 'traverse', path, sprite_set: 'walk', ...extra,
+          then: [{ type: 'play_pose', instead_of: ['snake'], steps: [{ sprite_set: 'bitten', seconds: 1 }], then: [{ type: 'game_over', reason: 'Bitten.' }] }] }] }],
+      },
+    ],
+  });
+  // the round 24 bug: the walk to the death stopped on the snake (a walk to a death is not exempt)
+  const onto = wt.find(room([[712, 491]], { from_here: true }));
+  assert.equal(onto.length, 1);
+  assert.match(onto[0], /^heap \[hand\]: ends on snake in river/);
+  assert.match(wt.check(room([[712, 491]], { from_here: true }))[0], /^walk through a sprite: 1 scripted walk/);
+  // a path through its foot and on past it
+  assert.match(wt.find(room([[600, 484], [800, 484]]))[0], /walks through snake/);
+  // in front of it (below its feet), behind it, or stopping short: fine
+  assert.deepEqual(wt.find(room([[600, 520], [800, 520]])), []);
+  assert.deepEqual(wt.find(room([[600, 440], [800, 440]])), []);
+  assert.deepEqual(wt.find(room([[740, 507]], { from_here: true })), []);
+  // another set (a climb, a slide) or along a line: staged on purpose
+  assert.deepEqual(wt.find(room([[712, 491]], { sprite_set: 'slide' })), []);
+  // hidden before the walk: not there
+  const hid = room([[712, 491]]);
+  hid.objects[1].interactions[0].then.unshift({ type: 'hide_object', object: 'snake' });
+  assert.deepEqual(wt.find(hid), []);
+  // accepted, or not opted in
+  const acc = room([[712, 491]]); acc.metadata.lint.walk_through = { accept: { heap: 'why' } };
+  assert.deepEqual(wt.find(acc), []);
+  const off = room([[712, 491]]); off.metadata.lint = {};
+  assert.deepEqual(wt.check(off), []);
+});
+
+test('walk through a sprite: an in_place walk from every start, and her figure across the thing the action is about (round 25)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1, effects: [{ type: 'play_animation', object: 'snake', frames: [11, 12] }] }] };
+  const room = (then, inPlace = true) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap', 'snake', 'fruit'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } },
+    { id: 'passage', objects: ['door'] }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, sprite: { file: 'sprites/snake.png', frame_width: 45, frame_height: 22, scale: 2 } },
+      { id: 'fruit', position: { x: 330, y: 476 }, sprite: { file: 'sprites/fruit.png', frame_width: 13, frame_height: 12, scale: 2 } },
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 900, y: 600, facing: 'left' },
+        interactions: [{ verb: 'hand', ...(inPlace ? { in_place: true } : {}), then }] },
+      { id: 'door', position: { x: 0, y: 0 }, size: { width: 10, height: 10 },
+        interactions: [{ verb: 'move', then: [{ type: 'set_view', view: 'river', at: { x: 220, y: 540 } }] }] },
+    ],
+  });
+  // Follow the Water before round 25: answered in place, a from_here walk to the coil's far side; from the heap's
+  // stand spot it is clear, but from the river's way in her torso crosses the snake she is reaching for
+  const old = [{ type: 'traverse', path: [[748, 517]], sprite_set: 'walk', from_here: true, then: [kneel] }];
+  const f = wt.find(room(old));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: her figure crosses snake in river from the arrival \(220, 540\)/);
+  assert.deepEqual(wt.find(room(old, false)), []);           // not in place: she starts at the stand spot only
+  // round 25: round in front of the heap to the coil's near side, kneeling short of it: clear from every start
+  const fixed = [{ type: 'traverse', path: [[560, 652]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[560, 652], [590, 628]], sprite_set: 'walk', then: [kneel] }] }];
+  assert.deepEqual(wt.find(room(fixed)), []);
+  // walking in front of something the action isn't about (a fruit on the way) is ordinary depth
+  const past = [{ type: 'traverse', path: [[330, 560]], sprite_set: 'walk', from_here: true }];
+  assert.deepEqual(wt.find(room(past)), []);
+  const about = [{ type: 'traverse', path: [[330, 560]], sprite_set: 'walk', from_here: true }, { type: 'hide_object', object: 'fruit' }];
+  assert.match(wt.find(room(about))[0], /crosses fruit/);
+});
+
+test('walk through a sprite: a detour to the stand spot before an action\'s own walk warns; in place passes (round 26)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }], then: [{ type: 'game_over', reason: 'Bitten.' }] };
+  const round = [{ type: 'traverse', path: [[480, 656]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[480, 656], [600, 598]], sprite_set: 'walk', then: [kneel] }] }];
+  const room = (inPlace) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap', 'cane'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      // the heap's stand spot is its far (left) end; the second try's walk ends at its right end
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [{ verb: 'hand', ...(inPlace ? { in_place: true } : {}), then: round }] },
+      { id: 'cane', position: { x: 740, y: 30 }, size: { width: 220, height: 520 }, walk_to: { x: 676, y: 560, facing: 'right' },
+        interactions: [{ verb: 'look', then: [{ type: 'message', text: 'Cane.' }] }] },
+    ],
+  });
+  // Follow the Water before round 26: not in place, so from the cane she walked to the heap's left end first
+  const f = wt.find(room(false));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: detours from cane's stand spot to heap's stand spot \(365, 555\)/);
+  // answered in place: SNAKE_ROUND walks her straight round from wherever she stands
+  assert.deepEqual(wt.find(room(true)), []);
+});
+
+test('walk through a sprite: an in_place walk away to a waypoint and back warns; one walk on the floor passes (round 28)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }] };
+  const vee = [{ type: 'traverse', path: [[480, 656]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[480, 656], [600, 598]], sprite_set: 'walk', then: [kneel] }] }];
+  const direct = [{ type: 'traverse', path: [[600, 598]], sprite_set: 'walk', from_here: true, then: [kneel] }];
+  const room = (warn, bite) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [
+          // the first try warns and leaves her kneeling at the snake; the second, from there, walks again
+          { verb: 'hand', in_place: true, when: [{ type: 'flag_not', flag: 'warned' }], then: [{ type: 'set_flag', flag: 'warned' }, ...warn] },
+          { verb: 'hand', in_place: true, then: [...bite, { type: 'game_over', reason: 'Bitten.' }] }] },
+    ],
+  });
+  // Follow the Water before round 28: from where the warning left her, down and left under the heap and back
+  const f = wt.find(room(vee, vee));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: walks away and back from where heap \[hand\] leaves her \(600, 598\): by \(480, 656\)/);
+  // one from_here walk to the kneel: the floor's own path
+  assert.deepEqual(wt.find(room(direct, direct)), []);
+});
+
+test('showcase walk-out row: the win follows a move, and a dip to black that fades back up before the card fails it', async () => {
+  const { winFinale } = await import('../lint/showcase-checklist.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'Home' };
+  const fade = (k) => ({ type: 'visual_cue', cue: 'fade_to_black', seconds: 1.2, hold: 3.0, ...k });
+  const said = { type: 'message', text: 'Hold on!', voice: 'audio/voice/hold.mp3' };
+  const ride = { type: 'move_object', object: 'launch', path: [[300, 450]], seconds: 3 };
+  const seq = (...beats) => [{ type: 'sequence', beats }];
+  // Follow the Water before round 24: the fade on the clock after the boatman's voiced line
+  let r = winFinale([seq({ effects: [said, ride] }, { wait: 3.6, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.5, effects: [win] })]);
+  assert.equal(r.moves, true);
+  assert.equal(r.fadeBack.length, 1);
+  assert.match(r.fadeBack[0], /timed by the clock/);
+  // after the line, and the card inside the black: fine
+  r = winFinale([seq({ effects: [said, ride] }, { after_voice: true, wait: 1, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] })]);
+  assert.deepEqual({ moves: r.moves, fadeBack: r.fadeBack }, { moves: true, fadeBack: [] });
+  // round 29: its line isn't lock_input, so the closing isn't a locked moment (a click on her is answered over it)
+  assert.deepEqual(r.unlocked, ['"Hold on!…" (1 line(s))']);
+  r = winFinale([seq({ effects: [{ ...said, lock_input: true }, ride] }, { after_voice: true, wait: 1, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] })]);
+  assert.deepEqual(r.unlocked, []);
+  // a win with no closing sequence has no moment to lock
+  assert.deepEqual(winFinale([[said, win]]).unlocked, []);
+  // the card waits past the black: fails
+  r = winFinale([seq({ effects: [ride] }, { after_voice: true, effects: [fade({ fade_back: 0.8 })] }, { wait: 5, effects: [win] })]);
+  assert.match(r.fadeBack[0], /card's beat waits 5 s/);
+  // no fade back: fine; a delay_then holding the win past the black: fails
+  assert.deepEqual(winFinale([seq({ effects: [ride] }, { effects: [fade({ fade_back: 0 })] }, { wait: 9, effects: [win] })]).fadeBack, []);
+  assert.equal(winFinale([[ride, fade({ fade_back: 1 }), { type: 'delay_then', seconds: 6, then: [win] }]]).fadeBack.length, 1);
+  // nothing brought in before the win: moves false (a walk alone, or a run off, is not it)
+  assert.equal(winFinale([[said, win]]).moves, false);
+  assert.equal(winFinale([[{ type: 'traverse', path: [[1, 1]] }, win]]).moves, false);
+  assert.equal(winFinale([[{ ...ride, hide_at_end: true }, win]]).moves, false);
+});
+
+test('stray-row: a band in a frame\'s top rows cut off from the figure warns; joined to it, or accepted, passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/stray-row.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'stray-row-'));
+  mkdirSync(join(dir, 'sprites'));
+  const draw = (bar) => {
+    const c = createCanvas(40, 40); const g = c.getContext('2d');
+    g.fillStyle = '#c08040'; g.fillRect(6, 3, 8, 34); g.fillRect(26, 3, 8, 34);   // two frames, a figure each
+    if (bar) { g.fillStyle = '#18141e'; g.fillRect(...bar); }
+    writeFileSync(join(dir, 'sprites', 'walk.png'), c.toBuffer('image/png'));
+  };
+  const s = { character: { sprite_sets: { walk: { file: 'sprites/walk.png', frame_width: 20, frame_height: 40, columns: 2, rows: 1 } } } };
+  const file = join(dir, 'adventure.json');
+  writeFileSync(file, JSON.stringify(s));
+  draw(null);
+  assert.deepEqual(check(s, { file }), []);
+  draw([24, 0, 13, 1]);                              // frame 1: a boot sole wrapped round to its top row (Follow the Water's round 28)
+  assert.match(check(s, { file }).join('\n'), /stray row above the head: sprite set walk .* 0:1 \(rows 0-0, 13 px\)/);
+  draw([27, 0, 2, 3]);                               // joined to the figure (a torch held up): no gap, no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([24, 0, 13, 1]);
+  s.metadata = { lint: { stray_row: { walk: 'a halo, on purpose' } } };
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
+
+test('walk through a sprite: a deadly thing\'s warning or death at a far stand spot warns; in place passes (round 29)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const warnLine = { type: 'message', text: "I don't." };
+  const stagedWarn = [{ type: 'traverse', path: [[600, 598]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'set_flag', flag: 'warned' }, warnLine] }];
+  const room = (warn, inPlace, walkTo = { x: 365, y: 555, facing: 'right' }) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['snake'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, size: { width: 70, height: 30 }, walk_to: walkTo,
+        interactions: [
+          { verb: 'look', then: [{ type: 'message', text: 'A snake.' }] },
+          { verb: 'hand', ...(inPlace ? { in_place: true } : {}), when: [{ type: 'flag_not', flag: 'warned' }], then: warn },
+          { verb: 'hand', in_place: true, when: [{ type: 'flag_is', flag: 'warned' }], then: stagedWarn.map((t) => ({ ...t, then: [{ type: 'game_over', result: 'lose', reason: 'Bitten.' }] })) }] },
+    ],
+  });
+  // Follow the Water before round 29: the first Hand walked her to the heap's far stand spot to say "I don't"
+  const f = wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^snake \[hand\]: its warning walks her to snake's stand spot \(365, 555\), \d+ units \([\d.]+ figure widths\) from it/);
+  // staged where the snake is, in place (snake_warn_stage), or a stand spot beside it: no finding
+  assert.deepEqual(wt.find(room(stagedWarn, true)), []);
+  assert.deepEqual(wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false, { x: 640, y: 540, facing: 'right' })), []);
 });

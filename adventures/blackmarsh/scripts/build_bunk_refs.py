@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """True-size references for the owner's Gemini edits of Gus getting up from (and, played backwards, down onto) his bunk.
 
-For each light (day, night): the bunk crop of the raw painting (x 0-720, y 280-768: the crop build_lie_bunk.py uses, wider and taller),
+For each light (day, night): the bunk crop of the raw painting (x 0-720, y 280-768: build_bed_poses.py's CROP, wider and taller),
 four times in a 2x2 grid. Panel 1 (top left) has Gus lying as he does in the game (sprites/gus_lie_back.png); panel 4
 (bottom right) has him standing at BUNKSIDE (the idle frame, facing left), both pasted at exactly their in-game size
 on the room's pixel grid. Panels 2 and 3 are empty: Gemini paints him sitting up, then sitting on the edge with his feet
@@ -17,7 +17,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of
 
-CROP = (0, 280, 720, 768)          # build_lie_bunk.py's crop, widened to take him standing beside the bunk
+CROP = (0, 280, 720, 768)          # build_bed_poses.py's CROP, widened to take him standing beside the bunk
 GAP = 12                                  # a white gutter between the panels
 LIE = ('sprites/gus_lie_back.png', 113, 70, (197, 570.7))
 IDLE = ('sprites/gus_idle.png', 80, 124, 1, (395, 615))   # row 1 = right; mirrored, he faces left

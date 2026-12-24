@@ -3,7 +3,7 @@
 never left to a picture model).
 
 Each is a 480x270 picture on the game's grid: the room behind it (a crop of backgrounds/source/<room>_low.png, doubled
-with hard pixels and dimmed), with the thing itself in front, its words set in a hard-edged pixel font (no smoothing),
+with hard pixels and dimmed), with the thing itself in front, its words set in advkit's pixel font (`advkit.pixfont`, whole game pixels),
 then drawn 4x as closeups/<id>.webp. closeups/morse_ref.png is the Morse card alone (the hull's tapping puzzle's
 reference); closeups/ledger_ref.png is the purser's note alone, shown above the safe's dials
 once the page is in Ida's bag.
@@ -22,7 +22,9 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+from PIL import Image, ImageDraw, ImageEnhance
+sys.path.insert(0, os.path.join(SCN, '..', '..', 'tools'))
+from advkit import pixfont
 
 os.chdir(SCN)
 W, H = 480, 270
@@ -35,10 +37,6 @@ BRASS_D = (110, 76, 30)
 OUTLINE = (20, 22, 34)
 
 
-def font(size):
-    return ImageFont.load_default(size=size)
-
-
 def backdrop(room, box):
     """A crop (x0, y0 in game pixels, 240x135) of the room, doubled and dimmed: where the thing is."""
     src = Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')
@@ -49,8 +47,13 @@ def backdrop(room, box):
 
 
 def text(d, xy, s, size=10, fill=INK, anchor='la'):
-    d.fontmode = '1'
-    d.text(xy, s, font=font(size), fill=fill, anchor=anchor)
+    """Words in advkit's pixel font, one font pixel per game pixel (two for a heading, six for the door's number):
+    the round 13 panel read the old TrueType words as smooth type pasted on the pixel art."""
+    scale = 1 if size <= 13 else 2 if size <= 24 else 6
+    pixfont.draw(d, xy, s, fill=fill, scale=scale, anchor=anchor)
+
+
+FLECKS = []          # (x, y, paper colour) of every foxing fleck, for save() to clear any that touch the words
 
 
 def paper(d, box, colour=PAPER, edge=PAPER_D):
@@ -63,11 +66,25 @@ def paper(d, box, colour=PAPER, edge=PAPER_D):
     for _ in range((x1 - x0) * (y1 - y0) // 400):
         fx, fy = rng.integers(x0 + 3, x1 - 3), rng.integers(y0 + 3, y1 - 3)
         d.point((int(fx), int(fy)), fill=edge)
+        FLECKS.append((int(fx), int(fy), colour))
 
 
 def save(im, name):
     os.makedirs('closeups', exist_ok=True)
     im = im.convert('RGB')
+    # round 14 (the polish lead: a stray light cell in BRIDGE's "R" and over its "I"): a foxing fleck beside a letter
+    # reads as a letter's anti-aliased edge, so a fleck with ink in the 8 cells round it goes back to its paper
+    px = im.load()
+    for x, y, colour in FLECKS:
+        # round 15 (the polish lead: CODE's "C" lost its left stroke): a fleck a letter was drawn over is ink now, and
+        # stays ink
+        if sum(px[x, y]) < 200:
+            continue
+        near = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)
+                and 0 <= x + dx < im.width and 0 <= y + dy < im.height]
+        if any(sum(c) < 200 for c in near):
+            px[x, y] = colour
+    FLECKS.clear()
     im.resize((W * 4, H * 4), Image.NEAREST).save(f'closeups/{name}.webp', lossless=True)
     print(f'closeups/{name}.webp')
 
@@ -81,11 +98,11 @@ d.ellipse((94, 54, 382, 212), fill=BRASS, outline=BRASS_L)
 d.ellipse((104, 64, 372, 202), outline=BRASS_D)
 for cx, cy in ((112, 133), (364, 133), (238, 58), (238, 208)):
     d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=BRASS_L, outline=BRASS_D)
-text(d, (238, 92), "THE BELLWEATHER LINE", 14, BRASS_D, 'mm')
-text(d, (238, 112), "S.S. MARGUERITE", 18, OUTLINE, 'mm')
-text(d, (238, 136), "BUILT BY HARLAND & SONS, BELFAST, 1897", 9, BRASS_D, 'mm')
-text(d, (238, 160), "THE LINE ESTABLISHED 1888", 13, OUTLINE, 'mm')
-text(d, (238, 182), "SAINT ILSE  ·  PORT ROYAL  ·  BARBADOS", 9, BRASS_D, 'mm')
+text(d, (238, 90), "THE BELLWEATHER LINE", 12, BRASS_D, 'mm')
+text(d, (238, 110), "S.S. MARGUERITE", 18, OUTLINE, 'mm')
+text(d, (238, 134), "BUILT BY HARLAND & SONS, BELFAST, 1897", 9, BRASS_D, 'mm')
+text(d, (238, 156), "THE LINE ESTABLISHED 1888", 13, OUTLINE, 'mm')
+text(d, (238, 176), "SAINT ILSE · PORT ROYAL · BARBADOS", 9, BRASS_D, 'mm')
 save(im, 'closeup_bow_plate')
 
 # ── the deck plan in the stair hall ─────────────────────────────────────────────────────────────────────────────
@@ -229,7 +246,7 @@ d = ImageDraw.Draw(im)
 d.rectangle((134, 14, 350, 262), fill=(10, 12, 16))
 d.rectangle((130, 10, 346, 258), fill=(238, 232, 214), outline=OUTLINE)       # the card mount
 cab = Image.open('backgrounds/source/cabin14_low.png').convert('RGB').crop((8, 18, 98, 178))
-girl = Image.open('sprites/odile_doll.png').convert('RGBA')
+girl = Image.open('sprites/source/odile_doll.png').convert('RGBA')
 cab = cab.resize((180, 200), Image.NEAREST).convert('RGBA')
 cab.alpha_composite(girl, (64, 196 - girl.height))
 g = np.asarray(cab.convert('L')).astype(float) / 255

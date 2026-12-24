@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceWalk, walkFrame, WALK_MAX_FRAME, WALK_SUBSTEP } from './walkStep';
+import { advanceWalk, fadeOutOpacity, walkFrame, WALK_MAX_FRAME, WALK_SUBSTEP } from './walkStep';
 
 /** Walk for `seconds` at `fps` frames a second; returns the distance covered. */
 function walkFor(seconds: number, fps: number, speedAt: (t: number) => number): number {
@@ -83,5 +83,19 @@ describe('walkStep', () => {
   it('the same number of footsteps at 12 fps as at 60', () => {
     const count = (fps: number) => { let n = 0, last = -1; for (let i = 0; i <= 3 * fps; i++) { const f = walkFrame(i / fps, 7.4, 6, last); if (f.changed) { if (f.step) n++; last = f.frameNo; } } return n; };
     expect(count(12)).toBe(count(60));
+  });
+});
+
+describe('fadeOutOpacity (a traverse\'s fade_out)', () => {
+  it('is full until the last fade_out seconds, then ramps straight down to 0 at the end', () => {
+    expect(fadeOutOpacity(100, 50, 1)).toBe(1);       // 2 s left
+    expect(fadeOutOpacity(50, 50, 1)).toBe(1);        // 1 s left: the fade starts
+    expect(fadeOutOpacity(25, 50, 1)).toBeCloseTo(0.5);
+    expect(fadeOutOpacity(0, 50, 1)).toBe(0);
+    expect(fadeOutOpacity(-3, 50, 1)).toBe(0);
+  });
+  it('no fade_out (or no speed) never fades', () => {
+    expect(fadeOutOpacity(0, 50, 0)).toBe(1);
+    expect(fadeOutOpacity(0, 0, 1)).toBe(1);
   });
 });

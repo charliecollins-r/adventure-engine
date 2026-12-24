@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_hummingbird_talk.png",
+  "frame_width": 45,
+  "frame_height": 22,
+  "columns": 17,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false
+}

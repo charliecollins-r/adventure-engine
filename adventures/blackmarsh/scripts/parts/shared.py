@@ -8,6 +8,120 @@ from ._kit import *  # noqa: F401,F403  (everything the parts before this one de
 # 1. SHARED MOMENTS
 # ═════════════════════════════════════════════════════════════════════════
 # ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
+def CAUGHT(die, *steps, facing=None):
+    """play_pose: `steps` (STEP_), then the card `die`; he is held on his last frame under it."""
+    d = {"type": "play_pose", "steps": list(steps), "then": [die]}
+    if facing:
+        d["facing"] = facing
+    return d
+
+# ── taking a thing: his own take sets (build_take.py), placed from the hand point measured on each sheet ──
+from advkit import anchors as _anchors  # noqa: E402
+_TAKE_SHEETS = {"take_up": ("gus_take_up", False), "take": ("gus_take", True)}   # set: sheet, low hand
+_SPRITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sprites")
+
+
+def _frame(sheet):
+    """A sheet's frame size, from its sidecar (advkit.sprites.save_sheet)."""
+    with open(os.path.join(_SPRITES, f"{sheet}.json")) as f:
+        d = json.load(f)
+    return d["frame_width"], d["frame_height"]
+
+
+TAKE_OFFSET = {}
+for _set, (_sheet, _low) in _TAKE_SHEETS.items():
+    _fw, _fh = _frame(_sheet)
+    _pt = _anchors.hand_point(os.path.join(_SPRITES, f"{_sheet}.png"), _fw, _fh, frame=(0, 0), toward="right", low=_low)
+    TAKE_OFFSET[_set] = _anchors.grab_offset(_pt, _fw, _fh)
+
+
+def _fist_up():
+    """take_up's closed fist (frame 1): the rightmost pixel of the raised arm above his shoulders, a pixel and a half
+    back (hand_point's highest pixel on that frame is his head). The thing is placed in the fist, not the open hand
+    (the independent panel's round 24: the toilet paper and toothpaste were taken 20-25 px under the hand that took
+    them, since the hand closes a step lower than it opened)."""
+    import numpy as _np
+    from PIL import Image as _Image
+    fw, _ = _frame("gus_take_up")
+    a = _np.asarray(_Image.open(os.path.join(_SPRITES, "gus_take_up.png")).convert("RGBA"))[:, fw:2 * fw, 3] > 40
+    top = next(y for y in range(a.shape[0]) if a[y].any())
+    head = max(_np.nonzero(a[y])[0].max() for y in range(top, top + 3))       # his crown's right edge (his fist is 4 rows below it)
+    fist = [y for y in range(top, top + 30) if _np.nonzero(a[y])[0].max() > head + 8][:8]   # the fist, right of it
+    x = float(_np.median([_np.nonzero(a[y])[0].max() for y in fist])) - 3.0
+    return (x + 0.5, float(sum(fist) / len(fist)) + 0.5)
+
+
+TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), *_frame("gus_take_up"))
+# the crouch over a drain (build_deeds.py gus_crouch_down, drawn facing right): his hands between his knees, as drawn
+CROUCH_HAND = (58.0, 100.0)
+TAKE_OFFSET["crouch_down"] = _anchors.grab_offset(CROUCH_HAND, *_frame("gus_crouch_down"))
+# the padlock sawn with his back to us (build_deeds.py gus_saw_up): take_up's closed fist, the blade across it
+TAKE_OFFSET["saw_up"] = TAKE_OFFSET["take_up_fist"]
+
+
+def take_spot(set_, grab, facing):
+    """Where he stands (x, y, facing) so the hand of `set_` lands on `grab` (the thing's middle, 960x720): `take_up`
+    from behind (facing up) with the open hand on it (a thing that drops into his hand), `take_up_fist` with the
+    closed fist on it (a thing he picks off a shelf: the fist is where it is taken), `take` side-on for a bunk or a
+    table (facing left mirrors it), `crouch_down` for the floor, `saw_up` for the padlock."""
+    x, y = _anchors.reach_spot(grab, TAKE_OFFSET[set_], facing)
+    # never off the floor's foot (every room's floor ends at y 719): since his second drawing (20% taller, Dec 22 2026)
+    # a thing at a short man's hand height (the bunk's blanket, the table's spoon, the shower mirror, the chain's
+    # foot) would put his feet below the frame; there his hand meets it a little above the point, on the thing still
+    return (x, min(y, FLOOR_FOOT), facing)
+
+
+FLOOR_FOOT = 714
+
+
+def TAKE(set_, facing, *deed, times=1, sound=None):
+    """The reach: his hand out to it, open (frame 0), then closed on it (frame 1, half a second in), where `deed` (the
+    item, the thing hidden, its flag) lands; he is drawn standing where take_spot() put him. `times` > 1 repeats the
+    reach first (a screw turned twice, a chain hauled), the deed on the last; `sound` plays as the last one shows."""
+    last = {"sprite_set": set_, "seconds": 1.1, "effects": list(deed), "at_frame": 1}
+    if sound:
+        last["sound"] = sound
+    if not deed:
+        del last["effects"], last["at_frame"]
+    return {"type": "play_pose", "facing": facing,
+            "steps": [{"sprite_set": set_, "seconds": 1.1} for _ in range(times - 1)] + [last]}
+
+
+def KNOCK(facing, sound, *deed, times=2, set_="take"):
+    """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece)."""
+    steps = [{"sprite_set": set_, "seconds": 0.6, "sound": sound} for _ in range(times)]
+    if deed:
+        steps[-1].update(effects=list(deed), at_frame=1)
+    return {"type": "play_pose", "facing": facing, "steps": steps}
+
+
+def REACH(spot, set_, *deed, times=1, sound=None):
+    """Walk to `spot` (take_spot's), then TAKE there: a deed done at a place the thing's own walk_to doesn't stand him
+    (the bunk's walk_to is for lying down)."""
+    return {"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk", "facing": spot[2],
+            "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound)]}
+
+
+def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None):
+    """A pose object of his in its own place (the bowl, the grille: build_deeds.py), the deed on `at_frame`."""
+    st = {"object": obj_id, "seconds": seconds, "effects": list(deed), "at_frame": at_frame}
+    if sound:
+        st["sound"] = sound
+    return {"type": "play_pose", "steps": [st]}
+
+
+def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
+    """One beat of CAUGHT: one of his sets where he stands (idle; `caught`: hands up, then cuffed; `collapse`: knees
+    buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
+    with `sound` and `effects` as it shows."""
+    st = {"object": obj} if obj else {"sprite_set": set_}
+    st["seconds"] = seconds
+    if sound:
+        st["sound"] = sound
+    if effects:
+        st["effects"] = list(effects)
+    return st
+
 SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
 def _morning_lines(shakedown):
     """The morning's lines, one flat talk. `shakedown`: the morning after the mirror goes missing from the showers,
@@ -40,20 +154,21 @@ FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera whe
 # He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
 # click to walk gets him up from where he sat), facing us, his back to the bunk.
 BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
-# The in-between poses are the owner's Gemini edits, cut out by build_bed_poses.py, which lists them in
-# sprites/bed_poses.json (a pose not listed is skipped). The set is closed (Dec 7 2026, the owner: "no more images
-# from me"): the sit-up with his legs still on the bunk was dropped, elbow → legs over the edge is one step.
-BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+# The bunk poses are Gemini edits of the bunk painting, cut out by build_bed_poses.py, which lists them in
+# sprites/bed_poses.json (a pose not listed is skipped). Redrawn with Gus's second drawing (Dec 22 2026, 20% bigger):
+# lying, elbow, legs over the edge, sitting, pushing up, nearly up (the hips-lifting step dropped: push → rise reads).
+_BED = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+BED_LIE, BED_SIT = _BED.get("gus_lie_back"), _BED.get("gus_sit_edge")   # lying and sitting: their own objects (art.py)
+BED_POSES = {k: v for k, v in _BED.items() if k not in ("gus_lie_back", "gus_sit_edge")}   # the in-betweens
 # (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
 # with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
 # owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
 BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
-          ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
-          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting
-          ("gus_bunk_rise", 0.3, None)]            # nearly up
-BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
+          ("gus_bunk_push", 0.45, None),           # leans forward and pushes up off the mattress
+          ("gus_bunk_rise", 0.35, None)]           # nearly up
+BED_DOWN = [("gus_bunk_rise", 0.35, None), ("gus_bunk_push", 0.4, None),
             ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
             ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)
@@ -86,6 +201,7 @@ def get_up(then=()):
     """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
     lying there: a click to walk gets him up sooner, and then this does nothing."""
     return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
+_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -93,7 +209,11 @@ WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedul
     VIEW("cell"),
     # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
     IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
-       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
+       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."),
+        # he is still lying in the bunk, where a pose on him isn't drawn, and fall_asleep lays him down again just
+        # after this (LIE): a beat later Kroll has him on his feet (a played get-up could be walked out of, and the
+        # card must come); the morning's get-up then finds him standing and does nothing
+        DELAY(0.3, [dict(STOP_HIDING), _SHAKEDOWN_CUFFS])],
        _MORNING_LINES),
 )
 # When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
@@ -337,24 +457,6 @@ def kroll_torch():
 # short by a click still runs every step's effects and `then`, so the death can't be skipped, only hurried; the
 # soft-lock search runs it all at once, so the proof sees the same death. The validator's `death staging` lint
 # (--showcase) checks every card has something shown or played before it.
-def CAUGHT(die, *steps, facing=None):
-    """play_pose: `steps` (STEP_), then the card `die`; he is held on his last frame under it."""
-    d = {"type": "play_pose", "steps": list(steps), "then": [die]}
-    if facing:
-        d["facing"] = facing
-    return d
-
-def STEP_(seconds, *effects, sound=None, obj=None):
-    """One beat of CAUGHT: his idle set where he stands (or the pose object `obj` in his place) for `seconds`, with
-    `sound` and `effects` as it shows."""
-    st = {"object": obj} if obj else {"sprite_set": "idle"}
-    st["seconds"] = seconds
-    if sound:
-        st["sound"] = sound
-    if effects:
-        st["effects"] = list(effects)
-    return st
-
 def torch_walks(path, seconds):
     """Kroll's torch pool (torch_spot, the night count's own) set down at the start of `path` and walked along the rest
     (it may still be wherever the last round left it)."""

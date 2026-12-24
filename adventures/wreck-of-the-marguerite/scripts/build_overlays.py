@@ -41,12 +41,12 @@ def low_of(raw_path, grid):
     return P.fit(P.sample(P.load(raw_path), *grid), GAME)
 
 
-def patch(room, edit, name, window, threshold=36, keep=None, close=2):
+def patch(room, edit, name, window, threshold=36, keep=None, close=2, base=None, after=None):
     """Cut the cells of `edit` that differ from `room` inside window (x0, y0, x1, y1, in game pixels) into a sprite.
     keep(mask, low_edit, low_room) may narrow the mask further. close: how far the changed cells are joined before
     the holes are filled (a big redrawn thing, the store's open cage, wants a solid patch, not a sieve)."""
     grid = P.grid_of(P.load(f'backgrounds/raw/{room}.png'))
-    a = np.asarray(Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')).astype(int)
+    a = np.asarray(Image.open(base or f'backgrounds/source/{room}_low.png').convert('RGB')).astype(int)
     b = low_of(f'backgrounds/edit_raw/{edit}.png', grid).astype(int)[..., :3]
     x0, y0, x1, y1 = window
     d = np.abs(a - b).sum(2)
@@ -67,15 +67,17 @@ def patch(room, edit, name, window, threshold=36, keep=None, close=2):
     cell = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)
     cell[..., :3] = b[by0:by1, bx0:bx1]
     cell[..., 3] = m[by0:by1, bx0:bx1] * 255
+    if after:
+        after(cell)
     anchor = [float(bx0 + bx1), round(by1 * 720 / 270, 3)]          # bottom-centre in 960x720 units
     S.save_sheet([cell], f'sprites/{name}.png', scale=2.0, anchor=anchor)
     print(f'{name}: {bx1 - bx0}x{by1 - by0} game px at {anchor}')
     return m, a, b
 
 
-def cut(room, mask, name, shift=(0, 0)):
+def cut(room, mask, name, shift=(0, 0), base=None):
     """The room's own pixels under `mask`, as a sprite standing where they were cut, moved by `shift` game pixels."""
-    a = np.asarray(Image.open(f'backgrounds/source/{room}_low.png').convert('RGB'))
+    a = np.asarray(Image.open(base or f'backgrounds/source/{room}_low.png').convert('RGB'))
     ys, xs = np.nonzero(mask)
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     cell = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)
@@ -92,7 +94,13 @@ def cut(room, mask, name, shift=(0, 0)):
 # gone) always covers the painted net; the net itself, cut out cord by cord (every cell the edit changed, right of
 # the brass ring and below the deck beam's shadow), is drawn draped across the opening as net_hung, and the same
 # picture is net_drift, which floats off along the hull when it is cut.
-m, a, b = patch('promenade', 'promenade_net', 'net_cleared', (226, 12, 330, 84))
+# Since the upright pass (Dec 21 2026) the room is her hull side and its own edit already repainted the painted net as
+# plating, so the net is found and cut on the room as it was before that edit (source/promenade_net_low.png, written by
+# build_rooms.py), and net_cleared is the hull side's own cells in that window: it shows nothing new, kept so the
+# game's objects and their states are unchanged
+NET_BASE = 'backgrounds/source/promenade_net_low.png'
+m, a, b = patch('promenade', 'promenade_net', 'net_cleared', (226, 12, 330, 84), base=NET_BASE)
+cut('promenade', m, 'net_cleared')
 lab, _ = ndimage.label(a.mean(2) < 40)
 opening = lab == lab[62, 243]                                       # the porthole's black opening
 net = (np.abs(a - b).sum(2) > 40) & ~ndimage.binary_dilation(opening, iterations=8)
@@ -101,21 +109,43 @@ net[86:] = False
 net[:, :246] = False
 net[:, 330:] = False
 NET_SHIFT = (-36, 6)                                                # over the opening, hanging off its rim
-cut('promenade', net, 'net_hung', NET_SHIFT)
-cut('promenade', net, 'net_drift', NET_SHIFT)
-# the wireless room: the Morse card gone from the wall
-patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
-# the engine room: the store open (the whole cage: its door swung out to the left, the shelves; the spanner hangs on
-# the hook as its own prop), and the hatch open (the whole ring, its leaf swung back against the wall beside the cage).
-# Each window takes the whole redrawn thing (Dec 19 2026: the old windows stopped at row 172 and cut the cage and the
-# hatch in half); the store's ends at the hatch leaf, so an open store beside a shut hatch has no stray leaf.
-m, a, b = patch('engine', 'engine_open', 'store_open', (220, 98, 362, 236), close=4)
-patch('engine', 'engine_open', 'hatch_open', (362, 92, 474, 226), close=4)
-# the purser's office: the safe open. Only the safe's own outline (round 7: the window took the edit's redrawn coral
-# above and right of the safe and stopped at row 184, so at 200% the coral changed along straight lines and the open
-# door's foot was cut off): the box and its swung door, down past the door's foot, in game pixels
-SAFE_OUTLINE = [(290, 82), (370, 87), (440, 97), (436, 170), (430, 205), (400, 217), (360, 201), (290, 201)]
+cut('promenade', net, 'net_hung', NET_SHIFT, base=NET_BASE)
+cut('promenade', net, 'net_drift', NET_SHIFT, base=NET_BASE)
+# the wireless room: the Morse card gone from the wall. Since the room's single-room redraw (Dec 22 2026) the card hangs
+# lower and smaller; the edit of the new room drew the card's pin a little above where it hung, so the cut takes the
+# card's own cells and that pin with them ("Just the pin, now.")
+patch('wireless', 'wireless_card', 'card_gone', (38, 56, 80, 138))
+# the engine room: the store open (its left door swung out to the left, the shelves inside; the spanner hangs on the
+# hook as its own prop), and the hatch open (the whole ring, its leaf swung toward us over the cage's right end). Each
+# window takes the whole redrawn thing; the store's ends where the hatch leaf starts (the cage's narrow right-hand
+# door stays shut in the edit, as in the room), so an open store beside a shut hatch has no stray leaf, and the hatch
+# opens only after the store (its spanner), so the leaf is always drawn over an open store.
+m, a, b = patch('engine', 'engine_open', 'store_open', (236, 98, 350, 216), close=4)
 
+
+def dark_hole(cell):
+    """The hatch's opening is black all the way down (Dec 22 2026: the edit drew a pale water surface in its foot, and
+    the boiler room is flooded to the ceiling there): the hole's dark ellipse, fitted to its upper rim, is carried down
+    over the bottom rows in its own darkest colour, whole pixels, up to the rim's dark outline on the right."""
+    s = cell[..., :3].astype(int).sum(2)
+    dark = (s < 40) & (cell[..., 3] > 0)
+    cx, cy, ax, ay = 88.98, 54.0, 23.0, 51.0            # the hole's ellipse in the sprite, fitted to rows 6-81
+    blk = cell[60, 85].copy()
+    for y in range(82, min(cell.shape[0], int(cy + ay) + 1)):
+        t = 1 - ((y - cy) / ay) ** 2
+        if t <= 0:
+            continue
+        x0 = int(round(cx - ax * t ** 0.5))
+        dk = [x for x in range(88, cell.shape[1]) if dark[y, x]]
+        op = [x for x in range(x0, cell.shape[1]) if cell[y, x, 3] > 0]
+        cell[y, x0:(max(dk) if dk else (max(op) if op else x0))] = blk
+
+
+patch('engine', 'engine_open', 'hatch_open', (348, 86, 480, 212), close=4, after=dark_hole)
+# the purser's office: the safe open. Only the safe's own outline (round 7: a window took the edit's redrawn coral and
+# cut the open door's foot off): the box and its door swung open to the right, down past the feet, in game pixels;
+# the mail sack beside it stays the room's (redrawn Dec 22 2026 from an edit of the new painting)
+SAFE_OUTLINE = [(268, 64), (350, 64), (372, 72), (430, 86), (430, 206), (412, 215), (360, 217), (268, 211)]
 
 def in_outline(points):
     def keep(m, b, a):
@@ -125,7 +155,7 @@ def in_outline(points):
     return keep
 
 
-patch('purser', 'purser_safe', 'safe_open', (290, 55, 462, 220), keep=in_outline(SAFE_OUTLINE))
+patch('purser', 'purser_safe', 'safe_open', (264, 55, 440, 222), keep=in_outline(SAFE_OUTLINE))
 # the spanner on its hook inside the store: the icon read small
 icon = np.asarray(Image.open('items/spanner.png').convert('RGBA'))
 k = max(icon.shape[:2]) / 18                       # a big spanner: as long as the two gauges beside the hook are wide

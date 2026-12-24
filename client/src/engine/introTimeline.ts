@@ -48,7 +48,7 @@ export function cameraAt(camera: IntroCamera | undefined, t: number): CameraStat
   const from = { zoom: camera?.from?.zoom ?? 1, x: camera?.from?.x ?? 0, y: camera?.from?.y ?? 0 };
   if (!camera?.to) return from;
   const to = { zoom: camera.to.zoom ?? from.zoom, x: camera.to.x ?? from.x, y: camera.to.y ?? from.y };
-  const k = ease(t / Math.max(0.001, camera.seconds ?? 10));
+  const k = ease(Math.max(0, t - (camera.delay ?? 0)) / Math.max(0.001, camera.seconds ?? 10));
   return { zoom: lerp(from.zoom, to.zoom, k), x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) };
 }
 

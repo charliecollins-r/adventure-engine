@@ -53,11 +53,11 @@ export interface Metadata {
   menu_audio?: string;
   /** Its volume, 0..1. Default 0.7. */
   menu_audio_volume?: number;
-  /** Where the adventure stands. "under_construction": its card gets an "Under construction" ribbon and the note, and
-   *  Play from the menu shows a short notice (Play anyway / Back) first. Omit it for a finished adventure. */
+  /** Where the adventure stands. "under_construction": its card, About panel and a short notice before Play (Play
+   *  anyway / Back) say "Still being built", nothing more. Omit it for a finished adventure. */
   status?: 'under_construction';
-  /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
-   *  "Much of Act 1 is playable; more acts are coming." */
+  /** A builder's note on what is playable so far. Not shown to players (owner, Dec 21 2026: the menu gives no
+   *  detail, only "Still being built"). */
   status_note?: string;
   /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
    *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}.
@@ -121,6 +121,8 @@ export interface SoundEffects {
   death?: string;
   /** Played when the game ends in a win (game_over result "win" or a win condition). */
   win?: string;
+  /** setting.secrets: the chime as a secret is found (a secret's own `sound` first). Default: a soft harp run. */
+  secret?: string;
   [key: string]: string | undefined;
 }
 
@@ -133,11 +135,17 @@ export interface LightSource {
   pulse_amount: number;
   alpha: number;
   phase?: number;
+  /** "hero": the light goes where the hero goes (a lamp she carries). `x` and `y` are then an offset from his feet,
+   *  in fractions of the viewport (e.g. `y: -0.12` centres it on his chest). See ADVENTURE_SCHEMA → ambient_lighting. */
+  follow?: 'hero';
 }
 
 export interface AmbientLighting {
   lights: LightSource[];
   flicker?: boolean;
+  /** How the lights mix with the painting: "normal" (default: a coloured haze over it) or "screen" (they lighten
+   *  it as light does, never washing a dark room grey): a lamp in a dark hold. */
+  blend?: 'normal' | 'screen';
 }
 
 /** setting.pixel_art: the game is low-resolution pixel art (a VGA-style picture drawn big). See ADVENTURE_SCHEMA → Pixel Art. */
@@ -222,6 +230,27 @@ export interface Setting {
    *  thing in the room the player can click (a dot) and every way out (an arrow) for as long as it's held. Default
    *  true; false turns it off. An object's `reveal: false` keeps a secret out of it. */
   hotspot_reveal?: boolean;
+  /** Hovering a thing with the mouse lights the cursor and shows the thing's `name` beside it (mouse only: nothing on
+   *  touch). Default true; false turns it off for the whole adventure. Never shown for a hidden thing, a pass-through
+   *  sprite, a backdrop over half the picture, or an object with `hover: false` or `reveal: false`. See
+   *  ADVENTURE_SCHEMA → Hover names. */
+  hover_names?: boolean;
+  /** A double-click on a way out leaves at once: the walk to it is skipped and its Move interaction runs from the
+   *  spot the walk would have ended on (a gated exit still refuses). Default true; false turns it off. Never while
+   *  hiding, with a patrol near, or in a shared game. A view's own `quick_exit: false` turns it off there. See
+   *  ADVENTURE_SCHEMA → Quick exits. */
+  quick_exit?: boolean;
+  /** How fast a pose the player has already watched once plays again (play_pose, start_hiding's way in): its steps
+   *  and `at_frame` cues take 1/this of their time and its sprites animate this many times faster. Default 2; 1 turns
+   *  it off; at most 4. Presentation only: every step effect, sound and `then` still lands, in order. The first
+   *  showing is always at full length; never in a shared game, beside timed effects or inside a `sequence`. See
+   *  ADVENTURE_SCHEMA → Poses seen before play faster. */
+  pose_replay_speed?: number;
+  /** What a click on open floor does. `"walk"` (the default): he walks there whichever verb is up (a click on a thing
+   *  still does the verb; a click off the floor, on sky or a wall, still gets the verb's `empty` line). `"verb"`: the
+   *  older rule, only Move walks and every other verb says its `empty` line. Presentation only: a walk is the walk
+   *  Move makes. See ADVENTURE_SCHEMA → Interaction Verbs. */
+  floor_click?: 'walk' | 'verb';
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;
@@ -271,6 +300,18 @@ export interface Setting {
   /** The end screen's bonus line when none was found ({max_bonus} filled in), e.g. "Secret giggles: none yet. There
    *  are six hiding up here." Unset: no bonus line then, never "0 of 6". */
   bonus_none?: string;
+  /** Secrets for replay (owner, Dec 21 2026: "the mystery is the point"): named combinations a player can stumble on,
+   *  each found once, the first time all its `when` conditions hold (checked where events are, after every action and
+   *  clock step). Inconsequential by rule: nothing can read whether a secret was found (no condition type does), so a
+   *  secret never changes what can happen, and the soft-lock search leaves them out. A find adds its `points` to its
+   *  own tally (never the score or max_score), plays a soft chime and shows a quiet toast; the win card counts them
+   *  ("Secrets: 2 of 5"), naming the found ones and leaving the rest "???". */
+  secrets?: Secret[];
+  /** What the win card tells about secrets: "count" (default): how many of how many, the found ones by title and the
+   *  rest as "???"; "titles": the unfound titles too, as hints; "none": no tally at all (pure mystery). */
+  secrets_reveal?: 'none' | 'count' | 'titles';
+  /** The adventure's own word for its secrets on the toast and the card ("Bush lore"). Default "Secrets". */
+  secrets_label?: string;
   /** The end screen's score line in the adventure's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -664,6 +705,8 @@ export interface IntroCamera {
   from?: { zoom?: number; x?: number; y?: number };
   to?: { zoom?: number; x?: number; y?: number };
   seconds?: number;
+  /** Seconds the camera holds at `from` before it moves (default 0): a push-in kept for the last moment of a scene. */
+  delay?: number;
 }
 
 /** One shot of the intro cinematic. */
@@ -762,9 +805,14 @@ export interface View {
   look_range?: number | false;
   /** This view's default talk range (game units), over setting.talk_range; false = talk from anywhere here. */
   talk_range?: number | false;
-  /** Seconds this view takes to fade up from black when you arrive (default 1.8); 0 cuts straight in. A short fade
+  /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
+  quick_exit?: boolean;
+  /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
+  /** Full screen: where this view's subtitle band sits: "top" keeps every line at the top of the picture here (a room
+   *  whose floor holds what the player reads, like a pickup at the foot of the frame); "bottom" or unset: as usual. */
+  subtitle_position?: 'top' | 'bottom';
   /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
   /** A camera move the first time the player enters this view: the picture starts zoomed in on `focus` (960x720) and
    *  eases out to the whole room over `seconds`, playable all the while (any click finishes it). `fade_in`: seconds of
@@ -794,8 +842,10 @@ export interface View {
   sprite_grain?: SpriteGrain;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
-  /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
-  lighting_variants?: { when: Condition[]; lighting: AmbientLighting }[];
+  /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes.
+   *  A variant's own `sprite_filter` replaces the view's while it holds, so the hero and the sprites are lit like the
+   *  room as it now is (a lamp lit: warmer and brighter); without one the view's sprite_filter stays. */
+  lighting_variants?: { when: Condition[]; lighting: AmbientLighting; sprite_filter?: string }[];
   /** Parts of the painting drawn again in front of sprites and the hero (a rail a hook hangs behind). */
   foreground?: ForegroundMask[];
   /** Ambient particles drawn over the painting: shooting stars, twinkling stars, drifting dust or snow, sparks.
@@ -926,6 +976,22 @@ export interface Size {
   height: number;
 }
 
+/** setting.secrets: one secret a player can stumble on (a combination of things done), found once. */
+export interface Secret {
+  /** Unique among the secrets; remembered across plays in the browser (`ae.secrets.<adventure id>`). */
+  id: string;
+  /** Its name on the toast and the win card once found ("Ate everything she could"). Never says how. */
+  title: string;
+  /** Found the first time all of these hold. Read them as a player would: things done, never things merely seen. */
+  when: Condition[];
+  /** Points for finding it, on the secrets tally only (never the score or max_score). */
+  points?: number;
+  /** A line said as it is found (the hero's aside, in its words), with its voice when recorded. */
+  line?: { text: string; voice?: string };
+  /** The chime: a file or a setting.sounds name. Default setting.sounds.secret, else a soft harp run. */
+  sound?: string;
+}
+
 export interface Visual {
   color: string;
   label: string;
@@ -1003,7 +1069,8 @@ export interface Effect {
   /** move_object: 960x720 units a second, instead of `seconds` (default: character.walk_speed, else 150). */
   speed?: number;
   /** move_object: seconds the object fades out over at the end of its run (default: its sprite's `fade_out` when
-   *  `hide_at_end` is set, else none). */
+   *  `hide_at_end` is set, else none). traverse: seconds the hero fades out over at the end of the route, drawn on top
+   *  of the room the whole way (out through a doorway, with `hide_at_end`); presentation only. */
   fade_out?: number;
 
   /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
@@ -1089,8 +1156,27 @@ export interface Effect {
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
+  /** move_object: the size the run is drawn at, [start, end], going evenly by ratio along it (a boat coming up a river
+   *  from far off grows as it nears); each frame drawn with the nearest of the sprite's `sizes` (in a pixel-art game
+   *  exactly as drawn, never in between). Presentation only: after the run the object is drawn at its own size. */
+  size?: [number, number];
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
+  /** play_animation: these frames of the object's sheet (column indexes), played once at `fps`, then back to its own
+   *  loop (`sprite.sequence`, or every column) from its first step: a reaction drawn on the idle sheet (a crab's claws
+   *  up for a Hand, one claw for a Talk). Presentation only. Without it, the sprite restarts from its first frame. */
+  frames?: number[];
+  /** play_animation with `frames`: frames a second for the one-shot (default the sprite's `frame_rate`). */
+  fps?: number;
+  /** play_pose, start_hiding with `steps`: this pose's own replay speed (setting.pose_replay_speed); 1 = always at
+   *  full length (a climax worth watching every time). */
+  replay_speed?: number;
+  /** play_pose: the pose is held only to cover the line said beside it (its `seconds` padded from that line's clip),
+   *  so it ends early when the player skips a line of the same action (a click, Esc, Space or Enter) or starts a new
+   *  one: the current step is put away, every step's deeds not yet run and `then` run in order, as at its end. In co-op
+   *  the host's skip decides, like a hurried sequence pause. Presentation only (the soft-lock search runs poses at
+   *  once). Default false. */
+  ends_with_line?: boolean;
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
   /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown
@@ -1236,6 +1322,11 @@ export interface Tether {
    *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
    *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
   anchor?: string;
+  /** The hero only: the point (sprite set `anchors`, like `anchor`) the line clips on while he faces toward where it
+   *  comes from (the last fixed point it passes, or `from`) on a side-on frame. A line clipped to the back of a prone
+   *  diver's helmet ran, swimming toward its source, behind her outstretched arm and seemed to end at her glove: give
+   *  such a set a point on its underside (the waist) and name it here. A set without the point uses `anchor`. */
+  front_anchor?: string;
   /** Drawn only on frames of a set that gives the `anchor` point, hidden otherwise: a hand line from a tree to her fists
    *  while she lowers herself down a bank on it (the sets she walks in have no such point). Default false. */
   only_with_anchor?: boolean;
@@ -1249,6 +1340,15 @@ export interface Tether {
   /** true: the line's last stretch lies on the ground: it comes down to his feet line, under where it clips on, and
    *  rises to him from there (a diver's hose dragged along the floor), instead of hanging in a curve to him. */
   rest?: boolean;
+  /** With `rest`, on a side-on frame: how far behind him (960x720 units, away from the way he faces) the line comes down
+   *  to the floor, so it rises up his back where it can be seen instead of behind his legs (the Marguerite, round 13:
+   *  standing side-on in the hold the hose seemed to end at her boot). Default 0: straight under the clip. */
+  rest_behind?: number;
+  /** With `rest`, on a front or back frame: how far to the side (960x720 units, toward where the line comes from: its
+   *  last `via` point, or `from`) the line comes down to the floor, so it rises behind his shoulder instead of dropping
+   *  out between his legs (the Marguerite, round 14: facing us on the boiler ledge her hose hung from her crotch).
+   *  Default 0: straight under the clip. */
+  rest_side?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
@@ -1462,6 +1562,9 @@ export interface AdventureObject {
   fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
+  /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver
+   *  floating up to a shelf and the same diver in lead boots at its foot). See ADVENTURE_SCHEMA → Objects. */
+  walk_to_variants?: { when: Condition[]; walk_to: StandPoint }[];
   /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
    *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
    *  over view.look_range and setting.look_range. See ADVENTURE_SCHEMA → Look range. */
@@ -1479,6 +1582,9 @@ export interface AdventureObject {
   /** setting.hotspot_reveal: false keeps this thing out of the "show me what I can click" markers (a secret the player
    *  should find by looking). Default true. */
   reveal?: boolean;
+  /** setting.hover_names: false keeps this thing's name and the lit cursor off when the mouse is over it (a deliberate
+   *  secret, or a name that would give something away). Default true; `reveal: false` implies it. */
+  hover?: boolean;
   /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
    *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
@@ -1523,6 +1629,9 @@ export interface ObjectLeave {
   /** The verbs whose answer sends it off: "look", "hand", "talk", "move", "use_item". Default ["hand"]. It goes after
    *  the interaction's own effects, only when an interaction of this object answered the click. */
   verbs?: string[];
+  /** Objects in the same room that go off with it (a pair or a herd), each along its own `leave` path, all back
+   *  together the next visit. Those without a `leave` stay put. At most 8 ids. */
+  with?: string[];
 }
 
 /** object.exit_steps: one pose on the way out of a hiding pose (sitting up, standing). */
@@ -1587,6 +1696,14 @@ export interface WearableOverlay {
   pivot?: [number, number];
   /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
   back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+  /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
+   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
+  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+  /** While it is worn, the hero is drawn from these sprite sets instead (set name → carry set: `{"idle":
+   *  "idle_torch", "walk": "walk_torch"}`): a body that holds the thing (an arm up with a torch). Presentation only;
+   *  each carry set has the same columns and timing as the set it stands in for, its own `anchors`, and is used only
+   *  for the facings in its `directions` (left read as right), so it may hold the side row alone. */
+  sprite_sets?: Record<string, string>;
 }
 
 export interface Item {
@@ -1620,8 +1737,10 @@ export interface Combination {
 }
 
 /** A fallback line: plain words, or `{text, voice}` with a recorded take (a voiced entry should not use `{object}` or
- *  `{item}`: the take says fixed words). */
-export type FallbackLine = string | { text: string; voice?: string };
+ *  `{item}`: the take says fixed words). `react`: frames of a sprite played once as the line is said (presentation
+ *  only, as `play_animation` with `frames`): a person who "glances at what I'm holding" does, on his own sheet. */
+export interface FallbackReact { object?: string; frames: number[]; fps?: number }
+export type FallbackLine = string | { text: string; voice?: string; react?: FallbackReact };
 export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', FallbackLine[]>>;
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
@@ -1903,6 +2022,8 @@ export interface CharacterPlacement {
   scale?: number;
   /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */
   tether?: Tether;
+  /** Player only: how opaque he is drawn (a traverse's `fade_out`), 0-1; default 1. Never set by the engine. */
+  opacity?: number;
 }
 
 export interface Hint {

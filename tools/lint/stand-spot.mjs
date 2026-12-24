@@ -28,6 +28,12 @@
 //       grove's cooking fire, its cut too short for her 230-unit figure);
 //   (f) in a death zone (arrivals; always on): the spot is inside a walk_area.zones region whose flag an event reads
 //       with a game_over in its effects (the reservoir's croc bank: walking in onto it would kill on arrival);
+//   (g) over what she uses (opt-in, metadata.lint.stand_spot_over: true; the Marguerite, round 12): a Hand/use spot
+//       whose figure covers more than a quarter of a sprite the click itself plays on (a play_animation, set_animation
+//       or move_object of another object: the scorpionfish flaring on the crate's lid), drawn behind him, so the
+//       reaction plays behind his back; and an arrival "at" off every floor the view can have (its walk_area and each
+//       walk_area_variants floor, more than OFF_FLOOR units outside): a spot over furniture or a wall (she came back
+//       into the music salon lying across the gramophone's table);
 //   (c) back to us (Hand/use): he arrives facing up and the interaction speaks a line, with no set_character facing in
 //       it (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
 // A spot that is right as it is goes in metadata.lint.stand_spot, with why: an object id (every spot for it), or
@@ -311,6 +317,17 @@ export function deathZoneFlags(s) {
   return out;
 }
 
+/** How far outside every floor an arrival may be (units) before (g) calls it off the floor. */
+export const OFF_FLOOR = 8;
+/** Whether p is on (or within OFF_FLOOR of) one of the floors the view can have: its walk_area and each variant's. */
+export function onSomeFloor(v, p) {
+  const floors = [v.walk_area?.floor, ...(v.walk_area_variants || []).map((w) => w.walk_area?.floor)].filter((f) => Array.isArray(f) && f.length > 2);
+  if (!floors.length) return true;
+  const d = OFF_FLOOR;
+  const probes = [p, { x: p.x + d, y: p.y }, { x: p.x - d, y: p.y }, { x: p.x, y: p.y + d }, { x: p.x, y: p.y - d }];
+  return floors.some((f) => probes.some((q) => inPoly(q, f)));
+}
+
 const inPoly = (p, poly) => {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -456,7 +473,13 @@ export function viewStands(s, v, file) {
     // character.talk_facing "side"/"camera": the engine turns him round for his own lines, so his back is never to us
     const turnsToTalk = ['side', 'camera'].includes(s.character?.talk_facing);
     const back = !turnsToTalk && spot.facing === 'up' && o.walk_to?.facing !== 'up' && its.some((i) => backToUs(i.then, heroName));
-    out.push({ id: o.id, spot, on, hides, reach, back });
+    // (g) the sprites the click plays on (not the thing itself, nor what it takes away), behind him
+    const plays = new Set();
+    for (const i of its) for (const e of deep(i.then)) {
+      if (['play_animation', 'set_animation', 'move_object'].includes(e.type) && e.object && !gone.has(e.object)) plays.add(e.object);
+    }
+    const over = plays.size ? hidesSprites(sprites.filter((x) => plays.has(x.id) || plays.has(x.id.replace(/@end$/, ''))), spot, spot.figure) : [];
+    out.push({ id: o.id, spot, on, hides, reach, back, over });
   }
   return out;
 }
@@ -467,6 +490,8 @@ export function check(s, ctx = {}) {
   const ok = s.metadata?.lint?.stand_spot || {};
   const on = [], far = [], back = [], hide = [];
   const hidesOn = s.metadata?.lint?.stand_spot_hides === true;   // check (d) is opt-in
+  const overOn = s.metadata?.lint?.stand_spot_over === true;     // check (g) is opt-in
+  const over = [], offFloor = [];
   for (const v of s.views || []) {
     if (prefix && !v.id.startsWith(prefix)) continue;
     for (const r of viewStands(s, v, ctx.file)) {
@@ -475,6 +500,7 @@ export function check(s, ctx = {}) {
       if (r.on.length) on.push({ v: v.id, t: `${at} on ${r.on.join('+')}` });
       if (hidesOn && r.hides?.length && !ok[`hide:${r.id}`]) hide.push({ v: v.id, t: `${at} hides ${r.hides.join('+')}` });
       if (r.reach) far.push({ v: v.id, t: `${at} ${r.reach.toFixed(1)} widths` });
+      if (overOn && r.over?.length && !ok[`over:${r.id}`]) over.push({ v: v.id, t: `${at} in front of ${r.over.join('+')}` });
       if (r.back) back.push({ v: v.id, t: at });
     }
   }
@@ -497,6 +523,7 @@ export function check(s, ctx = {}) {
       const n = cutReach(s, v, a.at);
       if (atFootOfCut(v.walk_area, a.at, n)) { cut.push({ v: v.id, t: `(${a.at.x},${a.at.y}) from ${a.where}` }); cutMax = Math.max(cutMax, n); }
     }
+    if (overOn && !onSomeFloor(v, a.at)) offFloor.push({ v: v.id, t: `(${a.at.x},${a.at.y}) from ${a.where}` });
     const z = deathZoneAt(v, a.at, deadly);
     if (z) death.push({ v: v.id, t: `(${a.at.x},${a.at.y})${a.placement ? ' (the view\'s own spot)' : ''} from ${a.where} in ${z}` });
   }
@@ -530,6 +557,8 @@ export function check(s, ctx = {}) {
   if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (a set_view's "at", or the view's own spot) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Give it an "at" (or move it) on open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
   if (death.length) out.push(`stand spot: ${death.length} arrival spot(s) put him inside a floor zone whose flag an event reads to kill him (he dies on arrival, with no warning and no choice): ${byView(death)}. Move the "at" (and the view's own spot) out of the zone's region, onto safe floor`);
   if (cut.length) out.push(`stand spot: ${cut.length} arrival spot(s) put his feet within ${Math.round(cutMax)} units below the foot of something cut out of the floor (a fifth of his height there; a fire ring, a fern clump, a prop: its exclusion may stop short of its front, and his boots stand on it): ${byView(cut)}. Extend the floor mask's exclude box past the thing's front plus his boots' depth and trace the floor again, or move the "at"; list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why if it reads right`);
+  if (over.length) out.push(`stand spot: ${over.length} Hand/use spot(s) put his figure in front of the sprite the click plays on (it covers over ${COVER * 100}% of it: the reaction plays behind his back): ${byView(over)}. Move the walk_to aside so the reaction shows beside him, or list "over:<id>" in metadata.lint.stand_spot with why`);
+  if (offFloor.length) out.push(`stand spot: ${offFloor.length} arrival spot(s) are off every floor the view can have (more than ${OFF_FLOOR} units outside: over furniture or a wall): ${byView(offFloor)}. Move the "at" onto open floor, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
   if (approach.length) out.push(`stand spot: ${approach.length} look/talk range approach(es) stop him on top of a sprite: ${byView(approach)}. Give the thing a walk_to on open floor beside it (he walks toward it until in range), change its range, or list "look:<id>"/"talk:<id>" in metadata.lint.stand_spot with why`);
   if (back.length) out.push(`stand spot: ${back.length} Hand/use spot(s) end with his back to us while he speaks (he faces up, no set_character facing): ${byView(back)}. Give walk_to a side facing, or add {"type": "set_character", "facing": "down"} before the line`);
   return out;

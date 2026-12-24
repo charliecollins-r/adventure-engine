@@ -35,6 +35,8 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
     I("talk", M("I sing in the shower. \"Jailhouse Rock.\" Kroll bangs the bars. Critics.")),
 ]))
 
+# crouched beside the drain, his hands over its grate (the floor's foot keeps him a step nearer than the grate's middle)
+DRAIN_SPOT = take_spot("crouch_down", (483, 618), "right")
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("use_item", [M("I wedge the scoop under the drain grate and step on the handle. It folds flat with a crack I feel in my teeth: stiff enough to turn a screw."),
                    REM("spork"), ADD("bent_spork")], item="spork"),
@@ -43,21 +45,26 @@ add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     # before Preacher's answer Gus has no plan, so he leaves the shower block's makings where they are (it keeps the
     # start → plan sent proof in reach: no head, dummy or mirror shakedown before there is a reason for them)
     I("hand", M("A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."), [NF("reply_read")]),
-    I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."), ADD("hair_clump"), SF("hair_taken")], [NF("hair_taken")]),
+    # crouched over the grate, his hands on it as it comes away (the panel's round 24: told over him standing idle)
+    I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."),
+               TAKE("crouch_down", "right", ADD("hair_clump"), SF("hair_taken"))], [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
-], color=ITEMC))
+], color=ITEMC, walk_to=DRAIN_SPOT))
 
 NO_PLAN_SOAP = M("Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.")
 def take_soap():
-    return [M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs."), ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken")]
+    return [M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs."),
+            TAKE("take_up", "up", ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken"))]
+
+SOAP_SPOT = take_spot("take_up_fist", (595, 330), "up")   # below the dish, his hand on the bar (shared.py TAKE)
 
 add(obj("soap_on_dish", "Soap", "A fresh bar of white soap in the dish.", 595, 340, 30, 30, [
     I("look", M("A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.")),
     I("hand", NO_PLAN_SOAP, [NF("reply_read")]),
     I("hand", take_soap()),
     I("talk", M("\"Don't drop the... no. Not doing that joke.\"", speaker="Gus")),
-], color=ITEMC, sprite=sp("dish_soap", 12, 9)))
+], color=ITEMC, sprite=sp("dish_soap", 12, 9), walk_to=SOAP_SPOT))
 
 add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, [
     I("look", M("A steel soap dish, and in it a fresh bar of soap."), [NF("soap_taken")]),
@@ -66,8 +73,9 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
     I("look", M("An empty soap dish. Shoes will fill it again on Thursday.")),
     I("hand", M("Empty. Even the soap got out.")),
     I("talk", M("I've got nothing to say to a dish. It's got nothing to say back. We understand each other.")),
-]))
+], walk_to=SOAP_SPOT))
 
+MIRROR_SPOT = take_spot("take_up", (730, 316), "up")   # the open hand under the mirror's foot: it drops into it
 add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, 159, 59, 164, [
     I("look", M("A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.")),
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
@@ -76,11 +84,13 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     *[I("use_item", [M("That would turn the screw. But a mirror down my jumpsuit is thirty more days if they find it, and I've got no use for one. Yet."),
                      M("Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.")],
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
+    # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
     *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
                      M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
-                     ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)], item=x)
+                     TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
+                          times=2, sound="mirror_rattle")], item=x)
       for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
-], color=ITEMC))
+], color=ITEMC, walk_to=MIRROR_SPOT))
 
 add(obj("mirror_gone", "Screw Holes", "Where the mirror used to hang.", 731, 376, 85, 177, [
     I("look", M("A pale square of tile and four screw holes where the mirror used to hang. Guards watch men in a shower, not walls. I'm counting on it.")),

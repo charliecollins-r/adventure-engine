@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_clap.png",
+  "frame_width": 74,
+  "frame_height": 89,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

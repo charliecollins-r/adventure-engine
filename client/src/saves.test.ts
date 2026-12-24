@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteSave, hasSave, lastFinish, recordFinish, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
+import { deleteSave, hasSave, lastFinish, recordFinish, recordSecrets, secretsEverFound, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
 import type { Adventure } from './engine/types';
 
 const store = new Map<string, string>();
@@ -54,5 +54,22 @@ describe('saves', () => {
     expect(savedAgo('2026-12-11T11:59:30Z', now)).toBe('just now');
     expect(savedAgo('2026-12-11T11:40:00Z', now)).toBe('20 min ago');
     expect(savedAgo('2026-12-11T09:00:00Z', now)).toBe('3 h ago');
+  });
+});
+
+describe('secrets ever found (setting.secrets, ae.secrets.<id>)', () => {
+  it('keeps every secret found across plays, once each, in the order first found', () => {
+    expect(secretsEverFound('t')).toEqual([]);
+    recordSecrets('t', ['b']);
+    recordSecrets('t', ['a', 'b']);
+    expect(secretsEverFound('t')).toEqual(['b', 'a']);
+    expect(secretsEverFound('other')).toEqual([]);
+  });
+  it('broken or blocked storage is none found, never a crash', () => {
+    store.set('ae.secrets.t', '{oops');
+    expect(secretsEverFound('t')).toEqual([]);
+    (globalThis as unknown as { window: unknown }).window = { localStorage: { getItem: () => { throw new Error('off'); }, setItem: () => { throw new Error('off'); } } };
+    expect(secretsEverFound('t')).toEqual([]);
+    expect(() => recordSecrets('t', ['a'])).not.toThrow();
   });
 });

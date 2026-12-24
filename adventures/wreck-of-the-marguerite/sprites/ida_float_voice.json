@@ -1,0 +1,17 @@
+{
+  "file": "sprites/ida_float_voice.png",
+  "frame_width": 14,
+  "frame_height": 16,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+    [
+      61,
+      2
+    ],
+    [
+      61,
+      2
+    ]
+  ]
+}

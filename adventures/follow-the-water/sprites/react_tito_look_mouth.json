@@ -1,0 +1,29 @@
+{
+  "file": "sprites/react_tito_look_mouth.png",
+  "frame_width": 2,
+  "frame_height": 2,
+  "shapes": 3,
+  "columns": 5,
+  "anchor": [
+    [
+      22,
+      16
+    ],
+    [
+      22,
+      16
+    ],
+    [
+      22,
+      16
+    ],
+    [
+      22,
+      16
+    ],
+    [
+      27,
+      16
+    ]
+  ]
+}

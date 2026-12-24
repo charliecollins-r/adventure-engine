@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Blackmarsh's sound: room beds, effects and music, built from code plus a few CC0 recordings in audio/source/.
+"""Blackmarsh's sound: room beds, effects and music. The effects, Gus's footsteps and the cell's and chow hall's bed
+textures are ElevenLabs sound generations in audio/source/sfx/ (scripts/recorded_sources.json, fetched once each with
+tools/advkit/soundgen.py: a cough and a fence on Dec 20 2026, the rest in round 24, Dec 22 2026); a few effects
+(pickup, score, combine, the radio's sax phrase) and the beds' hums, wind and water are still made in code.
 
 Run from the adventure folder: python3 scripts/make_audio.py   (Python 3 with NumPy, and ffmpeg)
 
@@ -27,9 +30,39 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'to
 import sfx, chiptune, json
 import numpy as np
 
-COUGH = 'audio/source/cough_owlstorm_151217.wav'                                   # OwlStorm, CC0
-FENCE = 'audio/source/fence_rattle_fartmuffin_571421.mp3'                           # FartMuffin, CC0
+COUGH = 'audio/source/sfx/cough.mp3'          # ElevenLabs sound generation (recorded_sources.json); three coughs
+FENCE = 'audio/source/sfx/fence_rattle.mp3'   # ElevenLabs sound generation; the gust's peak 0.7-1.2 s in
 L = 45                                                                              # bed loop length, seconds
+
+def take(name, start=0.0, end=None):
+    """An ElevenLabs take (audio/source/sfx/<name>.mp3), its silent head and tail trimmed (-50 dB under its peak)."""
+    x = sfx.load(f'audio/source/sfx/{name}.mp3', start, end)
+    env = np.abs(x); thr = env.max() * 10 ** (-50 / 20)
+    on = np.nonzero(env > thr)[0]
+    a, b = max(0, on[0] - int(0.005 * sfx.SR)), min(len(x), on[-1] + int(0.05 * sfx.SR))
+    return x[a:b]
+
+def looped(x, secs, xf=1.5):
+    """A take laid end to end with crossfades to fill `secs`, wrapping, so a 10 s take makes a seamless bed layer."""
+    n, f = int(secs * sfx.SR), int(xf * sfx.SR)
+    out = np.zeros(n + f)
+    ramp = np.ones(len(x)); ramp[:f] = np.linspace(0, 1, f); ramp[-f:] = np.linspace(1, 0, f)
+    for s0 in range(0, n + f, len(x) - f):
+        seg = (x * ramp)[:len(out) - s0]; out[s0:s0 + len(seg)] += seg
+    out[:f] += out[n:n + f]   # the tail wraps onto the head
+    return out[:n]
+
+def steps_from(name, count=4, gap=0.35, length=0.34):
+    """`count` single footsteps cut from a walking take: onsets (the 10 ms envelope rising past 18 dB under its
+    peak) at least `gap` apart, the loudest `count` of them, each from just before its onset."""
+    x = sfx.load(f'audio/source/sfx/{name}.mp3'); hop = int(0.01 * sfx.SR)
+    db = 20 * np.log10(np.array([np.sqrt(np.mean(x[i:i + hop] ** 2)) for i in range(0, len(x) - hop, hop)]) + 1e-9)
+    on = []
+    for i in range(1, len(db)):
+        if db[i] > db.max() - 18 and db[i - 1] <= db.max() - 18 and (not on or i - on[-1] >= gap / 0.01):
+            on.append(i)
+    best = sorted(sorted(on, key=lambda i: -db[i:i + 10].max())[:count])
+    return [x[max(0, i * hop - int(0.015 * sfx.SR)):i * hop + int(length * sfx.SR)] for i in best]
 
 def beds():
     # lights out: faint room tone, and a man coughing a few cells down the tier, twice per loop
@@ -47,13 +80,14 @@ def beds():
              'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
     # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
     # the drips 3 to 12 s apart (round 16: a fixed grid reads as a machine)
-    sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
+    # the cell block's recorded room tone under it (round 24: the hum alone read as a synth)
+    sfx.save(sfx.bed(L, [looped(take('bed_cellblock'), L) * 2.0, sfx.hum(L, 120) * 0.5, *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
                          sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
-    # the yard: wind, and the chain-link rattling in a gust (the first part of FartMuffin's recording), twice per loop
-    rattle = sfx.load(FENCE, 0.1, 3.2)
-    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.1, 3.2, pitch=0.92), 26.8, L, gain=0.6),
-                         sfx.at(sfx.load(FENCE, 0.1, 1.6, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
+    # the yard: wind, and the chain-link rattling in a gust (the fence take from its swell), three times per loop
+    rattle = sfx.load(FENCE, 0.4, 3.4)
+    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.4, 3.4, pitch=0.92), 26.8, L, gain=0.6),
+                         sfx.at(sfx.load(FENCE, 0.5, 2.0, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
     sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(rng.uniform(1.05, 1.35)), t, L, gain=rng.uniform(0.22, 0.4)) for t in scattered(14, 1.2, 1.5, 5.5)]]),
@@ -63,8 +97,8 @@ def beds():
                          # Preacher flushing up the crawlspace for cover, faint, the gaps growing (he's tiring), then a long quiet
                          *[sfx.at(sfx.distant(sfx.flush()), t, L, gain=g, far=True) for t, g in ((2.0, 0.5), (11.5, 0.42), (25.0, 0.33))]]),
              'audio/ambient_chase.mp3', lufs=-30, loop=True)
-    # the chow hall: the tubes' hum and trays and cutlery clattering
-    sfx.save(sfx.bed(L, [sfx.hum(L, 120) * 0.6, *[sfx.at(sfx.clank(rng.uniform(1.4, 2.6)), t, L, gain=rng.uniform(0.12, 0.3), far=True) for t in scattered(24, 0.9, 0.6, 4.2)]]),
+    # the chow hall: a recorded hall of men murmuring over trays (round 24), the tubes' hum under it
+    sfx.save(sfx.bed(L, [looped(take('bed_chow'), L) * 2.0, sfx.hum(L, 120) * 0.3]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
     # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up now and then
     sfx.save(sfx.bed(L, [sfx.wind(L, 120, 900) * 0.7, sfx.running_water(L) * 0.25,
@@ -86,34 +120,34 @@ def kroll_round():
             out[k0:k0 + len(k)] += k
     return sfx.distant(out)[:n]
 
-EFFECTS = {   # file: (recipe, loudness)
-    'kroll_round':  (kroll_round, -20),
-    'slot_clank':   (lambda: sfx.clank(), -18),
-    'door_slam':    (lambda: sfx.slam(), -17),
-    'pipe_knock':   (lambda: sfx.knock(3), -18),
-    'flush':        (lambda: sfx.flush(), -20),
+EFFECTS = {   # file: (recipe, loudness); take(name): its ElevenLabs take (recorded_sources.json)
+    'kroll_round': (lambda: take('kroll_round'), -20),
+    'slot_clank': (lambda: take('slot_clank'), -18),
+    'door_slam': (lambda: take('door_slam'), -17),
+    'pipe_knock': (lambda: take('pipe_knock'), -18),
+    'flush': (lambda: take('flush'), -20),
     'cough_pipe':   (lambda: sfx.band(sfx.load(COUGH), 250, 3500), -18),   # Preacher coughing next door, up the pipe (heard about -24)
-    'valve_roar':   (lambda: sfx.hiss(4.0, swells=2) + sfx.throb(4.0, f=55, rate=2.0) * 0.25, -18),   # the chase's boiler-return valve opened
-    'saw_rasp':     (lambda: sfx.rasp(8), -19),
-    'drone_buzz':   (lambda: sfx.buzz(4.5), -18),
-    'camera_servo': (lambda: sfx.servo(), -22),
-    'padlock_snap': (lambda: sfx.snap(), -17),
+    'valve_roar': (lambda: take('valve_roar'), -18),   # the chase's boiler-return valve opened
+    'saw_rasp': (lambda: take('saw_rasp'), -19),
+    'drone_buzz': (lambda: take('drone_buzz'), -18),
+    'camera_servo': (lambda: take('camera_servo'), -22),
+    'padlock_snap': (lambda: take('padlock_snap'), -17),
     'pickup':       (lambda: sfx.chime(), -18),
     'score':        (lambda: sfx.brass([523.3, 659.3, 784.0, 1046.5], 0.09, 0.5), -18),
     'death':        (lambda: sfx.death_sting([329.6, 311.1, 293.7, 277.2]), -16),
     # dialogue is only what people say (owner, Dec 2026): what the narration around a line used to tell, a sound tells
     'radio_sax':    (lambda: radio_sax(), -19),       # Shoes's transistor radio playing: a tinny saxophone phrase
-    'cuffs':        (lambda: cuffs(), -19),           # cuffs on at the slot before the walk to the yard
-    'lighter':      (lambda: lighter(), -20),         # Dunleavy lights his cigarette at the yard gate
-    'paper_tear':   (lambda: paper_tear(), -20),      # Ruiz tears the marker out of his notebook
-    'tray_clank':   (lambda: sfx.clank(0.72, 0.5), -19),   # a tray set down hard on a steel table (the chow hall)
-    'fence_rattle': (lambda: sfx.load(FENCE, 0.1, 1.5), -19),   # a hand on the yard's chain-link (Preacher's fence)
-    'siren_distant': (lambda: siren_distant(), -22),  # the six o'clock count siren, far across the marsh (the ending)
+    'cuffs': (lambda: take('cuffs'), -19),           # cuffs on at the slot before the walk to the yard
+    'lighter': (lambda: take('lighter'), -20),         # Dunleavy lights his cigarette at the yard gate
+    'paper_tear': (lambda: take('paper_tear'), -20),      # Ruiz tears the marker out of his notebook
+    'tray_clank': (lambda: take('tray_clank'), -19),   # a tray set down hard on a steel table (the chow hall)
+    'fence_rattle': (lambda: sfx.load(FENCE, 0.55, 2.05), -19),   # a hand on the yard's chain-link (Preacher's fence)
+    'siren_distant': (lambda: take('siren_distant'), -22),  # the six o'clock count siren, far across the marsh (the ending)
     # sounds for lines that say a thing answers (tools/lint/reactions.mjs: the words never narrate a silent picture)
-    'door_bang':    (lambda: sfx.knock(3, gap=0.24, pitch=0.5), -18),      # a fist on the steel cell door
-    'mirror_rattle': (lambda: sfx.np.concatenate([sfx.clank(2.3, 0.12) * 0.6, sfx.clank(2.0, 0.12) * 0.8, sfx.clank(2.4, 0.3) * 0.5]), -21),   # the shower mirror wobbling on its last screw
-    'cart_squeak':  (lambda: sfx.servo(0.55, 1500, 2100) * 0.8, -21),     # a mop cart's dry wheel across the tiles
-    'steam_hiss':   (lambda: sfx.hiss(1.6, swells=1), -20),               # the tunnel's steam answering back
+    'door_bang': (lambda: take('door_bang'), -18),      # a fist on the steel cell door
+    'mirror_rattle': (lambda: take('mirror_rattle'), -21),   # the shower mirror wobbling on its last screw
+    'cart_squeak': (lambda: take('cart_squeak'), -21),     # a mop cart's dry wheel across the tiles
+    'steam_hiss': (lambda: take('steam_hiss'), -20),               # the tunnel's steam answering back
 }
 
 def radio_sax():
@@ -175,18 +209,20 @@ def effects():
 
 STEPS = {'sandal': 'concrete', 'tile': 'tile', 'brick': 'brick'}   # file prefix: surface (Gus in rubber sandals)
 
+TAKES = {'sandal': 'steps_concrete', 'tile': 'steps_tile', 'brick': 'steps_brick'}   # the recorded walks they're cut from
+
 def steps():
-    """Four footsteps per floor, each slightly different, quiet under the room (-24 LUFS)."""
+    """Four footsteps per floor, cut from a recorded walk in rubber sandals on that floor (round 24; were sfx.footstep()),
+    quiet under the room (-24 LUFS)."""
     os.makedirs('audio/steps', exist_ok=True)
-    for name, surface in STEPS.items():
-        for i in range(1, 5):
-            path = f'audio/steps/{name}_{i}.mp3'
-            sfx.save_short(sfx.footstep(surface, i, weight=1.25), path, lufs=-24)
+    for name in STEPS:
+        for i, x in enumerate(steps_from(TAKES[name]), 1):
+            sfx.save_short(x, f'audio/steps/{name}_{i}.mp3', lufs=-24)
 
 def foley():
     """Combining items (tape and twist) and the cell door's lock between rooms."""
     sfx.save(sfx.twist(), 'audio/combine.mp3', lufs=-18)
-    sfx.save(sfx.clunk(), 'audio/door_clunk.mp3', lufs=-22)
+    sfx.save(take('door_clunk'), 'audio/door_clunk.mp3', lufs=-22)   # the cell door's bolt (an ElevenLabs take, round 24)
 
 def music():
     """Every song file in audio/songs/ to audio/<name>.mp3, mastered to the song's own `loudness` (chiptune.write
@@ -218,7 +254,7 @@ def intro():
     s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
     sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
     # the gate: a chain-link gate rolled shut and a steel slam, far across the water
-    gate = np.concatenate([sfx.load(FENCE, 0.1, 1.2, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
+    gate = np.concatenate([sfx.load(FENCE, 0.6, 1.7, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
     slam = sfx.slam()
     out = np.zeros(len(gate) + len(slam)); out[:len(gate)] += gate; out[int(0.9 * sfx.SR):int(0.9 * sfx.SR) + len(slam)] += slam
     sfx.save(sfx.distant(out), 'audio/intro_gate.mp3', lufs=-24)

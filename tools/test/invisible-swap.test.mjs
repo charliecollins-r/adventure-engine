@@ -56,8 +56,8 @@ test('is one of the validator checks', () => {
 });
 
 test("flags a swap for a near copy (Sully's crouch with a few pixels changed), naming both files", async () => {
-  const { s, file } = await fixture([['sully_charge', join(MARG, 'sully_charge.png')],
-    ['sully_turn', await nearCopy(join(MARG, 'sully_charge.png'), 6)]], 'sully_charge', 'sully_turn');
+  const { s, file } = await fixture([['sully_charge', join(MARG, 'source', 'sully_charge.png')],
+    ['sully_turn', await nearCopy(join(MARG, 'source', 'sully_charge.png'), 6)]], 'sully_charge', 'sully_turn');
   const ws = invisibleSwap.check(s, { file });
   assert.equal(ws.length, 1);
   assert.match(ws[0], /invisible swap: hiding sully_charge and showing sully_turn changes \d\.\d% .*sprites\/sully_charge\.png vs sprites\/sully_turn\.png/);
@@ -65,7 +65,9 @@ test("flags a swap for a near copy (Sully's crouch with a few pixels changed), n
 
 test("passes real swaps: Sully's turned helmet, his hammer lifted (about 5% of a kneeling man), the grouper's lunge", async () => {
   for (const [a, b] of [['sully_charge', 'sully_turn'], ['sully_turn', 'sully_charge'], ['grouper', 'grouper_gape']]) {
-    const { s, file } = await fixture([[a, join(MARG, `${a}.png`)], [b, join(MARG, `${b}.png`)]], a, b);
+    // sully_charge is a build input in sprites/source/ since the Marguerite's round 11
+    const at = (n) => join(MARG, ...(n === 'sully_charge' ? ['source'] : []), `${n}.png`);
+    const { s, file } = await fixture([[a, at(a)], [b, at(b)]], a, b);
     assert.deepEqual(invisibleSwap.check(s, { file }), [], `${a} -> ${b}`);
   }
   // the tap sheet's first frame (the hammer lifted) against the turned crouch it was drawn from
@@ -78,7 +80,7 @@ test("passes real swaps: Sully's turned helmet, his hammer lifted (about 5% of a
 });
 
 test('leaves alone a pair far apart, and accepts a pair by "hidden>shown" with why', async () => {
-  const files = async () => [['a', join(MARG, 'sully_charge.png')], ['b', await nearCopy(join(MARG, 'sully_charge.png'), 6)]];
+  const files = async () => [['a', join(MARG, 'source', 'sully_charge.png')], ['b', await nearCopy(join(MARG, 'source', 'sully_charge.png'), 6)]];
   let f = await fixture(await files(), 'a', 'b', { bx: 400 });
   assert.deepEqual(invisibleSwap.check(f.s, { file: f.file }), []);
   f = await fixture(await files(), 'a', 'b', { extra: { lint: { invisible_swap: { 'a>b': 'a blink, meant to be quiet' } } } });
@@ -86,7 +88,7 @@ test('leaves alone a pair far apart, and accepts a pair by "hidden>shown" with w
 });
 
 test('never reads a sprite outside the adventure folder', async () => {
-  const f = await fixture([['a', join(MARG, 'sully_charge.png')], ['b', join(MARG, 'sully_charge.png')]], 'a', 'b');
+  const f = await fixture([['a', join(MARG, 'source', 'sully_charge.png')], ['b', join(MARG, 'source', 'sully_charge.png')]], 'a', 'b');
   f.s.objects[1].sprite.file = '../../../../etc/passwd';
   writeFileSync(f.file, JSON.stringify(f.s));
   assert.deepEqual(invisibleSwap.check(f.s, { file: f.file }), []);

@@ -1,0 +1,6 @@
+Pixel art sprite sheet of the same man as in the attached picture (Gus: short dark hair going grey at the sides, muscular hairy forearms, orange prison jumpsuit with short sleeves and a dark brown number patch on his back), drawn on exactly the same small pixel grid, outline weight, palette and shading as the attached picture, and at exactly the same scale as the figures there. Four frames in ONE single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background. In every frame he is seen from behind like the back view in the attached picture, his back to the camera, standing in water up to his knees (draw him only down to his knees, cut off level at the knees, with a thin pale ripple line across both legs at the bottom), his left arm hanging at his side:
+Frame 1: both arms hanging at his sides.
+Frame 2: his right hand raised to his right chest pocket, taking out a small white chess king.
+Frame 3: his right arm raised, the elbow bent, the small white chess king held up beside his head.
+Frame 4: his right arm stretched straight up above his head, holding the small white chess king high in his fist.
+Same height and same position for his body in all four frames. No water surface, no background, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.

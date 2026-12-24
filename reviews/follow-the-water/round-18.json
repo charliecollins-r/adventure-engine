@@ -1,0 +1,215 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-22",
+  "commit": "8bc2bbc",
+  "round": 18,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator at 8bc2bbc, on real play (play.cjs --mouse --film) and the full tour.",
+  "average": 9.27,
+  "why": "Red at 9.27: the critic and the player are ready; the designer, director and builder are not. The cave's flame clue doesn't read, the lane chop hits air, some deeds are still told, the water milestone never comes on the direct route, and small blocking and dither faults remain.",
+  "next": [
+    "The cave torch's lean unmistakable (designer).",
+    "The lane chop reaches the tops (director).",
+    "Stage the liana tie and the driftwood kneels; the told-deed lint counts show_object (director, builder).",
+    "met_tito on the name line (designer).",
+    "Blocking at the bananas and the finale; soft puffs for steam and smoke tops (director).",
+    "A drink prompt for the water milestone, partial proof (player).",
+    "An Energy-at-1 nudge (player).",
+    "The croc's turn, the capuchin's flash, the falls death's title (designer, critic).",
+    "play.cjs film rows name the pose (builder)."
+  ],
+  "owner_asks": [
+    "Longer music loops: new ElevenLabs Music takes of about two minutes for the six cues (the jungle, the water, the fig, the opening, the cave, the finale), about 8,000-10,000 credits at the rate Halfmoon's two 36 s takes cost (about 1,000 credits)."
+  ],
+  "since": "round 17 (9.26, five reviewers); its fixes: one portrait under Tito's name line, talking to camera after a pose, the smudge ring off the floor, the boil and the torch shown, the launch on the water, food on the trail.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Ready: the round 17 faults are gone (one portrait, to camera, food in sight). What a hostile viewer still clips: the win card and the falls death share the title 'Follow the Water', and the capuchin's flash never reaches her.",
+      "improvements": [
+        {
+          "title": "A death card with the game's own title",
+          "summary": "The falls death is titled \"Follow the Water\", the win card's title.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Rename the death card, unvoiced.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The capuchin's flash",
+          "summary": "One frame drops the mirror and no flash reaches her.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A white visual_cue flash on her.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.35,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "Ready: fair and generous, but the direct route never drinks the boiled water, so the water milestone is never reached and the meter keeps draining; Energy at 1 gives no prompt; the cave's flame clue is hard to read.",
+      "improvements": [
+        {
+          "title": "The water milestone",
+          "summary": "The direct route never drinks the boiled water; water_solved is never set.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A prompt to drink at the first boil-and-carry beat (partial proof if the logic changes).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Energy at 1/5",
+          "summary": "No nudge when Energy hits 1.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A one-time \"I could eat\" nudge.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.25,
+      "potential": 9.55,
+      "ready": false,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "The cave's puzzle turns on a flame that leans at the passage and stands at the crack, and the two look the same (REAL 065 vs 066); the hover name stays \"Old man\" after he names himself; the croc's \"two knobs turn my way\" shows nothing.",
+      "improvements": [
+        {
+          "title": "The cave clue reads",
+          "summary": "Passage and crack flames look alike.",
+          "where": "adventures/follow-the-water/scripts/build_reactions.py",
+          "fix": "A strongly tilted flame with a streaming tail at the passage, upright at the crack.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tito's hover name",
+          "summary": "Stays \"Old man\" after the name line (046-051).",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "met_tito on the name line.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The croc's turn",
+          "summary": "\"Two knobs turn my way\" shows nothing.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Turned eyes or a ripple V, in code.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.05,
+      "potential": 9.5,
+      "ready": false,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Better, not ready: the lane chop hits air 200 px above the tops; the liana tie and the driftwood kneels are told, the fire full on frame 0; she stands in the creek at the bananas; the launch sits behind her at the finale; the bamboo steam and smoke tops are hard checker dithers; the cave's bottom 12 px is a band of smears and its stream flows out where the words say in; the music loops are 22-30 s over a 40-60 minute game.",
+      "improvements": [
+        {
+          "title": "The lane chop",
+          "summary": "She swings 200 px above the fallen tops (009).",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Stand at the lane's head facing down, a chop that reaches, the tops a visible tangle.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Told deeds",
+          "summary": "The liana tie; the driftwood kneels for the torch and the leaves.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A kneel/reach pose with the deed at its frame; the prop in hand.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Blocking",
+          "summary": "In the creek at the bananas (017); the launch behind her at the finale.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Gravel spot; separate marks.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Dithered steam and smoke tops",
+          "summary": "Hard checker dithers.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py, build_adventure.py",
+          "fix": "Round puffs like the signal smoke.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Cave painting",
+          "summary": "A smeared bottom band; the stream's direction against the words.",
+          "where": "adventures/follow-the-water/scripts/build_rooms.py, build_adventure.py",
+          "fix": "Blend in code if it holds at 300%; reword unvoiced.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Longer music loops",
+          "summary": "22-30 s loops over a 40-60 minute game.",
+          "where": "adventures/follow-the-water/scripts/make_music.py",
+          "fix": "New ElevenLabs Music takes, about 2 minutes each (the owner's go and credits).",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.3,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Builder, AI Agent",
+      "verdict": "Good tooling; two guards would have caught this round's finds: the told-deed lint passes a deed shown by show_object though she isn't seen doing it, and play.cjs film rows say 'idle' while a pose object plays.",
+      "improvements": [
+        {
+          "title": "told deed counts show_object as not shown",
+          "summary": "A show_object beside the line passes the lint.",
+          "where": "tools/lint/told-deed.mjs",
+          "fix": "Count show_object as not showing her do it.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Film rows name the pose",
+          "summary": "play.cjs --film writes \"idle\" under a pose object.",
+          "where": "tools/playthrough/play.cjs",
+          "fix": "Record the active pose object.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

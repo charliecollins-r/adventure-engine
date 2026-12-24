@@ -1,0 +1,297 @@
+{
+  "adventure": "blackmarsh",
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-22",
+  "commit": "11c706d",
+  "round": 22,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.5 average",
+  "reviewers": "The first five-reviewer panel (owner, Dec 22 2026: critic, player, designer, director with the Polish Lead folded in, builder), a full panel, each running its folded personas' checklists as lenses, on one gathered folder: tour.cjs 77 stops (0 page errors, 0 step errors; six new reaction stops, every death and warning), play.cjs the 162-step route to the marsh with screenshots (one HUD overlap flagged), intro.cjs (every narrator line once and in order; 33.1 s filmed, cut to 31.5 s in the round), script_dump.py, voice.py --report (1,625 of 2,008 lines voiced), the validator's --showcase checklist (20 pass, 0 fail) and route-check (wins, 34 of 34).",
+  "average": 8.82,
+  "why": "Red at 8.82 (round 21, six reviewers: 8.52). Round 21's agent fixes all landed and this round's work lifts every reviewer: every death staged on Gus's own caught and collapse frames (one Gemini sheet, $0.067), every person answering Hand, Talk and items on screen (an engine feature for a catch-all's reaction), the CO's mouth, the tray's click, the Shakedown card, the opening at 31.5 s. Held back by agent work: the stale proof (re-run under way). Ruiz now looks up at Gus on his lines (one Gemini sheet, $0.067). The owner's: the silent route lines and catch-alls after the Dec 30 reset, and a recorded theme and dawn cue.",
+  "ceiling": {
+    "without_owner": 9.0,
+    "with_owner": 9.4,
+    "note": "Agent work left (the proof, Ruiz looking up, small polish) reaches about 9.0. The road to 9.5 runs through the voices and the recorded score."
+  },
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.3,
+      "ready": false,
+      "verdict": "Still the best-written game on the engine, and the screenshots a skeptic used last round are gone: every death now shows who caught Gus or what dropped him before its card (hands up, cuffed, buckling, flat), and the people answer on screen (Tank stops chewing to glare, Shoes waves the ladle, the crow, the CO's mouth). What a skeptic still has: the silent key chow lines and the silent catch-alls in an otherwise voiced game, a chiptune score, and Ruiz answering his ledger instead of Gus (lens: AI Skeptic).",
+      "improvements": [
+        {
+          "title": "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls",
+          "summary": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "where": "audio/voice/, scripts/voice_cues.json, scripts/install_voice.py; route lines at route steps 72, 90, 92",
+          "fix": "After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
+          "detail": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\"",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the first chow, where Tank's silent lines play",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/094.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the cell evening the slip arrives (silent narration)",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/090.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report."
+        },
+        {
+          "title": "Owner ask: a recorded main theme and a dawn cue",
+          "summary": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder.",
+          "where": "audio/music_cell.mp3 (default), audio/music_dawn.mp3 (the marsh), audio/music_escape.mp3 (the chase)",
+          "fix": "Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "detail": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder. Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note.",
+          "prompt_label": "Prompt (music)",
+          "attach": [
+            {
+              "label": "Where the theme plays: the cell by day",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/cell-evening.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the dawn cue lands: the marsh",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/win-marsh.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
+        },
+        {
+          "title": "Ruiz looks up when he talks",
+          "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
+          "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "gain": "0.1",
+          "effort": "S",
+          "needs_owner": false,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "Fair and warned: the bunk says what tonight and tomorrow hold, every death is warned and now shown, the route wins at 34 of 34 (route-check, and play.cjs to the marsh in the browser), the chow day reaches the hall 13 ways. A wrong item now gets a visible reaction from the person even where its line is a caption. Holding it under 9: the proof is stale on every segment until the re-run, and a few key lines are still read rather than heard (lens: Adventure Veteran).",
+      "improvements": [
+        {
+          "title": "Re-run the soft-lock proof: all six segments are stale",
+          "summary": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "where": "scripts/make.py prove (scripts/proof-cache.json)",
+          "fix": "Run make.py prove detached once the machine has the memory (the big queue wants an 11 GB heap); record the result in docs/HISTORY.md.",
+          "detail": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "gain": "0.1",
+          "effort": "M (hours of machine time)",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls",
+          "summary": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "where": "audio/voice/, scripts/voice_cues.json, scripts/install_voice.py; route lines at route steps 72, 90, 92",
+          "fix": "After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
+          "detail": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\"",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the first chow, where Tank's silent lines play",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/094.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the cell evening the slip arrives (silent narration)",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/090.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 8.8,
+      "potential": 9.3,
+      "ready": false,
+      "verdict": "The arc is tight and its setups pay off, and the world now answers: every person has a reaction for Hand, Talk and the items, each room has a creature with a job, the middle days have their beats, and the deaths teach by showing the catch. The engagement curve still sags a little in the bunk-door-slot loop of the middle days, and the score never lifts at the moments it should (lens: World Builder).",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded main theme and a dawn cue",
+          "summary": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder.",
+          "where": "audio/music_cell.mp3 (default), audio/music_dawn.mp3 (the marsh), audio/music_escape.mp3 (the chase)",
+          "fix": "Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "detail": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder. Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note.",
+          "prompt_label": "Prompt (music)",
+          "attach": [
+            {
+              "label": "Where the theme plays: the cell by day",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/cell-evening.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the dawn cue lands: the marsh",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/win-marsh.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
+        },
+        {
+          "title": "Ruiz looks up when he talks",
+          "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
+          "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "gain": "0.1",
+          "effort": "S",
+          "needs_owner": false,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.7,
+      "potential": 9.3,
+      "ready": false,
+      "verdict": "The staging gap is closed: the deaths are staged on Gus's own frames (cuffed at the door, flat in the steam, buckling at the light), the Shakedown shows him cuffed by his bunk (fixed this round: the wake laid him back down and the card showed him idle), the opening plays in 31.5 s filmed with a hard cut on the slam. At 200% the frames hold: feet on the floor, the tray clickable whole (fixed this round), the CO's mouth moving (fixed this round). Held down by the chiptune score under the dawn release, a few silent lines, Ruiz's barely-there look up, and the ☰ button on the verb chip (lenses: Art and Sound, Polish Lead).",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded main theme and a dawn cue",
+          "summary": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder.",
+          "where": "audio/music_cell.mp3 (default), audio/music_dawn.mp3 (the marsh), audio/music_escape.mp3 (the chase)",
+          "fix": "Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "detail": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder. Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note.",
+          "prompt_label": "Prompt (music)",
+          "attach": [
+            {
+              "label": "Where the theme plays: the cell by day",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/cell-evening.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the dawn cue lands: the marsh",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/win-marsh.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
+        },
+        {
+          "title": "Ruiz looks up when he talks",
+          "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
+          "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
+          "gain": "0.1",
+          "effort": "S",
+          "needs_owner": false,
+          "status": "done"
+        },
+        {
+          "title": "The ☰ button sits on the verb chip",
+          "summary": "play.cjs's overlap check caught the ☰ menu button drawn over the verb label (34x11 px, shot 104) at the top right.",
+          "where": "client/src/components/AdventurePlayer.tsx (shared player HUD; not Blackmarsh)",
+          "fix": "Give the verb chip and the ☰ button their own slots in the HUD row (the engine owner: shared code).",
+          "detail": "play.cjs's overlap check caught the ☰ menu button drawn over the verb label (34x11 px, shot 104) at the top right.",
+          "gain": "0.05",
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls",
+          "summary": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "where": "audio/voice/, scripts/voice_cues.json, scripts/install_voice.py; route lines at route steps 72, 90, 92",
+          "fix": "After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
+          "detail": "10 of 219 lines on the winning route are silent, among them the first chow's key lines (the step-down slip, Dunleavy's \"That's not a question, first night\", Tank's three lines about Ruiz and the guards on his books). 78 catch-alls and 18 combination misses are captions: since this round each person's catch-all plays a reaction on screen, but the line itself is still silent in a game that is 80% voiced.",
+          "gain": 0.25,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\"",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the first chow, where Tank's silent lines play",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/094.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the cell evening the slip arrives (silent narration)",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/090.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "A clean showcase that grew the engine the right way: a fallback line's `react` (a catch-all with its own reaction, in the schema and the docs), every death staged with the hero's own `sprite_set` steps, one reactions part with a lint that holds lines to what is drawn (`reactions_strict`), 0 validator errors, check --strict green, the pack back under budget at 29.8 MB. Held down by the stale proof and a few accepts that wait on voice batches (lens: AI Agent).",
+      "improvements": [
+        {
+          "title": "Re-run the soft-lock proof: all six segments are stale",
+          "summary": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "where": "scripts/make.py prove (scripts/proof-cache.json)",
+          "fix": "Run make.py prove detached once the machine has the memory (the big queue wants an 11 GB heap); record the result in docs/HISTORY.md.",
+          "detail": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "gain": "0.1",
+          "effort": "M (hours of machine time)",
+          "needs_owner": false
+        },
+        {
+          "title": "Say what each death card repeats less",
+          "summary": "Two voiced death cards say a word three times ('thought' in Extended Stay; cornbread and Tank in Food Fight), accepted by the end-card lint until a re-record.",
+          "where": "scripts/parts/cell.py, chow_hall.py; audio/voice/death_*.mp3",
+          "fix": "Reword both with the next narrator batch (David) after the Dec 30 reset; owner go on the credits.",
+          "detail": "Two voiced death cards say a word three times ('thought' in Extended Stay; cornbread and Tank in Food Fight), accepted by the end-card lint until a re-record.",
+          "gain": "0.05",
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    }
+  ],
+  "next": [
+    "Agent: re-run the soft-lock proof, all six segments (player, builder; about +0.1)",
+    "Shared: the ☰ button over the verb chip in the HUD (director)",
+    "Owner: the route lines and catch-alls voiced after the Dec 30 reset; a recorded theme and dawn cue"
+  ],
+  "owner_asks": [
+    "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls: After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text). Prompt: Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\" Then: Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report.",
+    "Owner ask: a recorded main theme and a dawn cue: Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced. Prompt: Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note. Then: Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
+  ]
+}

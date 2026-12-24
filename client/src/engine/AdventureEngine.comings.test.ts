@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdventureEngine } from './AdventureEngine';
 import type { Adventure } from './types';
-import { leaveVerbs, runPoints, runSeconds, runSprite, RUN_MAX_POINTS, RUN_MAX_SECONDS } from './comings';
+import { leaveVerbs, leaveWith, LEAVE_MAX_WITH, runPoints, runSeconds, runSprite, RUN_MAX_POINTS, RUN_MAX_SECONDS } from './comings';
 import { stateHash } from '../coop/stateHash';
 
 const sprite = { file: 'sprites/toucan.png', frame_width: 40, frame_height: 30, columns: 2, rows: 1, frame_rate: 4, scale: 2 };
@@ -129,6 +129,47 @@ describe('object.enter and object.leave (coming and going, presentation only)', 
     expect(e.isAway('toucan')).toBe(true);
     e.restore(yard);
     expect(e.isAway('toucan')).toBe(false);
+  });
+
+  it('leave.with sends a pair off together, each on its own path, and both are back the next visit', () => {
+    const pair = (with_: unknown) => {
+      const a = adventure({ leave: { path: [[900, 300]], seconds: 1, with: with_ } });
+      a.views[0].objects.push('toucan2', 'perch');
+      a.objects.push(obj('toucan2', [{ verb: 'look', when: [], then: [say('Another.')] }],
+        { position: { x: 740, y: 410 }, leave: { path: [[960, 310]], seconds: 1.4, with: ['toucan'] } }) as never,
+        obj('perch', [{ verb: 'look', when: [], then: [say('A perch.')] }]) as never);
+      return new AdventureEngine(a);
+    };
+    const e = pair(['toucan2', 'toucan', 'toucan2', 'perch', 'nobody', 7]);
+    e.interact('to_canopy', 'move');
+    vi.advanceTimersByTime(2000);
+    const hash = stateHash(e.snapshot());
+    e.interact('toucan', 'hand');
+    expect(e.isAway('toucan')).toBe(true);
+    expect(e.isAway('toucan2')).toBe(true);
+    expect(e.isAway('perch')).toBe(false);           // no leave of its own: it stays put
+    const runs = e.getObjectMoves();
+    expect(runs.map((r) => r.object.id).sort()).toEqual(['toucan', 'toucan2']);
+    expect(runs.find((r) => r.object.id === 'toucan2')?.path).toEqual([{ x: 740, y: 410 }, { x: 960, y: 310 }]);
+    expect(runs.find((r) => r.object.id === 'toucan2')?.seconds).toBe(1.4);
+    expect(stateHash(e.snapshot())).toBe(hash);
+    e.interact('to_yard', 'move');
+    e.interact('to_canopy', 'move');
+    expect(e.isAway('toucan')).toBe(false);
+    expect(e.isAway('toucan2')).toBe(false);
+    // an object in another room is never sent off from this one; nothing goes under immediateDelays
+    expect(leaveWith({ with: ['b', 'a', 'b', '', 3 as unknown as string] }, 'a')).toEqual(['b']);
+    expect(leaveWith({ with: 'b' as unknown as string[] }, 'a')).toEqual([]);
+    expect(leaveWith({ with: Array.from({ length: 20 }, (_, i) => `o${i}`) }, 'a')).toHaveLength(LEAVE_MAX_WITH);
+    const far = pair(['to_canopy']);
+    far.interact('to_canopy', 'move');
+    far.interact('toucan', 'hand');
+    expect(far.isAway('to_canopy')).toBe(false);
+    const s = pair(['toucan2']);
+    s.immediateDelays = true;
+    s.interact('to_canopy', 'move');
+    s.interact('toucan', 'hand');
+    expect(s.isAway('toucan2')).toBe(false);
   });
 
   it('reads every number defensively (a stranger\'s package): bad points dropped, far ones pulled in, times capped', () => {

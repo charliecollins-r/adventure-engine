@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "181",
-        "label": "lines voiced (of 188)"
+        "n": "184",
+        "label": "lines voiced (of 217)"
       },
       {
         "n": "2",
@@ -57,11 +57,12 @@
     ],
     "play_time": "10-20 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_adventure.py",
     "lint": {
       "locale": "en-US",
+      "pickups": true,
       "clues": {
         "color_lock": "drawing_seen=true"
       },
@@ -2372,6 +2373,31 @@
       }
     ],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
+    "secrets_label": "Attic secrets",
+    "secrets": [
+      {
+        "id": "bedtime",
+        "title": "Night night, Mr. Buttons",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "teddy_said_night",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "back_note",
+        "title": "Grandpa's note on the back",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "drawing_turned",
+            "value": "true"
+          }
+        ]
+      }
+    ],
     "bonus_none": "Secret giggles: none found. Six are still hiding in the attic.",
     "item_tab_pulse": "every",
     "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
@@ -2398,6 +2424,8 @@
       {
         "background": "backgrounds/attic.webp",
         "fade_in": 1.5,
+        "music": "audio/music_attic.mp3",
+        "music_volume": 0.2,
         "camera": {
           "from": {
             "zoom": 2.2,
@@ -2759,8 +2787,8 @@
             "type": "shake",
             "amount": 2,
             "cue": "line:1",
-            "delay": 0.05,
-            "until": 0.3
+            "delay": 0.62,
+            "until": 0.9
           },
           {
             "type": "particles",
@@ -2807,10 +2835,10 @@
             "volume": 0.6
           },
           {
-            "file": "audio/sfx/stair_creak.mp3",
+            "file": "audio/sfx/stair_creak_far.mp3",
             "cue": "line:1",
-            "delay": 3.4,
-            "volume": 0.35
+            "delay": 3.2,
+            "volume": 0.45
           }
         ],
         "lines": [
@@ -2968,15 +2996,33 @@
             "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
           },
           {
+            "file": "sprites/intro_shadow.png",
+            "frame_width": 104,
+            "frame_height": 22,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 0.5,
+            "opacity": 0.85,
+            "size": 0.8835,
+            "at": [705, 625.77],
+            "move": {
+              "to": [488, 641.81],
+              "size": 0.9047,
+              "seconds": 1.67
+            }
+          },
+          {
             "file": "sprites/tilly_walk.png",
             "frame_width": 223,
             "frame_height": 411,
             "columns": 6,
             "frame_rate": 7.5,
             "scale": 0.39,
+            "size": 0.8835,
             "at": [705, 624],
             "move": {
               "to": [488, 640],
+              "size": 0.9047,
               "seconds": 1.67
             },
             "flip": true,
@@ -2993,6 +3039,7 @@
             ],
             "frame_rate": 0,
             "scale": 0.293,
+            "size": 0.9047,
             "at": [488, 640],
             "delay": 1.67,
             "fade": 0.05
@@ -3314,6 +3361,7 @@
         "biscuit_loaf",
         "tilly_sit",
         "tilly_tug",
+        "tilly_unhook",
         "tilly_fish",
         "tilly_climb",
         "tilly_climb_down",
@@ -3321,7 +3369,6 @@
         "biscuit_trot_a",
         "biscuit_trot_b",
         "biscuit_trot_c",
-        "door_rim_front",
         "lantern",
         "wall_lamp",
         "biscuit_peek",
@@ -4108,10 +4155,7 @@
               ],
               "seconds": 1.8,
               "sprite_set": "walk_away",
-              "front": {
-                "object": "door_rim_front",
-                "from_y": 462
-              },
+              "fade_out": 0.9,
               "hide_at_end": true,
               "then": [
                 {
@@ -4151,7 +4195,7 @@
                 },
                 {
                   "object": "biscuit_trot_c",
-                  "seconds": 1.3
+                  "seconds": 1.55
                 }
               ],
               "hide_player": false,
@@ -4198,6 +4242,7 @@
                     },
                     {
                       "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "voice": "audio/voice/win_narr.mp3",
                       "narrator": true
                     }
                   ]
@@ -4226,10 +4271,7 @@
               ],
               "seconds": 1.8,
               "sprite_set": "walk_away",
-              "front": {
-                "object": "door_rim_front",
-                "from_y": 462
-              },
+              "fade_out": 0.9,
               "hide_at_end": true,
               "then": [
                 {
@@ -4269,7 +4311,7 @@
                 },
                 {
                   "object": "biscuit_trot_c",
-                  "seconds": 1.3
+                  "seconds": 1.55
                 }
               ],
               "hide_player": false,
@@ -4316,6 +4358,7 @@
                     },
                     {
                       "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "voice": "audio/voice/win_narr.mp3",
                       "narrator": true
                     }
                   ]
@@ -4882,29 +4925,52 @@
               "voice": "audio/voice/rocking_horse_2n.mp3"
             },
             {
-              "type": "add_item",
-              "item": "yoyo"
-            },
-            {
-              "type": "set_state",
-              "object": "rocking_horse",
-              "state": "no_yoyo"
-            },
-            {
-              "type": "set_animation",
-              "object": "rocking_horse",
-              "value": ""
-            },
-            {
-              "type": "hide_object",
-              "object": "yoyo_on_horse"
-            },
-            {
-              "type": "add_score",
-              "id": "yoyo",
-              "points": 2
+              "type": "traverse",
+              "path": [
+                [524.8, 549]
+              ],
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "tilly_unhook",
+                      "seconds": 1.3,
+                      "at_frame": 1,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "yoyo"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "rocking_horse",
+                          "state": "no_yoyo"
+                        },
+                        {
+                          "type": "set_animation",
+                          "object": "rocking_horse",
+                          "value": ""
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "yoyo_on_horse"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "yoyo",
+                          "points": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -7073,37 +7139,6 @@
       "layer": "floor"
     },
     {
-      "id": "door_rim_front",
-      "name": "The round door's brass rim, in front of Tilly as she steps through",
-      "description": "The round door's brass rim, in front of Tilly as she steps through.",
-      "position": {
-        "x": 355.8,
-        "y": 478.1
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/door_rim_front.png",
-        "frame_width": 308,
-        "frame_height": 225,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.6977,
-        "pass_through": true,
-        "grain": false
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "front"
-    },
-    {
       "id": "top_spin",
       "name": "The spinning top, spinning",
       "description": "The spinning top, spinning.",
@@ -7582,6 +7617,38 @@
       "initially_visible": false
     },
     {
+      "id": "tilly_unhook",
+      "name": "Tilly unhooking the yo-yo",
+      "description": "Tilly unhooking the yo-yo.",
+      "position": {
+        "x": 524.8,
+        "y": 549
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_tug.png",
+        "frame_width": 340,
+        "frame_height": 561,
+        "columns": 18,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.224,
+        "pass_through": true,
+        "flip": true,
+        "sequence": [0, 3],
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "tilly_fish",
       "name": "Tilly fishing in the crack",
       "description": "Tilly fishing in the crack.",
@@ -7679,8 +7746,8 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 606.7,
-        "y": 676.9
+        "x": 602.3,
+        "y": 676.3
       },
       "size": {
         "width": 10,
@@ -7692,8 +7759,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_b.png",
-        "frame_width": 578,
-        "frame_height": 302,
+        "frame_width": 593,
+        "frame_height": 308,
         "columns": 11,
         "rows": 1,
         "frame_rate": 8,
@@ -7710,8 +7777,8 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 433.2,
-        "y": 548.7
+        "x": 428.0,
+        "y": 545.3
       },
       "size": {
         "width": 10,
@@ -7723,9 +7790,9 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_c.png",
-        "frame_width": 257,
-        "frame_height": 268,
-        "columns": 8,
+        "frame_width": 237,
+        "frame_height": 263,
+        "columns": 10,
         "rows": 1,
         "frame_rate": 8,
         "scale": 0.5,

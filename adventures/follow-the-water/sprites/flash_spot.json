@@ -1,0 +1,9 @@
+{
+  "file": "sprites/flash_spot.png",
+  "frame_width": 11,
+  "frame_height": 8,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

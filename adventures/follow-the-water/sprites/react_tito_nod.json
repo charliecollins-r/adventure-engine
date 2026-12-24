@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_tito_nod.png",
+  "frame_width": 57,
+  "frame_height": 61,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "loop": false
+}

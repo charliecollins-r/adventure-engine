@@ -9,14 +9,17 @@
 // opening on timers needs longer, or its lines land on every picture). A stop's own "settle" overrides it.
 // tour.json defaults to adventures/<id>/scripts/playthrough/tour.json; its format is in tools/playthrough/README.md.
 // In short, a list of stops: { "name": "cell-night", "effects": [ ...engine effects that set the state... ],
-//   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
+//   "steps": [ ...play.cjs-style interact/combine/choose/examine/keypad steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
+//   "opening": true (the stop shoots the opening while it plays: by default every stop waits, after the settle, until
+//   the opening's lines, poses and walks are done, skipping the lines as a player's Space does),
 //   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true or seconds (wait, up to 90 s or that many in all, while a voice still plays or a line is
 //   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
 //   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
+//   (an expect may also say "in_front": [["cat_eating", "chair"]]: where the two sprites overlap, the first is on top)
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float" }
 //   (checked at the moment
@@ -34,7 +37,8 @@
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
-//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor),
+//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
+//   item step and no "clicks" key is a warning: say true, or false where a click can't reach it),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -43,6 +47,7 @@
 //   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted),
+//   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -171,6 +176,7 @@ async function main(argv) {
   const { title, dir } = adventureInfo(id);
   const adventure = JSON.parse(fs.readFileSync(path.join(dir, 'adventure.json'), 'utf8'));
   const skips = [].concat(adventure.setting?.dev_skip || []);
+  let openingRests;   // undefined until a stop has waited for the opening; false: it never rests, don't wait again
   const sprited = new Set((adventure.objects || []).filter((o) => o.sprite).map((o) => o.id));
   fs.mkdirSync(out, { recursive: true });
 
@@ -192,6 +198,11 @@ async function main(argv) {
       const m = `${stop.name}: a ${kind} stop with no "expect" (add ${NEEDS[kind]}), so nothing proves the picture shows it`;
       if (strict) stepErrors.push(m); else warnings.push(m);
     }
+    // the Marguerite's round 15 (the builder: a stop's Hand on the puffer was shot with her across the room, since the
+    // step ran on the engine): a stop with a Hand or item step says how it plays, clicks or not
+    if (stop.clicks === undefined && (stop.steps || []).some((st) => st?.do === 'interact' && (st.verb === 'hand' || st.verb === 'use_item'))) {
+      warnings.push(`${stop.name}: a Hand or item step played on the engine, so the shot shows the hero wherever the state left him, not at his stand spot: set "clicks": true (or "clicks": false where a click can't reach it)`);
+    }
     // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
     // unless the stop asks for them ("tips": true)
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
@@ -208,6 +219,18 @@ async function main(argv) {
     if (!stop.fade && !(stop.settle === 0)) {
       await page.waitForFunction(() => !document.querySelector('[data-eye-open], [data-wake-hold]'), null, { timeout: 15000 })
         .catch(() => warnings.push(`${stop.name}: the opening's wake was still on screen after 15 s`));
+    }
+    // a spoken or staged opening (lines said in turn with input locked, a wake pose, a walk-in) is still playing after
+    // the settle. A stop that looks or clicks would act while it runs, which no player can; a stop that jumps to a
+    // state drops the opening's timed work but not the pose it had reached: either way the shot shows the hero still
+    // in the opening's pose (Halfmoon's round 18: Amos asleep at the table under a later line, and waking in his
+    // chair with the cat already fed). So every stop first lets the opening come to rest, skipping its lines as a
+    // player's Space does (the poses and walks still take their time). A stop that shoots the opening itself says
+    // "settle": 0, "fade": true or "opening": true. An opening that never rests (a looping delay) is waited for once.
+    if (!stop.fade && stop.settle !== 0 && !stop.opening && openingRests !== false) {
+      const rested = await idle(page, { maxMs: 25000, onPoll: () => page.keyboard.press('Space').catch(() => {}) });
+      if (!rested && openingRests === undefined) warnings.push(`${stop.name}: the opening had not come to rest after 25 s; stops are shot without waiting for it`);
+      openingRests = rested;
     }
     const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
     const before = await subsNow();   // a line already on screen from the load can't count as this stop's
@@ -262,7 +285,12 @@ async function main(argv) {
           else if (s.do === 'combine') e.combineItems(s.a, s.b);
           else if (s.do === 'examine') e.examineItem(s.item, s.verb || 'look');
           else if (s.do === 'back') e.navigateBack();
-          else if (s.do === 'choose') {
+          // a keypad the stop's effects opened: its keys entered as a player presses them (submitted every code length)
+          else if (s.do === 'keypad') {
+            const w = e.getActiveWidget(); if (!w) { bad.push('no keypad is open'); continue; }
+            const sol = w.config?.solution; const len = (typeof sol === 'string' ? sol.split('') : sol ?? []).length || s.keys.length;
+            for (let i = 0; i + len <= s.keys.length && e.getActiveWidget(); i += len) e.submitWidget(s.keys.slice(i, i + len).map(String));
+          } else if (s.do === 'choose') {
             const d = e.getDialogue();
             const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase())) : -1;
             if (i >= 0) e.selectDialogueChoice(i); else bad.push(`no choice containing "${s.label}"`);
@@ -402,6 +430,34 @@ async function main(argv) {
         const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
         if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
       }
+      // frames: {object: frame or [frames]}: the sheet column the sprite shows at the shot (a reaction played by
+      // play_animation `frames`: the crab's claws up, Sully pointing), read off the drawn element's data-frame
+      for (const [oid, want] of Object.entries(ex.frames || {})) {
+        const got = await page.evaluate((id) => {
+          const n = document.querySelector(`[data-frame][data-object-id="${id}"], [data-sprite-object="${id}"]`);
+          return n ? Number(n.getAttribute('data-frame')) : null;
+        }, oid);
+        const ok = Array.isArray(want) ? want.includes(got) : got === want;
+        if (!ok) miss.push(`expect: ${oid} shows frame ${got === null ? '(not drawn)' : got}, expected ${JSON.stringify(want)}`);
+      }
+      // in_front: [[a, b], …]: where sprite a's and sprite b's boxes overlap, a is the one drawn on top (the browser's
+      // own answer, elementsFromPoint), so a chair can't be drawn over the cat eating beside it
+      for (const [a, b] of ex.in_front || []) {
+        const why = await page.evaluate(([a, b]) => {
+          const el = (id) => document.querySelector(`[data-frame][data-object-id="${id}"], [data-sprite-object="${id}"]`);
+          const A = el(a), B = el(b);
+          if (!A || !B) return `${!A ? a : b} is not drawn`;
+          const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+          const x0 = Math.max(ra.left, rb.left), x1 = Math.min(ra.right, rb.right), y0 = Math.max(ra.top, rb.top), y1 = Math.min(ra.bottom, rb.bottom);
+          if (x1 <= x0 || y1 <= y0) return null;   // they don't overlap: nothing to be behind
+          const saved = [A, B].map((n) => n.style.pointerEvents);
+          A.style.pointerEvents = B.style.pointerEvents = 'auto';
+          const first = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).find((n) => n === A || n === B || A.contains(n) || B.contains(n));
+          [A, B].forEach((n, i) => { n.style.pointerEvents = saved[i]; });
+          return first && (first === A || A.contains(first)) ? null : `${b} is drawn over ${a}`;
+        }, [a, b]);
+        if (why) miss.push(`expect: in_front: ${why}`);
+      }
       return miss;
     };
     let miss;
@@ -428,6 +484,10 @@ async function main(argv) {
       await freeze();
       miss = await missed();
     }
+    // every picture on the page loaded: an <img> whose src just changed keeps drawing the old picture until the new
+    // one arrives, so a stop that changes room and shoots at once (capture "on_expect") showed the new room's pose
+    // over the old room's painting (Follow the Water's bamboo chop over the crash, round 17)
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
     const file = `${stop.name}.png`;
     const shot = await page.screenshot({ path: path.join(out, file) });
     // a near-black frame shows nothing to judge (a fade caught mid-way, a dark room no light reached) unless the stop

@@ -15,13 +15,14 @@ loop is seamless and the engine moves nothing (no state: the soft-lock search an
 Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/jacks.png        a school of five jacks crossing a 120-pixel beat and back
     sprites/angelfish.png    an angelfish on a 64-pixel beat
+    sprites/angelfish_port.png  the same angelfish on a 14-pixel beat, inside the stair hall's porthole (round 17)
     sprites/parrotfish.png   a parrotfish on an 80-pixel beat
     sprites/barracuda.png    a barracuda hanging on a 40-pixel beat, slow
     sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
     sprites/lobster.png      still, in its corner (the purser's tenant reads it too: build_tenants.py)
     sprites/source/octopus.png  the reef sheet's octopus (unused since round 8: build_tenants.py draws the galley's in code)
-    sprites/scorpionfish.png the hold's crate-top scorpionfish (still)
-    sprites/moray.png        the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
+    sprites/source/scorpionfish.png the hold's crate-top scorpionfish (still)
+    sprites/source/moray.png the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
     sprites/moray_lunge.png  the same moray at full stretch, jaws open (the warning and the death)
 """
 import os, sys
@@ -88,7 +89,49 @@ def read(piece, cells_wide):
 EEL, _, SCORP, _, ANGEL, _, PARROT, BARRACUDA, JACK_TAIL, JACK, LOBSTER, JELLY, OCTO = range(13)
 eel = read(pieces[1], 34)                  # the moray without the drawn box, head right, jaws open
 scorp = read(pieces[2], 17)
-angel = read(pieces[4], 12)
+angel = read(pieces[4], 16)
+
+
+def angel_fins(f):
+    """Round 14 (the director: a dark spotted ball by her glove in the dining saloon): the drawn angelfish read as a disc
+    at its size, so its French-angel outline is drawn on in code, facing right: a square tail with a yellow rim behind
+    the body, the long dorsal and anal filaments trailing back past it, and the yellow ring round the eye, all in the
+    sheet's own black and yellow (whole game pixels)."""
+    al = f[..., 3] > 0
+    ys, xs = np.where(al)
+    dark = np.median(f[al & (f[..., :3].astype(int).sum(2) < 200)][:, :3], axis=0).astype(np.uint8)
+    yel = np.array([226, 196, 60], np.uint8)
+    h, w = f.shape[:2]
+    c = np.zeros((h + 6, w + 6, 4), np.uint8)
+    c[3:3 + h, 5:5 + w] = f
+    cy = 3 + (ys.min() + ys.max()) // 2
+    back = 5 + xs.min()
+    def dot(x, y, col):
+        c[y, x, :3] = col
+        c[y, x, 3] = 255
+    for dx in range(1, 5):                 # the tail: a fan widening backwards, its trailing edge yellow
+        for dy in range(-(1 + dx // 2), 2 + dx // 2):
+            dot(back - dx, cy + dy, yel if dx == 4 else dark)
+    fx = back + 5                          # the filaments: from the body's edge a third along, trailing past the tail
+    col = c[:, fx, 3] > 0
+    top, bot = np.where(col)[0].min(), np.where(col)[0].max()
+    for k in range(1, 9):
+        x, rise = fx - k, (k + 1) // 3
+        for y, side in ((top - rise, -1), (bot + rise, 1)):
+            if not c[y, x, 3]:
+                dot(x, y, yel if k == 8 else dark)
+            if side < 0 and k < 4 and not c[y + 1, x, 3]:
+                dot(x, y + 1, dark)         # the fin's root, filled down to the body
+            if side > 0 and k < 4 and not c[y - 1, x, 3]:
+                dot(x, y - 1, dark)
+    ex = 5 + xs.max() - 3                  # the eye: a yellow ring with a dark pupil
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        dot(ex + dx, cy - 1 + dy, yel)
+    dot(ex, cy - 1, (12, 12, 20))
+    return S.crop_to_content(c)
+
+
+angel = angel_fins(angel)
 parrot = read(pieces[6], 15)
 barracuda = read(pieces[7], 34)
 jack = read(union(pieces[8], pieces[9]), 7)
@@ -130,6 +173,9 @@ def swim(fish, beat, step=2, school=((0, 0),), name=None, fps=6):
 
 swim(jack, 120, 3, school=((0, 0), (9, -4), (10, 5), (19, 0), (4, 9)), name='jacks', fps=6)
 swim(angel, 64, 2, name='angelfish', fps=5)
+# round 17 (the polish lead: across the stair hall's porthole it swam out over the brass rim): a short swim that stays
+# inside the glass, about 50 game units across
+swim(angel, 14, 1, name='angelfish_port', fps=4)
 swim(parrot, 80, 2, name='parrotfish', fps=5)
 swim(barracuda, 40, 1, name='barracuda', fps=3)
 
@@ -139,7 +185,8 @@ for dy in [0, 0, 1, 2, 3, 4, 5, 5, 6, 6, 5, 5, 4, 3, 2, 1]:
     jf.append(put(canvas(jelly.shape[1], jelly.shape[0] + 7), jelly, 0, 6 - dy))
 S.save_sheet(jf, 'sprites/jelly.png', frame_rate=3, scale=SCALE)
 for name, f in (('lobster', S.mirror(lobster)), ('scorpionfish', scorp)):
-    S.save_sheet([f], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
+    # the scorpionfish is build_reactions.py's input only (the game shows scorpionfish_react): sprites/source/
+    S.save_sheet([f], f"sprites/{'source/' if name == 'scorpionfish' else ''}{name}.png", frame_rate=0, scale=SCALE)
     print(f'{name}: {f.shape[1]}x{f.shape[0]} game px')
 # the octopus is the galley's tenant now (build_tenants.py draws its ink cloud round this)
 os.makedirs('sprites/source', exist_ok=True)
@@ -188,7 +235,7 @@ def moray_frame(n, extra=0):
     return c
 
 
-S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)], 'sprites/moray.png',
+S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)], 'sprites/source/moray.png',
              frame_rate=1.2, scale=SCALE)
 S.save_sheet([moray_frame(eel.shape[1] + LUNGE, LUNGE)], 'sprites/moray_lunge.png', frame_rate=0, scale=SCALE)
 print(f'moray: {W}x{H} game px, the eel {eel.shape[1]}x{EH}')

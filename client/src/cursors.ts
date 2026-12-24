@@ -12,8 +12,12 @@ import { useSyncExternalStore } from 'react';
 import { CURSOR_HOT, cursorSetDef, DEFAULT_CURSOR_SET, type CursorArt, type CursorKind } from './cursorSets';
 import { subscribeCursorChoice, wornCursorSet } from './cursorChoice';
 
-/** One SVG per grid: a path per colour, the shadow first, offset one pixel down and right. */
-export function svgOf(grid: readonly string[], art: Pick<CursorArt, 'palette' | 'shadow'>): string {
+/** The halo of a lit cursor (over a thing the player can click): one warm pixel all round the drawing. */
+export const LIT_HALO = '#fff3c0';
+
+/** One SVG per grid: a path per colour, the shadow first, offset one pixel down and right. `lit` adds a one-pixel
+ *  light halo round the drawing (under it), so the same cursor reads as "lit" with no second set of art. */
+export function svgOf(grid: readonly string[], art: Pick<CursorArt, 'palette' | 'shadow'>, lit = false): string {
   const rows = grid.map((r) => r.replace(/ /g, '').padEnd(16, '.').slice(0, 16));
   const byColour: Record<string, string> = {};
   let shadow = '';
@@ -26,7 +30,17 @@ export function svgOf(grid: readonly string[], art: Pick<CursorArt, 'palette' | 
     });
   });
   const paths = Object.entries(byColour).map(([fill, d]) => `<path fill='${fill}' d='${d}'/>`).join('');
-  return `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 17 17' shape-rendering='crispEdges'><path fill='${art.shadow}' d='${shadow}'/>${paths}</svg>`;
+  let halo = '';
+  if (lit) {
+    const filled = (x: number, y: number) => y >= 0 && y < rows.length && x >= 0 && x < 16 && Object.prototype.hasOwnProperty.call(art.palette, rows[y][x]) && !!art.palette[rows[y][x]];
+    for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) {
+      if (filled(x, y)) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (filled(x + dx, y + dy)) { near = true; break; }
+      if (near) halo += `M${x} ${y}h1v1h-1z`;
+    }
+  }
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 17 17' shape-rendering='crispEdges'><path fill='${art.shadow}' d='${shadow}'/>${halo ? `<path fill='${LIT_HALO}' d='${halo}'/>` : ''}${paths}</svg>`;
 }
 
 const dataUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -42,6 +56,8 @@ export interface CursorSet {
   id: string;
   /** a verb (look, move, hand, talk, auto) → its CSS cursor value */
   verbs: Record<string, string>;
+  /** the same verbs lit (a light halo): shown over a thing the player can click (setting.hover_names) */
+  lit: Record<string, string>;
   /** the use cursor (an item with no picture, or while its picture loads) */
   use: string;
   /** a verb (and 'use') → its image as a data URL, for showing it elsewhere (the verb nudge, co-op cursors) */
@@ -66,11 +82,14 @@ export function cursorSet(id: unknown): CursorSet {
     talk: cursorOf(svgs.talk, CURSOR_HOT.talk, FALLBACK.talk),
   };
   verbs.auto = verbs.hand; // setting.simple_verbs: the one smart click wears the pointing hand
+  const lit: Record<string, string> = Object.fromEntries((['look', 'move', 'hand', 'talk'] as CursorKind[])
+    .map((k) => [k, cursorOf(svgOf(def.art.grids[k], def.art, true), CURSOR_HOT[k], FALLBACK[k])]));
+  lit.auto = lit.hand;
   const icons: Record<string, string> = {
     look: dataUrl(svgs.look), move: dataUrl(svgs.move), hand: dataUrl(svgs.hand), talk: dataUrl(svgs.talk), use: dataUrl(svgs.use),
   };
   icons.auto = icons.hand;
-  const set: CursorSet = { id: def.id, verbs, use: cursorOf(svgs.use, CURSOR_HOT.use, FALLBACK.use), icons, svgs };
+  const set: CursorSet = { id: def.id, verbs, lit, use: cursorOf(svgs.use, CURSOR_HOT.use, FALLBACK.use), icons, svgs };
   rendered.set(def.id, set);
   return set;
 }

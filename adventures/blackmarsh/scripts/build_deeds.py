@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Gus doing what his lines say (the independent panel's round 24: a deed told over him standing idle, facing us).
+Each sheet is cut, in whole game pixels, from frames he already has (the saw from its own edit of the room).
+
+- sprites/gus_kneel_reach.png  kneeling at the bowl (gus_kneel_bail's spot), three frames: hands at his knees, an arm
+  out behind the bowl (the bail frame with its cup taken out of his hand), back. The mirror goes in, or comes out, on
+  the middle frame.
+- sprites/gus_saw.png          kneeling at the grille from behind, sawing (Gus's second drawing, Dec 22 2026: one
+  Gemini edit of the cell, sprites/raw/gus_v2_saw_grille_raw.png, cut out on the room's grid by build_bed_poses.py),
+  four frames: the blade on the bars, drawn back, on, back.
+- sprites/gus_lift.png         kneeling at the grille (gus_saw's spot), two frames: hands on it (the saw's frame
+  without the blade), then the same a pixel higher as it comes out of its hole.
+- sprites/gus_crouch_down.json a sprite set on the crouch (gus_crouch.png as drawn, two frames: the second a pixel
+  lower, as his hands close): the hair out of the shower drain, wherever he crouches.
+- sprites/gus_saw_up.png       the padlock in the pipe chase, sawn from in front of the gate with his back to us:
+  take_up's closed fist with the wrapped blade across it, and the stroke (the raised arm two pixels left). The lock
+  hangs above the floor's far edge, out of a standing reach side-on.
+- sprites/valve_chain.png      a chain hanging from the left-hand valve wheel to hand height (a chain-wheel operator,
+  as boiler rooms have for a wheel out of reach): the painted wheel sits high on the wall, past the floor's edge, so
+  no reach of his could touch it. He hauls the chain on his take frames (reach, pull back), twice.
+
+    python3 adventures/blackmarsh/scripts/build_deeds.py
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
+sys.path.insert(0, HERE)
+from advkit import sprites as S  # noqa: E402
+
+os.chdir(os.path.join(HERE, ".."))
+
+
+def frames(name, n):
+    a = np.array(Image.open(f"sprites/{name}.png").convert("RGBA"))
+    w = a.shape[1] // n
+    return [a[:, i * w:(i + 1) * w].copy() for i in range(n)]
+
+
+def take_out(c, box):
+    """What he holds inside `box` (x0, y0, x1, y1) taken out of his hand: its pale and grey pixels, and the dark outline
+    round them; his skin, his jumpsuit and his own outline next to skin stay."""
+    from scipy import ndimage
+    x0, y0, x1, y1 = box
+    sub = c[y0:y1, x0:x1]
+    rgb = sub[..., :3].astype(int)
+    al = sub[..., 3] > 0
+    held = al & (((rgb.min(axis=2) > 120) & (rgb.max(axis=2) - rgb.min(axis=2) < 50)) |
+                 ((rgb.max(axis=2) - rgb.min(axis=2) < 22) & (rgb.max(axis=2) > 70)))
+    skin = al & (rgb[..., 0] > rgb[..., 2] + 35) & (rgb[..., 0] > 90)
+    ring = ndimage.binary_dilation(held, iterations=1) & al & ~skin & (rgb.max(axis=2) < 70)
+    ring &= ~ndimage.binary_dilation(skin, iterations=1)
+    sub[held | ring] = 0
+    lab, n = ndimage.label(c[..., 3] > 0)                  # specks the cut left loose
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if (lab[sl] == i).sum() < 12:
+            c[lab == i] = 0
+    return c
+
+
+def shift(c, dy):
+    """The cell moved `dy` rows (negative: up), the vacated rows clear."""
+    out = np.zeros_like(c)
+    if dy < 0:
+        out[:dy] = c[-dy:]
+    else:
+        out[dy:] = c[:c.shape[0] - dy]
+    return out
+
+
+CUP = (74, 58, 93, 75)           # gus_kneel_bail frame 1: the cup in his hand (x0, y0, x1, y1)
+
+
+GRILLE_RAW = "backgrounds/raw/cell_day_raw.webp"            # the cell as drawn (Dec 19 2026), the grille in it
+GRILLE_EDIT = "sprites/raw/gus_v2_saw_grille_raw.png"       # Gus kneeling at it, sawing (a Gemini edit of the room)
+GRILLE_KEEP = (520, 360, 880, 720)                          # where in raw px he can be
+BLADE_CELLS = (186, 176, 226, 206)                          # game px (x0, y0, x1, y1): the blade out of his fist
+STROKE = (3, -2)                                            # the blade drawn back along itself, game px
+
+
+def grille_saw():
+    """Gus sawing at the grille, from behind (Gus's second drawing, Dec 22 2026): one Gemini edit of the room, lined
+    up on it and cut out on its grid by build_bed_poses.py (the way the bunk poses are), so his hands are on the grille
+    where it is painted. The cut drops grey low down (the bunk, a shadow), so the blade's steel is put back: the cells
+    in BLADE_CELLS the edit changed, joined to him, with their outline. The stroke: the fist and blade drawn three
+    pixels back along the blade (up and to the right), then forward again. Returns the frames and the anchor."""
+    import build_bed_poses as BP
+    from scipy import ndimage
+    raw = np.asarray(Image.open(GRILLE_RAW).convert("RGB"))
+    full = BP.line_up(raw, np.asarray(Image.open(GRILLE_EDIT).convert("RGB")))
+    spr, (ax, ay) = BP.cut(raw, full, GRILLE_KEEP)
+    sx, sy, ox, oy = BP.grid_of(raw)
+    room, new = (BP.sample(x, sx, sy, ox, oy).astype(int) for x in (raw, full))
+    diff = np.abs(room - new).sum(2)
+    h, w = spr.shape[:2]
+    l, b = int(round(ax / 2 - w / 2)), int(round(ay * 270 / 720))
+    t = b - h
+    x0, y0, x1, y1 = BLADE_CELLS
+    blade = np.zeros(diff.shape, bool)
+    blade[y0:y1, x0:x1] = diff[y0:y1, x0:x1] > 70
+    lab, _ = ndimage.label(blade)
+    sizes = ndimage.sum(blade, lab, range(1, lab.max() + 1))
+    blade = np.isin(lab, 1 + np.flatnonzero(sizes >= 4))     # the strip (it breaks where the steel meets grey wall)
+    blade |= ndimage.binary_dilation(blade) & (diff > 40) & (new.mean(2) < 80)   # its dark edge
+    # the sprite grown to take the blade in
+    L, T = min(l, x0), min(t, y0)
+    R, B_ = max(l + w, x1), b
+    out = np.zeros((B_ - T, R - L, 4), np.uint8)
+    out[t - T:t - T + h, l - L:l - L + w] = spr
+    body = out.copy()
+    bl = blade[T:B_, L:R] & (out[..., 3] == 0)               # the blade where it shows past his fist
+    ys, xs = np.nonzero(bl)
+    out[ys, xs, :3] = new[T:B_, L:R][ys, xs]
+    out[ys, xs, 3] = 255
+    # the stroke: the blade drawn back STROKE cells into his fist (under him), its tip off the bars
+    back = body.copy()
+    dx, dy = STROKE
+    for y, x in zip(ys, xs):
+        if 0 <= y + dy < back.shape[0] and 0 <= x + dx < back.shape[1] and back[y + dy, x + dx, 3] == 0:
+            back[y + dy, x + dx] = out[y, x]
+    frames = [out, back, body]
+    al = np.any([f[..., 3] > 0 for f in frames], axis=0)
+    xs = np.nonzero(al.any(0))[0]
+    frames = [f[:, xs.min():xs.max() + 1] for f in frames]
+    L += xs.min()
+    # his size (gus_v2.HEIGHT): the cut read again SHRINK cells a game pixel, his knees on the floor kept in place
+    from gus_v2 import coarser
+    h, w = frames[0].shape[:2]
+    fix = (w // 2, h - 1)
+    frames, (fx, fy) = coarser(frames, fix)
+    L, B_ = L + fix[0] - fx, B_ - 1 - fy + frames[0].shape[0]
+    anchor = (round((L + L + frames[0].shape[1]) / 2 * 2, 1), round(B_ * 720 / 270, 1))
+    return frames, anchor
+
+
+def kneel_reach():
+    back, bail = frames("gus_kneel_bail", 2)
+    reach = take_out(bail.copy(), CUP)        # the arm out behind the bowl, the cup taken out of his hand
+    S.save_sheet([back, reach, back], "sprites/gus_kneel_reach.png", frame_rate=2, scale=2.0)
+
+
+def lift(f0):
+    """His hands on the grille with no blade (the saw's frame without it), then a pixel higher as it comes out."""
+    S.save_sheet([f0, shift(f0, -1)], "sprites/gus_lift.png", frame_rate=2, scale=2.0)
+
+
+def crouch_down():
+    c = np.array(Image.open("sprites/gus_crouch.png").convert("RGBA"))
+    low = c.copy()
+    low[:-6] = shift(c, 1)[:-6]    # head and arms a pixel lower, his shoes where they stand
+    S.save_sheet([c, low], "sprites/gus_crouch_down.png", frame_rate=2, scale=2.0, loop=False)
+
+
+BLADE = [(40, 40, 46), (150, 156, 164), (205, 210, 216)]   # its outline, its steel, a glint
+
+
+def blade(c, hx, hy, length):
+    """The wrapped hacksaw blade held in his fist at (hx, hy), pointing ahead (right): a strip of sheet round the
+    grip, then steel."""
+    for i in range(length):
+        x = hx + i
+        if x >= c.shape[1]:
+            break
+        cloth = i < 3
+        c[hy - 1, x] = (*BLADE[0], 255)
+        c[hy, x] = ((222, 220, 210) if cloth else BLADE[2 if i % 5 == 2 else 1]) + (255,)
+        c[hy + 1, x] = (*BLADE[0], 255)
+
+
+def saw_up():
+    """The padlock sawn from in front of the gate, his back to us: take_up's closed fist with the wrapped blade
+    across it, and the stroke (the arm above his shoulder four pixels left, then back: two read as a twitch at play size)."""
+    fist = frames("gus_take_up", 2)[1]
+    al = fist[..., 3] > 40
+    top = next(y for y in range(al.shape[0]) if al[y].any())
+    head = max(np.nonzero(al[y])[0].max() for y in range(top, top + 3))   # the crown, above where his fist comes up
+    rows = [y for y in range(top, top + 30) if np.nonzero(al[y])[0].max() > head + 8][:8]
+    fx = int(np.median([np.nonzero(al[y])[0].max() for y in rows])) - 3
+    fy = int(round(sum(rows) / len(rows)))
+    stroke = fist.copy()
+    arm = rows[-1] + 4                        # the raised arm, above where it meets his shoulder
+    part = fist[:arm, head + 2:].copy()
+    stroke[:arm, head + 2:] = 0
+    stroke[:arm, head - 2:head - 2 + part.shape[1]] = np.where(part[..., 3:] > 0, part, stroke[:arm, head - 2:head - 2 + part.shape[1]])
+    out = []
+    for c, x in ((fist.copy(), fx), (stroke, fx - 4)):
+        for i in range(-9, 7):
+            xx = x + i
+            if not 0 <= xx < c.shape[1]:
+                continue
+            if abs(i) <= 2:
+                c[fy, xx] = (222, 220, 210, 255)          # the strip of sheet round the grip
+                continue
+            for dy in (-1, 1):
+                if c[fy + dy, xx, 3] == 0:
+                    c[fy + dy, xx] = (*BLADE[0], 255)
+            c[fy, xx] = (*BLADE[2 if i % 5 == 2 else 1], 255)
+        out.append(c)
+    S.save_sheet([out[0], out[1], out[0], out[1]], "sprites/gus_saw_up.png", frame_rate=4, scale=2.0, loop=False)
+
+
+def valve_chain(length=103):
+    """A hanging loop of chain, two strands, links alternating face-on and edge-on, 5 x `length` game pixels."""
+    c = np.zeros((length, 5, 4), np.uint8)
+    dark, mid, hi = (14, 12, 16, 255), (40, 36, 38, 255), (70, 62, 58, 255)   # in the tunnel's dark (the lint: the room reads 24 of 255)
+    for x0 in (0, 3):
+        for y in range(length):
+            k = (y + (2 if x0 else 0)) % 4
+            if k in (0, 1):            # a face-on link: a ring
+                c[y, x0] = dark
+                c[y, x0 + 1] = hi if k == 0 else mid
+            else:                      # an edge-on link: one pixel
+                c[y, x0] = mid if k == 2 else dark
+                c[y, x0 + 1] = dark
+    S.save_sheet([c], "sprites/valve_chain.png", scale=2.0)
+
+
+def main():
+    (push, pull, bare), anchor = grille_saw()
+    S.save_sheet([push, pull, push, pull], "sprites/gus_saw.png", frame_rate=4, scale=2.0)
+    print(f"gus_saw 4 x {push.shape[1]}x{push.shape[0]} at ({anchor[0]}, {anchor[1]})")
+    kneel_reach()
+    lift(bare)
+    crouch_down()
+    saw_up()
+    valve_chain()
+    print("gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain")
+
+
+if __name__ == "__main__":
+    main()

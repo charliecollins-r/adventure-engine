@@ -58,6 +58,16 @@ describe('engine features for set pieces', () => {
     e.interact('switch', 'hand');
     expect(e.getLighting()?.lights[0].color).toEqual([255, 0, 0]);
   });
+  it("a lighting variant's sprite_filter replaces the view's while it holds", () => {
+    const e = make();
+    const view = { sprite_filter: 'brightness(0.6)', lighting_variants: [
+      { when: [{ type: 'flag_is', flag: 'alarm' }], sprite_filter: 'sepia(0.4)' },
+      { when: [{ type: 'flag_is', flag: 'other' }] }] } as never;
+    expect(e.getSpriteFilter(view)).toBe('brightness(0.6)');
+    e.interact('switch', 'hand');
+    expect(e.getSpriteFilter(view)).toBe('sepia(0.4)');
+    expect(e.getSpriteFilter()).toBeUndefined();   // a variant without one keeps the view's (none here)
+  });
   it('play_animation shows the object and restarts its sprite', () => {
     const e = make();
     expect(e.getAnimationRun('fan')).toBe(0);
@@ -184,6 +194,12 @@ describe('voiced fallback entries ({text, voice})', () => {
     e.interact('box', 'talk');
     expect(e.getMessages()).toEqual(['The box says nothing.']);
     expect(e.getPendingSounds()).toEqual([]);
+  });
+  it('plays an entry\'s react frames on the object as the line is said', () => {
+    const e = make({ hand: [{ text: 'It shrugs.', react: { frames: [1, 2, 1], fps: 4 } }] });
+    e.interact('box', 'hand');
+    expect(e.getMessages()).toEqual(['It shrugs.']);
+    expect(e.getAnimationOnce('box')).toEqual({ frames: [1, 2, 1], fps: 4 });
   });
   it('gives the empty and self pools their voices through fallbackEntry and showMessage', () => {
     const e = make({ empty: { hand: [{ text: 'Nothing there.', voice: 'v/n.mp3' }] } });

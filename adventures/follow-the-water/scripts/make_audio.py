@@ -30,6 +30,16 @@ from advkit.voice import reading_seconds
 from lines import STANDIN, STANDIN_DIR
 
 A = os.path.join(SCN, 'audio')
+
+# round 18: a sound with a recorded ElevenLabs take (recorded_sfx.json, make_recorded_sfx.py) is never overwritten here
+from make_recorded_sfx import recorded_outs
+_RECORDED = recorded_outs()
+for _fn in ('save', 'save_short'):
+    def _skip(x, path, *a, _orig=getattr(sfx, _fn), **kw):
+        if os.path.normpath(os.path.abspath(path)) in _RECORDED:
+            return 0.0
+        return _orig(x, path, *a, **kw)
+    setattr(sfx, _fn, _skip)
 for sub in ('', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
     os.makedirs(os.path.join(A, sub), exist_ok=True)
 SR = sfx.SR
@@ -246,7 +256,13 @@ cave_song = {
         {'voice': 'bell', 'volume': 0.25, 'notes': 'r:2 B4:2 r:2 G4:2 | r:4 E5:4 | r:2 A4:2 r:2 F#4:2 | r:4 E4:4'},
     ],
 }
-s2 = chiptune.write(cave_song, os.path.join(A, 'music_cave.mp3'))
+# the recorded cave cue (audio/music/cave.mp3, Dec 20 2026, make_music.py) replaces this one; written only without it
+if os.path.exists(os.path.join(A, 'music', 'cave.mp3')):
+    s2 = 0.0
+    if os.path.exists(os.path.join(A, 'music_cave.mp3')):
+        os.remove(os.path.join(A, 'music_cave.mp3'))
+else:
+    s2 = chiptune.write(cave_song, os.path.join(A, 'music_cave.mp3'))
 finale = {
     'tempo': 84, 'loop': False, 'loudness': -22,
     'tracks': [
@@ -256,7 +272,13 @@ finale = {
          'notes': 'D5:2 G5:2 B5:3 A5:1 | G5:2 E5:2 C5:4 | D5:2 F#5:2 A5:3 C6:1 | B5:8'},
     ],
 }
-s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
+# the recorded finale cue (audio/music/finale.mp3, Dec 20 2026, make_music.py) replaces this one, as the cave's does
+if os.path.exists(os.path.join(A, 'music', 'finale.mp3')):
+    s3 = 0.0
+    if os.path.exists(os.path.join(A, 'music_finale.mp3')):
+        os.remove(os.path.join(A, 'music_finale.mp3'))
+else:
+    s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
 # ── round 7 (Dec 19 2026): the side views' own beds and the ruin stair's stone. Kept at the end of the file with their
 # own random generator, so nothing above draws a different number and every earlier sound stays byte for byte.
 R7 = np.random.default_rng(19)

@@ -11,8 +11,6 @@ Writes (run from the adventure folder):
   sprites/gus_idle.png   12 columns x 3 rows (down, right, up): a baked idle loop
   sprites/gus_walk.png    6 columns x 3 rows (right, down, up)
   sprites/gus_kneel_bail.png, gus_kneel_talk.png   kneeling at the toilet (faces right)
-  sprites/gus_lie_back.png, gus_lie_side.png       lying on the bunk (head to the right, on the pillow)
-  sprites/gus_saw.png                              kneeling at the grille from behind, sawing (4 frames)
   sprites/gus_mirror.png, gus_hook.png             the mirror signal and fishing the sock off the yard roof (2 frames each)
   sprites/gus_slot.png, gus_crouch.png             at the door: passing something through the slot; crouched at the gap
   sprites/gus_crawl.png                            crawling into the hole (4 frames, the black square on the painted hole)
@@ -25,12 +23,13 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, sample
 
-TARGET = 120          # standing body height in game pixels (about 240 screen pixels in the 960x540 picture)
-KNEEL = 87.5          # kneeling height
-LIE = 115             # lying length, head to toe
 PAD = 2
-IDLE_LOOP = [0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 3]
-WALK_STEPS = 6        # the side walk's 6 frames; the front and back rows' 5 frames are spread over 6 steps
+WALK_STEPS = 6        # six frames a row, the strides on columns 0 and 3 (footsteps.cjs)
+WALK_SIDE = [1, 3, 2, 4, 0, 5]   # gus_v2_walk_side: far leg back (contact), its settle, pass, near leg forward, pass, pass
+SLOT_SCALE = 175 / 146           # the food-slot sheet came back drawn large (175 cells standing): read at his height
+EYES_REST = (12, [27, 34])       # the eye row and each eye's three cells (white, pupil, white) on idle[0], as read
+EYES_SHIFT = (12, [26, 33])      # on idle[1], his weight shifted
+EYES_PROFILE = (12, [23])        # the profile's one eye (blinks only)
 
 def frames(path, count=None):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -96,100 +95,127 @@ def grid(rows):
 def steps(fs, n):
     return [fs[min(len(fs) - 1, int(i * len(fs) / n))] for i in range(n)]
 
-model = sized('sprites/raw/gus_model_raw.webp', TARGET)        # front, side (right), back
-idle = sized('sprites/raw/gus_idle_raw.webp', TARGET)
-def one(path, idx, target=TARGET):
-    """One figure from a picture (in reading order), read on that picture's own grid at the standing height."""
-    f, off = frames(path)[idx]
-    k = target / f.shape[0]
-    return shrink(f, k, grid_of(np.asarray(Image.open(path).convert('RGB')), 1 / k), off)
+# Gus's second drawing (Dec 22 2026): every standing, walking, kneeling and reaching frame from the gus_v2 sheets, read
+# on their own grid, SHRINK cells to a game pixel (gus_v2.py): he is HEIGHT (126) game pixels tall. His eyes are drawn by
+# code on the game grid (eyes() below): whites and pupils that read at 1x, blinks at uneven times, a glance aside.
+from gus_v2 import sheet as v2, HEIGHT  # noqa: E402
+V2 = 'sprites/raw/gus_v2_{}_raw.png'
+model = v2(V2.format('model'))               # front, front, three-quarter, three-quarter, back, back
+idle = v2(V2.format('idle'))                 # front, weight shifted, three-quarter, hand on the chin, front, right profile
+side_walk = v2(V2.format('walk_side'))       # strict right profile, six frames (WALK_SIDE picks the cycle)
+walk_d = v2('sprites/raw/gus_walk_down_raw.webp')   # drawn on the rooms' grid already (147 cells): the seed of this set
+walk_u = v2(V2.format('walk_up'))
+kneel = v2(V2.format('kneel'))               # reach into the bowl, the cup, head down to the pipe, upright
+mirror_hook = v2(V2.format('mirror_hook'))   # the mirror up (three), the line: reach, pull, pull
+slot = v2(V2.format('slot'), scale=SLOT_SCALE)      # push through the slot, crouch and listen, stand
 
-def tone_like(f, ref):
-    """Gemini painted the reaching frame's near leg a flat, hotter orange (about 248,100,0) than the trousers in the
-    other frames: bring those pixels to the reference frame's near-leg orange, keeping their shading."""
-    def hot(x):
-        r, g, b = (x[..., i].astype(int) for i in range(3))
-        return (x[..., 3] > 0) & (r > 232) & (g > 70) & (g < 140) & (b < 40)
-    def leg_orange(x):   # the reference's lighter trouser shade
-        r, g, b = (x[..., i].astype(int) for i in range(3))
-        m = (x[..., 3] > 0) & (r > 190) & (r - b > 150) & (g > 80) & (g < 130)
-        return np.median(x[m][:, :3].astype(float), axis=0)
-    f = f.copy(); m = hot(f)
-    src = np.median(f[m][:, :3].astype(float), axis=0)
-    tgt = leg_orange(ref); out = f[m, :3].astype(float)
-    out[:, :2] *= tgt[:2] / np.maximum(src[:2], 1)        # red and green by ratio, keeping the shading
-    out[:, 2] += tgt[2] - src[2]                            # blue is near 0 in both: shift it, never multiply
-    f[m, :3] = np.clip(out, 0, 255).astype(np.uint8)
+# His eyes, drawn by code on the front-facing drawings (the owner, Dec 22 2026: "make sure his eyes are well animated").
+# Each eye is three cells on its row: white, pupil, white. EYES: the eye row and the three cells' left x of each eye in
+# each front drawing, read off the drawings at 1x; a blink paints the row his upper lid's skin with a dark lash cell,
+# a glance moves the pupil one cell aside.
+WHITE, PUPIL, LASH = (226, 216, 200, 255), (28, 22, 24, 255), (70, 44, 36, 255)
+
+def eye_frame(f, row, lefts, mode):
+    f = f.copy()
+    lid = f[row + 1, lefts[0] + 1].copy()                     # his skin just under the eye
+    lid[:3] = (lid[:3].astype(int) * 0.82).astype(np.uint8)   # an eyelid a shade darker than the cheek
+    for x in lefts:
+        if mode == 'blink':
+            f[row, x:x + 3] = lid
+            f[row, x + 1] = LASH
+        else:
+            f[row, x:x + 3] = WHITE
+            p = {'open': 1, 'left': 0, 'right': 2}[mode]
+            f[row, x + p] = PUPIL
     return f
 
-# The side walk, a full cycle. Gemini will only ever lead with the near leg when it draws a whole sheet, so the
-# frames come from four pictures: the stride, settle and passing pose with the near leg leading (try 3), the reach
-# and the stride with the FAR leg leading (try 4: an edit with stick legs in empty slots, then its feet fixed),
-# and the near leg swinging through (an edit with one stick slot).
-_v3 = sized('sprites/raw/gus_walk_v3_raw.webp', TARGET)
-walk_r = [_v3[0], _v3[1], _v3[2],                                                   # stride (near leg front), settle, pass
-          tone_like(one('sprites/raw/gus_walk_reach_raw.webp', 1), _v3[0]),        # far leg reaching forward
-          one('sprites/raw/gus_walk_v5_raw.webp', 6),                              # stride, far leg front, near leg behind
-          one('sprites/raw/gus_walk_pass2_raw.png', 1)]                            # near leg swinging through
-walk_d = sized('sprites/raw/gus_walk_down_raw.webp', TARGET)
-walk_u = sized('sprites/raw/gus_walk_up_raw.webp', TARGET)
-talk = sized('sprites/raw/gus_talk_raw.webp', TARGET, count=4)
-kneel = sized('sprites/raw/gus_kneel_raw.webp', KNEEL)
-lie = sized('sprites/raw/gus_lie_raw.webp', LIE, measure='w')
-saw = sized('sprites/raw/gus_saw_raw.webp', KNEEL)                 # kneeling from behind, sawing
-# mirror up, tilt, reach up with the line, pull down (arm above the head). Each pose is built at the size it is shown
-# (scale 2.0, one sprite pixel per game pixel), so its pixels are the room's pixels.
-arm_m = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.3 / 2.5)
-arm_h = sized('sprites/raw/gus_mirror_hook_raw.webp', TARGET * 1.08 * 2.17 / 2.5)
-slot = sized('sprites/raw/gus_slot_raw.webp', TARGET, measure='max')   # push through the slot, crouch and listen, stand
-
-# Crawling into the hole: Gemini drew the hole as a black square behind him. Cut every frame the same size,
-# centred on the square (the first, kneeling, frame on him), so the square lands on the painted hole.
+FRONT = {}      # name -> (frame, eye row, [left x of each eye]) on the drawing as read (before placing)
+# Crawling into the hole (gus_v2_crawl): Gemini drew the hole as a black square, bigger than the painted one (the vent's
+# hole is 52 x 30 game pixels, at the height of his hips as he kneels). Each frame is cut the same size, centred on its
+# square and read on the sheet's own grid; the square's black outside the painted hole's rectangle (and the square's
+# own outline) is cleared, so only the real hole is black and he goes into it.
+CRAWL_CX = [201.5, 528.5, 857, 1181.5]    # raw x of each frame's square centre
+CRAWL_SQ = (180, 405)                     # the squares' raw top and bottom
+CRAWL_W, CRAWL_Y0, CRAWL_Y1 = 330, 170, 600
+HOLE = (52, 30)                           # the painted hole (vent_grille's box, 103 x 79 units), game px
 def crawl_frames():
-    a = np.asarray(Image.open('sprites/raw/gus_crawl_raw.webp').convert('RGB')).astype(int)
-    g = grid_of(a.astype(np.uint8), 1 / CRAWL_K)
-    blue = (a[..., 2] > 140) & (a[..., 2] - a[..., 0] > 90) & (a[..., 2] - a[..., 1] > 90)
+    from gus_v2 import grid as g2, _blue, SHRINK
+    path = V2.format('crawl')
+    a = np.asarray(Image.open(path).convert('RGB'))
+    sx, sy, ox, oy = g2(path)
+    sx, sy = sx * SHRINK, sy * SHRINK          # his size (gus_v2.HEIGHT): SHRINK cells a game pixel
+    blue = _blue(a)
     out = []
     for cx in CRAWL_CX:
-        x0, x1 = cx - CRAWL_W // 2, cx + CRAWL_W // 2
+        x0 = int(cx - CRAWL_W / 2)
         rgba = np.zeros((CRAWL_Y1 - CRAWL_Y0, CRAWL_W, 4), np.uint8)
-        rgba[..., :3] = a[CRAWL_Y0:CRAWL_Y1, x0:x1]
-        rgba[..., 3] = (~blue[CRAWL_Y0:CRAWL_Y1, x0:x1]) * 255
-        out.append(shrink(rgba, CRAWL_K, g, (CRAWL_Y0, x0)))
-    return out
-CRAWL_CX = [201, 541, 874, 1203]          # the kneeling figure, then the square's centre in each frame
-CRAWL_W, CRAWL_Y0, CRAWL_Y1 = 330, 150, 600
-CRAWL_K = 50.5 / 208                      # the square (208 raw pixels) = the painted hole (101 units = 50.5 game pixels)
-crawl = crawl_frames()
-lie = [np.ascontiguousarray(f[:, ::-1]) for f in lie[:3]] + lie[3:]   # Gemini drew him head-left: the pillow is on the right
+        rgba[..., :3] = a[CRAWL_Y0:CRAWL_Y1, x0:x0 + CRAWL_W]
+        rgba[..., 3] = (~blue[CRAWL_Y0:CRAWL_Y1, x0:x0 + CRAWL_W]) * 255
+        f = sample(rgba, sx, sy, ox - x0, oy - CRAWL_Y0).copy()
+        f[..., 3] = (f[..., 3] >= 128) * 255
+        f[f[..., 3] == 0] = 0
+        out.append(f)
+    h, w = min(f.shape[0] for f in out), min(f.shape[1] for f in out)
+    out = [np.ascontiguousarray(f[:h, :w]) for f in out]
+    top, bot, mid = int(round((CRAWL_SQ[0] - CRAWL_Y0) / sy)), int(round((CRAWL_SQ[1] - CRAWL_Y0) / sy)), w // 2
+    half = int(round((CRAWL_SQ[1] - CRAWL_SQ[0]) / sx / 2))
+    sq = np.zeros((h, w), bool); sq[top - 2:bot + 2, mid - half - 2:mid + half + 2] = True
+    inner = np.zeros((h, w), bool); inner[top + 2:bot - 2, mid - half + 2:mid + half - 2] = True
+    hole = np.zeros((h, w), bool); hole[bot - HOLE[1]:bot, mid - HOLE[0] // 2:mid + HOLE[0] // 2] = True
+    for f in out:
+        dark = (f[..., 3] > 0) & (f[..., :3].max(2) < 25)
+        line = (f[..., 3] > 0) & ((f[..., :3].max(2) < 90) | (f[..., 2].astype(int) > f[..., 0] + 40)) & (f[..., 2].astype(int) >= f[..., 0])   # the square's bluish outline
+        f[(dark & sq & ~hole) | (line & sq & ~inner & ~hole)] = 0
+        lab, n = ndimage.label(f[..., 3] > 0)          # what is left of the square's outline: thin specks, cleared
+        for i, sl in enumerate(ndimage.find_objects(lab), 1):
+            if (lab[sl] == i).sum() < 40:
+                f[lab == i] = 0
+        # the key leaves the outline blue-violet on this sheet (it was drawn against a lighter blue): the outline's
+        # own dark brown, as on every other sheet of his
+        f[(f[..., 3] > 0) & (f[..., 2].astype(int) > f[..., 0] + 30) & (f[..., 2].astype(int) > f[..., 1] + 30)] = (52, 34, 30, 255)
+    return out, bot
+crawl, CRAWL_HOLE_ROW = crawl_frames()     # the hole's bottom row in the frame: art.py anchors it on the painted hole
 
-stand = model + idle + walk_r + walk_d + walk_u + talk
+FRONT['rest'] = (idle[0], *EYES_REST)
+FRONT['shift'] = (idle[1], *EYES_SHIFT)
+rest, shift, chin, profile, back = idle[0], idle[1], idle[3], idle[5], model[4]
+def E(name, mode):
+    f, row, lefts = FRONT[name]
+    return eye_frame(f, row, lefts, mode)
+R, B, L, Rt, S_, SB = E('rest', 'open'), E('rest', 'blink'), E('rest', 'left'), E('rest', 'right'), E('shift', 'open'), E('shift', 'blink')
+# the idle loop at IDLE_FPS: long rests, a blink at uneven gaps (one double), a glance each way, the weight shifted
+# for a while, a hand to his chin
+IDLE_SEQ = ([R] * 9 + [B] + [R] * 13 + [B] + [R] + [B] + [R] * 6 + [L] * 7 + [R] * 4 + [B] + [R] * 7 + [S_] * 11 + [SB] +
+            [S_] * 7 + [R] * 3 + [Rt] * 5 + [R] * 6 + [B] + [R] * 3 + [chin] * 12 + [R] * 5)
+IDLE_FPS = 6
+# the profile blinks too (its one eye), less often
+P_OPEN, P_BLINK = profile, eye_frame(profile, *EYES_PROFILE, 'blink') if EYES_PROFILE else profile
+PROFILE_SEQ = [P_OPEN] * 20 + [P_BLINK] + [P_OPEN] * 26 + [P_BLINK] + [P_OPEN] * (len(IDLE_SEQ) - 48)
+walk_r = [side_walk[i] for i in WALK_SIDE]
+
+stand = [R, back, profile, chin, S_] + walk_r + walk_d + walk_u
 W = max(f.shape[1] for f in stand) + 2 * PAD
 H = max(f.shape[0] for f in stand) + PAD
 sheets = {
-    'gus_idle': grid([[place(idle[i], W, H) for i in IDLE_LOOP], [place(model[1], W, H)] * 12, [place(model[2], W, H)] * 12]),
+    'gus_idle': grid([[place(f, W, H) for f in IDLE_SEQ], [place(f, W, H) for f in PROFILE_SEQ], [place(back, W, H)] * len(IDLE_SEQ)]),
     'gus_walk': grid([[place(f, W, H) for f in steps(walk_r, WALK_STEPS)],
                       [place(f, W, H) for f in steps(walk_d, WALK_STEPS)],
                       [place(f, W, H) for f in steps(walk_u, WALK_STEPS)]]),
 }
-KW, KH = max(f.shape[1] for f in kneel) + 2 * PAD, max(f.shape[0] for f in kneel) + PAD
-sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # lean in, scoop
+KW, KH = max(f.shape[1] for f in kneel[:3]) + 2 * PAD, max(f.shape[0] for f in kneel[:3]) + PAD
+sheets['gus_kneel_bail'] = grid([[place(kneel[i], KW, KH, 'left') for i in (0, 1)]])     # reach in, scoop
 sheets['gus_kneel_talk'] = grid([[place(kneel[2], KW, KH, 'left')]])                       # head down to the bowl
-AW, AH = max(f.shape[1] for f in arm_m) + 2 * PAD, max(f.shape[0] for f in arm_m) + PAD
-sheets['gus_mirror'] = grid([[place(arm_m[i], AW, AH) for i in (0, 1)]])
-HW, HH = max(f.shape[1] for f in arm_h) + 2 * PAD, max(f.shape[0] for f in arm_h) + PAD
-sheets['gus_hook'] = grid([[place(arm_h[i], HW, HH) for i in (2, 3)]])
+AW, AH = max(f.shape[1] for f in mirror_hook[:3]) + 2 * PAD, max(f.shape[0] for f in mirror_hook[:3]) + PAD
+sheets['gus_mirror'] = grid([[place(mirror_hook[i], AW, AH) for i in (0, 2)]])          # held up, then the flash
+HW, HH = max(f.shape[1] for f in mirror_hook[3:]) + 2 * PAD, max(f.shape[0] for f in mirror_hook[3:]) + PAD
+sheets['gus_hook'] = grid([[place(mirror_hook[i], HW, HH) for i in (3, 4)]])            # reaching up the line, pulling it down
 OW, OH = max(f.shape[1] for f in slot) + 2 * PAD, max(f.shape[0] for f in slot) + PAD
 sheets['gus_slot'] = grid([[place(slot[0], OW, OH)]])
 sheets['gus_crouch'] = grid([[place(slot[1], OW, OH)]])
 sheets['gus_crawl'] = grid([crawl])
-SW, SH = max(f.shape[1] for f in saw) + 2 * PAD, max(f.shape[0] for f in saw) + PAD
-sheets['gus_saw'] = grid([[place(f, SW, SH) for f in saw]])
-LW, LH = max(f.shape[1] for f in lie) + 2 * PAD, max(f.shape[0] for f in lie) + PAD
-sheets['gus_lie_back'] = grid([[place(lie[i], LW, LH, 'right') for i in (0, 0, 0, 1, 2, 2)]])   # eyes open, then closing
-sheets['gus_lie_side'] = grid([[place(lie[3], LW, LH, 'right')]])                                # asleep on his side
+CRAWL_ANCHOR = (round((431 + 534) / 2, 1), round(506 + (crawl[0].shape[0] - CRAWL_HOLE_ROW) * 720 / 270, 1))
 
 # the sheets' own colours (no palette cut: the cells already hold Gemini's flat pixel-art colours)
 for name, img in sheets.items():
     Image.fromarray(img.astype(np.uint8), 'RGBA').save(f'sprites/{name}.png')
-print(f'standing frame {W}x{H}; kneel {KW}x{KH}; saw {SW}x{SH}; lie {LW}x{LH}; mirror {AW}x{AH}; hook {HW}x{HH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} (all drawn at scale 2.0)')
+print(f'idle {len(IDLE_SEQ)} columns at {IDLE_FPS} fps; standing frame {W}x{H}; kneel {KW}x{KH}; mirror {AW}x{AH}; hook {HW}x{HH}; slot {OW}x{OH}; crawl {crawl[0].shape[1]}x{crawl[0].shape[0]} at {CRAWL_ANCHOR} (all drawn at scale 2.0)')

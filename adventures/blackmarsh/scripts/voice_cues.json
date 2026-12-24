@@ -8296,6 +8296,17 @@
           "prompt": "[weary, low, half-friendly] Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw."
         }
       ]
+    },
+    "b6_ruiz_again": {
+      "text": "\"Mulvaney. Something I can do for you?\"",
+      "file": "audio/voice/b6_ruiz_again.mp3",
+      "parts": [
+        {
+          "voice": "ruiz",
+          "take": "b6_ruiz_again",
+          "prompt": "[smooth, unhurried] Mulvaney. Something I can do for you?"
+        }
+      ]
     }
   }
 }

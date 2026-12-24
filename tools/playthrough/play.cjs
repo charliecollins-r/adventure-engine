@@ -4,7 +4,7 @@
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]
+//   node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043]
 //
 // Each step goes through the player's own click handlers (window.__playerClick and friends in AdventurePlayer), as a
 // click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
@@ -18,6 +18,17 @@
 // route.json defaults to adventures/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
 // Exits 1 if the route had errors or ended anywhere but a win.
+//
+// --early-click <obj>[:verb] (verb default hand) plays no route: it loads the game, waits for the opening's staged
+// moment (a sequence saying `lock_input` lines, engine.isLockedMoment()) to reach a pause between its lines, clicks
+// the object with the real mouse there, as an impatient player does, and films the hero until the game is at rest.
+// It fails if the hero is ever drawn twice, if he moves before the moment is over (the click must be held: heldClick.ts),
+// if the opening's own pose comes back after he has moved (Follow the Water's round 21: the seated pose replayed at the
+// tin), or if the held click never plays (he never reaches the object's stand spot). A Look or Talk the hero answers
+// where he sits (within the thing's look or talk range, or in place) needn't move him: it passes once its answer is said
+// after the moment is over, and fails if the answer comes while the moment still plays. A click on the hero herself
+// (the view's character.object_id) is empty in a moment (heldClick.ts heroClickIsEmpty): it passes when it is skipped and
+// never answered (Follow the Water's round 29). Frames in <out-dir>/shots.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -37,6 +48,18 @@
 //   {"do": "rhythm", "within": 5000}                                           play the open rhythm widget right: waits for
 //                                                                              it, shows it, then solves it through the engine
 //                                                                              (finishRhythm(true), its on_solve; logged as such)
+// A keypad step may carry "walk_away": {"exit": "stern_to_funnel", "until": "I'm coming up", "every": 1500}: from the
+// solve, the way out is clicked through the player's click path every `every` ms until the line with `until` has been
+// said and the staged moment is over (walkAwayVerdict); a click that takes her out before then is a route error. The
+// last held click plays once the moment is over, so the route's next step through the same way out is skipped.
+// Since round 17 the clicks go round the way out, a point on no thing (floor or water) and the hero ("also": ["empty",
+// "self"] by default, [] for the exit alone), and any line on screen that is not one of the adventure's lock_input
+// lines before the moment is over is the error (a click answered mid-moment). Since round 18 the round also takes
+// "hero": the real mouse on the hero's click box, and for 3 s after the moment ends a new line in its room that is not
+// one of its own is the error (a click held through the moment and answered after: strayAfterMoment). Since round 19
+// it also takes "thing": the real mouse on a visible thing that is no way out and not the hero (the stern hull).
+// --film numbers are the log's step numbers (log.md, shots/NNN.png): 1-based over the route's steps, "note" steps
+// counted, "start" and "answers" steps not; they are not route.json's 0-based indices.
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
@@ -50,6 +73,63 @@ async function rest(page, log, maxMs, onPoll = null) {
   if (await idle(page, { maxMs, lines: 'last', onPoll })) return true;
   log.push(`*(still busy after ${Math.round(maxMs / 1000)} s: ${(await busyReasons(page)).join(', ') || 'unknown'}; acting anyway)*`, '');
   return false;
+}
+
+/** A step that took the hero out of the room while a moment was still playing there: before = {view, locked,
+ *  chain} read just before the step acted (locked: engine.isLockedMoment(), a lock_input sequence's beats still to
+ *  come; chain: engine.isChainBusy(), the last action's beats or delays still to come), after = {view}. Returns null,
+ *  or {error} (a staged moment walked out of: a player can't, the click is held) or {warning} (the last action still
+ *  had beats to play: its words may follow her into the next room). The Marguerite's round 15: the route left the
+ *  stern mid-climax and W-H-O, MARCHAND and the lift played at the funnel. */
+function leftMidMoment(before, after) {
+  if (!before || !after || before.view === after.view) return null;
+  if (before.locked) return { error: `left ${before.view} for ${after.view} while a staged moment (a lock_input sequence) was still playing there` };
+  if (before.chain) return { warning: `left ${before.view} for ${after.view} while the last action still had beats or delays to play` };
+  return null;
+}
+
+/** What a walk-away clicks besides the way out, in turn (round 17: a spot on no thing and the hero by id; round 18:
+ *  the hero with the real mouse; round 19: a thing that is no way out, with the real mouse). */
+const WALK_AWAY_ALSO = ['empty', 'self', 'hero', 'thing'];
+
+/** A route step's `walk_away` (the Marguerite's round 16: after W-H-O an exit click walked her to the funnel and the
+ *  rest of the climax played there): `samples` are what the game showed every 50 ms while an impatient player clicked
+ *  the way out ({view, locked: engine.isLockedMoment(), lines: the lines on screen}), `room` where the moment plays,
+ *  `until` words of its last line. The click must be held from the first sample until that line has been said and
+ *  the moment is over: a sample in another room before then is the error. Returns {error} or {ok, clicks, heardAt}. */
+function walkAwayVerdict(samples, room, until, lockedLines = null) {
+  let heard = -1;
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    if (heard < 0 && (s.lines || []).some((l) => l.includes(until))) heard = i;
+    const over = heard >= 0 && !s.locked;
+    // since round 17 the clicks land on the floor or water and on the hero too: none of them may be answered while
+    // the moment plays (a line that is not one of the moment's own lock_input lines is the click's answer)
+    if (lockedLines && !over) {
+      const stray = (s.lines || []).find((l) => !lockedLines.has(l));
+      if (stray) return { error: `answered "${stray.slice(0, 60)}" at sample ${i + 1} of ${samples.length} while the moment still played` };
+    }
+    if (s.view !== room && !over) {
+      return { error: `walked off to ${s.view} at sample ${i + 1} of ${samples.length}, ${heard < 0 ? `before "${until}" was said` : 'while the moment still played'}` };
+    }
+    if (over) return { ok: true, clicks: i + 1, heardAt: heard + 1 };
+  }
+  return heard < 0 ? { error: `"${until}" was never said in ${samples.length} samples` } : { error: 'the moment never ended' };
+}
+
+/** After a walk-away's moment is over (the Marguerite's round 18): `samples` are what the game showed for about 3 s
+ *  after the moment ended, with no more clicks. A held click on the hero was played then, her own Look said over the
+ *  moment's last line: any line in `room` that is not one of the moment's own lock_input lines (or one already on
+ *  screen as it ended, `before`) is a click answered late. Returns null or {error}. */
+function strayAfterMoment(samples, room, lockedLines, before = []) {
+  const known = new Set([...(lockedLines || []), ...before]);
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    if (s.view !== room) return null;   // the held way out has played: she is gone
+    const stray = (s.lines || []).find((l) => !known.has(l));
+    if (stray) return { error: `answered "${stray.slice(0, 60)}" ${((i + 1) * 0.1).toFixed(1)} s after the moment ended (a click held through it and played after)` };
+  }
+  return null;
 }
 
 /** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
@@ -102,7 +182,123 @@ function routeStart(adventure, step) {
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043] [--early-click obj[:verb]]';
+
+/** --early-click: a click during the opening's staged moment is held, and the hero is drawn once, where he should be. */
+async function earlyClick(page, out, spec) {
+  const [obj, verb = 'hand'] = spec.split(':');
+  const fails = [];
+  const sample = () => page.evaluate(() => {
+    const e = window.__engine; const p = e.getCharacterPlacement() || {};
+    return { locked: e.isLockedMoment(), staging: e.isStaging(), inputLocked: !!(window.__inputLocked && window.__inputLocked()),
+      wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
+      heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
+      set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
+      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id };
+  });
+  // a pause between the opening's lines, at least one said, nothing covering the picture
+  // (EARLY_ANY=1: any pause after a line, isLockedMoment() or not: shows the old behaviour when the hold is switched off)
+  let at = null, pt = null, keyed = false, first = null;
+  for (let t = 0; t < 2400; t++) {
+    const s = await sample();
+    if (!s.wake && !first) first = s.set;   // how the room shows him as it comes up (sitting under the wing)
+    if ((s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake) {
+      if (!keyed) { await page.keyboard.press(String(['look', 'move', 'hand', 'talk'].indexOf(verb) + 1)); keyed = true; }
+      pt = await page.evaluate(reachPoint, obj);
+      if (pt.x !== undefined) { at = s; break; }
+    }
+    await page.waitForTimeout(30);
+  }
+  if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
+  const seat = at.set, home = [at.x, at.y];
+  const STANDING = new Set(['idle', 'standup', 'stand', '-']);
+  // a Look or Talk answered where he sits: the answer's first line, read from the first interaction that holds now
+  const answer = (verb === 'look' || verb === 'talk') ? await page.evaluate(([o, v]) => {
+    const e = window.__engine;
+    const ob = (e.getAdventure().objects || []).find((x) => x.id === o);
+    const it = (ob?.interactions || []).find((i) => i.verb === v && e.conditionsHold(i.when));
+    const first = (effs) => {
+      for (const f of [].concat(effs || [])) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'message' && f.text) return f.text;
+        const k = first(f.beats ? f.beats.map((b) => b.effects).flat() : f.then || f.effects || f.steps?.map((st) => st.effects).flat());
+        if (k) return k;
+      }
+      return null;
+    };
+    const inRange = !e.getLookApproach(o, e.getCharacterPlacement() || undefined, v);
+    // a click on the hero's own object in a moment is an empty click (heldClick.ts heroClickIsEmpty): never answered
+    const hero = (e.getCurrentView().character || {}).object_id === o;
+    return { text: it ? first(it.then) || (typeof it.response === 'string' ? it.response : null) : null, inRange, hero };
+  }, [obj, verb]) : null;
+  // the rooms the click can lead to (a way out: a set_view among the effects of its verb's or Move's interactions that
+  // hold now): once the room has changed to one of them the click has played, wherever the stand spot of the old room
+  const targets = await page.evaluate(([o, v]) => {
+    const e = window.__engine;
+    const ob = (e.getAdventure().objects || []).find((x) => x.id === o);
+    const out = [];
+    const walk = (effs) => {
+      for (const f of [].concat(effs || [])) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'set_view' && f.view) out.push(f.view);
+        walk(f.then); walk(f.else); walk(f.effects);
+        (f.beats || []).forEach((bt) => walk(bt.effects));
+        (f.steps || []).forEach((st) => walk(st.effects));
+      }
+    };
+    for (const it of ob?.interactions || []) if ((it.verb === v || it.verb === 'move') && e.conditionsHold(it.when)) walk(it.then);
+    return out;
+  }, [obj, verb]);
+  const startView = at.view;
+  await page.mouse.click(pt.x, pt.y);
+  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
+  let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
+  const said = (s) => answer?.text && s.line && answer.text.startsWith(s.line.slice(0, 40));
+  for (let t = 0; t < 600; t++) {
+    const s = await sample();
+    if (t % 4 === 0) {
+      const f = `early-${String(k++).padStart(3, '0')}.png`;
+      await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
+      log.push(`${f}: ${s.set} at (${s.x}, ${s.y})${s.locked ? ' [moment]' : ''}${s.staging ? ' [staging]' : ''} | ${s.line}`);
+    }
+    if (s.heroes > 1) fails.push(`the hero is drawn ${s.heroes} times (${s.set} at ${s.x},${s.y})`);
+    const away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
+    if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
+    if (away) moved = true;
+    if (s.view !== startView && targets.includes(s.view)) moved = true;
+    // a pose the opening put him in (Follow the Water's seated `sit`), never his own standing set: a hero who opens
+    // standing (the Marguerite's `idle`) is back in it at rest wherever he walked
+    if (moved && s.set === seat && !STANDING.has(seat)) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
+    if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
+    if (answer?.inRange && answered && !s.locked && restFor > 10) break;
+    if (answer?.hero && !s.locked && restFor > 20) break;   // the hero's own: wait a little past the moment for nothing
+    restFor = s.rest && !s.locked ? restFor + 1 : 0;
+    if (restFor > 10 && moved) break;
+    await page.waitForTimeout(50);
+  }
+  const end = await sample();
+  const stand = await page.evaluate((o) => { const a = window.__engine.getApproach(o); return a ? { x: Math.round(a.x), y: Math.round(a.y) } : null; }, obj);
+  log.push(`at rest: ${end.set} at (${end.x}, ${end.y}); items: ${end.items.join(', ') || 'none'}; the stand spot: ${stand ? `(${stand.x}, ${stand.y})` : 'none'}`);
+  if (answer?.text) log.push(`the ${verb} answer: "${answer.text.slice(0, 60)}"${answer.inRange ? ' (answered where he is)' : ''}; said ${answeredEarly ? 'DURING' : answered ? 'after' : 'never in'} the moment`);
+  if (answeredEarly) fails.push(`the ${verb} on \`${obj}\` was answered while the opening was still playing: the click was not held`);
+  // the hero clicked in a moment (heroClickIsEmpty): it only skips the line, is never held, never answered after
+  if (answer?.hero) {
+    if (answered) fails.push(`the ${verb} on the hero (\`${obj}\`) was answered after the moment: a click on the hero in a moment is empty (heroClickIsEmpty), never held`);
+    if (!answered) log.push(`a click on the hero in the moment: skipped the line, never answered (heroClickIsEmpty)`);
+    return { fails: [...new Set(fails)], log };
+  }
+  if (answer?.inRange) {
+    if (!answered && !answeredEarly) fails.push(`the held ${verb} on \`${obj}\` was never answered`);
+    return { fails: [...new Set(fails)], log };
+  }
+  if (end.view !== startView && targets.includes(end.view)) {
+    log.push(`the click led out of \`${startView}\` to \`${end.view}\`, as its way out does: played`);
+    return { fails: [...new Set(fails)], log };
+  }
+  if (!moved) fails.push('the held click never played: the hero never left the opening\'s spot');
+  if (stand && Math.hypot(end.x - stand.x, end.y - stand.y) > 40) fails.push(`the hero ended at (${end.x}, ${end.y}), not at \`${obj}\`'s stand spot (${stand.x}, ${stand.y})`);
+  return { fails: [...new Set(fails)], log };
+}
 
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
@@ -138,7 +334,13 @@ function reachPoint(obj) {
 async function main(argv) {
   const direct = argv.includes('--engine');   // act through the engine, not the player's click path
   const mouse = !direct && argv.includes('--mouse');   // click with the real mouse where a player would
-  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine' && a !== '--mouse'), USAGE, { settle: 3000 });
+  // --film 041,043: those steps are filmed (a frame every 0.4 s from the click until the game is at rest, with the
+  // hero's set, facing and the line on screen in film.md), so a deed told in a line can be checked as it plays
+  const fi = argv.indexOf('--film');
+  const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
+  const filmLog = [];
+  const ei0 = argv.indexOf('--early-click');
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1)) && (ei0 < 0 || (i !== ei0 && i !== ei0 + 1))), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -156,6 +358,16 @@ async function main(argv) {
   const startStep = route.find((s) => s.do === 'start');
   const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(adventureInfo(id).dir, 'adventure.json'), 'utf8')), startStep) : null;
   if (startPoint?.error) { console.error(`${id}: the route's start step: ${startPoint.error}`); process.exit(1); }
+  const ei = argv.indexOf('--early-click');
+  if (ei >= 0) {
+    await load(page, base, id, false, 0);
+    const r = await earlyClick(page, out, String(argv[ei + 1] || ''));
+    const text = [`# ${title}: a click during the opening`, '', ...r.log.map((l) => `- ${l}`), '', r.fails.length ? r.fails.map((f) => `> ERROR: ${f}`).join('\n') : 'OK: the click was held through the opening, then played; the hero drawn once throughout.', ''].join('\n');
+    fs.writeFileSync(path.join(out, 'early-click.md'), text);
+    console.log(r.fails.length ? r.fails.join('\n') : 'early click: OK');
+    await browser.close();
+    return { failures: r.fails.length, won: true };
+  }
   await load(page, base, id, false, opts.settle, startPoint?.query || '');
   if (startPoint?.opening === 'skip') {
     // the player's skip button, as often as the opening offers one (the intro's, then the prologue's)
@@ -218,6 +430,9 @@ async function main(argv) {
   // prefix is answered with that choice before the next step (a route that answers on purpose without a step each)
   let answers = {};
   const ACTS = new Set(['interact', 'combine', 'examine', 'back']);
+  // a walk_away step's last held click plays once the moment is over and takes her out: the route's next step through
+  // that same way out is then already taken
+  let walkAway = null;
   for (let step of route) {
     n += 1;
     const sid = String(n).padStart(3, '0');
@@ -252,6 +467,11 @@ async function main(argv) {
       }
     }
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (walkAway && step.do === 'interact') {
+      const wa = walkAway; walkAway = null;
+      const at = await page.evaluate(() => window.__engine.getCurrentView().id);
+      if (step.obj === wa.exit && at !== wa.room) { log.push(`**${sid}. ${step.verb} ${step.obj}**: already taken (the walk-away's held click played once the moment was over; in \`${at}\`)`, ''); continue; }
+    }
     if (step.do === 'reach') { // a route that proves a part of the game ends here (README → route.json)
       const at = await page.evaluate(() => window.__engine.currentViewId);
       if (step.view && at !== step.view) { failures += 1; log.push(`> ROUTE ERROR: the route is in ${at}, not ${step.view}`, ''); }
@@ -330,10 +550,108 @@ async function main(argv) {
         await page.waitForTimeout(350);
       }
       if (step.shotBefore !== false && !err) await shot(`${sid}a-keypad.png`);
+      let walkNote = null;
+      if (step.walk_away && !err && !direct) {
+        // an impatient player: the way out clicked every `every` ms from the solve until the moment's last line
+        const wa = step.walk_away;
+        const room = await page.evaluate(() => window.__engine.getCurrentView().id);
+        // what the game shows, read every 100 ms (a skipped line is up for less than a click's 1.5 s); the way out
+        // clicked every `every` ms
+        const samples = [];
+        // the clicks go round the way out, a click on no thing (open floor or water) and one on the hero (round 17:
+        // "Water, and the light moving in it." was said six times over the climax); `also: []` clicks only the exit
+        // since round 18 also 'hero': the real mouse on the hero's own click box (her object, `ida`), the click a
+        // player makes; a held one was answered after the moment, over its last line
+        // since round 19 also 'thing': the real mouse on a visible thing that is no way out and not the hero (the stern
+        // hull), whose Look was held through the climax and said after it with a line gone stale
+        const targets = ['exit', ...(wa.also ?? WALK_AWAY_ALSO)];
+        const lockedLines = new Set();
+        (function collect(x) {
+          if (Array.isArray(x)) { x.forEach(collect); return; }
+          if (x && typeof x === 'object') { if (x.lock_input === true && typeof x.text === 'string') lockedLines.add(x.text); Object.values(x).forEach(collect); }
+        })(JSON.parse(fs.readFileSync(path.join(adventureInfo(id).dir, 'adventure.json'), 'utf8')));
+        let clicks = 0, lastClick = 0;
+        const clicked = {};
+        for (let t0 = Date.now(); Date.now() - t0 < (wa.max ?? 120000);) {
+          const now = Date.now();
+          const doClick = now - lastClick >= (wa.every ?? 1500);
+          const what = doClick ? targets[clicks % targets.length] : null;
+          if (doClick) { lastClick = now; clicks += 1; clicked[what] = (clicked[what] ?? 0) + 1; }
+          if (what === 'hero') {
+            const box = await page.evaluate(() => {
+              const el = document.querySelector('[data-character-box]') || document.querySelector('[data-character]');
+              const r = el && el.getBoundingClientRect();
+              return r && r.width > 2 ? { x: r.x + r.width / 2, y: r.y + r.height * 0.4 } : null;
+            });
+            if (box) await page.mouse.click(box.x, box.y); else clicked.hero_missed = (clicked.hero_missed ?? 0) + 1;
+          }
+          if (what === 'thing') {
+            const ids = await page.evaluate(() => {
+              const e = window.__engine; const hero = e.getCharacterPlacement()?.object_id;
+              return e.getVisibleObjects().filter((o) => o.id !== hero && !e.isExit(o.id) && o.position && o.size).map((o) => o.id);
+            });
+            let hit = null;
+            for (const o of ids) { const pt = await page.evaluate(reachPoint, o); if (pt.x !== undefined) { hit = { o, pt }; break; } }
+            if (hit) { await page.mouse.click(hit.pt.x, hit.pt.y); clicked.things = [...new Set([...(clicked.things ?? []), hit.o])]; }
+            else clicked.thing_missed = (clicked.thing_missed ?? 0) + 1;
+          }
+          samples.push(await page.evaluate(([exit, what]) => {
+            const e = window.__engine;
+            if (what === 'exit' && e.getVisibleObjects().some((o) => o.id === exit)) window.__playerClick(exit, 'move');
+            else if (what === 'self') {
+              const pl = e.getCharacterPlacement();
+              if (pl) window.__playerEmptyClick(pl.x, pl.y - 30);
+            } else if (what === 'empty') {
+              // a point on no thing and off the hero: the first on a coarse grid, top rows first (water, sky, wall)
+              const boxes = e.getVisibleObjects().map((o) => o.position && o.size ? [o.position.x, o.position.y, o.size.width, o.size.height] : null).filter(Boolean);
+              const pl = e.getCharacterPlacement();
+              for (let y = 40; y < 700; y += 40) {
+                const x = [120, 480, 840].find((px) => !boxes.some(([bx, by, bw, bh]) => px >= bx && px <= bx + bw && y >= by && y <= by + bh)
+                  && !(pl && Math.abs(px - pl.x) < 80 && y > pl.y - 220 && y < pl.y + 20));
+                if (x !== undefined) { window.__playerEmptyClick(x, y); break; }
+              }
+            }
+            if (what) window.__bump && window.__bump();
+            return { view: e.getCurrentView().id, locked: !!e.isLockedMoment(), lines: e.getMessages() };
+          }, [wa.exit, what]));
+          const v = walkAwayVerdict(samples, room, wa.until, lockedLines);
+          if (v.ok || (v.error && !/never/.test(v.error))) break;
+          await page.waitForTimeout(100);
+        }
+        let v = walkAwayVerdict(samples, room, wa.until, lockedLines);
+        if (v.ok) {
+          // round 18: no click made during the moment may be answered after it (a held click on the hero said her
+          // own Look over "Teo, I'm coming up."): read the next 3 s with no more clicks
+          const endLines = samples[samples.length - 1].lines || [];
+          const after = [];
+          for (let k = 0; k < 30; k++) {
+            await page.waitForTimeout(100);
+            after.push(await page.evaluate(() => ({ view: window.__engine.getCurrentView().id, lines: window.__engine.getMessages() })));
+          }
+          const late = strayAfterMoment(after, room, lockedLines, endLines);
+          if (late) v = late;
+        }
+        walkNote = v.ok ? `*(walk-away: ${clicks} clicks every ${((wa.every ?? 1500) / 1000).toFixed(1)} s (${Object.entries(clicked).map(([k, n]) => `${k === 'exit' ? `the way out \`${wa.exit}\`` : k === 'empty' ? 'no thing' : k === 'hero' ? 'the hero (real mouse)' : k === 'hero_missed' ? 'the hero not found' : k === 'thing' ? 'a thing (real mouse)' : k === 'things' ? 'on' : k === 'thing_missed' ? 'no thing found' : 'the hero'} ${Array.isArray(n) ? n.map((x) => `\`${x}\``).join(', ') : n}`).join(', ')}), from the solve to "${wa.until}": every click held in ${room}, none answered)*`
+          : `> ROUTE ERROR: walk-away: ${v.error}`;
+        if (!v.ok) {
+          failures += 1;
+          // what the game showed (each change), so the gap can be found: the room, whether the moment held, the line
+          walkNote += '\n' + samples.filter((x, k) => k === 0 || JSON.stringify(x) !== JSON.stringify(samples[k - 1]))
+            .map((x) => `>   ${x.view}${x.locked ? ' (held)' : ''} | ${(x.lines[0] || '').slice(0, 70)}`).join('\n');
+        }
+        console.log(`walk-away: ${v.ok ? `OK (${clicks} clicks held)` : v.error}`);
+        walkAway = { exit: wa.exit, room };
+      }
       await page.waitForTimeout(step.wait ?? 1500);
+      // a solve can start a staged moment (the Marguerite's climax): wait for it like any step, collecting its lines
+      const kHeard = [];
+      await rest(page, log, step.maxWait ?? 45000, () => page.evaluate(() => window.__engine.getMessages())
+        .then((ms) => { for (const m of ms) if (!kHeard.includes(m)) kHeard.push(m); }));
       const st = await state();
+      st.messages = [...new Set([...kHeard, ...st.messages])];
       const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
       log.push(`**${sid}. presses the keypad: ${pressed.join(', ')}** (in \`${st.view}\`)`);
+      if (walkNote) log.push(walkNote);
       if (err) { failures += 1; log.push(`> ROUTE ERROR: ${err}`); }
       log.push(fb ? `> *Keypad still open, it reads:* ${fb}` : '> *Keypad closed.*');
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
@@ -355,6 +673,26 @@ async function main(argv) {
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
       step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
     }
+    // --film: frames from the click until the step is at rest
+    let filming = null, filmDone = false;
+    if (film.has(sid)) {
+      filming = (async () => {
+        for (let k = 0; k < 60 && !filmDone; k++) {
+          const f = `${sid}-film-${String(k).padStart(2, '0')}.png`;
+          await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
+          const at = await page.evaluate(() => { const e = window.__engine; const p = e.getCharacterPlacement() || {};
+            // a pose object standing in for the hero (or a creature) is named: the hero's own set reads "idle" under it
+            const posing = typeof e.getPosingObjects === 'function' ? e.getPosingObjects() : [];
+            return { set: p.sprite_set || '-', facing: p.facing || '-', frame: p.frame, x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 60), posing }; }).catch(() => ({}));
+          const shown = at.posing && at.posing.length ? `pose ${at.posing.join('+')}` : `${at.set}${at.frame !== undefined ? `#${at.frame}` : ''}`;
+          filmLog.push(`${f}: ${shown} facing ${at.facing} at (${at.x}, ${at.y}) | ${at.line}`);
+          await page.waitForTimeout(400);
+        }
+      })();
+    }
+    // what was still playing before the step acted (leftMidMoment: a room left mid-moment)
+    const before = await page.evaluate(() => { const e = window.__engine; return { view: e.getCurrentView().id,
+      locked: !!(e.isLockedMoment && e.isLockedMoment()), chain: !!(e.isChainBusy && e.isChainBusy()) }; });
     // --mouse: an interact step is a real click where a player would click (see reachPoint); a covered hotspot fails
     let mouseResult = null;
     const mouseNotes = [];   // logged under the step's heading
@@ -434,6 +772,7 @@ async function main(argv) {
     // no lock_input line holds the picture and no timed line waits its turn. Every line said meanwhile is collected
     // for the log. (Capped, so a stuck lock or a looping delay is a slow step, not a hung run.)
     await rest(page, log, step.maxWait ?? 45000, listen);
+    if (filming) { filmDone = true; await filming; }
     const st = await state();
     st.heard = heard;
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
@@ -443,6 +782,9 @@ async function main(argv) {
     log.push(...mouseNotes);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
+    const left = leftMidMoment(before, { view: st.view });
+    if (left && left.error) { failures += 1; log.push(`> ROUTE ERROR: ${left.error}`); }
+    else if (left && left.warning) log.push(`> ROUTE WARNING: ${left.warning}`);
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
     const heroes = await page.evaluate(() => {
       const e = window.__engine;
@@ -474,6 +816,7 @@ async function main(argv) {
   if (offscreen.length) log.push(`Steps on an object not on screen (a player couldn't click it; acted through the engine): ${offscreen.join(', ')}.`);
   if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
   fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
+  if (filmLog.length) fs.writeFileSync(path.join(out, 'film.md'), filmLog.join('\n') + '\n');
   console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
     + (offscreen.length ? `, ${offscreen.length} step(s) on an object not on screen (${offscreen.join(', ')}): see the log` : '')
     + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));
@@ -481,7 +824,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main, pickChoice, routeStart };
+module.exports = { main, pickChoice, routeStart, leftMidMoment, walkAwayVerdict, strayAfterMoment, WALK_AWAY_ALSO };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

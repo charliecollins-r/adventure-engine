@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_egret_croak.png",
+  "frame_width": 13,
+  "frame_height": 25,
+  "columns": 5,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "loop": false
+}

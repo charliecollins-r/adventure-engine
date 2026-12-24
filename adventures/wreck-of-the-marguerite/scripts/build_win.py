@@ -5,12 +5,14 @@ is the launch at sunset with nobody on it"). No new picture: the sunset room wit
 leaves them (scripts/finale_spots.py): Odile on the coiled hose holding Pomme, Ida bareheaded beside her, Teo bent over
 the Edison with Anton's cylinder on it, and the Corbetts' launch alongside with Sully cap in hand, its hull's last rows
 under the sea (round 7). Also writes the finale's sea band, `sprites/sea_band_sunset.png` and its sidecar (the
-painting's own sea, drawn in front of the launch in the game too). Each sprite gets the sunset view's warm
+painting's own sea, drawn in front of the launch in the game too) and `sprites/sea_moored_sunset.png` (round 18:
+the sea round her once she lies at rest: the band's colour from the sea behind her, a broken reflection under her
+keel, three gold glints at her bow). Each sprite gets the sunset view's warm
 `sprite_filter` (sepia 0.25, saturate 1.1, brightness 0.92), as the game draws them.
 
     python3 scripts/build_win.py      # backgrounds/win_card.webp (1920x1080), read by build_adventure.py
 
-Reads: backgrounds/source/sunset_low.png, sprites/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png,
+Reads: backgrounds/source/sunset_low.png, sprites/source/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png,
 edison_cylinder.png.
 """
 import json, os, sys
@@ -38,8 +40,9 @@ def sunset_filter(rgb):
 
 
 def frame(name, col=0, flip=False):
-    im = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
-    meta = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
+    folder = os.path.join(SCN, 'sprites', 'source' if name == 'odile_doll' else '')   # a build input (round 11)
+    im = np.asarray(Image.open(os.path.join(folder, f'{name}.png')).convert('RGBA'))
+    meta = json.load(open(os.path.join(folder, f'{name}.json')))
     fw = meta['frame_width']
     cell = im[:meta['frame_height'], col * fw:(col + 1) * fw]
     return cell[:, ::-1] if flip else cell
@@ -66,7 +69,9 @@ def sea_band(pic):
     b = FS.SEA_BAND
     top, bot, x0, x1 = b['top'], b['bottom'], b['x0'], b['x1']
     xs = np.arange(x0, x1)
-    wave = np.round(np.sin(xs * 0.55) * 0.75).astype(int)          # -1, 0 or 1
+    # -1, 0 or 1; round 17 (the panel: the hull's foot read as cut out): two swells out of step, so the edge rolls
+    # unevenly along the hull instead of on a regular beat
+    wave = np.clip(np.round(np.sin(xs * 0.55) * 0.6 + np.sin(xs * 0.19 + 1.3) * 0.7), -1, 1).astype(int)
     rows = np.arange(top, bot)[:, None]
     px = pic[top:bot, x0:x1].astype(int)
     sea = px[..., 2] > 0.6 * px[..., 0]
@@ -76,8 +81,66 @@ def sea_band(pic):
     return band
 
 
+def moored(pic, band):
+    """Round 18 (the panel: the launch at rest still read as a cut-out): what the sea does round her once she lies off
+    the rail, an overlay drawn over the sea band (shown, fading in, as Sully takes off his cap; the win card too):
+    where the band covers her hull's foot, the sea's colour is taken from the sea just above it in the painting (the
+    sea behind her), not the paler swell under the sun's track; under her keel a darker reflection of the hull, broken
+    by the swell and fading in three rows; and three bright gold glints on the water at her bow, toward the sun."""
+    b = FS.SEA_BAND
+    top, x0, x1 = b['top'], b['x0'], b['x1']
+    h = b['moored_bottom'] - top
+    out = np.zeros((h, x1 - x0, 4), np.uint8)
+    boat = frame('sully_boat_cap')
+    bx = round(FS.BOAT_AT[0] / 2) - boat.shape[1] // 2      # her hull's columns and last row on the low grid
+    keel = round(FS.BOAT_AT[1] * 0.375)                      # the first row under her
+    hull_cols = [x for x in range(x0, x1) if 0 <= x - bx < boat.shape[1] and boat[-1, x - bx, 3] > 0]
+    # the swell breaks the reflection in runs of uneven length, shorter and sparser row by row (never a regular stitch)
+    rng = np.random.default_rng(1901)
+    gaps = set()
+    for k in range(3):
+        x = x0
+        while x < x1:
+            x += int(rng.integers(3, 9 - 2 * k))
+            for g in range(int(rng.integers(1, 2 + k))):
+                gaps.add((x + g, k))
+            x += 2
+    for x in hull_cols:
+        c = x - x0
+        # the sea behind her: the median of the painting's sea cells a little above the waterline in this column
+        col = pic[top - 11:top, x].astype(int)
+        sea = col[col[:, 2] > 0.6 * col[:, 0]]
+        behind = np.median(sea, 0) if len(sea) else pic[top, x].astype(float)
+        for r in range(band.shape[0]):
+            if band[r, c, 3] and top + r < keel:
+                out[r, c, :3] = np.clip(behind, 0, 255).astype(np.uint8)
+                out[r, c, 3] = 255
+        # the reflection: three rows under the keel, darker, broken where the swell catches the light
+        for k, dark in enumerate((0.58, 0.68, 0.8)):
+            y = keel + k
+            if y - top >= h or (x, k) in gaps:
+                continue
+            px = pic[y, x].astype(float)
+            if px[2] > 0.6 * px[0]:                            # only on the sea
+                out[y - top, c, :3] = np.clip(px * dark, 0, 255).astype(np.uint8)
+                out[y - top, c, 3] = 255
+    # three glints at her bow's waterline, the sun's side: bright gold, one a cell longer
+    if hull_cols:
+        bow = min(hull_cols)
+        for gx, gy in ((bow + 4, keel - 1), (bow + 5, keel - 1), (bow + 11, keel), (bow + 19, keel - 1)):
+            if x0 <= gx < x1 and 0 <= gy - top < h:
+                out[gy - top, gx - x0] = (255, 222, 138, 255)
+    return out
+
+
 room = np.asarray(Image.open(os.path.join(SCN, 'backgrounds', 'source', 'sunset_low.png')).convert('RGB')).copy()
 band = sea_band(room)
+over = moored(room, band)
+Image.fromarray(over, 'RGBA').save(os.path.join(SCN, 'sprites', 'sea_moored_sunset.png'))
+json.dump({'file': 'sprites/sea_moored_sunset.png', 'frame_width': over.shape[1], 'frame_height': over.shape[0],
+           'columns': 1, 'rows': 1, 'frame_rate': 0, 'scale': 2.0,
+           'anchor': [(FS.SEA_BAND['x0'] + FS.SEA_BAND['x1']) / 2 * 2, round(FS.SEA_BAND['moored_bottom'] / 0.375, 3)]},
+          open(os.path.join(SCN, 'sprites', 'sea_moored_sunset.json'), 'w'), indent=2)
 Image.fromarray(band, 'RGBA').save(os.path.join(SCN, 'sprites', 'sea_band_sunset.png'))
 json.dump({'file': 'sprites/sea_band_sunset.png', 'frame_width': band.shape[1], 'frame_height': band.shape[0],
            'columns': 1, 'rows': 1, 'frame_rate': 0, 'scale': 2.0,
@@ -87,6 +150,8 @@ room = lay(room, frame('sully_boat_cap'), FS.BOAT_AT)
 x0, y0 = FS.SEA_BAND['x0'], FS.SEA_BAND['top']
 on = band[..., 3] > 0
 room[y0:y0 + band.shape[0], x0:x0 + band.shape[1]][on] = band[..., :3][on]       # the painting's own sea, unfiltered
+on = over[..., 3] > 0                                                              # and the sea round her at rest
+room[y0:y0 + over.shape[0], x0:x0 + over.shape[1]][on] = over[..., :3][on]
 for name, at, kw in (('teo', FS.TEO, {'flip': True}), ('edison_cylinder', FS.CYLINDER, {}),
                      ('odile_doll', FS.ODILE, {}), ('ida_bare', FS.IDA, {})):
     room = lay(room, frame(name, **kw), at)

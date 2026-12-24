@@ -9,10 +9,10 @@
   "credits_per_char": 0.65,
   "credits_per_char_cautious": 2.2,
   "totals": {
-    "lines": 126,
-    "chars": 16791,
-    "credits_estimate": 10914,
-    "credits_cautious": 36940,
+    "lines": 128,
+    "chars": 17016,
+    "credits_estimate": 11060,
+    "credits_cautious": 37435,
     "draft_lines": 0,
     "draft_chars": 0,
     "draft_credits_estimate": 0
@@ -266,10 +266,12 @@
           ],
           "text": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
           "prompt": "[dry, wry, measured, a little grave] Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_up_like_a_cork",
           "install_as": "audio/voice/death_up_like_a_cork.mp3",
-          "chars": 220
+          "chars": 220,
+          "installed_as": "audio/voice/narrator_7187c8fb.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -280,10 +282,12 @@
           ],
           "text": "You reach in among the torn plates again. This time it isn't the glove: an edge you can't see opens your air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
           "prompt": "[dry, wry, measured, a little grave] You reach in among the torn plates again. This time it isn't the glove: an edge you can't see opens your air hose like a letter, and the sea comes in faster than Teo can haul. Torn iron under weed is sharper than it looks. Leave the wreckage to the fish.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_cut_line",
           "install_as": "audio/voice/death_cut_line.mp3",
-          "chars": 254
+          "chars": 254,
+          "installed_as": "audio/voice/narrator_e9b40bce.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -296,10 +300,12 @@
           ],
           "text": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
           "prompt": "[dry, wry, measured, a little grave] You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_fouled",
           "install_as": "audio/voice/death_fouled.mp3",
-          "chars": 224
+          "chars": 224,
+          "installed_as": "audio/voice/narrator_7bce169b.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -312,10 +318,12 @@
           ],
           "text": "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
           "prompt": "[dry, wry, measured, a little grave] You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_a_second_sinking",
           "install_as": "audio/voice/death_a_second_sinking.mp3",
-          "chars": 259
+          "chars": 259,
+          "installed_as": "audio/voice/narrator_5323d1e6.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -326,10 +334,12 @@
           ],
           "text": "You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
           "prompt": "[dry, wry, measured, a little grave] You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of gilt brass comes down out of the gallery with half the ceiling behind it. Some things in a wreck only hang on out of habit: when one groans, leave it be.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_gilt_edge",
           "install_as": "audio/voice/death_gilt_edge.mp3",
-          "chars": 241
+          "chars": 241,
+          "installed_as": "audio/voice/narrator_9a57cbe4.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -344,10 +354,12 @@
           ],
           "text": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
           "prompt": "[dry, wry, measured, a little grave] He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_bartholomew_keeps_it",
           "install_as": "audio/voice/death_bartholomew_keeps_it.mp3",
-          "chars": 266
+          "chars": 266,
+          "installed_as": "audio/voice/narrator_77763b9d.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -358,10 +370,12 @@
           ],
           "text": "Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and you've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
           "prompt": "[dry, wry, measured, a little grave] Teo pumps until his arms give out, but a hand pump can only push so much air down fifteen fathoms of hose, and you've spent it. The deep counts every room: go down with a full helmet, and know where the air is.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_out_of_air",
           "install_as": "audio/voice/death_out_of_air.mp3",
-          "chars": 210
+          "chars": 210,
+          "installed_as": "audio/voice/narrator_9b5f4e15.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "death",
@@ -371,10 +385,12 @@
           ],
           "text": "Sully Corbett knots your hose to his own line and signals Teo three times. By the time you're down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed.",
           "prompt": "[dry, wry, measured, a little grave] Sully Corbett knots your hose to his own line and signals Teo three times. By the time you're down again the tide will have turned. His helmet hisses before he comes: hide, or go inside, until he's passed.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_hauled_up",
           "install_as": "audio/voice/death_hauled_up.mp3",
-          "chars": 205
+          "chars": 205,
+          "installed_as": "audio/voice/narrator_c8e796e6.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
         },
         {
           "kind": "intro",
@@ -435,14 +451,42 @@
           ],
           "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
           "prompt": "[warm, wry storyteller, a closing bow] And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
-          "status": "new",
+          "status": "recorded",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 107
+          "chars": 107,
+          "installed_as": "audio/voice/narr_win.mp3",
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
+        },
+        {
+          "kind": "win_part",
+          "where": [
+            "game_over (win) epilogue, the part shown with brass_button"
+          ],
+          "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked.",
+          "prompt": "[measured storyteller, unhurried, a little wry] The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked.",
+          "status": "recorded",
+          "clip": "narr_deda9580",
+          "install_as": "audio/voice/narr_deda9580.mp3",
+          "chars": 117,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
+        },
+        {
+          "kind": "win_part",
+          "where": [
+            "game_over (win) epilogue, the part shown with cap_badge"
+          ],
+          "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again.",
+          "status": "recorded",
+          "clip": "narr_f7f605cd",
+          "install_as": "audio/voice/narr_f7f605cd.mp3",
+          "chars": 108,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         }
       ],
-      "to_record": 13,
-      "chars": 2256
+      "to_record": 15,
+      "chars": 2481
     },
     "blackmarsh": {
       "locale": "en-US",
@@ -1128,10 +1172,11 @@
           ],
           "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
           "prompt": "[warm, wry storyteller, a closing bow] And that is how Tilly opened the round door. The cocoa was still warm.",
-          "status": "new",
+          "status": "recorded",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 70
+          "chars": 70,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         }
       ],
       "to_record": 5,
@@ -1756,10 +1801,11 @@
           ],
           "text": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
           "prompt": "[dry, wry, warm] One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_well_thats_one_way_to_get_a_flame",
           "install_as": "audio/voice/death_well_thats_one_way_to_get_a_flame.mp3",
-          "chars": 128
+          "chars": 128,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         },
         {
           "kind": "intro",
@@ -1833,10 +1879,11 @@
           ],
           "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
           "prompt": "[warm, wry storyteller, a closing bow] And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
-          "status": "new",
+          "status": "recorded",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 85
+          "chars": 85,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         }
       ],
       "to_record": 7,

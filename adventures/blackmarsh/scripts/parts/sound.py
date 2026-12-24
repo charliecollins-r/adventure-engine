@@ -37,11 +37,11 @@ def _critter(id, name, desc, at, look, hand, talk, sheet, frames, cols, seq, fle
     V[room]["objects"].append(id)
     return o
 REST = [0] * 14 + [1, 1, 0, 0, 1]   # mostly still, a twitch now and then
-_critter("cell_roach", "Cockroach", "A cockroach on the floor.", (420, 600.0),   # on the open floor under the grille, above the talk box
+_critter("cell_roach", "Cockroach", "A cockroach on the floor.", (640, 690.0),   # on the pale floor by the door, clear of every stand spot
          "A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it.",
          "I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes.",
          "\"Evening.\" It waves an antenna at me. Friendlier than Kroll.",
-         "cell_roach", (8, 4), 2, REST, ([(560, 690), (830, 668), (990, 670)], 1.6, "right"), "cell", size=(24, 16))
+         "cell_roach", (16, 8), 2, REST, ([(560, 690), (830, 668), (990, 670)], 1.6, "right"), "cell", size=(36, 24))
 the("cell_roach")["visible_when"] = [EVENING]   # it comes out at dusk
 _critter("yard_crow", "Crow", "A crow on the razor wire.", (701, 346.7),
          "A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent.",
@@ -52,7 +52,7 @@ _critter("chase_rat", "Rat", "A rat on the tunnel floor.", (480, 616),
          "A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is.",
          "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
          "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
-         "chase_rat", (14, 6), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase")
+         "chase_rat", (21, 9), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase", size=(48, 30))
 _critter("shower_moth", "Moth", "A moth at the fan.", (104, 149.3),
          "A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
          "I flap a hand at it. It drifts off over the stall and up into the steam.",
@@ -130,7 +130,7 @@ adventure["setting"]["speakers"] = {
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
     "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
 }
-# his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
+# his own lines: said to the camera rather than with his back to us (the engine turns him to where his mouth is drawn)
 adventure["character"]["talk_facing"] = "camera"
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
@@ -236,10 +236,16 @@ for _o in objects:
         _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
 assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
 
+# Every person answers on screen (parts/reactions.py, the owner's "what the words say, the screen shows"): their own
+# frames played on the click, Ruiz's look up and Tank's nod drawn by build_reactions.py, Gus's own beats; after the
+# talks are sequences, so a reaction put in front of a line lands in that line's beat
+from .reactions import react_pass as _react_pass  # noqa: E402
+REACTION_COUNTS = _react_pass(adventure, VOICES)
+adventure["metadata"].setdefault("lint", {})["reactions_strict"] = True
+
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
-adventure["metadata"]["lint"]["hero_talk"] = "owner: no mouth movement, Gus faces camera (Dec 8 2026)"
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 # lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure
@@ -249,19 +255,33 @@ adventure["metadata"]["lint"]["pose_fit"] = {
     "gus_saw": "kneeling at the grille with the blade: shorter by design",
     "gus_kneel_talk": "kneeling at the bowl: shorter by design",
     "gus_kneel_bail": "kneeling at the bowl: shorter by design",
+    "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
+    "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
+    "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
+    "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)",
 }
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
+    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
     "choice-voice": {"count": 2, "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
+    "exits-answer-different-verbs": {"count": 2, "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"},
     "end-card": {"count": 3, "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"},
 }
 # the day faces at the door window are read at two sheet pixels a game pixel (art.py face_sp, round 21)
 adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}
 # one spelling: American, the setting's (tools/lint/locale.mjs)
 adventure["metadata"]["lint"]["locale"] = "en-US"
+# every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)
+adventure["metadata"]["lint"]["pickups"] = True
+# and every item his own words say he takes is taken on him (round 24: the tray, the hair, the strip were only told)
+adventure["metadata"]["lint"]["told_pickups"] = True
+# a first-person hand deed said over its sound with nothing shown on him (tools/lint/told-deed.mjs; round 24)
+# the lint's round 15 verbs (the Marguerite, Dec 23 2026) take in "I fold": the note to Danny is folded as the voiced
+# line ends, an aside over the paper's rustle; a fold pose would be a new sheet
+adventure["metadata"]["lint"]["told_deed"] = {
+    "request_form": "the note to Danny is folded as the voiced line ends, an aside over the paper's rustle"}
 adventure["metadata"]["lint"]["covered_hotspot"] = {"chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"}
 # phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
 # and four sentences said word for word in two voiced lines each: their words can't change without losing the take, so
@@ -274,11 +294,24 @@ adventure["metadata"]["lint"]["reactions"] = {
     "treeline": "the butter foil 'winks at the sun' in Gus's own hand: the item glinting, not the pines reacting",
     "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
     "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
+    "shower_mirror": "the mirror is painted on the wall by its last screw: its wobble is heard (mirror_rattle), not drawn",
+    "tank_stand": "Tank stands only in the 1.2 s before the Food Fight card; the radio line is his seated answer, copied",
+    "tank_stand_legs": "the same standing Tank's legs",
 }
 adventure["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+    "sink": "at the sink, his fist on the tap (take_up_fist); the cut grille hole is in the wall behind him",
+    "toilet_paper_roll": "under the shelf, his fist on the roll (take_up_fist); the cut grille hole is in the wall behind him",
+    "chess_set": "under the shelf; the cut grille hole is in the wall behind him",
     "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
+    "blanket": "the window's bar of sun lies across the floor by the bunk: he stands in the light, as anyone would",
+    "kitchen_door": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+    "dish_cart": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+    "tank": "level with Tank's end of the table: the spoon lies on its near end, drawn in front of him",
+    "tank_stand": "the same spot, Tank standing",
+    "tank_legs": "the same spot, Tank's legs under the table",
+    "tank_stand_legs": "the same spot, Tank standing",
 }
 # the card's voiced lines, counted from the adventure itself (advkit.voice's lines, as `voice.py --report` reads them):
 # the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from

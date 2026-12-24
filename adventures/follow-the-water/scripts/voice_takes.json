@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits. Batch v5 (Dec 23 2026, round 22): the ridge nance's Look and eat lines in Nell's voice, two takes, 98 credits. Batch v6 (Dec 24 2026, round 29, the owner's go): the 26 item answers written since (21 in Nell's voice, no tag; 5 in Don Tito's, [warm, patient]), one generation each, never retried, 729 credits by the character-cost headers. Batch v7 (Dec 24 2026, the owner: the first line read flat): intro_1 reworded a touch and re-recorded in Nell's voice with the tag [dazed, catching her breath, a little wry relief], two generations (65 + 65 credits by the character-cost headers), the more varied first take kept; the kept take in audio/voice/source/v7/. The model said its last phrase twice (\"...and nothing's broken that I can feel\" again after a 0.5 s breath, the owner heard it), so the clip now ends at 7.12 s into the take (`end`, with an 80 ms fade-out, `fx`), at the dip after the first \"feel\": the two phrases' 10 ms loudness envelopes correlate 0.84 against 0.16 for a different phrase; the clip is 7.1 s for 18 words. Two takes of intro_2 were tried to match its register (67 + 74 credits by the character-cost headers): neither came closer to intro_1 than the installed take (pitch range 10.5 and 10.0 semitones against its 14.9; one repeated its sentences), so none was installed.",
  "target_lufs": -16,
  "takes": [
   {
@@ -1703,9 +1703,11 @@
    "text": "It drips slow. I'll drink it straight from the cut and save the tube for the creek."
   },
   {
-   "take": "audio/voice/source/v2/nell_ec2ed3a7.mp3",
-   "clip": "nell_ec2ed3a7",
-   "text": "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel."
+   "take": "audio/voice/source/v7/nell_0b290d33.mp3",
+   "clip": "nell_0b290d33",
+   "text": "Still here. The Cub's up in the trees, I'm under her wing... and nothing's broken that I can feel.",
+   "end": 7.12,
+   "fx": "areverse,afade=t=in:d=0.08,areverse"
   },
   {
    "take": "audio/voice/source/v2/nell_ec872804.mp3",
@@ -2026,11 +2028,6 @@
    "take": "audio/voice/source/v2/intro_narr_04.mp3",
    "clip": "intro_narr_04",
    "text": "It picked a poor place to quit."
-  },
-  {
-   "take": "audio/voice/source/v2/intro_narr_05b.mp3",
-   "clip": "intro_narr_05b",
-   "text": "The rest is up to you."
   },
   {
    "take": "audio/voice/source/v2/win_narr.mp3",
@@ -2583,9 +2580,9 @@
    "text": "Back to the old man's camp."
   },
   {
-   "take": "audio/voice/source/tito_rest/tito_don_tito_they.mp3",
-   "clip": "tito_don_tito_they",
-   "text": "Tito. Don Tito, they call me here, because I am old."
+   "take": "audio/voice/source/tito_rest/tito_everyone_here_says.mp3",
+   "clip": "tito_everyone_here_says",
+   "text": "Tito. Everyone here says Don Tito. The 'Don' is for the gray hair."
   },
   {
    "take": "audio/voice/source/narrator_rest/death_pretty_as_beads_unmet.mp3",
@@ -2606,6 +2603,721 @@
    "take": "audio/voice/source/v3/nell_6140a531.mp3",
    "clip": "nell_6140a531",
    "text": "Back to Don Tito's camp."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_760e9d24.mp3",
+   "clip": "nell_760e9d24",
+   "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_bd070084.mp3",
+   "clip": "nell_bd070084",
+   "text": "It's gone before my hand is up, at a speed I'd have liked on the way down."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_dcd01c7d.mp3",
+   "clip": "nell_dcd01c7d",
+   "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_5c0a7968.mp3",
+   "clip": "nell_5c0a7968",
+   "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_ad13eded.mp3",
+   "clip": "nell_ad13eded",
+   "text": "I reach and it's off, flicking up through the bamboo like a struck match."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_4a8a6613.mp3",
+   "clip": "nell_4a8a6613",
+   "text": "Stay put. I'm not after you; I'm after the water."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_ec0df628.mp3",
+   "clip": "nell_ec0df628",
+   "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_7fe90f64.mp3",
+   "clip": "nell_7fe90f64",
+   "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_3b19db9a.mp3",
+   "clip": "nell_3b19db9a",
+   "text": "It has the look of a frog that has heard it all before."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_32175b2d.mp3",
+   "clip": "nell_32175b2d",
+   "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_fd8a2980.mp3",
+   "clip": "nell_fd8a2980",
+   "text": "It's on the lip of a fifty-foot drop. So, no."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_98da5bda.mp3",
+   "clip": "nell_98da5bda",
+   "text": "Take me with you. It dives without me."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_c6aba7ed.mp3",
+   "clip": "nell_c6aba7ed",
+   "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_374d175e.mp3",
+   "clip": "nell_374d175e",
+   "text": "Off it goes, out over the edge. Which is more than I'm doing."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_f47f8fc2.mp3",
+   "clip": "nell_f47f8fc2",
+   "text": "Mind the edge. Advice I'm taking myself."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_166ba5b1.mp3",
+   "clip": "nell_166ba5b1",
+   "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_5b4d988d.mp3",
+   "clip": "nell_5b4d988d",
+   "text": "It loops away up the trunk, high over the monkey's head."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_96592dec.mp3",
+   "clip": "nell_96592dec",
+   "text": "If you see a little silver mirror up there, it's mine."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_ee27d5a3.mp3",
+   "clip": "nell_ee27d5a3",
+   "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_c839d5ee.mp3",
+   "clip": "nell_c839d5ee",
+   "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_1ada6af9.mp3",
+   "clip": "nell_1ada6af9",
+   "text": "Which way's the river? It points that beak west. Show-off."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_f3103152.mp3",
+   "clip": "nell_f3103152",
+   "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_770d6794.mp3",
+   "clip": "nell_770d6794",
+   "text": "It lifts off in a yellow flutter and goes round the shelter."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_e2a790e2.mp3",
+   "clip": "nell_e2a790e2",
+   "text": "Tell him I'm coming back. It doesn't."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_2e3edea4.mp3",
+   "clip": "nell_2e3edea4",
+   "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_37c2caa8.mp3",
+   "clip": "nell_37c2caa8",
+   "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_8426d2de.mp3",
+   "clip": "nell_8426d2de",
+   "text": "I roar back. They roar louder. Fair enough: it's their ridge."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_e380ebb0.mp3",
+   "clip": "nell_e380ebb0",
+   "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_efc1f919.mp3",
+   "clip": "nell_efc1f919",
+   "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_66bc9559.mp3",
+   "clip": "nell_66bc9559",
+   "text": "Shh. It roars at me anyway."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_f92afc81.mp3",
+   "clip": "nell_f92afc81",
+   "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_8c35ad79.mp3",
+   "clip": "nell_8c35ad79",
+   "text": "It hops back into the ferns, away from the dark. Sensible frog."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_92292470.mp3",
+   "clip": "nell_92292470",
+   "text": "After you. No? Thought not."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_16f90d23.mp3",
+   "clip": "nell_16f90d23",
+   "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_209ed9fb.mp3",
+   "clip": "nell_209ed9fb",
+   "text": "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_ea89ff1b.mp3",
+   "clip": "nell_ea89ff1b",
+   "text": "Goodnight. Or good morning, whichever it is for you."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_9ad83cab.mp3",
+   "clip": "nell_9ad83cab",
+   "text": "Here! Over here!"
+  },
+  {
+   "take": "audio/voice/source/v4/nell_2f1de059.mp3",
+   "clip": "nell_2f1de059",
+   "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_e3fcb8d8.mp3",
+   "clip": "nell_e3fcb8d8",
+   "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_4eb4c982.mp3",
+   "clip": "nell_4eb4c982",
+   "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_d9db33e8.mp3",
+   "clip": "nell_d9db33e8",
+   "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_4ebc4c83.mp3",
+   "clip": "nell_4ebc4c83",
+   "text": "It plops into the river and goes off downstream, the lucky thing."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_3d8e5616.mp3",
+   "clip": "nell_3d8e5616",
+   "text": "If you see a boat, wave."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_0ce16bd0.mp3",
+   "clip": "nell_0ce16bd0",
+   "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_33470fbb.mp3",
+   "clip": "nell_33470fbb",
+   "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_282bbd9a.mp3",
+   "clip": "nell_282bbd9a",
+   "text": "Leave me a jobo or two. They don't look up. That's a no."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_98ea50c5.mp3",
+   "clip": "nell_98ea50c5",
+   "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_11f772e4.mp3",
+   "clip": "nell_11f772e4",
+   "text": "It flickers away over the water and is gone into the green."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_cb2018ab.mp3",
+   "clip": "nell_cb2018ab",
+   "text": "Show me how you do that flash. I've a mirror and nobody to aim it at."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_69a94f10.mp3",
+   "clip": "nell_69a94f10",
+   "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_83db55fc.mp3",
+   "clip": "nell_83db55fc",
+   "text": "It's off the stone and into the outflow with a plop."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_1f821605.mp3",
+   "clip": "nell_1f821605",
+   "text": "Don't get up. It doesn't."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_46c0508a.mp3",
+   "clip": "nell_46c0508a",
+   "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_39d90ead.mp3",
+   "clip": "nell_39d90ead",
+   "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_f19ccfd5.mp3",
+   "clip": "nell_f19ccfd5",
+   "text": "Not today. He looks unconvinced."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_042d0c4c.mp3",
+   "clip": "nell_042d0c4c",
+   "text": "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf over its head like a sail. They know exactly where they're going."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_c7021443.mp3",
+   "clip": "nell_c7021443",
+   "text": "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_0391d5b8.mp3",
+   "clip": "nell_0391d5b8",
+   "text": "Carry on. Somebody round here knows the way home."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_838f1563.mp3",
+   "clip": "nell_838f1563",
+   "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_cb8d272f.mp3",
+   "clip": "nell_cb8d272f",
+   "text": "One step toward it and it's off into the ferns with a zapote in its teeth."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_3f56eff1.mp3",
+   "clip": "nell_3f56eff1",
+   "text": "Save some for me. It doesn't."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_6e64fedf.mp3",
+   "clip": "nell_6e64fedf",
+   "text": "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_7600e29c.mp3",
+   "clip": "nell_7600e29c",
+   "text": "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_7bfca23b.mp3",
+   "clip": "nell_7bfca23b",
+   "text": "You and me both, looking for something sweet."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_43e0ce97.mp3",
+   "clip": "nell_43e0ce97",
+   "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_956f4411.mp3",
+   "clip": "nell_956f4411",
+   "text": "They trot off up the stair with their tails up, offended."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_6a3f44db.mp3",
+   "clip": "nell_6a3f44db",
+   "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_864324d2.mp3",
+   "clip": "nell_864324d2",
+   "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_c54b33e0.mp3",
+   "clip": "nell_c54b33e0",
+   "text": "It goes off over the reeds, well clear of the pond."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_69afe5a1.mp3",
+   "clip": "nell_69afe5a1",
+   "text": "Keep away from the edge. Both of us."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_a9a29863.mp3",
+   "clip": "nell_a9a29863",
+   "text": "A frog on the reeds, very still. Everything here is very still. I don't like it."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_74eb8cdd.mp3",
+   "clip": "nell_74eb8cdd",
+   "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_328b0ae9.mp3",
+   "clip": "nell_328b0ae9",
+   "text": "Anything big down there? It isn't saying."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_27f17bbe.mp3",
+   "clip": "nell_27f17bbe",
+   "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_c28ab005.mp3",
+   "clip": "nell_c28ab005",
+   "text": "It drifts off over the terrace's edge and down toward the water."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_458337ac.mp3",
+   "clip": "nell_458337ac",
+   "text": "You can fly over the pond. Show-off."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_a61ed66b.mp3",
+   "clip": "nell_a61ed66b",
+   "text": "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_d615ed8e.mp3",
+   "clip": "nell_d615ed8e",
+   "text": "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_46b493bd.mp3",
+   "clip": "nell_46b493bd",
+   "text": "Yes, your majesty. I'm only passing through."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_dead34e3.mp3",
+   "clip": "nell_dead34e3",
+   "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_066ff900.mp3",
+   "clip": "nell_066ff900",
+   "text": "Not in my pocket. Tinder goes in a fire ring, on dry ground."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_e917809d.mp3",
+   "clip": "nell_e917809d",
+   "text": "Sparks bounce off it. Fatwood needs a flame to get going."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_db3e354c.mp3",
+   "clip": "nell_db3e354c",
+   "text": "Green leaves don't burn. They smoke, once a fire's hot."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_0d101d5c.mp3",
+   "clip": "nell_0d101d5c",
+   "text": "It's split already."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_dbb1af7f.mp3",
+   "clip": "nell_dbb1af7f",
+   "text": "It's cut. One more cut and it's a pipe instead of a pot."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_d48c2137.mp3",
+   "clip": "nell_d48c2137",
+   "text": "Cut good rope shorter? It'll want all its length."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_619c7346.mp3",
+   "clip": "nell_619c7346",
+   "text": "That'd just put the torch out."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_690ffdd8.mp3",
+   "clip": "nell_690ffdd8",
+   "text": "A torch won't boil water. It needs to sit in coals."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_8bf8b6f3.mp3",
+   "clip": "nell_8bf8b6f3",
+   "text": "Both of them for a fire, but neither one lights the other."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_a38c0782.mp3",
+   "clip": "nell_a38c0782",
+   "text": "A mirror signals with the sun, not a torch."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_4056b48d.mp3",
+   "clip": "nell_4056b48d",
+   "text": "They peel fine by hand."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_43f3f17f.mp3",
+   "clip": "nell_43f3f17f",
+   "text": "Green, and more green, and something calling in it."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_1fdd77d2.mp3",
+   "clip": "nell_1fdd77d2",
+   "text": "Leaves. A whole world of leaves."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_87c01888.mp3",
+   "clip": "nell_87c01888",
+   "text": "I'll leave that be. In the jungle, what you touch touches back."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_0372bd3e.mp3",
+   "clip": "nell_0372bd3e",
+   "text": "Not that. I want my hands for the things that matter."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_4e02f491.mp3",
+   "clip": "nell_4e02f491",
+   "text": "The jungle doesn't answer. Something in it might."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_bcbbfa99.mp3",
+   "clip": "nell_bcbbfa99",
+   "text": "That's not going anywhere, and neither am I that way."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_a41b8400.mp3",
+   "clip": "nell_a41b8400",
+   "text": "Those two don't go together."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_0f01266b.mp3",
+   "clip": "nell_0f01266b",
+   "text": "Ferns, leaf litter, a beetle the size of my thumb."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_2f42bc60.mp3",
+   "clip": "nell_2f42bc60",
+   "text": "Leaf litter, wet through."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_396c5f8f.mp3",
+   "clip": "nell_396c5f8f",
+   "text": "Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_000d258f.mp3",
+   "clip": "nell_000d258f",
+   "text": "Sparks won't do anything there."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_e0a6e7fd.mp3",
+   "clip": "nell_e0a6e7fd",
+   "text": "Not everything needs chopping."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_41d6ace6.mp3",
+   "clip": "nell_41d6ace6",
+   "text": "The crumbs are for a fire."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_a375b540.mp3",
+   "clip": "nell_a375b540",
+   "text": "It's a pot, and it's empty. Creek water goes in it."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_9d904b52.mp3",
+   "clip": "nell_9d904b52",
+   "text": "That water's for boiling, not pouring around."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_56fc83a3.mp3",
+   "clip": "nell_56fc83a3",
+   "text": "Boiled water's for drinking. Me, not that."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_3eca151e.mp3",
+   "clip": "nell_3eca151e",
+   "text": "Bananas are for eating, or for trading with a monkey."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_3e4dcd8f.mp3",
+   "clip": "nell_3e4dcd8f",
+   "text": "The mirror's for signalling. There's nobody there to signal."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_7b247175.mp3",
+   "clip": "nell_7b247175",
+   "text": "Good rope. It needs something strong to tie to."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_196a090c.mp3",
+   "clip": "nell_196a090c",
+   "text": "Fatwood needs a real flame."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_ba042048.mp3",
+   "clip": "nell_ba042048",
+   "text": "The torch is for lighting the way, or lighting a fire."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_fb4064cc.mp3",
+   "clip": "nell_fb4064cc",
+   "text": "Green leaves are for smoke, on a fire, under open sky."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_69b45852.mp3",
+   "clip": "nell_69b45852",
+   "text": "The mail goes to the coast, not into the jungle."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_b567a8a2.mp3",
+   "clip": "nell_b567a8a2",
+   "text": "A stack of tortillas wrapped in a cloth on the shelter table, still warm. Somebody up here expects company."
+  },
+  {
+   "take": "audio/voice/source/v5/nell_45448852.mp3",
+   "clip": "nell_45448852",
+   "text": "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can."
+  },
+  {
+   "take": "audio/voice/source/v5/nell_91cca173.mp3",
+   "clip": "nell_91cca173",
+   "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_642a96d3.mp3",
+   "clip": "nell_642a96d3",
+   "text": "A slot of sky that narrow? Nobody's flying over it to see a flash."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_7596107d.mp3",
+   "clip": "nell_7596107d",
+   "text": "Fifty feet up. No vine of mine reaches that far."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_61d5322e.mp3",
+   "clip": "nell_61d5322e",
+   "text": "Under the canopy the creek never sees the sun. No flash here."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_9e501d3b.mp3",
+   "clip": "nell_9e501d3b",
+   "text": "The creek's shallow. It's the gully that needs a line."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_cca4e02c.mp3",
+   "clip": "nell_cca4e02c",
+   "text": "Spray and a flame don't mix. I'd lose the torch over the lip."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_13640d3d.mp3",
+   "clip": "nell_13640d3d",
+   "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_0ef57459.mp3",
+   "clip": "nell_0ef57459",
+   "text": "He wants food, not a cup."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_d85b5a47.mp3",
+   "clip": "nell_d85b5a47",
+   "text": "He wants food, not a drink. And not my drink, either."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_af11286c.mp3",
+   "clip": "nell_af11286c",
+   "text": "My boiled water, for a thief? Not a drop."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_c64c0ae9.mp3",
+   "clip": "nell_c64c0ae9",
+   "text": "Fat pine's no trade for a monkey. It doesn't even taste good."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_f5126a66.mp3",
+   "clip": "nell_f5126a66",
+   "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_b34a2b6e.mp3",
+   "clip": "nell_b34a2b6e",
+   "text": "Leaves? He's sitting in a whole tree of them."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_a3d0f875.mp3",
+   "clip": "nell_a3d0f875",
+   "text": "Airmail for a monkey. He'd post it in the creek."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_ee12eef6.mp3",
+   "clip": "tito_ee12eef6",
+   "text": "Comején. Good. Keep it in your shirt, where the rain can't find it."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_b9f544fb.mp3",
+   "clip": "tito_b9f544fb",
+   "text": "Green bamboo. Fill it at the creek and stand it in the coals."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_c7d728cb.mp3",
+   "clip": "tito_c7d728cb",
+   "text": "Boiled? Then drink, señora. Boiled water does not make you sick."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_de62f012.mp3",
+   "clip": "tito_de62f012",
+   "text": "Green leaves on a good fire make white smoke. The boats look for white smoke."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_61965b6d.mp3",
+   "clip": "tito_61965b6d",
+   "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_07902d24.mp3",
+   "clip": "nell_07902d24",
+   "text": "Burn the one tree that can hold my line? No."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_6a752cd5.mp3",
+   "clip": "nell_6a752cd5",
+   "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_5e3e9662.mp3",
+   "clip": "nell_5e3e9662",
+   "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_4b9ec2ce.mp3",
+   "clip": "nell_4b9ec2ce",
+   "text": "Waving a blade at the one man who's come to fetch me. Better not."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_a45c8053.mp3",
+   "clip": "nell_a45c8053",
+   "text": "The smoke's done its work. Now it's the mirror's turn."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_e5f4d497.mp3",
+   "clip": "nell_e5f4d497",
+   "text": "Fire at a crocodile in its own water. It would only sink and wait."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_3a05e220.mp3",
+   "clip": "nell_3a05e220",
+   "text": "Lasso a crocodile. That is a sentence I won't finish."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_843362a3.mp3",
+   "clip": "nell_843362a3",
+   "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks."
   }
  ]
 }

@@ -8,22 +8,27 @@ from .items import *  # noqa: F401,F403  (everything the parts before this one d
 # 4. ART WIRING (sprite-only objects; frame sizes are what the build_*.py scripts print)
 # ═════════════════════════════════════════════════════════════════════════
 # ── Gus's poses: shown in his place while they play (see one_hero_pose()); hotspot = the sprite's screen size ──
+# Gus's second drawing at his size (Dec 23 2026: 126 game px standing, gus_v2.HEIGHT): the sizes build_gus.py,
+# build_deeds.py and build_bed_poses.py print. A pose whose hand must land on something (the bowl, the slot) is
+# placed from that hand: at his size it reaches less far, so the spot moves to keep the hand where it was.
+SAW_AT = (485.0, 653.3)   # the saw's feet, from its edit of the cell (build_deeds.py prints it)
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 590, 612, 65, 95, 2, 2, 2.0, {}),
-        ("gus_kneel_talk", 590, 612, 65, 95, 1, 0, 2.0, {}),
-        ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
-        ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
-        ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 319, 661.3, 67, 122, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
-        ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
-        ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
-        ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
-        ("gus_mirror", AT_PINES[0], AT_PINES[1], 63, 145, 2, 2, 2.0, {}),
-        ("gus_hook", 465, 600, 60, 138, 2, 2, 2.0, {}),
+        ("gus_kneel_bail", 602, 612, 98, 123, 2, 2, 2.0, {}),
+        ("gus_kneel_talk", 602, 612, 98, 123, 1, 0, 2.0, {}),
+        ("gus_saw", *SAW_AT, 93, 100, 4, 4, 2.0, {}),   # cut from its own edit of the cell (build_deeds.py)
+        ("gus_lift", *SAW_AT, 93, 100, 2, 2, 2.0, {"loop": False}),          # the grille out of its hole (build_deeds.py)
+        ("gus_kneel_reach", 602, 612, 98, 123, 3, 2, 2.0, {"loop": False}),   # the mirror behind the bowl (build_deeds.py)
+        ("gus_lie_back", *BED_LIE["anchor"], BED_LIE["frame_width"], BED_LIE["frame_height"], 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_bed_poses.py)
+        ("gus_sit_edge", *BED_SIT["anchor"], BED_SIT["frame_width"], BED_SIT["frame_height"], 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bed_poses.py)
+        ("gus_slot", 765, 622, 91, 128, 1, 0, 2.0, {}),   # his hand on the slot: a step nearer the door than AT_DOOR
+        ("gus_crouch", 765, 640, 91, 128, 1, 0, 2.0, {}),
+        ("gus_crawl", 482.5, 663.3, 99, 130, 4, 2, 2.0, {"loop": False}),   # the hole's black on the painted hole (build_gus.py)
+        ("gus_mirror", AT_PINES[0], AT_PINES[1], 75, 156, 2, 2, 2.0, {}),
+        ("gus_hook", 465, 600, 73, 181, 2, 2, 2.0, {}),
         # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
         *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
-                sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
+                sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra, **gus_talk(oid))))   # his mouth where he speaks (build_gus_talk.py)
     if oid == "gus_crawl":
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
     if oid in BED_EXIT:
@@ -119,7 +124,8 @@ def answers_as(at, own=()):
     answers_like: no copy that one of his own, or an earlier copy, always wins over)."""
     return kit.answers_like(list(own), byid[at]["interactions"])
 
-add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", 240, 554.7, 65, 43, [], color=ITEMC,
+add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", SPOON_AT[0], SPOON_AT[1] + 13.7,   # moved along the table to where his hand reaches (the spoon alone: build_state_sprites.py)
+        65, 43, [], color=ITEMC,
         sprite=sp("spoon_on_table", 128, 68, scale=0.5, pass_through=True)))
 add(obj("dunleavy_smoke", "Dunleavy", "Dunleavy, outside the gate.", 108, 701.3, 125, 533, answers_as("yard_gate"), color=PERSON,
         # unpaid he's on duty, radio in hand; paid, he smokes slow (the loop's cigarette and puff)
@@ -195,7 +201,7 @@ for _v, _pools in ROOM_EMPTY.items():
     V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
 add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_as("metal_detector"), color=PERSON,
-        sprite=sp("chow_guard", 78, 105, 15, 1.5)))
+        sprite=sp("chow_guard", 78, 105, 15, 1.5, **mouth("chow_guard", "CO"))))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("look", M("A black quadcopter, buzzing like a wasp. Birdie's bird.")),

@@ -7,7 +7,9 @@
 // makes a sound (nods, yawns, blinks, twitches, bats, wags, purrs, creaks, flickers, rattles, closes its eyes …,
 // not negated: "never blinks" describes), when nothing in that interaction (however deep: branches, delays, beats,
 // a pose's then) draws or plays anything: no play_pose, play_animation, set_animation, set_state, show_object,
-// hide_object, move_object, traverse, visual_cue, camera_zoom, set_character, play_sound (or a `sound` on any effect),
+// hide_object, move_object, traverse, visual_cue, camera_zoom, set_character, play_sound (or a `sound` on any effect;
+// with opt-in metadata.lint.reactions_strict a sound answers only a sound word: "it creaks" with a creak is fine,
+// "he tilts the mirror and flashes me in the eye" over a chatter is not: Follow the Water, Dec 21 2026),
 // no set_flag of a flag a picture reads (a sprite's frame_when or glow, visible_when, lighting_variants, particles …),
 // and no cut away (set_view, show_closeup, play_cutscene, game_over). Looks are left out: they describe.
 // Fix: show it (a state sprite, play_animation, a pose; play_sound for a sound), or say it without the reaction.
@@ -27,6 +29,12 @@ const MOVES = [
   '(?:closes|closed|opens|opened|narrows|narrowed|squeezes|squeezed) (?:her|his|its|their|one) eyes?',
   '(?:turns|turned) (?:her|his|its|their) head', 'looks (?:up|away|at me|back)', 'stares back',
 ];
+// read only under metadata.lint.reactions_strict (they find true misses in older games that would break their accepted
+// counts): Follow the Water's capuchin, "He tilts the mirror and flashes me in the eye." over a chatter alone (Dec 21 2026)
+const STRICT_MOVES = [
+  'tilts|tilted', 'flash(?:es|ed) (?:me|us|her|him|it)', 'hops|hopped', 'shakes (?:a|her|his|its|their)|shook (?:a|her|his|its|their)',
+  'glints|glinted', 'cocks (?:her|his|its) head|cocked (?:her|his|its) head',
+];
 const SOUNDS = [
   'purrs|purred', 'meows|meowed|mews|mewed', 'hiss(?:es|ed)', 'growls|growled', 'barks|barked', 'squeaks|squeaked',
   'chirps|chirped', 'creaks|creaked', 'rattles|rattled', 'clanks|clanked', 'clinks|clinked', 'jingles|jingled',
@@ -37,17 +45,20 @@ const NEG = /\b(?:not|never|no|nobody|none|doesn't|didn't|won't|can't|isn't|wasn
 // "when the watcher looks away", "if it blinks": a condition, not a reaction
 const IF = /\b(?:when|whenever|if|until|till|once|unless)\b[^.!?,;]{0,30}$/i;
 const REACT = new RegExp(`\\b(?:${[...MOVES, ...SOUNDS].join('|')})\\b`, 'gi');
+const REACT_STRICT = new RegExp(`\\b(?:${[...MOVES, ...STRICT_MOVES, ...SOUNDS].join('|')})\\b`, 'gi');
+const SOUND_ONLY = new RegExp(`^(?:${SOUNDS.join('|')})$`, 'i');
 
+// what draws something; a sound alone answers a sound word ("it creaks") but never a movement ("he tilts the mirror")
 const SHOWS = new Set(['play_pose', 'play_animation', 'set_animation', 'set_state', 'show_object', 'hide_object', 'move_object',
-  'traverse', 'visual_cue', 'camera_zoom', 'set_character', 'play_sound', 'set_view', 'show_closeup', 'play_cutscene',
+  'traverse', 'visual_cue', 'camera_zoom', 'set_character', 'set_view', 'show_closeup', 'play_cutscene',
   'game_over', 'start_hiding', 'stop_hiding', 'open_widget']);
 
 /** The reaction words in a line (not negated), or []. */
-export function reactionWords(text) {
+export function reactionWords(text, strict = false) {
   const out = [];
   // words in quotes are said or read aloud, not narration
   const plain = String(text).replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
-  for (const m of plain.matchAll(REACT)) {
+  for (const m of plain.matchAll(strict ? REACT_STRICT : REACT)) {
     const before = plain.slice(0, m.index);
     // "I nod", "I've closed his eyes": the hero acting, not the thing
     if (/\bI(?:'ve|'d|'ll)?\s+(?:\w+ly\s+)?$/.test(before) || /\b(?:we|you)\s+$/i.test(before)) continue;
@@ -77,6 +88,8 @@ export function check(s, ctx = {}) {
   const prefix = ctx.prefix || '';
   const drawn = shownFlags(s);
   const accepted = s.metadata?.lint?.reactions || {};
+  // opt-in (metadata.lint.reactions_strict: true): a sound answers only a sound word, never a movement
+  const strict = s.metadata?.lint?.reactions_strict === true;
   const inScope = new Set((s.views || []).filter((v) => v.id.startsWith(prefix)).flatMap((v) => v.objects || []));
   const found = [];
   for (const o of s.objects || []) {
@@ -84,7 +97,9 @@ export function check(s, ctx = {}) {
     for (const i of o.interactions || []) {
       if (!['talk', 'hand', 'take', 'use_item'].includes(i.verb) || leavesOn(o, i.verb)) continue;   // a leave runs it off on screen
       const all = deep(i.then);
-      if (all.some((e) => SHOWS.has(e.type) || (typeof e.sound === 'string' && e.sound) || (e.type === 'set_flag' && drawn.has(e.flag)))) continue;
+      if (all.some((e) => SHOWS.has(e.type) || (e.type === 'set_flag' && drawn.has(e.flag)))) continue;
+      const sounds = all.some((e) => e.type === 'play_sound' || (typeof e.sound === 'string' && e.sound));
+      if (sounds && !strict) continue;
       const texts = [];
       for (const e of all) {
         if (e.type === 'message' && typeof e.text === 'string' && !e.speaker) texts.push(e.text);
@@ -92,7 +107,7 @@ export function check(s, ctx = {}) {
         else if (e.type === 'random_message') for (const m of e.messages || []) texts.push(typeof m === 'string' ? m : m?.text || '');
       }
       for (const t of texts) {
-        const w = reactionWords(t);
+        const w = reactionWords(t, strict).filter((x) => !(sounds && SOUND_ONLY.test(x)));
         if (w.length) found.push(`${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}: "${w[0]}" in "${t.length > 70 ? t.slice(0, 67) + '…' : t}"`);
       }
     }

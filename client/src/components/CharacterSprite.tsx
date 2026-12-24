@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
 import { useGridSnap, PixelGrid } from '../pixelArt';
 import { pickSize, followSize, type SizeFollow } from '../engine/sizes';
+import { sideBehind } from '../engine/tetherPath';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
@@ -9,7 +10,7 @@ import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../en
 import { TetherLine } from './TetherLine';
 import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
+import { carrySet, placeWearable, tetherAttach, tetherFacesSource, tetherShown } from '../engine/wearables';
 import { setHitbox, heroShadow } from '../engine/hitbox';
 
 interface EquippedOverlay {
@@ -20,6 +21,8 @@ interface EquippedOverlay {
 interface CharacterSpriteProps {
   config: CharacterConfig;
   placement: CharacterPlacement;
+  /** How many times faster his set plays (a pose seen before: engine.getPoseSpeed()). Default 1. */
+  rate?: number;
   adventureId: string;
   scaleX: number;
   scaleY: number;
@@ -67,6 +70,7 @@ function preloadSheets(adventureId: string, config: CharacterConfig) {
 export function CharacterSprite({
   config,
   placement,
+  rate,
   adventureId,
   scaleX,
   scaleY,
@@ -88,7 +92,8 @@ export function CharacterSprite({
   // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
-  const baseSet = config.sprite_sets[placement.sprite_set];
+  // wearable.sprite_sets: a worn thing that has her drawn from a carry set (engine/wearables.ts carrySet)
+  const baseSet = config.sprite_sets[carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets, placement.facing ?? 'down')];
   // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
   // things belong to the set's own sheet, so they show only while he is drawn at its own size.
   const pixelArt = useContext(PixelGrid) !== null;
@@ -131,7 +136,7 @@ export function CharacterSprite({
   const scale = talkSet || !sized
     ? (spriteSet.scale ?? config.scale ?? 1) * (pixelArt ? 1 : sizeMul)
     : sized.scale;
-  const frameRate = spriteSet.frame_rate ?? 6;
+  const frameRate = (spriteSet.frame_rate ?? 6) * (rate && rate > 1 ? rate : 1);
   const isStatic = placement.frame !== undefined || frameRate <= 0;
 
   const directions = spriteSet.directions ?? ['down', 'left', 'right', 'up'];
@@ -196,8 +201,11 @@ export function CharacterSprite({
     height: hb.height * kBox,
   } : null;
 
+  // a traverse's fade_out (the player sets it on his pose): his sheet, shadow and worn things fade together
+  const fade = placement.opacity !== undefined && placement.opacity < 1 ? Math.max(0, placement.opacity) : undefined;
   const style: CSSProperties = {
     position: 'absolute',
+    ...(fade !== undefined ? { opacity: fade } : {}),
     left: `${snap(screenX - (renderW / 2))}px`,
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
@@ -234,7 +242,7 @@ export function CharacterSprite({
     height: `${shH}px`,
     borderRadius: '50%',
     background: `radial-gradient(ellipse, ${shColor} 0%, ${shColor} 40%, transparent 100%)`,
-    opacity: shadow.opacity ?? 0.6,
+    opacity: (shadow.opacity ?? 0.6) * (fade ?? 1),
     transform: shadow.skew_x ? `skewX(${shadow.skew_x}deg)` : undefined,
     pointerEvents: 'none',
     zIndex: layerZ !== undefined ? (shadowZ ?? 1) : 4,
@@ -244,7 +252,10 @@ export function CharacterSprite({
   const mirrored = flipH || mirrorFacing;
   const overlayElements = (ownSize ? equippedOverlays ?? [] : []).map(({ itemId, overlay }) => {
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
-    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
+    // the picture for the row actually drawn (a facing the set doesn't draw shows its first row: idle facing left on a
+    // down/right/up set is the front row mirrored, so the front picture mirrored, not the side one over her middle)
+    const drawn = directions[row] ?? facing;
+    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing: drawn, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
     const overlayStyle: CSSProperties = {
       position: 'absolute',
@@ -258,6 +269,7 @@ export function CharacterSprite({
       imageRendering: rendering,
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
+      ...(fade !== undefined ? { opacity: fade } : {}),
       transform: mirrored ? 'scaleX(-1)' : undefined,
       filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
       ...(spriteSet.bob ? {
@@ -273,10 +285,11 @@ export function CharacterSprite({
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
-          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
-          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
+          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale}
+          behind={sideBehind(directions[row] ?? facing, flipH || mirrorFacing)} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
       <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={hitbox ? undefined : handleClick}>

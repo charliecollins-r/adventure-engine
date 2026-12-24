@@ -123,10 +123,12 @@ def OPEN_LOCK_AFTER(line):
 
 # ── 2. the attic ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Walking out through the open door: she turns her back to us and walks into the doorway (her walk_away set, from
-# behind), shrinking with depth, then she is out of sight. The rim's lower arc (door_rim_front, build_door_rim.py) is
-# drawn in front of her from the moment her feet cross it. Biscuit wakes with a "mrrp", stands, hops off her pouf and
-# trots after her (biscuit_trot_a/b/c, build_walkout_poses.py), fading past the rim; then the cocoa ending.
-# All of it is two documented effects: traverse (front: the rim as her feet pass it; hide_at_end; then) and play_pose.
+# behind), shrinking with depth, then she is out of sight. Owner, Dec 22 2026: nothing crops her or Biscuit, ever:
+# both are drawn whole, on top of the painting and the door's rim, and fade out smoothly as they reach the doorway
+# (the rim's lower arc used to be drawn in front of her feet, door_rim_front, and cut her off at the shins before she
+# popped out). Biscuit wakes with a "mrrp", stands, hops off her pouf and trots after her (biscuit_trot_a/b/c,
+# build_walkout_poses.py: her fade drawn into the trot's last frames); then the cocoa ending.
+# All of it is two documented effects: traverse (fade_out, hide_at_end, then) and play_pose.
 TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 # Biscuit's mid-game moment: she opens her eyes, looks, and closes them again, with her "mrrp" (biscuit_peek: the
 # loaf's own frames, 12 steps at 4 fps, build_sprites.py; round 12). Shown in her loaf's place, then the loaf again.
@@ -170,9 +172,9 @@ WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                          # own line after hers
                          NARR(*WIN_NARRATOR, narrator=True)])
 WALK_OUT = [
-    # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
+    # up over the rim onto the old stairs, drawn whole the whole way, fading from the threshold (the last 0.9 s)
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
-             front={"object": "door_rim_front", "from_y": 462}, hide_at_end=True,
+             fade_out=0.9, hide_at_end=True,
              then=[SOUND("audio/sfx/stair_creak.mp3"), SCORE("home", 2)]),
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
     HIDE("biscuit_loaf"),                              # the trot's first frame is her loaf, in the same place
@@ -224,6 +226,17 @@ round_door = obj(
 # round 16 (the skeptic): the magnet reaches Items as it leaves the shelf in her hand, not as she starts to reach
 # Round 18 (the AI Agent): the deed rides on the pose (a step's effects at_frame), never on a delay timed beside it, so
 # a pose cut short still hands her the magnet
+# where she stands to unhook the yo-yo: the floor's front edge under Pepper's nose (y 548, depth 0.786: the tug sheet
+# at her height there), her reaching hand (5.5 px in from the frame's left, flipped to face right) under the yo-yo
+UNHOOK_SCALE = 0.224
+UNHOOK_AT = (round(561.6 - (170 - 5.5) * UNHOOK_SCALE, 1), 549)
+
+
+def TRAVERSE(path, **kw):
+    """traverse: walk her along `path` ([(x, y), ...] feet); from_here=True walks her there from where she stands."""
+    return {"type": "traverse", "path": [list(p) for p in path], **kw}
+
+
 def pose_deed(pose, at_frame, effects):
     """play_pose of one step whose `effects` run `at_frame` frames into the step's sprite."""
     e = play_pose(steps=[pose])
@@ -267,9 +280,13 @@ rocking_horse = obj(
         I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
                        "rocking_horse_1n"), [ST("rocking_horse", "has_yoyo")]),
         I("look", SAY("Pepper, the rocking horse. She's the fastest horse that never goes anywhere.")),
-        I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"), ADD("yoyo"),
-                    SS("rocking_horse", "no_yoyo"), ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)],
-           [ST("rocking_horse", "has_yoyo")]),
+        # Dec 22 2026 (owner: a pickup is seen taken): she reaches up to the yo-yo (tilly_unhook) and lifts it off;
+        # it leaves the strap as her hands come up (at_frame 1), not as the line starts
+        I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"),
+                   TRAVERSE([UNHOOK_AT], from_here=True, facing="right", then=[
+                       pose_deed(("tilly_unhook", 1.3), 1, [ADD("yoyo"), SS("rocking_horse", "no_yoyo"),
+                                                            ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)])])],
+           [ST("rocking_horse", "has_yoyo")], in_place=True),   # her own walk to the yo-yo (the ride keeps the horse's spot)
         # once the yo-yo is off, Hand is a ride: the painted Pepper is swapped for the rocking tilly_ride sprite
         I("hand", [SAY("Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!", "ride_1",
                         lock=True),
@@ -487,8 +504,6 @@ attic_art = [
     # hinged on the ring's LEFT edge, away from its knob (it used to open on its own knob side over the lock panel)
     prop("door_open", "The round door, open", 355.8, 478.1, visible=False,
          spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False, grain=False), layer="floor"),   # under Tilly in the doorway
-    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 355.8, 478.1,
-         visible=False, spr=art("door_rim_front", 308, 225, grain=False), layer="front"),
     # the top on the shelf spinning (build_top_spin.py prints this anchor); a piece of the painting, so no grain
     prop("top_spin", "The spinning top, spinning", 182.1, 245.6, visible=False,
          spr=art("top_spin", 66, 62, 12, 8, loop=False, grain=False)),
@@ -526,6 +541,10 @@ attic_art = [
          spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231)),
+    # the yo-yo off Pepper's nose: the tug sheet's reach (frame 0) and its lift (frame 3), turned to face the horse, her
+    # hands (measured on the frames: x 4, y 125 and 74) on the yo-yo's disc at (561, 428), her feet on the floor's edge
+    prop("tilly_unhook", "Tilly unhooking the yo-yo", *UNHOOK_AT, visible=False,
+         spr=art("tilly_tug", 340, 561, 18, 2, scale=UNHOOK_SCALE, flip=True, sequence=[0, 3], loop=False)),
     prop("tilly_fish", "Tilly fishing in the crack", 423, 627, visible=False,   # the magnet over the dark gap
          spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29)),
     prop("tilly_raisin", "Tilly fishing the raisin out of the crack", 413.9, 576.7, visible=False,
@@ -584,7 +603,7 @@ teddy_bear = obj(
         I("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.", "teddy_look")),
         I("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.", "teddy_hug"),
                     DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
-        # round 17: she hears it first (Biscuit's snore, make_sfx.py), then says what it was
+        # round 17: she hears it first (Biscuit's snore, recorded: make_recorded_sfx.py), then says what it was
         I("talk", SEQ(BEAT(SOUND("audio/sfx/cat_snore.mp3")),
                       BEAT(SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), wait=1.2)),
           [F("teddy_said_night")]),
@@ -750,9 +769,9 @@ attic = {
     "background_key": "attic",
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "chest_open",
-                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
+                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
-                "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
+                "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     # Every first press points at something concrete, and almost every answer is spoken: a child who can't read
@@ -904,8 +923,8 @@ metadata = {
     "play_time": "10-20 min",   # a first play; the full-score route replayed with its voices is 11.4 min (Dec 20 2026)
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
-               "Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: "
-               "SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+               "Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs "
+               "Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
     # the owner's rule (Dec 12): no studio named in public copy, so the prompt's "Sierra-style" reads as the style it meant
     "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy "
                    "difficulty, just a couple of items and a couple of puzzles.",
@@ -914,7 +933,7 @@ metadata = {
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
-    "lint": {"locale": "en-US",  # one spelling: American, as the script is written ("colors")
+    "lint": {"locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
@@ -979,6 +998,13 @@ setting = {
                      "text": f"Secret giggles: {len(found)} of {len(GIGGLES)}"}
                     for k in range(len(GIGGLES), 0, -1) for found in itertools.combinations(GIGGLES, k)],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
+    # secrets for replay (owner, Dec 21 2026): two quiet kindnesses off the way out, apart from the giggles (those keep
+    # their chip and line); the win card says how many, never what. Read from flags the game already sets: no new logic
+    "secrets_label": "Attic secrets",
+    "secrets": [
+        {"id": "bedtime", "title": "Night night, Mr. Buttons", "when": [F("teddy_said_night")]},
+        {"id": "back_note", "title": "Grandpa's note on the back", "when": [F("drawing_turned")]},
+    ],
     # none found: an invitation, never "0 of 6" (round 13's panel)
     # round 18 (the skeptic): the card shows once she is downstairs, so no "yet" and no "up here"
     "bonus_none": f"Secret giggles: none found. {['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][len(GIGGLES)]} are still hiding in the attic.",
@@ -1061,7 +1087,7 @@ character = {
 #      her own pace and step sounds, and stops where play starts her (attic's character spot), facing us, while the
 #      narrator hands over to her. It lands on the attic with transition "cut", so the room and her spoken opening
 #      start from the same picture. Her own lines say the premise (the puzzle, the cocoa), so the narrator doesn't.
-# Sounds: the attic's rain, Biscuit's snore, lock_click and the stair creak (make_sfx.py), the sparkle, her wood
+# Sounds: the attic's rain, Biscuit's snore, lock_click and the stairs near and far (recorded, make_recorded_sfx.py), the sparkle, her wood
 # steps. The card already named the game, so no title card.
 INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
     ("intro_narr_01", "A rainy evening at Grandpa's house."),
@@ -1090,6 +1116,33 @@ _START = (488, 640)                                      # the attic's character
 # asking why she can't go back down them. She has been up here all along, watching the rain at the round window
 # (shot 1 starts there): she walks over from the window side, out of frame until the camera pulls back
 _WALK_FROM = (705, 624)
+# Her size in the room where she stands (the attic floor's depth_scale, as the engine's depthScaleAt reads it): the
+# opening walks her at these sizes and gives her the room's shadow, so nothing about her changes at the cut into play
+# (owner, Dec 21 2026: her size jumped at the hand-over)
+def _depth_at(y):
+    ds = attic["walk_area"]["depth_scale"]
+    t = max(0.0, min(1.0, (y - ds["far_y"]) / (ds["near_y"] - ds["far_y"])))
+    return round(ds["far"] + t * (ds["near"] - ds["far"]), 4)
+_K_FROM, _K_START = _depth_at(_WALK_FROM[1]), _depth_at(_START[1])
+# the hero's shadow as CharacterSprite draws it: an ellipse of character.shadow's width x height (screen px, times
+# the depth size), its colour solid to 40% of the radius and fading out at the edge, centred offset_y below her feet.
+# Drawn at 2x into sprites/intro_shadow.png and placed by its bottom centre (screen y = 0.75 x authoring y).
+_SH = character["shadow"]
+def _intro_shadow():
+    from PIL import Image
+    import numpy as _np, re as _re
+    W, H = _SH["width"] * 2, _SH["height"] * 2
+    r, g, b, a = [float(v) for v in _re.findall(r"[\d.]+", _SH["color"])]
+    yy, xx = _np.mgrid[0:H, 0:W]
+    d = _np.sqrt(((xx + 0.5 - W / 2) / (W / 2)) ** 2 + ((yy + 0.5 - H / 2) / (H / 2)) ** 2)
+    alpha = _np.clip(_np.where(d <= 0.4, 1.0, (1.0 - d) / 0.6), 0, 1) * a * 255
+    px = _np.dstack([_np.full((H, W), c) for c in (r, g, b)] + [alpha]).round().astype(_np.uint8)
+    out = os.path.join(os.path.dirname(HERE), "sprites", "intro_shadow.png")
+    Image.fromarray(px, "RGBA").save(out, optimize=True)
+    return {"file": "sprites/intro_shadow.png", "frame_width": W, "frame_height": H, "columns": 1, "frame_rate": 0,
+            "scale": 0.5, "opacity": _SH.get("opacity", 0.6)}
+def _shadow_y(y, k):      # authoring y of the shadow's bottom centre for feet at y, size k
+    return round(y + ((_SH.get("offset_y", 0) + _SH["height"] / 2) * k) / 0.75, 2)
 _WALK_S = round(((_WALK_FROM[0] - 488) ** 2 + (_WALK_FROM[1] - 640) ** 2) ** 0.5 / 130, 2)   # her walk_speed (130)
 _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
 # The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
@@ -1100,6 +1153,9 @@ _POUF_SHOT = {"zoom": 2.0, "x": 230, "y": 160}           # the patchwork chair a
 INTRO = [{
     "background": "backgrounds/attic.webp",
     "fade_in": 1.5,
+    # the attic theme under the narrator from the first shot (owner, Dec 21 2026), at the room's own music_volume, so
+    # the room carries the same track on at the same level when play starts
+    "music": "audio/music_attic.mp3", "music_volume": setting["music_volume"],
     "camera": {"from": _WINDOW_SHOT, "to": _POUF_SHOT, "seconds": 9.5},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES,
@@ -1119,15 +1175,17 @@ INTRO = [{
     "effects": [
         {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.55, "speed": 140},
-        {"type": "shake", "amount": 2, "cue": "line:1", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
+        {"type": "shake", "amount": 2, "cue": "line:1", "delay": 0.62, "until": 0.9},   # the lock's bolt (0.64 s into lock_click)
         {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
          "size": 2.2, "alpha": 0.8, "cue": "line:1", "delay": 0.25},       # the colour buttons twinkle: a puzzle
     ],
     "sounds": [_INTRO_RAIN,
                {"file": "audio/sfx/lock_click.mp3", "cue": "line:1", "volume": 0.4},   # heard ~-25, mid effect range
                {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7},
+               # Grandpa going down: his first steps near, then the stairs further down through the floor (recorded
+               # in ElevenLabs, make_recorded_sfx.py)
                {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 1.5, "volume": 0.6},
-               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 3.4, "volume": 0.35}],   # further down
+               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 3.2, "volume": 0.45}],
     "lines": [{**NL[2], "pause": 1.0}],
     "hold": 7.0, "tail": 1.2, "transition": "cut",
 }, {
@@ -1135,13 +1193,16 @@ INTRO = [{
     "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES + [
+        {**_intro_shadow(), "size": _K_FROM, "at": [_WALK_FROM[0], _shadow_y(_WALK_FROM[1], _K_FROM)],
+         "move": {"to": [_START[0], _shadow_y(_START[1], _K_START)], "size": _K_START, "seconds": _WALK_S}},
         {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
          "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
-         "at": list(_WALK_FROM), "move": {"to": list(_START), "seconds": _WALK_S}, "flip": True,
+         "size": _K_FROM, "at": list(_WALK_FROM), "move": {"to": list(_START), "size": _K_START, "seconds": _WALK_S},
+         "flip": True,
          "until": _WALK_S, "fade": 0.05},
         {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
          "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
-         "at": list(_START), "delay": _WALK_S, "fade": 0.05},
+         "size": _K_START, "at": list(_START), "delay": _WALK_S, "fade": 0.05},
     ],
     "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
                for i in range(int(_WALK_S / _STEP))],

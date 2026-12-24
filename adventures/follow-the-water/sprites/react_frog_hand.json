@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_frog_hand.png",
+  "frame_width": 11,
+  "frame_height": 9,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "loop": false
+}

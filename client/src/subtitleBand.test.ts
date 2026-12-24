@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, wrappedLineCount } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -77,3 +77,16 @@ describe('wrappedLineCount', () => {
   });
 });
 
+
+describe('stickySide', () => {
+  it('keeps a line on the side it was first shown, until the line changes', () => {
+    let side = stickySide(null, 'I swing the hammer.', true);
+    expect(side.top).toBe(true);
+    side = stickySide(side, 'I swing the hammer.', false);   // the pose under the band ended mid-line
+    expect(side.top).toBe(true);
+    side = stickySide(side, 'And out of the funnel comes Bartholomew.', false);
+    expect(side.top).toBe(false);
+    side = stickySide(side, '', true);                        // no line: forgotten
+    expect(stickySide(side, 'And out of the funnel comes Bartholomew.', true).top).toBe(true);
+  });
+});

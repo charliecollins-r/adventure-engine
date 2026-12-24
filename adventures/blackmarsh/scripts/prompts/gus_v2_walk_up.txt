@@ -1,0 +1,9 @@
+Pixel art walk cycle sprite sheet of the same man as in the attached picture (Gus: short dark hair going grey at the sides, muscular hairy forearms, orange prison jumpsuit with short sleeves and a dark brown number patch on his back, white socks and black slide sandals), drawn on exactly the same small pixel grid, outline weight, palette and shading as the attached picture, and at exactly the same height as the standing figures there. He is seen from behind in every frame, his back to the camera exactly like the rightmost figure in the attached picture, walking straight away from the camera at an unhurried, heavy pace: only the back of his head shows, never his face.
+Six frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:
+Frame 1: his left foot planted, his right foot stepping forward and lifted so its sandal sole shows, his left arm swinging forward a little, his right arm back.
+Frame 2: both feet down, his weight on the right foot, the left heel lifting.
+Frame 3: passing, the left leg swinging forward, its foot off the ground, arms at his sides.
+Frame 4: his right foot planted, his left foot stepping forward and lifted so its sandal sole shows, his right arm swinging forward a little, his left arm back.
+Frame 5: both feet down, his weight on the left foot, the right heel lifting.
+Frame 6: passing, the right leg swinging forward, its foot off the ground, arms at his sides.
+His shoulders sway a little from side to side with each step. Full figure in every frame, nothing cropped, feet on about the same baseline in all six frames, every figure the same height as the attached figures. No floor, no cast shadow, no other people, no props, no blue anywhere in the figure, no text, no numbers or labels.

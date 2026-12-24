@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_boatman.png",
+  "frame_width": 100,
+  "frame_height": 46,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false
+}

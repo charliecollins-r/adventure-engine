@@ -2,7 +2,8 @@
 // slot clank, "A pause down the pipe." over a cough). Spoken by the hero, it is a narrator reading the sound effects,
 // the clearest text-to-speech tell a hostile player quotes. Flagged: a voiced message with no speaker and no quote,
 // of at most six words, with no first person (I, me, my, we, ...), in the same effect list (or sequence beat) as a
-// play_sound. Let the sound carry it: drop the line (and its clip), or give the pause a real silence (a beat's wait).
+// play_sound. A line ending in "!" or "?" is said to someone (Follow the Water's "Here! Over here!" shouted at the
+// launch over its engine), not a sound read out, so it is left alone. Let the sound carry it: drop the line (and its clip), or give the pause a real silence (a beat's wait).
 import { children, list } from './util.mjs';
 
 const FIRST = /\b(i|i'm|i've|i'd|i'll|me|my|mine|myself|we|us|our)\b/i;
@@ -25,7 +26,7 @@ export function check(s, ctx = {}) {
       for (const e of l) {
         if (e?.type !== 'message' || !e.voice || e.speaker) continue;
         const t = (e.text || '').trim();
-        if (!t || /^["“']/.test(t) || words(t) > 6 || FIRST.test(t)) continue;
+        if (!t || /^["“']/.test(t) || words(t) > 6 || FIRST.test(t) || /[!?]["”']?$/.test(t)) continue;
         found.push(`${where}: "${t}" (with ${sound.sound})`);
       }
     }

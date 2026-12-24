@@ -76,24 +76,6 @@
     "view": "room",
     "sprite": {
       "file": "sprites/idle/schooner_light_2.png",
-      "frame_width": 9,
-      "frame_height": 8,
-      "columns": 12,
-      "rows": 1,
-      "frame_rate": 3,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      295.0,
-      309.3
-    ]
-  },
-  "schooner_light_3": {
-    "name": "Schooner",
-    "view": "room",
-    "sprite": {
-      "file": "sprites/idle/schooner_light_3.png",
       "frame_width": 15,
       "frame_height": 12,
       "columns": 12,
@@ -103,8 +85,44 @@
       "pass_through": true
     },
     "position": [
-      293.0,
-      314.7
+      297.0,
+      309.3
+    ]
+  },
+  "schooner_light_3": {
+    "name": "Schooner",
+    "view": "room",
+    "sprite": {
+      "file": "sprites/idle/schooner_light_3.png",
+      "frame_width": 21,
+      "frame_height": 17,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      297.0,
+      322.7
+    ]
+  },
+  "schooner_light_4": {
+    "name": "Schooner",
+    "view": "room",
+    "sprite": {
+      "file": "sprites/idle/schooner_light_4.png",
+      "frame_width": 33,
+      "frame_height": 22,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      297.0,
+      349.3
     ]
   },
   "up_schooner_light": {
@@ -148,24 +166,6 @@
     "view": "lamp_room",
     "sprite": {
       "file": "sprites/idle/up_schooner_light_2.png",
-      "frame_width": 9,
-      "frame_height": 8,
-      "columns": 12,
-      "rows": 1,
-      "frame_rate": 3,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      107.0,
-      309.3
-    ]
-  },
-  "up_schooner_light_3": {
-    "name": "Schooner",
-    "view": "lamp_room",
-    "sprite": {
-      "file": "sprites/idle/up_schooner_light_3.png",
       "frame_width": 15,
       "frame_height": 12,
       "columns": 12,
@@ -176,7 +176,43 @@
     },
     "position": [
       105.0,
-      314.7
+      309.3
+    ]
+  },
+  "up_schooner_light_3": {
+    "name": "Schooner",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_schooner_light_3.png",
+      "frame_width": 21,
+      "frame_height": 17,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      322.7
+    ]
+  },
+  "up_schooner_light_4": {
+    "name": "Schooner",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_schooner_light_4.png",
+      "frame_width": 33,
+      "frame_height": 22,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      349.3
     ]
   },
   "w_schooner_light": {
@@ -194,7 +230,7 @@
     },
     "position": [
       297.0,
-      317.3
+      298.7
     ]
   },
   "g_schooner_light": {
@@ -212,7 +248,7 @@
     },
     "position": [
       465.0,
-      365.3
+      368.0
     ]
   },
   "w_schooner_light_1": {
@@ -230,7 +266,7 @@
     },
     "position": [
       293.0,
-      325.3
+      306.7
     ]
   },
   "g_schooner_light_1": {
@@ -248,7 +284,7 @@
     },
     "position": [
       461.0,
-      373.3
+      376.0
     ]
   },
   "w_schooner_light_2": {
@@ -256,8 +292,8 @@
     "view": "watch_room",
     "sprite": {
       "file": "sprites/idle/w_schooner_light_2.png",
-      "frame_width": 9,
-      "frame_height": 8,
+      "frame_width": 15,
+      "frame_height": 12,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -265,8 +301,8 @@
       "pass_through": true
     },
     "position": [
-      295.0,
-      328.0
+      297.0,
+      309.3
     ]
   },
   "g_schooner_light_2": {
@@ -274,8 +310,8 @@
     "view": "gallery",
     "sprite": {
       "file": "sprites/idle/g_schooner_light_2.png",
-      "frame_width": 9,
-      "frame_height": 8,
+      "frame_width": 15,
+      "frame_height": 12,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -283,8 +319,8 @@
       "pass_through": true
     },
     "position": [
-      463.0,
-      376.0
+      525.0,
+      378.7
     ]
   },
   "w_schooner_light_3": {
@@ -292,8 +328,8 @@
     "view": "watch_room",
     "sprite": {
       "file": "sprites/idle/w_schooner_light_3.png",
-      "frame_width": 15,
-      "frame_height": 12,
+      "frame_width": 21,
+      "frame_height": 17,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -301,8 +337,8 @@
       "pass_through": true
     },
     "position": [
-      293.0,
-      333.3
+      297.0,
+      322.7
     ]
   },
   "g_schooner_light_3": {
@@ -310,8 +346,8 @@
     "view": "gallery",
     "sprite": {
       "file": "sprites/idle/g_schooner_light_3.png",
-      "frame_width": 15,
-      "frame_height": 12,
+      "frame_width": 21,
+      "frame_height": 17,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -319,8 +355,44 @@
       "pass_through": true
     },
     "position": [
-      461.0,
-      368.0
+      577.0,
+      386.7
+    ]
+  },
+  "w_schooner_light_4": {
+    "name": "Schooner",
+    "view": "watch_room",
+    "sprite": {
+      "file": "sprites/idle/w_schooner_light_4.png",
+      "frame_width": 33,
+      "frame_height": 22,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      297.0,
+      349.3
+    ]
+  },
+  "g_schooner_light_4": {
+    "name": "Schooner",
+    "view": "gallery",
+    "sprite": {
+      "file": "sprites/idle/g_schooner_light_4.png",
+      "frame_width": 39,
+      "frame_height": 26,
+      "columns": 12,
+      "rows": 1,
+      "frame_rate": 3,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      729.0,
+      405.3
     ]
   },
   "well_glow": {
@@ -413,42 +485,6 @@
       458.7
     ]
   },
-  "up_ship_away_3": {
-    "name": "The schooner going about",
-    "view": "lamp_room",
-    "sprite": {
-      "file": "sprites/idle/up_ship_away_3.png",
-      "frame_width": 15,
-      "frame_height": 12,
-      "columns": 6,
-      "rows": 1,
-      "frame_rate": 2,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      105.0,
-      314.7
-    ]
-  },
-  "up_ship_away_2": {
-    "name": "The schooner going about",
-    "view": "lamp_room",
-    "sprite": {
-      "file": "sprites/idle/up_ship_away_2.png",
-      "frame_width": 9,
-      "frame_height": 8,
-      "columns": 5,
-      "rows": 1,
-      "frame_rate": 2,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      107.0,
-      309.3
-    ]
-  },
   "up_beam": {
     "name": "The beam on the sea",
     "view": "lamp_room",
@@ -465,6 +501,60 @@
     "position": [
       105.0,
       370.7
+    ]
+  },
+  "up_ship_away_4": {
+    "name": "The schooner going about",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_ship_away_4.png",
+      "frame_width": 33,
+      "frame_height": 22,
+      "columns": 5,
+      "rows": 1,
+      "frame_rate": 2,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      349.3
+    ]
+  },
+  "up_ship_away_3": {
+    "name": "The schooner going about",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_ship_away_3.png",
+      "frame_width": 21,
+      "frame_height": 17,
+      "columns": 5,
+      "rows": 1,
+      "frame_rate": 2,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      322.7
+    ]
+  },
+  "up_ship_away_2": {
+    "name": "The schooner going about",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_ship_away_2.png",
+      "frame_width": 15,
+      "frame_height": 12,
+      "columns": 5,
+      "rows": 1,
+      "frame_rate": 2,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      309.3
     ]
   },
   "hatch_glow": {
@@ -531,6 +621,24 @@
       "columns": 10,
       "rows": 1,
       "frame_rate": 8,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      500.0,
+      426.7
+    ]
+  },
+  "lens_fixed": {
+    "name": "The lens, lit and still",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/lens_fixed.png",
+      "frame_width": 100,
+      "frame_height": 134,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
       "scale": 2.0,
       "pass_through": true
     },

@@ -119,6 +119,43 @@ sfx.save(whoomph(), os.path.join(A, 'lamp_lit.mp3'), lufs=-20)
 sfx.save(boom(), os.path.join(A, 'boom.mp3'), lufs=-17)
 sfx.save(hiss(), os.path.join(A, 'hiss.mp3'), lufs=-22)
 
+# the clockwork that turns the lens (build_clockwork.py): its little door, the crank fished up on its chain, the winding
+def ratchet(clicks=14, gap=0.17, seed=9):
+    """A crank wound: a pawl clicking over a ratchet wheel, a little slower as the weight comes up."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(SR * (clicks * gap + 0.4)))
+    for i in range(clicks):
+        click = sfx.band(r.standard_normal(500), 1800, 7500) * np.exp(-np.arange(500) / 55)
+        tick = sfx.clank(pitch=1.6 + 0.04 * (i % 2), secs=0.12) * 0.35
+        s = int(SR * i * gap * (1 + 0.012 * i))
+        piece = click[:len(tick)] + tick if len(tick) <= len(click) else click
+        out[s:s + len(piece)] += piece[:len(out) - s]
+    tt = np.arange(len(out)) / SR      # under the clicks, the arbor grinding round in its bearings (so it reads as a winding)
+    grind = sfx.band(r.standard_normal(len(out)), 400, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / (2 * gap)) ** 2) * 0.3
+    return sfx.norm(out + grind)
+
+def chain_rattle(secs=2.0, seed=11):
+    """A crank drawn up a tin tube on a line: a run of small iron knocks, close then closer."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(SR * secs))
+    for k in range(26):
+        at = r.uniform(0.05, secs - 0.25)
+        knock = sfx.clank(pitch=r.uniform(1.1, 1.8), secs=0.18) * (0.25 + 0.6 * at / secs)
+        s = int(SR * at)
+        out[s:s + len(knock)] += knock[:len(out) - s]
+    return sfx.norm(sfx.band(out, 200, 6000))
+
+def tin_door(secs=0.6):
+    """The weight tube's little tin door on its hinge: a dry squeak and a light clap."""
+    tt = sfx.t(secs)
+    squeak = np.sin(2 * np.pi * (1400 + 500 * tt) * tt) * np.exp(-tt / 0.12) * 0.4
+    clap = sfx.clank(pitch=1.3, secs=secs) * 0.6
+    return sfx.norm(sfx.band(squeak + clap[:len(tt)], 300, 7000))
+
+sfx.save(ratchet(), os.path.join(A, 'clock_wind.mp3'), lufs=-20)
+sfx.save(chain_rattle(), os.path.join(A, 'chain.mp3'), lufs=-20)
+sfx.save(tin_door(), os.path.join(A, 'tube_door.mp3'), lufs=-20)
+
 # the opening cinematic (build_adventure.py INTRO): the schooner's fog horn, a hand-pumped reed, two long blasts far off
 # in the fog; and the thunderclap the opening cuts to the room on (a crack, then the roll)
 def foghorn(blasts=2, secs=1.5, gap=0.45, f=146.8):
@@ -256,12 +293,21 @@ for i, (clip, text) in enumerate(STANDIN.items()):
 # The chiptune theme and finale these replace (tools/chiptune.py) are gone; the chimes, stings and beds stay in code.
 from advkit import audio as AU
 MUSIC_LUFS = -23.0
-def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade=1.0):
+# The sea-song's take is nearly all bass: 93% of its energy at 60-125 Hz, so it read -23 LUFS whole and -40 through a
+# 200 Hz high-pass, which is what a phone or a laptop plays (round 18: the tune was under the storm bed there). The
+# tune is lifted before the loop is cut: everything under about 200 Hz turned down 18 dB on a smooth knee and a broad
+# 6 dB lift round 600 Hz, zero-phase over the whole take (advkit.audio.eq), so nothing pumps and the low-key feel
+# stays; mastering then brings the whole back to level. Measured after: about 8 dB between the two readings.
+LIFT_TUNE = dict(low_shelf=(200, -18), bell=(600, 6, 4))
+def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade=1.0, tone=None):
     """`src` cut to a seamless loop of `beats` beats at `bpm` and mastered to `lufs` (stereo); `start_beat` turns the
     finished loop so it begins that many beats in (the seam then sits inside the file, already blended). Prints the
     length, the loudness and how the wrap reads; exits on a click or a hole."""
     import wave, tempfile
     x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
+    if tone:
+        x = AU.eq(x, sr, **tone)
+        x = x / max(1e-9, float(np.abs(x).max())) * 0.7
     cut = AU.loop_point(x, sr, bpm, beats)
     loop = AU.make_loop(x, sr, cut, crossfade)
     if start_beat:
@@ -285,13 +331,16 @@ def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade
         if step > body or near < wide - 9:
             sys.exit(f'{dst}: the loop does not wrap cleanly at {at:.2f} s (100 ms {near:.1f} dB, 4 s {wide:.1f} dB, '
                      f'step {step:.3f} against {body:.3f} inside the piece)')
-    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS, wrap 100 ms {seams[0][1]:.1f} dB / 4 s '
+    small = AU.small_speaker(os.path.join(A, 'music', dst))
+    if got - small > AU.SMALL_SPEAKER_GAP:
+        sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS ({small:.1f} on a small speaker), wrap 100 ms {seams[0][1]:.1f} dB / 4 s '
           f'{seams[0][2]:.1f} dB, step {seams[0][3]:.3f} (largest inside {body:.3f})')
     return len(loop) / sr
 os.makedirs(os.path.join(A, 'music'), exist_ok=True)
-secs = recorded_loop('keeper_song.mp3', 'keeper_song.mp3', 80, 42)
+secs = recorded_loop('keeper_song.mp3', 'keeper_song.mp3', 80, 42, tone=LIFT_TUNE)
 gsecs = recorded_loop('gale.mp3', 'gale.mp3', 75, 36)
-fsecs = recorded_loop('keeper_song.mp3', 'lamp_lit.mp3', 80, 42, start_beat=24, lufs=MUSIC_LUFS + 1)
+fsecs = recorded_loop('keeper_song.mp3', 'lamp_lit.mp3', 80, 42, start_beat=24, lufs=MUSIC_LUFS + 1, tone=LIFT_TUNE)
 for old in ('music_room.mp3', 'music_finale.mp3'):          # the chiptune stand-ins the recordings replace
     if os.path.exists(os.path.join(A, old)):
         os.remove(os.path.join(A, old))

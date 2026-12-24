@@ -5,7 +5,9 @@ Run from anywhere:
     python3 adventures/wreck-of-the-marguerite/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects about -18..-21 LUFS,
-footsteps -24, room beds -30 (under the music), music -22. Under water everything is heard through a brass helmet:
+footsteps -24, room beds -30 (under the music), the chiptune dusk pulse -22 only while its take is missing, and the
+recorded score's four loops -23 (the dusk cue among them since Dec 22 2026; cut
+from the raw takes in audio/music/source/). Under water everything is heard through a brass helmet:
 the effects are low-passed and a little hollow. build_adventure.py wires each file in as soon as it exists; real
 recordings replace them file by file. Needs NumPy and ffmpeg.
 """
@@ -248,6 +250,11 @@ sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.m
 
 for i in range(1, 5):
     sfx.save_short(boot_step(i), os.path.join(A, 'steps', f'boot_{i}.mp3'), lufs=-24)
+# round 12 (the director): up on the boiler room's catwalk ledge, in the trapped air, her boots ring on an iron
+# grating, dry, heavier than a sailor's (sfx.footstep 'grating', the boots' weight; no water filter: it is air)
+for i in range(1, 5):
+    sfx.save_short(sfx.footstep('grating', variant=i, weight=1.4), os.path.join(A, 'steps', f'grating_{i}.mp3'),
+                   lufs=-24)
 
 # the opening: a liner's band far off over a night sea; the strike; the launch's morning
 L = 9.0
@@ -279,49 +286,138 @@ for t0 in (5.0, 17.5, 29.0):
 sfx.save(sfx.bed(B, [lap * 0.6, sfx.wind(B, 300, 1500) * 0.3, gulls]), os.path.join(A, 'ambient_launch.mp3'),
          lufs=-30, loop=True)
 
-# music: a slow island waltz in F under the sea (the reef), a pad and bell in the deep, a tense pulse at dusk,
-# and a concertina-like tune on the launch
-reef_song = {
-    'tempo': 84, 'loop': True, 'loudness': -22,
-    'tracks': [
-        {'voice': 'bass', 'volume': 0.5, 'repeat': 2,
-         'notes': 'F2:3 | C3:3 | Bb2:3 | C3:3 | F2:3 | A2:3 | G2:3 | C3:3'},
-        {'voice': 'pad', 'volume': 0.22, 'repeat': 2,
-         'notes': 'F3+A3+C4:3 | E3+G3+C4:3 | D3+F3+Bb3:3 | E3+G3+C4:3 | F3+A3+C4:3 | F3+A3+C4:3 | D3+G3+Bb3:3 | E3+G3+C4:3'},
-        {'voice': 'bell', 'volume': 0.3,
-         'notes': 'A4:2 C5:1 | G4:3 | F4:1 G4:1 A4:1 | G4:3 | A4:2 C5:1 | F5:2 E5:1 | D5:1 C5:1 Bb4:1 | C5:3 '
-                  '| C5:2 D5:1 | E5:2 C5:1 | D5:1 C5:1 Bb4:1 | A4:3 | A4:1 Bb4:1 C5:1 | F5:2 D5:1 | C5:1 Bb4:1 G4:1 | F4:3'},
-    ],
-}
-s1 = chiptune.write(reef_song, os.path.join(A, 'music_reef.mp3'))
-deep_song = {
-    'tempo': 54, 'loop': True, 'loudness': -24,
-    'tracks': [
-        {'voice': 'pad', 'volume': 0.3, 'notes': 'D2+A2:8 | Bb1+F2:8 | C2+G2:8 | D2+A2:8'},
-        {'voice': 'bell', 'volume': 0.22, 'notes': 'r:3 A4:1 r:2 F4:2 | r:4 D5:4 | r:2 G4:2 r:2 E4:2 | r:4 D4:4'},
-    ],
-}
-s2 = chiptune.write(deep_song, os.path.join(A, 'music_deep.mp3'))
-dusk_song = {
-    'tempo': 104, 'loop': True, 'loudness': -22,
-    'tracks': [
-        {'voice': 'bass', 'volume': 0.55, 'repeat': 4, 'notes': 'D2:1 D2:1 r:1 D2:1 F2:1 r:1 E2:1 C2:1'},
-        {'voice': 'pad', 'volume': 0.22, 'notes': 'D3+F3+A3:8 | D3+F3+A3:8 | C3+E3+G3:8 | Bb2+D3+F3:4 A2+C#3+E3:4'},
-        {'voice': 'brush', 'volume': 0.18, 'repeat': 8, 'notes': 'x:1 r:1 x:1 x:1 r:1 x:1 x:1 r:1'},
-        {'voice': 'lead', 'volume': 0.2, 'notes': 'r:4 A4:2 G4:2 | F4:4 E4:4 | r:4 G4:2 A4:2 | Bb4:4 A4:4'},
-    ],
-}
-s3 = chiptune.write(dusk_song, os.path.join(A, 'music_dusk.mp3'))
-launch_song = {
-    'tempo': 112, 'loop': True, 'loudness': -22,
-    'tracks': [
-        {'voice': 'bass', 'volume': 0.5, 'repeat': 2, 'notes': 'C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | C3:2 G2:2'},
-        {'voice': 'harmonica', 'volume': 0.3,
-         'notes': 'E4:1 G4:1 C5:2 | A4:1 F4:1 A4:2 | B4:1 G4:1 D5:2 | C5:4 | E5:1 D5:1 C5:2 | A4:1 C5:1 F5:2 '
-                  '| D5:1 B4:1 G4:2 | C5:4'},
-        {'voice': 'brush', 'volume': 0.15, 'repeat': 8, 'notes': 'x:1 x:1 x:1 x:1'},
-    ],
-}
-s4 = chiptune.write(launch_song, os.path.join(A, 'music_launch.mp3'))
-print(f"wrote audio/: {len(FX)} effects, chimes, boot steps, opening, 3 beds, music_reef ({s1:.1f} s), "
-      f"music_deep ({s2:.1f} s), music_dusk ({s3:.1f} s), music_launch ({s4:.1f} s)")
+# music. The recorded score (Dec 20 2026, the owner's picks from a music casting page): three ElevenLabs Music takes
+# in one key, A minor, each cut on its own phrase into a seamless loop (raw takes in audio/music/source/):
+#   salvage_folk  topside, on the launch and at the sunset finale: musette accordion, nylon guitar, low clarinet and
+#                 a ship's bell, 72 BPM in three (the owner: "that French one ... for the surface boat scene")
+#   ghost_waltz   the passenger decks inside the wreck, from the stair hall and the music salon up to the bridge, and
+#                 the opening: a detuned grand piano, glass harmonica and cello, 66 BPM in three (the owner: "the
+#                 piano for the piano room")
+#   deep_water    open water (the descent and the outer decks) and the lowest rooms (the hold, engine room, boiler
+#                 room and stokehold): bowed vibraphone, harp, a far-off horn and a heartbeat bass, 60 BPM in four
+# The dusk cue (the rival crew's charge at the stern) is recorded too since Dec 22 2026 (below), and the leak's
+# whistle drops the music out, as before.
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+from advkit import audio as AU
+MUSIC_LUFS = -23.0
+
+
+def jump_point(x, sr, bpm, at, to, match_secs=2.0, hop=512):
+    """Where to jump back inside one take: near beat `at` to near beat `to` (both searched 6 frames of `hop` samples
+    either side), where the 2 s after each sound most alike (log-spectrum bands), then to the samples whose next 50 ms
+    line up best. Returns (from_sample, to_sample)."""
+    m = x.mean(1)
+    B = AU._bands(m, hop)
+    fps = sr / hop
+    W = int(match_secs * fps)
+    z = lambda a: (a - a.mean()) / (a.std() or 1)
+    fa, fb = int(at * 60 / bpm * fps), int(to * 60 / bpm * fps)
+    pairs = [(a, b) for a in range(fa - 6, fa + 7) for b in range(fb - 6, fb + 7) if a + W <= len(B) and b > 0]
+    a, b = max(pairs, key=lambda p: (z(B[p[0]:p[0] + W]) * z(B[p[1]:p[1] + W])).mean())
+    s0, s1, k = a * hop, b * hop, int(0.05 * sr)
+    d = max(range(-hop, hop + 1), key=lambda d: float(np.dot(m[s0 + d:s0 + d + k], m[s1:s1 + k])))
+    return s0 + d, s1
+
+
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=None, bitrate='128k'):
+    """audio/music/source/`src` cut to a seamless loop of about `beats` beats at `bpm`, mastered to `lufs` into
+    audio/music/`dst`. Prints the length, the loudness and how the wrap reads; exits on a click or a hole.
+    `jump` (beat, beat): the take plays on past the loop's end to the first beat, jumps back to the second (an
+    equal-power blend over `crossfade` seconds where the two sound most alike) and plays on to the loop's end before
+    it wraps: a longer loop out of one take, with no bar heard twice in a row (round 12: the waltz came round every
+    21.7 s). `bitrate`: the loop's MP3 rate (round 14: the longer loops at 96 or 80 kbps keep the package where it
+    was)."""
+    import wave, tempfile
+    x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
+    cut = AU.loop_point(x, sr, bpm, beats)
+    joins = []
+    if jump:
+        a, b = jump_point(x, sr, bpm, *jump)
+        n = int(crossfade * sr)
+        t = np.linspace(0, np.pi / 2, n)[:, None]
+        x = np.concatenate([x[:a], x[a:a + n] * np.cos(t) + x[b:b + n] * np.sin(t), x[b + n:]])
+        cut += a - b
+        joins.append(a / sr)
+    loop = AU.make_loop(x, sr, cut, crossfade)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'loop.wav')
+        with wave.open(wav, 'wb') as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
+        got = AU.master(wav, os.path.join(A, 'music', dst), lufs, channels=2, bitrate=bitrate)
+    seams = AU.seam_steps(loop, sr)
+    body = np.abs(np.diff(loop.mean(1))).max()
+    # the piece's own quietest 100 ms (its 5th percentile): a cue played in short notes with rests between them (the
+    # dusk's ostinato) dips 15 dB under its 4 s reading many times a bar, so a wrap on such a rest is no hole
+    m = loop.mean(1)
+    w = int(0.1 * sr)
+    rests = np.percentile([20 * np.log10(np.sqrt((m[i:i + w] ** 2).mean()) + 1e-9)
+                           for i in range(0, len(m) - w, w // 2)], 5)
+    for at, near, wide, step in seams:
+        # a click: a sample step at the wrap larger than any inside the piece; a hole: the 100 ms round the wrap far
+        # under the 4 s round it and quieter than the piece's own rests
+        if step > body or (near < wide - 9 and near < rests):
+            sys.exit(f'{dst}: the loop does not wrap cleanly at {at:.2f} s (100 ms {near:.1f} dB, 4 s {wide:.1f} dB, '
+                     f'step {step:.3f} against {body:.3f} inside the piece)')
+    # a tune that is mostly bass reads fine in LUFS and is near silent on a laptop or a phone (Halfmoon, round 18):
+    # the loop is read again through a 200 Hz high-pass, and more than 8 dB under the whole piece stops the build
+    # (these three measure 3 to 4 dB, so none needed its tune lifted)
+    out = os.path.join(A, 'music', dst)
+    small = AU.small_speaker(out) if hasattr(AU, 'small_speaker') else got
+    if got - small > 8:
+        sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    for j in joins:          # the jump back reads like a wrap: no step, no hole
+        k, w2 = int(0.05 * sr), 2 * sr
+        jj = int(j * sr)
+        near = 20 * np.log10(np.sqrt((m[jj - k:jj + k] ** 2).mean()) + 1e-9)
+        wide = 20 * np.log10(np.sqrt((m[max(0, jj - w2):jj + w2] ** 2).mean()) + 1e-9)
+        if near < wide - 9 and near < rests:
+            sys.exit(f'{dst}: the jump back at {j:.2f} s leaves a hole ({near:.1f} dB against {wide:.1f})')
+        print(f'  audio/music/{dst}: jumps back at {j:.2f} s (100 ms {near:.1f} dB / 4 s {wide:.1f} dB)')
+    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS ({small:.1f} through a 200 Hz high-pass), '
+          f'peak {AU.peak(out):.1f} dB, wrap 100 ms {seams[0][1]:.1f} dB / 4 s {seams[0][2]:.1f} dB, step '
+          f'{seams[0][3]:.3f} (largest inside {body:.3f})')
+    return len(loop) / sr
+
+
+# the beat counts were chosen where each take wraps cleanly: the surface's ten bars before its fade-out, the waltz's
+# first eight (at twelve its 100 ms round the wrap fell 11 dB under the bars round it), the deep water's eight
+# round 14 (the panel: the loops are short, the folk band came round every 25 s): each take is about 36 s, so every
+# loop now plays on past its old end, jumps back where two bars sound most alike (jump_point) and plays to the wrap
+# again: the folk band about 42 s, the deep water about 54, the dusk about 50, none past its take's fade-out; the
+# melodic two at 96 kbps, the two beds of sound at 80, so the score costs the package what it did
+s1 = recorded_loop('salvage_folk.mp3', 'salvage_folk.mp3', 72, 30, crossfade=1.5, jump=(27, 6), bitrate='96k')
+# round 12 (the director): the waltz came round every 21.7 s with a lift at the wrap. One take is all there is (36 s),
+# so the loop now plays on to its tenth bar, jumps back to its fourth bar where the two sound most alike, and plays
+# the eighth bar's end into the wrap again: about 41 s before it repeats, the wrap blended over 2 s
+s2 = recorded_loop('ghost_waltz.mp3', 'ghost_waltz.mp3', 66, 24, crossfade=2.0, jump=(30, 9), bitrate='96k')
+s4 = recorded_loop('deep_water.mp3', 'deep_water.mp3', 60, 32, crossfade=1.5, jump=(28, 6), bitrate='80k')
+for old in ('music_reef.mp3', 'music_deep.mp3', 'music_launch.mp3'):   # the chiptune stand-ins the recordings replace
+    if os.path.exists(os.path.join(A, old)):
+        os.remove(os.path.join(A, old))
+# the dusk cue (Dec 22 2026, the owner: replace the chiptune): one ElevenLabs Music take in the score's key and world
+# (scripts/music_takes.json: A minor, 96 BPM in four, a detuned piano's low ostinato, pizzicato cello and bass, a
+# heartbeat drum, woodblock ticks, the ship's bell, glass harmonica and bowed vibraphone, a far muted horn), cut on
+# twelve bars; the chiptune is written only while the take is missing
+if os.path.exists(os.path.join(A, 'music', 'source', 'dusk.mp3')):
+    s3 = recorded_loop('dusk.mp3', 'dusk.mp3', 96, 48, crossfade=1.5, jump=(44, 12), bitrate='80k')
+    if os.path.exists(os.path.join(A, 'music_dusk.mp3')):
+        os.remove(os.path.join(A, 'music_dusk.mp3'))
+else:
+    dusk_song = {
+        'tempo': 104, 'loop': True, 'loudness': -22,
+        'tracks': [
+            {'voice': 'bass', 'volume': 0.55, 'repeat': 4, 'notes': 'D2:1 D2:1 r:1 D2:1 F2:1 r:1 E2:1 C2:1'},
+            {'voice': 'pad', 'volume': 0.22, 'notes': 'D3+F3+A3:8 | D3+F3+A3:8 | C3+E3+G3:8 | Bb2+D3+F3:4 A2+C#3+E3:4'},
+            {'voice': 'brush', 'volume': 0.18, 'repeat': 8, 'notes': 'x:1 r:1 x:1 x:1 r:1 x:1 x:1 r:1'},
+            {'voice': 'lead', 'volume': 0.2, 'notes': 'r:4 A4:2 G4:2 | F4:4 E4:4 | r:4 G4:2 A4:2 | Bb4:4 A4:4'},
+        ],
+    }
+    s3 = chiptune.write(dusk_song, os.path.join(A, 'music_dusk.mp3'))
+print(f"wrote audio/: {len(FX)} effects, chimes, boot steps, opening, 3 beds, and the recorded score in audio/music/: "
+      f"salvage_folk ({s1:.1f} s), ghost_waltz ({s2:.1f} s), deep_water ({s4:.1f} s), dusk ({s3:.1f} s)")
+
+# the recorded effects (Dec 22 2026, scripts/recorded_sfx.json): every sound with an ElevenLabs take replaces the
+# stand-in written above at the same path; the rest stay code-made
+import make_recorded_sfx
+make_recorded_sfx.main()

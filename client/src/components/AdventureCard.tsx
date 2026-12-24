@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { resolveAsset } from '../engine/assetResolver';
-import { DIM, DISPLAY, GOLD, INK, UI } from './menuStyle';
+import { DIM, DISPLAY, GOLD, INK, UI, tiltHandlers } from './menuStyle';
+
+const cardTilt = tiltHandlers(7);
+import { secretsEverFound } from '../saves';
 
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
@@ -42,6 +45,8 @@ export interface AdventureInfo {
   rooms?: number | string;
   /** setting.max_score: the points there are to earn */
   points?: number;
+  /** setting.secrets: how many there are (unset with secrets_reveal "none"); About says how many this computer has found */
+  secrets?: number;
   rating?: number;
   playTime?: string;
   /** metadata.status: "under_construction" puts a ribbon on the cover and a notice before Play */
@@ -55,8 +60,6 @@ export interface AdventureInfo {
 }
 
 
-/** The showcases' maker line (their metadata.made_by, the owner's words). */
-export const MAKER_LINE = 'Made by an AI agent, plus some human love';
 /** Who made it, one line in the same place on every card: metadata.made_by ("Made by …"), else metadata.author
  *  ("By …"), else nothing claimed. Never the showcases' line on someone else's adventure. */
 export function makerLine(a?: AdventureInfo): string {
@@ -72,30 +75,27 @@ export function makerLine(a?: AdventureInfo): string {
 export function underConstruction(a?: { status?: string }): boolean {
   return a?.status === 'under_construction';
 }
-export const DEFAULT_STATUS_NOTE = 'Still being built: some of it may be missing or rough.';
-export function statusNote(a: AdventureInfo): string {
-  return a.statusNote?.trim() || DEFAULT_STATUS_NOTE;
+/** What the menu says about an adventure still being built: only that, never what is missing (owner, Dec 21 2026:
+ *  "just don't give any detail"). `metadata.status_note` stays in the JSON for builders and is not shown. */
+export const UC_LABEL = 'Still being built';
+export function statusNote(_a: AdventureInfo): string {
+  return UC_LABEL;
 }
 
-/** The note's first sentence, for the one line on the cover (the whole note is in About). */
-export function firstSentence(note: string): string {
-  return note.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? note;
-}
-
-/** Under construction is drawn one way everywhere (round 9): a small amber caps label (UC_TAG) and the note beside or
- *  under it, on a dark glass pill with a thin amber edge; never hazard tape. */
+/** The amber caps label (UC_TAG) saying only "Still being built", for the About panel and the lobby's chip; the card's
+ *  cover carries the corner ribbon (ConstructionBadge). Never a note of what is missing. */
 const UC_TAG: CSSProperties = {
   fontFamily: UI, fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
   borderRadius: '999px', padding: '2px 8px', whiteSpace: 'nowrap', flexShrink: 0,
 };
 
-/** One small badge at the cover's top: "Under construction" and what is playable so far (round 8: a striped
- *  tape across a third of the painting was the loudest thing on the grid, and said it twice with the caption). */
+/** The cover's corner ribbon: "Still being built" on a gold sign band across the top-right corner, the painting dimmed
+ *  under it (owner, Dec 22 2026: "much more pronounced in the menus", replacing round 8's small pill). Sized in the card's
+ *  em, so it reads the same on the three-across carousel, a phone and the lobby; it never takes the cover's click. */
 function ConstructionBadge({ a }: { a: AdventureInfo }) {
   return (
-    <div data-card-construction aria-label={`Under construction: ${statusNote(a)}`} style={s.coverNote} title={statusNote(a)}>
-      <span style={s.coverNoteTag}>Under construction</span>
-      <span data-card-status-note style={s.coverNoteText}>{firstSentence(statusNote(a))}</span>
+    <div data-card-construction className="ae-uc-ribbon" role="note" aria-label={statusNote(a)}>
+      <span className="ae-uc-band" aria-hidden="true">{UC_LABEL}</span>
     </div>
   );
 }
@@ -115,17 +115,15 @@ export function ConstructionNotice({ a, onPlay, onBack }: { a: AdventureInfo; on
   }, [onPlay, onBack]);
   const img = coverUrl(a);
   return (
-    <div data-construction-notice={a.id} className="ae-ui" role="dialog" aria-modal="true" aria-label={`${a.title} is under construction`} style={s.noticeBack}
+    <div data-construction-notice={a.id} className="ae-ui" role="dialog" aria-modal="true" aria-label={`${a.title} is still being built`} style={s.noticeBack}
       onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
       <div style={s.noticeBox}>
         <div style={{ ...s.noticeArt, backgroundImage: img ? `url("${img}")` : undefined }}>
           <div style={s.noticeArtShade} />
         </div>
         <div style={s.noticeBody}>
-          <div><span style={UC_TAG}>Under construction</span></div>
+          <div><span style={UC_TAG}>{UC_LABEL}</span></div>
           <div style={s.noticeTitle}>{a.title}</div>
-          <p data-construction-note style={s.noticeText}>{statusNote(a)}</p>
-          <p style={s.noticeSmall}>You may hit unfinished rooms, missing voices or stand-in art. Thanks for playing it early.</p>
           <div style={s.noticeActions}>
             <button data-construction-back onClick={onBack} className="ae-ghost">‹ Back</button>
             <button ref={playRef} data-construction-play onClick={onPlay} className="ae-cta" style={{ flex: 1 }}>▶ Play anyway</button>
@@ -291,11 +289,11 @@ export interface CardWorkshop {
 /** The button a lobby puts on a card in place of Play (Choose, ✓ Chosen, Suggest …). */
 export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean }
 
-export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
-  a: AdventureInfo; busy?: boolean; loading?: boolean; copied?: boolean;
+export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
+  a: AdventureInfo; busy?: boolean; loading?: boolean;
   /** unused since the Showcase badge was dropped (Dec 17 2026); kept so callers need no change */
   badge?: boolean;
-  onPlay: () => void; onTry?: () => void;
+  onPlay: () => void;
   /** "Enter a code" (setting.passwords): shown when the adventure has codes */
   onCode?: () => void;
   /** Continue from the newest save (saves.ts): shown when there is one; Play then reads "New game" */
@@ -318,6 +316,8 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   useEffect(() => { if (!open) setSure(false); }, [open]);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
+  // a touch screen has no hover: the first tap on a cover with a live loop previews it, the next one plays
+  const [preview, setPreview] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
@@ -341,7 +341,15 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   const building = underConstruction(a);
   const close = () => { setOpen(false); toggleRef.current?.focus(); };
   const primary = action ? action.onClick : (onContinue ?? onPlay);
-  const coverClick = () => { if (action ? !actDisabled : !disabled) primary(); };
+  // the badge corner (Workshop, highlight): on a card still being built the ribbon holds the top-right corner, so the
+  // badge moves to the left column under who suggested it
+  const corner = workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
+    : <Badge showcase={a.showcase && badge} highlight={a.highlight} />;
+  const coverClick = (e?: { nativeEvent?: Event }) => {
+    const touch = (e?.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch' || (typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches);
+    if (touch && a.coverVideo?.length && !preview && !prefersReducedMotion()) { setPreview(true); return; }
+    if (action ? !actDisabled : !disabled) primary();
+  };
 
   const glance: { key: string; label: string; value: ReactNode; title?: string; hot?: boolean }[] = [
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
@@ -358,14 +366,15 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   return (
     <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined}
       data-selected={selected ? '' : undefined} className="ae-card"
-      data-card-live={hover || focused ? '' : undefined}
-      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={() => setHover(false)}
+      data-card-live={hover || focused || preview ? '' : undefined}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={(e) => { setHover(false); cardTilt.onPointerLeave(e); }}
+      onPointerMove={cardTilt.onPointerMove}
       // only keyboard focus wakes the card: the menu focuses the first Play button for the keyboard, and a mouse
       // visitor must not see that card lifted and lit as if it were special (round 2)
       onFocus={(e) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
       <div data-card-cover className="ae-card-cover" onClick={coverClick} title={a.tagline || undefined}>
         <div data-card-art className="ae-card-art" style={{ backgroundImage: img ? `url("${img}")` : undefined }}>
-          <CoverVideo a={a} live={(hover || focused) && !open} />
+          <CoverVideo a={a} live={(hover || focused || preview) && !open} />
           {!img && <NoCover title={a.title} />}
         </div>
         <div className="ae-card-shade" />
@@ -380,12 +389,12 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
                   <i className="ae-av" style={{ background: tag.colour }}>{tag.initial}</i>{tag.text}
                 </span>
               )}
-              {building && <ConstructionBadge a={a} />}
+              {building && corner}
             </div>
           )}
-          {workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
-            : <Badge showcase={a.showcase && badge} highlight={a.highlight} />}
+          {!building && corner}
         </div>
+        {building && <ConstructionBadge a={a} />}
         {waiting && (
           <div data-card-download={workshop.state} style={s.wsDownload} role="status" title={workshop.reason || undefined}>
             <div style={s.wsDownloadText}>{workshop.status}</div>
@@ -447,8 +456,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           </div>
           {building && (
             <div data-made-construction style={s.panelConstruction}>
-              <span style={UC_TAG}>Under construction</span>
-              <div style={{ fontSize: '13px', color: '#f0e2bc', lineHeight: 1.45 }}>{statusNote(a)}</div>
+              <span style={UC_TAG}>{UC_LABEL}</span>
             </div>
           )}
           {a.tagline && <p data-card-tagline style={s.panelTagline}>{a.tagline}</p>}
@@ -466,29 +474,11 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
               {a.tags.map((x) => <TagChip key={x} tag={x} />)}
             </div>
           )}
-          {!!a.madeStats?.length && <div style={{ ...s.label, color: '#d9c79c' }}>{a.madeStatsTitle ?? 'How it was made'}</div>}
-          {!!a.madeStats?.length && (
-            <div data-made-stats style={s.allStats}>
-              {a.madeStats.map((x) => (
-                <div key={x.label} style={s.cell}>
-                  <div style={{ ...s.statN, fontSize: String(x.n).length > 4 ? '17px' : '21px' }}>{x.n}</div>
-                  <div style={s.label}>{x.label}</div>
-                </div>
-              ))}
-            </div>
-          )}
-          {a.madeNote && <p data-made-note style={s.note}>{a.madeNote}</p>}
-          {a.madePrompt && (
-            <div data-made-prompt style={s.prompt}>
-              <div style={s.label}>The prompt it started from</div>
-              <div style={s.promptText}>“{a.madePrompt}”</div>
-              {onTry && (
-                <button data-try-prompt className="ae-ghost" style={{ fontSize: '12px' }} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
-                  {copied ? 'Copied ✓' : 'Try this prompt'}
-                </button>
-              )}
-            </div>
-          )}
+          {!!a.secrets && (() => {
+            // setting.secrets: how many found across every play on this computer (saves.ts), never which or how
+            const n = Math.min(a.secrets, secretsEverFound(a.id).length);
+            return <div data-card-secrets style={s.credits} title="Secrets are small things to find on a replay; the end card counts them">{n ? `Secrets found (best): ${n} of ${a.secrets}` : `Secrets to find: ${a.secrets}`}</div>;
+          })()}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
           {workshop && (
             <div data-made-workshop style={s.wsPanel}>
@@ -543,7 +533,7 @@ export function AdventureChip({ a, badge = true }: { a: AdventureInfo; badge?: b
         {/* the badges wrap under the title when the row is narrow (a phone), so the title is never squeezed */}
         <div data-chip-row style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0 }}>
           <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase && badge} highlight={a.highlight} />
-          {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
+          {underConstruction(a) && <span data-chip-construction style={s.chipTag}>{UC_LABEL}</span>}
         </div>
         <span data-chip-line style={s.chipBy}>{chipLine(a)}</span>
       </div>
@@ -562,16 +552,24 @@ export const ADVENTURE_CARD_CSS = `
 @keyframes kq-card-push { 0%, 100% { transform: scale(1.04) translate(0, 0); } 50% { transform: scale(1.09) translate(-0.6%, -0.8%); } }
 .ae-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 1.05em; overflow: hidden; text-align: left;
   background: #15100b; color: ${INK}; font-family: ${UI};
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0.8em 2em rgba(0,0,0,0.45);
-  transition: transform 0.3s ease, box-shadow 0.35s ease; }
-.ae-card:hover, .ae-card:has(:focus-visible) { transform: translateY(-0.3em); box-shadow: 0 0 0 1px rgba(255,255,255,0.22), 0 1.3em 2.6em rgba(0,0,0,0.6); }
-.ae-card[data-selected] { transform: translateY(-0.3em); box-shadow: 0 0 0 0.18em ${GOLD}, 0 0 2.4em rgba(242,200,107,0.35), 0 0.8em 2em rgba(0,0,0,0.45); }
+  box-shadow: 0 0 0 1px rgba(255,235,200,0.12), 0 1em 2.4em rgba(0,0,0,0.5);
+  transform: perspective(70em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(.2,1.35,.3,1), box-shadow 0.35s ease; }
+/* Lantern Glass: the hovered or focused card lifts off the shelf and tilts toward the cursor (tiltHandlers), on a
+   spring; an inset gold hairline and a sheen sweep catch the light */
+.ae-card::after { content: ""; position: absolute; z-index: 4; inset: 0.55em; border-radius: 0.7em; border: 1px solid rgba(242,200,107,0); pointer-events: none; transition: border-color 0.3s ease; }
+.ae-card:hover, .ae-card:has(:focus-visible) { transform: perspective(70em) translateY(-0.6em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); z-index: 2;
+  box-shadow: 0 0 0 1px rgba(242,200,107,0.6), 0 2em 3.6em rgba(0,0,0,0.6), 0 0 2.6em rgba(242,180,90,0.2); transition: transform 0.2s ease-out, box-shadow 0.35s ease; }
+.ae-card:hover::after, .ae-card:has(:focus-visible)::after { border-color: rgba(242,200,107,0.5); }
+.ae-card[data-selected] { transform: perspective(70em) translateY(-0.35em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 0 0 0.16em ${GOLD}, 0 0 2.4em rgba(242,200,107,0.35), 0 1em 2.4em rgba(0,0,0,0.5); }
+.ae-card[data-selected]:hover { transform: perspective(70em) translateY(-0.6em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 0 0 0.16em ${GOLD}, 0 0 2.8em rgba(242,200,107,0.4), 0 2em 3.6em rgba(0,0,0,0.6); }
+@media (hover: none), (pointer: coarse) { .ae-card, .ae-card:hover, .ae-card[data-selected], .ae-card[data-selected]:hover { transform: none; } }
 .ae-card-cover { position: relative; flex: 1 1 auto; min-height: 9em; overflow: hidden; cursor: pointer; background: #14110b; }
 .ae-card-art { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
 .ae-card:hover .ae-card-art, .ae-card[data-card-live] .ae-card-art { filter: brightness(1.06) saturate(1.08); animation: kq-card-push 8s ease-in-out infinite; }
 .ae-card-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 38%, rgba(12,9,6,0.93) 100%); }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
-.ae-card:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
+.ae-card:hover [data-card-sheen], .ae-card:has(:focus-visible) [data-card-sheen] { animation: kq-card-sheen 1.3s ease-out 0.05s 1 both; }
 .ae-card-top { position: absolute; z-index: 2; top: 0.75em; left: 0.75em; right: 0.75em; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4em; pointer-events: none; }
 .ae-card-top > * { pointer-events: auto; max-width: 100%; }
 .ae-card-top-left { flex: 1 1 13em; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; pointer-events: none; }
@@ -590,8 +588,19 @@ export const ADVENTURE_CARD_CSS = `
 .ae-card-foot .ae-cta, .ae-card-foot .ae-ghost { font-size: 0.92em; padding: 0.6em 0.95em; }
 .ae-card-foot .ae-round { font-size: 0.88em; font-family: ${DISPLAY}; }
 @keyframes kq-pixel-glint { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+.ae-card[data-under-construction] .ae-card-art { filter: saturate(0.62) brightness(0.66); }
+.ae-card[data-under-construction]:hover .ae-card-art, .ae-card[data-under-construction][data-card-live] .ae-card-art { filter: saturate(0.8) brightness(0.82); }
+.ae-uc-ribbon { position: absolute; z-index: 2; top: 0; right: 0; width: 14em; height: 14em; overflow: hidden; pointer-events: none; }
+.ae-uc-band { position: absolute; top: 4.35em; right: -4.6em; width: 20em; height: 2.1em; display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;
+  transform: rotate(45deg); font-family: ${UI}; font-size: 1em; line-height: 1; white-space: nowrap; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #1a1206;
+  background: linear-gradient(180deg, #f6d37a 0%, #e8b53a 55%, #c98f1f 100%);
+  border-top: 0.18em solid #4a3315; border-bottom: 0.18em solid #4a3315;
+  box-shadow: inset 0 0.12em 0 rgba(255,245,210,0.55), inset 0 -0.12em 0 rgba(90,55,10,0.35), 0 0.25em 0.9em rgba(0,0,0,0.6);
+  text-shadow: 0 1px 0 rgba(255,236,180,0.45); }
+.ae-uc-band::before, .ae-uc-band::after { content: ""; position: absolute; left: 0; right: 0; height: 0; border-top: 0.07em dashed rgba(60,38,10,0.55); }
+.ae-uc-band::before { top: 0.2em; } .ae-uc-band::after { bottom: 0.2em; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.08); outline: none; }
-@media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-art, [data-card-sheen] { animation: none !important; transition: none !important; } .ae-card:hover, .ae-card[data-selected] { transform: none; } [data-card-video] { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-art, [data-card-sheen] { animation: none !important; transition: none !important; } .ae-card, .ae-card:hover, .ae-card:has(:focus-visible), .ae-card[data-selected], .ae-card[data-selected]:hover { transform: none; } [data-card-video] { display: none !important; } }
 `;
 
 const s: Record<string, CSSProperties> = {
@@ -635,11 +644,6 @@ const s: Record<string, CSSProperties> = {
   hot: { fontFamily: DISPLAY, fontSize: '22px', fontWeight: 700, color: GOLD, lineHeight: 1 },
   hotOf: { fontSize: '12px', color: DIM, marginLeft: '1px', fontFamily: UI },
   label: { fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a3977f', lineHeight: 1.35 },
-  statN: { fontFamily: DISPLAY, fontSize: '21px', fontWeight: 700, color: GOLD, lineHeight: 1, whiteSpace: 'nowrap' },
-  allStats: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 12px' },
-  note: { margin: 0, fontSize: '13px', color: '#d8cba8', lineHeight: 1.5 },
-  prompt: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '8px 12px', borderLeft: '2px solid rgba(180,140,255,0.6)', background: 'rgba(180,140,255,0.06)', borderRadius: '0 8px 8px 0' },
-  promptText: { fontFamily: DISPLAY, fontWeight: 600, fontSize: '14px', color: '#f0e2bc', lineHeight: 1.4 },
   credits: { fontSize: '11.5px', color: '#9a8e78', lineHeight: 1.55 },
   // a Workshop adventure: Steam's blue, small, in the card's badge corner
   wsBadge: {
@@ -654,14 +658,6 @@ const s: Record<string, CSSProperties> = {
   wsBar: { height: '6px', borderRadius: '999px', background: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   wsBarFill: { height: '100%', borderRadius: '999px', background: '#66c0f4', transition: 'width 0.6s ease' },
   wsPanel: { display: 'grid', gap: '6px', paddingTop: '10px', borderTop: '1px solid rgba(102,192,244,0.3)', flexShrink: 0 },
-  coverNote: {
-    // the tag and its note side by side when they fit, the note under the tag when not; never cut (round 10)
-    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.25em 0.5em', maxWidth: '100%', boxSizing: 'border-box',
-    background: 'rgba(14,11,5,0.78)', borderRadius: '0.9em', padding: '0.2em 0.75em 0.25em 0.2em', fontSize: '0.78em',
-    boxShadow: '0 0 0 1px rgba(232,181,58,0.5)', overflow: 'hidden', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-  } as CSSProperties,
-  coverNoteTag: UC_TAG,
-  coverNoteText: { color: '#f6e2a8', minWidth: 0, fontWeight: 500, lineHeight: 1.3, paddingLeft: '0.35em', overflowWrap: 'anywhere' },
   panelConstruction: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '9px 12px 10px', borderRadius: '10px', boxShadow: 'inset 0 0 0 1px rgba(232,181,58,0.5)', background: 'rgba(14,11,5,0.82)', flexShrink: 0 },
   chipTag: UC_TAG,
   // the notice before Play
@@ -678,8 +674,6 @@ const s: Record<string, CSSProperties> = {
   noticeArtShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(22,17,12,1) 0%, rgba(22,17,12,0.1) 65%)' },
   noticeBody: { display: 'grid', gap: '10px', padding: '6px 26px 24px' },
   noticeTitle: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '30px', letterSpacing: '-0.01em', lineHeight: 1.1 },
-  noticeText: { margin: 0, fontSize: '16px', color: '#efe4cc', lineHeight: 1.5 },
-  noticeSmall: { margin: 0, fontSize: '13.5px', color: DIM, lineHeight: 1.5 },
   noticeActions: { display: 'flex', gap: '10px', marginTop: '8px', fontSize: '15px' },
   chip: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 },
   chipArt: { width: '64px', aspectRatio: '16 / 9', flexShrink: 0, borderRadius: '6px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b', boxShadow: '0 0 0 1px rgba(255,255,255,0.12), 0 2px 8px rgba(0,0,0,0.6)' },

@@ -1,0 +1,132 @@
+{
+  "about": "Tilly's recorded one-shots (owner, Dec 20 2026: 'replace that with actual sounds from 11 Labs, and the click and everything'). One ElevenLabs sound generation per sound (fetch_recorded_sfx.py: raw take to audio/source/sfx/<name>.mp3, never fetched twice), trimmed and mastered by make_recorded_sfx.py to `out` at `lufs` (`out` null: a raw take another script reads, such as the applause make_music.py mixes). `trim` keeps [start, end] seconds of the raw take (end null = to the end of the sound); `fade` is the fade-out in seconds. make_sfx.py and make_ambience.py skip any sound listed here that has a raw take.",
+  "sounds": [
+    {
+      "name": "stair_creak",
+      "out": "audio/sfx/stair_creak.mp3",
+      "seconds": 2.2,
+      "lufs": -21,
+      "prompt": "Old wooden attic stairs creaking under light footsteps going down three steps, close, dry quiet room, no music"
+    },
+    {
+      "name": "stair_creak_far",
+      "out": "audio/sfx/stair_creak_far.mp3",
+      "seconds": 2.8,
+      "lufs": -21,
+      "prompt": "An old wooden staircase creaking far below as someone walks slowly down it, heard from the attic through the floor, muffled and receding, no music"
+    },
+    {
+      "name": "lock_click",
+      "out": "audio/sfx/lock_click.mp3",
+      "seconds": 1.0,
+      "lufs": -18,
+      "prompt": "A small old brass key turning in a wooden door lock: a crisp click and the little bolt clacking shut, close up, dry, no music"
+    },
+    {
+      "name": "kettle",
+      "out": "audio/sfx/kettle.mp3",
+      "seconds": 3.0,
+      "lufs": -22,
+      "prompt": "A whistling tea kettle coming to the boil far away downstairs, heard faintly through the floorboards of an attic, rising whistle, no music"
+    },
+    {
+      "name": "clink",
+      "out": "audio/sfx/clink.mp3",
+      "seconds": 0.8,
+      "lufs": -17,
+      "prompt": "A small brass key snapping onto a horseshoe magnet: one bright little metallic clink, close, no music"
+    },
+    {
+      "name": "chest_rattle",
+      "out": "audio/sfx/chest_rattle.mp3",
+      "seconds": 2.4,
+      "lufs": -18,
+      "prompt": "A locked wooden toy chest lid tugged three times: wooden knocks and a small metal latch rattling, no music"
+    },
+    {
+      "name": "rocker_creak",
+      "out": "audio/sfx/rocker_creak.mp3",
+      "seconds": 6.0,
+      "lufs": -18,
+      "prompt": "A child's wooden rocking horse rocking back and forth on old floorboards: gentle rhythmic creaks of the curved rockers, no music"
+    },
+    {
+      "name": "rocker_nod",
+      "out": "audio/sfx/rocker_nod.mp3",
+      "seconds": 1.2,
+      "lufs": -18,
+      "prompt": "A wooden rocking horse rocking once forward and back on floorboards: two soft creaks, no music"
+    },
+    {
+      "name": "purr",
+      "out": "audio/sfx/purr.mp3",
+      "seconds": 3.0,
+      "lufs": -20,
+      "prompt": "A contented house cat purring close up while its ears are scratched, soft steady purr, no music"
+    },
+    {
+      "name": "cushion",
+      "out": "audio/sfx/cushion.mp3",
+      "seconds": 0.8,
+      "lufs": -17,
+      "prompt": "Someone small plopping onto a soft old armchair cushion: a soft fabric squash and a puff of air, no music",
+      "note": "the limiter shaves its thump: asked at -17, it lands about -21"
+    },
+    {
+      "name": "squeak",
+      "out": "audio/sfx/squeak.mp3",
+      "seconds": 0.8,
+      "lufs": -20,
+      "prompt": "A plush teddy bear's toy squeaker squeezed once and let go: a short reedy squeak, no music"
+    },
+    {
+      "name": "paw_pats",
+      "out": "audio/sfx/paw_pats.mp3",
+      "seconds": 2.6,
+      "lufs": -21,
+      "prompt": "A small cat trotting softly across wooden floorboards: light quick paw pats, no music"
+    },
+    {
+      "name": "top_spin",
+      "out": "audio/sfx/top_spin.mp3",
+      "seconds": 2.2,
+      "lufs": -20,
+      "prompt": "A wooden spinning top whirring on a wooden shelf, then wobbling and slowing, no music"
+    },
+    {
+      "name": "mrrp",
+      "out": "audio/sfx/mrrp.mp3",
+      "seconds": 0.8,
+      "lufs": -20,
+      "prompt": "A house cat's short trilling greeting meow, a soft rolled 'mrrrp' from a cat waking up, close, no birds, no music"
+    },
+    {
+      "name": "cat_snore",
+      "out": "audio/sfx/cat_snore.mp3",
+      "seconds": 2.6,
+      "lufs": -22,
+      "prompt": "A small cat snoring softly while asleep: two slow tiny snoring breaths, no music"
+    },
+    {
+      "name": "door_creak",
+      "out": "audio/door_creak.mp3",
+      "seconds": 1.6,
+      "lufs": -18,
+      "prompt": "A small round wooden door slowly creaking open on old iron hinges, a soft bump at the end, no music"
+    },
+    {
+      "name": "chest_open",
+      "out": "audio/chest_open.mp3",
+      "seconds": 0.8,
+      "lufs": -18,
+      "prompt": "A wooden toy chest lid unlatching and lifting open: a short wooden knock and a little hinge squeak, no music"
+    },
+    {
+      "name": "applause",
+      "out": null,
+      "seconds": 7.0,
+      "prompt": "A small warm family audience in a living room clapping and cheering happily for a child, a short round of applause, no music",
+      "note": "raw only: make_music.py mixes it under the owner's win music into audio/win_applause.mp3"
+    }
+  ]
+}

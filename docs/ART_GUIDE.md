@@ -19,7 +19,7 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 1. [Background Prompts](#background-prompts)
 2. [Sprite and Item Prompts](#sprite-and-item-prompts)
 3. [Processing Pipeline](#processing-pipeline)
-4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Floor Masks](#floor-masks-the-floor-he-may-stand-on), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
+4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Redrawing a Room: One Picture at a Time](#redrawing-a-room-one-picture-at-a-time), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Floor Masks](#floor-masks-the-floor-he-may-stand-on), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
 5. [Sizing](#sizing)
 6. [Placement](#placement)
 7. [Inventory Icons](#inventory-icons)
@@ -276,6 +276,10 @@ The biggest single fix for sprites that don't fit their room (Tilly, Blackmarsh 
 4. Attach it to the prompt and say the ratio in words too ("the lid's front edge is at about her shoulder height").
 
 Tilly's first ride came back with her as tall as the rocking horse because the reference showed her that size; `sprites/raw/ref_pepper_and_tilly_v2.png` (true size) fixed it. Make the references with `advkit.refs.true_size(adventure, view, at=(x, y), layers=…, crop=…, zoom=2, guides=True)`, which reads `character.scale`, the frame and `walk_area.depth_scale` from the JSON (never a copied depth formula: it drifts when the floor changes), and keep them under `sprites/raw/` or `art_refs/`. When the pose comes back, check it in place with `node tools/preview-hotspots.mjs adventure.json <view> --pose <object id>` (the pose at its anchor beside a ghost of the hero at the spot he plays it from, with both heights printed). The agent guide's Showcase Recipe has the pose-sheet lessons that go with this.
+
+## Redrawing a Room: One Picture at a Time
+
+**Redraw one picture at a time: one call, evaluate it yourself, get it reviewed, then the next. Never a batch pass** (the owner, Dec 22 2026, after nine of the Marguerite's rooms were redrawn at once, twice, and copied each other's faults). For each room: attach the room's current picture unfiltered, with only its faults masked flat grey, and describe each grey patch positively ("the back wall stands in soft shadow, a deeper teal", not "no light wedge"); make one call; compare it with the room it replaces at 300% yourself, and set it aside unless it is clearly better on every listed fault with no new one; have a fresh reviewer judge that one room from the before, the after and the fault list; then install, refit, check and push before the next room. After two failed tries on one room, stop and work out why the prompt failed. **Never filter a layout reference**: Gemini copies it closely, smears and all.
 
 ## Editing an Approved Painting (masks, never the edit itself)
 
@@ -617,6 +621,8 @@ python3 tools/advkit/imagegen.py make @scripts/prompts/creek.txt backgrounds/raw
 Done this way from the start, a nine-screen game costs about $1.10 in pictures: nine rooms and the win card at $0.067 ($0.67), four hero sheets at $0.067 ($0.27), and four sheets for the others at $0.039 ($0.16). Follow the Water spent about $1.90 because its rooms were first made on the old 320x180 grid and then made again (below).
 
 **Before installing a room, check its grid**: `advkit.pixgrid.same_grid(new_raw, anchor_raw)` must say yes. A room on another grid is a re-prompt, never a resample.
+
+**Then check its edges against the others.** A room drawn with the anchor attached copies what the prompt leaves unsaid, and that is usually the frame: Follow the Water's jungle rooms all came back with the crash's left third (its dark path climbing up and left) and its right one (a pale trunk with vines, an orange heliconia and a big glossy leaf at the foot) until the owner saw it (Dec 21 2026: "it's going to scream AI created"). Say in every room prompt what stands at each edge. Once the rooms are in, run `python3 tools/check-edge-copies.py adventures/<id>/adventure.json` (every pair of walking rooms, the left and right thirds at 240x135, near-black fill left out; exit 1 over 10%; a game's `make.py check` runs it) and look at the thirds side by side. Fix a copy by **redrawing the room whole**, never by merging a strip onto it (owner, Dec 22 2026: "give it an example and then have it regenerate the entire background ... don't superimpose a bunch of weird shit on it"): one call with the room as built attached as the example of its layout, a prompt that says "Redraw the attached picture as one fresh, finished painting of the same place", lists what stays where by frame fractions (read off its hotspots and floor), describes its two edges new (a place of its own: stone, a tree of another kind, a ruin, a bank, with any way out kept low on its side) and names the shared motifs it must not paint. Read it on its grid, keep the old raw and example in `backgrounds/raw/source/`, refit the floor's foreground cuts, exits and stand spots, and re-prove the floors (Follow the Water's `build_rooms.py` `REDRAWN`, `scripts/prompts/<room>_redraw.txt`: twelve rooms, all first try). A pair alike by design (one room seen twice, a shared stair, open sky) goes in `metadata.lint.edge_copies` with its reason.
 
 ### The templates
 

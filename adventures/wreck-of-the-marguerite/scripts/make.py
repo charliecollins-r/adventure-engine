@@ -4,7 +4,7 @@
     python3 adventures/wreck-of-the-marguerite/scripts/make.py art              # every picture the ART scripts make, in order
     python3 adventures/wreck-of-the-marguerite/scripts/make.py audio            # stand-in sounds and music (make_audio.py)
     python3 adventures/wreck-of-the-marguerite/scripts/make.py adventure         # adventure.json from build_adventure.py, the cover, the route
-    python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict
+    python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict, no copied room edges
                                                                     # (metadata.lint.accept), the route in Node,
                                                                     # every floor proved against its mask, pixel art,
                                                                     # the proof's cache status
@@ -65,9 +65,9 @@ def py(script, *args):
 # (backgrounds/source/<room>_low.png, read by everything after), the gulls drawn in code, the sprites and icons, the
 # reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
 # items/spanner.png, hammer.png, knife.png), the close-ups
-# (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
-ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+# (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
+ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
+       'build_reactions.py', 'build_payoff.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -134,7 +134,7 @@ def no_drift():
 def floors():
     """Every walking room's floor proved against its mask (CLAUDE.md rule 16): the room's walk_area, and in the rooms
     where she floats with her boots off, the floating floor (the view's walk_area) against <room>_float.png and the
-    boots-on floor (walk_area_variants) against <room>.png; a stand spot up in the water is off the boots-on floor by
+    boots-on floor (walk_area_variants) against <room>.png (and the band she rises to, <room>_float_rest.png); a stand spot up in the water is off the boots-on floor by
     design (she floats to it), so only the mask's own edge counts there. Exit 1 listing every floor that fails."""
     s = json.load(open(JSON, encoding='utf-8'))
     masks = os.path.join(SCN, 'backgrounds', 'floor_masks')
@@ -155,7 +155,10 @@ def floors():
                     var = var.get('walk_area', var)
                     wa = {key: var[key] for key in ('floor', 'blocked') if key in var}
                     json.dump({room: wa}, open(side, 'w'))
-                    checks.append((f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
+                    # rising as the boots come off (build_floors.FLOAT_CAP): the water above the room's rest height
+                    rising = any(c.get('flag') == 'rising' for c in v['walk_area_variants'][k].get('when', []))
+                    checks.append((f'{room} (rising)', os.path.join(masks, f'{room}_float_rest.png'), side) if rising
+                                  else (f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
             else:
                 checks.append((room, os.path.join(masks, f'{room}.png'), None))
                 # a floor up a ladder (the boiler room's ledge): its own mask, <room>_ledge.png; each floor's stand
@@ -199,6 +202,8 @@ def check(strict=False):
     run(['node', 'tools/playthrough/route-check.mjs', ID])
     floors()
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
+    # no two rooms share a copied edge strip (metadata.lint.edge_copies accepts the boiler room and stokehold, one room)
+    run([sys.executable, 'tools/check-edge-copies.py', JSON])
     # the proof's status, no search: each segment proven (date) or STALE (what changed)
     with proof_json() as pj:
         run(['node', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters', '--cache', CACHE, '--cache-status'])
@@ -299,9 +304,10 @@ TOUR = [
          expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
     # the funnel and the stern
     dict(name='funnel', at=('after', 'promenade_to_funnel', 'move'), wait=1500),
+    # round 11: the ring struck side-on with her own strike sets, shot on the blow (the shake and the rust)
     dict(name='pose-funnel-hammer', at=('after', 'promenade_to_funnel', 'move'),
-         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=4000, capture='on_expect',
-         expect={'pose': 'funnel_obj_hammer', 'heroes': 1}),
+         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=1000, film={'every': 0.25, 'max': 6},
+         expect={'line': 'swing the hammer', 'heroes': 1}),
     dict(name='funnel-grouper-out', at=('after', 'promenade_to_funnel', 'move'),
          steps=[I('funnel_obj', 'use_item', 'hammer')], wait=2500),   # Bartholomew swims out (a move_object run)
     dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
@@ -319,8 +325,45 @@ TOUR = [
     # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
     # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)
-    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
+    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse',
          stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
+    # Dec 21 2026: every character answers on screen (play_animation `frames`, build_reactions.py and
+    # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
+    dict(name='react-sully-shove', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
+         capture='on_expect', wait=3000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': 2}}),
+    dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
+         capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
+    dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
+         film={'every': 0.5, 'max': 6}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+    dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
+    dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
+         steps=[I('moray', 'use_item', 'hammer')], capture='on_expect', wait=4000, expect={'frames': {'moray': 5}}),
+    dict(name='react-grouper-snap', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'grouper': [2, 3]}}),
+    dict(name='react-grouper-snap-film', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+         film={'every': 0.25, 'max': 3}, wait=500, expect={'line': 'gills flare'}),
+    dict(name='react-grouper-roost-turn', at=('after', 'funnel_obj', 'use_item', 'hammer'), go='ballroom',
+         steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
+    # round 14: the reaction stops play through clicks, so she walks to the stand spot first (acted on directly, she
+    # reacted from the room's arrival spot: the panel saw her glove far short of the crate and her body over the crab;
+    # a clicked stop can't shoot "on_expect", so each waits a beat past her arrival)
+    dict(name='react-scorpionfish-flare', clicks=True, at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
+         wait=700, expect={'frames': {'scorpionfish': 1}}),
+    # round 13: her reach played through clicks, so she walks to the stand spot where her glove meets the crate
+    dict(name='pose-scorpionfish-reach', kind='pose', clicks=True, at=('after', 'motor_car', 'hand'),
+         steps=[I('hold_crates', 'hand')], wait=1300, expect={'line': 'weedy lump'}),
+    # round 17: a Talk takes her to his Hand spot first (TALK_AT_SPOT), so the shot waits for her to get there
+    dict(name='react-crab-talk', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
+         wait=900, expect={'frames': {'tenant_crab': 2}, 'line': 'Steady as she goes'}),
+    dict(name='react-crab-hand', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
+         wait=700, expect={'frames': {'tenant_crab': 0}}),
+    dict(name='react-octopus-ink', clicks=True, at=('after', 'dining_to_galley', 'move'), steps=[I('tenant_octopus', 'hand')],
+         wait=350, expect={'frames': {'tenant_octopus': 0}}),
+    dict(name='react-teo-nod', at=('start',), steps=[I('teo', 'talk')], capture='on_expect', wait=3000,
+         expect={'frames': {'teo': 2}}),
+    dict(name='react-odile-nod', at=('start',), steps=[I('odile', 'talk')], capture='on_expect', wait=3000,
+         expect={'frames': {'odile_plain': 1}}),
     # inside: the stair hall and the ballroom
     dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
@@ -339,6 +382,9 @@ TOUR = [
     dict(name='purser', at=('after', 'music_to_purser', 'move'), wait=1500),
     dict(name='purser-ledger', at=('after', 'music_to_purser', 'move'), steps=[I('ledger', 'look')],
          wait=1500),
+    # round 13: the page seen torn from the ledger as her glove closes on it (ledger_torn)
+    dict(name='pose-ledger-page', kind='pose', clicks=True, at=('after', 'ledger', 'look'), steps=[I('ledger', 'hand')],
+         wait=1500, expect={'visible': ['ledger_torn']}),
     dict(name='purser-safe-lock', at=('after', 'ledger', 'hand'), steps=[I('safe', 'hand')], wait_for='widget', wait=600),
     dict(name='purser-safe-open', at=('after', 'safe_open', 'hand'), wait=1500, expect={'visible': ['safe_open']}),
     # up the ventilator
@@ -348,6 +394,12 @@ TOUR = [
     dict(name='bridge-door-plate', at=('after', 'to_bridge', 'move'), steps=[I('master_door', 'look')],
          wait=1500),
     dict(name='bridge-log', at=('after', 'to_bridge', 'move'), steps=[I('log', 'look')], wait=1500),
+    # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
+    # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
+    dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
+         wait=600, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float']}),
+    # round 18: the page in her glove (log_page_held_float) as her line is said; the shot waits from the line, which
+    # comes at the deed's frame
     # below: the hold, the engine room, the boiler room (the lamp on her helmet)
     dict(name='hold', at=('after', 'hatch', 'move'), wait=1500),
     dict(name='pose-hold-kneel', at=('after', 'hatch', 'move'), steps=[I('motor_car', 'hand')], wait=4000,
@@ -370,9 +422,16 @@ TOUR = [
     dict(name='stokehold', at=('after', 'ledge_down', 'move'), go='stokehold', wait=1500),
     dict(name='stokehold-badge', at=('after', 'ledge_down', 'move'), go='stokehold',
          steps=[I('cap_badge_obj', 'hand')], wait=3000, expect={'hidden': ['cap_badge_obj']}),
+    # round 13: each keepsake counts itself in the journal, read from the bag (the route takes none: this is the first)
+    dict(name='keepsake-count', at=('after', 'ledge_down', 'move'), go='stokehold',
+         steps=[I('cap_badge_obj', 'hand')], capture='on_expect', wait=20000, expect={'line': 'One keepsake for Odile'}),
     dict(name='boiler-puffer', at=('after', 'ledge_down', 'move'), steps=[I('tenant_puffer', 'hand')],
          wait=2500),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
+    # round 16: the tin cut filmed (the lamp on her breastplate on every frame; the cylinder up to her faceplate on
+    # "He spoke it here")
+    dict(name='boiler-tin-cut-film', at=('after', 'grating', 'use_item', 'crowbar'),
+         steps=[I('tin_obj', 'use_item', 'knife')], film={'every': 1.0, 'max': 16}, wait=500),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
     # (the first time is a warning)
     dict(name='caught-hauled-up', kind='death', at=('after', 'motor_car', 'hand'), go='stern',
@@ -398,19 +457,25 @@ TOUR = [
     dict(name='death-out-of-air', kind='death', at=('after', 'hatch', 'move'),
          extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
          steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
-         expect={'game_over': 'lose', 'reason': 'hand pump'}),
+         expect={'game_over': 'lose', 'reason': 'hand pump'},
+         dark=True),   # the card over the hold, dark since round 10 (its lamp pool and vignette)
     dict(name='death-moray', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),   # its doorstep twice
          steps=[{'do': 'walk', 'to': [800, 650]}, {'do': 'walk', 'to': [800, 650]}], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'moray'}),
     dict(name='death-scorpionfish', kind='death', clicks=True, at=('after', 'hatch', 'move'),
          steps=[I('hold_crates', 'hand'), I('hold_crates', 'hand')], wait_for='game_over', wait=1500,
-         expect={'game_over': 'lose', 'reason': 'scorpionfish'}),
+         expect={'game_over': 'lose', 'reason': 'scorpionfish'}, dark=True),   # the same
     dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'firing wire'}),
     # the win: up the shot line with the cylinder, into the gold
+    # round 16 (the panel: the funnel stayed noon cyan at dusk): the funnel in the dusk light, like the stern
+    dict(name='funnel-dusk', at=('before', 'Up the shot line'), go='funnel', wait=1500),
     dict(name='win-sunset', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
          until_end_card=150, expect={'game_over': 'win'}),   # ten unvoiced lines: over 90 s before the card
+    # round 16 (the panel: the cap push-in cut Ida's head at 1.7): the finale filmed beat by beat to the card
+    dict(name='win-finale-film', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
+         film={'every': 2.0, 'max': 150}, wait=500, expect={'game_over': 'win'}),
 ]
 
 
@@ -481,7 +546,7 @@ def tourjson():
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
-        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour doesn't enter the code)
             adv = json.load(open(JSON, encoding='utf-8'))
             if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
                 obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at
@@ -494,11 +559,16 @@ def tourjson():
         eff, drawn = _drawn(eff, t.get('steps', []))
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
         for k in ('steps', 'film', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
-                  'expect'):
+                  'expect', 'dark'):
             if k in t:
                 stop[k] = t[k]
         if drawn and 'kind' not in t:
             stop['expect'] = {**stop.get('expect', {}), **drawn}
+        # round 15 (the builder): a Hand or item step is played through her clicks by default, so she walks to her
+        # stand spot as a player's would (a stop shot on_expect is paused and can't click: it plays on the engine)
+        if 'clicks' not in stop and any(x.get('do') == 'interact' and x.get('verb') in ('hand', 'use_item')
+                                        for x in stop.get('steps', [])):
+            stop['clicks'] = stop.get('capture') != 'on_expect'
         stops.append(stop)
     with open(TOUR_JSON, 'w', encoding='utf-8') as f:
         json.dump(stops, f, indent=2)
@@ -528,7 +598,7 @@ def pack():
     if os.path.exists(os.path.join(SCN, 'pack.json')):
         run(['node', 'tools/pack-adventure.mjs', SCN])
     else:
-        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '9'])   # measured 7.97 MB + 1
+        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '32.0'])   # 32.0 since round 17 (Dec 23 2026): measured 31.5 with no headroom; the voices are already mono 48 kbps and the music 128 kbps, nothing left to trim a player wouldn't hear; measured + 0.5, as before. Was: measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any); 31.5 since Dec 22 2026: the package was already about 30.4 with batches v6-v7, and the recorded dusk cue (0.47 MB in place of a chiptune file) and beds of 40 s and more (the panel heard the 13-18 s ones repeat) add 0.6 after the hull and reef went mono 64 kbps; measured 31.0 + 0.5
 
 
 ORDER = ['art', 'audio', 'adventure', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']

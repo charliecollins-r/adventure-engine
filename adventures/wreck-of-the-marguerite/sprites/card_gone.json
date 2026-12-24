@@ -1,13 +1,13 @@
 {
   "file": "sprites/card_gone.png",
-  "frame_width": 67,
-  "frame_height": 63,
+  "frame_width": 29,
+  "frame_height": 77,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    153.0,
-    357.3
+    123.0,
+    360.0
   ]
 }

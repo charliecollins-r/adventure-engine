@@ -59,3 +59,17 @@ test('leavesOn follows the engine: Hand by default, take as Hand, use as use_ite
   assert.equal(leavesOn({ ...o, leave: { path: [] } }, 'hand'), false);
   assert.equal(leavesOn({ id: 'z' }, 'hand'), false);
 });
+
+test('leave.with: ids of objects in its room that can go; anything else warns or errors', () => {
+  const objs = { b: { id: 'b', sprite: spr, leave: { path: [[0, 0]] } }, still: { id: 'still', sprite: spr }, far: { id: 'far', sprite: spr, leave: { path: [[0, 0]] } } };
+  const find = (id) => objs[id];
+  const same = (a, b) => b !== 'far';
+  const mk = (w) => checkObject({ id: 'a', sprite: spr, interactions: hand, leave: { path: [[0, 0]], seconds: 1, with: w } }, () => {}, find, same);
+  assert.deepEqual(mk(['b']), { errors: [], warnings: [] });
+  assert.ok(mk('b').errors.some((e) => e.includes('"with" must be a list')));
+  assert.ok(mk(['ghost']).errors.some((e) => e.includes('unknown object "ghost"')));
+  assert.ok(mk(['far']).warnings.some((w) => w.includes('not in its room')));
+  assert.ok(mk(['still']).warnings.some((w) => w.includes('stays put')));
+  assert.ok(mk(['a']).warnings.some((w) => w.includes('itself')));
+  assert.ok(mk(Array(9).fill('b')).warnings.some((w) => w.includes('the first 8')));
+});

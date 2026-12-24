@@ -41,7 +41,8 @@ def F(x0, x1, top):
     return [x0, top, x1 - x0, 720 - top]
 
 
-# the frame plants most rooms share (read off the paintings at 960x720): the two red heliconias and the fern at the
+# the crash room's frame plants (read off the painting at 960x720; the other rooms were redrawn with their own edges on
+# Dec 22 2026): the two red heliconias and the fern at the
 # lower left, the orange heliconia and the big leaf at the lower right
 HELICONIA_L, FERN_L = F(110, 185, 545), F(185, 262, 578)
 ORANGE_R, LEAF_R = F(708, 790, 553), F(785, 960, 538)
@@ -49,26 +50,37 @@ ORANGE_R, LEAF_R = F(708, 790, 553), F(785, 960, 538)
 FLOORS = {
     # Dec 17 2026 (owner: "be more conservative"): pulled back from the wing tip and off the big tree's roots
     'crash': ([(120, 595), (170, 545), (300, 522), (420, 515), (470, 468), (515, 462), (575, 482), (600, 505),
-               (700, 525), (740, 545), (712, 572), (690, 600), (668, 625), (668, 700), (532, 700), (548, 632),
-               (430, 632), (300, 628), (150, 622)],   # (668..548): down the trodden lane to the swath (Dec 19 2026)
+               (700, 525), (740, 545), (712, 572), (690, 600), (668, 625), (668, 700), (532, 700), (548, 645),
+               (430, 645), (300, 628), (150, 622)],   # round 18: down to the ferns' tops right of the tin (F below)   # (668..548): down the trodden lane to the swath (Dec 19 2026)
               [[598, 440, 95, 55],               # the fire ring of stones, top to base
-               [250, 585, 180, 100],             # the open survival tin
+               [250, 585, 172, 100],             # the open survival tin (round 20: to its painted right edge, 422, so she
+                                                 # kneels close enough to put her hand on the machete inside it)
                HELICONIA_L, F(185, 262, 580), ORANGE_R, LEAF_R,
-               F(440, 548, 615), F(668, 712, 606)]),   # the ferns along the foot, either side of the lane
+               F(440, 548, 634), F(668, 712, 606)]),   # the ferns along the foot, either side of the lane
+               # (round 18: the left ferns' tops measured at 634, so she can kneel by the tin's right side)
     # round 11 (owner: "she's able to walk over some flowers"): off the fern at the left and the orange heliconia,
     # its mossy boulder and the ferns at the right
-    'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (695, 575), (680, 600), (625, 608),
+    # round 19 (the panel: her swipe at the bananas landed in the creek, 250 px short): a lobe east along the bank's
+    # mud under the bunch, between the stream's edge and the ferns, to the tree's roots
+    'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (718, 562), (790, 564), (806, 584),
+               (796, 604), (735, 604), (680, 602), (625, 608),
                (600, 622), (560, 640), (320, 645), (270, 622)],
-              [F(370, 470, 636)]),
-    'falls': ([(470, 475), (560, 455), (650, 445), (750, 445), (785, 495), (795, 520), (770, 548), (720, 568),
+              [F(370, 470, 636), F(150, 310, 612), F(585, 735, 600)]),   # Dec 22 2026 redraw: the ferns either side
+    # Dec 22 2026 redraw: the east end stops short of the black rock wall, and the mossy boulder replaces the heliconia
+    'falls': ([(470, 475), (560, 455), (650, 445), (740, 445), (760, 495), (765, 520), (745, 548), (720, 568),
                (620, 560), (520, 548), (460, 520)],
-              [F(470, 515, 518), F(708, 790, 556), F(785, 960, 535)]),   # the red heliconia, the orange one, the leaf
-    'fig': ([(100, 575), (250, 545), (400, 495), (640, 495), (720, 520), (800, 545), (790, 600), (740, 632),
-             (500, 640), (250, 640), (120, 620)],
-            [HELICONIA_L, F(185, 262, 575), F(262, 350, 615), F(540, 712, 612), ORANGE_R, LEAF_R]),
-    'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (465, 448), (455, 480), (445, 533), (420, 587),
+              [F(470, 515, 518), F(665, 790, 565), F(785, 960, 535)]),   # the red flowers, the boulder, the rock wall
+    # the second redraw (Dec 22 2026): the trodden path out of the left edge is open floor, up to where it turns
+    # behind the trunk at the frame's edge; the ferns behind it (x 100-190, above 560) stay off it
+    'fig': ([(30, 470), (110, 470), (125, 540), (190, 548), (200, 525), (400, 495), (640, 495), (720, 520),
+             (800, 545), (790, 600), (740, 632), (500, 640), (250, 640), (40, 650)],
+            [F(185, 300, 600), F(300, 350, 615), F(540, 712, 612),
+             F(800, 960, 490), F(730, 960, 565)]),   # the front ferns, the bromeliads and the mossy log
+    'trail': ([(215, 495), (262, 458), (300, 446), (350, 441), (430, 440), (465, 448), (455, 480), (445, 533), (420, 587),
                (330, 607), (230, 593), (205, 547)],
-              [[298, 490, 80, 58],               # Tito's smudge fire, to a boot's height below its front stones
+              [[290, 492, 102, 228],             # Tito's smudge fire, top to the frame's foot (round 17: she stood
+                                                 # in front of it, her legs over the stones; rule 16)
+               [0, 380, 332, 340],               # and nothing left of it: the old man's bench (she stood over him)
                F(175, 262, 580), F(262, 335, 594)]),  # the ferns in front (round 11: she stood in the ring)
     'ridge': ([(100, 467), (240, 447), (420, 460), (620, 507), (680, 528), (720, 560), (800, 600), (900, 640),
                (920, 687), (700, 693), (450, 687), (240, 667), (130, 600)],
@@ -76,15 +88,28 @@ FLOORS = {
                F(100, 170, 520), F(170, 262, 585), F(255, 320, 646), F(880, 960, 640)]),   # the ferns
     'cave': ([(280, 513), (360, 493), (480, 487), (595, 500), (626, 527), (606, 568), (555, 600), (470, 618),
               (350, 612), (290, 583), (260, 547)], []),
-    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (740, 493), (790, 533), (780, 600), (600, 640),
-               (300, 640), (190, 600), (150, 533)],
-              [[425, 400, 215, 178],             # the driftwood heap
-               HELICONIA_L, F(170, 282, 578), F(590, 712, 614), F(712, 790, 553), F(785, 960, 535)]),
+    # round 24: the gravel past the heap's right end runs up to the cane (745, 482), where she kneels by the snake
+    # round 25 (the panel: the walk round to the snake still read as walking through the heap): the open gravel under
+    # the heap runs on down to 676 (above the dark band at the frame's foot), so the walk there passes well in front
+    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (745, 482), (790, 520), (780, 600), (610, 676),
+               (300, 676), (190, 600), (150, 533)],
+              # the driftwood heap, to the foot of its lowest log and past its right-hand tips (round 24: the walk
+              # round to the snake ran along the logs' feet and read as walking through the heap)
+              # round 26: the right-hand logs' painted foot is 582 from x 577 (measured on a 10-unit grid), so the cut
+              # steps up there and she can kneel flush to it with her hand under the tips (SNAKE_KNEEL, (600, 598))
+              # round 28 (the panel: the snake's walk from the right went down to a waypoint under the heap and back, a V):
+              # the cut under the heap's left and middle runs on down to 620, so the floor's own shortest path from the
+              # left passes well in front of the logs' feet, and from the right it goes straight to the kneel (SNAKE_KNEEL)
+              [[417, 400, 160, 220], [577, 400, 45, 182], [622, 400, 42, 150],   # the logs' feet to 620, then 582; the tips higher
+               # the rock at the foot (round 24: the cut under the heap was the log's, 590 to 712 from 614, and left
+               # no way round below the heap once its foot came down; the rock stands from 652, the log's tip from 632
+               # sloping up to 620)
+               HELICONIA_L, F(170, 282, 578), F(604, 650, 652), F(650, 690, 632), F(690, 712, 620), F(712, 790, 553), F(785, 960, 535)]),
     # the five side views (Dec 18 2026): the open sand, plaza, bank and lane each painting shows, kept off the water
     'pool': ([(350, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
               (600, 612), (470, 620), (430, 680), (340, 680), (338, 630)],
              [F(260, 352, 575), F(470, 700, 610), F(425, 470, 632)]),
-    'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (800, 550), (790, 600), (700, 640),
+    'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (785, 550), (770, 600), (700, 640),
                (520, 680), (330, 680), (220, 622)],       # not up the lane: she'd stand as big as life far off
               [F(700, 790, 550),                 # the splintered stump at the right
                F(240, 340, 615), F(420, 590, 632), F(590, 700, 610)]),   # the ferns along the foot
@@ -96,7 +121,7 @@ FLOORS = {
                 F(150, 250, 572), F(245, 330, 615), F(520, 708, 612)]),   # the ferns
     # the plaza, and (round 11) the path east going up behind the big mossy block, not over its top
     'ruin': ([(120, 580), (200, 530), (320, 510), (420, 494), (530, 500), (640, 520), (690, 505), (715, 488), (780, 474),
-              (800, 462), (870, 438), (905, 440), (890, 478), (860, 512), (870, 540), (820, 582), (700, 602),
+              (800, 462), (850, 445), (880, 448), (865, 480), (860, 512), (870, 540), (820, 582), (700, 602),
               (560, 612), (420, 640), (300, 650), (180, 622)],
              [[645, 495, 52, 47],                # a fallen block on the plaza
               [120, 460, 200, 62],               # the stela's foot and the carved blocks beside it
@@ -119,9 +144,10 @@ FLOORS = {
 }
 # the crash room before the lane is cut open (owner, Dec 19 2026: the brush across the head of the lane, cut with the
 # machete): the same floor stopping at the foot of the clearing; its walk_area_variant holds until `lane_cut`
-FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((668, 625), (668, 700), (532, 700), (548, 632))],
-                         FLOORS['crash'][1] + [(516, 552, 124, 168),    # round 10: the fallen tops sit higher
-                                               (640, 566, 46, 154)])  # their right end is lower (round 11)
+FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((668, 625), (668, 700), (532, 700), (548, 645))],
+                         FLOORS['crash'][1] + [(566, 575, 110, 145),   # round 20: the fallen tops (Gemini), top to foot:
+                                               (676, 600, 24, 120),    # the big crowns, the stub at the right,
+                                               (532, 620, 34, 100)])   # the palm's foot (its fronds behind her shins)
 PAINTING = {'crash_uncut': 'crash'}
 
 

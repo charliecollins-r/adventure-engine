@@ -1,0 +1,167 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-22",
+  "commit": "77cb6ab",
+  "round": 17,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator at 77cb6ab, on real play (play.cjs --mouse) and the full tour. It replaces the builder agent's own self-scored 9.50, which did not stand.",
+  "average": 9.26,
+  "why": "Red at 9.26: the director is not ready (8.9). She speaks side-on or with her back to us on key lines, several deeds are told and not seen, and Don Tito's menu stays up under his own name line with two portraits; the rest are small (Energy at 1/5 on the route, flat hints, stand spots in the smudge ring, the finale's launch on the bar, subtitles over the tin).",
+  "next": [
+    "Talk to camera at the root (director).",
+    "Stage the five told deeds; the torch flame leans (director).",
+    "Hide a menu under its speaker's timed line, with a test (critic, builder).",
+    "Cut Tito's smudge ring from the floor (director).",
+    "One safe food on the trail or ridge, re-proved (player).",
+    "A nudge rung on every hint (player).",
+    "The finale's launch on the water; the crash room's subtitle band off the tin (director).",
+    "Ruin steps, the ridge stump, design.md's Water max and art table (designer)."
+  ],
+  "owner_asks": [],
+  "since": "round 16 (9.46, six reviewers); this round's own fixes: four Bush lore secrets, Tito's talk spot, the machete rap, the anole frames.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.3,
+      "potential": 9.55,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Fully voiced, recorded music, a real survival story and four secrets for replay; what a hostile viewer clips is Don Tito's two portraits over his own question menu, and a hero who tells deeds she isn't seen doing.",
+      "improvements": [
+        {
+          "title": "Don Tito's double portrait",
+          "summary": "The question menu stays up while his name line plays, two portraits over the menu box (real play 046); 'Thank you, Don Tito' is offered before he has said his name.",
+          "where": "client/src/components/AdventurePlayer.tsx, DialogueOverlay.tsx",
+          "fix": "Hide the menu while a timed line from the same speaker plays; a test so it stays fixed.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.3,
+      "potential": 9.55,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "The first fifteen minutes are generous, but Energy falls to 1 of 5 around the gully and the ocote on the main route with no food in reach, and every hint ladder is one flat answer with no nudge first.",
+      "improvements": [
+        {
+          "title": "Energy at 1 of 5 on the main route",
+          "summary": "Around the gully and the ocote stump Energy hits 1/5; the nearest food is off the route.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "One safe food on the trail or the ridge (re-prove).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Hints are one flat answer",
+          "summary": "Every ladder gives the solution at once.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (hints)",
+          "fix": "A nudge rung before each answer, unvoiced.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "A big, lived-in valley with a purpose in every room; small inconsistencies cost it: the ruin stair's 'three steps up' against design.md's two and a pose at the foot, a second amber stump on the ridge that says nothing, and design.md's stale Water maximum and 320x180 art table.",
+      "improvements": [
+        {
+          "title": "Small inconsistencies",
+          "summary": "Ruin warning step count; the ridge's second amber stump; design.md Water max 12 (game 20) and its art table.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py, design.md",
+          "fix": "Make the three agree; answer the stump; update design.md.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.9,
+      "potential": 9.5,
+      "ready": false,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Not ready: she speaks in profile or with her back to us at the fire heap, the boil, the cave torch, the snake Look and rap and the ruin warning, against the owner's always-to-camera rule; deeds are told but not seen (the vine drink, the termite heap 150 px off the ring, the bamboo in the coals, the torch's flame, the rap); stand spots sit inside Tito's smudge ring; the finale's launch is drawn against the gravel bar and the boatman hidden in the smoke; the crash room's subtitle band hides the survival tin.",
+      "improvements": [
+        {
+          "title": "She talks to camera",
+          "summary": "Profile or back-to-camera lines at 041, 043, 066, 080, 082 and the ruin stair.",
+          "where": "engine talk_facing; adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Find why talk_facing \"camera\" does not turn her and fix it at the root.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Deeds seen as told",
+          "summary": "030, 041, 043, 066, 082.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "play_pose steps or sequence beats; the torch flame leans in the cave.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Tito's smudge ring is floor",
+          "summary": "Stand spots in the ring (050, 061).",
+          "where": "adventures/follow-the-water/backgrounds/floor_masks/trail.png",
+          "fix": "Cut the ring out of the mask; move the spots.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The finale reads",
+          "summary": "The launch against the gravel bar; the boatman under the smoke (087).",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "The launch on the water or the smoke moved.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The crash room subtitles hide the tin",
+          "summary": "003, 041, 043.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "subtitle_avoid or a top band there.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Builder, AI Agent",
+      "verdict": "The generator, kit and tools are in good shape; what got through needs a guard: a dialogue menu left up under its own speaker's timed line, which a lint or player test should catch, and stand spots the floor snap picks.",
+      "improvements": [
+        {
+          "title": "A guard for a menu under its own speaker",
+          "summary": "Nothing caught the double portrait.",
+          "where": "tools/lint or client tests",
+          "fix": "A player test (or lint) for a dialogue menu shown while its speaker's timed line plays.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

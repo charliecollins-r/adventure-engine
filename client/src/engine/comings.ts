@@ -69,6 +69,21 @@ export function leaveVerbs(leave: Pick<ObjectLeave, 'verbs'>): Set<string> {
   return new Set(vs.length ? vs : LEAVE_DEFAULT_VERBS);
 }
 
+/** At most this many objects go off with one (`leave.with`). */
+export const LEAVE_MAX_WITH = 8;
+
+/** The objects that go off with this one: `leave.with`'s string ids, without itself or repeats, at most
+ *  LEAVE_MAX_WITH of them. */
+export function leaveWith(leave: Pick<ObjectLeave, 'with'> | undefined, selfId: string): string[] {
+  if (!leave || typeof leave !== 'object' || !Array.isArray(leave.with)) return [];
+  const out: string[] = [];
+  for (const id of leave.with) {
+    if (out.length >= LEAVE_MAX_WITH) break;
+    if (typeof id === 'string' && id && id !== selfId && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 /** Does this answered verb send the object off? */
 export function sendsOff(leave: ObjectLeave | undefined, verb: string): boolean {
   if (!leave || typeof leave !== 'object') return false;

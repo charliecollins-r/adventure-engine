@@ -55,6 +55,16 @@ export function heroMouthMoves(line: MouthLine, character?: { name?: string; lip
   return isSpoken(line.text, line.spoken);
 }
 
+/**
+ * Does his mouth move on a voice clip no line names (no message, prompt or random line carries it)? Only the
+ * opening's `setting.sounds.intro_voice`, and only with `lip_sync: "always"`: the other unnamed clips are a death
+ * card's or end card's `voice` and a patrol's `warn_voice`, said by a narrator or a guard, never by him in the room
+ * (a lip_sync "always" hero's mouth once moved on Blackmarsh's guard warning).
+ */
+export function unnamedClipMoves(file: string, character?: { lip_sync?: 'spoken' | 'always' }, introVoice?: string): boolean {
+  return character?.lip_sync === 'always' && !!introVoice && file === introVoice;
+}
+
 /** setting.speakers, as far as naming goes: each speaker's id, its `name`, its portrait's and its variants' portrait names. */
 export type SpeakerNames = Record<string, { name?: string; portrait?: string | { name?: string }; variants?: { portrait: string | { name?: string } }[] }>;
 

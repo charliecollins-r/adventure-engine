@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameOverResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
+import type { SecretsTally } from '../scoreLines';
 
 /**
  * The end screen (game_over). A death keeps the dark curtain with a red heading. A win is a celebration: the room
@@ -11,6 +12,14 @@ import { resolveAsset } from '../engine/assetResolver';
 /** Does this ending throw confetti? `celebrate` decides when set; otherwise wins do and deaths don't. */
 export function shouldCelebrate(result: Pick<GameOverResult, 'won' | 'celebrate'>): boolean {
   return result.celebrate ?? result.won;
+}
+
+/** The win card's zoom on a short screen: its natural height (CSS px at zoom 1) into the height it may take, never
+ *  above 1 and never below `min` (past that the overlay scrolls). The Marguerite's round 19: at 1280x720 the card ran
+ *  past the screen, its picture's top cut off and Play again / Main menu over its inner border. */
+export function cardFitZoom(natural: number, avail: number, min = 0.55): number {
+  if (!(natural > 0) || !(avail > 0)) return 1;
+  return Math.max(min, Math.min(1, avail / natural));
 }
 
 function prefersReducedMotion(): boolean {
@@ -145,11 +154,14 @@ const WIN_CSS = `
 const win = {
   overlay: {
     ...overlay, animation: 'ae-win-fade 0.9s ease-out both', padding: '2vh 4vw', boxSizing: 'border-box',
+    // the card is zoomed to fit (cardFitZoom); only past its floor does the overlay scroll (the card's margin: auto
+    // keeps its top reachable then, where centring would cut it off)
+    justifyContent: 'flex-start', overflowY: 'auto',
     // no dark curtain: the room stays bright under a light warm wash, a little deeper at the edges
     background: 'radial-gradient(ellipse at 50% 48%, rgba(255,232,170,0.30) 0%, rgba(255,205,120,0.16) 55%, rgba(90,45,10,0.30) 100%)',
   } as CSSProperties,
   card: {
-    position: 'relative', boxSizing: 'border-box', width: 'min(92vw, clamp(440px, 44vw, 860px))', maxHeight: '96vh', overflowY: 'auto',
+    position: 'relative', boxSizing: 'border-box', width: 'min(92vw, clamp(440px, 44vw, 860px))', margin: 'auto 0', flexShrink: 0,
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
     padding: 'clamp(16px, 2.4vh, 34px) clamp(18px, 2.6vw, 48px) clamp(18px, 2.8vh, 38px)',
     background: 'linear-gradient(180deg, #fffaf0 0%, #fbeccb 55%, #f3d99c 100%)',
@@ -183,6 +195,12 @@ const win = {
     boxShadow: 'inset 0 1px 0 #fff4cf, 0 3px 10px rgba(120, 70, 10, 0.3)',
   } as CSSProperties,
   star: { color: '#c97a12', fontSize: '0.85em' } as CSSProperties,
+  secrets: { width: '100%', margin: '0 0 clamp(14px, 2.4vh, 28px)', display: 'grid', gap: 'clamp(4px, 0.7vh, 8px)', justifyItems: 'center' } as CSSProperties,
+  secretsHead: { fontSize: 'clamp(0.95rem, 1.15vw, 1.25rem)', color: '#5a3608', fontWeight: 600, letterSpacing: '0.02em' } as CSSProperties,
+  secretsPoints: { fontWeight: 400, fontStyle: 'italic', color: '#6a3e0c' } as CSSProperties,
+  secretsRow: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', width: '92%' } as CSSProperties,
+  secretFound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#5a3608', background: '#fbe7b4', border: '1px solid #c8952e', borderRadius: 999, padding: '2px 10px' } as CSSProperties,
+  secretUnfound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#8a6a3c', border: '1px dashed #c8a46a', borderRadius: 999, padding: '2px 10px', letterSpacing: '0.08em' } as CSSProperties,
   bonus: { fontSize: 'clamp(0.98rem, 1.2vw, 1.3rem)', fontStyle: 'italic', color: '#6a3e0c', margin: '0 0 clamp(14px, 2.4vh, 28px)' } as CSSProperties,
   buttons: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 } as CSSProperties,
   primary: {
@@ -204,6 +222,8 @@ export interface EndScreenProps {
   /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score on the win card only (a death
    *  card never shows it); null when there is none. */
   bonusLine?: string | null;
+  /** setting.secrets: the tally under the score (how many of how many, found titles, the rest "???"), win card only. */
+  secrets?: SecretsTally | null;
   /** Full-screen play: the death card's text grows with the picture's scale. */
   fullscreen: boolean;
   stageScale: number;
@@ -225,18 +245,39 @@ export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
+function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   const picMax = result.closing ? '31vh' : '44vh';
+  // a short screen (1280x720, 1366x657): the whole card is zoomed down to fit inside the overlay's padding, so its
+  // picture, words and buttons all show inside its border (cardFitZoom). Measured again on a resize and when the
+  // picture loads.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef(1);
+  const [zoom, setZoom] = useState(1);
+  const fitCard = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    // offsetHeight: the card's layout height at zoom 1, whatever zoom it wears now, and untouched by its pop-in
+    // transform (a bounding rect read mid-animation is 8% short)
+    const natural = el.offsetHeight;
+    const next = cardFitZoom(natural, window.innerHeight * 0.96);
+    if (Math.abs(next - zoomRef.current) > 0.004) { zoomRef.current = next; setZoom(next); }
+  };
+  useLayoutEffect(() => {
+    fitCard();
+    window.addEventListener('resize', fitCard);
+    return () => window.removeEventListener('resize', fitCard);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div data-game-over="win" style={win.overlay}>
       <style>{WIN_CSS}</style>
-      <div data-win-card style={win.card} role="dialog" aria-label={result.title ?? 'You Escaped'}>
+      <div ref={cardRef} data-win-card data-card-zoom={zoom.toFixed(3)} style={{ ...win.card, ...(zoom < 1 ? { zoom } : null) }} role="dialog" aria-label={result.title ?? 'You Escaped'}>
         <div style={win.inner} />
         {result.image && (
           <div style={win.frame}>
-            <img data-end-image src={resolveAsset(adventureId, result.image)} alt=""
+            <img data-end-image src={resolveAsset(adventureId, result.image)} alt="" onLoad={fitCard}
               style={{
                 display: 'block', width: '100%', borderRadius: 6, background: '#2a1a0c',
                 // a framed illustration: 16:9 and cropped ("cover"), or the whole picture at its own shape ("contain"),
@@ -252,7 +293,17 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExi
         {scoreLine && (
           <div data-end-score style={{ ...win.score, ...(bonusLine ? { marginBottom: 'clamp(6px, 1vh, 12px)' } : null) }}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
         )}
-        {bonusLine && <div data-end-bonus style={win.bonus}>{bonusLine}</div>}
+        {bonusLine && <div data-end-bonus style={{ ...win.bonus, ...(secrets ? { marginBottom: 'clamp(4px, 0.8vh, 10px)' } : null) }}>{bonusLine}</div>}
+        {secrets && (
+          <div data-end-secrets style={win.secrets}>
+            <div style={win.secretsHead}>{secrets.head}{secrets.points && <span style={win.secretsPoints}> · {secrets.points}</span>}</div>
+            <div style={win.secretsRow}>
+              {secrets.entries.map((e, i) => (
+                <span key={i} data-secret={e.found ? 'found' : 'unfound'} style={e.found ? win.secretFound : win.secretUnfound}>{e.found ? '✦ ' : ''}{e.title}</span>
+              ))}
+            </div>
+          </div>
+        )}
         <div style={win.buttons}>
           {onRestart && <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>}
           <button style={win.secondary} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>

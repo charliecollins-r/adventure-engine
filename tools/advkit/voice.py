@@ -680,10 +680,15 @@ def _lines(node, out):
                 out.append(("text", "voice", {"text": m, "voice": vs[i] if i < len(vs) else None}))
         elif node.get("type") == "game_over" and isinstance(node.get("reason"), str):
             if node.get("voice_parts"):   # said in turn: the reason alone, then each part alone (its own line)
+                # a reason with no take of its own may be read by a part's take (reason + part: one recording per
+                # name, Blackmarsh's win card): report() checks the part against both wordings (`_with_reason`)
+                bare = not node.get("voice")
                 out.append(("reason", "voice", node))
                 for p in node.get("epilogue") or []:
                     if isinstance(p, dict) and isinstance(p.get("text"), str):
-                        out.append(("text", "voice", p))
+                        out.append(("text", "voice", {**p, "_with_reason": f"{node['reason']} {p['text']}",
+                                                      "_reason_of": node}
+                                    if bare and p.get("voice") and not p.get("narrator") else p))
                 for k, v in node.items():
                     if k != "epilogue":
                         _lines(v, out)
@@ -790,8 +795,14 @@ def report(adventure, voices):
     extra = _catch_alls(adventure)
     templated = sum(1 for *_, kind in extra if kind == "templated")
     kinds = {id(n): kind for _, _, n, kind in extra}
-    for tk, vk, n in _lines(adventure, []) + [x[:3] for x in extra if x[3] != "templated"]:
+    lines = _lines(adventure, []) + [x[:3] for x in extra if x[3] != "templated"]
+    # a voice_parts card's unvoiced reason that a part's take reads (recorded as reason + part) is voiced with that part
+    read = {id(n["_reason_of"]) for _, _, n in lines
+            if n.get("_with_reason") in by_clip.get(n.get("voice"), ())}
+    for tk, vk, n in lines:
         text, clip = n.get(tk), n.get(vk)
+        if not clip and tk == "reason" and id(n) in read:
+            continue
         if not clip and id(n) in kinds:
             silent[kinds[id(n)]] = silent.get(kinds[id(n)], 0) + 1
         if clip:
@@ -799,7 +810,8 @@ def report(adventure, voices):
             used.add(clip)
             # an epilogue card (game_over.epilogue): the clip may read the reason and one of its parts
             alts = [f"{text} {p.get('text', '')}" for p in n.get("epilogue", [])] \
-                if n.get("type") == "game_over" and not n.get("voice_parts") else []
+                if n.get("type") == "game_over" and not n.get("voice_parts") else \
+                [n["_with_reason"]] if n.get("_with_reason") else []
             if clip in by_clip and not any(t in by_clip[clip] or _head_of(t, by_clip[clip]) for t in [text] + alts):
                 reworded.append({"text": text, "voice": clip, "recorded": by_clip[clip][0]})
         else:

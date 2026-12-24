@@ -1,49 +1,5 @@
 {
   "title": "Follow the Water: what's left for the owner",
-  "intro": "Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line was voiced on Dec 19 2026 (scripts/voice_takes.json). What is left is the lines written since, for the agent to record on the owner's go: Don Tito is the old man until he says his name (owner, Dec 19 2026). Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
-  "steps": [
-    {
-      "id": "nell_rest",
-      "kind": "unvoiced",
-      "title": "Nell's silent lines (written since the batch)",
-      "voice": "Nell: \"Jessica Anne Bogart\" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json",
-      "adventure": "adventure.json",
-      "default_cue": "dry, warm, matter-of-fact",
-      "result": "Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.",
-      "covers": [
-        "voice:hero"
-      ],
-      "speaker": "hero"
-    },
-    {
-      "id": "tito_rest",
-      "kind": "unvoiced",
-      "speaker": "tito",
-      "title": "Don Tito's silent lines (written since the batch)",
-      "voice": "Don Tito: \"Paul Urbina\" (r2goToszgNLUzvFARGqy), Eleven v4, tag [warm, patient], as in voice_takes.json",
-      "adventure": "adventure.json",
-      "default_cue": "warm, slow, amused",
-      "result": "Say the budget; the agent records them in one take and installs them.",
-      "covers": [
-        "voice:tito"
-      ]
-    },
-    {
-      "id": "narrator_rest",
-      "kind": "voice",
-      "title": "David's reworded death card (Pretty as Beads, for a player who never met Tito)",
-      "voice": "the narrator \"David\" (ppLqTilh7rH7fbUVlXsf), Eleven v4, as in scripts/narrator_takes.json",
-      "lines": [
-        {
-          "clip": "death_pretty_as_beads_unmet",
-          "cue": "dry, warm, wry",
-          "text": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class. The forest had figs and fruit in nearly every clearing."
-        }
-      ],
-      "result": "Install it as audio/voice/death_pretty_as_beads_unmet.mp3 and attach it by text (voices.json); the met-Tito card keeps death_pretty_as_beads.mp3.",
-      "covers": [
-        "voice:narrator"
-      ]
-    }
-  ]
+  "intro": "Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line is voiced (scripts/voice_takes.json, scripts/narrator_takes.json; the last 26 item answers on Dec 24 2026, batch v6): nothing is left for the owner. Only the five catch-alls with {item} or {object} in them stay captions, by design. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
+  "steps": []
 }

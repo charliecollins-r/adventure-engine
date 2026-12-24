@@ -23,7 +23,7 @@ next run once recorded. Sounds are stand-ins made here with tools/sfx.py. Idempo
 
     python3 adventures/wren-and-the-frozen-flame/scripts/build_intro.py
 """
-import json, os, sys
+import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '../../../tools')))
@@ -297,6 +297,23 @@ def win_bookend(d):
     walk(d)
 
 
+
+def death_voices(d):
+    """The narrator reads every death card (owner, Dec 18 2026): a lose card's voice is audio/voice/death_<title>.mp3
+    once its take is installed (scripts/narrator_takes.json; the clip names docs/voice/narrator_batch.json gives)."""
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get('type') == 'game_over' and x.get('result') == 'lose' and x.get('title'):
+                v = NV('death_' + re.sub(r'[^a-z0-9]+', '_', x['title'].lower().replace("'", '')).strip('_'))
+                if v:
+                    x['voice'] = v
+            for v_ in x.values():
+                walk(v_)
+        elif isinstance(x, list):
+            for v_ in x:
+                walk(v_)
+    walk(d)
+
 if __name__ == '__main__':
     night_dens()
     fw, fh = dragons()
@@ -306,6 +323,7 @@ if __name__ == '__main__':
     d['setting']['intro_title'] = False
     d['setting']['intro_scenes'] = scenes(d, fw, fh)
     win_bookend(d)
+    death_voices(d)
     with open(PATH, 'w', encoding='utf-8') as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
         f.write('\n')

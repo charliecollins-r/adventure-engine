@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_capuchin_flash.png",
+  "frame_width": 40,
+  "frame_height": 35,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false
+}

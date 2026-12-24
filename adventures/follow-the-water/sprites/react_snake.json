@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_snake.png",
+  "frame_width": 45,
+  "frame_height": 22,
+  "columns": 5,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0,
+  "loop": false
+}

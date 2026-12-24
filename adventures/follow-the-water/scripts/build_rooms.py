@@ -11,16 +11,20 @@ Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never av
 480x270 and drawn back 4x with hard pixels: backgrounds/<room>.webp, and backgrounds/source/<room>_low.png (the game
 pixels) for the other art scripts to read.
 
-Six rooms carry an edit (advkit.edits, merged into Gemini's raw picture before the grid is read; only the masked area
+One room carries an edit (advkit.edits, merged into Gemini's raw picture before the grid is read; only the masked area
 and what clearly changed beside it are taken, every other pixel is the original's):
 
     canopy   backgrounds/edit_raw/canopy_smoke_mask.png (the camp smoke painted magenta) and canopy_smoke_edit.png
              (prompts/canopy_smoke_edit.txt): the first painting drew Tito's smoke as a thin blue zigzag (panel round 2,
              Art and Sound, AI Skeptic); the edit is a pale grey column widening as it climbs.
-    pool, ruin, aguada, chicle, swath   backgrounds/edit_raw/<room>_corners_mask.png and <room>_corners_edit.png
-             (prompts/<room>_corners_edit.txt): panel round 8 found every room framed by the crash room's heliconia,
-             orange flowers and glossy leaves; each side view's bottom corners get their own foreground (mossy
-             boulders and ferns, ruin blocks and roots, reeds and a log, philodendron and bromeliads, crash debris).
+
+Twelve rooms (REDRAWN) were drawn again whole on Dec 22 2026, each with its old built picture attached as the example of
+its layout: the frames they had copied from the crash (and the masked corner and left-edge repaints laid over them)
+are gone, and no strip is merged onto any of them.
+The falls, the creek and the fig were drawn whole once more the same day with that first redraw attached
+(prompts/<room>_redraw2.txt; the owner: the falls' dead tree, the creek's cut-in left, the fig's blocked way west), and
+the creek a third time (prompts/creek_redraw3.txt: its second left bank was a wall of blocks). grade() tones a few
+colours in code afterwards.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,33 +44,103 @@ from advkit import edits as E
 import cv2
 import numpy as np
 
-# room -> (mask, edit, box (x0, y0, x1, y1) on the raw picture where the edit may reach past the mask)
-EDITS = {'canopy': ('backgrounds/edit_raw/canopy_smoke_mask.png', 'backgrounds/edit_raw/canopy_smoke_edit.png',
-                    (960, 0, 1240, 420)),
-         # panel round 8: every room wore the crash room's frame (red heliconia low left, orange flowers and glossy
-         # leaves low right); each side view's two bottom corners are repainted with its own foreground, the mask
-         # alone taken (Gemini also redrew things outside it)
-         **{room: (f'backgrounds/edit_raw/{room}_corners_mask.png', f'backgrounds/edit_raw/{room}_corners_edit.png', None)
-            for room in ('pool', 'ruin', 'aguada', 'chicle', 'swath')}}
+# room -> [(mask, edit, box (x0, y0, x1, y1) on the raw picture where the edit may reach past the mask), ...], merged in
+# order: each later mask was painted on the picture as the earlier edits left it
+EDITS = {'canopy': [('backgrounds/edit_raw/canopy_smoke_mask.png', 'backgrounds/edit_raw/canopy_smoke_edit.png',
+                     (960, 0, 1240, 420))],
+}
+# Dec 22 2026 (owner: "make sure that the left and the right side are never copied like that ... it's going to
+# scream AI created"; then "give it an example and then have it regenerate the entire background ... don't
+# superimpose a bunch of weird shit on it"): every room drawn with crash.png attached had copied its frame (the
+# path climbing left; the pale trunk, orange heliconia and big leaf at the right). The Dec 18 corner repaints and
+# the Dec 21 left-edge strips were masked edits merged on; twelve rooms are now redrawn whole instead, each with its
+# old built picture attached as the example of its layout (backgrounds/raw/source/<room>_example.webp; the old raw
+# beside it as <room>.png) and its own two edges described (prompts/<room>_redraw.txt). No strip is merged on: the
+# canopy's smoke is the one edit left. tools/check-edge-copies.py keeps it that way (make.py check).
+REDRAWN = ['creek', 'falls', 'fig', 'trail', 'cave', 'river', 'pool', 'swath', 'chicle', 'ruin', 'aguada',
+           'aguada_hill']
+
+
+def merged_raw(room, upto=None):
+    """Gemini's raw picture of a room with its edits merged in order (the first `upto` of them), as a BGR array."""
+    out = cv2.imread(os.path.join(SCN, f'backgrounds/raw/{room}.png'), cv2.IMREAD_COLOR)
+    for mask, edit, box in EDITS.get(room, [])[:upto]:
+        if not os.path.exists(os.path.join(SCN, edit)):
+            break                                                   # an edit not made yet (its mask is the ask)
+        ed = cv2.imread(os.path.join(SCN, edit), cv2.IMREAD_COLOR)
+        region = E.region_from_mask(cv2.imread(os.path.join(SCN, mask), cv2.IMREAD_COLOR), out.shape)
+        for b in ([box] if box and isinstance(box[0], int) else box or []):
+            region = np.maximum(region, E.changed_near(out, ed, b, threshold=60, close_px=9, grow_px=5))
+        out, info = E.merge(out, ed, region, feather=1.5, grow=3)
+        print(f'{room}: {os.path.basename(edit)} merged ({info["inliers"]} inliers, residual {info["resid"]:.1f})')
+    return out
 
 
 def raw_picture(room):
     path = os.path.join(SCN, f'backgrounds/raw/{room}.png')
     if room not in EDITS:
         return P.load(path)
-    mask, edit, box = (os.path.join(SCN, x) if isinstance(x, str) else x for x in EDITS[room])
-    orig = cv2.imread(path, cv2.IMREAD_COLOR)
-    ed = cv2.imread(edit, cv2.IMREAD_COLOR)
-    region = E.region_from_mask(cv2.imread(mask, cv2.IMREAD_COLOR), orig.shape)
-    if box:
-        region = np.maximum(region, E.changed_near(orig, ed, box, threshold=60, close_px=9, grow_px=5))
-    out, info = E.merge(orig, ed, region, feather=1.5, grow=3)
-    print(f'{room}: edit merged ({info["inliers"]} inliers, residual {info["resid"]:.1f})')
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         merged = os.path.join(tmp, f'{room}_merged.png')
-        cv2.imwrite(merged, out)
+        cv2.imwrite(merged, merged_raw(room))
         return P.load(merged)
+
+
+def _ramp(x, lo, hi):
+    return np.clip((x - lo) / (hi - lo), 0, 1)
+
+def grade(low, room):
+    """Small tone fixes on a room's game pixels, each a smooth function of the pixel's own colour inside a box
+    (no mask edge, no pixel from anywhere else): the falls' lime moss calmed to the room's moss greens, the fig's
+    gap light warmed from mint and its trodden trail brought down toward the forest floor (a reviewer, Dec 22 2026)."""
+    hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    def box(x0, y0, x1, y1, soft=10):
+        yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+        dx = np.maximum(np.maximum(x0 - xx, xx - x1), 0); dy = np.maximum(np.maximum(y0 - yy, yy - y1), 0)
+        return 1 - _ramp(np.hypot(dx, dy), 0, soft)
+    if room == 'falls':
+        w = box(0, 110, 150, 270) * _ramp(h, 26, 32) * (1 - _ramp(h, 48, 54)) * _ramp(s, 120, 200)
+        s = s * (1 - 0.35 * w); v = v * (1 - 0.14 * w); h = h + 4 * w     # lime toward moss green, a step darker
+    elif room == 'fig':
+        w = box(18, 60, 62, 170) * _ramp(h, 40, 50) * (1 - _ramp(h, 85, 95)) * _ramp(v, 120, 190)
+        h = h - 12 * w; s = s * (1 - 0.1 * w)                              # mint toward the sunlit yellow-green
+        w = box(10, 160, 70, 240) * _ramp(h, 5, 10) * (1 - _ramp(h, 22, 28)) * _ramp(v, 100, 170)
+        v = v * (1 - 0.2 * w); s = s * (1 - 0.1 * w)                       # the tan trail toward the dark floor
+    else:
+        return low
+    hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+
+
+# round 18 (the panel: "the bottom 12 px at x 300-720 is a band of vertical smears"): the cave's raw picture runs out a
+# few rows short, so its last game rows repeat. Those rows of the pale floor are filled from the floor above them, a
+# whole pixel at a time (advkit.edits.patch_fill: no colour the picture doesn't have), between the fern and the rock
+BOTTOM_FILL = {'cave': (266, 182, 372)}
+
+
+# round 23 (the panel: "a grey ghost spiral behind Tito"): the end of the rolled mat on his platform was drawn as a pale
+# grey spiral that read as a ghost over his shoulder; the end is filled from the mat's own olive body, whole pixels
+# (advkit.edits.patch_fill), so it reads as a plain bedroll. (y0, y1, x0, x1) of the end and the body it is read from
+PATCHES = {'trail': [((129, 137, 130, 137), (127, 139, 116, 130))]}
+
+
+def fill_bottom(low, room):
+    for (ty0, ty1, tx0, tx1), (sy0, sy1, sx0, sx1) in PATCHES.get(room, []):
+        t = np.zeros(low.shape[:2], bool)
+        t[ty0:ty1, tx0:tx1] = True
+        src = np.zeros_like(t)
+        src[sy0:sy1, sx0:sx1] = True
+        low = E.patch_fill(low, t, src, half=1, row_window=4)
+    if room not in BOTTOM_FILL:
+        return low
+    y0, x0, x1 = BOTTOM_FILL[room]
+    t = np.zeros(low.shape[:2], bool)
+    t[y0:, x0:x1] = True
+    src = np.zeros_like(t)
+    src[y0 - 30:y0, x0:x1] = True
+    return E.patch_fill(low, t, src, half=2, row_window=30)
 
 
 GAME = (480, 270)
@@ -75,10 +149,12 @@ ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', '
          'strip',                                                # the opening's first scene: Flores at dawn (Dec 19 2026)
          'mountains',                                            # the opening's second: over the Maya Mountains (Dec 19 2026)
          'aguada_hill']                                          # the terrace across the reservoir (the optional crossing)
-for room in ROOMS:
-    raw = raw_picture(room)
-    grid = P.grid_of(raw)
-    low = P.fit(P.sample(raw, *grid), GAME)
-    P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
-    P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
-    print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
+if __name__ == '__main__':
+    for room in (sys.argv[1:] or ROOMS):   # a room's name: that room alone
+        raw = raw_picture(room)
+        grid = P.grid_of(raw)
+        low = P.fit(P.sample(raw, *grid), GAME)
+        low = fill_bottom(grade(low, room), room)
+        P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
+        P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
+        print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')

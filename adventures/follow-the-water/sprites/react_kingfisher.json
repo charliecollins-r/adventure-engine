@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_kingfisher.png",
+  "frame_width": 9,
+  "frame_height": 108,
+  "columns": 20,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "loop": false
+}

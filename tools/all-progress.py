@@ -1,6 +1,7 @@
 """The all-adventures progress board: one row per adventure in adventures/manifest.json.
 
-Reads each adventure's adventure.json (rooms and the doors between them, distinct death cards, points) and its
+Reads each adventure's adventure.json (rooms and the doors between them, distinct death cards, points), its latest
+panel (reviews/<id>/latest.json: the row's phase line starts from it, so it never goes stale) and its
 progress status (tools/advkit/progress.py: panel scores from reviews/<id>/latest.json, voiced lines, build steps,
 open issues; the cost to finish: voice credits from the silent lines, Gemini dollars and the summary of what it takes
 to reach 9.0 from `to_nine` in scripts/progress.json), and writes one JSON file of rows for the owner's "All adventures progress" dashboard.
@@ -38,6 +39,26 @@ ids = json.load(open('adventures/manifest.json'))
 SHORT = {'follow-the-water':'Follow the Water','wreck-of-the-marguerite':'The Wreck of the Marguerite','blackmarsh':'Blackmarsh Supermax',
  'as-big-as-it-looks':'As Big as It Looks','halfmoon-ledge':'The Light at Halfmoon Ledge','tilly-and-the-attic-door':'Tilly and the Attic Door',
  'moon-in-the-millpond':'The Moon Fell in the Millpond','the-harvest':'The Harvest','wren-and-the-frozen-flame':'Wren and the Frozen Flame'}
+
+PANEL_TALK = re.compile(r'\b\d\.\d\d\b|panel round|\bround \d+\s*[:(]|\bround \d+ (done|running)', re.I)
+
+def phase_line(rv, note):
+    """The row's phase: the panel line read from reviews/<id>/latest.json (its round, date, average, colour and how
+    many reviewers are ready), so it can never go stale; then the sentences of the status file's own `phase` that say
+    no panel result (what is being done, what is on hold), since a score written there by hand goes stale the next
+    round (round 16: Follow the Water's said "Panel round 10 done" six rounds on)."""
+    parts = []
+    if rv.get('round') is not None and rv.get('average') is not None:
+        ps = rv.get('personas') or []
+        ready = sum(1 for x in ps if x.get('ready'))
+        parts.append(f"Panel round {rv['round']} ({rv.get('date', '?')}): {rv['average']:.2f}, {rv.get('status', '?')}, "
+                     f"{ready} of {len(ps)} ready")
+    keep = [x for x in re.split(r'(?<=[.;])\s+', re.sub(r'\s+', ' ', note or '').strip())
+            if x and not PANEL_TALK.search(x)]
+    if keep:
+        text = ' '.join(keep).rstrip(' ;,')
+        parts.append(text[:1].upper() + text[1:])
+    return '. '.join(p.rstrip('.') for p in parts) + ('.' if parts else '')
 
 def targets(node, out):
     if isinstance(node, dict):
@@ -135,7 +156,7 @@ for i, a in enumerate(ids):
     rv = json.load(open(f'reviews/{a}/latest.json')) if os.path.exists(f'reviews/{a}/latest.json') else {}
     rows.append({
         'order': i+1, 'id': a, 'title': SHORT.get(a, st['title']),
-        'phase': re.sub(r'\s+', ' ', st['now']['phase']),
+        'phase': phase_line(rv, st['now']['phase']),
         'rooms': len(m['nodes']), 'items': len(adv.get('items', [])), 'points': adv.get('setting', {}).get('max_score') or met.get('Points', {}).get('value'),
         'deaths': deaths,
         'panel_round': pn.get('round'), 'panel_date': pn.get('date'), 'panel_avg': pn.get('average'),

@@ -443,6 +443,23 @@ def test_report_voice_parts():
     assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 2 and r["unvoiced"] == 1
 
 
+def test_report_voice_parts_take_reads_the_reason():
+    """voice_parts with no take on the reason: a part's take recorded as reason + part (one recording per name) is
+    that part's voice, not a rewording, and the reason it reads is not counted silent."""
+    from advkit import voice as v
+    card = {"type": "game_over", "result": "win", "reason": "I walked out, and", "voice_parts": True, "epilogue": [
+        {"when": [], "text": "Abel won.", "voice": "audio/voice/abel.mp3"},
+        {"when": [], "text": "Preacher won.", "voice": "audio/voice/pre.mp3"},
+        {"text": "Shoes played on.", "voice": "audio/voice/shoes.mp3"}]}
+    adv = {"objects": [{"interactions": [{"then": [card]}]}]}
+    r = v.report(adv, {"I walked out, and Abel won.": "audio/voice/abel.mp3",
+                       "I walked out, and Preacher won.": "audio/voice/pre.mp3", "Shoes played on.": "audio/voice/shoes.mp3"})
+    assert r["unused"] == [] and r["reworded"] == [] and r["voiced"] == 3 and r["unvoiced"] == 0
+    # a part's take recorded for other words is still a rewording, and then nothing reads the reason
+    r = v.report(adv, {"I ran, and Abel won.": "audio/voice/abel.mp3", "Shoes played on.": "audio/voice/shoes.mp3"})
+    assert [x["text"] for x in r["reworded"]] == ["Abel won."] and r["unvoiced"] == 1
+
+
 def test_report_counts_item_tip():
     """setting.item_tip is a line the player reads: voiced only in its object form with a voice."""
     from advkit import voice as v

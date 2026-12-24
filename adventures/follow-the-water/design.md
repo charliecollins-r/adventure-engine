@@ -85,8 +85,8 @@ the first minutes and is reached on screen (she walks off toward it and arrives 
 | `pool` The Spring Pool | the creek's side stream, behind the bamboo | where a stream rises out of limestone: jade water over white sand, dripping fern ledges, orchids | beauty; Pruitt's lesson on spring water (bonus); she can fill the bamboo here too |
 | `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus); since Dec 19 2026 the lane from the crash is fallen tops until she cuts it with the machete, and a mail sack thrown out of the Cub lies in the swath (1 point; the win card's "All of it." only if she brought it) |
 | `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
-| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs two steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
-| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile far out in the open water (only its eyes and snout above the surface, drawn in code) | danger: the crocodile at the water's edge (owner, Dec 19 2026: a thought on entering, then death the moment she gets close): her first step in she says she'll keep to the clay path, well back from the edge; the path is safe; the grass bank above it is a floor zone, and wherever she comes to rest on it the crocodile bursts out of the water beside her (her own sprite set `croc_attack`, from one Gemini sheet); a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way); going for them without the safe way walks her onto the bank, and the croc takes her |
+| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs three steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
+| `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile far out in the open water (only its eyes and snout above the surface, drawn in code) | danger: the crocodile at the water's edge (owner, Dec 19 2026: a thought on entering, then death the moment she gets close): her first step in she says she'll keep to the clay path, well back from the edge; the path is safe; the grass bank above it by the open water (not the path's ends by the ruin door and the reeds) is a floor zone: the first time she comes to rest on it the knobs turn her way and she steps back onto the clay (round 16, the owner: a walk to the left kept getting her caught), and the second time the crocodile bursts out of the water beside her (her own sprite set `croc_attack`, from one Gemini sheet); a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way); going for them without the safe way walks her onto the bank, and the croc takes her |
 | `aguada_hill` The Old Steps | across the reservoir, up the old steps (optional, Dec 19 2026, the owner's side quest) | a terrace of Maya paving at the top of the old stair, a carved drum altar, and the valley north to the brown river | the crossing: the pebbles' Look gives Pruitt's rule (a crocodile turns to any splash: give it something to go and look at); a stone pitched to the far west end sends the croc after it (`croc_lured`), the bank is safe while it noses there, and the old wall or the steps take her along the reeds and the wall blocks (a dip to black) to the terrace; two bonus lessons (the view north: climb and look; the altar: old stones mean old water); back at the ruin the croc settles back and the next visit needs another stone; never on the way to the win |
 
 No item moved: the main chain stays as short as it was. The fruit is a second way to Energy, not a gate.
@@ -137,10 +137,10 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 
 ## The survival mechanism: Water and Energy meters (schema only, no engine code)
 
-- **Water** (max 12, starts full since Dec 19 2026). `cost_per_move` 1 for every walk to another screen (the canopy
-  close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
-  repeatable). On empty: with boiled water on her she drinks it where she stands; without, **she collapses and comes to
-  where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on her, it kills
+- **Water** (max 20, shown as five squares of four (`pip_value` 4), starts full since Dec 19 2026). `cost_per_move` 1
+  for every walk to another screen (the canopy close-up is free). Warnings at 6 and 2. Refills: drink boiled water (to
+  full, repeatable), the water vine (+7, repeatable). On empty: with boiled water on her she drinks it where she
+  stands; without, **she collapses and comes to where she fell** (Water 7) with a line saying what to do; the second time she runs dry without water on her, it kills
   her (Dry Season). **A lesson, then a milestone (owner, Dec 19 2026: "once they figure out how to do it ... it doesn't
   become like a chore")**: the first drink of water she boiled herself sets `water_solved`, said once ("I can make safe
   water now, wherever I am"), and the meter stops draining and leaves the screen (`active_when`/`visible_when`). The
@@ -148,9 +148,13 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 - **Energy** (max 5, starts full). −1 for the hard deeds: the climb up the fig, each crossing of the gully, splitting the
   ocote; under 2 she is too tired for the climb and the ocote. Warning at 1. On empty: she sits down in the leaves till
   her legs come back (Energy 2). Never a death, and never retired. **The jungle is a larder (owner, Dec 19 2026)**:
-  eleven of the fifteen places have food she can name, eaten where it lies, as often as she likes (to full; "Later, I'm
+  twelve of the fifteen places have food she can name, eaten where it lies, as often as she likes (to full; "Later, I'm
   not hungry" when full): bananas at the creek, figs under the fig and on its top branch, nance at the falls, jobo plums
-  at the spring, Tito's tortilla ("What is there to eat out here?", which also names the foods and the two look-alikes),
+  at the spring, Tito's tortillas (on his shelter table in plain view since round 17, when the panel found Energy at
+  one square at the gully on the main route; a Hand, or "What is there to eat out here?", is his own offer, which
+  also names the foods and the two look-alikes; since round 23 he holds one out across the fire and hands it to her),
+  nance in the ridge's grass across from the berries (round 21, when the panel found Energy at two squares at the
+  ridge's chop on the main route: the pine ridge's own fruit, so the berries' lesson has its answer in the room),
   ramón fruit at the ruin, cacao pods by the hill's altar, palm heart cut from a snapped cohune in the swath, sapodillas
   in the grove, anona on the river's gravel bar. Two look-alikes join the ridge's berries, each named by its Look and by
   Tito and warned on the first try: jumbie beads in the swath ("Pretty as Beads") and white mushrooms on the ruin's
@@ -184,9 +188,9 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Mud Season | trail, the gully without the line | she grabs a root and hauls back | the mud takes her |
 | Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
-| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
-| Ancient History | ruin, Hand or Move on the stair | she climbs two steps; a block rocks under her boot and bounces down past her (shown), she backs down | the same climb, the stair goes, she slides to its foot and collapses there |
-| Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look; no second chance (owner, Dec 19 2026) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
+| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake (the snake's own first Hand staged the same since round 29; it walked her off to the heap's far end) | she walks round the heap's front (from wherever she stands, by the floor's own shortest path: round below the heap from the left, straight in from the right; round 28, the old waypoint `SNAKE_WAY` made a V from the right) and kneels flush to its foot at its right-hand end facing right, her hand under its tips; the coil pours down off its spot to the heap's end at her hand and rears into its S with its tongue going, she recoils, leaning back, backs a step down off the logs (round 28) and it slides home (rounds 24-28) | answered in place too (round 26: it used to walk her off to the heap's left stand spot first): the same walk round the front to the same kneel; the snake pours down to the heap's end and on to her hand and strikes, and she curls up (rounds 25-26) |
+| Ancient History | ruin, Hand or Move on the stair | she climbs three steps; a block rocks under her boot and bounces down past her (shown), she backs down facing the stair and turns to us at its foot | the same climb, the stair goes, she slides to its foot and collapses there |
+| Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look, and her first step onto the bank, which only warns (round 16; since round 29 she says it side-on to the water) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
 | Pretty as Beads | swath, the split pod of red seeds | the Look names them ("chew one and you're dead"), Tito too; the first try she puts them down | she cracks one |
 | Mycology 101 | ruin, the white mushrooms on a mossy block | the Look ("the white ones twice over"), Tito; the first try she drops it | she eats one |
 | Dry Season | anywhere, Water runs out a second time (only before she has boiled water and drunk it) | two meter warnings, then a collapse she wakes from ("next time I won't get up") | she doesn't |
@@ -202,13 +206,18 @@ the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the
 2026, the stela and the reservoir's bank; the view north and the altar on the terrace across the reservoir, Dec 19
 2026) as `bonus: true` points.
 
+Four **Bush lore** secrets for replay (`setting.secrets`, panel round 17, the owner's rule of Dec 21 2026), each read
+from flags the game already sets, so the proof never sees them: every food she can eat (`ate_*`, set by
+`food_flags()`), every question to Don Tito (`asked_*`), the three poison warnings lived through (berries, jumbie beads,
+white mushrooms), and the Old Steps behind the crocodile. The win card counts them and names only the ones found.
+
 ## The intro (about 40 s, `setting.intro_scenes`)
 
 The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Since
 Dec 19 2026 (the owner: "a kind of back story/lead in with a few lines so that it's not going in cold … a couple scenes
 in the intro that blend together like a movie", a homage to Sierra) it is the platform's model opening, and since round
 11 (Dec 20 2026) it runs longer than the 20-30 s bar on the owner's word, so Pruitt's rule is said in the narrator's
-voice (`metadata.lint.opening`: up to 42 s and 7 lines). Four scenes joined by dissolves and seven lines read by the
+voice (`metadata.lint.opening`: up to 42 s and 6 lines). Four scenes joined by dissolves and six lines read by the
 platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
 
 1. **Flores at dawn** (`backgrounds/strip.webp`, one Gemini call, $0.067, drawn with the valley attached): the island
@@ -221,12 +230,15 @@ platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
    people."* Dissolve (1.4 s).
 3. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
    (the sheet's stopped-propeller frame flickers in), dies; a nose-down copy dives into the trees just west of the fig;
-   the crash, a shake, egrets flushed out of the trees, and the smoke: the rooms' own particle system, round puffs
+   the crash (round 20: the camera pushes in on the dive to 1.3x and lands on the impact; since round 21 it holds near
+   1.06 and makes the whole push in the last 1.5 s into the flash, the intro camera's `delay`; the dive grows as it comes,
+   then a white flash, a hard shake and a burst of torn leaves and pale splinters thrown up out of the canopy), egrets
+   flushed out of the trees, and the smoke: the rooms' own particle system, round puffs
    that grow as they rise, born one by one after the crash. *"Two hundred miles of trees. One engine."* (the joke lands
    on the cough) *"It picked a poor place to quit."* The smoke dissolves (1.3 s) into the smoke off the cowling on the
    same spot of the frame: a match dissolve.
-4. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing. *"The rest is up to you."*
-   It cuts (`transition: "cut"`) onto the same room as play begins, and her first voiced line follows.
+4. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing, no words (the owner
+   cut "The rest is up to you.", Dec 20 2026). It cuts (`transition: "cut"`) onto the same room as play begins, and her first voiced line follows.
 
 Sounds by code (`scripts/make_intro_audio.py`); timed in the browser by `scripts/playthrough/intro.cjs` (it reads the
 scenes from the adventure). The same narrator reads the thirteen death cards and closes the win card after Nell's own
@@ -241,7 +253,7 @@ and the length): rewrite it from the game when the opening changes.
 meters (two, with warnings and a recovery), `object.line` (the liana hand line, drawn by the engine) + `traverse` with
 the rope pose (the gully), `view.particles` (motes in the light shafts, spray, drips, smudge smoke, the white signal
 smoke, river glitter), `lighting_variants` (the camp fire, the torch in the cave, the signal fire) and a breathing light
-in every room, `music_variants` (cave, finale), `camera_drift` (the canopy), `move_object` (the falling mirror, the
+in every room, `music_variants` (cave, finale), `move_object` (the falling mirror, the
 launch), `sprite.glow` (the two fires only: never on items or pickups), `play_pose` with steps (the deed lands on the
 blade's down stroke), `sequence` (the climax), `show_dialogue` with choices, `character.object_id` (eating and drinking:
 use the item on her), a traverse out at the end (she walks to the launch), `play_pose` with `sprite_set` steps (every
@@ -279,11 +291,27 @@ Their words are captions until a voice batch.
 | aguada | blue morpho, tree frog | a warning (the crocodile) | flaps; blinks | flies out of the frame, still shown; peeps (a sound) |
 | aguada_hill (the Old Steps) | sulphur, anole | a joke (the altar's new king) | flaps; push-ups with its red dewlap out | flies off; claws scratch (a sound) |
 
+## Reactions (owner, Dec 21 2026: every character interaction shows one; what the words say, the screen shows)
+
+Every Look, Hand, Talk and item answer to a person or creature plays something on screen as the line is said (121 of 127; the snake refusals and the launch's and ants' Looks, already moving, are the rest). `scripts/build_reactions.py` draws each from the creature's existing frames in whole pixels (a head turned toward her, a hop, a blink, a flap, the howler's roar, the egret's foot lifted, Don Tito's nod with his mouth moving); `build_adventure.py` `REACTIONS` names which sheet plays on which verb and `react_pass()` plays it as a `play_pose` in the creature's place (`instead_of`), so no state changes and the proof is the same. The capuchin's Talk is the showpiece: he tilts the mirror, it flashes, and she flinches with a hand to her eyes on that frame (`nell_flinch`, `at_frame` 2).
+
+Her own deeds play on her, facing the thing, the deed landing as the pose ends (`NELL_DEEDS`): the machete off the tin (a hand out), the lianas (a reach), the termite nest and the fallen tops (chops), filling the bamboo (a kneel), eating (kneel, hand to mouth; up to the branch for the canopy's figs), a hand-off to Don Tito, the lighter at the wet ring, the white mushroom picked and dropped. The ruin stair's fumble is played: up the stair, her slip with the block tumbling and the line said inside the pose, then back down; a line said during one of her own sets keeps the pose's facing (the engine's `turnToTalk`). `metadata.lint.told_deed` and `reactions_strict` are on.
+
 ## Engine requests
 
 None so far. Eating and drinking use `character.object_id` (a click on the hero runs her object's interactions).
 
 ## Art list (Gemini API, as made; every call is in `scripts/prompts/pictures.json`)
+
+**What the game shows now (Dec 22 2026):** every picture on the 480x270 grid (`setting.pixel_art`, sprites at
+`scale: 2.0`): fifteen rooms (the ten first rooms redrawn at 480 from text with only a pixel-size reference, the five
+side views and The Old Steps drawn with the crash attached, each room's left edge its own since Dec 21 2026), the
+opening's three pictures (Flores, the mountains, the valley), the win card, Nell's sheets read again at the finer step,
+Don Tito, the capuchin, the launch, the creatures and the death sheets; the rest (the fires, the tinder, the boiling
+bamboo, the tortillas, the leaning torch, the wrap of the hand line round the ceiba, the creatures' idle frames) is
+drawn in code in whole game pixels. 79 calls in `scripts/prompts/pictures.json`, about US$5.42 in all
+(`total_usd_est`). The table below is the build log of the first 36 calls, kept as made: rows 1-20 are the retired
+320x180 pass, none of which is in the game.
 
 | # | Picture | Model | US$ |
 | --- | --- | --- | --- |
@@ -294,6 +322,8 @@ None so far. Eating and drinking use `character.object_id` (a click on the hero 
 | 19-20 | two tries at redrawing the 320 crash room on a 480 grid (as edits of it): both came back on the 320 grid; discarded | 3.1 flash | 0.134 |
 | 21 | the crash room again, fresh from text alone, Blackmarsh's cell attached for its pixel size only: a true 480 grid | 3.1 flash | 0.067 |
 | 22-30 | the other eight rooms and the win card at 480x270, each with the new crash attached (the win card with the river) | 3.1 flash | 0.603 |
+
+Since round 23 the win card's beached boat is the game's own launch with the boatman: the painting's other boat filled from the bar and the river, the launch read from its raw sheet at that size and set where it lay (`build_sprites.py` `win_card_launch()`, no new picture).
 | 31 | the opening's valley (Dec 18 2026) | 3.1 flash | 0.067 |
 | 32-36 | the five side views (Dec 18 2026), each with the crash attached, each first try on the 2.865 grid | 3.1 flash | 0.335 |
 | | **Spent** | | **about 2.47** of the 5.00 cap (the side views: 0.34 of their 1.00 cap) |
@@ -327,6 +357,8 @@ Stand-ins by code (`tools/chiptune.py`, `tools/sfx.py`): a jungle theme (marimba
 a cave variant, a river finale; beds: jungle (insects, synthesised bird calls), creek, falls, cave drips, river; effects
 for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch engine, mirror flash).
 
+The music is recorded now (ElevenLabs Music, `scripts/make_music.py`, `audio/CREDITS.md`). The jungle theme that plays from the crash on was re-recorded hushed on Dec 21 2026 (the owner: too upbeat for a woman who just crashed): sparse marimba and a far ocarina over a low pad, no beat or swell, warm but unresolved.
+
 ## Voices (ElevenLabs, Eleven v4)
 
 The first pass (Dec 16 2026, 1,238 credits) was a placeholder cast; on Dec 19 2026 the owner cast the game from a
@@ -337,9 +369,9 @@ recorded (lines written since are captions until their takes: 686 of 774 lines v
 the take's word timings and installed by `tools/advkit/voice.py` at -16 LUFS (attached by exact text from
 `audio/voice/voices.json`).
 
-Now 491 of 570 different lines are voiced (`python3 tools/advkit/voice.py --report adventure.json`). Still captions
-until the next voice batch (the credits reset on Dec 30 2026), all of them Nell's: the round 12 and 13 creature lines
-(78), the finale's "Here! Over here!", and the catch-alls (`metadata.lint.voice_pending`).
+Every line is voiced: 922 of 922, 601 of 601 different lines (`python3 tools/advkit/voice.py --report adventure.json`,
+Dec 24 2026; the last batch, v6, the 26 item answers written since: 21 in Nell's voice and 5 in Don Tito's, 729
+credits). Only the five catch-alls with `{item}` or `{object}` in them stay captions, by design.
 
 ## Painted facts (480x270 rooms, what the script relies on)
 
@@ -363,14 +395,60 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
   left, a big tree with pink orchids at the right, the outflow over rocks at the bottom left; pale sand in front.
 - `swath`: a lane of snapped trunks leading away to a blue valley, a yellow fabric strip in a broken tree at top left, a
   fallen trunk at the right.
-- `chicle`: three sapodilla trunks slashed in zigzags with sap bags at their feet, a notched pole on the left one, a
+- `chicle`: two sapodilla trunks slashed in zigzags (three until the Dec 22 2026 redraw) with sap bags at their feet, a notched pole on the left one, a
   black cauldron steaming on stones at the right, fallen fruit by the middle tree.
 - `ruin`: a stepped mound with a broken stair to a doorway, fig roots down its right side, a carved stela on the left,
   fallen blocks on the plaza.
 - `aguada`: a dark lily pond across the middle, old stone blocks on the far bank at the right, a gap of blue sky above.
 - `river`: the stream comes out under rock at the left; a gravel bar with a heap of bleached driftwood; green cane at
   the right; the brown river beyond.
+- Every room's edges are its own (Dec 21-22 2026, the owner: "the left side in a lot of the jungle paintings is
+  identical … literally duplicated", then the right: "make sure that the left and the right side are never copied like
+  that … it's going to scream AI created"): the rooms drawn with the crash attached had copied its frame, the dark path
+  climbing up and left and, down the right, a pale trunk with vines, an orange heliconia and a big glossy leaf. The
+  crash keeps them (it is the room they came from) and so does the ridge; the twelve others were redrawn whole (no
+  strip merged on), each with its own two edges:
+  - creek: the creek running on out of the left over its stones past mossy boulders in a muddy fern bank (downstream to
+    the falls); a
+    red-brown clay bank cut by the creek, roots in its face, the path back to the crash under it;
+  - falls: a living tree leaning out over the drop, moss and ferns on its rock; a wet black rock wall with ferns, the stone path
+    upstream low on the right;
+  - fig: a wide trodden path out of the left through a sunlit gap (back to the crash, walked on both ways), the coiling
+    vine beside it; two pacaya palms, bromeliads
+    and a mossy log, the faint trail to the ruin;
+  - trail: cohune palms with a footpath between them (to the chicle grove); a gumbo-limbo's copper-red trunk and mossy
+    rocks by the gully;
+  - cave: a wet limestone wall with a stone track climbing out (up to the ridge); a pale limestone buttress hung with
+    roots, wild taro by the stream;
+  - river: river-smoothed boulders and grass under the overhang; a stilt-rooted river tree and a stranded driftwood log;
+  - pool: a tree fern and a mossy boulder by the outflow; hanging roots and horsetail reeds behind the orchid tree;
+  - swath: a tree with its crown sheared off by the Cub; a tree knocked half over, its root plate torn up on end;
+  - chicle grove: an old mahogany in philodendron and bromeliads; rattan palm and a chiclero's rain cape on a stick,
+    the path to the camp (two tapped trees now, at 22% and 50%);
+  - ruin: the corner of a lower platform gripped by fig roots; a thorny ceiba and a fallen lintel, the paved path on to
+    the reservoir;
+  - reservoir: thatch palms over reeds; a gnarled logwood leaning over the water, cattails;
+  - the terrace: a gumbo-limbo and a fallen stela broken in two; a ruined corner of the terrace wall with a young tree.
+  Every exit's box sits over its way out; the falls' way upstream moved down to the stone path.
 
 ## Status
 
 See `scripts/README.md` and the timeline in the build report.
+
+**Round 19's fixes (Dec 22 2026):** the finale stages in the open: after the smoke line she walks to her mark on the bar (195, 562), turns right, and the launch snakes in round the bend over 4.6 s to (400, 430), clear of her and in front of her; the mirror and the V of her fingers are played facing it, the wave too. The fallen tops sit in the lane's shadow as a broken X with ochre cut ends, and the chop leaves cut tops lying on the lane. She stands under the banana bunch, chops upward, and the bunch shows a hand gone. The torch is carried out ahead side-on (its own idle and walk sets while worn) with a clean flame, and at the cave mouth it leans into the passage before she walks in. The capuchin's tail hangs down and round the branch on every frame. Don Tito's mouth is two cells, dark with a lip colour, and Talk walks her to his boards' edge. The machete lies inside the open tin, its grip over the rim. The launch's horn is a recorded take, two honks (21 credits); the stone tumble is longer, spliced from its own take.
+
+**Round 20's fixes (Dec 23 2026):** the fallen tops at the crash room's foot are four uneven treetops lying at angles (one new Gemini sprite, `sprites/raw/fallen_tops.png`, `prompts/fallen_tops_v2.txt`), chopped from their back-left edge (544, 600) in low strokes, and two cut log sections lie at the lane's sides after; the machete lies wholly inside the tin; on "Here! Over here!" she waves until the card covers her (five waves, about 7.5 s) and the launch stops about 20 game pixels out with brown water under its hull; the opening's crash has a flash, a hard shake, a leaf and splinter burst and a push-in; a click on the machete during the walk out from under the wing is held and played as the walk ends, and "First things first: the machete" is said only if she hasn't got it; the fig theme's wrap blended over 2 ms, the jungle theme 35 s, the creek's, the river's and the falls' beds twice as long, every bed 3 dB up and the cave's, chicle's and ruin's peaks held near -12 dBFS; Don Tito's pupils.
+
+**Round 21's fixes (Dec 23 2026):** a click on the machete in a pause of the opening (between her locked lines under the wing) waits until the opening is over and then plays, so the seated pose never comes back at the tin (every game: `engine.isLockedMoment()`, `client/src/heldClick.ts`; `play.cjs --early-click machete_tin`). The lane chop: she stands up-left of the heap (548, 636) facing right and the stroke's blade turns down into it (`turn_blade()`), and after the chop she walks down the cut lane past the logs and out of the frame's foot before the room changes (`LANE_WALK`). The cut tops lie in leafy brush piles at the lane's sides under the two logs (`brush_clump()`). Each ocote stump shows its split once cut (a notch in the resin heart, the heart turned to amber pitch: `stump_split`, `stump_east_split`, shown by flags the split sets). Don Tito has the coil of rope over his shoulder his Look names, drawn on his sheet. The launch idles further out (466, 400) and runs in about 58 game pixels along the near water in 3.4 s, a bow wave and wake under its hull (`launch_foam`). The crash's push-in is held to its last 1.5 s. The cave, chicle grove, reservoir, ruin and creek beds are about 38 s, the take re-cut after itself (`regrain`), the swath's wind played backwards after its take; every bed at 48 kbps, inside the 32.8 MB budget. Nance lies in the ridge's grass across from the berries she mustn't eat (round 21's panel found Energy at two of five at the ridge's chop on the main route); its two lines are captions until a take. The falls' rainbow box stops short of the river below (`far_river` clickable).
+
+**Round 22's fixes (Dec 23 2026):** the signal flash fires on "him", the last word of her aiming line, while she still holds the mirror up (a mark in `audio/voice/marks.json`); Don Tito feeds her once if she comes back to his camp at two Energy or less (his tortilla line, Energy full), so a player who eats nothing doesn't collapse on the second gully crossing; the ridge's nance is a bunch of yellow cherries that reads as food, its Look and eat lines voiced; the liana is cut overhead, falls, and she coils it over her shoulder; a first step onto the reservoir's bank turns the croc's eyes toward her before she backs off; once the tops are cut a strip of sunlit trodden earth opens at the crash's foot and she walks out of the frame down it; the ocote stumps are weathered grey wood with a resin streak, the cut notch the bright amber; an early Look during the opening is said after the opening's lines.
+
+**Round 24's fixes (Dec 23 2026):** the launch runs in and she walks to meet it before the card comes in the black; the boatman waves on the win card; the snake is knelt at, faced and recoiled from, and its bite walked round in front of the heap; a step back off the ceiba, the creek's kneel on the bank, the lane's rim, a second log unlike the first, the croc gliding in, the mirror glinting (docs/HISTORY.md).
+
+**Round 25's fixes (Dec 23 2026):** both snake tries walk her round the heap's front from any spot and kneel her at its near end facing it (the first rears, the second slides out and bites); the anona goes in the mirror's flash, so it never sits on the launch's hull; the finale's black holds under the card; the croc swims 34 units in at her with a V of wake as it warns; the second cut log forked and slanted and the lane's sunlit bands in fine steps; the mountain mist fine motes (docs/HISTORY.md).
+
+**Round 26's fixes (Dec 23 2026):** the snake's second try answered in place, so she walks straight round from wherever she stands; the first reach kneels flush to the heap's foot with her hand under its tips, the coil pouring down to the heap's end to rear at her hand and sliding home after; the anona left of the river's way in, clear of her; the croc's glide with two eye knobs and an unbroken V of wake; the lane's right-hand log bleached and shorter (docs/HISTORY.md).
+
+**Round 28's fixes (Dec 23 2026):** the snake's walk is one walk on the floor's own path (no V from the right; the floor under the heap stops well in front of the logs' feet), and after the warning she backs a step down off the logs; wading the gully she keeps the line in her trailing hand (the tether runs on to it); the croc's glide eyes a step bigger; the lane's bleached log clear of the fern (docs/HISTORY.md).
+
+**Round 29's fixes (Dec 24 2026):** the finale is a locked moment (the flash, "Here! Over here!" and the boatman's line are `lock_input`), so a click on her or the floor only skips the line, a click on a thing waits for the card, and the boatman's line always plays (filmed with real clicks on her, the floor, the cane and an item); the smoke and the launch's arrival, and every death's line, are locked the same way; the torch walk's dark bar over her head is gone (`build_sprites.py` `shift()`: the carry frames moved without wrapping the idle's boots round to the top); a first Hand on the snake is staged as the heap's first reach (round to the near side, kneel, the coil rears, she recoils) instead of a walk 310 units off to the heap's far end; while the snake lies there the cane is cut from where the warning leaves her (604, 613), clear of the coil (`walk_to_variants`), the two strokes on her own sets where she stands; the croc's warning is said side-on to the water (a pose of her idle facing it, about 5.2 s, through "the two knobs turn my way"), and she backs off on "Back onto the clay".

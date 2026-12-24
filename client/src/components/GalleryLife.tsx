@@ -15,6 +15,10 @@ import { useEffect, useRef } from 'react';
  * that painting's frame (a polygon traced from the picture). The canvas sits inside the splash art's element, so it
  * shares its breathing zoom and its brightness filter.
  *
+ * Lantern Glass (Dec 22 2026): with `bloom`, each light also gets a wide breathing halo and warm motes rise through
+ * the lower room; the canvas then sits on the splash's back parallax layer (the plate), whose pixels match the
+ * painting's everywhere but the telescope and books, so every anchor here still holds.
+ *
  * Cheap: one canvas, about 30 frames a second, a few dozen particles, the pixel ratio capped; paused while the tab is
  * hidden. prefers-reduced-motion: one still frame of the candle and lantern glow, nothing moves.
  * ?galleryDemo makes the lightning come every few seconds (for recording it).
@@ -392,8 +396,33 @@ function drawDust(ctx: CanvasRenderingContext2D, dust: Live, t: number, dt: numb
   }
 }
 
-/** The life layer for the splash picture. Place it inside the element that shows the picture (it fills that box). */
-export function GalleryLife({ src, position = [0.5, 0.5] }: { src: string; position?: [number, number] }) {
+/** Lantern Glass's bloom: a wide warm halo round every light, breathing with its flame (static under reduced motion). */
+function drawBloom(ctx: CanvasRenderingContext2D, t: number, still: boolean) {
+  LIGHTS.forEach((l, i) => {
+    const w = still ? 0.6 : wobble(t * (l.candle ? 0.9 : 0.42), i * 2.7 + 1);
+    softDot(ctx, l.at[0], l.at[1], l.radius * (3 + 0.35 * w), '255,168,78', 0.05 + 0.06 * w);
+  });
+}
+
+/** Lantern Glass's motes: warm dust rising through the whole lower room (the DUST above only shows near a light). */
+const MOTES = { area: [120, 380, 1260, 768] as Box, count: 34, rise: 240 };
+function drawMotes(ctx: CanvasRenderingContext2D, motes: Live, t: number, r: () => number) {
+  const [x0, y0, x1, y1] = MOTES.area;
+  for (const p of motes.p) {
+    let k = (t - p.born) / p.life;
+    if (k >= 1) { p.x = lerp(x0, x1, r()); p.y = lerp(y0 + (y1 - y0) * 0.35, y1, r()); p.born = t; p.life = 7 + r() * 6; k = 0; }
+    if (k < 0) continue;
+    const x = p.x + Math.sin(t * 0.5 + p.a) * 6 + (p.b - 0.5) * 50 * k, y = p.y - MOTES.rise * k;
+    const a = Math.min(1, k / 0.15) * Math.min(1, (1 - k) / 0.3) * (0.55 + 0.45 * Math.sin(t * 1.9 + p.a));
+    softDot(ctx, x, y, 3.2, '255,205,130', 0.35 * a);
+    ctx.fillStyle = `rgba(255,236,190,${0.9 * a})`;
+    ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+  }
+}
+
+/** The life layer for the splash picture. Place it inside the element that shows the picture (it fills that box).
+ *  `bloom` (the splash, Lantern Glass): wide halos on the lanterns and candles, and motes rising through the room. */
+export function GalleryLife({ src, position = [0.5, 0.5], bloom = false }: { src: string; position?: [number, number]; bloom?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -404,6 +433,7 @@ export function GalleryLife({ src, position = [0.5, 0.5] }: { src: string; posit
     const r = rng(1376);
     const state = makeState(r, demo);
     const dust: Live = { p: Array.from({ length: DUST.count }, () => { const [x, y] = inBox(r, DUST.area); return { x, y, a: r() * 6.28, b: r(), born: 0, life: 1 }; }), next: 0 };
+    const motes: Live = { p: Array.from({ length: bloom ? MOTES.count : 0 }, () => { const [x, y] = inBox(r, MOTES.area); return { x, y, a: r() * 6.28, b: r(), born: -r() * 12, life: 7 + r() * 6 }; }), next: 0 };
     let nat = { w: REF.w, h: REF.h };
     let cw = 0, ch = 0, dpr = 1;
     const size = () => {
@@ -427,9 +457,11 @@ export function GalleryLife({ src, position = [0.5, 0.5] }: { src: string; posit
       ctx.clearRect(0, 0, c.width, c.height);
       cover();
       ctx.globalCompositeOperation = 'lighter';
+      if (bloom) drawBloom(ctx, t, still);
       drawLights(ctx, t, still);
       if (still) return;
       drawDust(ctx, dust, t, dt, r);
+      if (bloom) drawMotes(ctx, motes, t, r);
       for (const p of PAINTINGS) {
         ctx.save();
         clip(ctx, p.frame);
@@ -460,6 +492,6 @@ export function GalleryLife({ src, position = [0.5, 0.5] }: { src: string; posit
     // ?galleryDemo: a recorder can stop the clock and draw any moment (seconds since the start), frame by frame
     if (demo) (window as unknown as Record<string, unknown>).__galleryAt = (sec: number) => { stop(); paused = 0; frame(t0 + sec * 1000); };
     return () => { stop(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); img.onload = null; };
-  }, [src, position[0], position[1]]);
+  }, [src, position[0], position[1], bloom]);
   return <canvas ref={ref} data-gallery-life aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />;
 }

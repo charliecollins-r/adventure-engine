@@ -45,7 +45,7 @@ def run(cmd, cwd=ROOT):
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table). Every picture starts as a Gemini raw (scripts/prompts/, the raws and their imagegen-log.jsonl in each
 # raw/ folder); these turn the raws into game art on the rooms' 480x270 grid.
-ART = ['build_room.py', 'build_sprites.py', 'build_idle_life.py', 'build_intro.py', 'build_floors.py']
+ART = ['build_room.py', 'build_sprites.py', 'build_clockwork.py', 'build_reactions.py', 'build_idle_life.py', 'build_intro.py', 'build_floors.py']
 
 def art():
     for f in ART:
@@ -62,6 +62,8 @@ def audio():
     # left alone), then the stand-in sounds, music and murmurs
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
+    # the recorded sounds over their stand-ins (round 21: ElevenLabs sound generation, scripts/recorded_sfx.json)
+    run([sys.executable, os.path.join(SCRIPTS, 'make_recorded_sfx.py')], SCN)
 
 def readme_lists_every_script():
     """scripts/README.md must name every script here (playthrough/ too) and every ART step, so a new script can't
@@ -106,6 +108,8 @@ def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-adventure.mjs', JSON])
+    # no two rooms share a copied left or right third (tools/check-edge-copies.py: exit 1 over 10%)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'check-edge-copies.py'), JSON])
     seams()
     # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])

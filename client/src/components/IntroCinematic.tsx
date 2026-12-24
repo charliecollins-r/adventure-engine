@@ -770,7 +770,9 @@ const styles: Record<string, CSSProperties> = {
   },
   band: {
     position: 'absolute', left: 0, right: 0, bottom: 0, padding: '5% 8% 3.5%',
-    background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.55) 60%, rgba(0,0,0,0))',
+    // round 19 (the Marguerite's polish lead: gold words over the reef's bright sand and coral read faintly): the
+    // backing holds darker further up under the words, and the words carry a dark outline (styles.narration)
+    background: 'linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.74) 58%, rgba(0,0,0,0))',
     transition: 'opacity 0.5s ease', textAlign: 'center', pointerEvents: 'none',
   },
   card: {
@@ -779,7 +781,7 @@ const styles: Record<string, CSSProperties> = {
   },
   narration: {
     fontFamily: 'Georgia, serif', fontSize: 'clamp(13px, 1.9vw, 22px)', lineHeight: 1.6, color: '#e2cf96',
-    textShadow: '0 2px 4px #000', maxWidth: '900px', margin: '0 auto',
+    textShadow: '0 0 2px #000, 0 1px 2px #000, 0 2px 6px rgba(0,0,0,0.9)', maxWidth: '900px', margin: '0 auto',
   },
   cardText: {
     fontFamily: 'Georgia, serif', fontSize: 'clamp(15px, 2.4vw, 28px)', lineHeight: 1.9, color: '#c9b47a',

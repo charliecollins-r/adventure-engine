@@ -276,6 +276,52 @@ def scale_to(frame_list, target, measure="h", **kw):
     return [shrink(f, target / ref, **kw) for f in frame_list]
 
 # ── 5. anchors and alignment ─────────────────────────────────────────────────────────────────────────────────────
+def head_facing(cell, min_margin=1.0):
+    """Which way a side-on figure's head faces: "left", "right", or None when it can't tell (a head bowed straight
+    down, no hair or face found, or the two too close). The hair is the biggest dark warm patch in the figure's upper
+    half; the face is the skin inside the hair's box (grown a few pixels); the face lies on the side the figure looks.
+    Built for a dark-haired hero drawn side-on (Follow the Water round 23: a pose sheet named for one side whose head
+    looked the other way, so she popped round as the pose began). min_margin: pixels between the face's and the
+    hair's centres below which it answers None."""
+    a = np.asarray(cell).astype(int)
+    al = a[..., 3] > 0
+    if not al.any():
+        return None
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys = np.nonzero(al.any(1))[0]
+    top, bot = int(ys[0]), int(ys[-1])
+    upper = np.zeros_like(al)
+    upper[top: top + max(1, int((bot - top) * 0.5))] = True
+    hair = al & upper & (r + g + b < 260) & (r > b + 8) & (r >= g)
+    lab, n = ndimage.label(hair)
+    if not n:
+        return None
+    hm = lab == 1 + int(np.argmax(ndimage.sum(hair, lab, range(1, n + 1))))
+    hy, hx = np.nonzero(hm)
+    box = np.zeros_like(al)
+    box[max(0, hy.min() - 2): hy.max() + 3, max(0, hx.min() - 3): hx.max() + 4] = True
+    skin = al & box & (r > 150) & (r > g + 15) & (g > b + 5)
+    sx = np.nonzero(skin)[1]
+    if len(sx) < 4:
+        return None
+    d = float(sx.mean() - hx.mean())
+    if abs(d) < min_margin:
+        return None
+    return "right" if d > 0 else "left"
+
+
+def check_sheet_facing(cells, facing, min_margin=1.0):
+    """The cells whose head faces away from `facing` ("left"/"right"): [(index, found)]. A pose sheet named for one
+    side (`_l`/`_r`) whose first frame looks the other way makes the hero pop round as the pose begins; a cell it
+    can't read (head_facing None) passes."""
+    bad = []
+    for i, c in enumerate(cells):
+        f = head_facing(c, min_margin)
+        if f and f != facing:
+            bad.append((i, f))
+    return bad
+
+
 def head_x(img, frac=0.2):
     """Centre x of the top `frac` of the figure: line standing figures up on the head, so nothing wobbles
     sideways while arms and legs swing."""
@@ -701,7 +747,8 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
     return sheet, spec
 
 
-def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None):
+def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None,
+                        lip_from=3):
     """Give a pixel-art person a talking mouth with no new pictures: a `talk_overlay` sheet drawn by code from one
     mouth point per column of their sheet, on the sheet's own pixel grid (never resampled).
 
@@ -717,8 +764,12 @@ def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, 
                 the sprite's own pixels around the mouth, the darkest opaque one and the next darker skin shadow,
                 so it never brings a colour the sheet doesn't have.
 
-    The open shapes are a `width`-wide block `k` pixels tall below the mouth line; from three pixels tall its
-    bottom corners are left as the face (rounded) and its bottom middle is the shade (a lip). Every pixel is a
+    lip_from    the opening's height from which its bottom row is the shade, a lip (default 3). From three pixels
+                wide its bottom corners are left as the face (rounded) and only its middle is the lip; a narrower
+                mouth gets the whole bottom row: `width=2, lip_from=2` is a small mouth, dark over a lip.
+
+    The open shapes are a `width`-wide block `k` pixels tall below the mouth line; from `lip_from` pixels tall its
+    bottom row is the shade (a lip; a mouth three or more pixels wide keeps its bottom corners as the face). Every pixel is a
     whole sheet pixel. Returns (overlay_rgba, spec): spec is the JSON for `talk_overlay` minus `file` (one column
     when every column's patch is the same picture, else one per column; `anchor` one per column). With `out=path`
     it saves the sheet and puts the path in spec["file"]. Pair it with the object sprite's `speaker` (the names
@@ -771,10 +822,12 @@ def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, 
             p = under.copy()
             p[:k, :, :3] = dark
             p[:k, :, 3] = 255
-            if k >= 3 and pw >= 3:
+            if k >= lip_from and pw >= 3:
                 p[k - 1, 0] = under[k - 1, 0]
                 p[k - 1, pw - 1] = under[k - 1, pw - 1]
                 p[k - 1, 1:pw - 1, :3] = shade
+            elif k >= lip_from and k >= 2:
+                p[k - 1, :, :3] = shade
             rows.append(p)
         patches.append(rows)
     shown = [i for i, p in enumerate(patches) if p is not None]

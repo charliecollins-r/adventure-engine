@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { restX, tetherPath } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -8,7 +9,7 @@ import { lockSvgBob } from '../bobClock';
  * as he moves. With `bob`, the figure's end rises and falls with the same period as the figure's own bob, so the line
  * stays clipped on while he floats.
  */
-export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1 }: {
+export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1, behind = 0 }: {
   tether: Tether;
   /** Where it clips on this frame (fractions; engine/wearables.ts tetherAttach: `tether.anchor`'s point), else `attach`. */
   attach?: [number, number];
@@ -21,6 +22,8 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   zIndex: number; opacity?: number;
   /** The figure's depth scale (walk_area.depth_scale): the line thins as he drifts away, at 60% of the rate he shrinks. */
   depth?: number;
+  /** Which way is behind the figure on screen (-1 left, 1 right, 0 front or back on): where `rest_behind` lays the line. */
+  behind?: -1 | 0 | 1;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   // the end's bob on the same clock as the figure's (bobClock.ts), every render, so it never drifts off him
@@ -29,19 +32,18 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const x1 = tether.from[0] * scaleX, y1 = tether.from[1] * scaleY;
   const x2 = frameLeft + (mirrored ? 1 - fx : fx) * frameW, y2 = frameTop + fy * frameH;
   const sag = (tether.sag ?? 30) * scaleY;
-  // `via` (fixed points, laid straight between) and `rest` (down to his feet line under the clip, then up to him):
-  // the first stretch keeps the sag, the rest run straight. getCharacterPlacement has already dropped points whose
-  // `when` fails, so only plain points reach here.
+  // `via` (fixed points) and `rest` (down to his feet line under the clip, then up to him): the first stretch keeps
+  // the sag, the rest bend smoothly through the points (engine/tetherPath.ts), never a corner. getCharacterPlacement
+  // has already dropped points whose `when` fails, so only plain points reach here.
   const via = (tether.via ?? []).flatMap((p) => (Array.isArray(p) ? [[p[0] * scaleX, p[1] * scaleY] as [number, number]] : []));
   const feetY = frameTop + frameH;
+  // the side the line comes from (its last fixed point): where `rest_side` lays it on a front or back frame
+  const lastFixed = via.length ? via[via.length - 1][0] : x1;
+  const toward: -1 | 1 = lastFixed < x2 ? -1 : 1;
   const d = (y: number) => {
     const pts: [number, number][] = [...via];
-    if (tether.rest) pts.push([x2, Math.max(feetY, y)]);
-    if (!pts.length) return `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y) + sag} ${x2} ${y}`;
-    const [ax, ay] = pts[0];
-    let path = `M ${x1} ${y1} Q ${(x1 + ax) / 2} ${Math.max(y1, ay) + sag} ${ax} ${ay}`;
-    for (const [px, py] of pts.slice(1)) path += ` L ${px} ${py}`;
-    return `${path} L ${x2} ${y}`;
+    if (tether.rest) pts.push([restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward), Math.max(feetY, y)]);
+    return tetherPath([x1, y1], sag, pts, [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];
   const k = 0.4 + 0.6 * depth;   // follows his size most of the way, never down to a hairline

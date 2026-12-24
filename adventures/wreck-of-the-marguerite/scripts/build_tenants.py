@@ -10,10 +10,10 @@ nothing").
                               and puffed), Anton's brass uniform button and Sully's cap badge
 
 Each figure is read on its own pixel grid (one value per cell, never averaged; build_sea_life.py's `read`), a pair at
-one step so its two frames line up. A tenant's reaction is part of its own loop: the sheet starts with the reaction
-(the crab tucked in, the stripes, the claws up, the eel ducked, the puff) and then rests for about ten seconds, so the
-engine's play_animation (restart from the first frame) plays the reaction on a click, and the room plays it once as
-she comes in. Nothing is shown or hidden: no state for the soft-lock search or the saves.
+one step so its two frames line up. A tenant's reactions are frames of its sheet that its idle loop (`sequence`)
+never plays: a Hand (or an item) and a gentler Talk each play their own frames once (play_animation `frames`, listed
+in sprites/tenant_reactions.json), then the rest loop again (Dec 21 2026: one reaction for every verb, replayed on its
+own every loop, before). Nothing is shown or hidden: no state for the soft-lock search or the saves.
 
 Writes (each with its sidecar, advkit.sprites.save_sheet; `sequence` gives the loop's order):
     sprites/tenant_teacup.png      dining saloon: tucked in, then out (2 frames)
@@ -26,6 +26,7 @@ Writes (each with its sidecar, advkit.sprites.save_sheet; `sequence` gives the l
                                    cell by cell, OCTO_ROWS)
     sprites/tenant_lobster.png     purser's office: backed off, then out again (2 frames; sprites/lobster.png)
     sprites/tenant_turtle.png      the funnel: the hawksbill drifting off when nudged and settling back (sprites/turtle.png on a tortoiseshell ramp)
+    sprites/tenant_reactions.json  each tenant's reactions: frame lists for a Hand, a Talk and an item
     sprites/prop_brass_button.png, prop_cap_badge.png   the keepsakes where they lie
     items/brass_button.png, items/cap_badge.png         their icons (30x30, drawn x6 like every icon)
 """
@@ -119,16 +120,27 @@ def save(name, frames, sequence, fps=FPS):
     print(f'{name}: {len(frames)} frames, {frames[0].shape[1]}x{frames[0].shape[0]} game px, a {len(sequence)}-step loop')
 
 
-def react_then_rest(react_steps, rest):
-    """The loop's order: the reaction's steps first, then `rest` (a list of frame indices, repeated to fill REST)."""
-    tail = (rest * (REST // len(rest) + 1))[:REST]
-    return list(react_steps) + tail
+REACTIONS = {}      # sprite -> {'hand': frames, 'talk': frames, 'item': frames}: sprites/tenant_reactions.json
+
+
+def rest_loop(rest):
+    """The idle loop's order: `rest` (frame indices) repeated to fill REST. The reaction is not in it (Dec 21 2026:
+    the reaction used to head the loop, so it replayed on its own every ten seconds and played the same for every
+    verb): play_animation `frames` plays a reaction once and goes back to this loop."""
+    return (rest * (REST // len(rest) + 1))[:REST]
+
+
+def react(name, hand, talk, item=None):
+    """A tenant's reactions as frame lists of its own sheet: `hand` (a Hand, and the items, unless `item`), and a
+    gentler `talk`, played by the generator's play_animation `frames`."""
+    REACTIONS[name] = {'hand': list(hand), 'talk': list(talk), 'item': list(item if item is not None else hand)}
 
 
 # the hermit crab in its teacup: tucked in, then out (the cup in the same place in both)
 st = step_for(pieces[CUP_OUT], 17)
 cup = frames_on([read(pieces[CUP_IN], st), read(pieces[CUP_OUT], st)])
-save('tenant_teacup', cup, react_then_rest([0] * 6, [1]))
+save('tenant_teacup', cup, rest_loop([1]))
+react('tenant_teacup', [0] * 10 + [1], [0, 0, 0, 0, 1, 0, 1])   # Talk: in, then one peek out
 
 # the cuttlefish: the stripes and raised arms, then calm, hovering a pixel up and down
 st = step_for(pieces[CUTTLE], 20)
@@ -138,11 +150,22 @@ W = max(calm.shape[1], stripe.shape[1])
 fr = [put(canvas(W, H), stripe, 0, H - 1 - stripe.shape[0]),
       put(canvas(W, H), calm, 0, H - 1 - calm.shape[0]),
       put(canvas(W, H), calm, 0, H - 2 - calm.shape[0])]
-save('tenant_cuttlefish', fr, react_then_rest([0] * 6, [1, 1, 1, 2, 2, 2]))
+save('tenant_cuttlefish', fr, rest_loop([1, 1, 1, 2, 2, 2]))
+react('tenant_cuttlefish', [0] * 8, [0, 1, 0, 1, 0, 1])   # Talk: the stripes flashed on and off
 
 # the red crab on the wheel: claws up, then down
 st = step_for(pieces[CRAB], 17)
-save('tenant_crab', frames_on([read(pieces[CRAB_UP], st), read(pieces[CRAB], st)]), react_then_rest([0] * 5, [1]))
+crab_up = read(pieces[CRAB_UP], st)
+# round 19 (the polish lead: claws up read as barely up): the raised claws two cells higher, the arm's row under each
+# pincer drawn twice more, so the claws stand clear of the shell
+_r = int(np.where(crab_up[..., 3].any(1))[0][0]) + 3
+crab_up = np.concatenate([crab_up[:_r], crab_up[_r:_r + 1], crab_up[_r:_r + 1], crab_up[_r:]], axis=0)
+crab = frames_on([crab_up, read(pieces[CRAB], st)])
+# a third frame for a Talk: one claw up (the claws-up frame's left half on the claws-down frame's right half)
+one = crab[1].copy()
+one[:, :one.shape[1] // 2] = crab[0][:, :one.shape[1] // 2]
+save('tenant_crab', crab + [one], rest_loop([1]))
+react('tenant_crab', [0] * 6, [2, 2, 1, 2, 2, 1])
 
 # the conger eel in an old pipe stub (drawn here, iron gone to rust): down in it, half out, out
 eel = read(pieces[EEL], step_for(pieces[EEL], 13))
@@ -183,19 +206,21 @@ def eel_frame(up):
 
 
 eel_fr = [eel_frame(0), eel_frame(EH // 2), eel_frame(EH)]
-save('tenant_eel', eel_fr, [0, 0, 0, 0, 1] + [2] * (REST - 1) + [1])
+save('tenant_eel', eel_fr, [2])
+react('tenant_eel', [1, 0, 0, 0, 0, 0, 0, 1], [1, 1, 1, 1])   # Talk: down halfway, and up again
 
 # the seahorse in cabin 14: turned away, then back, hovering
 sh = read(pieces[SEAHORSE], step_for(pieces[SEAHORSE], 8))
 H = sh.shape[0] + 2
 fr = [put(canvas(sh.shape[1], H), S.mirror(sh), 0, 1), put(canvas(sh.shape[1], H), sh, 0, 1),
       put(canvas(sh.shape[1], H), sh, 0, 2)]
-save('tenant_seahorse', fr, react_then_rest([0] * 8, [1, 1, 1, 1, 2, 2, 2, 2]))
+save('tenant_seahorse', fr, rest_loop([1, 1, 1, 1, 2, 2, 2, 2]))
+react('tenant_seahorse', [0] * 12, [0, 0, 0, 0, 1, 0, 0])   # Hand: a long, slow back; Talk: a turn and a glance
 
 # the pufferfish under the boiler room's silver: puffed, then calm
 st = step_for(pieces[PUFFER], 14)
-save('tenant_puffer', frames_on([read(pieces[PUFFED], st), read(pieces[PUFFER], st)], align='centre'),
-     react_then_rest([0] * 8, [1]))
+save('tenant_puffer', frames_on([read(pieces[PUFFED], st), read(pieces[PUFFER], st)], align='centre'), rest_loop([1]))
+react('tenant_puffer', [0] * 12, [0, 0, 0, 0, 1, 0, 1])   # Talk: a puff, let out, a hiccup of one more
 
 # the galley's octopus, drawn here cell by cell (the old 13x9 blob read as a red smear on the range): a mantle with
 # a pale highlight, two eyes, eight arms draped over the range's front with paler suckers; a cloud of ink, thinning
@@ -216,30 +241,46 @@ for y, row in enumerate(OCTO_ROWS):
         if ch != '.':
             octo[y, x] = (*OCTO_PAL[ch], 255)
 OW, OH = octo.shape[1], octo.shape[0]
-W, H = OW + 10, OH + 6
+# round 13 (the critic): the ink read as a smudge the octopus's own size on the dark range. The cloud is twice as
+# wide and billows up over the pans, with a pale grey-violet rim so it shows against the dark galley
+PX, PY = 13, 10
+W, H = OW + 2 * PX, OH + PY
 yy, xx = np.mgrid[:H, :W]
 
 
-def ink(radius, density):
-    c = put(canvas(W, H), octo, 5, H - OH)
-    rng = np.random.default_rng(7)
-    cx, cy = W / 2, H - OH * 0.6
-    d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.8)) ** 2
-    dither = rng.random((H, W)) < density
-    blot = (d <= 1) & dither
-    c[blot] = (26, 18, 36, 255)
-    c[(d <= 0.45) & blot] = (14, 10, 22, 255)
+def ink(radius, density, seed=7):
+    c = put(canvas(W, H), octo, PX, H - OH)
+    rng = np.random.default_rng(seed)
+    cx, cy = W / 2, H - OH * 0.75
+    # a billow of five puffs, not one ellipse (one read as a dark hole in the wall)
+    puffs = ((0, 0, 0.78), (-0.5, 0.12, 0.55), (0.52, 0.08, 0.58), (-0.22, -0.4, 0.5), (0.3, -0.34, 0.46))
+    d = np.min([((xx - cx - ox * radius) / (r * radius)) ** 2 + ((yy - cy - oy * radius) / (r * radius * 0.8)) ** 2
+                for ox, oy, r in puffs], axis=0)
+    # round 14 (the polish lead: the cloud's edge read as soft alpha): no random speckle; the cloud is whole game
+    # pixels in an ordered pattern (solid, then a checker, then one cell in four as it thins), its edge a clean
+    # stepped ring of the lamp-lit rim colour one cell wide, so it reads as pixel art at every frame
+    bayer = np.array([[0, 2], [3, 1]])[yy % 2, xx % 2] / 4
+    inside = d <= 1
+    blot = inside & (bayer < density)
+    c[blot] = (40, 30, 54, 255)
+    c[(d <= 0.5) & blot] = (14, 10, 22, 255)
+    pad = np.pad(inside, 1)
+    edge = inside & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+    c[edge & ((bayer < density + 0.25) | (density > 0.8))] = (96, 84, 112, 255)        # the rim, lit by her lamp
     return c
 
 
-ink_fr = [ink(14, 0.85), ink(15, 0.6), ink(16, 0.3), put(canvas(W, H), octo, 5, H - OH)]
-save('tenant_octopus', ink_fr, react_then_rest([0, 0, 0, 1, 1, 2, 2], [3]))
+ink_fr = [ink(20, 1.0), ink(22, 0.5), ink(24, 0.25, 11), put(canvas(W, H), octo, PX, H - OH)]
+save('tenant_octopus', ink_fr, rest_loop([3]))
+react('tenant_octopus', [0, 0, 0, 1, 1, 2, 2], [1, 1, 2, 2, 3, 2])   # Talk: a puff, thinning, not the whole cloud
 
 # the purser's lobster: backed off into the pigeonholes, then out again
 lob = np.asarray(Image.open('sprites/lobster.png').convert('RGBA'))
 W = lob.shape[1] + 4
-save('tenant_lobster', [put(canvas(W, lob.shape[0]), lob, 4, 0), put(canvas(W, lob.shape[0]), lob, 0, 0)],
-     react_then_rest([0] * 6, [1]))
+# a third frame for a Talk: backed off half the way, so the feelers wave as he rocks back and forth
+save('tenant_lobster', [put(canvas(W, lob.shape[0]), lob, 4, 0), put(canvas(W, lob.shape[0]), lob, 0, 0),
+                        put(canvas(W, lob.shape[0]), lob, 2, 0)], rest_loop([1]))
+react('tenant_lobster', [0] * 8, [2, 1, 2, 1, 2, 1])
 
 # the keepsakes: where they lie, and their icons (30x30 cells drawn x6, like build_sea_life.py's leak icon)
 for name, piece, cells in (('brass_button', BUTTON, 6), ('cap_badge', BADGE, 8)):
@@ -270,4 +311,9 @@ W, H = TW + DX, tur.shape[0] + DY
 drift = [(2, 1), (5, 3), (9, 5), (12, 7), (14, 8), (14, 8), (12, 7), (9, 5), (5, 3), (2, 1)]
 fr = [put(canvas(W, H), tf[k % 2], dx, H - tur.shape[0] - dy) for k, (dx, dy) in enumerate(drift)]
 fr += [put(canvas(W, H), tf[0], 0, H - tur.shape[0]), put(canvas(W, H), tf[1], 0, H - tur.shape[0])]
-save('tenant_turtle', fr, list(range(len(drift))) + [len(drift), len(drift) + 1] * (REST // 4), fps=3)
+save('tenant_turtle', fr, [len(drift), len(drift) + 1], fps=3)
+# Hand: the whole drift off and back; Talk: half of it, offended, and back; an item: nosing at it (paddles in place)
+react('tenant_turtle', list(range(len(drift))), [0, 1, 2, 2, 1, 0], [10, 11, 10, 11, 10, 11])
+import json
+json.dump(REACTIONS, open('sprites/tenant_reactions.json', 'w'), indent=2)
+print(f'sprites/tenant_reactions.json: {len(REACTIONS)} tenants')

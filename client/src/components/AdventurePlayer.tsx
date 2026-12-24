@@ -1,13 +1,18 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
+import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
-import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
+import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
-import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
+import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView } from './GameView';
-import { clickActionKey, isNextLineClick } from '../clickAction';
+import { BackBar, GameView } from './GameView';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { quickExitAllowed } from '../quickExit';
+import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
+import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
+import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
@@ -26,6 +31,7 @@ import { currentMusic } from '../engine/music';
 import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
+import { menuWaits } from '../dialogueHold';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
@@ -33,27 +39,31 @@ import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { captionDue, captionReadingMs, watchCaption } from '../captionTime';
-import { advanceWalk, walkFrame } from '../engine/walkStep';
+import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
-import { endBonusLine } from '../scoreLines';
+import { endBonusLine, secretToast, secretsTally } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, recordFinish, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
+import { keySkip } from '../coop/keySkip';
 import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } from '../coop/protocol';
 import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
 import { adventureHash, stateHash } from '../coop/stateHash';
 import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
+import { displayName } from '../coop/labels';
 import { CoopWaiting } from '../coop/CoopWaiting';
+import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
-import { heroMouthMoves, npcMouthNames, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
+import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
+import { uiSoundFile } from '../uiSound';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -64,7 +74,8 @@ interface AdventurePlayerProps {
   startPassword?: string;
   /** Play together (docs/STEAM.md → Part 3): this player hosts, or follows `hostId`'s game, from the start. */
   coop?: CoopSetup;
-  /** Offered in ☰ when this game can start hosting mid-game (the desktop app with Steam): a session, or null. */
+  /** ☰ Play together, offered when this game played alone can start hosting mid-game (the desktop app with Steam, or a
+   *  tabs lobby; App.tsx): the co-op setup the game switches to, kept as it is, or null. */
   startCoop?: () => Promise<CoopSetup | null>;
   /** What ☰'s Exit and the end card's Main menu say ("Back to the lobby" in a lobby game). */
   exitLabel?: string;
@@ -135,6 +146,12 @@ const styles: Record<string, CSSProperties> = {
     color: '#c0a030',
     letterSpacing: '2px',
   },
+  /** setting.secrets: the quiet toast as one is found (top centre, warm gold, gone in about 4 s) */
+  secretToast: {
+    position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: 54, padding: '7px 18px', borderRadius: '999px',
+    background: 'rgba(42,26,10,0.9)', border: '1px solid #d8b060', color: '#ffe9b0', fontSize: '14px', letterSpacing: '0.4px', fontStyle: 'italic',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.45)', pointerEvents: 'none', maxWidth: '90vw', textAlign: 'center', animation: 'ae-secret-toast 4.2s ease forwards',
+  } as React.CSSProperties,
   codeToast: {
     position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: 55, padding: '8px 18px', borderRadius: '4px',
     background: 'rgba(16,26,72,0.94)', border: '2px solid #9fb4ff', color: '#fff6d0', fontSize: '14px', letterSpacing: '0.5px',
@@ -387,6 +404,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return e && saveFits(adventure, e) ? e : null;
   })()).current;
   const engineRef = useRef<AdventureEngine>(null as unknown as AdventureEngine);
+  // the subtitle band's side, kept for as long as one line is up (subtitleBand.stickySide)
+  const lineSideRef = useRef<{ key: string; top: boolean } | null>(null);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -534,6 +553,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // The strip starts pinned open. Once it holds more than five items (a second column would grow over the room), it
   // folds itself to its tab while the mouse is away, unless the player pinned it open himself (tab click or I).
   const playerPinned = useRef(false);
+  const trayFoldRef = useRef(TRAY_FOLD_START);
   const overItems = useRef(false);
   const itemsCloseTimer = useRef(0);
   const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
@@ -1016,6 +1036,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // for the playthrough harness: it waits, like a player must, while a lock_input line holds the picture
   (window as unknown as Record<string, unknown>).__inputLocked = () => inputLockedRef.current;
   const lockTimer = useRef(0);
+  // Skip intro also skips the landing's locked lines (openingSkip.ts): set while that run goes on
+  const openingSkipRef = useRef<OpeningSkip | null>(null);
+  // every line the player must hear, by its words (voiced or not): is the line on screen one of them?
+  const lockLines = useRef<Set<string> | null>(null);
+  const stagingNow = () => engineRef.current.isStaging() || !!walkRef.current || !!exitRef.current;
+  const lockedLineNow = () => {
+    if (!lockLines.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.text === 'string') set.add(o.text);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(adventure);
+      lockLines.current = set;
+    }
+    return inputLockedRef.current || engineRef.current.getMessages().some((t) => lockLines.current!.has(t));
+  };
   const lockVoices = useRef<Set<string> | null>(null);
   const isLockVoice = useCallback((file: string) => {
     if (!lockVoices.current) {
@@ -1172,8 +1213,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     }
     const known = spokenVoices.current.get(file);
     if (known !== undefined) return known;
-    // a clip no line names (sounds.intro_voice): lip_sync "always" moves the mouth on it
-    return adventure.character?.lip_sync === 'always';
+    // a clip no line names: only sounds.intro_voice moves it (lip_sync "always"); never a death card's or a patrol's
+    return unnamedClipMoves(file, adventure.character, adventure.setting.sounds?.intro_voice);
   }, [adventure]);
   // Leaving the game (Main menu, a new adventure) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
@@ -1213,6 +1254,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const ended = () => { engineRef.current.voiceEnded(file); bump(); };
         audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); ended(); };
         audio.onerror = () => { if (locks) releaseLock(0); ended(); };
+        // Skip intro is skipping the landing's locked lines: this one is skipped within a tick, so it makes no sound
+        // (one said under a pose or a walk is heard until that ends: openingSkipStep waits for the staging)
+        if (locks && openingSkipRef.current && !stagingNow()) audio.muted = true;
         if (locks) {
           setInputLocked(true);
           releaseLock(30000);   // never stuck: a clip that never ends still lets go
@@ -1250,6 +1294,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // While a fade to black plays, the picture takes no clicks: the player can't see what he would click (asleep in
   // the bunk, a click in the dark walked him to the toilet before the morning came). The host refuses such commands.
   const darkUntilRef = useRef(0);
+  // the last fade to black (when it began) and when this screen first saw the game over: a game ended in the black
+  // keeps the black under its card (fadeCue.ts holdsBlack)
+  const fadeStartRef = useRef<{ at: number; fade: { down: number; hold: number; up: number } } | null>(null);
+  const overSeenRef = useRef<number | null>(null);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1267,7 +1315,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const cue = engine.takeScreenCue();
     if (cue) {
       setScreenCue(cue);
-      if (cue.fade) darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+      if (cue.fade) {
+        darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+        fadeStartRef.current = { at: performance.now(), fade: cue.fade };
+      }
     }
   }, [engine, playSound]);
   /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
@@ -1347,17 +1398,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, stopVoice]);
   // Esc, Space or Enter skips the line being said (before a close-up's own keys, which close it once all is said)
   const overlayKeysRef = useRef(false);
+  /** Co-op: a key's skip goes to the host (set where the co-op `send` is made); null alone. */
+  const coopSkipRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlayKeysRef.current || engine.isGameOver()) return;
       const t = e.target as HTMLElement;
       if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
-      if (skipTalk()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      // in co-op the key is a skip request to the host (coop/keySkip.ts), as a click on the floor is
+      if (keySkip(talkingNow(), coopSkipRef.current, () => skipTalk())) { e.preventDefault(); e.stopImmediatePropagation(); }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [engine, skipTalk]);
+  }, [engine, skipTalk, talkingNow]);
   // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
   (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
@@ -1438,13 +1492,21 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => { cancelAnimationFrame(r); clearTimeout(held); clearTimeout(done); clearTimeout(quiet); if (!finished) { camSeen.current.delete(camView); setEnterCam(null); } };
   }, [camView, cinematicUp, engine]);
   // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
-  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  // `out`: easing back out to the whole room (zoom 1), still drawn pushed in until its transition ends
+  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number; out?: boolean } | null>(null);
   const fxCamRaf = useRef(0);
+  const fxCamOut = useRef(0);
   useEffect(() => {
     const c = engine.takeCameraZoom();
     if (!c) return;
     const z = Math.max(1, c.zoom);
-    if (z === 1) { setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds } : f)); return; }
+    if (z === 1) {
+      setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds, out: true } : f));
+      clearTimeout(fxCamOut.current);
+      fxCamOut.current = window.setTimeout(() => setFxCam((f) => (f && f.out ? { ...f, out: false } : f)), c.seconds * 1000);
+      return;
+    }
+    clearTimeout(fxCamOut.current);
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
     const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
@@ -1453,7 +1515,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     cancelAnimationFrame(fxCamRaf.current);
     fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
   });
-  useEffect(() => () => cancelAnimationFrame(fxCamRaf.current), []);
+  useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); }, []);
   const fxCamUp = useRef(false);
   useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
     if (cinematicUp) { fxCamUp.current = true; return; }
@@ -1479,12 +1541,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     }
   });
 
+  // The verb nudge waits for the opening's lines too (a control hint is no use while clicks are held, and it sits
+  // where the caption box goes), then shows after 2.5 s with the controls free and nothing being said.
+  const nudgeLinesUp = lockedLineKey !== '';
   useEffect(() => {
-    if (nudgeMode) {
-      if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
-      const t = setTimeout(() => setNudgeReady(true), 2500);
-      return () => clearTimeout(t);
-    }
+    if (!nudgeMode) return;
+    if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || inputLocked || nudgeLinesUp || nudgeReady) return;
+    const t = setTimeout(() => setNudgeReady(true), 2500);
+    return () => clearTimeout(t);
+  }, [nudgeMode, gateWaiting, showIntro, wakeBlack, standupSet, standingUp, inputLocked, nudgeLinesUp, nudgeReady]);
+  useEffect(() => {
+    if (nudgeMode) return;
     if (gateWaiting || showIntro || wakeBlack || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
@@ -1517,6 +1584,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     prevScore.current = sc;
   });
 
+  // setting.secrets: a secret just found gets a soft chime and a quiet toast, and is remembered across plays (the
+  // card's "Secrets found"); co-op guests find it as their engine replays the host's commands, so every screen shows it
+  const [secretShown, setSecretShown] = useState<{ key: number; text: string } | null>(null);
+  useEffect(() => {
+    const found = engine.takeFoundSecrets();
+    if (!found.length) return;
+    if (!dev.isDev) recordSecrets(adventure.metadata.id, found.map((x) => x.id));
+    const last = found[found.length - 1];
+    setSecretShown({ key: Date.now(), text: secretToast(adventure.setting, last.title, last.points) });
+    const named = last.sound ?? adventure.setting.sounds?.secret;
+    const chime = named ? adventure.setting.sounds?.[named] ?? named : null;
+    if (chime) playSound(chime);
+    else if (!muted) { try { const a = new Audio(uiSoundFile('begin')); a.volume = 0.35; void a.play().catch(() => {}); } catch { /* no audio */ } }
+  });
+  useEffect(() => { if (!secretShown) return; const t = window.setTimeout(() => setSecretShown(null), 4300); return () => window.clearTimeout(t); }, [secretShown]);
+
   const prevItemCount = useRef(-1);
   const prevBegun = useRef(false);
   useEffect(() => {
@@ -1535,9 +1618,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     prevItemCount.current = count;
   });
 
+  /** Has an action of the player's run yet this game? Until it has, a locked moment is the opening's, which holds a
+   *  click on a thing and answers it after (heldClick.ts `thingClickIsEmpty`). */
+  const playerActedRef = useRef(false);
   /** Run an interaction now (also used when a walk arrives). */
   const runInteraction = useCallback(
     (objectId: string, verb: string, itemId?: string) => {
+      playerActedRef.current = true;
       if (!engine.isGameOver()) undoRef.current = engine.snapshot();
       const invBefore = new Set(engine.getInventory().map((i) => i.id));
       if (verb === 'use_item' && itemId) engine.interact(objectId, 'use_item', itemId);
@@ -1558,7 +1645,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, bump, playPendingSounds, playSound, adventure, tutorialEvent],
   );
-  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing }) => void>(() => {});
+  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing; fade_out?: number }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
   /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
    *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
@@ -1597,13 +1684,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkTime: number;
     lastFrame: number;
     shown: number;
-    /** A traverse: fixed route, fixed speed, no footsteps, and clicks are ignored until it ends. */
+    /** A traverse: fixed route, fixed speed, no footsteps; a click on a thing waits until it ends (`held`). */
     locked?: boolean;
+    /** The last click on a thing made during a locked walk, played as it ends (heldClick.ts). */
+    held?: HeldClick | null;
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
     /** A traverse's `route_facing`: the way he faces the whole route (backing down a bank), not the way it runs. */
     routeFacing?: Facing;
+    /** A traverse's `fade_out`: seconds he fades out over at the end of the route (out through a doorway). */
+    fadeOut?: number;
     /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
      *  the host's moment on every screen; `done` once it has. */
     gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
@@ -1692,7 +1783,25 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       // `then`, his talk_facing for a line said on the way) is the engine's too: the drawing only lets him go. It
       // never writes the engine here: this is the animation's own clock, and in co-op a state change at one
       // screen's moment (not the host's) left the games apart, for good once the game was over
-      walkRef.current = null; setPose(null); bump();
+      walkRef.current = null;
+      if (job.fadeOut) {
+        // faded out: he stays unseen at the end until the engine hides him (hide_at_end lands on its own clock, a
+        // frame or two either side of this one), the room changes or a new walk takes over; never a flash of him
+        const held: Partial<CharacterPlacement> = { opacity: 0 };
+        setPose(held);
+        const until = performance.now() + 3000;
+        const release = () => {
+          if (poseRef.current !== held) return;
+          const e = engineRef.current;
+          if (e.isHiding() || e.isGameOver() || e.getCurrentView().id !== job.viewId || performance.now() > until) { setPose(null); bump(); return; }
+          window.setTimeout(release, 100);
+        };
+        window.setTimeout(release, 100);
+        bump();
+        return;
+      }
+      setPose(null); bump();
+      if (job.held) playHeld(job.held);
       return;
     }
     if (job.gate) {
@@ -1711,6 +1820,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     arriveRef.current(job);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, bump, adventure]);
+  /** A click held through a locked walk (heldClick.ts): played once the walk has ended and the input is free. */
+  const objectClickRef = useRef<(objectId: string, as?: { verb: string; item?: string }) => void>(() => {});
+  // the click held through a staged moment (only the latest one: a newer click replaces it)
+  const stagedHeldRef = useRef<HeldClick | null>(null);
+  const playHeld = (held: HeldClick) => {
+    if (held.staged && stagedHeldRef.current !== held) return;   // replaced by a newer click
+    const e = engineRef.current;
+    const w = walkRef.current;
+    const turn = heldClickTurn(held, {
+      viewId: e.getCurrentView().id, gameOver: e.isGameOver(), inputLocked: inputLockedRef.current,
+      overlay: !!(e.getDialogue() || e.getActiveWidget()), coop: !!coopRef.current,
+      walking: !w ? 'none' : w.locked ? 'scripted' : 'player', ms: performance.now(),
+      staged: e.isLockedMoment() || e.isStaging(),
+    });
+    if (held.staged && turn !== 'wait') stagedHeldRef.current = null;
+    if (turn === 'run') objectClickRef.current(held.objectId, { verb: held.verb, item: held.item });
+    else if (turn === 'wait') {
+      if (w?.locked && !held.staged) { w.held = held; return; }      // another crossing follows: it plays as that one ends
+      window.setTimeout(() => playHeld(held), 120);
+    }
+  };
   /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
   const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
     const end = job.path[job.path.length - 1];
@@ -1791,7 +1921,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const { pt, leg } = pointAlong(job.path, shownAt);
     const a = job.path[Math.max(0, leg - 1)], b = job.path[Math.max(1, leg)] ?? a;
     const facing = job.routeFacing ?? resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
-    setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame });
+    // a traverse's fade_out: drawn on top of the room the whole way, fading over its last seconds (no occluder cuts him)
+    const opacity = job.fadeOut ? fadeOutOpacity(pathLength(job.path) - shownAt, speed, job.fadeOut) : undefined;
+    setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame, ...(opacity !== undefined ? { opacity } : {}) });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, adventure, finishWalk, muted]);
@@ -1907,6 +2039,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
       speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
+      ...(route.fade_out ? { fadeOut: route.fade_out } : {}),
     };
     walkRef.current = job;
     setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
@@ -1965,7 +2098,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
-    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
     return { own, action, next };
   };
 
@@ -1973,13 +2106,49 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
     (objectId: string, as?: { verb: string; item?: string }) => {
       const stamp = coopStampRef.current;
+      // A click on the hero himself while a staged moment plays or a scripted walk carries him is a click on nothing:
+      // it skips the line and is never held to be answered after (the Marguerite's round 18: her own Look said over
+      // the climax's last line). heldClick.ts `heroClickIsEmpty`.
+      if (!stamp && !as && heroClickIsEmpty({ objectId, heroObject: engine.getCharacterPlacement()?.object_id,
+        locked: engine.isLockedMoment(), walkLocked: !!walkRef.current?.locked, coop: !!coopRef.current })) {
+        skipTalk(true);
+        return;
+      }
       if (walkRef.current?.locked) {
-        if (!stamp) return;   // he's mid-crossing: hands full
+        if (!stamp) {
+          // he's mid-crossing, hands full: the click is held and played as the crossing ends (heldClick.ts)
+          walkRef.current.held = {
+            objectId, verb: as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb,
+            item: as ? as.item : selectedItem ?? undefined, viewId: engine.getCurrentView().id, at: performance.now(),
+          };
+          return;
+        }
         finishWalk(walkRef.current);   // co-op: he is across on the screen this command came from
       }
       const itemId = as ? as.item : selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       const cursorVerb = as ? as.verb : activeVerb;
+      // A staged moment still playing (an opening's lines said sitting down, engine.isLockedMoment()): a click that
+      // would move him is held and played once the moment is over, never run in a pause between its lines (heldClick.ts)
+      if (!stamp && !coopRef.current && engine.isLockedMoment()) {
+        // a click on a thing mid-moment only skips the line: never answered after it, with a line gone stale (round 19).
+        // A way out is still held; so is anything in the opening, before the player's first action (heldClick.ts)
+        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening: !playerActedRef.current || prologueRef.current.active,
+          exit: engine.isExit(objectId) && verb !== 'look' && verb !== 'talk' && !itemId })) {
+          skipTalk(true);
+          return;
+        }
+        const from = drawnAt() ?? undefined;
+        const movesHero = walkableNow() && !engine.actsInPlace(objectId, verb, itemId)
+          && (verb === 'look' ? !!engine.getLookApproach(objectId, from) : verb === 'talk' ? !!engine.getTalkApproach(objectId, from) : true);
+        if (holdsForMoment({ locked: true, coop: false, verb, movesHero })) {
+          const held: HeldClick = { objectId, verb: as ? as.verb : verb === 'use_item' ? activeVerb : verb, item: itemId,
+            viewId: engine.getCurrentView().id, at: performance.now(), staged: true };
+          stagedHeldRef.current = held;
+          playHeld(held);
+          return;
+        }
+      }
       const plan = clickPlanRef.current(objectId, verb, itemId);
       const { own, action } = plan;
       // A try that only gets a line keeps the item in hand, to try on the next thing (as the classic games did); a use
@@ -2045,11 +2214,60 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, finishWalk, prologueActive, adventure, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
   );
+  objectClickRef.current = handleObjectClick;
 
 
+  /** A double-click on a way out leaves at once (setting.quick_exit; quickExit.ts): the walk to it is skipped and its
+   *  Move runs, once, from the spot the walk would have ended on, through the walk's own arrival, so the game is in
+   *  the very state a walk would have left it in (his spot, the floor zone under it, then the interaction). A single
+   *  player's game only: in a shared game the walk's end is the host's to time. */
+  const handleObjectDoubleClick = useCallback((objectId: string) => {
+    const first = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
+    const pending = walkRef.current?.pending;
+    const patrols = adventure.patrols ?? [];
+    const ok = quickExitAllowed({
+      setting: adventure.setting.quick_exit, view: engine.getCurrentView().quick_exit,
+      isExit: engine.isExit(objectId), hasItem: !!selectedItem, hiding: engine.isHiding() || !!exitRef.current,
+      patrolNear: patrols.length > 0 && engine.conditionsHold([{ type: 'any_of', conditions: patrols.map((p) => ({ type: 'patrol_near', patrol: p.id })) }] as Condition[]),
+      locked: !!walkRef.current?.locked || inputLockedRef.current || (!coopRef.current && engine.isLockedMoment()), gameOver: engine.isGameOver(), coop: !!coopRef.current,
+      verb: first, pendingHere: !!pending && pending.objectId === objectId && pending.verb === 'move' && !walkRef.current?.done,
+    });
+    if (!ok || engine.getDialogue() || engine.getActiveWidget()) return;
+    cutTalk(clickActionKey({ objectId, verb: 'move' }));
+    const approach = walkableNow() && !engine.actsInPlace(objectId, 'move') ? engine.getApproach(objectId) : null;
+    if (!approach) {
+      // no floor here (or done in place): nothing to skip. Move was not the first click's verb, so it has not run.
+      if (first !== 'move') runInteraction(objectId, 'move');
+      return;
+    }
+    startWalk(approach, { objectId, verb: 'move' }, approach.facing);
+    const job = walkRef.current;
+    if (job && !job.done && job.pending?.objectId === objectId) arriveRef.current(job);
+    bump();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, adventure, activeVerb, selectedItem, walkableNow, startWalk, runInteraction, cutTalk, bump]);
+
+  /** Does a click here, on no thing, walk him there? (clickAction.ts `emptyClickWalks`: Move always, any other verb
+   *  on open floor.) The same answer on every screen's own click; the walk itself is the host-ordered `walk`. */
+  const emptyWalks = (point?: { x: number; y: number }): boolean => {
+    const area = point ? walkableNow() : null;
+    if (!point || !area) return false;
+    const plain = activeVerb === 'move' || activeVerb === 'auto';
+    return emptyClickWalks({
+      verb: activeVerb, hasItem: !!selectedItem, walkable: true, floorClick: adventure.setting.floor_click,
+      onFloor: plain || isOnFloor(area, point), talking: !plain && talkingNow(), onSelf: !plain && onCharacter(point),
+    });
+  };
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
-    if (!selectedItem) markVerbUsed(activeVerb);
-    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+    // A staged moment still playing (an opening's lines said sitting down, a climax): a click on the floor, the water
+    // or the hero only skips the line being said. It never walks him off mid-scene, and never answers with a line of
+    // its own between the moment's lines (the Marguerite's round 17: "Water, and the light moving in it." six times
+    // over STOP, W-H-O and MARCHAND). heldClick.ts `momentHoldsClick`.
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
+    // a floor click under Look, Hand or Talk is a walk, not a use of that verb (the badge's count stays honest)
+    const walks = emptyWalks(point);
+    if (!selectedItem && (!walks || activeVerb === 'move' || activeVerb === 'auto')) markVerbUsed(activeVerb);
+    if (point && walks) {
       cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);
       bump();
@@ -2111,7 +2329,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk, playPendingSounds]);
+  }, [engine, adventure, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk, playPendingSounds, talkingNow]);
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
@@ -2187,6 +2405,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, bump, playPendingSounds, playSound, adventure, cutTalk]);
   const handleItemSelect = useCallback(
     (itemId: string) => {
+      // a staged moment: an item may be taken in hand, but nothing is said or combined over its lines
+      const held = momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current });
+      if (held && selectedItem !== itemId) { setSelectedItem(itemId); return; }
       if (selectedItem && selectedItem !== itemId) {
         combineNow(selectedItem, itemId);
       } else if (selectedItem === itemId) {
@@ -2206,13 +2427,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const handleItemExamine = useCallback(
     (itemId: string) => {
+      if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
       cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
       takeMoves();
       bump();
     },
-    [engine, bump, playPendingSounds, cutTalk],
+    [engine, bump, playPendingSounds, cutTalk, skipTalk],
   );
 
   // A click on the subtitle skips the line being said (the next line of the chain comes), else puts it away
@@ -2327,6 +2549,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, bump, playSound, adventure]);
 
   const handleHint = useCallback(() => {
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     tutorialEvent('hint_used');
     const hint = engine.askHint();
     if (hint) {
@@ -2336,7 +2559,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       engine.showMessage('No hints available for this room.');
     }
     bump();
-  }, [engine, bump, tutorialEvent, playPendingSounds]);
+  }, [engine, bump, tutorialEvent, playPendingSounds, skipTalk]);
 
   const handleDevViewChange = useCallback(
     (viewId: string) => {
@@ -2368,6 +2591,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const asked = engine.getDialogue()?.voice;
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
+      // the answer's lines are the choice's, not the click that opened the talk: the same Talk again while they are
+      // said is a new conversation, never "next line" (the independent panel's round 24: a second Talk on Preacher,
+      // Shoes or the pipe did nothing, with a real mouse, until his answer had ended)
+      lastAction.current = CHOICE_ACTION;
       playPendingSounds();
       takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
@@ -2397,6 +2624,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       clickPointRef.current = f ? { x: f.x, y: f.y } : null;
       lastAction.current = '';
       handleObjectClick(objectId, { verb, item });
+      return true;
+    },
+    // a click on no thing at a point (the floor, the water, or the hero himself): what an impatient player's click does
+    __playerEmptyClick: (x: number, y: number): boolean => {
+      if (walkRef.current?.locked) return false;
+      handleEmptyClick({ x, y });
       return true;
     },
     __playerCombine: (a: string, b: string) => combineNow(a, b),
@@ -2466,12 +2699,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** setting.actions: a HUD button (hold your breath and listen). */
   const handleAction = useCallback((id: string) => {
     if (walkRef.current?.locked) return;
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     undoRef.current = engine.snapshot();
     engine.runAction(id);
     playPendingSounds();
     takeMoves();
     bump();
-  }, [engine, bump, playPendingSounds]);
+  }, [engine, bump, playPendingSounds, skipTalk]);
   // an action's key (setting.actions[].key): runs it only while its button is on screen, so the same rules decide
   // (its `when`, no cinematic, no end card); onActionUI goes through co-op like a click
   const actionUIRef = useRef<(id: string) => void>(() => {});
@@ -2581,8 +2815,39 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
    *  prologue keeps its own skip button), else straight to the start (introSkipLands). */
   const skipIntro = useCallback(() => {
     if (introSkipLands(!!(prologueActive && prologue)) === 'prologue') handleIntroComplete(true);
-    else skipPrologue();
+    else { openingSkipRef.current = startOpeningSkip(performance.now()); setOpeningSkipping(true); skipPrologue(); }
   }, [prologueActive, prologue, handleIntroComplete, skipPrologue]);
+  // Skip intro also skips the lines the landing locks input for (the player asked to skip; a single player's game
+  // only: a shared game's opening has no Skip). Each is skipped as his own click would skip it (skipTalk →
+  // engine.skipLine): never an effect, and a beat waiting on the voice goes on as if the clip had ended, so the game
+  // ends up exactly where it would have. It stops at the first line that doesn't lock input, when nothing is staged
+  // any more, when the player clicks or presses a key, or after 45 s.
+  const [openingSkipping, setOpeningSkipping] = useState(false);
+  const skipTalkRef = useRef(skipTalk);
+  skipTalkRef.current = skipTalk;
+  useEffect(() => {
+    if (!openingSkipping) return;
+    const startedAt = performance.now();
+    let took = false;
+    const stop = () => { openingSkipRef.current = null; setOpeningSkipping(false); };
+    const mine = (e: Event) => { if (e.isTrusted && performance.now() - startedAt > 400 && !(e as KeyboardEvent).repeat) took = true; };
+    window.addEventListener('pointerdown', mine, true);
+    window.addEventListener('keydown', mine, true);
+    const t = window.setInterval(() => {
+      const s = openingSkipRef.current;
+      const e = engineRef.current;
+      if (!s) { stop(); return; }
+      const step = openingSkipStep(s, performance.now(), {
+        talking: talkingNow(), lockedLine: lockedLineNow(),
+        busy: e.isBusy({ lines: false }) || !!walkRef.current || !!exitRef.current || openingBusyRef.current || inputLockedRef.current,
+        staging: stagingNow(), over: took || e.isGameOver() || !!coopRef.current,
+      });
+      if (step === 'skip') skipTalkRef.current(false);
+      else if (step === 'done') stop();
+    }, 60);
+    return () => { window.clearInterval(t); window.removeEventListener('pointerdown', mine, true); window.removeEventListener('keydown', mine, true); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingSkipping]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -2815,6 +3080,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [endKey, gameOverResult?.sound, adventure, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
+  // full screen: a conversation's menu waits while its own speaker's caption is still up (dialogueHold.ts)
+  const menuHeld = !!dialogue && fullscreen && menuWaits(dialogue.portrait,
+    engine.getMessages().map((m) => ({ portrait: engine.getPortrait(m), speaker: engine.getSpeaker(m) })));
   const activeWidget = engine.getActiveWidget();
   // the line beside an open widget fits the room left of its panel as drawn (a keypad with its reference beside the
   // keys is wider than a plain one), so it never runs over the panel's edge
@@ -3124,8 +3392,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     send({ k: 'click', obj: objectId, verb, ...(itemId ? { item: itemId } : {}), ...(pt ? { x: Math.round(pt.x), y: Math.round(pt.y) } : {}) });
   } : handleObjectClick;
   const onEmptyClickUI = coopOn ? (point?: { x: number; y: number }) => {
-    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
-      markVerbUsed(activeVerb);
+    if (point && emptyWalks(point)) {
+      if (activeVerb === 'move' || activeVerb === 'auto') markVerbUsed(activeVerb);
       send({ k: 'walk', x: Math.round(point.x), y: Math.round(point.y) });
       return;
     }
@@ -3150,6 +3418,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   actionUIRef.current = onActionUI;
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
+  coopSkipRef.current = coopOn ? () => send({ k: 'skip' }) : null;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
   const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key, cursorSet.id) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
@@ -3196,13 +3465,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [gateWaiting, coopOn]);
   const coopOverlay = coopOn ? (
     <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
-      itemName={(id) => { const it = adventure.items?.find((i) => i.id === id); return AdventureEngine.inLine(it?.name ?? id, it?.name_in_line); }}
+      itemName={(id) => displayName(id, adventure.items?.find((i) => i.id === id))}
       itemIcon={(id) => { const f = adventure.items?.find((i) => i.id === id)?.icon_file; return f ? resolveAsset(adventure.metadata.id, f) : null; }}
-      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: AdventureEngine.inLine(o.name ?? id, o.name_in_line), smart: engine.smartVerb(o.id) } : null; }} />
+      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: displayName(o.id, o), smart: engine.smartVerb(o.id) } : null; }}
+      suggesting={suggestions.filter((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose').map((x) => x.by)} />
   ) : null;
   const suggestHelp = {
-    itemName: (id: string) => { const it = adventure.items?.find((i) => i.id === id); return AdventureEngine.inLine(it?.name ?? id, it?.name_in_line); },
-    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: AdventureEngine.inLine(o.name ?? id, o.name_in_line), smart: engineRef.current.smartVerb(o.id) } : null; },
+    itemName: (id: string) => displayName(id, adventure.items?.find((i) => i.id === id)),
+    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: displayName(o.id, o), smart: engineRef.current.smartVerb(o.id) } : null; },
     choice: (i: number) => engineRef.current.getDialogue()?.choices[i]?.label ?? null,
     key: (i: number) => { const w = engineRef.current.getActiveWidget(); const k = w?.widget_type === 'keypad' ? keypadKeys(w)[i] : undefined; return k ? (k.label ?? k.value) : null; },
     action: (id: string) => engineRef.current.getActions().find((a) => a.id === id)?.label ?? null,
@@ -3218,6 +3488,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => window.clearTimeout(t);
   }, [suggestions]);
   useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
+  // A staged moment (a climax, a finale told on screen) folds the item tray to its tab, and pins it again after if it
+  // was pinned (trayFold.ts; the Marguerite's round 18: the open tray covered Sully and the launch)
+  const momentNow = engine.isLockedMoment();
+  useEffect(() => {
+    const t = trayFoldTurn(trayFoldRef.current, { locked: momentNow, pinned: itemsPinned });
+    trayFoldRef.current = t.next;
+    if (t.act === 'fold') { clearTimeout(itemsCloseTimer.current); setItemsOpen(false); setItemsPinned(false); }
+    else if (t.act === 'repin') setItemsPinned(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [momentNow]);
   const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
   const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
   const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)
@@ -3303,6 +3583,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
+      {secretShown && !gameOverResult && (<>
+        <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
+        <div key={secretShown.key} data-secret-toast role="status" style={styles.secretToast}>✦ {secretShown.text}</div>
+      </>)}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
@@ -3338,11 +3622,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(adventure.metadata.id, l))}
           onClose={onCloseupDismissUI}
           lineShowing={engine.getMessages().length > 0}
+          pixelArt={adventure.setting.pixel_art}
         />
       )}
 
       {/* Dialogue choice overlay */}
-      {dialogue && (
+      {dialogue && !menuHeld && (
         <DialogueOverlay
           prompt={dialogue.prompt}
           choices={dialogue.choices}
@@ -3394,6 +3679,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
 
       {/* Game over: the end screen (components/EndScreen.tsx) */}
+      {/* ☰ Play together on its way, or why it couldn't open (a game still played alone) */}
+      {!coopOn && !coop && coopStatus.text && (
+        <div data-coop-status role="status" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 2700, background: 'rgba(20,14,8,0.82)',
+          border: '1px solid rgba(200,160,90,0.55)', borderRadius: 8, padding: '5px 10px', font: '600 12px/1.2 system-ui, sans-serif',
+          color: coopStatus.ok ? '#bfe3a6' : '#ffb0a0' }}>{coopStatus.text}</div>
+      )}
       {(coopOn || (coop && coopStatus.text)) && (
         <CoopChip players={coopOn ? coopPlayers : []} mySlot={coopSlot} status={coopStatus.text} statusOk={coopStatus.ok}
           role={coop?.role ?? 'host'} onInvite={coopOn ? coop?.onInvite : undefined}
@@ -3412,6 +3703,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           adventureId={adventure.metadata.id}
           scoreLine={(adventure.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
           bonusLine={bonusText(gameOverResult.won)}
+          secrets={gameOverResult.won ? secretsTally(adventure.setting, engine.getSecretsFound()) : null}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}
@@ -3477,13 +3769,29 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </button>
           )}
           {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
-          {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+          {/* a game played alone turns into a lobby game this player hosts, the game kept as it is (coop/hostMidGame.ts) */}
+          {startCoop && !coop && !cinematicUp && !prologueActive && !openingBusyRef.current && !engine.isGameOver() && (
             <button data-coop-start style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => {
                 setHudMenuOpen(false);
                 setCoopStatus({ text: 'Opening a game for friends…', ok: true });
-                void startCoop().then((c) => { if (c) setCoop(c); else setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }); },
-                  () => setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }));
+                const failed = (text = "Couldn't open the game to friends (is Steam running?).") => {
+                  setCoopStatus({ text, ok: false });
+                  window.setTimeout(() => setCoopStatus((st) => (st.text === text ? { text: '', ok: true } : st)), 6000);
+                };
+                // at rest, as a co-op host checks its state, and best with no timed work left at all (a moment's
+                // wait); a plain timer still due (a kettle in a minute) may stay: the engine announces it when it runs,
+                // and a friend who joined before then takes the host's state once
+                const settled = () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current && !engineRef.current.isGameOver();
+                const idle = () => settled() && !engineRef.current.isBusy({ lines: false });
+                void whenSettled(idle, { timeoutMs: 2000 }).then((clean) => clean || whenSettled(settled)).then((ok) => {
+                  if (!ok) { failed('Busy right now. Try Play together again in a moment.'); return; }
+                  return startCoop().then((c) => {
+                    if (!c) { failed(); return; }
+                    setCoop(c);
+                    noteRef.current(c.onInvite ? 'Friends you invite join this game as it is.' : 'Friends who join the lobby join this game as it is.');
+                  });
+                }).catch(() => failed());
               }}>
               Play together
             </button>
@@ -3626,8 +3934,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           walkthroughHighlights={walkthroughHighlights}
           onObjectClick={onObjectClickUI}
           onEmptyClick={onEmptyClickUI}
+          onObjectDoubleClick={coopOn ? undefined : handleObjectDoubleClick}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(adventure.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           onPointerWorld={onPointerWorld}
@@ -3638,8 +3946,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
-          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in
-          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && fxCam.z > 1)}
+          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
+          // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
+          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          heroBox={adventure.setting.exit_hints ? heroBox() : null}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
@@ -3647,10 +3957,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         </div>
         </div>
-        {screenCue?.fade && !engine.isGameOver() && (() => {
-          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
-          const f = screenCue.fade, total = f.down + f.hold + f.up;
-          const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
+        {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
+        {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
+        {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
+          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black);
+          // it plays out over a game that has just ended, so a card staged in the black comes in the black (fadeCue.ts)
+          const { total, a, b } = fadeStops(screenCue.fade);
           return (
             <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30,
               background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}
@@ -3658,6 +3970,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
               onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
+            </div>
+          );
+        })()}
+        {(() => {
+          // a game that ended in a fade's black keeps it under the card (round 25: the room came back up behind it)
+          if (!engine.isGameOver()) { overSeenRef.current = null; return null; }
+          if (overSeenRef.current === null) overSeenRef.current = performance.now();
+          const f = fadeStartRef.current;
+          const held = f ? holdsBlack(f.fade, f.at, overSeenRef.current) : null;
+          if (!held) return null;
+          return (
+            <div data-fade-held aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#000', pointerEvents: 'none',
+              opacity: held.fadeIn > 0 ? 0 : 1, animation: held.fadeIn > 0 ? `kq-fade-held ${held.fadeIn}s linear forwards` : undefined }}>
+              <style>{'@keyframes kq-fade-held { from { opacity: 0 } to { opacity: 1 } }'}</style>
             </div>
           );
         })()}
@@ -3672,7 +3998,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
@@ -3817,12 +4143,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const wrapped = wrappedLineCount(shownLines, 960 * stageScale * 0.6 - 1.6 * fsLine, fsLine);
     return bandAvoids(avoid, bandTopFraction(wrapped + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
   })();
-  const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
+  const linesUp = hasLine && !activeWidget && (linesAvoid || engine.getCurrentView().subtitle_position === 'top'
+    || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
   const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
-  const linesTop = linesUp || !!portraitAt?.top;
+  // chosen once per line: a pose ending or the hero moving mid-line never sends the box to the other edge
+  const lineSide = stickySide(lineSideRef.current, hasLine && !activeWidget ? shownLines.join('\u0001') : '', linesUp || !!portraitAt?.top);
+  lineSideRef.current = lineSide;
+  const linesTop = lineSide.top;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -3955,7 +4285,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               </button>
               {controlsOpen && (
                 <div data-controls-list style={{ ...styles.fsMenuNote, marginTop: 8, maxWidth: 260, display: 'grid', gap: 4 }}>
-                  <div><b>Click</b>: do it with the verb your cursor shows</div>
+                  <div><b>Click</b> a thing: do it with the verb your cursor shows</div>
+                  <div><b>Click</b> the floor: walk there, whichever verb is up</div>
+                  {adventure.setting.quick_exit !== false && !coopOn && <div><b>Double-click</b> a way out: leave at once</div>}
                   <div><b>Right-click</b>, the <b>wheel</b>, <b>{simpleVerbs ? '1-5' : '1-4'}</b> or a click on the verb chip: change verb ({simpleVerbs ? 'Auto, ' : ''}Look, Move, Hand, Talk)</div>
                   <div><b>Right-click</b> with an item in hand: put it away</div>
                   <div><b>Click</b>, <b>Esc</b>, <b>Space</b> or <b>Enter</b>: skip the line being said</div>

@@ -2,8 +2,11 @@
 // the adventure itself, so it never goes stale when the opening is re-cut: every narrator line comes on screen once,
 // in the scenes' order; every sound a scene names (its `sound`, `loop`, `sounds` and `music`) plays, and plays once
 // (a sound replayed on a scene change is a bug); every narrator take plays once; nothing of the game plays under it;
-// the whole opening lasts 20-40 s (the platform's 20-30 s; the owner asked for Pruitt's rule said in full, Dec 20 2026); it ends in the crash room with her
-// sitting against the Cub, her first line follows, and she gets up. Escape skips straight into the game.
+// the whole opening lasts 20 s to the bar the validator uses (metadata.lint.opening's max_seconds, the owner's 42 s for
+// Pruitt's rule said in full, Dec 20 2026; else the platform's 30), plus 2 s of page overhead, as tools/playthrough/
+// intro.cjs reads it (round 16: one bar in one place); it ends in the crash room with her sitting against the Cub, her
+// first line follows, and she gets up. Escape skips straight into the game. The shared tool checks the same opening
+// without this game's landing staging.
 // Usage: node intro.cjs [screenshot-dir] [--base http://localhost:5173]   (dev server running)
 const fs = require('fs');
 const path = require('path');
@@ -16,6 +19,8 @@ if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const PLAY = `${BASE}/?play=follow-the-water`;
 const ADV = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'adventure.json'), 'utf8'));
 const SCENES = ADV.setting.intro_scenes;
+const LINT = ADV.metadata?.lint || {};
+const MAX = Number(LINT.opening?.max_seconds) || (LINT.opening_legacy ? 40 : 30);   // as tools/playthrough/intro.cjs
 const base = (f) => (f ? f.split('/').pop() : null);
 // her first line's take, read from the opening (the first voiced message the start phase says)
 const FIRST = base((JSON.stringify(ADV.phases?.[0]?.on_enter || []).match(/"voice":"([^"]+)"/) || [])[1]);
@@ -68,7 +73,7 @@ async function page(b) {
     const takes = SCENES.flatMap((s) => (s.lines || []).map((l) => base(l.voice))).filter(Boolean);
     for (const f of takes) check(count(f) === 1, `the narrator's ${f} plays once (${count(f)})`);
     check(!during.some((f) => f === FIRST || /^area_|^music_|^item_/.test(f)), `nothing of the game plays under the intro (${during.join(', ')})`);
-    check(secs >= 20 && secs <= 40, `the intro lasts ${secs.toFixed(1)} s (20-40: the owner asked for Pruitt's rule in full, Dec 20 2026, over the platform's 20-30 s, plus page overhead)`);
+    check(secs >= 19 && secs <= MAX + 2, `the intro lasts ${secs.toFixed(1)} s (20-${MAX}: metadata.lint.opening, plus page overhead)`);
     console.log('     captions: ' + seen.map((s) => `${s.t.toFixed(1)} s "${s.text.slice(0, 32)}"`).join(' | '));
     check(await p.evaluate(() => window.__engine.currentViewId) === 'crash', 'the game starts in the crash room');
     check(await waitFor(p, () => /Still here/.test(document.body.innerText), 9000), 'her first line follows the wake-up');

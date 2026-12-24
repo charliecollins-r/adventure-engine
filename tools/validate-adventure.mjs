@@ -480,7 +480,9 @@ for (const o of s.objects) {
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
   // object.enter / object.leave: a creature coming in and going off (presentation only; tools/lint/comings.mjs)
   if (o.enter !== undefined || o.leave !== undefined) {
-    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); });
+    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); },
+      (id) => s.objects.find((x) => x.id === id),
+      (a, b) => (s.views || []).some((v) => (v.objects || []).includes(a) && (v.objects || []).includes(b)));
     errors.push(...c.errors); warnings.push(...c.warnings);
     if (Array.isArray(o.enter?.when)) conds(o.enter.when, `object ${o.id} enter when`);
   }
@@ -992,6 +994,10 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
       // a spot used from a floor variant (a ledge up a ladder, the boots' floor) is on that floor
       const onVariant = (q) => (v.walk_area_variants || []).some((vr) => vr && vr.walk_area && W.isOnFloor(vr.walk_area, q));
       if (o.walk_to && !W.isOnFloor(wa, o.walk_to) && !onVariant(o.walk_to)) errors.push(`object ${id}: walk_to (${o.walk_to.x}, ${o.walk_to.y}) is not on the floor of ${v.id}`);
+      for (const wv of o.walk_to_variants || []) {
+        const q = wv?.walk_to;
+        if (q && !W.isOnFloor(wa, q) && !onVariant(q)) errors.push(`object ${id}: a walk_to_variants spot (${q.x}, ${q.y}) is not on any floor of ${v.id}`);
+      }
       const ap = eng.getApproach(id); if (!ap) continue;
       const path = W.findPath(wa, start, ap); const end = path[path.length - 1];
       if (Math.hypot(end.x - ap.x, end.y - ap.y) > 0.5) warnings.push(`object ${id}: its stand point (${Math.round(ap.x)}, ${Math.round(ap.y)}) can't be reached from the start spot in ${v.id}`);

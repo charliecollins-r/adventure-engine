@@ -1,0 +1,16 @@
+{
+ "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line and the death card (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/death_well_thats_one_way_to_get_a_flame.mp3",
+   "clip": "death_well_thats_one_way_to_get_a_flame",
+   "text": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you."
+  },
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn."
+  }
+ ]
+}

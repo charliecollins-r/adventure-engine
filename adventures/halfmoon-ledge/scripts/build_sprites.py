@@ -31,7 +31,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/keeper_doze.png   3 columns on one cell, lined up on the chair: asleep at the table, sitting up, the chair
                               alone; its sidecar's anchor is where it stands (his hands on the tabletop), the painted
                               dish cut out of every frame so it stays in front of the chair's back leg
-    sprites/cat_loaf.png, cat_eat.png, cat_leap.png
+    sprites/cat_loaf.png, cat_leap.png, raw/cat_eat.png (the eating frames build_reactions.py plays once)
+    items/warm_kipper.png     the kipper's icon a shade browner under three wisps of steam, drawn in code
     sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
                               icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
                               with the kipper painted out)
@@ -363,10 +364,46 @@ def kneel_sheet(name, kneel_cell, items=(None, None), anchor='centre', mirror=Fa
     save([S.mirror(c) for c in kc] if mirror else kc, name, frame_rate=3, loop=False)
     return kc, KW, KH, hp2
 
+# the pour (round 23, the panel: the spout ended on the brass ring under the lens door, outside the glass): the can's
+# drawn spout, which ran out level and down past the burner, is taken off and a goose-neck spout drawn from the can's
+# shoulder up into the open lens door to the font's filler (FONT_FILL, game pixels on the lamp room's grid) where he
+# stands to pour (POUR_SPOT, units: build_adventure.py's LAMP_SPOT reads it back from keeper.json), oil at its lip.
+POUR_SPOT = (574, 575)
+FONT_FILL = (248, 136)
+SPOUT_ROOT = (85, 46)                     # sheet pixels: the can's upper shoulder, on the side toward the lamp
+OLD_SPOUT = (85, 49, 99, 60)              # the drawn spout's box (x0, y0, x1, y1) right of the can's body
+def spout_to_font(cell):
+    fw, fh = cell.shape[1], cell.shape[0]
+    left = int(np.floor((POUR_SPOT[0] - fw) / 2 + 0.5))           # the engine's frame edge, rounded to the grid
+    foot = int(np.floor(POUR_SPOT[1] * 3 / 8 + 0.5))
+    tx, ty = left + fw - 1 - FONT_FILL[0], FONT_FILL[1] - (foot - fh)   # mirrored: he faces left at the lamp
+    out = cell.copy()
+    x0, y0, x1, y1 = OLD_SPOUT
+    out[y0:y1, x0:x1] = 0
+    rx, ry = SPOUT_ROOT
+    n = max(abs(tx - rx), abs(ty - ry))
+    tin = {}
+    for i in range(n + 1):
+        x, y = rx + round((tx - rx) * i / n), ry + round((ty - ry) * i / n)
+        tin[(x, y)] = (176, 180, 170); tin[(x + 1, y)] = (92, 96, 94)   # lit on the side toward us
+    tin[(tx - 1, ty)] = (176, 180, 170)                                  # the lip turned down toward the font
+    oil = {(tx - 1, ty + 1): (214, 160, 64), (tx - 1, ty + 2): (180, 120, 40)}
+    for (x, y) in list(tin) + list(oil):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in tin and q not in oil and 0 <= q[0] < fw and 0 <= q[1] < fh and out[q[1], q[0], 3] == 0:
+                    out[q[1], q[0]] = (8, 8, 16, 255)
+    for (x, y), c in {**tin, **oil}.items():
+        out[y, x] = (*c, 255)
+    return out
+
 # his own sprite sets, played where he stands (play_pose sprite_set): one row, facing right (mirrored for left)
 for name, frames_, kw in (('keeper_strike', [strike], {}), ('keeper_pour', [pour], {}), ('keeper_gale', [gale], {}),
                           ('keeper_blast', [recoil, fall, lying], {'frame_rate': 3, 'loop': False})):
     cs, _, _ = S.cells(frames_, anchor='feet', pad=1)
+    if name == 'keeper_pour':
+        cs = [spout_to_font(cs[0])]
     save(cs, name, **({'frame_rate': 0} | kw), directions=['right'])
 
 # ── the doze at the table (round 14: "Dozed off over my letter" was said standing beside a table with no chair) ──
@@ -413,6 +450,19 @@ dish = bx & ((room_low[..., 2] >= room_low[..., 0] - 2) | (room_low.sum(2) < 45)
 dish = _nd.binary_fill_holes(dish)
 lab, n = _nd.label(dish)
 dish = lab == 1 + int(np.argmax(_nd.sum(dish, lab, range(1, n + 1))))
+# the chair's open spaces (between the ladder-back's slats, under the seat, between the legs) came back filled with a
+# flat grey-black (owner, Dec 21 2026: "black in its background in between the chair arms"): in each frame, a fill
+# pixel two or more pixels from anything else is a gap, and the gap is opened up to a one-pixel outline left round
+# the wood and the keeper (his coat's darks are navy, not the fill, and its few black pixels sit beside navy)
+def _dark(c):                                                         # the fill: near-black and grey, never his navy
+    rgb = c[..., :3].astype(int)
+    return (c[..., 3] > 0) & (rgb.sum(2) < 100) & (rgb[..., 2] - rgb[..., 0] < 18)
+_cross = _nd.generate_binary_structure(2, 1)
+for c in dzc:
+    dk, solid = _dark(c), (c[..., 3] > 0) & ~_dark(c)
+    gap = dk & ~_nd.binary_dilation(solid, structure=np.ones((3, 3), bool))
+    gap = _nd.binary_dilation(gap, structure=_cross) & dk & ~_nd.binary_dilation(solid, structure=_cross)
+    c[..., 3][gap] = 0
 cover = dish[DZ_Y:DZ_Y + DH, DZ_X:DZ_X + DW]
 for c in dzc:
     c[:cover.shape[0], :cover.shape[1], 3][cover] = 0
@@ -437,7 +487,7 @@ leap, nose, chew = [long_cat(p) for p in cat[3:]]
 lc, _, _ = S.cells([loaf_open, loaf_shut, loaf_ear], anchor='feet', pad=0)
 ec, _, _ = S.cells([nose, chew], anchor='feet', pad=0)
 save(lc, 'cat_loaf', frame_rate=2, sequence=[0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 0])   # eyes open, then shut, an ear flicks
-save(ec, 'cat_eat', frame_rate=3, sequence=[0, 0, 1, 0, 0, 1])
+save(ec, 'raw/cat_eat', frame_rate=3, sequence=[0, 0, 1, 0, 0, 1])   # read by build_reactions.py (cat_after)
 save([leap], 'cat_leap', frame_rate=0)
 
 # ── icons and the small things in the rooms ─────────────────────────────────────────────────────────────────────
@@ -465,6 +515,22 @@ for (sl, own), name in zip(its, NAMES):
     if name in WORLD_ONLY:
         continue
     Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
+    if name == 'kipper':
+        # the warm kipper (what `transform_item` turns it into on the stove): the same fish a shade browner, with three
+        # wisps of steam over it, drawn cell by cell on the icon's own grid (no new picture)
+        warm = sq.copy()
+        on = warm[..., 3] > 0
+        rgb = warm[..., :3].astype(float)
+        rgb[on] = np.clip(rgb[on] * (0.96, 0.80, 0.62) + (12, 2, 0), 0, 255)
+        warm[..., :3] = rgb.astype(np.uint8)
+        cols = np.nonzero(on.any(0))[0]
+        for n, fx in enumerate((0.28, 0.52, 0.76)):
+            x = int(cols[0] + fx * (cols[-1] - cols[0]))
+            top = int(np.nonzero(on[:, x - 1:x + 2].any(1))[0][0])
+            for up in range(2, min(14, top + 1)):                # a wisp: two cells wide, leaning left then right
+                wx = x + (((up + 2 * n) // 3) % 2) * 2
+                warm[top - up, wx:wx + 2] = (240, 240, 232, 255 if up < 9 else 160)
+        Image.fromarray(np.repeat(np.repeat(warm, k, 0), k, 1), 'RGBA').save('items/warm_kipper.png')
 Image.open('items/oil_can.png').save('items/oil_can_full.png')        # the same can (an icon of its own would match)
 
 def small(name, cells_wide=None, cells_high=None, rotate=0):
@@ -478,10 +544,12 @@ def small(name, cells_wide=None, cells_high=None, rotate=0):
     g = P.grid_of(crop[..., :3], step)
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
-# Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box on its side, red and yellow,
-# the white match heads at its open end; wet: darker and bluer). Read off the icons it came out a smudge.
+# Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box lying flat on the iron, seen
+# from a little above: its yellow label with the red mark on top, the white match heads showing at the open end of the
+# tray, and a thin red side under it; wet: darker and bluer). Read off the icons it came out a smudge. Round 22 (the
+# Director): it was drawn standing on its side, five pixels tall, and read as a block propped on the stove; now flat.
 PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
-       's': (196, 202, 210), 'S': (112, 118, 132)}
+       's': (196, 202, 210), 'S': (112, 118, 132), 'b': (176, 130, 44), 'B': (110, 74, 26), 'h': (250, 238, 176)}
 def pix(rows, wet=False):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
     for y, r in enumerate(rows):
@@ -492,13 +560,47 @@ def pix(rows, wet=False):
                     c = c * 0.72 + np.array([0, 6, 26])
                 a[y, x] = (*np.clip(c, 0, 255).astype(np.uint8), 255)
     return a
-MATCHBOX = ['kkkkkkkkkkk',
-            'kryyyyyrwwk',
-            'kryyRyyrwww',
-            'kryyyyyrwwk',
-            'kRRRRRRRRkk']
+MATCHBOX = ['.kkkkkkkkkk.',
+            'kyyRyyyrwhwk',
+            'kyyyyyyrwwwk',
+            'kRRRRRRRRRRk',
+            '.kkkkkkkkkk.']
 # the wick scissors lying flat on the tabletop, seen from above at the table's slant: two black finger loops, the
 # steel blades closed to a point (a light upper blade, a shaded lower one). Read off the icons they stood upright.
+# Haskell's padlock on the oil butt's tap, shut and open: a steel shackle (it stands out against the butt's brown
+# staves, where brass alone did not) over an outlined brass body with a keyhole. Read off the icons it was 7x10 and
+# came out a smudge (owner, Dec 21 2026: "make that more legible").
+PADLOCK = ['...kkkkk...',
+           '..ksssssk..',
+           '.ksSkkkSsk.',
+           '.ksk...ksk.',
+           '.ksk...ksk.',
+           '.ksk...ksk.',
+           'kkkkkkkkkkk',
+           'khyyyyyyybk',
+           'kyyyykyyybk',
+           'kyyykkkyybk',
+           'kyyyykyyybk',
+           'kbbbbkbbbBk',
+           'kBBBBBBBBBk',
+           '.kkkkkkkkk.']
+PADLOCK_OPEN = ['...kkkkk...',              # the shackle up out of the body, its short leg free
+                '..ksssssk..',
+                '.ksSkkkSsk.',
+                '.ksk...ksk.',
+                '.ksk...ksk.',
+                '.ksk...kSk.',
+                '.ksk....k..',
+                '.ksk.......',
+                '.ksk.......',
+                'kkkkkkkkkkk',
+                'khyyyyyyybk',
+                'kyyyykyyybk',
+                'kyyykkkyybk',
+                'kyyyykyyybk',
+                'kbbbbkbbbBk',
+                'kBBBBBBBBBk',
+                '.kkkkkkkkk.']
 SCISSORS = ['.kk........',
             'k..kS......',
             '.kkkSsssss.',
@@ -548,6 +650,7 @@ can_held = small('oil_can', cells_high=22)          # a little smaller than the 
 wick_held = small('lamp_wick', cells_wide=8)
 for name, kneel_cell, items, anchor, mirror in (
         ('keeper_kneel_dish_l', low, (kipper_held, None), 'centre', True),      # the kipper, then set in the dish
+        ('keeper_kneel_dish_hold_l', low, (kipper_held, kipper_held), 'centre', True),   # the cold kipper held over the dish (round 20)
         ('keeper_kneel_tap_r', low, (None, None), 'centre', False),             # the key to the padlock
         ('keeper_kneel_fill_r', low, (can_held, can_held), 'top', False),       # the can held under the tap
         ('keeper_kneel_box_r', high, (None, wick_held), 'centre', False),       # a wick out of the box
@@ -560,7 +663,7 @@ for name, kneel_cell, items, anchor, mirror in (
                    'hand_dx': round((hx + 0.5 - KW / 2) * 2), 'hand_dy': round((KH - hy) * 720 / 270)}
 PROPS = {'prop_scissors': pix(SCISSORS),                                # lying on the table in the keeper's room
          'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
-         'prop_padlock': small('padlock', cells_wide=7), 'prop_padlock_open': small('padlock_open', cells_wide=7),
+         'prop_padlock': pix(PADLOCK), 'prop_padlock_open': pix(PADLOCK_OPEN),
          'prop_kipper': small('kipper', cells_wide=12),                     # in the cat's dish by the stove
          'prop_matches': pix(MATCHBOX), 'prop_wet_matches': pix(MATCHBOX, wet=True),
          'prop_plate_empty': empty_plate()}
@@ -568,7 +671,7 @@ for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'reach': REACH,
-        'plate_box': list(PLATE_BOX)}
+        'plate_box': list(PLATE_BOX), 'pour_spot': list(POUR_SPOT)}
 json.dump(meta, open('sprites/keeper.json', 'w'), indent=2)
 print(f'keeper {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px} px, mouth {MOUTH}; reach {REACH} '
       f'(k {k_ps:.2f}); cat k {k_cat:.2f}; {len(art)} icons; props {", ".join(PROPS)}')

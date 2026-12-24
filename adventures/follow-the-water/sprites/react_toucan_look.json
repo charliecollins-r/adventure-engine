@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_toucan_look.png",
+  "frame_width": 28,
+  "frame_height": 28,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false
+}

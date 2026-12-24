@@ -75,6 +75,8 @@ def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-adventure.mjs', JSON])
+    # no two rooms share a copied left or right third (tools/check-edge-copies.py: exit 1 over 10%)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'check-edge-copies.py'), JSON])
     if strict:
         with tempfile.TemporaryDirectory() as tmp:
             t = os.path.join(tmp, 'adventure.json')

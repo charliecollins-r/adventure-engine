@@ -1,0 +1,9 @@
+{
+  "file": "sprites/boil_pot.png",
+  "frame_width": 9,
+  "frame_height": 21,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

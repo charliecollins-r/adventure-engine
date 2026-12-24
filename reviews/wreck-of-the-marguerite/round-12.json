@@ -1,0 +1,202 @@
+{
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "panel": 5,
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "date": "2026-12-23",
+ "commit": "cd8ad52",
+ "round": 12,
+ "status": "red",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) playing the game with play.cjs --mouse --film and the full tour.",
+ "average": 9.15,
+ "why": "Red at 9.15 (round 11: 9.19): none ready at the 9.5 bar, the director at 8.80. Two interiors graded unlike the rest, the grouper's card in another room, the hose to her glove swimming left, the hold's promised lamp, the Boots off button deadly on every outside screen and six porthole crossings.",
+ "ceiling": "9.5 needs the director up (the grade, the card, the hose, the hold, the stand spots) and the player's two flow items (the porthole, the boots button), then the keepsakes named.",
+ "next": [
+  "Agent: grade the dining saloon and music salon; redraw the grouper's card in the ballroom; the hose to her back facing left",
+  "Agent: the hold's lamp pool, hose down the ladder and arrival; the Boots off button off the open water; the porthole quick once crossed",
+  "Agent: keepsakes named by Odile, the funnel's flash, stand spots at the scorpionfish and the music salon, the boiler's dry air, Gilt Edge's drop, ghost_waltz's seam, the stand-spot lint"
+ ],
+ "owner_asks": [],
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "The cast, the voices and the climax hold; the keepsakes nearly vanish (nobody names one), and two interiors look lit by a different painter.",
+   "improvements": [
+    {
+     "title": "Keepsakes named",
+     "summary": "Odile never says what they are; the win card counts things the player never heard of.",
+     "where": "build_adventure.py Odile",
+     "fix": "Odile names his button and the boy's cap; a journal note after the first find.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Two flat rooms",
+     "summary": "The dining saloon and the music salon are brighter and flatter than every other interior (mean L 82 and 89 against 61-73).",
+     "where": "build_rooms.py",
+     "fix": "Grade them into the galley's and wireless room's range, shadow at ceiling and floor edges.",
+     "gain": 0.08,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.1,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "The puzzles are fair and the deaths warned, but the porthole is crossed six times on the route, each a click and a fade, and the Boots off button sits on every outside screen where its second press kills.",
+   "improvements": [
+    {
+     "title": "Porthole shuttling",
+     "summary": "Six porthole crossings, each a full lift and fade.",
+     "where": "build_adventure.py porthole",
+     "fix": "A quick crossing once she has been through both ways.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Boots off in open water",
+     "summary": "The button shows on every outside screen; the second click is Up Like a Cork.",
+     "where": "build_adventure.py ACTIONS",
+     "fix": "Hide the button in open water; keep the death to a deliberate act or retire it.",
+     "gain": 0.12,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.15,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Strong structure; the hold promises a white room in the dark the picture never shows, and arrival lands beside the scorpionfish crate.",
+   "improvements": [
+    {
+     "title": "The hold's lamp",
+     "summary": "\"My lamp makes a white room in the dark\" over a lit hold.",
+     "where": "build_rooms.py, build_adventure.py hold",
+     "fix": "Darken the hold and draw a tight lamp pool round her.",
+     "gain": 0.12,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Hold arrival",
+     "summary": "She arrives beside the scorpionfish crate.",
+     "where": "build_adventure.py ARRIVE hold",
+     "fix": "Arrive off the ladder's foot, clear of the crate.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 8.8,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Staging is close: the grouper's card is another room, the hose ends at her glove swimming left, she lies on the music salon's desk on arrival, the scorpionfish is behind her, the funnel's red pulse reads as damage, the Gilt Edge warning shows nothing drop, and the boiler room's air looks wet.",
+   "improvements": [
+    {
+     "title": "Grouper card",
+     "summary": "death_grouper.webp shows a different ballroom.",
+     "where": "backgrounds/death_grouper.webp",
+     "fix": "Redraw it with ballroom.webp attached.",
+     "gain": 0.15,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Hose to the glove",
+     "summary": "Swimming left the hose ends at her outstretched glove.",
+     "where": "engine tether, build_sprites.py",
+     "fix": "Meet her waist or back facing left as facing right.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Music salon arrival on the desk",
+     "summary": "From the purser's office she lands lying on the desk.",
+     "where": "build_adventure.py ARRIVE music",
+     "fix": "Arrive on open water.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Scorpionfish behind her",
+     "summary": "The flared fish shows behind her body.",
+     "where": "build_adventure.py scorpionfish walk_to",
+     "fix": "Stand spot beside it.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Funnel strike",
+     "summary": "The red pulse reads as damage; the rust is too small at play size.",
+     "where": "build_adventure.py funnel",
+     "fix": "A pale flash or ring; bigger rust.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Gilt Edge warning",
+     "summary": "The first tug shows nothing drop.",
+     "where": "build_adventure.py balustrade",
+     "fix": "Show the rail drop a foot.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Boiler dry air",
+     "summary": "Above the silver line reads as wet.",
+     "where": "build_rooms.py boiler",
+     "fix": "Warmer, lighter air with visible drips.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "ghost_waltz seam",
+     "summary": "A 6 dB step at the loop seam; the loop is 21.7 s.",
+     "where": "make_audio.py",
+     "fix": "Fix the seam and lengthen it from its own takes.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "The generator and the tools are a model; the stand-spot lint missed a hero lying on a desk and one hiding the sprite she uses.",
+   "improvements": [
+    {
+     "title": "Stand spot over a sprite or furniture",
+     "summary": "The stand-spot lint didn't catch the scorpionfish or the desk.",
+     "where": "tools/lint/stand-spot.mjs",
+     "fix": "An opt-in check for a stand spot or arrival over the sprite she uses or over furniture, with tests.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}

@@ -16,11 +16,37 @@ export interface ClickedThing {
 
 export const SELF_ACTION = '@self';
 
+/** The last action once a dialogue choice is picked: its answer belongs to the choice, so a click on the person
+ *  again (Talk, to ask the next thing) is never the same click. No click's key can equal it. */
+export const CHOICE_ACTION = '@choice';
+
 export function clickActionKey(c: ClickedThing): string {
   return `${c.onSelf ? SELF_ACTION : c.objectId}|${c.verb}|${c.itemId ?? ''}`;
 }
 
-/** The same click again while the last action's lines are still being said: skip to its next line, don't run it again. */
-export function isNextLineClick(action: string, lastAction: string, stillSaying: boolean): boolean {
-  return stillSaying && action !== '' && action === lastAction;
+/** A click that landed on no thing: does he walk to it?
+ *
+ *  Move (and the smart "auto" verb) walks to wherever was clicked, snapped onto the floor, as it always has. Under any
+ *  other verb a click on open floor walks too (`setting.floor_click`, default "walk"): nothing can be looked at, taken
+ *  or talked to on bare floor, so the verb only chose between walking and a throwaway line. It doesn't walk with an
+ *  item in hand (that click says the item's own "nothing to use it on" line), while a line is being said (the click
+ *  skips the line, as a click on nothing always has), on the hero himself (his own `fallbacks.self` line), or off the
+ *  floor (sky, a wall, water: the verb's `empty` line, kept as flavour). */
+export function emptyClickWalks(c: {
+  verb: string; hasItem: boolean; walkable: boolean; onFloor: boolean; talking: boolean; onSelf: boolean;
+  floorClick?: 'walk' | 'verb';
+}): boolean {
+  if (!c.walkable || c.hasItem) return false;
+  if (c.verb === 'move' || c.verb === 'auto') return true;
+  if (c.floorClick === 'verb') return false;
+  return c.onFloor && !c.talking && !c.onSelf;
+}
+
+/** The same click again while the last action's lines are still being said: skip to its next line, don't run it again.
+ *  `lineShowing`: a line is on screen (or its voice playing) right now. Work the action still has to do with nothing
+ *  said (a reaction playing out, a chain's beats waiting) is not a line to skip: the click is a new action. A real
+ *  mouse once lost a second Talk with Preacher this way (Blackmarsh's yard: the click only "skipped" a line no one
+ *  could see). */
+export function isNextLineClick(action: string, lastAction: string, stillSaying: boolean, lineShowing: boolean): boolean {
+  return stillSaying && lineShowing && action !== '' && action === lastAction;
 }

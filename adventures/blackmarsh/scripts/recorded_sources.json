@@ -1,0 +1,140 @@
+{
+  "about": "Blackmarsh's recorded raw material (owner, Dec 20 2026: every third-party recording replaced with ElevenLabs; round 24, Dec 22 2026: the code-made effects, footsteps and two beds' textures replaced, with the owner's go for up to 1,000 credits). One ElevenLabs sound generation per sound, never fetched twice, fetched by hand with tools/advkit/soundgen.py (python3 ../../tools/advkit/soundgen.py --spec scripts/recorded_sources.json --raw audio/source/sfx from this folder) to audio/source/sfx/<name>.mp3, credits in audio/source/sfx/credits.log; make_audio.py reads the takes into the beds, effects and footsteps.",
+  "sounds": [
+    {
+      "name": "cough",
+      "seconds": 1.5,
+      "prompt": "A tired grown man coughing twice, a dry rough smoker's cough, in a concrete room, no music"
+    },
+    {
+      "name": "fence_rattle",
+      "seconds": 3.5,
+      "prompt": "A chain-link fence shaken and rattling in a gust of wind, metal links jangling against the posts, outdoors, no music"
+    },
+    {
+      "name": "steps_concrete",
+      "seconds": 5,
+      "prompt": "A man in loose rubber shower sandals walking slowly across a bare concrete prison cell floor, eight separate unhurried footsteps with soft rubber slaps, close, dry small room, no music, no voices"
+    },
+    {
+      "name": "steps_tile",
+      "seconds": 5,
+      "prompt": "A man in loose rubber shower sandals walking slowly across wet ceramic tiles in a prison shower room, eight separate footsteps, wet slaps, echo off tile walls, no music, no voices"
+    },
+    {
+      "name": "steps_brick",
+      "seconds": 5,
+      "prompt": "A man in rubber sandals walking slowly through an old damp brick steam tunnel, eight separate footsteps on gritty wet brick, small echo, no music, no voices"
+    },
+    {
+      "name": "door_clunk",
+      "seconds": 2,
+      "prompt": "A heavy steel prison cell door's lock bolt clunking shut, one solid mechanical clunk, close, no music, no voices"
+    },
+    {
+      "name": "slot_clank",
+      "seconds": 1.5,
+      "prompt": "A steel food slot hatch in a prison cell door dropped open with a metal clank, no music, no voices"
+    },
+    {
+      "name": "door_slam",
+      "seconds": 2.5,
+      "prompt": "A heavy steel prison cell door slammed shut, a deep metallic boom ringing down a concrete corridor, no music, no voices"
+    },
+    {
+      "name": "kroll_round",
+      "seconds": 5,
+      "prompt": "A prison guard's hard boots walking toward the listener down a concrete corridor at night, a heavy ring of keys jangling on his belt with each step, getting closer, no music, no voices"
+    },
+    {
+      "name": "cuffs",
+      "seconds": 1.5,
+      "prompt": "Metal handcuffs ratcheting shut on two wrists, two quick ratchet clicks and a short chain jingle, close, no music, no voices"
+    },
+    {
+      "name": "tray_clank",
+      "seconds": 1.2,
+      "prompt": "A plastic cafeteria tray set down hard on a steel table, a clatter with cutlery rattling, no music, no voices"
+    },
+    {
+      "name": "flush",
+      "seconds": 3.5,
+      "prompt": "A stainless steel prison toilet flushing, a loud pressurized whoosh draining fast, no music, no voices"
+    },
+    {
+      "name": "saw_rasp",
+      "seconds": 3,
+      "prompt": "A hacksaw blade sawing back and forth through a steel padlock shackle, four harsh rasping strokes, metallic, no music, no voices"
+    },
+    {
+      "name": "pipe_knock",
+      "seconds": 1.5,
+      "prompt": "Knuckles knocking three times on a concrete cell wall with an old pipe in it, dull knocks, no music, no voices"
+    },
+    {
+      "name": "door_bang",
+      "seconds": 1.5,
+      "prompt": "A fist banging three times on a heavy steel cell door, booming metallic thuds, no music, no voices"
+    },
+    {
+      "name": "paper_tear",
+      "seconds": 1,
+      "prompt": "A single page torn out of a small notebook, one quick paper rip, no music, no voices"
+    },
+    {
+      "name": "siren_distant",
+      "seconds": 6,
+      "prompt": "A prison siren wailing far away across open marshland at dawn, a slow rising and falling two-tone wail, very distant, no music, no voices"
+    },
+    {
+      "name": "camera_servo",
+      "seconds": 1.2,
+      "prompt": "A security camera's small motor turning on its mount, a short electric servo whirr, no music, no voices"
+    },
+    {
+      "name": "drone_buzz",
+      "seconds": 4.5,
+      "prompt": "A small quadcopter drone hovering and passing overhead outdoors, its rotors buzzing, no music, no voices"
+    },
+    {
+      "name": "valve_roar",
+      "seconds": 4,
+      "prompt": "A big old steam valve wheel forced open, rusty metal squeal then a roar of rushing steam and water in pipes, no music, no voices"
+    },
+    {
+      "name": "steam_hiss",
+      "seconds": 2,
+      "prompt": "A burst of steam hissing from an old leaking pipe joint in a tunnel, no music, no voices"
+    },
+    {
+      "name": "padlock_snap",
+      "seconds": 1,
+      "prompt": "A steel padlock shackle snapping apart and the lock clattering onto a brick floor, no music, no voices"
+    },
+    {
+      "name": "mirror_rattle",
+      "seconds": 1.2,
+      "prompt": "A small steel mirror plate rattling loose on its last screw against a tile wall, no music, no voices"
+    },
+    {
+      "name": "lighter",
+      "seconds": 1.2,
+      "prompt": "A cheap disposable lighter flicked once and lit, the flint wheel and a soft flame, no music, no voices"
+    },
+    {
+      "name": "cart_squeak",
+      "seconds": 2,
+      "prompt": "A janitor's mop bucket cart rolling across tiles with one dry squeaking wheel, no music, no voices"
+    },
+    {
+      "name": "bed_cellblock",
+      "seconds": 10,
+      "prompt": "Quiet room tone of a prison cell block in the daytime heard through a closed steel door, a low fluorescent hum, very faint distant echoing voices and a far door clang, steady, no music"
+    },
+    {
+      "name": "bed_chow",
+      "seconds": 10,
+      "prompt": "A prison cafeteria's background: a murmur of many men talking low, trays and cutlery clattering, a big hard room, steady, no music"
+    }
+  ]
+}

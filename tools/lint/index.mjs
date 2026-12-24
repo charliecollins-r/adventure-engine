@@ -40,19 +40,35 @@ import * as nearMiss from './near-miss.mjs';
 import * as meterEmptyView from './meter-empty-view.mjs';
 import * as itemExamineVerb from './item-examine-verb.mjs';
 import * as coveredHotspot from './covered-hotspot.mjs';
+import * as standOver from './stand-over.mjs';
 import * as whenList from './when-list.mjs';
 import * as actionKeys from './action-keys.mjs';
 import * as meterThreshold from './meter-threshold.mjs';
 import * as npcMouth from './npc-mouth.mjs';
 import * as traverseFloor from './traverse-floor.mjs';
+import * as walkThrough from './walk-through.mjs';
+import * as pathSolid from './path-solid.mjs';
 import * as particleCount from './particle-count.mjs';
+import * as earlyHint from './early-hint.mjs';
+import * as poseOutlastsLine from './pose-outlasts-line.mjs';
 import * as toldDeed from './told-deed.mjs';
+import * as silentSound from './silent-sound.mjs';
+import * as poseShortOfLine from './pose-short-of-line.mjs';
+import * as poseBeforeCue from './pose-before-cue.mjs';
+import * as pickups from './pickups.mjs';
 import * as designOpening from './design-opening.mjs';
 import * as endCards from './end-cards.mjs';
 import * as deathStaging from './death-staging.mjs';
 import * as invisibleSwap from './invisible-swap.mjs';
+import * as poseHands from './pose-hands.mjs';
+import * as deathZonePath from './death-zone-path.mjs';
+import * as secrets from './secrets.mjs';
+import * as stageSprites from './stage-sprites.mjs';
+import * as moveNear from './move-near.mjs';
+import * as deedFacing from './deed-facing.mjs';
+import * as strayRow from './stray-row.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'deed-before-words': deedBeforeWords, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'particle-count': particleCount, 'told-deed': toldDeed, 'wearable-anchor': wearableAnchor, 'design-opening': designOpening, 'end-cards': endCards, 'death-staging': deathStaging, 'invisible-swap': invisibleSwap };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'deed-before-words': deedBeforeWords, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'stand-over': standOver, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'walk-through': walkThrough, 'path-solid': pathSolid, 'particle-count': particleCount, 'early-hint': earlyHint, 'pose-outlasts-line': poseOutlastsLine, 'pose-short-of-line': poseShortOfLine, 'pose-before-cue': poseBeforeCue, 'told-deed': toldDeed, 'silent-sound': silentSound, pickups, 'wearable-anchor': wearableAnchor, 'design-opening': designOpening, 'end-cards': endCards, 'death-staging': deathStaging, 'invisible-swap': invisibleSwap, 'death-zone-path': deathZonePath, secrets, 'stage-sprites': stageSprites, 'move-near': moveNear, 'pose-hands': poseHands, 'deed-facing': deedFacing, 'stray-row': strayRow };
 
 export function lint(s, ctx = {}) {
   const out = [];

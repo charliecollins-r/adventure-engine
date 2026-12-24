@@ -150,6 +150,42 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
+Gus's second drawing (Dec 22 2026, the owner: "20% bigger", so he fits the rooms beside Shoes, Tank and the guards): he
+stands 146 game pixels (was 119), every sheet of his redrawn in Gemini on his first drawing's model with the cell count
+kept and read one cell a game pixel (`scripts/gus_v2.py`): idle, walk, the kneel, slot, mirror, hook, crawl, caught,
+take and the marsh's king; the bunk's six in-between poses (lie, elbow, swing, sit, push, rise) as edits of the cell
+painting itself, each made on the one before so getting up reads lie → standing in one motion; the grille's saw as an
+edit of the cell (the bare wrapped blade, the item as it is). His eyes are drawn in code on the game grid: whites and
+pupils, blinks at uneven gaps (one double), a glance each way, the lids shut while he sleeps. The owner's first drawing
+stays in `sprites/raw/source/v1/` to compare or restore.
+
+At 146 he stood over the whole cast (the owner, Dec 23 2026: "Gus is way too big now … the other characters like
+tank/etc are smaller than him"), so every sheet is read at a coarser step, 146/126 cells a game pixel (`gus_v2.SHRINK`;
+the bunk and grille cuts through `gus_v2.coarser`), nothing averaged: he stands 126, Tank (139 standing) a head taller
+and broader, Kroll (133) a little taller, Dunleavy (125) his height, Preacher and the CO (105) shorter.
+
+Reactions (Dec 22 2026): every person answers on screen as well as in words, on his own frames (`parts/reactions.py`:
+a glare, a laugh, a look up over the glasses, a ladle raised, a hand to a beard, a phone checked), his catch-all lines
+included, and Ruiz looks up from his ledger for every line of his (`SPOKEN`); the deaths end on Gus caught (hands up,
+cuffed) or down (`build_caught.py`). Every pickup is taken on screen (the pickup audit, Dec 22 2026): he stands where his
+hand reaches the thing, measured from his take sheets (`build_take.py`: a hand up to the shelf, the sink or the soap
+dish from behind; a hand out side-on to the blanket's thread, the dummy, the spoon), and the item comes as the hand
+closes; the spoon lies further along the table, at the floor's end (`metadata.lint.pickups` on).
+
+Deeds on screen (round 24, Dec 22 2026, the independent panel): every deed his words tell is shown on him, from his own
+frames drawn in code (`build_deeds.py`, no new pictures): the breakfast tray and the dummy's tuck and the sheet strip
+side-on, the paper soaked at the sink and the shower mirror unscrewed from behind, the hair crouched at the drain, the
+grille lifted, the mirror stashed behind the bowl and fished out kneeling, the knocks on the door and the wall, the
+valve's chain hauled hand over hand and the padlock sawn with his back to us, the lock off as the last stroke lands
+(`metadata.lint.told_deed` and `told_pickups` on). The deaths show their people: he walks into the detector's arch and
+the CO comes round from his post, he is at Tank's end of the table when Tank stands, and Kroll's torch finds him through
+the window before the cuffs. The cockroach is drawn twice the size, the rat half again, and the king goes up on "hold it
+up" (a mark in the take, `audio/voice/marks.json`).
+
+Sound (round 24): every effect but the chimes and the radio's sax, Gus's footsteps on concrete, tile and brick, and the
+cell's and chow hall's room sound are ElevenLabs sound generations, one take each (906 credits, the owner's go;
+`audio/CREDITS.md`). The music is still chiptune.
+
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
 from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
@@ -167,8 +203,9 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 - **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
 - **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
 
-Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
-FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesized by `scripts/make_audio.py` with
+Every room has a bed of room sound. Two are built on ElevenLabs sound-effect takes (Dec 20 2026, replacing two CC0
+freesound clips): a man's cough down the tier at night and a chain-link fence rattling in the yard
+(`scripts/recorded_sources.json`, raw takes in `audio/source/sfx/`). The rest, and every effect, is synthesized by `scripts/make_audio.py` with
 `tools/sfx.py`, among them the six o'clock count siren far across the water as the
 game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is seven cues and the win jingle (every room has its own; the marsh, a dawn cue played once) written as song files in `audio/songs/` and played by AdLib-style FM voices
 (`tools/chiptune.py`).
@@ -182,9 +219,11 @@ misses, the win card's epilogue parts and the choices that are menu labels.
 
 The opening (owner, Dec 2026): the music and the cell's bed play alone on black for 2.8 s (`WAKE_HOLD`, the wake's
 `hold_seconds`; the engine shows no HUD, items, tips or subtitles and takes no clicks while it lasts), then the cell
-fades up over 4 s as Gus's first line starts. He gets off the bunk, walks toward the tray and turns to face us. Gus's
-mouth never moves (owner, Dec 8 2026: his talking frames faced the camera only, so side-on he talked with a still face;
-a still mouth everywhere reads better than a mouth that moves only sometimes), so he has no talk set.
+fades up over 4 s as Gus's first line starts. He gets off the bunk, walks toward the tray and turns to face us. Gus talks on
+screen (owner, Dec 21 2026, reversing the Dec 8 call that kept his mouth still): he turns to the camera for every line of
+his (`talk_facing: "camera"`) and a mouth drawn by code opens with his voice, his asides to us included
+(`lip_sync: "always"`; `scripts/build_gus_talk.py`), standing, walking, lying on the bunk, sitting on its edge, kneeling
+at the pipe and bent at the slot. Only the marsh's king, raised with his back to us, stays still.
 
 Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
 speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
@@ -220,7 +259,7 @@ his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and 
 cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
 dashboard). Open, all with the owner: a recorded theme and
-dawn cue, the hook and mirror poses at Gus's size, the next voice batch, and real recordings for the synthesized effects. `setting.dev_skip` holds the milestones: the proof and the passwords
+dawn cue, the next voice batch (the silent route lines and catch-alls). Agent, next: Gus 20% bigger (the owner's go, Dec 22 2026: the height audit found him about 60-80% of a 1.8 m man against the rooms' doors, bunk and fixtures). `setting.dev_skip` holds the milestones: the proof and the passwords
 start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the package and copies each password's state in.
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:

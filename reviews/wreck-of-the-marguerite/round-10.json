@@ -1,0 +1,257 @@
+{
+  "adventure": "wreck-of-the-marguerite",
+  "title": "The Wreck of the Marguerite",
+  "date": "2026-12-22",
+  "commit": "a3032e2",
+  "round": 10,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at a3032e2, playing the game with play.cjs --mouse --film and the full tour (material: /dev/shm/marg_panel).",
+  "average": 9.06,
+  "why": "Red at 9.06 (round 9: 9.18 on the older six-reviewer panel): four of five ready, the director at 8.80. The interiors don't agree with each other, Ida floats at knee height through furniture, and a few beats are told rather than shown.",
+  "ceiling": "9.5 needs the director up: one wreck in every room, Ida afloat clear of the furniture, a smooth hose, then the told beats staged.",
+  "next": [
+    "Agent: rust drips out of three rooms, the purser's sunbeam dimmed, the piano line fitted, the hold dark until the lamp",
+    "Agent: Ida afloat at mid-room indoors; the air pocket's band; a smooth hose",
+    "Agent: the funnel's bell clang, the Gilt Edge fall staged, the Pomme hold cut, small deeds, the STOP prompt"
+  ],
+  "owner_asks": [],
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.1,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Independent panel at a3032e2. The climax, the cast and the voices hold; what keeps it under 9.5 is told beats (the funnel's ring, the Gilt Edge fall) and interiors that don't agree.",
+      "improvements": [
+        {
+          "title": "Interiors that agree with each other",
+          "summary": "Rust drips under the cornice in the music salon, the hold's back bays and the stokehold read as a different painting from the rest of the wreck; the purser's office has a bright sunbeam fifteen fathoms down; the piano's Look says 'Coral in the strings' in a salon with no coral; the hold's lamp line says 'a white room in the dark' but the hold is lit the same before and after.",
+          "where": "build_rooms.py EDITS; build_adventure.py piano look; the hold's lighting",
+          "fix": "One masked edit per room at most for the drips (or a code restore), the sunbeam dimmed to a porthole glow in code, the piano line fitted, a dark hold with a lamp pool via lighting_variants.",
+          "detail": "Director",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The funnel 'rings' in words only",
+          "summary": "The hammer on the funnel says it rings, and only the tap plays.",
+          "where": "build_adventure.py funnel; make_audio.py",
+          "fix": "A recorded, decaying bell clang on the hammer step; a lint for a sound word with no sound.",
+          "detail": "Critic and Director",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The Gilt Edge death is told",
+          "summary": "The rail and ceiling coming down are said, then the card.",
+          "where": "build_adventure.py gilt rail death",
+          "fix": "Stage the fall before the card.",
+          "detail": "Critic and Director",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.15,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Fair and readable; a 23 s idle hold while Pomme goes up the line, and the STOP widget gives away what the Morse card should teach.",
+      "improvements": [
+        {
+          "title": "A 23 s idle hold while Pomme goes up",
+          "summary": "Step 046 holds the player with nothing to do for about 23 s while the bear goes up the line.",
+          "where": "build_adventure.py Pomme's send-up",
+          "fix": "Unlock input or cut a beat.",
+          "detail": "Player",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The STOP widget spells the answer",
+          "summary": "The rhythm widget's prompt spells out the letters, so the Morse card has nothing to do.",
+          "where": "build_adventure.py rhythm prompt",
+          "fix": "Let the card do it; Teo's count stays on retries.",
+          "detail": "Player and Designer",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Ida floats at knee height indoors",
+          "summary": "Afloat inside she lies prone at knee height, through the tables and against the wheel stand.",
+          "where": "build_floors.py afloat floors",
+          "fix": "Raise her afloat resting height to mid-room in each interior; check every reach and pose still lands.",
+          "detail": "Director and Player",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.1,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "The puzzles pay off; the STOP prompt and the Pomme beat are the two pacing slips.",
+      "improvements": [
+        {
+          "title": "The STOP widget spells the answer",
+          "summary": "The rhythm widget's prompt spells out the letters, so the Morse card has nothing to do.",
+          "where": "build_adventure.py rhythm prompt",
+          "fix": "Let the card do it; Teo's count stays on retries.",
+          "detail": "Player and Designer",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A 23 s idle hold while Pomme goes up",
+          "summary": "Step 046 holds the player with nothing to do for about 23 s while the bear goes up the line.",
+          "where": "build_adventure.py Pomme's send-up",
+          "fix": "Unlock input or cut a beat.",
+          "detail": "Player",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The Gilt Edge death is told",
+          "summary": "The rail and ceiling coming down are said, then the card.",
+          "where": "build_adventure.py gilt rail death",
+          "fix": "Stage the fall before the card.",
+          "detail": "Critic and Director",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "potential": 9.5,
+      "ready": false,
+      "verdict": "Not ready: the interiors disagree (rust drips in three rooms, a sunbeam in the purser's office, coral in the salon), she floats at knee height through the furniture, the air pocket's line crosses the walls and the hose bends at right angles. The polish lead folded in.",
+      "improvements": [
+        {
+          "title": "Interiors that agree with each other",
+          "summary": "Rust drips under the cornice in the music salon, the hold's back bays and the stokehold read as a different painting from the rest of the wreck; the purser's office has a bright sunbeam fifteen fathoms down; the piano's Look says 'Coral in the strings' in a salon with no coral; the hold's lamp line says 'a white room in the dark' but the hold is lit the same before and after.",
+          "where": "build_rooms.py EDITS; build_adventure.py piano look; the hold's lighting",
+          "fix": "One masked edit per room at most for the drips (or a code restore), the sunbeam dimmed to a porthole glow in code, the piano line fitted, a dark hold with a lamp pool via lighting_variants.",
+          "detail": "Director",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Ida floats at knee height indoors",
+          "summary": "Afloat inside she lies prone at knee height, through the tables and against the wheel stand.",
+          "where": "build_floors.py afloat floors",
+          "fix": "Raise her afloat resting height to mid-room in each interior; check every reach and pose still lands.",
+          "detail": "Director and Player",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The air pocket's line crosses the whole frame",
+          "summary": "The boiler room's air pocket is a white line across the full width at y≈520, through the walls.",
+          "where": "build_rooms.py boiler room",
+          "fix": "A ceiling band that stops at the walls.",
+          "detail": "Director",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The hose bends at right angles",
+          "summary": "In the hold and the boiler room the tether's via points join with hard corners.",
+          "where": "engine TetherLine; build_adventure.py tether via",
+          "fix": "Smooth the tether through its points (a curve) or re-route the via points.",
+          "detail": "Director and Builder",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Small deeds not on her hands",
+          "summary": "She cuts the net without facing it, the lard goes on the hatch bolts with no hands on them, she taps the stern from a step off the hull, and the caption box sits on her boots at the bow.",
+          "where": "build_adventure.py; setting.subtitle_avoid",
+          "fix": "Face the net, a hands pose on the bolts, the stern spot in to the hull, captions off her boots.",
+          "detail": "Director and Polish",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The Gilt Edge death is told",
+          "summary": "The rail and ceiling coming down are said, then the card.",
+          "where": "build_adventure.py gilt rail death",
+          "fix": "Stage the fall before the card.",
+          "detail": "Critic and Director",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The funnel 'rings' in words only",
+          "summary": "The hammer on the funnel says it rings, and only the tap plays.",
+          "where": "build_adventure.py funnel; make_audio.py",
+          "fix": "A recorded, decaying bell clang on the hammer step; a lint for a sound word with no sound.",
+          "detail": "Critic and Director",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.15,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Generated end to end and the lints hold; two engine ideas would cut generator bookkeeping.",
+      "improvements": [
+        {
+          "title": "Engine ideas: item_equipped and phases[].starts_when",
+          "summary": "A condition for an equipped item and a phase that starts on a condition would replace flag bookkeeping in the generator.",
+          "where": "engine",
+          "fix": "Listed, not built.",
+          "detail": "Builder",
+          "gain": 0.01,
+          "effort": "L",
+          "needs_owner": false
+        },
+        {
+          "title": "The hose bends at right angles",
+          "summary": "In the hold and the boiler room the tether's via points join with hard corners.",
+          "where": "engine TetherLine; build_adventure.py tether via",
+          "fix": "Smooth the tether through its points (a curve) or re-route the via points.",
+          "detail": "Director and Builder",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The funnel 'rings' in words only",
+          "summary": "The hammer on the funnel says it rings, and only the tap plays.",
+          "where": "build_adventure.py funnel; make_audio.py",
+          "fix": "A recorded, decaying bell clang on the hammer step; a lint for a sound word with no sound.",
+          "detail": "Critic and Director",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

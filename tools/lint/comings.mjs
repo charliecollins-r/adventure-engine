@@ -3,13 +3,15 @@
 // only, so the checks are about drawing it right: a sprite to draw, a path of [x, y] feet points on the canvas (the
 // first point of an enter and the last of a leave may lie just past the frame's edge: it comes in from, or runs off,
 // screen), a time, a facing, known verbs; and, since the soft-lock search sees a leaving object as always there (it
-// can be clicked again on every visit), a warning when the click that sends it off changes the game's state.
+// can be clicked again on every visit), a warning when the click that sends it off changes the game's state; and a
+// leave's `with` (a pair or herd that goes together, round 16) naming objects in its room that can go.
 // Round 15 (Follow the Water, the Builder): a creature's walk-in and run-off was five effects and a flag per creature.
 
 export const EDGE_X = 160;   // how far past the frame's edge an entry's start or an exit's end may lie
 export const EDGE_Y = 120;
 export const MAX_SECONDS = 30;   // the engine caps a run at this (comings.ts RUN_MAX_SECONDS)
 export const VERBS = ['look', 'hand', 'talk', 'move', 'use_item'];
+export const MAX_WITH = 8;     // leave.with: the engine sends at most this many with it (comings.ts LEAVE_MAX_WITH)
 const STATE = new Set(['set_flag', 'set_state', 'add_item', 'remove_item', 'transform_item', 'show_object', 'hide_object',
   'move_object', 'add_score', 'advance_phase', 'equip_item', 'unequip_item', 'set_checkpoint', 'meter_set', 'meter_add',
   'meter_transfer', 'set_view', 'game_over']);
@@ -28,8 +30,9 @@ function stateTypes(es, out = []) {
 }
 
 /** Errors and warnings for one object's enter and leave. `sheet(sprite, ctx)` checks a sprite block's file and frames
- *  (the validator's asset + checkSheet), so a run's own sheet is held to the same bar as the object's. */
-export function checkObject(o, sheet = () => {}) {
+ *  (the validator's asset + checkSheet), so a run's own sheet is held to the same bar as the object's. `find(id)`
+ *  gives another object and `sameRoom(a, b)` says two share a view, for `leave.with` (default: nothing known). */
+export function checkObject(o, sheet = () => {}, find = () => undefined, sameRoom = () => false) {
   const errors = [], warnings = [];
   for (const key of ['enter', 'leave']) {
     const r = o[key];
@@ -65,6 +68,20 @@ export function checkObject(o, sheet = () => {}) {
       const verbs = new Set(Array.isArray(r.verbs) && r.verbs.length ? r.verbs : ['hand']);
       const sends = (o.interactions || []).filter((it) => verbs.has(it.verb === 'take' ? 'hand' : it.verb));
       if (!sends.length) warnings.push(`${ctx}: no ${[...verbs].join('/')} interaction answers on "${o.id}", so nothing sends it off`);
+      if (r.with !== undefined) {
+        if (!Array.isArray(r.with) || r.with.some((id) => typeof id !== 'string' || !id))
+          errors.push(`${ctx}: "with" must be a list of object ids`);
+        else {
+          if (r.with.length > MAX_WITH) warnings.push(`${ctx}: "with" names ${r.with.length} objects; the engine sends the first ${MAX_WITH}`);
+          for (const id of r.with) {
+            const other = find(id);
+            if (id === o.id) warnings.push(`${ctx}: "with" names "${o.id}" itself`);
+            else if (!other) errors.push(`${ctx}: "with" names unknown object "${id}"`);
+            else if (!sameRoom(o.id, id)) warnings.push(`${ctx}: "with" names "${id}", which is not in its room, so it never goes off with it`);
+            else if (!other.leave || !other.sprite) warnings.push(`${ctx}: "with" names "${id}", which has no leave (or no sprite) of its own, so it stays put`);
+          }
+        }
+      }
       const changed = [...new Set(sends.flatMap((it) => stateTypes(it.then)))];
       if (changed.length) warnings.push(`${ctx}: the click that sends it off also does ${changed.join(', ')}; a leave is presentation only, so the soft-lock search sees "${o.id}" there on every visit and the player can do it again next time (keep that click to words and sound, or use move_object and a flag)`);
     } else if (r.when !== undefined && !Array.isArray(r.when)) errors.push(`${ctx}: "when" must be a list of conditions`);

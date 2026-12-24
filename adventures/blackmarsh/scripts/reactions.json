@@ -1,0 +1,45 @@
+{
+  "chow_ruiz": {
+    "file": "sprites/chow_ruiz_r.png",
+    "frame_width": 64,
+    "frame_height": 65,
+    "columns": 4,
+    "pad": 7,
+    "base_columns": 1,
+    "added": [
+      {
+        "from": 0,
+        "dx": 0,
+        "dy": -2
+      },
+      {
+        "from": "sprites/raw/ruiz_look_raw.png"
+      },
+      {
+        "from": 0,
+        "dx": 0,
+        "dy": 0
+      }
+    ]
+  },
+  "chow_tank": {
+    "file": "sprites/chow_tank_r.png",
+    "frame_width": 60,
+    "frame_height": 58,
+    "columns": 15,
+    "pad": 0,
+    "base_columns": 13,
+    "added": [
+      {
+        "from": 0,
+        "dx": 0,
+        "dy": 1
+      },
+      {
+        "from": 0,
+        "dx": 0,
+        "dy": 2
+      }
+    ]
+  }
+}

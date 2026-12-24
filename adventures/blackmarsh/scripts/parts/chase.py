@@ -42,26 +42,34 @@ def win_card(king=False):
           {"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
           {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
 
-LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.")
-KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")
-LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")
-BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")
+# the marsh is a locked moment (Follow the Water's round 29 checklist row): every closing line is lock_input, so a
+# click skips a line and waits, never answering with its own line over the ending
+LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.", lock_input=True)
+KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.", lock_input=True)
+LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.", lock_input=True)
+BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.", lock_input=True)
 SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-               sfx="siren_distant")   # make_audio.py: a distant two-tone wail with a long tail
-def in_turn(lines, last):
+               sfx="siren_distant", lock_input=True)   # make_audio.py: a distant two-tone wail with a long tail
+def in_turn(lines, last, mark=None):
     """The closing lines one after another, then `last` (the win) once the final line is said: each beat waits for
     the line before it (after_voice: its clip, or its reading time while it has none; the marsh's voices are an owner
-    ask), so nothing here is timed by hand."""
+    ask), so nothing here is timed by hand. mark=(effects, seconds): a beat inside the first line (at_voice)."""
     beats = [BEAT_(*([lines[0]] if isinstance(lines[0], dict) else lines[0]))]
+    if mark:
+        beats.append(BEAT_(*mark[0], at_voice=mark[1]))
     beats += [BEAT_(m, after_voice=True, wait=0.4) for m in lines[1:]]
     beats.append(BEAT_(*last, after_voice=True, wait=0.3))
     return SEQ(*beats, in_view=False)
 KING_UP = [SF("king_up"), PLAY_ANIM("gus_king")] if MARSH else []
+# the king goes up on "hold it up" (the independent panel's round 24: it went up as he began the line, before it was
+# found in his pocket); the mark is measured from the take, audio/voice/marks.json, read by advkit.voice.marks()
+_KING_CLIP = os.path.splitext(os.path.basename(VOICES.get(KING_LINE["text"], "")))[0]
+KING_MARK = (KING_UP, voicekit.marks(os.path.join(HERE, "../audio/voice"))(_KING_CLIP, "hold it up")) if MARSH and _KING_CLIP else None
 WIN_END = [win_card()]
 WIN_END_KING = [win_card(king=True)]   # the card's picture as the ending leaves him: the king held high (build_marsh.py)
 LINES_AFTER = [IF([HAS("white_king")],
-                  [IF([F("letter_sent")], [in_turn([KING_UP + [KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING)],
-                                          [in_turn([KING_UP + [KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING)])],
+                  [IF([F("letter_sent")], [in_turn([[KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING, mark=KING_MARK)],
+                                          [in_turn([[KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING, mark=KING_MARK)])],
                   [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
                                           [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low
@@ -72,7 +80,11 @@ ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH 
 AT_GATE = (336, 592, "up")   # in the arch, behind the open leaf: where the walk out through the gate starts
 # Where he saws the padlock and walks up to the gate from: right of the open leaf's free end (the leaf reaches x 457 at
 # its foot, build_state_sprites.py), outside its sweep (GATE_SWEEP in sound.py), facing the lock. Round 20.
-SAW_SPOT = (500, 648, "left")
+# He saws the padlock from in front of the gate, back to us, his fist and blade on the lock (build_deeds.py
+# gus_saw_up; the panel's round 24: the cut was told over him standing idle). The lock hangs above the floor's far
+# edge, out of a side-on reach; from here the open leaf swings behind him (GATE_SWEEP stops at y 664).
+SAW_SPOT = take_spot("saw_up", (405, 407), "up")
+SAW_STROKE = {"sprite_set": "saw_up", "seconds": 1.0, "sound": "saw_rasp"}   # two strokes of the blade on the lock
 GATE_OPENS = "Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open."
 TORCH_LINE = "Right about now, Kroll's torch is walking across my bunk. Across the hair from the drain. And stopping."
 # The cut to the cell under the torch line (round 20: "the finale's best beat is still two narrated lines over a
@@ -156,38 +168,50 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
     # He saws from SAW_SPOT (the gate's walk_to), right of the leaf's swing, so the opening leaf never draws over him
     # (the panel's round 20: he stood where the open leaf is drawn and read as shredded behind the bars); the padlock
     # comes off the hasp with it (gate_open's sprite: the lock on the floor, build_state_sprites.py lock_off_the_hasp).
-    I("use_item", [SEQ(
-        BEAT_(M(GATE_OPENS), SS("left_gate", "open"), SHOW("gate_open"), SCORE("padlock", 1)),
+    # three strokes on him, the lock off as the last one lands, then the words and the breath before the marsh
+    I("use_item", [{"type": "play_pose", "facing": "up", "steps": [
+                       SAW_STROKE, SAW_STROKE,
+                       {**SAW_STROKE, "effects": [SS("left_gate", "open"), SHOW("gate_open"), SCORE("padlock", 1)], "at_frame": 3}],
+                    "then": [SEQ(
+        BEAT_(M(GATE_OPENS)),
         # a breath before the marsh: Gus pictures Preacher's arm giving out, then the bed check up there (he can't
         # hear Kroll a hundred feet up through the valve's roar: the panel's round 10), shown, not told (round 20):
         # the cut to his bunk under Kroll's torch (setting.cutscenes kroll_torch_gate), then his answer at the gate
         after_said(GATE_OPENS, M(GATE_BREATH), gap=0.4),
         after_said(GATE_BREATH, CUTSCENE("kroll_torch_gate", then=[M("\"Sleep tight yourself, Sergeant.\"", speaker="Gus")]), gap=0.6),
-        in_view=False)],
+        in_view=False)]}],
       [ST("left_gate", "locked"), F("chase_cover")], item="wrapped_blade"),
-    I("use_item", [M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.", sfx="saw_rasp"),
-                   SF("padlock_warned")], [ST("left_gate", "locked"), NF("padlock_warned")], item="wrapped_blade"),
+    I("use_item", [{"type": "play_pose", "facing": "up", "steps": [{**SAW_STROKE, "effects": [SF("padlock_warned")], "at_frame": 1}]},
+                   M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.")],
+      [ST("left_gate", "locked"), NF("padlock_warned")], item="wrapped_blade"),
     # shown (round 21): two strokes ringing off the brick, then Kroll's keys and his torch coming down the hole after him
     I("use_item", CAUGHT(DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
-                         STEP_(1.0, sound="saw_rasp"), STEP_(1.1, sound="saw_rasp"),
+                         STEP_(1.0, sound="saw_rasp", set_="saw_up"), STEP_(1.1, sound="saw_rasp", set_="saw_up"),
                          STEP_(2.6, SHOW("chase_torch"), MOVE_OBJ("chase_torch", CHASE_TORCH, 2.2), sound="kroll_round"),
-                         STEP_(1.2, CUE("red_pulse"))),
+                         STEP_(1.6, CUE("red_pulse"), set_="caught"), facing="up"),
       [ST("left_gate", "locked")], item="wrapped_blade"),
     I("use_item", M("Bare, the blade bites my palm. The strip of sheet is still round the other one."), [ST("left_gate", "locked")], item="hacksaw_blade"),
 ], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))
 
 # the valve wheel painted on the left-hand pipes: the tunnel's racket, the cover the padlock needs
+CHAIN_AT = (117, 500)                                  # the chain's foot (bottom-centre), under the wheel's right rim
+CHAIN_SPOT = take_spot("take", (117, 492), "left")      # his open hand on the chain's last links
 VALVE_OPEN = "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel."
 add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pipes.", 60, 165, 110, 100, [
     I("look", M("A valve wheel, rusted stiff, on a pipe stenciled BOILER RETURN. Open that and this tunnel would scream like a kettle."), [NF("chase_cover")]),
     I("look", M("The boiler return, wide open and roaring. Under that, nobody hears a thing.")),
     # (the round 16 panel cut the beat after it, "I can't hear the flushing any more": three hearing lines in 30 s)
-    I("hand", [M(VALVE_OPEN, sfx="valve_roar"), SF("chase_cover")], [NF("chase_cover")]),
+    # he hauls the wheel's chain hand over hand (build_deeds.py valve_chain; the panel's round 24: told over him idle)
+    I("hand", [TAKE("take", "left", SF("chase_cover"), times=3, sound="valve_roar"), M(VALVE_OPEN)], [NF("chase_cover")]),
     I("hand", M("It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.")),
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),
     I("talk", M("\"Got any noise in you?\" The pipe ticks, which is a yes.")),
     I("use_item", M("It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."), item="wrapped_blade"),
-], color=NAV, walk_to=(235, 670, "left")))   # below the open gate's sweep (GATE_SWEEP in sound.py)
+], color=NAV, walk_to=CHAIN_SPOT))
+
+# the wheel's chain (build_deeds.py): hanging from the painted wheel's rim to his hand, behind him
+add(obj("valve_chain", "Valve Chain", "A chain hanging from the valve wheel.", CHAIN_AT[0], CHAIN_AT[1], 10, 275, [], color=NAV,
+        sprite=sp("valve_chain", 5, 103, pass_through=True), hover=False))
 
 # The right-hand valve wheel and the pressure gauge painted by the hot passage (round 20 Veteran: the most obvious wheel
 # in the tunnel did nothing, and a click on it got the empty-floor line). Both point back at the left-hand wheel and the
@@ -218,7 +242,7 @@ add(obj("right_passage", "Right Passage", "A hot, hissing tunnel lit orange.", 5
     I("move", CAUGHT(DIE("Steam Bath", "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river."),
                      STEP_(0.9, sound="steam_hiss"),
                      STEP_(1.0, CUE("shake"), sound="valve_roar"),
-                     STEP_(1.4, CUE("flash", color=[255, 244, 230], seconds=1.4)), facing="right")),
+                     STEP_(1.4, CUE("flash", color=[255, 244, 230], seconds=1.4), set_="collapse"), facing="right")),
     I("talk", M("The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.", sfx="steam_hiss")),
     I("use_item", M("Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map."), item="tunnel_map"),
 ], color="rgba(230,120,40,0.35)", label="Right: glow"))
@@ -234,7 +258,7 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "valve_chain", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],

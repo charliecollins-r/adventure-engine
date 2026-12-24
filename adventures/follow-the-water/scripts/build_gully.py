@@ -4,7 +4,8 @@ Reads  sprites/raw/nell_gully.png   one Gemini sheet (prompts/nell_gully.txt): s
                                     frames backing down a bank on a line, wading on stones, two frames climbing roots,
                                     hauling over a lip on one knee, wiping her brow; all facing right
 Writes sprites/nell_descend.png     backing down the near bank, fists on the line (anchor `hands` for the tether)
-       sprites/nell_ford.png        wading the stream (two frames: the second a game pixel up, a step)
+       sprites/nell_ford.png        wading the stream (two frames: the second a game pixel up, a step), its
+                                    trailing hand `hands` (the line kept in it)
        sprites/nell_climb.png       up (or down) the far bank's roots, no line
        sprites/nell_climb_line.png  the same frames with `hands`: hauling up the near bank on the line (the way back)
        sprites/nell_haul.png        over the lip on one knee
@@ -12,7 +13,7 @@ Writes sprites/nell_descend.png     backing down the near bank, fists on the lin
                                     she backs down it
        sprites/nell_brow.png        standing, the back of a wrist to her brow
        sprites/liana_laid.png       the hand line on the ground: two turns round the ceiba, a knot, down the near bank,
-                                    across the stream to a stake at the far bank's foot (drawn here on the game grid)
+                                    across the stream and up the far bank to a stake at its lip (drawn on the game grid)
        sprites/gully.json           the line's knot (the tether's fixed end) and the sprite's anchor, in 960x720
 
 Every figure is read on its own pixel grid at Nell's size (HERO_H game pixels standing), never resampled; each frame
@@ -97,14 +98,15 @@ def skin(c):
 
 
 def hands(c, pick):
-    """The fists: the skin blob furthest right ('right') or highest ('up'), its centre in cell pixels."""
+    """The fists: the skin blob furthest right ('right'), furthest left ('left') or highest ('up'), its centre in cell
+    pixels."""
     lab, n = ndimage.label(skin(c))
     best = None
     for i in range(1, n + 1):
         ys, xs = np.nonzero(lab == i)
         if len(xs) < 4:
             continue
-        key = xs.max() if pick == 'right' else -ys.min()
+        key = xs.max() if pick == 'right' else -xs.min() if pick == 'left' else -ys.min()
         if best is None or key > best[0]:
             best = (key, float(xs.mean()), float(ys.mean()))
     return best[1], best[2]
@@ -136,8 +138,12 @@ desc, o = frames([DESC_A, DESC_B])
 desc_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                in zip([hands(DESC_A, 'right'), hands(DESC_B, 'right')], o)]]
 save(desc, 'nell_descend', 3, {'hands': desc_hands})
-ford, _ = frames([FORD, FORD], lift=[0, 1])
-save(ford, 'nell_ford', 3)
+# round 28 (the panel: wading, her arms were spread with the line lying behind her, all during "Hand over hand down
+# the mud"): her trailing hand keeps the line, so the ford has `hands` too (the hand at the back, furthest left as
+# drawn facing right) and the tether runs on from the knot to it across the stream
+ford, o = frames([FORD, FORD], lift=[0, 1])
+save(ford, 'nell_ford', 3, {'hands': [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
+                                       in zip([hands(FORD, 'left')] * 2, o)]]})
 climb, o = frames([CLIMB_A, CLIMB_B])
 climb_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                 in zip([hands(CLIMB_A, 'up'), hands(CLIMB_B, 'up')], o)]]
@@ -157,7 +163,9 @@ save(brow, 'nell_brow', 0)
 # Measured on the painting (960x720): the ceiba's trunk at the lip spans x 430-482 near y 392-404; the near lip is at
 # (505, 428); the left wall runs down to the stream at (588, 538); the stream is x 600-628 at y 546; the far bank's
 # foot at (632, 543).
-LEFT, BOTTOM, GW, GH = 420, 560, 112, 68           # the canvas: units x 420.., its foot at y 560
+# round 23 (the panel: the line stopped at the stream; nothing showed what she climbs by on the far side): the line runs
+# on across the stream and up the far bank's lit face to a stake at its lip, where the far floor starts (680, 424)
+LEFT, BOTTOM, GW, GH = 420, 560, 136, 68           # the canvas: units x 420..692, its foot at y 560
 TOP = BOTTOM - GH * 720 / 270
 
 
@@ -167,7 +175,8 @@ def gp(u, v):
 
 KNOT = (484, 402)
 RUN = [KNOT, (494, 412), (505, 428), (518, 446), (532, 466), (548, 486), (562, 504), (576, 522), (588, 538),
-       (600, 545), (614, 547), (626, 545), (632, 542)]
+       (600, 545), (614, 547), (626, 545), (632, 542), (641, 526), (649, 502), (656, 478), (661, 456), (667, 438),
+       (676, 426), (682, 424)]
 DARK, MID, LIGHT, EDGE = (58, 44, 24), (96, 76, 40), (128, 104, 58), (34, 26, 16)
 img = np.zeros((GH, GW, 4), np.uint8)
 
@@ -198,22 +207,28 @@ for i, (x, y) in enumerate(line):
 for i, (x, y) in enumerate(line[::4]):
     if i % 3 == 0:
         put(x, y, LIGHT)
-# two turns round the trunk (bands across it, darker at the sides where they go round), then the knot
-for band_v in (393, 401):
-    for u in range(432, 483):
-        x, y = gp(u, band_v + 2.5 * ((u - 457) / 25) ** 2)
-        side = abs(u - 457) > 19
-        put(x, y - 1, DARK if side else MID)
-        put(x, y, DARK if side else MID)
-        put(x, y + 1, EDGE if side else DARK)
-        if (u // 6) % 2 == 0 and not side:
-            put(x, y, LIGHT)
+# two turns round the trunk, each a twisted rope two pixels thick with a dark outline above and below and its twist
+# drawn as a light pixel every fourth column; the front of each turn dips toward us, as a ring seen from above (round 17, the panel: the old flat bands, three pixels apart,
+# merged into one brown board across the root; now a gap of bark shows between the turns)
+for band_v in (388, 402):
+    for u in range(430, 485):
+        x, y = gp(u, band_v + 3 - 3.0 * ((u - 457) / 27) ** 2)
+        side = abs(u - 457) > 20
+        put(x, y - 1.6, EDGE)
+        put(x, y - 0.6, DARK if side else MID)
+        put(x, y + 0.4, DARK if side else MID)
+        put(x, y + 1.4, EDGE)
+    for u in range(434, 480, 4):                       # the twist: light on the upper strand, dark on the lower
+        x, y = gp(u, band_v + 3 - 3.0 * ((u - 457) / 27) ** 2)
+        if abs(u - 457) <= 20:
+            put(x, y - 0.6, LIGHT)
+            put(x + 1, y + 0.4, DARK)
 kx, ky = gp(*KNOT)
 for dx, dy, c in [(0, 0, MID), (1, 0, LIGHT), (0, 1, DARK), (1, 1, MID), (-1, 0, DARK), (0, -1, MID), (1, 2, EDGE),
                   (0, 2, EDGE)]:
     put(kx + dx, ky + dy, c)
-# the stake at the far bank's foot: a cut sapling peg, the line's end wrapped on it
-sx, sy = gp(633, 543)
+# the stake at the far bank's lip: a cut sapling peg, the line's end wrapped on it
+sx, sy = gp(684, 425)
 for dy in range(-5, 2):
     put(sx, sy + dy, (112, 86, 52) if dy > -5 else (168, 140, 96))
     put(sx + 1, sy + dy, (70, 52, 30))

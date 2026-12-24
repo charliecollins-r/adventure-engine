@@ -1,6 +1,8 @@
+import { exitArrow, exitHintPlace } from '../exitHint';
+import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
-import { revealMarkers } from '../engine/hotspotReveal';
+import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, AdventureObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
@@ -17,6 +19,7 @@ import { fractionAtX } from '../engine/lines';
 import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
+import { roomFadeSeconds } from '../quickExit';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 
 export { VERB_CURSORS };
@@ -30,9 +33,11 @@ interface GameViewProps {
   onObjectClick: (objectId: string) => void;
   /** Click on no object; `point` is in 960x720 authoring space. */
   onEmptyClick?: (point: { x: number; y: number }) => void;
+  /** A double-click on a thing (setting.quick_exit: a way out is left at once). The two clicks have already gone to
+   *  onObjectClick. */
+  onObjectDoubleClick?: (objectId: string) => void;
   /** Right-click in the picture, or a click on the verb chip: the next verb (with an item in hand, put it away). */
   onCycleVerb?: () => void;
-  onNavigateBack?: () => void;
   /** sprite.frame_sounds: a sound (a setting.sounds key or a file) as its frame shows. */
   onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
@@ -58,6 +63,8 @@ interface GameViewProps {
   hideItemLabel?: boolean;
   /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
   hideVerbLabel?: boolean;
+  /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
+  heroBox?: FigureBox | null;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -210,8 +217,8 @@ export function GameView({
   walkthroughHighlights,
   onObjectClick,
   onEmptyClick,
+  onObjectDoubleClick,
   onCycleVerb,
-  onNavigateBack,
   onFrameSound,
   onClickPoint,
   onPointerWorld,
@@ -223,11 +230,13 @@ export function GameView({
   labelRight = 8,
   hideItemLabel = false,
   hideVerbLabel = false,
+  heroBox,
   showRoomName = true,
   reveal = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
-  const verbCursors = useCursors().verbs; // the worn cursor set (cursorChoice.ts)
+  const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
+  const verbCursors = wornCursors.verbs;
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -238,7 +247,7 @@ export function GameView({
   const enteredRef = useRef<string | null>(null);
   if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
   useEffect(() => {
-    const fadeMs = (engine.getCurrentView().enter_fade ?? 1.8) * 1000;
+    const fadeMs = roomFadeSeconds(engine.getCurrentView()) * 1000;
     if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
       setTransitioning(true);
       const timer = setTimeout(() => setTransitioning(false), fadeMs);
@@ -295,6 +304,37 @@ export function GameView({
     ? itemCursor
     : verbCursors[activeVerb] ?? 'default';
 
+  // setting.hover_names: over a thing the player can click the cursor is lit (the same drawing with a light halo); an
+  // item in hand keeps its own picture. The CSS cursor only shows for a mouse, so touch gets nothing.
+  const litCursor = selectedItem ? itemCursor : wornCursors.lit[activeVerb] ?? cursor;
+  const cursorFor = (obj: AdventureObject) => (hoverable(engine, obj) ? litCursor : cursor);
+  // The name beside the cursor: one label, moved with the pointer without a render (a ref), filled from hoveredObject
+  const hoverLabelRef = useRef<HTMLDivElement>(null);
+  const hoverAt = useRef({ x: 0, y: 0 });
+  const placeHoverLabel = () => {
+    const el = hoverLabelRef.current;
+    if (!el) return;
+    const { x, y } = hoverAt.current;
+    // right of and under the cursor; left of it near the right edge, over it near the bottom
+    const left = x > 720, up = y > 470;
+    el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+    el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
+    el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+  };
+  const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
+    const r = e.currentTarget.getBoundingClientRect();
+    if (r.width && r.height) hoverAt.current = { x: ((e.clientX - r.left) / r.width) * 960, y: ((e.clientY - r.top) / r.height) * 540 };
+    placeHoverLabel();
+    const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
+    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? null;
+    setHoveredObject((was) => (was === id ? was : id));
+  };
+  const hoverText = hoverName(engine, hoveredObject);
+  // a way out with setting.exit_hints names the room it leads to instead (the hint below)
+  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  useEffect(() => { placeHoverLabel(); });
+
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
     : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
@@ -302,6 +342,7 @@ export function GameView({
   // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
   // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
   const viewRef = useRef<HTMLDivElement>(null);
+  const heroLightRef = useRef<{ x: number; y: number } | null>(null);
   const pointerRef = useRef(onPointerWorld);
   pointerRef.current = onPointerWorld;
   const following = !!onPointerWorld;
@@ -350,17 +391,20 @@ export function GameView({
   const layered = !!walkArea;
   const basePlacement = engine.getCharacterPlacement();
   const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  // the hero's feet on the lighting canvas, for a light that follows him (LightSource.follow, AmbientCanvas)
+  heroLightRef.current = placement ? { x: placement.x * SCALE_X, y: placement.y * SCALE_Y } : null;
   const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
-  // view.sprite_filter: the hero and every sprite lit like the room
-  const roomFilter = engine.getCurrentView().sprite_filter;
+  // view.sprite_filter (or the lighting variant's that holds now): the hero and every sprite lit like the room
+  const roomFilter = engine.getSpriteFilter();
   // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
   const grain = grainOf(engine.getAdventure().setting, engine.getCurrentView());
   const characterEl = charConfig && placement ? (
     <CharacterSprite
       config={charConfig}
       placement={placement}
+      rate={engine.getPoseSpeed()}
       adventureId={adventureId}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
@@ -389,28 +433,34 @@ export function GameView({
   // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
   const authored = (id: string) => engine.getAdventure().objects.find((o) => o.id === id)?.position;
   const pixelArt = !!engine.getAdventure().setting.pixel_art;
-  const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
+  const depthSprite = (obj: (typeof objects)[number], x: number, y: number, runSize = 1) => {
     const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
-    if (!home) return obj.sprite!;
-    const k = depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1);
+    if (!home && runSize === 1) return obj.sprite!;
+    // a move_object run's own `size` (a boat growing as it nears) times the floor's depth, if it follows one
+    const k = runSize * (home ? depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1) : 1);
     // Size and perspective (engine/sizes.ts): the nearest size the art exists at (`sizes`); in a pixel-art game
     // only those sizes, never in between
     const sp = obj.sprite!, pick = pickSize(sp, k, pixelArt);
     return { ...sp, file: pick.file, frame_width: pick.frame_width, frame_height: pick.frame_height, scale: pick.scale };
   };
-  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
+  // a pose seen before plays faster (setting.pose_replay_speed): its frames keep step with its shorter steps
+  const paced = (obj: (typeof objects)[number], sp: NonNullable<(typeof objects)[number]['sprite']>) => {
+    const fast = engine.getPoseSpeed(obj.id);
+    return fast > 1 ? { ...sp, frame_rate: sp.frame_rate * fast } : sp;
+  };
+  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number; size?: number }) => (
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
-      sprite={depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y)}
+      sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y, at?.size ?? 1))}
       shadow={obj.shadow}
       adventureId={adventureId}
       x={at?.x ?? obj.position.x}
       y={at?.y ?? obj.position.y}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
-      cursor={cursor}
+      cursor={at ? cursor : cursorFor(obj)}
       onClick={() => onObjectClick(obj.id)}
       glint={!at && obj.visual?.animation === 'glimmer'}
       passThrough={!!at || !!obj.sprite!.pass_through}
@@ -419,12 +469,13 @@ export function GameView({
       grain={!!grain}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
+      once={at ? undefined : engine.getAnimationOnce(obj.id, obj.sprite!.frame_rate)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
       onFrameSound={obj.sprite!.frame_sounds ? onFrameSound : undefined}
     />
   );
   const runnerEls = moves.map((m) => (
-    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity) => spriteEl(m.object, undefined, undefined, { x, y, opacity })} />
+    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity, size) => spriteEl(m.object, undefined, undefined, { x, y, opacity, size })} />
   ));
 
   // object.line: ropes and straps the engine draws; the one he is on (traverse.along) sinks under him
@@ -483,6 +534,13 @@ export function GameView({
       onClick={handleViewportClick}
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
       onContextMenu={handleContextMenu}
+      onDoubleClick={onObjectDoubleClick ? (e) => {
+        const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
+        const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad');
+        if (id) onObjectDoubleClick(id);
+      } : undefined}
+      onPointerMove={overThing}
+      onPointerLeave={() => setHoveredObject(null)}
     >
       {grain && <SpriteGrainDefs grain={grain} />}
       {/* Background image */}
@@ -514,7 +572,7 @@ export function GameView({
       ))}
 
       {/* Canvas-based ambient lighting */}
-      <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+      <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} heroRef={heroLightRef} />
 
       {/* view.particles: shooting stars, twinkles, drifting motes, sparks, flashes ("back" behind sprites, "front" over them) */}
       {view.particles?.length ? (
@@ -567,6 +625,8 @@ export function GameView({
           pointerEvents: onCycleVerb ? 'auto' : 'none',
           cursor: onCycleVerb ? 'pointer' : undefined,
           animation: 'ae-verb-chip 0.9s ease-out',
+          // the pulse grows down from its top edge: grown from its middle it rose into the ☰ button just above it
+          transformOrigin: '50% 0',
         }}
         title={onCycleVerb ? 'Click, right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
         onClick={onCycleVerb ? (e) => { e.stopPropagation(); onCycleVerb(); } : undefined}
@@ -593,40 +653,7 @@ export function GameView({
         </div>
       )}
 
-      {/* Back navigation bar — only on views with explicit back_label */}
-      {engine.getBackLabel() && (
-        <div
-          data-object-hotspot
-          onClick={(e) => { e.stopPropagation(); onNavigateBack?.(); }}
-          style={{
-            position: 'absolute',
-            top: '8px',
-            left: '8px',
-            zIndex: 12,
-            padding: '4px 14px',
-            fontSize: '12px',
-            fontFamily: '"Georgia", serif',
-            color: '#c0a030',
-            backgroundColor: 'rgba(13, 13, 10, 0.7)',
-            border: '1px solid rgba(192, 160, 48, 0.3)',
-            borderRadius: '3px',
-            cursor: 'pointer',
-            pointerEvents: 'auto',
-            letterSpacing: '1px',
-            transition: 'background-color 0.2s ease, border-color 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
-            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
-            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
-          }}
-        >
-          &#x25C0; {engine.getBackLabel() ?? 'Back'}
-        </div>
-      )}
+      {/* The back bar (a view's back_label) is drawn by the player outside the camera moves: BackBar below */}
 
       {/* Object hotspots */}
       {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
@@ -642,7 +669,7 @@ export function GameView({
           obj.size.width,
           obj.size.height,
           isHovered,
-          cursor,
+          cursorFor(obj),
           isNav,
           debugMode,
         );
@@ -669,8 +696,6 @@ export function GameView({
               overflow: 'visible',
             }}
             onClick={() => onObjectClick(obj.id)}
-            onMouseEnter={() => setHoveredObject(obj.id)}
-            onMouseLeave={() => setHoveredObject(null)}
           >
             {showGlint && (
               <div style={{ position: 'absolute', top: '30%', left: '40%', width: '0px', height: '0px', pointerEvents: 'none', animation: 'glint-flash 8s ease-in-out infinite' }}>
@@ -720,22 +745,31 @@ export function GameView({
         );
       })}
 
+      {/* setting.hover_names: the name of the thing under the mouse, beside the cursor (never a hidden thing: hoverName) */}
+      {hoverText && !exitHinted && !hideVerbLabel && !engine.isPosing() && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
+        <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
+          position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
+          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',
+          whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 17, textShadow: '0 1px 2px #000',
+        }}>{hoverText}</div>
+      )}
+
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
       {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && (() => {
         const obj = objects.find((o) => o.id === hoveredObject);
         const name = obj ? engine.exitHint(obj.id) : null;
         if (!obj || !name) return null;
-        const cx = Math.min(880, Math.max(80, (obj.position.x + obj.size.width / 2) * SCALE_X));
-        const top = obj.position.y * SCALE_Y;
-        const below = top < 40;   // too near the top edge: under the hotspot instead
-        const y = below ? (obj.position.y + obj.size.height) * SCALE_Y + 6 : top - 6;
+        // the arrow toward the edge the way out lies on, the label kept off the hero (exitHint.ts)
+        const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
+        const label = { w: 30 + name.length * 7, h: 22 };
+        const at = exitHintPlace(box, label, heroBox ?? null);
         return (
-          <div data-exit-hint style={{
-            position: 'absolute', left: `${cx}px`, top: `${y}px`, transform: below ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+          <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
+            position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',
             padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
             color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
             textShadow: '0 1px 2px #000',
-          }}>&#x2192; {name}</div>
+          }}>{exitArrow(box)} {name}</div>
         );
       })()}
 
@@ -808,7 +842,7 @@ export function GameView({
             width: '100%',
             height: '100%',
             backgroundColor: '#000',
-            animation: `room-fade-in ${(view.enter_fade ?? 1.8) * 1000}ms ease-out forwards`,
+            animation: `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards`,
             pointerEvents: 'none',
             zIndex: 20,
           }}
@@ -817,5 +851,45 @@ export function GameView({
       {overlay}
     </div>
     </PixelGrid.Provider>
+  );
+}
+
+/** A view's back bar ("Climb down", a view's `back_label`). The player draws it over the picture but outside the
+ *  camera moves (enter_camera, camera_zoom, camera_drift), so it stays put at its size like the HUD while the picture
+ *  is pushed in (round 18, Follow the Water: the canopy's breathing zoom scaled "Climb down" with the painting). */
+export function BackBar({ label, onBack }: { label: string; onBack?: () => void }) {
+  return (
+    <div
+          data-object-hotspot
+          data-back-bar
+          onClick={(e) => { e.stopPropagation(); onBack?.(); }}
+          style={{
+            position: 'absolute',
+            top: '8px',
+            left: '8px',
+            zIndex: 12,
+            padding: '4px 14px',
+            fontSize: '12px',
+            fontFamily: '"Georgia", serif',
+            color: '#c0a030',
+            backgroundColor: 'rgba(13, 13, 10, 0.7)',
+            border: '1px solid rgba(192, 160, 48, 0.3)',
+            borderRadius: '3px',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            letterSpacing: '1px',
+            transition: 'background-color 0.2s ease, border-color 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
+          }}
+        >
+          &#x25C0; {label}
+        </div>
   );
 }

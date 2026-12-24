@@ -146,12 +146,18 @@ def unpurple(cell, whole=True):
     return c
 
 
+SOURCE_ONLY = {'odile_doll', 'sully_charge'}
+
+
 def save(cells, name, **kw):
     if name.startswith(('ida_', 'teo', 'odile', 'sully')):
         clean = lambda c: [clean(x) for x in c] if isinstance(c, (list, tuple)) else \
             unpurple(c, whole=name.startswith('ida_'))
         cells = clean(cells)
-    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
+    # build inputs only (build_reactions.py, build_win.py, build_closeups.py read them; the game shows the sheets made
+    # from them) live in sprites/source/, where the pack and the unused-files check leave them (round 11)
+    folder = 'sprites/source' if name in SOURCE_ONLY else 'sprites'
+    return S.save_sheet(cells, f'{folder}/{name}.png', scale=SCALE, **kw)
 
 
 def helmet(cell):
@@ -205,10 +211,26 @@ def hose_back(cell):
     return [int(round(hx - 0.25 * w)), int(ys.min() + 2)]
 
 
-def hoses_prone(rows, upright=0):
+def hose_front(cell):
+    """Where the hose meets a prone frame (side-on facing right) while she swims toward where it comes from: her
+    underside at the waist, 42% of the figure's length in from her boots, two pixels up from its lowest drawn pixel
+    there. From the back of the helmet (hose_back) the line, coming in from in front of her, ran behind her
+    outstretched arm and seemed to end at her glove (round 12, swimming left); the engine uses this point then
+    (tether `front_anchor`), and hose_back while the line trails behind her."""
+    a = cell[..., 3] > 0
+    ys, xs = np.nonzero(a)
+    col = int(round(xs.min() + 0.42 * (xs.max() - xs.min())))
+    rows = np.nonzero(a[:, col])[0]
+    return [col, int(rows.max()) - 2]
+
+
+def hoses_prone(rows, upright=0, front=False):
     """hoses() for prone rows: the back of the helmet (hose_back), the first `upright` frames of each row by hose()."""
     rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
-    return {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
+    d = {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
+    if front:       # the swim and the float: the underside point for a line in front of her (hose_front)
+        d['hose_front'] = [[hose_front(c) for c in r] for r in rows]
+    return d
 
 
 def chest(cell):
@@ -435,11 +457,16 @@ def body_box(row):
 
 
 def body_shadow(box):
-    """A faint shadow tucked just under the prone body (screen pixels from the feet point, the set's scale): afloat
-    there is no floor point under her body, and the old shadow sat a body length below it."""
-    return {'width': 150, 'height': 10, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
-            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + 6,
-            'color': 'rgba(10,30,50,0.55)', 'opacity': 0.35}
+    """A faint shadow on the floor a little under the prone body (screen pixels from the feet point, the set's
+    scale): afloat there is no floor point under her body, and the old shadow sat a body length below it. It lies
+    FLOAT_GAP under her belly, not against it (round 14: tucked right under her, the glide read as crawling on the
+    boards in the galley, bridge, dining saloon and music salon); the gap is what says she is off the floor."""
+    return {'width': 132, 'height': 12, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
+            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + FLOAT_GAP,
+            'color': 'rgba(10,30,50,0.6)', 'opacity': 0.62}
+
+
+FLOAT_GAP = 30          # screen pixels from the bottom of her body to the shadow's middle: about 25 of clear water
 
 
 # afloat and still she holds the glide (the stroke the swim starts from, so a start or stop never pops); six frames,
@@ -449,9 +476,9 @@ FLOAT = [[S1, S1]]
 SWIM = [[S1, S1, S1, S2, S3, S4]]
 SWIM_FPS = 5
 fb, sb = body_box(FLOAT[0]), body_box(SWIM[0])
-save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT), hitbox=fb,
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT, front=True), hitbox=fb,
      shadow=body_shadow(fb))
-save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM), hitbox=sb,
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM, front=True), hitbox=sb,
      shadow=body_shadow(sb))
 # the prone moments afloat, each from the glide: the leak clamp (hands to the coupling, held) and her two deaths
 # afloat (fouled in the net, yanked ahead), in one cell padded round the float's so the net's cords fit
@@ -522,6 +549,26 @@ STRIKE_C = by_helmet(STRIKE)
 print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall (idle side {idle_side.shape[0]})')
 for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
     save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
+
+# taking a thing in her hand (Dec 22 2026: a pickup is seen taken; her reach has both arms overhead and her kneel is
+# too low for a bench or a hook): ida_grab.png (prompts/ida_grab.txt, laid out by layout_guide.py grab) draws her
+# side-on facing right, the near arm forward to belt height (the launch's bench), straight out at shoulder height (a
+# hook) and, afloat and prone, forward and up past her helmet (a high bunk). The two standing ones are read as tall as
+# her side idle (its helmet came out big), in cells with her standing frame's helmet column and feet as the strike's; the prone one as the
+# float's moments are (its helmet on the float's hose point, in a cell padded above for the raised hand).
+GR_RGB, GRP = figures('sprites/raw/ida_grab.png', 1200, row_height=None, pure=True, group=4)
+assert len(GRP) == 3, len(GRP)
+GRP = sorted(GRP, key=lambda p: p[0][1].start)
+k_gr = GRID * float(np.median([S.crop_to_content(read(GR_RGB, p, GRID)).shape[0] for p in GRP[:2]])) / idle_side.shape[0]
+GRAB_LOW, GRAB_HIGH = by_helmet([S.crop_to_content(read(GR_RGB, p, k_gr)) for p in GRP[:2]])
+k_grf = GRID * copper_w(read(GR_RGB, GRP[2], GRID)) / copper_w(S1)
+GRAB_F = read(GR_RGB, GRP[2], k_grf)
+print(f'  ida_grab: read at {k_gr:.2f} standing, {k_grf:.2f} afloat; {GRAB_LOW.shape[0]}, {GRAB_HIGH.shape[0]} tall')
+# the belt-height reach is not used yet (every standing pickup is at her shoulder): it stays on the sheet, unsaved
+save([[GRAB_HIGH]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=False, anchors=hoses([GRAB_HIGH]))
+# afloat: from the glide she was in to the reach, once (2.5 fps: the hand is out 0.4 s in), held
+GRF = [[on_hose(S1, PW_F, PH_F + 40), on_hose(GRAB_F, PW_F, PH_F + 40)]]
+save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF))
 
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
@@ -788,7 +835,16 @@ gr = [read(sl_rgb, sl[i], w(sl[i]) / GROUPER_W) for i in (4, 5, 6)]
 gc, _, _ = S.cells(gr, anchor='feet', pad=1)
 save([gc[0], gc[1]], 'grouper', frame_rate=1.2)
 save([gc[2]], 'grouper_gape', frame_rate=0)
-lamp = read(sl_rgb, sl[7], h(sl[7]) / 11)
+# round 13 (the director): the lamp read off the sea-life sheet at 6x10 came out a muddy checker of brass and shadow
+# on her chest. Drawn here instead, pixel by pixel: a brass bull's-eye lamp, its lens lit, a dark rim round it
+LAMP_ROWS = [".OOOO.", ".O..O.", "OBBBBO", "OlLLlO", "OLHLLO", "OLLLlO", "OlLLlO", "OBbbBO", ".ObbO.", "..OO.."]
+LAMP_PAL = {'O': (40, 26, 14), 'B': (196, 150, 64), 'b': (132, 92, 38), 'L': (255, 236, 160), 'l': (240, 196, 96),
+            'H': (255, 252, 230)}
+lamp = np.zeros((len(LAMP_ROWS), len(LAMP_ROWS[0]), 4), np.uint8)
+for y, row in enumerate(LAMP_ROWS):
+    for x, ch in enumerate(row):
+        if ch != '.':
+            lamp[y, x] = (*LAMP_PAL[ch], 255)
 save([lamp], 'lamp_on', frame_rate=0)
 tt = [read(sl_rgb, sl[i], w(sl[i]) / 30) for i in (8, 9)]
 tcs, _, _ = S.cells(tt, anchor='feet', pad=1)
@@ -915,15 +971,111 @@ def in_boat(fig):
     m = hull[..., 3] > 0
     under[m] = hull[m]
     cell = out[:pad + BOAT_WL + 1].copy()
-    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
-    for xx in xs[::2]:
-        cell[-1, xx, :3] = (150, 120, 150)        # the sunset sea lapping along the waterline
+    sunset_lit(cell)
+    bow_warmth(cell, pad + hull_top)
+    hull_planks(cell, pad + hull_top)
+    waterline(cell)
     return cell
+
+
+def hull_planks(cell, hull_row):
+    """Round 18 (the panel: the hull was still one flat grey): a shade band under the gunwale's lip, where its
+    overhang keeps the light off, two rows down, and one lit plank seam lower on the hull catching the low sun, warm
+    toward the bow and fading aft. Whole pixels, only on the hull's own cells, never its sun-lit rim."""
+    a = cell[..., 3] > 0
+    h, w = a.shape
+    rgb = cell[..., :3].astype(float)
+    cols = np.nonzero(a[hull_row:].any(0))[0]
+    if not len(cols):
+        return
+    x0, x1 = cols.min(), cols.max()
+    for r in (hull_row + 1, hull_row + 2):            # the shade under the lip
+        if r < h:
+            k = 0.62 if r == hull_row + 1 else 0.78
+            rgb[r, a[r]] *= k
+    seam = hull_row + 5                               # the lit plank seam
+    if seam < h - 2:
+        for x in range(w):
+            if not a[seam, x] or not a[seam - 1, x]:
+                continue
+            sun = 1 - (x - x0) / max(1, x1 - x0)      # 1 at the bow, toward the sun
+            k = 0.38 + 0.34 * sun
+            rgb[seam, x] = rgb[seam, x] * (1 - k) + np.array([232.0, 150.0, 108.0]) * k
+            rgb[seam + 1, x] *= 0.86                  # the seam's shadow under it
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
+
+
+def waterline(cell):
+    """The sea lapping along the hull's last two rows. Round 17 (the panel: a gold dot every six pixels read as a
+    dotted stitch): broken runs of sea colour of uneven length along the bottom row, a few climbing a row onto the hull
+    where the swell slaps it, and only now and then a short gold glint, more of them toward the sun (the left)."""
+    rng = np.random.default_rng(1922)
+    h, w = cell.shape[:2]
+    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
+    x, n = int(xs.min()), int(xs.max()) + 1
+    while x < n:
+        run = int(rng.integers(2, 7))
+        kind = rng.random()
+        sun = 1 - (x - xs.min()) / max(1, n - xs.min())          # 1 at the bow (toward the sun), 0 at the stern
+        for xx in range(x, min(n, x + run)):
+            if not cell[-1, xx, 3]:
+                continue
+            if kind < 0.12 + 0.18 * sun and run <= 3:
+                cell[-1, xx, :3] = (250, 178, 112)              # a short glint
+            elif kind < 0.62:
+                cell[-1, xx, :3] = (150, 96, 128)               # the sea's plum
+            else:
+                cell[-1, xx, :3] = (196, 118, 118)              # its lit rose
+            if kind > 0.86 and h > 1 and cell[-2, xx, 3]:      # a slap up onto the hull's foot
+                cell[-2, xx, :3] = (150, 96, 128)
+        x += run + int(rng.integers(0, 3))
+
+
+def bow_warmth(cell, hull_row):
+    """Round 17 (the panel: the hull at sunset read as a flat cut-out): the low sun is up and to the left, on her bow,
+    so the hull warms toward it: a glow on its left third that fades out toward the stern, strongest just under the
+    gunwale, never past the hull's own shading."""
+    a = cell[..., 3] > 0
+    h, w = a.shape
+    cols = np.nonzero(a[hull_row:].any(0))[0]
+    if not len(cols):
+        return
+    x0, x1 = cols.min(), cols.max()
+    xs = np.arange(w)
+    fx = np.clip(1 - (xs - x0) / max(1, (x1 - x0) * 0.4), 0, 1)[None, :]
+    ys = np.arange(h)
+    fy = np.clip(1 - (ys - hull_row) / max(1, (h - hull_row) * 1.2), 0, 1)[:, None] * (ys >= hull_row)[:, None]
+    k = (0.34 * fx * fy)[..., None]
+    rgb = cell[..., :3].astype(float)
+    rgb = rgb * (1 - k) + np.array([226.0, 132.0, 88.0]) * k
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
+
+
+def sunset_lit(cell):
+    """Round 16 (the panel: the launch and Sully read flat black against the gold sky): the low sun is behind them,
+    up and to the left (the painting's sun), so every edge facing it gets a one-pixel warm rim, the cells just inside
+    it a warmer shade, and the near-black hull and coat lifted a little toward the sky's plum, never to a new hue."""
+    a = cell[..., 3] > 0
+    rgb = cell[..., :3].astype(float)
+    lum = rgb.mean(2, keepdims=True) / 255.0
+    rgb = rgb + (1 - lum) ** 2 * np.array([46.0, 22.0, 30.0])           # lift the blacks toward plum
+    left = np.zeros_like(a); left[:, 1:] = a[:, 1:] & ~a[:, :-1]; left[:, 0] = a[:, 0]
+    up = np.zeros_like(a); up[1:] = a[1:] & ~a[:-1]; up[0] = a[0]
+    rim = left | up
+    inner = np.zeros_like(a); inner[:, 1:] = rim[:, :-1] & a[:, 1:] & ~rim[:, 1:]
+    rgb[rim] = rgb[rim] * 0.35 + np.array([255.0, 168.0, 96.0]) * 0.65
+    rgb[inner] = rgb[inner] * 0.75 + np.array([214.0, 110.0, 70.0]) * 0.25
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
 
 
 boats_s = [in_boat(f) for f in sb]
 bh = max(c.shape[0] for c in boats_s)
 boats_s = [np.concatenate([np.zeros((bh - c.shape[0],) + c.shape[1:], np.uint8), c]) for c in boats_s]
+# Round 19 (the director: a faint pale glyph, like a power sign, on the moored launch's hull under the Edison's horn):
+# the picture's stray mark, cells 8-15 across and 36-44 down on both sheets, painted out with the plain hull a few
+# cells aft on the same rows (the plank bands and the waterline run straight along, so each row keeps its own shade)
+for c in boats_s:
+    c[36:45, 8:16] = c[36:45, 18:26]
 save([boats_s[0]], 'sully_boat', frame_rate=0)
 save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
 # ── talking mouths for the people who speak on screen (the owner, Dec 20 2026): drawn by code on each sheet's own
@@ -931,7 +1083,7 @@ save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
 # pictures. Teo's second column bobs down 2 px; odile_doll is odile one pixel left; Sully's face is about 5 px.
 S.drawn_mouth_overlay('sprites/teo.png', 40, 77, 2, [(11, 20), (11, 22)], width=3, shapes=3, out='sprites/teo_mouth.png')
 S.drawn_mouth_overlay('sprites/odile.png', 34, 59, 1, [(15, 18)], width=3, shapes=3, out='sprites/odile_mouth.png')
-S.drawn_mouth_overlay('sprites/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
+S.drawn_mouth_overlay('sprites/source/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
                       out='sprites/odile_doll_mouth.png')
 S.drawn_mouth_overlay('sprites/odile_listen.png', 30, 59, 1, [(14, 18)], width=3, shapes=3,
                       out='sprites/odile_listen_mouth.png')

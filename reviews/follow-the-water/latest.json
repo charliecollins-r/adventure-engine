@@ -1,100 +1,53 @@
 {
  "adventure": "follow-the-water",
  "title": "Follow the Water",
- "date": "2026-12-20",
- "commit": "088b967",
- "round": 15,
- "panel": 6,
- "status": "green",
- "bar": "green = all six reviewers ready and every score 9 or more; the loop goal for this game is a 9.5 average (owner, Dec 20 2026)",
- "reviewers": "six reviewers, a lean round: critic, designer, director, polish and builder re-reviewing; player carried from round 14 (9.4: round 14's fixes touched presentation only). One reviewer played each in turn, all from one folder gathered at 088b967 (playthrough-out/ftw-r15). tour.cjs: 61 stops, 0 page errors, 0 step errors. audio_facts.py: footsteps by floor as heard (gravel, sand, stone, leaf), all -23.8 to -24.4 LUFS. Crops at 100-400% of the bat (in flight and its frames), the ants, the anole, the peccaries, the hummingbird and the Old Steps' box. validate --showcase --strict: 0 errors and 1 unaccepted warning, another session's untracked audio/voice/standin/ folder, not counted; checklist 21 pass, 0 fail, 12 by eye (5 new end-card rows from the validator, read whole); 73 of 74 route lines voiced. Not re-run: play.cjs, intro, script dump (only two creature Looks changed; both match their sprites).",
- "average": 9.41,
- "why": "Green at 9.41 (round 14: 9.37), every reviewer ready at 9.4 or more. Round 14's fixes hold: the movers read, footsteps follow the floor, the box is off her boots, the peccaries stand on sand with shadows, the hummingbird is over the bracts. Short of 9.5, and honestly so. The agent cards left (peccary scale, the bat's and ants' drawing, the falls' steps, footstep surfaces in the kit, a creature walk-in key) are worth about 0.05 together, an honest ceiling near 9.45 without the owner. 9.5 needs the owner's voice batch (creature lines, the finale call, the catch-alls) and the two recorded cues.",
+ "date": "2026-12-23",
+ "commit": "60b808c",
+ "round": 24,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+ "average": 9.28,
+ "why": "Red at 9.28, none ready: the finale fades back to the same shot before the card and she never reaches the launch; on the second snake try she walks through the heap onto the snake; the first try's \"an inch away\" with the snake 80 units off and a flinch that reads as drinking; contact slips (the ceiba wrap, kneeling in the creek); the lane strip's noise band; one log sprite twice; the croc eyes and the dropped mirror too small to read; the win card's boatman shading his eyes.",
  "next": [
-  "Read the pool peccaries at about 1.7x their size from the round 12 sheet, feet on the dry sand (~0.015; polish, designer, director).",
-  "Redraw the bat dark with ears and a scalloped edge, and take the ants' scraps from the painting's greens on the log's edge (~0.01; critic, designer, polish).",
-  "Give the falls' rock ledge the stone steps (~0.005; director, polish); move leaf, gravel, sand and stone into sfx.footstep with a relevel helper in advkit.audio (~0.02; builder)."
+  "The launch runs in, she walks to it, the card in the black; the wave frame on the win card.",
+  "Walk below the heap, stop short of the snake, strike from her side.",
+  "Kneel at the snake end; a hands-back recoil.",
+  "Stand off the ceiba wrap; kneel on the bank; a whole-pixel lane rim; mirror one log.",
+  "Croc eyes and a V of ripples gliding in.",
+  "A glint on the dropped mirror.",
+  "A lint for a walk through a visible sprite; a stricter walk-out row; the early-click exit fix.",
+  "Item captions: Tito x tube, launch x torch, creatures x bananas."
  ],
- "owner_asks": [
-  "Owner ask (carried): record 'The Signal' (60-75 s, not a loop, quiet tension into a warm full statement as the launch reaches the bar, ending on a held major chord) and 'The Cave' (60 s seamless loop, dripping wood-block percussion, low breathy flute, bowed bass, 70 bpm) in the area themes' instruments (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). Drop them in the chat; the agent masters and installs them as audio/music_finale.mp3 and audio/music_cave.mp3.",
-  "Owner ask (after the Dec 30 ElevenLabs reset, credits approved first): voice the creature lines (about 78, about 2,900 credits), the finale's 'Here! Over here!' (about 10) and the catch-alls (about 470) in Nell's cast voice, Jessica Anne Bogart, one take per room; say go and the cap in the chat and the agent records, cuts and installs them."
- ],
- "since": "round 14 (9.37): the bat flies a figure-eight off the arch, the ants carry leaf scraps, the anole is lime with a red dewlap; footsteps by floor (gravel, sand, stone; make_steps.py) with leaf_step_6 levelled; setting.subtitle_avoid on the Old Steps; the pool peccaries on dry sand with contact shadows; the hummingbird over the red bracts.",
+ "owner_asks": [],
+ "since": "round 23 (9.20); its fixes: the nest chopped from under it, the liana on one side, the snake rearing on the warning, the glint and the face spot, Tito handing the tortilla over, the lane strip, the finale's shout first, the win card's launch, 26 item answers.",
  "personas": [
   {
    "persona": "critic",
-   "score": 9.4,
+   "score": 9.3,
    "potential": 9.6,
-   "ready": true,
+   "ready": false,
    "lenses": "Critic, AI Skeptic, Streamer",
-   "verdict": "Round 14's movers now move where you can see them, and the anole is the lizard its line says. The AI Skeptic lens still holds it down: a voiced game falls silent on its creatures and its last shout, and the bat flies like a tan boomerang.",
+   "verdict": "Not ready: the finale dips to black and comes back up on the same shot before the card, which reads as a bug, and on the second snake try she walks through the driftwood onto the snake.",
    "improvements": [
     {
-     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game (and the silent count grew)",
-     "summary": "voice.py --report (round 14, unchanged since: round 14's fixes changed two creature Looks only): 491 of 570 different lines voiced (86%). Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), and the catch-alls and item fallbacks.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r15/validate.txt (route lines)",
-     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
-     "prompt_label": "Voice batch (for the owner's go)",
-     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
-     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
-     "attach": [
-      {
-       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
-       "path": "playthrough-out/ftw-r15/validate.txt",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The finale and the cave still play chiptune stand-ins beside the recorded area themes",
-     "summary": "audio_facts (round 15): audio/music_finale.mp3 and audio/music_cave.mp3 are still tools/chiptune.py stand-ins, played as music variants next to the owner's recorded area_jungle, area_water and jungle_fig. The payoff, the launch reaching the bar, lands on the stand-in.",
-     "where": "adventures/follow-the-water/audio/music_finale.mp3, audio/music_cave.mp3; setting.music_variants",
-     "fix": "The owner records the two cues; the agent masters them with advkit.audio (-20 LUFS, a clean loop for the cave) and installs them under the same names.",
+     "title": "The finale fades back to the same shot",
+     "summary": "The mirror sequence dips to black and fades back up on the frame it left before the win card comes.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, FLASH)",
+     "fix": "Drop the fade back, or put the card in the black.",
      "gain": 0.08,
      "effort": "S",
-     "needs_owner": true,
-     "detail": "The director's and critic's ceiling: the climax is the one place a recorded score pays most.",
-     "prompt_label": "Two music cues",
-     "prompt": "Two cues for a 1953 jungle survival adventure, in the instruments of its recorded area themes (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). 1) 'The Signal': 60-75 s, not a loop; quiet tension (a ticking marimba ostinato, breathy flute) building into a warm, full statement as a river launch reaches a gravel bar, ending on a held major chord. 2) 'The Cave': a 60 s seamless loop at 70 bpm; dripping wood-block percussion, a low breathy flute, bowed bass, sparse and cool.",
-     "result": "Drop the two files in the chat; the agent masters them and installs them as audio/music_finale.mp3 and audio/music_cave.mp3, then re-runs audio_facts and advkit/audio.py --check.",
-     "attach": [
-      {
-       "label": "The audio facts (music table)",
-       "path": "playthrough-out/ftw-r15/audio_facts.md",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     },
     {
-     "title": "The bat flies as a tan chevron and the ants are lime dots",
-     "summary": "Round 14's movers now read as moving things, but not quite as the animals. The bat's flight frames are a flat tan V with a one-pixel body, no ears and no dark membrane. At 100% over the cave's dark it reads as a gull or a boomerang. The ants' leaf scraps are a hot lime brighter than any green in the swath painting, the ants under them don't show, and the first scrap sits on the fern above the log.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (bat(), ants()); sprites/bat.png, sprites/ants.png",
-     "fix": "In code, $0. Draw the bat dark brown-black with the torch lighting only its leading edges, give it two ear pixels and a scalloped trailing edge, and pull the body to 2x3 pixels. Take the scraps from the swath's own leaf greens (sample the painting), add a dark ant pixel under each one, and keep the path on the log's top edge. Check both in the tour at 100%.",
-     "gain": 0.01,
+     "title": "She walks through the heap to the snake",
+     "summary": "On the second try she walks through the driftwood and stands on the snake's spot; it disappears behind her before the strike.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, SNAKE_BITE)",
+     "fix": "Walk below the heap, stop short of the snake, keep it visible, strike from her side.",
+     "gain": 0.06,
      "effort": "S",
-     "needs_owner": false,
-     "detail": "Small. These are the first things a skeptic's eye lands on in two quiet rooms.",
-     "attach": [
-      {
-       "label": "The bat at 200% (cave, with the torch)",
-       "path": "playthrough-out/ftw-r15/crops/bat_200.png",
-       "role": "now"
-      },
-      {
-       "label": "The bat's flight frames at 300%",
-       "path": "playthrough-out/ftw-r15/crops/bat_sheet_f8-15.png",
-       "role": "now"
-      },
-      {
-       "label": "The ants at 200% (swath log)",
-       "path": "playthrough-out/ftw-r15/crops/ants_200.png",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     }
    ]
   },
@@ -102,297 +55,129 @@
    "persona": "player",
    "score": 9.4,
    "potential": 9.6,
-   "ready": true,
+   "ready": false,
    "lenses": "Casual Player, Adventure Veteran",
-   "verdict": "Carried from round 14 (round 14's fixes touched presentation only; fairness and puzzles unchanged): Unchanged and still fair: 89 steps won by id and by mouse, 0 errors, every death warned, the opening 39.5 s and passing; the one jolt is still a voiced game falling silent on its creatures and on her last shout (Casual lens).",
+   "verdict": "Not ready: the rescue ends without her ever reaching the launch, and the snake warning's words do not match where she kneels.",
    "improvements": [
     {
-     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game (and the silent count grew)",
-     "summary": "voice.py --report (round 14, unchanged since: round 14's fixes changed two creature Looks only): 491 of 570 different lines voiced (86%). Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), and the catch-alls and item fallbacks.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r15/validate.txt (route lines)",
-     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
-     "gain": 0.1,
+     "title": "She never reaches the launch",
+     "summary": "The launch moves from x 424 to 356 and she never walks to it, though design.md says she does.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, finale)",
+     "fix": "Run the launch visibly in to the bar and walk her down to meet it before the card.",
+     "gain": 0.06,
      "effort": "S",
-     "needs_owner": true,
-     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
-     "prompt_label": "Voice batch (for the owner's go)",
-     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
-     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
-     "attach": [
-      {
-       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
-       "path": "playthrough-out/ftw-r15/validate.txt",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
+    },
+    {
+     "title": "Obvious item answers missing",
+     "summary": "Tito answers the creek tube generically; the launch the torch; the creatures the bananas.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Captions for the obvious pairs.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
     }
-   ],
-   "carried": true,
-   "carried_from": 14
+   ]
   },
   {
    "persona": "designer",
    "score": 9.4,
-   "potential": 9.55,
-   "ready": true,
+   "potential": 9.6,
+   "ready": false,
    "lenses": "Game Designer, World Builder",
-   "verdict": "Every quiet room now has life you notice: the bat's figure-eight, the ants' procession, the anole's dewlap, the hummingbird on the red bracts. The World Builder lens holds it down: the peccaries read as piglets, and the creatures still can't answer in her voice.",
+   "verdict": "Not ready: the payoff of the whole game, getting found, ends on a dip to black rather than on her reaching the boat.",
    "improvements": [
     {
-     "title": "The pool peccaries are drawn about half life size",
-     "summary": "They now stand on dry sand with contact shadows, as asked. But each is 26 game units tall at about 0.8 of Nell's depth, roughly 14% of her height. A collared peccary stands about half a metre at the shoulder, near 30% of a grown woman. Beside her they read as piglets or big rats.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (the peccary read from the round 12 creature sheet), build_adventure.py (pool_peccary, pool_peccary2 and their _run twins)",
-     "fix": "Read the raw creature sheet's peccaries again at a coarser step, so they come out about 1.6-1.8x taller on the 480 grid. They stay whole game pixels at scale 2 and are never resampled. Keep their feet on the dry sand above the foam line and re-check the stand spot and the run paths.",
-     "gain": 0.015,
+     "title": "The payoff is not played out",
+     "summary": "The launch barely moves and she stands still; the card comes after a fade back to the same shot.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, finale)",
+     "fix": "The launch runs in, she walks to it, the card.",
+     "gain": 0.06,
      "effort": "S",
-     "needs_owner": false,
-     "detail": "No new picture: the round 12 sheet was drawn finer than it is read.",
-     "attach": [
-      {
-       "label": "The spring pool as played",
-       "path": "playthrough-out/ftw-r15/tour/pool-start.png",
-       "role": "now"
-      },
-      {
-       "label": "The peccaries at 300%",
-       "path": "playthrough-out/ftw-r15/crops/peccaries_300.png",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     },
     {
-     "title": "The bat flies as a tan chevron and the ants are lime dots",
-     "summary": "Round 14's movers now read as moving things, but not quite as the animals. The bat's flight frames are a flat tan V with a one-pixel body, no ears and no dark membrane. At 100% over the cave's dark it reads as a gull or a boomerang. The ants' leaf scraps are a hot lime brighter than any green in the swath painting, the ants under them don't show, and the first scrap sits on the fern above the log.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (bat(), ants()); sprites/bat.png, sprites/ants.png",
-     "fix": "In code, $0. Draw the bat dark brown-black with the torch lighting only its leading edges, give it two ear pixels and a scalloped trailing edge, and pull the body to 2x3 pixels. Take the scraps from the swath's own leaf greens (sample the painting), add a dark ant pixel under each one, and keep the path on the log's top edge. Check both in the tour at 100%.",
-     "gain": 0.01,
+     "title": "The first snake try's line and picture disagree",
+     "summary": "\"My hand an inch away\" while she kneels about 80 units from the snake at the heap's far end.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, snake)",
+     "fix": "Kneel at the snake end, or move the snake to where she reaches.",
+     "gain": 0.04,
      "effort": "S",
-     "needs_owner": false,
-     "detail": "Small. These are the first things a skeptic's eye lands on in two quiet rooms.",
-     "attach": [
-      {
-       "label": "The bat at 200% (cave, with the torch)",
-       "path": "playthrough-out/ftw-r15/crops/bat_200.png",
-       "role": "now"
-      },
-      {
-       "label": "The bat's flight frames at 300%",
-       "path": "playthrough-out/ftw-r15/crops/bat_sheet_f8-15.png",
-       "role": "now"
-      },
-      {
-       "label": "The ants at 200% (swath log)",
-       "path": "playthrough-out/ftw-r15/crops/ants_200.png",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game (and the silent count grew)",
-     "summary": "voice.py --report (round 14, unchanged since: round 14's fixes changed two creature Looks only): 491 of 570 different lines voiced (86%). Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), and the catch-alls and item fallbacks.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r15/validate.txt (route lines)",
-     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
-     "prompt_label": "Voice batch (for the owner's go)",
-     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
-     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
-     "attach": [
-      {
-       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
-       "path": "playthrough-out/ftw-r15/validate.txt",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     }
    ]
   },
   {
    "persona": "director",
-   "score": 9.45,
-   "potential": 9.6,
-   "ready": true,
-   "lenses": "Film Director, Art and Sound",
-   "verdict": "Footsteps now follow the floor (gravel, sand, stone), and the Old Steps' box sits up under the sky, off her boots. The Art and Sound lens holds it down: the climax and the cave still play under chiptune stand-ins, and the falls' rock still crunches like leaves.",
-   "improvements": [
-    {
-     "title": "The finale and the cave still play chiptune stand-ins beside the recorded area themes",
-     "summary": "audio_facts (round 15): audio/music_finale.mp3 and audio/music_cave.mp3 are still tools/chiptune.py stand-ins, played as music variants next to the owner's recorded area_jungle, area_water and jungle_fig. The payoff, the launch reaching the bar, lands on the stand-in.",
-     "where": "adventures/follow-the-water/audio/music_finale.mp3, audio/music_cave.mp3; setting.music_variants",
-     "fix": "The owner records the two cues; the agent masters them with advkit.audio (-20 LUFS, a clean loop for the cave) and installs them under the same names.",
-     "gain": 0.08,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "The director's and critic's ceiling: the climax is the one place a recorded score pays most.",
-     "prompt_label": "Two music cues",
-     "prompt": "Two cues for a 1953 jungle survival adventure, in the instruments of its recorded area themes (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). 1) 'The Signal': 60-75 s, not a loop; quiet tension (a ticking marimba ostinato, breathy flute) building into a warm, full statement as a river launch reaches a gravel bar, ending on a held major chord. 2) 'The Cave': a 60 s seamless loop at 70 bpm; dripping wood-block percussion, a low breathy flute, bowed bass, sparse and cool.",
-     "result": "Drop the two files in the chat; the agent masters them and installs them as audio/music_finale.mp3 and audio/music_cave.mp3, then re-runs audio_facts and advkit/audio.py --check.",
-     "attach": [
-      {
-       "label": "The audio facts (music table)",
-       "path": "playthrough-out/ftw-r15/audio_facts.md",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The falls' rock ledge still plays leaf-litter steps",
-     "summary": "Footsteps by floor landed: the river gravel, pool sand, and stone in the ruin, cave and Old Steps, all at -23.8 to -24.4 LUFS, the step leaf_step_6 levelled. But the falls is a bare wet rock ledge from the trail to the lip, and it is the one rock floor left on leaf_step.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py FLOOR_STEPS",
-     "fix": "Add 'falls' to the stone set in FLOOR_STEPS and rebuild. No proof change.",
-     "gain": 0.005,
-     "effort": "XS",
-     "needs_owner": false,
-     "detail": "The last floor that doesn't sound like itself.",
-     "attach": [
-      {
-       "label": "The falls ledge",
-       "path": "playthrough-out/ftw-r15/tour/falls.png",
-       "role": "now"
-      },
-      {
-       "label": "Footsteps as heard (audio facts)",
-       "path": "playthrough-out/ftw-r15/audio_facts.md",
-       "role": "now"
-      }
-     ]
-    },
-    {
-     "title": "The pool peccaries are drawn about half life size",
-     "summary": "They now stand on dry sand with contact shadows, as asked. But each is 26 game units tall at about 0.8 of Nell's depth, roughly 14% of her height. A collared peccary stands about half a metre at the shoulder, near 30% of a grown woman. Beside her they read as piglets or big rats.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (the peccary read from the round 12 creature sheet), build_adventure.py (pool_peccary, pool_peccary2 and their _run twins)",
-     "fix": "Read the raw creature sheet's peccaries again at a coarser step, so they come out about 1.6-1.8x taller on the 480 grid. They stay whole game pixels at scale 2 and are never resampled. Keep their feet on the dry sand above the foam line and re-check the stand spot and the run paths.",
-     "gain": 0.015,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "No new picture: the round 12 sheet was drawn finer than it is read.",
-     "attach": [
-      {
-       "label": "The spring pool as played",
-       "path": "playthrough-out/ftw-r15/tour/pool-start.png",
-       "role": "now"
-      },
-      {
-       "label": "The peccaries at 300%",
-       "path": "playthrough-out/ftw-r15/crops/peccaries_300.png",
-       "role": "now"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "persona": "polish",
-   "score": 9.4,
+   "score": 9.0,
    "potential": 9.5,
-   "ready": true,
-   "lenses": "Polish Lead",
-   "verdict": "Round 14's list holds at 200%: the box is off her boots, the peccaries are on dry sand with shadows, and the hummingbird is over the bracts. New small finds: the peccaries at half scale, the bat's chevron, lime ant scraps (one off the log), and leaf steps on the falls' rock.",
+   "ready": false,
+   "lenses": "Film Director, Art and Sound Director, Polish Lead",
+   "verdict": "Not ready: contact slips (standing over the ceiba wrap, kneeling in the creek, walking through the heap), the lane strip's noise band, and props that read as specks.",
    "improvements": [
     {
-     "title": "The pool peccaries are drawn about half life size",
-     "summary": "They now stand on dry sand with contact shadows, as asked. But each is 26 game units tall at about 0.8 of Nell's depth, roughly 14% of her height. A collared peccary stands about half a metre at the shoulder, near 30% of a grown woman. Beside her they read as piglets or big rats.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (the peccary read from the round 12 creature sheet), build_adventure.py (pool_peccary, pool_peccary2 and their _run twins)",
-     "fix": "Read the raw creature sheet's peccaries again at a coarser step, so they come out about 1.6-1.8x taller on the 480 grid. They stay whole game pixels at scale 2 and are never resampled. Keep their feet on the dry sand above the foam line and re-check the stand spot and the run paths.",
-     "gain": 0.015,
+     "title": "Contact",
+     "summary": "She stands over the drawn ceiba wrap after the tie; kneels in the creek water; the snake walk-through.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Stand spots clear of drawn props; kneel on the bank stones.",
+     "gain": 0.06,
      "effort": "S",
-     "needs_owner": false,
-     "detail": "No new picture: the round 12 sheet was drawn finer than it is read.",
-     "attach": [
-      {
-       "label": "The spring pool as played",
-       "path": "playthrough-out/ftw-r15/tour/pool-start.png",
-       "role": "now"
-      },
-      {
-       "label": "The peccaries at 300%",
-       "path": "playthrough-out/ftw-r15/crops/peccaries_300.png",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     },
     {
-     "title": "The bat flies as a tan chevron and the ants are lime dots",
-     "summary": "Round 14's movers now read as moving things, but not quite as the animals. The bat's flight frames are a flat tan V with a one-pixel body, no ears and no dark membrane. At 100% over the cave's dark it reads as a gull or a boomerang. The ants' leaf scraps are a hot lime brighter than any green in the swath painting, the ants under them don't show, and the first scrap sits on the fern above the log.",
-     "where": "adventures/follow-the-water/scripts/build_sprites.py (bat(), ants()); sprites/bat.png, sprites/ants.png",
-     "fix": "In code, $0. Draw the bat dark brown-black with the torch lighting only its leading edges, give it two ear pixels and a scalloped trailing edge, and pull the body to 2x3 pixels. Take the scraps from the swath's own leaf greens (sample the painting), add a dark ant pixel under each one, and keep the path on the log's top edge. Check both in the tour at 100%.",
-     "gain": 0.01,
+     "title": "The lane strip",
+     "summary": "Its top edge is a speckled noise band and its sides comb-toothed.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py (crash_path)",
+     "fix": "A hand-placed whole-pixel rim.",
+     "gain": 0.04,
      "effort": "S",
-     "needs_owner": false,
-     "detail": "Small. These are the first things a skeptic's eye lands on in two quiet rooms.",
-     "attach": [
-      {
-       "label": "The bat at 200% (cave, with the torch)",
-       "path": "playthrough-out/ftw-r15/crops/bat_200.png",
-       "role": "now"
-      },
-      {
-       "label": "The bat's flight frames at 300%",
-       "path": "playthrough-out/ftw-r15/crops/bat_sheet_f8-15.png",
-       "role": "now"
-      },
-      {
-       "label": "The ants at 200% (swath log)",
-       "path": "playthrough-out/ftw-r15/crops/ants_200.png",
-       "role": "now"
-      }
-     ]
+     "needs_owner": false
     },
     {
-     "title": "The falls' rock ledge still plays leaf-litter steps",
-     "summary": "Footsteps by floor landed: the river gravel, pool sand, and stone in the ruin, cave and Old Steps, all at -23.8 to -24.4 LUFS, the step leaf_step_6 levelled. But the falls is a bare wet rock ledge from the trail to the lip, and it is the one rock floor left on leaf_step.",
-     "where": "adventures/follow-the-water/scripts/build_adventure.py FLOOR_STEPS",
-     "fix": "Add 'falls' to the stone set in FLOOR_STEPS and rebuild. No proof change.",
-     "gain": 0.005,
-     "effort": "XS",
-     "needs_owner": false,
-     "detail": "The last floor that doesn't sound like itself.",
-     "attach": [
-      {
-       "label": "The falls ledge",
-       "path": "playthrough-out/ftw-r15/tour/falls.png",
-       "role": "now"
-      },
-      {
-       "label": "Footsteps as heard (audio facts)",
-       "path": "playthrough-out/ftw-r15/audio_facts.md",
-       "role": "now"
-      }
-     ]
+     "title": "Repeated and tiny props",
+     "summary": "The two cut logs are one sprite; the croc's eyes are 2-pixel dots; the capuchin's dropped mirror a white speck; the snake flinch reads like drinking; the win card's boatman shades his eyes at a beached boat.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py, build_reactions.py",
+     "fix": "Mirror a log; eyes and ripples that glide toward her; a glint on the dropped mirror; a hands-back recoil; the wave frame on the card.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
     }
    ]
   },
   {
    "persona": "builder",
-   "score": 9.4,
-   "potential": 9.55,
-   "ready": true,
+   "score": 9.3,
+   "potential": 9.6,
+   "ready": false,
    "lenses": "Builder, AI Agent",
-   "verdict": "The tour plays 61 stops with 0 errors. validate --showcase passes 21 checks, fails 0 and has 0 errors; --strict is red only on another session's untracked stand-in clips, not counted. The AI Agent lens holds it down: the floor steps are a per-game script, not a kit call, and a creature's walk-in still has no schema key.",
+   "verdict": "Not ready: the tools let a walk through a visible sprite and a fade back before the card pass, and the early-click check fails a real exit.",
    "improvements": [
     {
-     "title": "Footsteps by floor live in one game's make_steps.py instead of sfx.footstep",
-     "summary": "tools/sfx.py footstep() already takes surfaces (concrete, tile, brick, wood, and Halfmoon's grating and plate). Follow the Water's leaf, gravel, sand and stone steps, and its measure-and-relevel loop (master, measure with advkit.audio.lufs, level again if more than 1 dB off), are written only in adventures/follow-the-water/scripts/make_steps.py. The next jungle, beach or ruin game would copy the file.",
-     "where": "adventures/follow-the-water/scripts/make_steps.py; tools/sfx.py footstep(); tools/advkit/audio.py",
-     "fix": "Move leaf, gravel, sand and stone into sfx.footstep as surfaces, and the relevel loop into advkit.audio (master_checked() or similar), each with a test. make_steps.py shrinks to a call per set, and the agent guide's Sound section names the surfaces.",
-     "gain": 0.02,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "AI Agent lens: one call instead of a 160-line copy.",
-     "attach": []
+     "title": "No check for a walk through a sprite",
+     "summary": "traverse-floor exempts the death beat and never reads visible sprites.",
+     "where": "tools/lint/traverse-floor.mjs",
+     "fix": "Flag a walk that crosses or ends on a visible sprite's box, the death beat included.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
     },
     {
-     "title": "A creature's walk-in is still five effects; one schema key would make it one",
-     "summary": "advkit.adventure.creature (round 13) wraps the pattern for Python builders, but the JSON a builder reads is still on_enter show + move_object + hide + run sheet swap per creature; a builder writing JSON by hand, or an agent from the schema alone, rebuilds it every time.",
-     "where": "docs/ADVENTURE_SCHEMA.md, client/src/engine/types.ts, AdventureEngine.ts; tools/advkit/adventure.py creature()",
-     "fix": "Propose object `enter: {from, seconds, sprite}` (and `leave` for the Hand) in the schema first; if it fits rule 12, build it and let creature() emit it.",
-     "gain": 0.02,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Carried from rounds 13 and 14 (the schema half is still not done).",
-     "attach": []
+     "title": "The walk-out row is too easy",
+     "summary": "\"The hero walks out at the end\" passes with no motion near her before game_over, and with a fade_to_black that fades back right before it.",
+     "where": "tools/lint/showcase-checklist.mjs",
+     "fix": "Require a traverse or a launch move near her; flag a fade back before the card.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "play.cjs --early-click false fail",
+     "summary": "On an exit target it compares the hero with the stand spot after the room changed (creek exit).",
+     "where": "tools/playthrough/play.cjs",
+     "fix": "Pass when the view changes to the exit's target.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
     }
    ]
   }

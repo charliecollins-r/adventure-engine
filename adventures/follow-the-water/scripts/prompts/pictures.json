@@ -1,6 +1,6 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.744,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.45",
+ "total_usd_est": 5.555,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -614,6 +614,294 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the living world (panel round 12): a toucan, a kingfisher perched and diving, an egret, a hummingbird, a vulture, howler monkeys sitting and roaring, an agouti, coatis and a peccary on one sheet, read at each creature's own size by build_sprites.py (first try; 15 figures, all facing right though asked for left: the reads flip them)"
+  },
+  {
+   "out": "backgrounds/edit_raw/creek_left_edit.png",
+   "prompt": "scripts/prompts/creek_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/creek_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "creek's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a limestone bluff with a trickle, the creek running out at the lower left (the way downstream to the falls)"
+  },
+  {
+   "out": "backgrounds/edit_raw/fig_left_edit.png",
+   "prompt": "scripts/prompts/fig_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/fig_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "fig's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): two tree ferns and hanging aerial roots, a dark gap in the undergrowth low on the left (the way back to the crash); second try"
+  },
+  {
+   "out": "backgrounds/edit_raw/trail_left_edit.png",
+   "prompt": "scripts/prompts/trail_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/trail_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "trail's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a cluster of cohune palms, a footpath between their trunks low on the left (the way to the chicle grove)"
+  },
+  {
+   "out": "backgrounds/edit_raw/cave_left_edit.png",
+   "prompt": "scripts/prompts/cave_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/cave_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "cave's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a wet limestone wall with a stone track climbing out at the lower left (the way back up to the ridge); the first call came back with no picture (not billed)"
+  },
+  {
+   "out": "backgrounds/edit_raw/ruin_left_edit.png",
+   "prompt": "scripts/prompts/ruin_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/ruin_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ruin's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): the corner of a second, lower ruined platform gripped by strangler-fig roots"
+  },
+  {
+   "out": "backgrounds/edit_raw/aguada_left_edit.png",
+   "prompt": "scripts/prompts/aguada_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/aguada_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "aguada's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): thatch palms with fan leaves over tall reeds and sedges at the reservoir's old edge"
+  },
+  {
+   "out": "backgrounds/edit_raw/chicle_left_edit.png",
+   "prompt": "scripts/prompts/chicle_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/chicle_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "chicle's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): an old mahogany wrapped in philodendron, with bromeliads on its bark"
+  },
+  {
+   "out": "backgrounds/edit_raw/swath_left_edit.png",
+   "prompt": "scripts/prompts/swath_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/swath_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "swath's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a tree with its crown sheared off by the Cub, broken limbs and torn lianas, sky through the ripped canopy"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/creek_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "creek redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a red-brown clay bank cut by the creek, roots in its face, the path back to the crash under it. The old raw is backgrounds/raw/source/creek.png"
+  },
+  {
+   "out": "backgrounds/raw/falls.png",
+   "prompt": "scripts/prompts/falls_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/falls_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "falls redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a stunted wind-bent tree on the cliff (left); a wet black rock wall and the stone path upstream (right). The old raw is backgrounds/raw/source/falls.png"
+  },
+  {
+   "out": "backgrounds/raw/fig.png",
+   "prompt": "scripts/prompts/fig_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/fig_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "fig redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: two pacaya palms, bromeliads and a mossy log, the faint trail to the ruin. The old raw is backgrounds/raw/source/fig.png"
+  },
+  {
+   "out": "backgrounds/raw/trail.png",
+   "prompt": "scripts/prompts/trail_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/trail_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "trail redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a gumbo-limbo's copper-red trunk and mossy rocks by the gully. The old raw is backgrounds/raw/source/trail.png"
+  },
+  {
+   "out": "backgrounds/raw/cave.png",
+   "prompt": "scripts/prompts/cave_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/cave_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "cave redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a pale limestone buttress with hanging roots and wild taro by the stream. The old raw is backgrounds/raw/source/cave.png"
+  },
+  {
+   "out": "backgrounds/raw/river.png",
+   "prompt": "scripts/prompts/river_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/river_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "river redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: smooth boulders and grass (left); a stilt-rooted river tree and a stranded log (right). The old raw is backgrounds/raw/source/river.png"
+  },
+  {
+   "out": "backgrounds/raw/pool.png",
+   "prompt": "scripts/prompts/pool_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/pool_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "pool redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a tree fern and a mossy boulder (left); hanging roots and horsetail reeds (right). The old raw is backgrounds/raw/source/pool.png"
+  },
+  {
+   "out": "backgrounds/raw/swath.png",
+   "prompt": "scripts/prompts/swath_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/swath_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "swath redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a tree knocked half over, its root plate torn up on end. The old raw is backgrounds/raw/source/swath.png"
+  },
+  {
+   "out": "backgrounds/raw/chicle.png",
+   "prompt": "scripts/prompts/chicle_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/chicle_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "chicle redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: rattan palm and a chiclero's rain cape on a stick, the path to the camp. The old raw is backgrounds/raw/source/chicle.png"
+  },
+  {
+   "out": "backgrounds/raw/ruin.png",
+   "prompt": "scripts/prompts/ruin_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/ruin_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ruin redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a thorny ceiba and a fallen lintel, the paved path to the reservoir. The old raw is backgrounds/raw/source/ruin.png"
+  },
+  {
+   "out": "backgrounds/raw/aguada.png",
+   "prompt": "scripts/prompts/aguada_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/aguada_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "aguada redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a gnarled logwood leaning over the water, cattails. The old raw is backgrounds/raw/source/aguada.png"
+  },
+  {
+   "out": "backgrounds/raw/aguada_hill.png",
+   "prompt": "scripts/prompts/aguada_hill_redraw.txt",
+   "refs": [
+    "backgrounds/raw/source/aguada_hill_example.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "aguada_hill redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a gumbo-limbo and a fallen stela (left); a ruined corner of the terrace wall with a young tree (right). The old raw is backgrounds/raw/source/aguada_hill.png"
+  },
+  {
+   "out": "backgrounds/raw/falls.png",
+   "prompt": "scripts/prompts/falls_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/falls_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the falls redrawn whole a second time (owner, Dec 22 2026: \"Why is there like a dead, desolate tree thing on the left side of the falls? ... The right side of the falls [is good]\"): the first redraw's raw (backgrounds/raw/source/falls_v2.png) attached as the example, the right rock wall, ferns and trickle kept; the left a living leaning tree in full leaf, moss and ferns over the spray; first try"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/creek_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek redrawn whole a second time (owner, Dec 22 2026: the left side \"looks like it's like cut into ... superimposed\"): the first redraw's raw (backgrounds/raw/source/creek_v2.png) attached as the example, the right clay bank kept; on the left the creek runs on out of frame over the same stones past a low limestone ledge, the sandy near bank carrying on; no boulder wall; first try"
+  },
+  {
+   "out": "backgrounds/raw/fig.png",
+   "prompt": "scripts/prompts/fig_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/fig_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the fig redrawn whole a second time (owner, Dec 22 2026: \"I need it to like look open though to the left. There's like a bunch of pillars\"): the first redraw's raw (backgrounds/raw/source/fig_v2.png) attached as the example, the pacaya palms, bromeliads and log kept; a wide trodden path leaves at the left edge through a sunlit gap, the coiling vine tree beside it; first try"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek_redraw3.txt",
+   "refs": [
+    "backgrounds/raw/source/creek_v3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek drawn whole a third time (a reviewer, Dec 22 2026: the second pass's left bank was a wall of rectangular blocks in even courses, man-made and as pasted-on as before, and the red ginger at the bamboo's foot had gone): the second pass attached as the example; the left bank is mossy boulders half sunk in a muddy fern bank with the water breaking round them, the frog's on the flattest, and the red ginger is back; first try"
+  },
+  {
+   "out": "sprites/raw/fallen_tops.png",
+   "prompt": "scripts/prompts/fallen_tops.txt",
+   "refs": [
+    "backgrounds/raw/crash.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crash room's fallen tops across the lane's head (round 18, the owner: the code-drawn tangle looked too messy; 'something proper that sticks out just subtly from the other shrubbery'): two snapped tops crossed over a third, pale splintered ends, fresh torn leaves, wait-a-bit vine; read at 92 game pixels wide and graded to the lane's shade (build_sprites.py); first try"
+  },
+  {
+   "out": "sprites/raw/fallen_tops.png",
+   "prompt": "scripts/prompts/fallen_tops_v2.txt",
+   "refs": [
+    "backgrounds/raw/crash.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crash room's fallen tops redrawn (round 20, the panel: the crossed pair read as an X of sticks, not treetops): four uneven treetops lying at angles, mostly leaf masses, pale splintered ends, a thorny vine; read at 84 game pixels wide, graded to the lane's shade, the ends warmed to ochre and a dithered shadow under them (build_sprites.py); first try. The first pile's raw is sprites/raw/source/fallen_tops_v1.png"
   }
  ],
  "rejected": [
@@ -659,6 +947,16 @@
    "aspect": "1:1",
    "usd_est": 0.067,
    "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
+  },
+  {
+   "out": "backgrounds/edit_raw/fig_left_edit.png",
+   "refs": [
+    "backgrounds/edit_raw/fig_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "why": "asked for a kapok trunk in the narrow strip: it drew a huge kapok and buttress over half the room and the water vine; re-prompted to stay inside the strip (tree ferns)"
   }
  ]
 }

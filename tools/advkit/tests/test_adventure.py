@@ -210,6 +210,7 @@ def test_small_effect_helpers():
     assert TRAVERSE_ALONG("rope", 4, "climb", grip=24, get_on=[(1, 2)]) == {
         "type": "traverse", "along": "rope", "seconds": 4, "sprite_set": "climb", "grip": 24, "get_on": [[1, 2]]}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert PLAY_ANIM("x", frames=[2, 3], fps=6) == {"type": "play_animation", "object": "x", "frames": [2, 3], "fps": 6}
     assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
     assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
     assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}
@@ -447,9 +448,28 @@ def test_creature_stateless_leaves_and_enters_with_no_effects():
     assert own[0]["enter"]["sprite"] is run and "leave" not in own[0]
 
 
+def test_creature_group_leaves_together():
+    rest = sprite("sprites/peccary.png", 26, 20)
+    a, = creature("pool_peccary", "Peccaries", "P.", (668, 563), "L.", "They trot off.", "T.", rest,
+                  flee=([(700, 530)], 1.8, "right"), stateless=True, group=("pool_peccary", "pool_peccary2"))
+    assert a["leave"]["with"] == ["pool_peccary2"]                   # itself left out
+    lone, = creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, flee=([(0, 0)], 1, "left"), stateless=True)
+    assert "with" not in lone["leave"]
+    with pytest.raises(ValueError):                                  # a group needs a way to go, and the engine's leave
+        creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, stateless=True, group=("x_bird", "y"))
+    with pytest.raises(ValueError):
+        creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, on_enter={}, flee=([(0, 0)], 1, "left"), group=("y",))
+
+
 def test_creature_enter_needs_stateless_and_state_mode_needs_on_enter():
     rest = sprite("sprites/frog.png", 9, 6)
     with pytest.raises(ValueError):
         creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest, on_enter={}, enter=([(0, 0)], 1, "left"))
     with pytest.raises(ValueError):
         creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest)
+
+
+def test_move_obj_size_grows_a_run():
+    d = MOVE_OBJ("launch", [(430, 410)], 2.0, facing="right", size=(0.25, 1))
+    assert d["size"] == [0.25, 1.0]
+    assert "size" not in MOVE_OBJ("cat", [(1, 2)], 1.0)

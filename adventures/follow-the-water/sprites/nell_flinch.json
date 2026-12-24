@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_flinch.png",
+  "frame_width": 73,
+  "frame_height": 89,
+  "columns": 12,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

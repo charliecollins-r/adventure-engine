@@ -1,5 +1,19 @@
 import type { SpriteSet, Tether, WearableOverlay } from './types';
 
+/** The sprite set the hero is drawn from: a worn thing's `sprite_sets` maps the placed set to its carry set (the
+ *  first worn thing that names one, and only when that set exists); otherwise the placed set. */
+export function carrySet(name: string, worn: (WearableOverlay | undefined)[] | undefined,
+  sets: Record<string, SpriteSet>, facing?: string): string {
+  // a carry set draws only the facings in its `directions` (left from right, mirrored): facing another way she is
+  // drawn from the placed set, so a carry sheet need hold only the rows that differ (Follow the Water's: side-on)
+  const way = facing === 'left' ? 'right' : facing;
+  for (const o of worn ?? []) {
+    const to = o?.sprite_sets?.[name];
+    if (to && sets[to] && (!way || ((sets[to].directions ?? ['down', 'left', 'right', 'up']) as string[]).includes(way))) return to;
+  }
+  return name;
+}
+
 /** Where an equipped wearable is drawn on the hero's current frame, in screen pixels (or null: not drawn). */
 export interface WearableBox {
   file: string;
@@ -24,10 +38,20 @@ export function anchorPoint(set: SpriteSet | undefined, name: string | undefined
  * own frame pixels, so it holds at every drawn size); otherwise `attach` (default the waist, [0.5, 0.55]).
  */
 export function tetherAttach(tether: Tether, set: SpriteSet | undefined, row: number, column: number,
-  frameWidth: number, frameHeight: number): [number, number] {
-  const pt = anchorPoint(set, tether.anchor, row, column);
+  frameWidth: number, frameHeight: number, facesSource = false): [number, number] {
+  const pt = (facesSource && anchorPoint(set, tether.front_anchor, row, column)) || anchorPoint(set, tether.anchor, row, column);
   if (pt && frameWidth > 0 && frameHeight > 0) return [pt[0] / frameWidth, pt[1] / frameHeight];
   return tether.attach ?? [0.5, 0.55];
+}
+
+/** Whether a side-on figure faces toward where its tether comes from: the last fixed point the line passes (a `via`
+ *  point given as [x, y], those with `when` already resolved away) or else `from`, ahead of his feet on the side he
+ *  faces. Up and down facings never do (no `front_anchor` then). */
+export function tetherFacesSource(tether: Tether, x: number, facing: string | undefined): boolean {
+  if (facing !== 'left' && facing !== 'right') return false;
+  const fixed = (tether.via ?? []).filter((p): p is [number, number] => Array.isArray(p));
+  const src = fixed.length ? fixed[fixed.length - 1] : tether.from;
+  return facing === 'left' ? src[0] < x : src[0] > x;
 }
 
 /** Whether the tether is drawn on this frame: always, unless `only_with_anchor` asks for frames whose set gives the
@@ -41,7 +65,8 @@ export function tetherShown(tether: Tether, set: SpriteSet | undefined, row: num
  * - `anchor` (e.g. "head") and the set has that point for this row and column (`set.anchors`): the overlay's `pivot`
  *   (its own pixels, default its centre) goes on the point, so the overlay follows the walk and the breath. A mirrored
  *   frame (facing left drawn from the right row) mirrors the point and the pivot.
- * - Facing "up" with a `back` picture: the back picture is used (its own pivot and scale).
+ * - Facing "up" with a `back` picture: the back picture is used (its own pivot and scale); facing "left" or
+ *   "right" with a `side` picture, the side one (drawn for facing right, mirrored with the frame for left).
  * - Otherwise the fixed `offset_x`/`offset_y` from the frame's top-left; with `anchor` and no offset, it is not drawn
  *   (a pose sheet with no head point: a hanging or crawling pose).
  */
@@ -51,7 +76,7 @@ export function placeWearable(o: WearableOverlay, set: SpriteSet | undefined, at
 }): WearableBox | null {
   const pt = anchorPoint(set, o.anchor, at.row, at.column);
   if (o.anchor && !pt && o.offset_x === undefined && o.offset_y === undefined) return null;
-  const pic = at.facing === 'up' && o.back ? o.back : o;
+  const pic = at.facing === 'up' && o.back ? o.back : (at.facing === 'left' || at.facing === 'right') && o.side ? o.side : o;
   const k = (pic.scale ?? 1) * at.scale;
   const width = pic.frame_width * k, height = pic.frame_height * k;
   if (pt) {

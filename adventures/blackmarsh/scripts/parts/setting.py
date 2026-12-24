@@ -27,7 +27,8 @@ with open(os.path.join(HERE, "prompts", "pictures.json")) as _f:
     _AGENT_MADE = {os.path.basename(_p["out"]) for _p in json.load(_f)["pictures"] if "(discarded)" not in _p["out"]}
 _AGENT_PICTURES = len(_AGENT_MADE)
 _PICTURES = (_count_files('backgrounds/raw', lambda n: n in _AGENT_MADE) + _count_files('backgrounds/edits', lambda n: n in _AGENT_MADE)
-             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE))
+             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE)
+             + _count_files('sprites/raw/source/v1', lambda n: n in _AGENT_MADE))   # Gus's first sheets, kept beside his second drawing
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
 with open(os.path.join(HERE, "voice_cues.json")) as _f:
     _CAST = len({_v["voice_id"] for _v in json.load(_f)["voices"].values()})
@@ -72,7 +73,7 @@ EDGE_OK = {
                                                    # (Kroll's crown is under the gate's crossbar, drawn in front of him)
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
-    "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
+    "chow_ruiz_r": ["left", "right"], "chow_tank_r": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
     "chow_tank_legs": ["top", "left", "right"], "chow_tank_stand_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
     "marsh_drone": ["top"],                        # its rotor blades are its top row
 }
@@ -136,7 +137,7 @@ WAKE_HOLD = 2.8
 adventure = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins.",
+        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music and a few chimes are synthesized stand-ins.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",
         "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",
@@ -218,6 +219,14 @@ adventure = {
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
             VIEW("cell_night")]}],
         "passwords": [],   # a code at each milestone above, made last from the route (parts/sound.py, scripts/passwords.py)
+        # secrets for replay (owner, Dec 21 2026: the mystery is the point; the win card says how many, never what): small
+        # things off the main path, each read from flags the game already sets, so nothing they need changes the proof
+        "secrets": [
+            {"id": "abel", "title": "Thanked him by name", "when": [F("called_abel")], "points": 1},
+            {"id": "shoes_send_off", "title": "Every word from Shoes", "when": [F("shoes_heard"), F("shoes_bye")], "points": 1},
+            # three warnings lived through (the wet light cage, the steam tunnel, the metal detector): no route takes them
+            {"id": "close_shaves", "title": "Three close shaves", "when": [F("light_warned"), F("steam_warned"), F("detector_warned")], "points": 1},
+        ],
         "fallbacks": {
             "look": ["I give it a long look. It gives me nothing back. Fair trade."],
             "hand": ["I try it with both hands. Nothing moves but me.", "Nothing doing. It's as stuck as I am."],
@@ -231,16 +240,25 @@ adventure = {
         "status_line": STATUS_LINE,   # what time it is, and the next goal (below the adventure's flags)
     },
     "character": {
-        "name": "Gus",   # his own lines carry message.speaker "Gus"; his mouth never moves (no talk set: the owner, Dec 8 2026)
+        "name": "Gus",   # his own lines carry message.speaker "Gus"; other people's lines never move his mouth
+        # his mouth moves on every line of his, thoughts included (owner, Dec 21 2026: "whenever Gus is thinking out
+        # loud ... he's using his mouth"; it reverses the Dec 8 2026 call): a mouth drawn by code on the row that faces
+        # us (build_gus_talk.py), and talk_facing "camera" (parts/sound.py) turns him to us for his lines
         "sprite_sets": {
-            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"]},
-            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
+            # the idle loop: 105 frames at 6 fps (17.5 s), his eyes drawn by code (build_gus.py): a blink every few
+            # seconds at uneven gaps, a glance aside now and then, the weight shifted, a hand to his chin
+            "idle": {"file": "sprites/gus_idle.png", "columns": 105, "rows": 3, "frame_rate": 6, "directions": ["down", "right", "up"], **gus_talk("idle")},
+            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"], **gus_talk("walk")},
         },
-        "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+        "lip_sync": "always",   # every voiced line of his moves it, the asides to us as well as the quoted words
+        # Gus's second drawing (Dec 22 2026, the owner: 20% bigger) at 146 game px stood over the whole cast; read at
+        # 126 since Dec 23 2026 (the owner: "Gus is way too big now"; gus_v2.HEIGHT), Tank 139 and Kroll 133 above him.
+        # walk_speed goes with his stride (130 at 146 px), so his planted foot doesn't slide
+        "frame_width": 68, "frame_height": 129, "scale": 2.0, "walk_speed": 112,
         # he walks in from the door he came through (the set_view's "at", IN_* in _kit.py) instead of appearing mid-room
         # (owner, Dec 17 2026: "render the character as if he's coming from that direction")
         "walk_in": True,
-        "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
+        "shadow": {"width": 54, "height": 11, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
     # playthrough). The camera sprite turns on screen and its motor whirs (camera_servo) on every turn instead.
@@ -292,6 +310,6 @@ adventure = {
             # shown (round 21): his torch comes in under the window and sweeps across the empty bunk, the siren
             [CAUGHT(DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."),
                     STEP_(2.4, *torch_walks(TORCH_IN, 2.2), sound="kroll_round"),
-                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant"))])],
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught"))])],
     }],
 }

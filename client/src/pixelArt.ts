@@ -32,3 +32,15 @@ export function pixelStageScale(pa: PixelArtSetting, fitWidthCss: number, dpr: n
 
 /** Hard pixels everywhere in the game (backgrounds, close-ups, sprites, portraits, icons) while this attribute is on body. */
 export const PIXEL_ART_CSS = 'body[data-pixel-art] img, body[data-pixel-art] [data-game-view] *, body[data-pixel-art] [data-closeup] *, body[data-pixel-art] [data-portrait] * { image-rendering: pixelated !important; }';
+
+/**
+ * A pixel-art close-up's width in CSS px: a whole number of device pixels per game pixel (so no game pixel is dropped
+ * or doubled and the words drawn on the grid stay sharp), as big as fits in about 75% of the window's width, 80% of
+ * its height and 1100 CSS px; at least one device pixel per game pixel. Null when the game isn't pixel art.
+ */
+export function closeupPixelWidth(pa: PixelArtSetting | undefined, vw: number, vh: number, dpr: number): number | null {
+  if (!pa || !(pa.width > 0) || !(pa.height > 0)) return null;
+  const target = Math.min(vw * 0.75, (vh * 0.8 * pa.width) / pa.height, 1100);
+  const n = Math.max(1, Math.floor((target * dpr) / pa.width));
+  return (n * pa.width) / dpr;
+}

@@ -2,7 +2,7 @@
 """Follow the Water: rebuild, check, prove and play it in one command .
 
     python3 adventures/follow-the-water/scripts/make.py art              # every picture the ART scripts make, in order
-    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py, make_steps.py
+    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py, make_steps.py, make_music.py, make_intro_audio.py, make_recorded_sfx.py
     python3 adventures/follow-the-water/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
     python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected), and the
                                                              # tour when the dev server is up (FTW_NO_TOUR=1 skips it)
@@ -46,7 +46,7 @@ def run(cmd, cwd=ROOT):
 
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table): the rooms on their own grid, then the sprites and icons, then the floors traced from their masks.
-ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_floors.py']
+ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_reactions.py', 'build_floors.py']
 
 def art():
     for f in ART:
@@ -64,7 +64,9 @@ def audio():
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_steps.py')], SCN)       # her footsteps, by floor
+    run([sys.executable, os.path.join(SCRIPTS, 'make_music.py')], SCN)       # the recorded cave and finale cues, cut into their loops
     run([sys.executable, os.path.join(SCRIPTS, 'make_intro_audio.py')], SCN)
+    run([sys.executable, os.path.join(SCRIPTS, 'make_recorded_sfx.py')], SCN)   # the ElevenLabs takes, mastered
 
 def readme_lists_every_script():
     """scripts/README.md must name every script here (playthrough/ too) and every ART step, so a new script can't
@@ -81,6 +83,8 @@ def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-adventure.mjs', JSON])
+    # no two rooms share a copied left or right third (tools/check-edge-copies.py: exit 1 over 10%)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'check-edge-copies.py'), JSON])
     # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])
     if strict:
@@ -139,8 +143,12 @@ def prove():
     # So the exhaustive proof holds the meters full (--ignore-meters: since Dec 20 2026 they keep their starting values,
     # so the too-tired gates pass): 2.81 M states, 0 soft-locked, a win, about 22 min. Sound here because running low
     # only ever ends in a collapse she gets up from or a warned death, and food lies on eleven of the fifteen screens.
-    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--goal', 'win',
-         '--max', '6000000'])
+    # Dec 22 2026 (round 17): the whole-game search reached 5,991,697 states against its 6 M cap (87 min, peak 3.21 GB)
+    # and round 17 added a second ocote stump and a food on the trail, so it runs in two segments at the one
+    # milestone (setting.dev_skip 0, safe water), one after the other on the same 3 GB heap, the same cap each:
+    # named, not raised.
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--milestones',
+         '--order', 'start,0', '--goal', 'win', '--max', '6000000'])
 
 
 def prove_meters():

@@ -162,9 +162,10 @@ export function RhythmWidget({ setup, playSound, onFinish, scale = 1, referenceS
         <div style={{ fontSize: 15, color: '#ecdcc4', marginBottom: 16, lineHeight: 1.35 }}>
           {config.prompt ?? RHYTHM_DEFAULT_PROMPT}
         </div>
+        {/* imageRendering 'auto': drawn smaller than its file, 'pixelated' would drop whole columns of a card's letters */}
         {referenceSrc && (
           <img data-rhythm-reference src={referenceSrc} alt="" style={{ width: 320, maxWidth: '100%', margin: '0 auto 12px', display: 'block',
-            borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.45)', imageRendering: 'pixelated', pointerEvents: 'none' }} />
+            borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.45)', imageRendering: 'auto', pointerEvents: 'none' }} />
         )}
         <div style={{ fontSize: 13, color: '#d0b898', marginBottom: 10 }}>Phrase {phrase + 1} of {phrases.length}</div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', margin: '10px 0 16px' }}>{[...pattern].map(beatDot)}</div>

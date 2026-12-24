@@ -22,9 +22,16 @@
  * CLAUDE.md's "N rows ...; M work" lines match.
  *
  * And the repository (repoDrift): every github.com/<owner>/<repo> in the Build page (REPO, the agent prompt's clone
- * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names.
+ * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names (GitHub-hosted uploads,
+ * github.com/user-attachments/..., such as the README's trailers, are not a repository).
  *
- * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026).
+ * And the README's facts (readmeDrift): its adventure blurbs come in adventures/manifest.json's order, each quotes its
+ * card's `metadata.play_time` as written (plain hyphen), and every panel average it gives beside a game's name in "How
+ * they are reviewed", and in the chart's alt text, is the one in reviews/<id>/latest.json.
+ *
+ * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026),
+ * and no card words (an adventure's `metadata` strings: credits, made_note, …) open with "Made by an AI agent"
+ * (AI_BOAST_OPENING; owner, Dec 18-19 2026: an agent lays the foundation, people make it lovable).
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -37,7 +44,7 @@ export const RETIRED = [
   [/384\s*x\s*216 game pixels/i, "Blackmarsh's rooms are 480x270 game pixels, read on the painting's own grid"],
   [/48 colou?rs, drawn 5x/i, 'no palette cut; drawn 4x (480x270 at 1920x1080)'],
   [/all drawn at scale 2\.5/, 'pixel-art sprites are drawn at scale 2.0 in a 480-wide game'],
-  [/\bfive[- ](?:persona|panel reviewer|review persona)/i, 'the review panel has nine personas (the AI Agent, the AI Skeptic, the Game Designer and the Film Director were added)'],
+  [/\bfive[- ](?:persona|panel reviewer|review persona)/i, 'the review panel has six reviewers (critic, player, designer, director, polish lead, builder; the older personas are their lenses)'],
   [/(?:^|[^\d])-30 LUFS/, 'room beds are mastered to about -20 LUFS (measure, gain, limiter)'],
   [/delaying each by the clip lengths/i, 'lines that follow voiced lines use a sequence with after_voice (advkit.voice.talk)'],
 ];
@@ -169,7 +176,8 @@ export function repoDrift({ pkg, texts } = {}) {
   const out = [];
   for (const [f, src] of Object.entries(texts)) {
     for (const m of src.matchAll(/github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/\s)'"`#]|$)/gm)) {
-      if (m[1] !== want) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
+      // GitHub-hosted uploads (the README's trailers) live under github.com/user-attachments, not a repository
+      if (m[1] !== want && !m[1].startsWith('user-attachments/')) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
     }
   }
   return [...new Set(out)];
@@ -304,6 +312,9 @@ export const ONE_SHOT = [
 ];
 export const ONE_SHOT_FILES = ['README.md', 'ADVENTURE_BUILDER.md', 'CONTRIBUTING.md', 'docs/STEAM.md',
   'client/src/components/AdventureLoader.tsx', 'client/src/components/AdventureCard.tsx', 'client/src/components/BuildClips.tsx'];
+/** Card words that open by crediting the AI alone ("Made by an AI agent: story, puzzles, code …"). Narrow on purpose:
+ *  only the opening of a card string; say "An AI agent laid the foundation: …" and what people added instead. */
+export const AI_BOAST_OPENING = /^\s*Made\s+(?:entirely\s+)?by\s+(?:an?\s+)?AI\b/i;
 export function oneShotClaims({ root = ROOT, texts } = {}) {
   const out = [];
   const check = (where, text) => { for (const re of ONE_SHOT) { const m = text.match(re); if (m) { out.push(`${where}: claims a game from one prompt ("${m[0]}"): call the prompt the foundation, and say what people added`); return; } } };
@@ -316,7 +327,10 @@ export function oneShotClaims({ root = ROOT, texts } = {}) {
     let md;
     try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
     const walk = (x, path) => {
-      if (typeof x === 'string') check(`adventures/${id}: metadata.${path}`, x);
+      if (typeof x === 'string') {
+        check(`adventures/${id}: metadata.${path}`, x);
+        if (AI_BOAST_OPENING.test(x)) out.push(`adventures/${id}: metadata.${path} opens with "${x.match(AI_BOAST_OPENING)[0].trim()}": say "An AI agent laid the foundation" and what people added (the Marguerite's credits are the model)`);
+      }
       else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint' && k !== 'made_prompt') walk(v, path ? `${path}.${k}` : k);
     };
@@ -325,8 +339,61 @@ export function oneShotClaims({ root = ROOT, texts } = {}) {
   return out;
 }
 
+/** The README's facts that go stale first (owner, Dec 20 2026: "wherever you mention those scores, they're still pretty
+ *  stale"). Three cheap checks against the data: (1) the adventure blurbs (`**Title** (`id`): …`) come in
+ *  adventures/manifest.json's order and none is missing; (2) each blurb quotes its card's `metadata.play_time` exactly
+ *  (a plain hyphen, as the card shows it); (3) the "How they are reviewed" paragraph gives every reviewed adventure's
+ *  newest panel average (reviews/<id>/latest.json: its `average`, else the mean of its personas' scores), and the panel
+ *  chart's alt text ("now a, b, c and d") holds only current averages. */
+export function panelAverage(latest) {
+  if (typeof latest?.average === 'number') return latest.average;
+  const scores = (latest?.personas || []).map((p) => p.score).filter((n) => typeof n === 'number');
+  return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+}
+export function readmeDrift({ root = ROOT, readme } = {}) {
+  const out = [];
+  const text = readme ?? (existsSync(join(root, 'README.md')) ? readFileSync(join(root, 'README.md'), 'utf8') : null);
+  const manifestFile = join(root, 'adventures', 'manifest.json');
+  if (text === null || !existsSync(manifestFile)) return out;
+  const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+  const lines = text.split('\n');
+  const blurbs = [];
+  lines.forEach((line, i) => { const m = line.match(/^\*\*[^*]+\*\* \(`([\w-]+)`\)/); if (m && manifest.includes(m[1])) blurbs.push({ id: m[1], line, n: i + 1 }); });
+  if (!blurbs.length) return out;   // a README with no blurbs has nothing to drift
+  const order = blurbs.map((b) => b.id);
+  for (const id of manifest) if (!order.includes(id)) out.push(`README.md: no blurb for \`${id}\`, which adventures/manifest.json lists (add "**Title** (\`${id}\`): …")`);
+  const want = manifest.filter((id) => order.includes(id));
+  if (order.join() !== want.join()) out.push(`README.md:${blurbs[0].n}: the adventure blurbs are in the order ${order.join(', ')}; the Play page's (adventures/manifest.json) is ${want.join(', ')}`);
+  const scores = new Map();
+  for (const b of blurbs) {
+    const f = join(root, 'adventures', b.id, 'adventure.json');
+    if (existsSync(f)) {
+      let md = {};
+      try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { /* the validator reports a broken file */ }
+      if (md.play_time && !b.line.includes(md.play_time)) out.push(`README.md:${b.n}: \`${b.id}\`'s blurb doesn't say its card's play time, "${md.play_time}" (metadata.play_time, written the same way)`);
+    }
+    const r = join(root, 'reviews', b.id, 'latest.json');
+    if (existsSync(r)) {
+      let avg = null;
+      try { avg = panelAverage(JSON.parse(readFileSync(r, 'utf8'))); } catch { /* not ours to report */ }
+      if (avg !== null) scores.set(b.id, avg.toFixed(2));
+    }
+  }
+  const at = lines.findIndex((l) => l.startsWith('**How they are reviewed.**'));
+  if (at >= 0) for (const [id, avg] of scores) {
+    if (!new RegExp(`(^|[^\\d.])${avg.replace('.', '\\.')}(?![\\d])`).test(lines[at])) out.push(`README.md:${at + 1}: "How they are reviewed" doesn't give \`${id}\`'s newest panel average, ${avg} (reviews/${id}/latest.json)`);
+  }
+  const current = new Set(scores.values());
+  lines.forEach((line, i) => {
+    const m = line.match(/readme-panel\.svg[^>]*\(now ([^)]+)\)/);
+    if (!m) return;
+    for (const n of m[1].match(/\d+\.\d+/g) || []) if (!current.has(Number(n).toFixed(2))) out.push(`README.md:${i + 1}: the panel chart's alt text says ${n}, which is no adventure's newest average (redraw with tools/make-readme-panel.py and copy its numbers)`);
+  });
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames(), shots = oneShotClaims();
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames(), shots = oneShotClaims(), facts = readmeDrift();
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
@@ -336,6 +403,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const d of names.errors) console.log(d);
   for (const d of names.notes) console.log(`note: ${d}`);
   for (const d of shots) console.log(d);
+  for (const d of facts) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
   console.log(nums.length ? `${nums.length} place(s) where the Build page's numbers could drift` : "Build page numbers: counted from the capability map, in step with types.ts");
@@ -344,5 +412,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log(feats.length ? `${feats.length} FEATURES.md row(s) name a module that doesn't build the id` : 'FEATURES.md: every "Built by" module holds the ids its row names');
   console.log(names.errors.length ? `${names.errors.length} studio or console name(s) in public copy` : `public copy: no studio or console names${names.notes.length ? ` in the README (${names.notes.length} in card words, notes above)` : ''}`);
   console.log(shots.length ? `${shots.length} place(s) in public copy that claim a game from one prompt` : 'public copy: no one-prompt claims (an agent lays the foundation; people make it lovable)');
-  process.exit(hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length ? 1 : 0);
+  console.log(facts.length ? `${facts.length} README fact(s) out of step with the adventures or the reviews` : "README: blurbs in the Play page's order, play times and panel averages as the data has them");
+  process.exit(facts.length || hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length ? 1 : 0);
 }

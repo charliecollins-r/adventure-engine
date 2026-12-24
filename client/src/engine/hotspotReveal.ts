@@ -3,6 +3,7 @@
  * room, in the 960x720 space. Pure: the UI draws the markers (GameView) while the player holds the key.
  */
 import type { AdventureEngine } from './AdventureEngine';
+import type { AdventureObject } from './types';
 
 export interface RevealMarker {
   id: string;
@@ -16,6 +17,24 @@ export interface RevealMarker {
 
 /** Screen pixels per 960x720 unit vertically (the picture is 960x540). */
 const SCALE_Y = 540 / 720;
+
+/** setting.hover_names: may the mouse over this thing light the cursor and show its name? The same things the reveal
+ *  marks, so hovering gives away nothing holding Tab doesn't: not a pass-through sprite (a pose, a patrol), not a
+ *  backdrop over half the picture, not an object marked `reveal: false` or `hover: false`, not a thing with no name. */
+export function hoverable(engine: AdventureEngine, o: AdventureObject): boolean {
+  if (engine.getAdventure().setting.hover_names === false) return false;
+  if (o.hover === false || o.reveal === false || !o.name?.trim()) return false;
+  if (o.sprite) return !o.sprite.pass_through;
+  return o.size.width * o.size.height <= 960 * 720 * 0.5;
+}
+
+/** The name to show beside the cursor over `objectId`, or null: only for a thing that is shown now (never a hidden or
+ *  not-yet-visible one) and is `hoverable`. The name is the object's own `name`, as its lines already call it. */
+export function hoverName(engine: AdventureEngine, objectId: string | null | undefined): string | null {
+  if (!objectId) return null;
+  const o = engine.getVisibleObjects().find((x) => x.id === objectId);
+  return o && hoverable(engine, o) ? o.name.trim() : null;
+}
 
 /** Every visible object the player can click, except pass-through sprites (poses, patrols), backdrops that cover most
  *  of the picture (a close-up's "click to close" area) and objects marked `reveal: false`. */

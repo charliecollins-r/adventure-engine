@@ -1,0 +1,552 @@
+{
+ "adventure": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-20",
+ "commit": "a210484",
+ "round": 16,
+ "panel": 6,
+ "status": "green",
+ "bar": "green = all six reviewers ready and every score 9 or more; the loop goal for this game is a 9.5 average (owner, Dec 20 2026)",
+ "reviewers": "six reviewers, all six re-reviewing (player, polish and builder in full; critic, designer and director on what changed). One reviewer played each in turn from one folder (playthrough-out/ftw-r16). The shared player changed while the material was gathered, so by commit: at 7e6acdd, before floor clicks walking under every verb, hover names, double-click exits with 0.9 s fades and Skip intro skipping the locked lines: route-check (89 steps, a win, 22 points), script_dump.py (743 entries), audio_facts.py, advkit/audio.py --check (0 sounds off the table), voice.py --report, validate --showcase --strict (0 errors; checklist 21 pass, 0 fail, 12 by eye; the one unaccepted warning is another session's untracked audio/voice/standin/ folder, not counted), check-pixel-art, and play.cjs plain (89 steps, 0 route errors, 0 page errors, a win). None of those reads the player's click code except play.cjs. At about b1c31ec, with the floor click, hover names, double-click exits and 0.9 s fades in: tour.cjs (61 stops, 0 page errors, 0 step errors) and the reviewer's own browser probes (verb keys and wheel, a Hand on a peccary and a coati). After 703294f (Skip intro): both intro checks, and play.cjs --mouse. play.cjs --mouse, the real mouse on each thing where a player would click, with every player change in: 89 steps, 0 route errors, 0 page errors, a win. The game's own files did not change during the round (the working tree's adventure folder matches HEAD). Flaky, not the game's: the first --mouse run was reloaded mid-route by another session's half-saved player edit ('onObjectDoubleClick is not defined', the page back at the crash at step 50), and a container restart killed a second. Intro: the timeline is 37.2 s by its clips, the validator says 40.2 s, measured 40.1 and 40.4 s on a quiet machine; the 42-45 s readings were load; the game's own script fails by 0.1 s on a stale hard 40 s bar (builder card).",
+ "average": 9.46,
+ "why": "Green at 9.46 (round 15: 9.41), all six ready, every score 9.4 or more. Round 15's fixes hold: the peccaries are pig-sized on dry sand, the ants read, the falls walk on stone, and every creature's coming and going is the engine's, with the docs and kit to match; the shared player's verb keys, floor click and hover names lift the first minutes. Short of 9.5, honestly: the move to object leave left pairs leaving one at a time under a plural line, the bat still merges with the cave at play size, and the falls' bonus Look is partly under the rainbow. The agent cards left are worth about 0.04 together (a ceiling near 9.5 without the owner, not over it); the rest is the owner's voice batch and two recorded cues.",
+ "next": [
+  "Pairs leave together: an object.leave `with` list in the engine and creature(group=), or each one's own singular line (~0.02; polish, player, designer, critic).",
+  "Falls: fit the rainbow's box to the bow and list far_river after it, so the bonus Look answers anywhere on the river (~0.01; player, polish).",
+  "One intro bar: retire the game's intro.cjs for tools/playthrough/intro.cjs, or read max_seconds from the lint (~0.015; builder).",
+  "The bat's membrane a value step off the cave's dark; the leaving peccary behind the boulder (~0.005 each; polish, critic).",
+  "A 'Coming and going' tile in the Build page's gallery, filmed at the ruin after the pair fix (~0.01; builder)."
+ ],
+ "owner_asks": [
+  "Owner ask (carried): record 'The Signal' (60-75 s, not a loop, quiet tension into a warm full statement as the launch reaches the bar, ending on a held major chord) and 'The Cave' (60 s seamless loop, dripping wood-block percussion, low breathy flute, bowed bass, 70 bpm) in the area themes' instruments (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). Drop them in the chat; the agent masters and installs them as audio/music_finale.mp3 and audio/music_cave.mp3.",
+  "Owner ask (after the Dec 30 ElevenLabs reset, credits approved first): voice the creature lines (about 78, about 2,900 credits), the finale's 'Here! Over here!' (about 10) and the catch-alls (about 470) in Nell's cast voice, Jessica Anne Bogart, one take per room; say go and the cap in the chat and the agent records, cuts and installs them."
+ ],
+ "since": "round 15 (9.41): the pool's peccaries re-read at real size on dry sand; the bat redrawn dark with ears and lit edges, the ants' scraps in the swath's greens; the falls on stone steps; boot surfaces in sfx.footstep and advkit.audio.relevel; every creature's coming and going the engine's object enter/leave; the card's play time 40-60 min. Shared player: captions follow the voice, verb keys 1-4, the wheel and a clickable chip, ☰ menu fixes, then (during the round) floor clicks walking under every verb, hover names, double-click exits and Skip intro skipping locked lines.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.45,
+   "potential": 9.6,
+   "ready": true,
+   "lenses": "Critic, AI Skeptic, Streamer",
+   "verdict": "The pool finally has pigs the size of pigs, the ants are a file of leaf scraps you read at once, and the player changes (a verb on keys and the wheel, names under the cursor) make it feel like a game someone cared about. The skeptic's two points stand untouched: a voiced game whose animals and last shout are captions, and a climax on a stand-in tune. A streamer would catch the clapped-at peccary whose twin doesn't care.",
+   "improvements": [
+    {
+     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game",
+     "summary": "voice.py --report (round 16): 686 lines voiced, 122 not; 491 of 570 different lines (86%), unchanged since round 15. Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), 23 catch-alls and 11 combination lines.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r16/voice_report.txt, playthrough-out/ftw-r16/validate.log",
+     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
+     "prompt_label": "Voice batch (for the owner's go)",
+     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
+     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
+     "attach": [
+      {
+       "label": "The voice report (491 of 570 different lines)",
+       "path": "playthrough-out/ftw-r16/voice_report.txt",
+       "role": "now"
+      },
+      {
+       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The finale and the cave still play chiptune stand-ins beside the recorded area themes",
+     "summary": "audio_facts (round 16): audio/music_finale.mp3 and audio/music_cave.mp3 are still tools/chiptune.py stand-ins, played as music variants next to the owner's recorded area_jungle, area_water and jungle_fig. The payoff, the launch reaching the bar, lands on the stand-in.",
+     "where": "adventures/follow-the-water/audio/music_finale.mp3, audio/music_cave.mp3; setting.music_variants",
+     "fix": "The owner records the two cues; the agent masters them with advkit.audio (-20 LUFS, a clean loop for the cave) and installs them under the same names.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "The director's and critic's ceiling: the climax is the one place a recorded score pays most.",
+     "prompt_label": "Two music cues",
+     "prompt": "Two cues for a 1953 jungle survival adventure, in the instruments of its recorded area themes (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). 1) 'The Signal': 60-75 s, not a loop; quiet tension (a ticking marimba ostinato, breathy flute) building into a warm, full statement as a river launch reaches a gravel bar, ending on a held major chord. 2) 'The Cave': a 60 s seamless loop at 70 bpm; dripping wood-block percussion, a low breathy flute, bowed bass, sparse and cool.",
+     "result": "Drop the two files in the chat; the agent masters them and installs them as audio/music_finale.mp3 and audio/music_cave.mp3, then re-runs audio_facts and advkit/audio.py --check.",
+     "attach": [
+      {
+       "label": "The audio facts (music table)",
+       "path": "playthrough-out/ftw-r16/audio_facts.md",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The bat's dark body sinks into the cave's dark: at 100% it is still two tan strokes",
+     "summary": "Round 15 redrew the bat dark with ears, a scalloped trailing edge and torch-lit leading edges, and at 400% that is all there. But the body and membrane are within a value step of the cave mouth behind them, so at play size only the lit leading edges read, which is the tan chevron again, thinner. The ants, by contrast, now read at a glance.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py (the bat's frames); sprites/bat.png; view cave",
+     "fix": "Lift the membrane one value step toward a cool blue-grey (the cave's own rim light) and give the silhouette a one-pixel darker outline only where it crosses the lit arch, so the shape reads against both the dark mouth and the lit stone. Code only; check the crop at 100%.",
+     "gain": 0.005,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Small. The streamer lens no longer says boomerang; the polish lead says 'what is that' for a second.",
+     "attach": [
+      {
+       "label": "The bat in the cave at 400%",
+       "path": "playthrough-out/ftw-r16/crops/bat_400.png",
+       "role": "now"
+      },
+      {
+       "label": "The bat's frames at 5x",
+       "path": "playthrough-out/ftw-r16/crops/bat_frames_5x.png",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.45,
+   "potential": 9.6,
+   "ready": true,
+   "lenses": "Casual Player, Adventure Veteran",
+   "verdict": "Re-reviewed. The first fifteen minutes are easier in the hands: a click on open floor walks whatever the verb, hovering names a thing before you commit, the keys 1-4 and the wheel pick verbs (tried in the browser: each key and the wheel changed the chip, 0 page errors), and captions stay with the voice. The route is as fair as it was: 89 steps, a win at 22 of 22. play.cjs --mouse, the real mouse on each thing where a player would click, with every player change in: 89 steps, 0 route errors, 0 page errors, a win. Two small fairness finds: the falls' bonus Look depends on where on the river you click, and a clap at one peccary gets a line about both.",
+   "improvements": [
+    {
+     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game",
+     "summary": "voice.py --report (round 16): 686 lines voiced, 122 not; 491 of 570 different lines (86%), unchanged since round 15. Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), 23 catch-alls and 11 combination lines.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r16/voice_report.txt, playthrough-out/ftw-r16/validate.log",
+     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
+     "prompt_label": "Voice batch (for the owner's go)",
+     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
+     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
+     "attach": [
+      {
+       "label": "The voice report (491 of 570 different lines)",
+       "path": "playthrough-out/ftw-r16/voice_report.txt",
+       "role": "now"
+      },
+      {
+       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "At the falls, the river's bright bend is under the rainbow's box, so a Look there misses the bonus lesson",
+     "summary": "The validator's new advisory: far_river (300x140 at 150,180) is 43% under rainbow (190x200 at 300,200), which is listed after it and so wins the click. The Look at the river gives the lesson_falls bonus point; the part of the river a player is most likely to click, the bright lower bend under the spray, answers as the rainbow.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (falls: far_river, rainbow); playthrough-out/ftw-r16/validate.log (partly covered hotspot)",
+     "fix": "Fit the rainbow's box to the painted bow (it is about half the box) and list far_river after it, or split far_river into two boxes with the bend on top. Check with preview-hotspots.mjs and play.cjs --mouse.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A fairness find for the veteran lens: a bonus point should not depend on which third of a river you click. Never on the route.",
+     "attach": [
+      {
+       "label": "The validator's log (the advisory, at the end of the warnings)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      },
+      {
+       "label": "The falls as toured",
+       "path": "playthrough-out/ftw-r16/tour",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.45,
+   "potential": 9.55,
+   "ready": true,
+   "lenses": "Game Designer, World Builder",
+   "verdict": "Each quiet room's tenant now has a job at the right size, and with their coming and going in the engine none of it touches the proof. The world's only loose thread from the change is the pairs: a herd is two objects, and the engine sends off one. Nothing else to add; more rooms or creatures would be bloat before the voices are in.",
+   "improvements": [
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "At the falls, the river's bright bend is under the rainbow's box, so a Look there misses the bonus lesson",
+     "summary": "The validator's new advisory: far_river (300x140 at 150,180) is 43% under rainbow (190x200 at 300,200), which is listed after it and so wins the click. The Look at the river gives the lesson_falls bonus point; the part of the river a player is most likely to click, the bright lower bend under the spray, answers as the rainbow.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (falls: far_river, rainbow); playthrough-out/ftw-r16/validate.log (partly covered hotspot)",
+     "fix": "Fit the rainbow's box to the painted bow (it is about half the box) and list far_river after it, or split far_river into two boxes with the bend on top. Check with preview-hotspots.mjs and play.cjs --mouse.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A fairness find for the veteran lens: a bonus point should not depend on which third of a river you click. Never on the route.",
+     "attach": [
+      {
+       "label": "The validator's log (the advisory, at the end of the warnings)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      },
+      {
+       "label": "The falls as toured",
+       "path": "playthrough-out/ftw-r16/tour",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The creatures, the finale call and the catch-alls are still silent in a voiced game",
+     "summary": "voice.py --report (round 16): 686 lines voiced, 122 not; 491 of 570 different lines (86%), unchanged since round 15. Silent: about 78 creature lines, Nell's 'Here! Over here!' (the only silent line on the winning route, 73 of 74 in validate --showcase), 23 catch-alls and 11 combination lines.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (creature lines), scripts/voice_takes.json, scripts/runbook.json voice step; playthrough-out/ftw-r16/voice_report.txt, playthrough-out/ftw-r16/validate.log",
+     "fix": "After the Dec 30 ElevenLabs reset, credits approved first: record in Nell's cast voice (Jessica Anne Bogart, Eleven v4, one take per room): the finale line first, then the creature lines (about 78, roughly 2,900 credits at 0.45), then the catch-alls (about 470). The agent cuts and installs with tools/advkit/voice.py and sets metadata.lint.route_voiced true.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "Nothing can be spent now. This is the largest single gain left, spread over the critic (the skeptic lens: a silent toucan in a voiced game), the player (casual lens) and the director.",
+     "prompt_label": "Voice batch (for the owner's go)",
+     "prompt": "Voice batch for Follow the Water (after the Dec 30 reset): Nell Ferris (voice 'Jessica Anne Bogart', Eleven v4), 1953 American mail pilot, dry, warm, wry. Lines: the runbook's voice step in scripts/runbook.json (python3 adventures/follow-the-water/scripts/make.py runbook): 1 finale line ('Here! Over here!', shouted across a river), about 78 creature lines, about 23 catch-alls. About 3,400 credits in all; the finale line alone about 10.",
+     "result": "Say go and the credit cap in the chat; the agent records one take per room through the API, cuts them at the word timings, installs them at -16 LUFS and re-runs voice.py --report and the route's voice check.",
+     "attach": [
+      {
+       "label": "The voice report (491 of 570 different lines)",
+       "path": "playthrough-out/ftw-r16/voice_report.txt",
+       "role": "now"
+      },
+      {
+       "label": "The strict validator's checklist (73 of 74 route lines voiced)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.5,
+   "potential": 9.6,
+   "ready": true,
+   "lenses": "Film Director, Art and Sound Director",
+   "verdict": "Both of last round's cards landed: the peccaries stand on dry sand at about a third of her height with contact shadows, and the falls' ledge sounds like stone (footsteps as heard -33.0 to -33.3 on every floor, 0 sounds off the loudness table). The opening plays as written, about 40 s. What is left is the owner's: the finale's and the cave's recorded cues.",
+   "improvements": [
+    {
+     "title": "The finale and the cave still play chiptune stand-ins beside the recorded area themes",
+     "summary": "audio_facts (round 16): audio/music_finale.mp3 and audio/music_cave.mp3 are still tools/chiptune.py stand-ins, played as music variants next to the owner's recorded area_jungle, area_water and jungle_fig. The payoff, the launch reaching the bar, lands on the stand-in.",
+     "where": "adventures/follow-the-water/audio/music_finale.mp3, audio/music_cave.mp3; setting.music_variants",
+     "fix": "The owner records the two cues; the agent masters them with advkit.audio (-20 LUFS, a clean loop for the cave) and installs them under the same names.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": true,
+     "detail": "The director's and critic's ceiling: the climax is the one place a recorded score pays most.",
+     "prompt_label": "Two music cues",
+     "prompt": "Two cues for a 1953 jungle survival adventure, in the instruments of its recorded area themes (marimba, wooden flute, nylon guitar, soft hand percussion, bowed bass). 1) 'The Signal': 60-75 s, not a loop; quiet tension (a ticking marimba ostinato, breathy flute) building into a warm, full statement as a river launch reaches a gravel bar, ending on a held major chord. 2) 'The Cave': a 60 s seamless loop at 70 bpm; dripping wood-block percussion, a low breathy flute, bowed bass, sparse and cool.",
+     "result": "Drop the two files in the chat; the agent masters them and installs them as audio/music_finale.mp3 and audio/music_cave.mp3, then re-runs audio_facts and advkit/audio.py --check.",
+     "attach": [
+      {
+       "label": "The audio facts (music table)",
+       "path": "playthrough-out/ftw-r16/audio_facts.md",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The bat's dark body sinks into the cave's dark: at 100% it is still two tan strokes",
+     "summary": "Round 15 redrew the bat dark with ears, a scalloped trailing edge and torch-lit leading edges, and at 400% that is all there. But the body and membrane are within a value step of the cave mouth behind them, so at play size only the lit leading edges read, which is the tan chevron again, thinner. The ants, by contrast, now read at a glance.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py (the bat's frames); sprites/bat.png; view cave",
+     "fix": "Lift the membrane one value step toward a cool blue-grey (the cave's own rim light) and give the silhouette a one-pixel darker outline only where it crosses the lit arch, so the shape reads against both the dark mouth and the lit stone. Code only; check the crop at 100%.",
+     "gain": 0.005,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Small. The streamer lens no longer says boomerang; the polish lead says 'what is that' for a second.",
+     "attach": [
+      {
+       "label": "The bat in the cave at 400%",
+       "path": "playthrough-out/ftw-r16/crops/bat_400.png",
+       "role": "now"
+      },
+      {
+       "label": "The bat's frames at 5x",
+       "path": "playthrough-out/ftw-r16/crops/bat_frames_5x.png",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "persona": "polish",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "lenses": "Polish Lead",
+   "verdict": "Re-reviewed at 200-400%. Fixed and holding: the peccaries' size and footing, the ants' scraps in the swath's own greens, the stone steps, every picture in whole game pixels. New, from the same change: one of a pair leaves under a plural line, the leaver is drawn over the foreground boulder, and the bat's dark body sinks into the cave so only its lit edges read. Fixes in, finds out: the score holds at 9.4.",
+   "improvements": [
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The bat's dark body sinks into the cave's dark: at 100% it is still two tan strokes",
+     "summary": "Round 15 redrew the bat dark with ears, a scalloped trailing edge and torch-lit leading edges, and at 400% that is all there. But the body and membrane are within a value step of the cave mouth behind them, so at play size only the lit leading edges read, which is the tan chevron again, thinner. The ants, by contrast, now read at a glance.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py (the bat's frames); sprites/bat.png; view cave",
+     "fix": "Lift the membrane one value step toward a cool blue-grey (the cave's own rim light) and give the silhouette a one-pixel darker outline only where it crosses the lit arch, so the shape reads against both the dark mouth and the lit stone. Code only; check the crop at 100%.",
+     "gain": 0.005,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Small. The streamer lens no longer says boomerang; the polish lead says 'what is that' for a second.",
+     "attach": [
+      {
+       "label": "The bat in the cave at 400%",
+       "path": "playthrough-out/ftw-r16/crops/bat_400.png",
+       "role": "now"
+      },
+      {
+       "label": "The bat's frames at 5x",
+       "path": "playthrough-out/ftw-r16/crops/bat_frames_5x.png",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "The leaving peccary is drawn over the mossy boulder and ferns it runs behind",
+     "summary": "Half a second into its trot off, the pool's left peccary crosses the foreground boulder and fern at the frame's right and is drawn on top of them: its path runs 'into the roots' but the picture has it over the rock.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES flee path); view pool (no view.foreground)",
+     "fix": "End the leave path at the roots' dark gap above the boulder (or fade it out 0.15 s sooner), or cut the boulder and fern into view.foreground so it passes behind.",
+     "gain": 0.005,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "One frame class in one room; seen at 200% only.",
+     "attach": [
+      {
+       "label": "The pool 0.5 s after the Hand",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_500.png",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "At the falls, the river's bright bend is under the rainbow's box, so a Look there misses the bonus lesson",
+     "summary": "The validator's new advisory: far_river (300x140 at 150,180) is 43% under rainbow (190x200 at 300,200), which is listed after it and so wins the click. The Look at the river gives the lesson_falls bonus point; the part of the river a player is most likely to click, the bright lower bend under the spray, answers as the rainbow.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (falls: far_river, rainbow); playthrough-out/ftw-r16/validate.log (partly covered hotspot)",
+     "fix": "Fit the rainbow's box to the painted bow (it is about half the box) and list far_river after it, or split far_river into two boxes with the bend on top. Check with preview-hotspots.mjs and play.cjs --mouse.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "A fairness find for the veteran lens: a bonus point should not depend on which third of a river you click. Never on the route.",
+     "attach": [
+      {
+       "label": "The validator's log (the advisory, at the end of the warnings)",
+       "path": "playthrough-out/ftw-r16/validate.log",
+       "role": "now"
+      },
+      {
+       "label": "The falls as toured",
+       "path": "playthrough-out/ftw-r16/tour",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.5,
+   "potential": 9.6,
+   "ready": true,
+   "lenses": "Builder, AI Agent",
+   "verdict": "Re-reviewed. Both round 15 cards are done properly: boot surfaces live in sfx.footstep with advkit.audio.relevel (make_steps.py is 57 lines), and a creature's coming and going is two schema keys, documented in four places, with creature(stateless=True) in the kit. An agent would now get a living room first try. Three things it would still trip on: the game's own intro check with a stale 40 s bar, a herd that leaves one at a time, and no gallery tile to find the feature by.",
+   "improvements": [
+    {
+     "title": "The game's own intro.cjs fails at 40.1 s against a hard 40, while the lint and the shared tool allow 42",
+     "summary": "Re-measured on a quiet machine: the opening's timeline is 37.2 s by the clips and pauses, the validator estimates 40.2 s, and it plays in 40.1-40.4 s (round 14: 39.5). The 42-45 s readings and the failed sound rows were machine load. But adventures/follow-the-water/scripts/playthrough/intro.cjs checks 20-40 with no allowance and fails by 0.1 s (1 failure, every other row passing), while metadata.lint.opening.max_seconds is 42 and tools/playthrough/intro.cjs, which reads the scenes from the adventure, passes ('40.4 s (20-42, plus page overhead)', all passed).",
+     "where": "adventures/follow-the-water/scripts/playthrough/intro.cjs line 71; tools/playthrough/intro.cjs; adventures/follow-the-water/scripts/make.py check",
+     "fix": "Retire the game's copy for the shared tool (make.py check calls tools/playthrough/intro.cjs follow-the-water), or read the bar from metadata.lint.opening.max_seconds as the shared tool does. One bar, in one place.",
+     "gain": 0.015,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Load or real: both. The big misses were load; the remaining 0.1 s is a stale bar with zero margin, not a longer opening. A check that fails on a passing game is the kind of thing that sends an agent off to cut a line the owner asked for.",
+     "attach": [
+      {
+       "label": "The game's intro.cjs on a quiet machine (1 failure: 40.1 s)",
+       "path": "playthrough-out/ftw-r16/intro.log",
+       "role": "now"
+      },
+      {
+       "label": "The shared intro.cjs (all passed: 40.4 s of 20-42)",
+       "path": "playthrough-out/ftw-r16/intro-shared.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "A Hand on one of a pair sends off only that one, while the line says 'They trot off'",
+     "summary": "Round 15 moved every creature's going to the engine's object leave, which sends off the clicked object only. The pool's two peccaries and the ruin's two coatis are two objects sharing one line: clap at one and it trots off while its twin goes on rooting, under 'They clack their teeth at me and trot off into the roots' (the coatis: 'They trot off up the stair with their tails up, offended'). The Look still says two visit. Probed in the browser: away is ['pool_peccary'] alone, then ['ruin_coati'] alone.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (POOL_PECCARIES, the ruin's coatis; creature()), tools/advkit/adventure.py creature(); client/src/engine/AdventureEngine.ts goOff(); docs/ADVENTURE_SCHEMA.md → Coming and going",
+     "fix": "Schema first: give object.leave a `with` list (ids that leave on the same click, each along its own path, back together next visit), read by goOff() and documented under Coming and going; creature() takes `group=`. Give the second one a 0.2 s later start so they don't move as one. Cheaper stand-in if the key isn't wanted: each one's own singular line ('It clacks its teeth and trots off. The other one watches me, chewing.').",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Seen by the polish lead at 200% and by the player, who claps and reads a line the picture contradicts. The same would catch any builder who makes a herd from creature(), so the key earns its place. Unvoiced lines, so nothing is re-recorded.",
+     "attach": [
+      {
+       "label": "The pool before and after a Hand on the left peccary (0.5, 1.2, 3, 6 s)",
+       "path": "playthrough-out/ftw-r16/probe/pool_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The ruin, the same with a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_contact.png",
+       "role": "now"
+      },
+      {
+       "label": "The probe logs (away lists)",
+       "path": "playthrough-out/ftw-r16/probe/pool.log",
+       "role": "now"
+      }
+     ]
+    },
+    {
+     "title": "Coming and going has no tile in the Build page's gallery",
+     "summary": "object.enter/leave is documented in the schema, the builder's guide, the deep dive and the agent guide, and eighteen of this game's objects use it, but 'See it in action' has no tile for it and BuildMatrix doesn't name it: a builder browsing the gallery never learns a creature can walk in and run off with two keys.",
+     "where": "client/src/components/BuildMatrix.tsx, tools/make-build-clips.mjs, client/public/menu/clips/index.json",
+     "fix": "Add a More tile, 'Coming and going', filmed at the ruin (the coatis walk in, a Hand sends one off), its JSON read from adventure.json and its link to ADVENTURE_SCHEMA → Coming and going; make-build-clips.mjs --check for the budget.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false,
+     "detail": "Best filmed after the pair fix above, so the clip shows both coatis going.",
+     "attach": [
+      {
+       "label": "The ruin 1.2 s after a Hand on a coati",
+       "path": "playthrough-out/ftw-r16/probe/ruin_hand_1200.png",
+       "role": "now"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

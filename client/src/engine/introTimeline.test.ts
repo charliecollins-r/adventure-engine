@@ -20,6 +20,14 @@ describe('intro timeline', () => {
     expect(cameraAt(cam, 20)).toEqual({ zoom: 1.2, x: 0, y: -40 });
     expect(cameraAt(cam, 5).zoom).toBeCloseTo(1.1);
     expect(cameraAt(undefined, 3)).toEqual({ zoom: 1, x: 0, y: 0 });
+    // `delay`: held at `from`, then the move in its own `seconds` (a push-in kept for the last moment)
+    const late = { from: { zoom: 1.06 }, to: { zoom: 1.3 }, seconds: 1.5, delay: 5.5 };
+    expect(cameraAt(late, 0).zoom).toBeCloseTo(1.06);
+    expect(cameraAt(late, 5.5).zoom).toBeCloseTo(1.06);
+    expect(cameraAt(late, 6.25).zoom).toBeGreaterThan(1.06);
+    expect(cameraAt(late, 6.25).zoom).toBeLessThan(1.3);
+    expect(cameraAt(late, 7).zoom).toBeCloseTo(1.3);
+    expect(cameraAt(late, 20).zoom).toBeCloseTo(1.3);
     expect(ease(-1)).toBe(0);
     expect(ease(2)).toBe(1);
   });

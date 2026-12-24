@@ -1,0 +1,47 @@
+{
+  "file": "sprites/ida_tin.png",
+  "frame_width": 82,
+  "frame_height": 71,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchors": {
+    "hose": [
+      [
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ],
+        [
+          59,
+          9
+        ]
+      ]
+    ]
+  }
+}

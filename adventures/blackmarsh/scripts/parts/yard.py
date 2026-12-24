@@ -53,7 +53,7 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
     I("use_item", CAUGHT(DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."),
                          STEP_(1.2, CUE("flash"), obj="gus_mirror"),
                          STEP_(1.4, zoom_on((606, 175), 1.6, 0.8), sound="camera_servo"),
-                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant")), [WATCHING], item="steel_mirror"),
+                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught")), [WATCHING], item="steel_mirror"),
     # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
     I("use_item", one_hero_pose("gus_mirror", 3) + [
         M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
@@ -150,7 +150,7 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     I("look", M("A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.")),
     I("hand", M("I dribble it. It goes \"fwump\" and stays on the floor.")),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
-], color="rgba(220,120,60,0.40)"))
+], color="rgba(220,120,60,0.40)", walk_to=(730, 600, "right")))   # left of it: Preacher sits right of the ball
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",

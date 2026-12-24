@@ -476,8 +476,28 @@
     "item": "morse_card"
   },
   {
-    "do": "rhythm",
-    "within": 9000
+    "do": "keypad",
+    "keys": [
+      ".",
+      ".",
+      ".",
+      "/",
+      "-",
+      "/",
+      "-",
+      "-",
+      "-",
+      "/",
+      ".",
+      "-",
+      "-",
+      "."
+    ],
+    "walk_away": {
+      "exit": "stern_to_funnel",
+      "until": "I'm coming up",
+      "every": 1500
+    }
   },
   {
     "do": "note",
