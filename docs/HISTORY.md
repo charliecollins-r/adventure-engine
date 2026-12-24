@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Ruiz's mouth on his mouth
+
+The owner: "ruiz mouth is not aligned properly when he talks". His drawn mouth (`build_mouths.py` `MOUTHS['chow_ruiz_r']`) sat on his left cheek on the frame where he looks up at Gus, about six game pixels left of the lips under his moustache, and a pixel or two low on the writing frames. Re-measured at 20x: (41, 33), (41, 31), (35, 29), (41, 33), and `sprites/chow_ruiz_r_mouth.png` and `scripts/mouths.json` rebuilt.
+
 ## Dec 24 2026: Blackmarsh's whole score recorded, and softer steps in the cell
 
 The owner loved the cell's recorded theme ("go ahead and use your best judgement to music the rest of it ... 3-4 scores"). Four more ElevenLabs Music takes, 40 s each in the theme's band and key, fetched one at a time and judged before the next (about 2,400 credits estimated, `scripts/music_takes.json`, `audio/source/music/credits.log`): the cell at night (hushed, 72 BPM, a 28-beat loop), the yard and the showers sharing one piece (a dobro blues, 84 BPM, 40 beats; the showers' chiptune cue is gone), the chow hall (a boogie shuffle with low sax honks, 92 BPM, 48 beats) and the pipe chase (a bass ostinato and a muted tom, 100 BPM, 56 beats). The chase came back mostly bass (15 dB under on a small speaker), so `recorded_loop()` takes an `eq` and lifts its tune before the cut (`advkit.audio.eq`, low shelf 250 Hz -14 dB, bell 1.2 kHz +8 dB), 9 dB now. Only the win jingle is chiptune; the five replaced song files are deleted, and the card's credits, `audio/CREDITS.md` and design.md say so.
