@@ -81,6 +81,9 @@
         "driftwood_kneel": "she kneels: the frame is cropped to the kneeling figure",
         "driftwood_kneel_torch": "she kneels: the frame is cropped to the kneeling figure",
         "driftwood_kneel_leaves": "she kneels: the frame is cropped to the kneeling figure",
+        "fire_pit_kneel_ocote": "she kneels: the frame is cropped to the kneeling figure",
+        "fire_pit_kneel_ocote_lit": "she kneels: the frame is cropped to the kneeling figure",
+        "bamboo_chop_up": "struck from the far bank at the clump's foot: a ford walk takes her there from bamboo's walk_to first (STRIKE_FROM)",
         "bananas_plant_chop_high": "the machete raised over her head: her own size, the blade above it",
         "lianas_chop_high": "the machete raised over her head: her own size, the blade above it",
         "termite_nest_chop_high": "the machete raised over her head: her own size, the blade above it",
@@ -92,7 +95,8 @@
         "driftwood_kneel_torch_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
         "driftwood_kneel_leaves_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
         "termite_nest_kneel_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
-        "lianas_kneel_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure"
+        "lianas_kneel_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
+        "fire_pit_kneel_ocote_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure"
       },
       "pop_in": {
         "croc": "swapped back in for croc_glide as the swim back ends on its own spot (round 25)",
@@ -1231,6 +1235,7 @@
         "fire_pit",
         "pit_tinder",
         "crash_fire",
+        "ocote_smoke",
         "boil_pot",
         "tin",
         "machete_tin",
@@ -1247,11 +1252,15 @@
         "crash_hummingbird",
         "nell",
         "fire_pit_kneel",
+        "fire_pit_kneel_ocote",
+        "fire_pit_kneel_ocote_lit",
         "lane_brush_chop_low_up",
         "lane_brush_chop_low",
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk",
-        "fire_pit_kneel_crouch"
+        "fire_pit_kneel_crouch",
+        "fire_pit_kneel_ocote_crouch",
+        "fire_pit_kneel_ocote_lit_crouch"
       ],
       "character": {
         "x": 400,
@@ -2206,6 +2215,8 @@
         "ceiba",
         "gully",
         "hand_line",
+        "liana_coil",
+        "liana_turns",
         "liana_laid",
         "far_trail",
         "trail_to_crash",
@@ -5697,18 +5708,33 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "fire_pit_kneel_crouch",
+                  "object": "fire_pit_kneel_ocote_crouch",
                   "seconds": 0.15
                 },
                 {
-                  "object": "fire_pit_kneel",
+                  "object": "fire_pit_kneel_ocote",
                   "seconds": 0.9
                 },
                 {
-                  "object": "fire_pit_kneel",
+                  "object": "fire_pit_kneel_ocote_lit",
                   "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "ocote_smoke"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "ocote_smoke",
+                      "path": [
+                        [661, 425],
+                        [653, 355]
+                      ],
+                      "seconds": 1.6,
+                      "hide_at_end": true,
+                      "fade_out": 0.9
+                    },
                     {
                       "type": "remove_item",
                       "item": "ocote"
@@ -5725,7 +5751,7 @@
                   ]
                 },
                 {
-                  "object": "fire_pit_kneel_crouch",
+                  "object": "fire_pit_kneel_ocote_lit_crouch",
                   "seconds": 0.15
                 }
               ]
@@ -5877,6 +5903,35 @@
           "brightness": 1.35,
           "low": 0.45
         }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ocote_smoke",
+      "name": "Smoke",
+      "description": "Smoke.",
+      "position": {
+        "x": 661,
+        "y": 425
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ocote_smoke.png",
+        "frame_width": 11,
+        "frame_height": 16,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7241,29 +7296,59 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [408, 504],
+                [432, 452]
+              ],
+              "seconds": 1.3,
+              "sprite_set": "ford",
+              "route_facing": "right",
+              "then": [
                 {
-                  "object": "bamboo_chop_up",
-                  "seconds": 0.3
-                },
-                {
-                  "object": "bamboo_chop_down",
-                  "seconds": 0.35,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "object": "bamboo_chop_up",
-                  "seconds": 0.3
-                },
-                {
-                  "object": "bamboo_chop_down",
-                  "seconds": 0.45,
-                  "sound": "audio/chop.mp3",
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "add_item",
-                      "item": "bamboo_tube"
+                      "object": "bamboo_chop_up",
+                      "seconds": 0.3
+                    },
+                    {
+                      "object": "bamboo_chop_down",
+                      "seconds": 0.35,
+                      "sound": "audio/chop.mp3"
+                    },
+                    {
+                      "object": "bamboo_chop_up",
+                      "seconds": 0.3
+                    },
+                    {
+                      "object": "bamboo_chop_down",
+                      "seconds": 0.45,
+                      "sound": "audio/chop.mp3",
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "bamboo_tube"
+                        }
+                      ]
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [408, 504],
+                        [390, 550]
+                      ],
+                      "seconds": 1.3,
+                      "sprite_set": "ford",
+                      "route_facing": "left",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -7272,6 +7357,7 @@
             {
               "type": "message",
               "text": "Two cuts: one below a node, one a joint above it. A green bamboo pot with its own bottom.",
+              "lock_input": true,
               "voice": "audio/voice/nell_182f0cce.mp3"
             }
           ]
@@ -14384,13 +14470,52 @@
                           "value": "true"
                         },
                         {
-                          "type": "show_object",
-                          "object": "hand_line"
-                        },
-                        {
                           "type": "add_score",
                           "id": "line",
                           "points": 2
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "reach_half",
+                      "seconds": 0.15
+                    },
+                    {
+                      "sprite_set": "reach",
+                      "seconds": 0.35
+                    },
+                    {
+                      "sprite_set": "reach_half",
+                      "seconds": 0.15
+                    },
+                    {
+                      "sprite_set": "hand_out",
+                      "seconds": 0.5,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "liana_coil"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "liana_coil",
+                          "path": [
+                            [452, 368],
+                            [552, 380],
+                            [636, 548]
+                          ],
+                          "seconds": 0.5,
+                          "hide_at_end": true
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "hand_out",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "hand_line"
                         }
                       ]
                     }
@@ -15437,6 +15562,72 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "liana_coil",
+      "name": "Liana",
+      "description": "Liana.",
+      "position": {
+        "x": 452,
+        "y": 368
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/liana_coil.png",
+        "frame_width": 19,
+        "frame_height": 15,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "liana_turns",
+      "name": "Hand line",
+      "description": "Hand line.",
+      "position": {
+        "x": 556,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/liana_turns.png",
+        "frame_width": 136,
+        "frame_height": 96,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "line_tied",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "liana_laid",
@@ -19303,11 +19494,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -19323,7 +19510,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -19343,17 +19540,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -19572,7 +19772,7 @@
       "name": "Torch",
       "description": "Torch.",
       "position": {
-        "x": 560,
+        "x": 546,
         "y": 606
       },
       "size": {
@@ -19925,11 +20125,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -19945,7 +20141,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -19965,17 +20171,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -20600,11 +20809,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -20620,7 +20825,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -20640,17 +20855,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -20715,11 +20933,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -20735,7 +20949,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -20755,17 +20979,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -20830,11 +21057,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -20850,7 +21073,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -20870,17 +21103,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -20945,11 +21181,7 @@
                           "steps": [
                             {
                               "sprite_set": "crouch",
-                              "seconds": 0.15
-                            },
-                            {
-                              "sprite_set": "kneel",
-                              "seconds": 0.8,
+                              "seconds": 0.25,
                               "effects": [
                                 {
                                   "type": "conditional_effect",
@@ -20965,7 +21197,17 @@
                                       "object": "torch_planted"
                                     }
                                   ]
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "crouch",
+                              "seconds": 0.15
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.8,
+                              "effects": [
                                 {
                                   "type": "hide_object",
                                   "object": "snake"
@@ -20985,17 +21227,20 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
-                                },
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "bitten",
+                              "seconds": 5.5,
+                              "at_frame": 1,
+                              "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "shake",
                                   "seconds": 1.2
                                 }
                               ]
-                            },
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
                             }
                           ],
                           "then": [
@@ -27923,8 +28168,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "hand_out",
-                  "seconds": 1.2
+                  "sprite_set": "clap",
+                  "seconds": 0.82
                 }
               ]
             },
@@ -28126,8 +28371,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "hand_out",
-                  "seconds": 1.2
+                  "sprite_set": "clap",
+                  "seconds": 0.82
                 }
               ]
             },
@@ -30495,7 +30740,85 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_ocote",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 559,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_ocote_r.png",
+        "frame_width": 104,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_ocote_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [66, 17]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_ocote_lit",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 559,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_ocote_lit_r.png",
+        "frame_width": 104,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_ocote_lit_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [66, 17]
           ]
         }
       },
@@ -30534,7 +30857,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
           ]
         }
       },
@@ -30546,8 +30869,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 390,
-        "y": 550
+        "x": 432,
+        "y": 452
       },
       "size": {
         "width": 10,
@@ -30585,8 +30908,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 390,
-        "y": 550
+        "x": 432,
+        "y": 452
       },
       "size": {
         "width": 10,
@@ -30690,7 +31013,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [32, 40]
+            [34, 40]
           ]
         }
       },
@@ -30768,7 +31091,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [32, 40]
+            [34, 40]
           ]
         }
       },
@@ -30807,7 +31130,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
           ]
         }
       },
@@ -30846,7 +31169,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [15, 11]
+            [18, 13]
           ]
         }
       },
@@ -30925,7 +31248,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [32, 40]
+            [34, 40]
           ]
         }
       },
@@ -30965,7 +31288,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
           ]
         }
       },
@@ -31345,7 +31668,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
           ]
         }
       },
@@ -31376,7 +31699,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_leaves_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [62, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -31413,7 +31746,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [50, 15]
+            [52, 17]
           ]
         }
       },
@@ -33665,7 +33998,85 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_ocote_crouch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 559,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_crouch_r.png",
+        "frame_width": 35,
+        "frame_height": 70,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_crouch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 13]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_ocote_lit_crouch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 559,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_crouch_r.png",
+        "frame_width": 35,
+        "frame_height": 70,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_crouch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 13]
           ]
         }
       },
@@ -33704,7 +34115,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -33744,7 +34155,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -33783,7 +34194,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -33823,7 +34234,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [13, 14]
+            [14, 14]
           ]
         }
       },
@@ -33863,7 +34274,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [13, 14]
+            [14, 14]
           ]
         }
       },
@@ -33902,7 +34313,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -33941,7 +34352,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -33980,7 +34391,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -34485,8 +34896,8 @@
       "bitten": {
         "file": "sprites/nell_bitten.png",
         "frame_width": 192,
-        "frame_height": 90,
-        "columns": 9,
+        "frame_height": 62,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 4,
         "scale": 2.0,
@@ -34604,15 +35015,15 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22],
-            [26, 22]
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22],
+            [28, 22]
           ]
         }
       },
@@ -34635,7 +35046,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [23, 22]
+            [25, 22]
           ]
         }
       },
@@ -34681,7 +35092,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [44, 15]
+            [46, 17]
           ]
         }
       },
@@ -34766,8 +35177,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [22, 12],
-            [19, 12]
+            [25, 14],
+            [22, 14]
           ]
         }
       },
@@ -34877,7 +35288,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [27, 13]
+            [28, 13]
           ]
         }
       },
@@ -34899,7 +35310,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [13, 14]
+            [14, 14]
           ]
         }
       }

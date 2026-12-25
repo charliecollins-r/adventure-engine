@@ -252,7 +252,7 @@ json.dump(_d, open('sprites/nell_torch_lean_r.json', 'w'), indent=2)
 # green cane leaves, before the frame that sets the fire or the smoke going; the kneel canvas widened on both sides
 # by the same so her knees stay put
 def kneel_with(cell, thing):
-    pad = 6 if thing in ('torch', 'bamboo') else 16
+    pad = 6 if thing in ('torch', 'bamboo') else 20 if thing.startswith('ocote') else 16
     H, W = cell.shape[:2]
     out = np.zeros((H, W + 2 * pad, 4), np.uint8)
     out[:, pad:pad + W] = cell
@@ -262,6 +262,23 @@ def kneel_with(cell, thing):
         ys, xs = np.nonzero(piece[..., 3])
         for y, x in zip(ys, xs):
             out[hy - 24 + y, hx - 3 + x] = piece[y, x]
+    elif thing.startswith('ocote'):                   # polish round 4: the ocote at the fire ring, its fat end pushed
+        # out level from her fist into the flames (fatwood, amber, outlined), and lit: the torch pose's own flame
+        # stood on its end (the rows above the stick on `torch`, its root on the tip)
+        ol, dark, amber, pale = (24, 20, 30, 255), (96, 52, 28, 255), (178, 108, 48, 255), (222, 156, 78, 255)
+        for k in range(15):
+            y, x = hy - 1 - k // 5, hx + 1 + k
+            out[y - 1, x], out[y, x], out[y + 1, x], out[y + 2, x] = ol, (pale if k % 4 == 1 else amber), dark, ol
+        tx, ty = hx + 15, hy - 3                      # the cut end
+        out[ty - 1:ty + 2, tx] = ol
+        if thing == 'ocote_lit':
+            flame = torch[:16, 62:]                   # the flame alone, above the stick's top on the torch pose
+            ys, xs = np.nonzero(flame[..., 3])
+            fx = int(round(xs[ys == ys.max()].mean()))   # its root: the middle of its bottom row
+            for y, x in zip(ys, xs):
+                oy, ox = ty - 1 - (ys.max() - y), tx - 1 - fx + x
+                if 0 <= oy < H and 0 <= ox < out.shape[1]:
+                    out[oy, ox] = flame[y, x]
     elif thing == 'bamboo':                           # round 23: the green bamboo tube, dipped from her fist into the
         # water ahead (the panel: "I fill the bamboo" with an empty hand); open end down, a pale node band near the top
         greens = [(54, 92, 30), (84, 126, 46), (124, 160, 70), (30, 52, 18)]
@@ -288,10 +305,29 @@ def kneel_with(cell, thing):
     return out
 
 
-for thing in ('torch', 'leaves'):
+# polish round 4: the ocote at the fire ring, held into the flames unlit, before the kneel_torch frame that lights it
+for thing in ('torch', 'leaves', 'ocote', 'ocote_lit'):
     save([kneel_with(kneel, thing)], f'nell_kneel_{thing}_r', 0)
     _d = json.load(open(f'sprites/nell_kneel_{thing}_r.json')); _d.pop('loop', None); _d.pop('directions', None)
     json.dump(_d, open(f'sprites/nell_kneel_{thing}_r.json', 'w'), indent=2)
+
+# polish round 4 (the Polish Lead: "a black curl of smoke" never seen): the curl off the ocote's resin as it catches,
+# a few dark grey puffs climbing into a hook, whole pixels; build_adventure.py lifts it off the flame and fades it
+def smoke_curl():
+    out = np.zeros((16, 11, 4), np.uint8)
+    greys = [(30, 28, 32), (52, 48, 50), (78, 72, 70)]
+    for cx, cy, r, g in [(5, 13, 2.2, 0), (4, 9, 2.6, 1), (6, 5, 2.2, 1), (8, 2, 1.6, 2)]:
+        for y in range(16):
+            for x in range(11):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    lit = (x - cx) + (cy - y) > r * 0.6           # a lighter edge up and right, as the fire lights it
+                    out[y, x] = (*greys[min(2, g + (1 if lit else 0))], 235)
+    return out
+
+
+save([smoke_curl()], 'ocote_smoke', 0)
+_d = json.load(open('sprites/ocote_smoke.json')); _d.pop('loop', None); _d.pop('directions', None)
+json.dump(_d, open('sprites/ocote_smoke.json', 'w'), indent=2)
 
 # the bamboo tube alone (round 23): a small sprite shown with her plain kneel at the creek (build_adventure.py HELD_PROP),
 # not a second kneel sheet, so the package keeps its budget. Its pixels are what kneel_with adds; `at` is its bottom

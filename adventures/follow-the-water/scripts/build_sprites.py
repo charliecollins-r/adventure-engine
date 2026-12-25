@@ -426,12 +426,14 @@ k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
 USED_POSES = {'kneel', 'chop_up', 'chop_down', 'mirror', 'torch', 'drink'}   # the gully: build_gully.py's sets
 POSES = {}
 POSE_CELLS = {}
+POSE_CROPS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
     if name == 'torch':
         cell = defringe(cell, int(cell.shape[1] * 0.78))
     POSE_CELLS[name] = cell
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
+    POSE_CROPS[name] = cr                     # as saved: the kneel set's own frame (the snake's bite starts on it)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
         if name != 'drink':                   # she drinks from the vine facing left only
             save([cr], f'nell_{name}_r', frame_rate=0)
@@ -535,6 +537,31 @@ LIANA_LEAF = (72, 110, 44)
 (_coil,), _, _ = S.cells([coil_on(idle[1][0])], anchor='feet', pad=1)
 save([_coil], 'nell_coil_r', frame_rate=0)
 save([liana_fall()], 'liana_fall')
+
+
+def liana_coil(rx=6.5, ry=4.5):
+    """Polish round 4 (the Polish Lead: "I throw the coil down the bank" with no throw): the coil in the air, three
+    turns of the liana a pixel off each other, as coil_on hangs them on her shoulder, on its own canvas."""
+    w, h = int(2 * rx) + 6, int(2 * ry) + 6
+    out = np.zeros((h, w, 4), np.uint8)
+    cx, cy = w / 2, h / 2
+    for k, (ox, oy, grow) in enumerate(((-1.5, -1.0, 0.0), (0.0, 0.5, 0.6), (1.5, 1.0, 0.0))):
+        lx, ly, lrx, lry = cx + ox, cy + oy, rx + grow, ry + grow
+        for y in range(h):
+            for x in range(w):
+                r = ((x + 0.5 - lx) / lrx) ** 2 + ((y + 0.5 - ly) / lry) ** 2
+                ang = math.atan2(y + 0.5 - ly, x + 0.5 - lx)
+                if 0.62 <= r <= 1.0:
+                    c = LIANA_C['li'] if ang < -0.5 else LIANA_C['dk'] if ang > 0.9 else LIANA_C['mi']
+                    if (x + 2 * y + k) % 4 == 0:
+                        c = LIANA_C['hi'] if c == LIANA_C['li'] else LIANA_C['dk']
+                    out[y, x] = (*c, 255)
+                elif (1.0 < r <= 1.3 or 0.42 <= r < 0.62) and out[y, x, 3] == 0:
+                    out[y, x] = (*LIANA_C['ink'], 255)
+    return out
+
+
+save([liana_coil()], 'liana_coil')
 
 # round 23 (the panel: she gathered the cut liana on a rope pose whose head faced away from the vine): the vine is
 # gathered off the ground on her right-facing kneel instead; and the termite nest is struck from under its right side
@@ -2312,11 +2339,17 @@ nfx, nfy = S.feet_xy(nell_side)
 topple = fall[2]
 tfx, tfy = ground_x(topple, 0.55)
 # (cell, left edge x from her feet, bottom y above her feet): the croc's pieces sit on the waterline
+# polish round 4 (the Polish Lead: the croc reared over a Nell standing idle, arms at her sides): from the burst she
+# recoils from it, leaning back from the water (the sick sheet's recoil, read as the bite's is below), drawn in front
+# of it: the jaws rise behind her near shoulder, not over her face
+_sk_rgb, _sk = figures('sprites/raw/nell_sick.png')
+CROC_FLINCH = read(_sk_rgb, _sk[5], h(_sk[0]) / (HERO_H - 2))
+ffx, ffy = S.feet_xy(CROC_FLINCH)
 CA_FRAMES = [
     [(nell_side, -nfx, 0), (ca_cells[0], 44, WATERLINE)],
     [(nell_side, -nfx, 0), (ca_cells[0], 24, WATERLINE)],
     [(nell_side, -nfx, 0), (ca_cells[0], 8, WATERLINE)],
-    [(nell_side, -nfx, 0), (ca_cells[1], 0, WATERLINE)],
+    [(ca_cells[1], 0, WATERLINE), (CROC_FLINCH, -ffx, 0)],      # she is on the bank in front of the water it leaves
     [(topple, -tfx, 0), (ca_cells[2], -26, WATERLINE)],
     [(ca_cells[3], -24, WATERLINE)],
     [(ca_cells[4], -14, WATERLINE)],
@@ -2339,9 +2372,9 @@ for f in CA_FRAMES:
     for c, x, y in f:
         S.paste(cell, c, int(round(CAW / 2 + x)), CAH - y - foot_row(c))
     attack.append(cell)
-order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]
+order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]   # polish round 4: her recoil held half a second
 save([[attack[i] for i in order]], 'nell_croc_attack', frame_rate=8, loop=False, directions=['right'])
-POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': 9}
+POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': order.index(4)}
 
 # ── every death its own moment (owner, Dec 19 2026: "those little one-off animations are what give these games their
 # charm"): hero sprite sets played where she stands (play_pose sprite_set), each frame with her spot at its bottom
@@ -2478,15 +2511,17 @@ assert len(sn) == 5, len(sn)
 k_sn = h(sn[0]) / 22                                   # coiled and reared: 22 game pixels, about her knee
 COIL, STRIKE, DRAWBACK, REAR, SLIDE = [S.mirror(read(sn_rgb, p, k_sn)) for p in sn]
 SNX = 14                                                # the coil's near edge, from her spot
-nell_r = idle[1][0]
 SNY = 8                                                 # the snake lies a little up the gravel behind her spot
+# polish round 4 (the Polish Lead: "I reach past it" over a Nell who stood up off her kneel to be bitten): the bite
+# starts on her kneel, reaching (the kneel set's own frame, placed as the set draws it: bottom centre on her spot), so
+# the play_pose's kneel step runs straight into it; struck there, she clutches her arm on her knees and curls up
+KNEEL_AT = (POSE_CROPS['kneel'], -POSE_CROPS['kneel'].shape[1] / 2, 0)
 BITE = [
-    [on_feet(nell_r), (COIL, SNX, SNY)],
-    [on_feet(nell_r), (COIL, SNX, SNY)],
-    [on_feet(nell_r), (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
-    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
-    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
-    [on_feet(DOUBLED), (SLIDE, SNX + 4, SNY)],
+    [KNEEL_AT, (COIL, SNX, SNY)],
+    [KNEEL_AT, (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
+    [KNEEL_AT, (DRAWBACK, SNX + 6, SNY)],
+    [on_ground(KNEES, 0.6), (DRAWBACK, SNX + 6, SNY)],
+    [on_ground(KNEES, 0.6), (SLIDE, SNX + 14, SNY)],
     [on_ground(KNEES, 0.6), (SLIDE, SNX + 24, SNY)],
     [on_ground(KNEES, 0.6)],
     [on_ground(CURLED, 0.5)],

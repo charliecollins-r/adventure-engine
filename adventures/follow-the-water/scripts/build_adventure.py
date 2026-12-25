@@ -460,6 +460,7 @@ CRASH_START = (470, 560)
 SIT_AT = (400, 565)
 CENTRE_AT = (480, 588)
 FIRE_SPOT = (575, 495)          # kneeling left of the ring, her hands on its stones
+OCOTE_SMOKE_AT = (FIRE_SPOT[0] + 86, FIRE_SPOT[1] - 70)  # polish round 4: the lit ocote's flame top, from her spot
 # a thing picked up off the ground (owner, Dec 22 2026: "the way she picks up the machete looks like shit": she stood
 # a stride off and held her arm out at the plane, and the blade vanished as the pose began). She kneels where her
 # hand lands on it: the hand point measured on her kneel sheet (advkit.anchors), the spot worked back from the thing
@@ -578,6 +579,7 @@ crash_objs = [
     # the tinder laid in the ring, centred where the fire will burn; gone once it is lit
     prop('pit_tinder', 'Tinder', 662, 472, S('pit_tinder', pass_through=True), visible_when=[pit_laid]),
     prop('crash_fire', 'The fire', 662, 472, S('fire', pass_through=True, glow=GLOW), visible=False),
+    prop('ocote_smoke', 'Smoke', *OCOTE_SMOKE_AT, S('ocote_smoke', pass_through=True), visible=False),
     prop('boil_pot', 'Bamboo', 666, 474, S('boil_pot', pass_through=True), visible=False),   # the boil: set in, then lifted out
     obj('tin', 'Survival tin', 'My survival tin, pried open.', 255, 590, 170, 90, [
         I('look', SAY("My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. "
@@ -904,6 +906,9 @@ canopy_objs = [
 # the line). The line itself lies on the ground (build_gully.py: two turns round the trunk, the knot, down the bank,
 # across, a stake at the far bank's foot). Sounds per beat: the mud, the liana creaking, the wade, the scramble.
 GULLY = json.load(open(os.path.join(SCN, 'sprites', 'gully.json'), encoding='utf-8'))
+# polish round 4: the coil's flight at the ceiba, from her hand held out (hand_out at her tying spot, (388, 472)) to the
+# bank's foot where the laid line ends (build_sprites.py liana_coil)
+COIL_THROW = ((452, 368), (552, 380), (636, 548))   # out, then dropping down the bank
 GULLY_TETHER = {'from': GULLY['knot'], 'anchor': 'hands', 'only_with_anchor': True, 'sag': 4, 'width': 3,
                 'color': [96, 76, 40]}
 STAIR_TOP = (852, 368)          # a few steps up the far trail, behind its ferns (the trail's foreground)
@@ -1065,8 +1070,16 @@ trail_objs = [
                              then=[{'type': 'play_pose', 'facing': 'right', 'steps': [
                                        {'sprite_set': 'hand_out', 'seconds': 1.0},
                                        {'sprite_set': 'hand_out', 'seconds': 1.0,
-                                        'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'),
-                                                    SCORE('line', 2)]}],
+                                        'effects': [REM('liana'), SF('line_tied'), SCORE('line', 2)]},
+                                       # polish round 4 (the Polish Lead: "I throw the coil down the bank" and the
+                                       # line just appeared): her arm up, then out, the coil flying from her hand
+                                       # down the bank, and the line lies there as it lands
+                                       {'sprite_set': 'reach', 'seconds': 0.35},
+                                       {'sprite_set': 'hand_out', 'seconds': 0.5,
+                                        'effects': [SHOW('liana_coil'),
+                                                    MOVE_OBJ('liana_coil', list(COIL_THROW), 0.5,
+                                                             hide_at_end=True)]},
+                                       {'sprite_set': 'hand_out', 'seconds': 0.6, 'effects': [SHOW('hand_line')]}],
                                    'then': [{'type': 'set_character', 'facing': 'right'}]}]),
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
                         "the coil down the bank. A hand line, down the mud and across.")], in_place=True),
@@ -1096,6 +1109,10 @@ trail_objs = [
         U('machete', SAY("Cut my own line? Not while I need it.")),
     ], walk_to=(420, 472, 'right'), visible=False, look_range=False,
     ),
+    prop('liana_coil', 'Liana', *COIL_THROW[0], S('liana_coil', pass_through=True), visible=False),
+    # the turns and the knot, there as she ties them (line_tied, set on that beat); the rest of the line with the coil
+    prop('liana_turns', 'Hand line', GULLY['anchor'][0], GULLY['anchor'][1], S('liana_turns', pass_through=True),
+         layer='floor', visible_when=[F('line_tied')]),
     # the line on the ground, shown with it (build_gully.py)
     prop('liana_laid', 'Hand line', GULLY['anchor'][0], GULLY['anchor'][1], S('liana_laid', pass_through=True),
          layer='floor', visible_with='hand_line'),
@@ -1417,7 +1434,9 @@ BITE_KNEEL = (614, 614)
 BITE_COIL = (round(BITE_KNEEL[0] + _SN[0] * 2), round(BITE_KNEEL[1] - _SN[1] * 720 / 270))
 # ... and the lit torch, which her kneel and bitten sets don't draw, is stuck upright in the gravel behind her as she
 # goes down (build_sprites.py torch_planted), there through the bite and under the card
-TORCH_PLANTED_AT = (BITE_KNEEL[0] - 54, BITE_KNEEL[1] - 8)
+# polish round 4: 14 units further left (its flame stood against the heap's dry tips, which never caught), on the open
+# gravel behind her back boot
+TORCH_PLANTED_AT = (BITE_KNEEL[0] - 68, BITE_KNEEL[1] - 8)
 PLANT_TORCH = {'type': 'conditional_effect', 'when': [HAS('torch')], 'then': [SHOW('torch_planted')]}
 SNAKE_STRIKES = [HIDE('snake'), SHOW('snake_slide'),
                  MOVE_OBJ('snake_slide', [SNAKE_AT, REAR_AT, BITE_COIL], 0.7, facing='left', hide_at_end=True)]
@@ -1445,9 +1464,15 @@ SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. I
                       # polish round 2 (the Polish Lead: the red pulse came before she had moved): the shake and its
                       # red edge land on the strike
                       SNAKE_ROUND([{'type': 'play_pose', 'facing': 'right',
-                                    'steps': [{'sprite_set': 'kneel', 'seconds': 0.8,
-                                               'effects': [PLANT_TORCH, *SNAKE_STRIKES, CUE('shake', seconds=1.2)]},
-                                              {'sprite_set': 'bitten', 'seconds': max(ANIM('bitten') + 0.6, 5.5)}],
+                                    # polish round 4 (the Polish Lead: she never got down to reach, and the torch
+                                    # was planted while she still held it): down through the half crouch, the torch
+                                    # stuck in the gravel as it leaves her hand (the crouch draws no held torch), the
+                                    # reach on her kneel as the snake pours down to it, and the bite struck from that
+                                    # same kneel (build_sprites.py BITE starts on the kneel's frame)
+                                    'steps': [{'sprite_set': 'crouch', 'seconds': 0.25, 'effects': [PLANT_TORCH]},
+                                              {'sprite_set': 'kneel', 'seconds': 0.8, 'effects': SNAKE_STRIKES},
+                                              {'sprite_set': 'bitten', 'seconds': max(ANIM('bitten') + 0.6, 5.5),
+                                               'at_frame': 1, 'effects': [CUE('shake', seconds=1.2)]}],
                                     'then': [HIDE('snake'),
                                              DIE("Yellow Chin", "The barba amarilla doesn't move until it does. "
                                                  "Never put a hand where a snake can reach: rap the heap with the "
@@ -3184,7 +3209,10 @@ adventure = {
                      'orchids': ['pink and white orchids on the bark'],
                      'maya_wall': ['square stone blocks on the far bank']},
                  'pose_fit': {**{k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel',
-                                                                                                      'driftwood_kneel_torch', 'driftwood_kneel_leaves')},
+                                                                                                      'driftwood_kneel_torch', 'driftwood_kneel_leaves',
+                                                                                                      'fire_pit_kneel_ocote', 'fire_pit_kneel_ocote_lit')},
+                              # polish round 4: struck from the far bank's ledge, out over the stones (STRIKE_FROM)
+                              'bamboo_chop_up': 'struck from the far bank at the clump\'s foot: a ford walk takes her there from bamboo\'s walk_to first (STRIKE_FROM)',
                               # round 19: her reach-high figure at her own size, the blade raised 18 rows over her head
                               'bananas_plant_chop_high': 'the machete raised over her head: her own size, the blade above it',
                               'lianas_chop_high': 'the machete raised over her head: her own size, the blade above it',
@@ -3195,7 +3223,8 @@ adventure = {
                               # Dec 24 2026: the half crouch on her way down to each kneel and back up (ease_poses)
                               **{f'{k}_crouch': 'her half crouch into and out of the kneel: the frame is cropped to the crouching figure'
                                  for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel', 'driftwood_kneel_torch',
-                                           'driftwood_kneel_leaves', 'termite_nest_kneel', 'lianas_kneel')}},
+                                           'driftwood_kneel_leaves', 'termite_nest_kneel', 'lianas_kneel',
+                                           'fire_pit_kneel_ocote')}},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
@@ -3509,13 +3538,27 @@ THEN_EFFECTS = {}
 HIT_EFFECTS = {'lianas': LIANA_FALL, 'termite_nest': NEST_CRUMBS}
 # the thing in her hand as she kneels, before the frame the deed lands on (round 18: the signal fire was full on the
 # kneel's first frame): the torch held out at the heap, an armful of green leaves (build_reactions.py `kneel_with`)
-IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves'}
+IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves',
+           # polish round 4 (the Polish Lead: she knelt at the fire empty-handed, then stood up with a lit torch): the
+           # ocote held into the flames unlit ...
+           ('fire_pit', 'ocote'): 'kneel_ocote'}
+# ... and the frame the deed lands on, when it isn't the plain kneel: the resin caught in the fire, flame on its end,
+# a black curl of smoke lifting off it (build_reactions.py smoke_curl) as the line says
+DEED_POSE = {('fire_pit', 'ocote'): 'kneel_ocote_lit'}
+DEED_SHOWS = {('fire_pit', 'ocote'): [SHOW('ocote_smoke'),
+                                      MOVE_OBJ('ocote_smoke', [OCOTE_SMOKE_AT, (OCOTE_SMOKE_AT[0] - 8, OCOTE_SMOKE_AT[1] - 70)],
+                                               1.6, hide_at_end=True, fade_out=0.9)]}
 # round 23 (the panel: she filled the bamboo with an empty hand): the tube in her fist, dipped in the riffle, shown for
 # the whole kneel (`also`; build_reactions.py cuts it out at her kneel's hand, `tube_in_hand_at.json`)
 HELD_PROP = {('creek_water', 'bamboo_tube'): 'creek_tube'}
 # a pose played in deeper shade than the room's open floor (round 18: the lane's head, under the ferns at the frame's
 # foot), lit down to it (the sprite-light lint)
 POSE_FILTER = {}   # round 20: the lane's chop is struck from the clearing's floor now, lit like it
+# polish round 4 (the Polish Lead: the bamboo chop swung at the air over the creek, 130 units short of the clump):
+# a thing whose foot is across water from her floor is struck from there: she balances out over the stepping stones
+# (her `ford` set, arms out) to the far bank's ledge at its foot, strikes, and comes back the same way to her spot;
+# the line is held to the end so a click can't leave her standing in the creek. object -> (spot, via, seconds)
+STRIKE_FROM = {'bamboo': ((432, 452), [(408, 504)], 1.3)}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
 
@@ -3530,7 +3573,7 @@ def pose_props(adventure):
         finish = THEN_POSE.get(oid, [])
         finish = [finish] if isinstance(finish, str) else finish
         names = ([CHOP_UP.get(oid, 'chop_up'), CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + finish \
-            + sorted({n for (o2, _), n in IN_HAND.items() if o2 == oid})
+            + sorted({n for (o2, _), n in [*IN_HAND.items(), *DEED_POSE.items()] if o2 == oid})
         for n in names:
             pid = f'{oid}_{n}'
             out.append(pid)
@@ -3538,7 +3581,8 @@ def pose_props(adventure):
             # facing high chop and kneel; the package stays in budget)
             other = 'r' if side == 'l' else 'l'
             mirrored = not have(f'sprites/nell_{n}_{side}.png') and have(f'sprites/nell_{n}_{other}.png')
-            adventure['objects'].append(prop(pid, 'Nell', o['walk_to']['x'], o['walk_to']['y'],
+            px, py = STRIKE_FROM[oid][0] if oid in STRIKE_FROM else (o['walk_to']['x'], o['walk_to']['y'])
+            adventure['objects'].append(prop(pid, 'Nell', px, py,
                                             S(f'nell_{n}_{other if mirrored else side}', pass_through=True,
                                               **({'flip': True} if mirrored else {}),
                                               **({'filter': POSE_FILTER[oid]} if oid in POSE_FILTER else {})),
@@ -3591,13 +3635,25 @@ def pose_props(adventure):
                          {**NELL('flinch')['steps'][0], 'effects': deeds}]
             elif kind == 'kneel':   # a beat down on her knee (the thing in her hand, if any), then the deed lands
                 first = IN_HAND.get((oid, it.get('item')), kind)
-                steps = [pose_step(f'{oid}_{first}', 0.9), pose_step(f'{oid}_{kind}', 1.1, sound=snd, effects=deeds)]
+                deed_pose = DEED_POSE.get((oid, it.get('item')), kind)
+                steps = [pose_step(f'{oid}_{first}', 0.9),
+                         pose_step(f'{oid}_{deed_pose}', 1.1, sound=snd,
+                                   effects=[*DEED_SHOWS.get((oid, it.get('item')), []), *deeds])]
                 if (oid, it.get('item')) in HELD_PROP:
                     it['then'] = [play_pose(steps=steps, also=[HELD_PROP[(oid, it['item'])]]), *words]
                     continue
             else:
                 steps = [pose_step(f'{oid}_{kind}', (MIRROR_HOLD if oid == 'launch_look' else 2.6) if kind == 'mirror' else 1.6,
                                    sound=snd, effects=deeds)]
+            if oid in STRIKE_FROM:   # out over the stones to the thing, the deed there, and back to her spot
+                spot, via, secs = STRIKE_FROM[oid]
+                home = (o['walk_to']['x'], o['walk_to']['y'])
+                back = TRAVERSE([*reversed(via), home], secs, 'ford', route_facing='left',
+                                then=[{'type': 'set_character', 'facing': o['walk_to']['facing']}])
+                it['then'] = [TRAVERSE([*via, spot], secs, 'ford', route_facing='right',
+                                       then=[play_pose(steps=steps, then=[*PICKED_UP.get(oid, ()), back])]),
+                              *[{**w, 'lock_input': True} if w.get('type') == 'message' else w for w in words]]
+                continue
             it['then'] = [play_pose(steps=steps, then=PICKED_UP.get(oid, ())), *words]
     return out
 
@@ -3702,7 +3758,9 @@ REACTIONS = {
     'swath_vulture': {'look': {'r': 'react_vulture_look'}, 'talk': {'r': 'react_vulture_talk'}, 'hand': {'nell': 'wave'}},
     'swath_ants': {'hand': {'r': 'react_ants_stop', 'nell': 'kneel'}, 'talk': {'r': 'react_ants_stop'}},
     'chicle_agouti': {'look': {'r': 'react_agouti_look'}, 'talk': {'r': 'react_agouti_talk'}},
-    **{c: {'look': {'r': 'react_coati_look'}, 'talk': {'r': 'react_coati_talk'}, 'hand': {'nell': 'hand_out'}}
+    # polish round 4 (the Polish Lead: her hand_out reached for coatis two body widths off): a clap from where she
+    # stands, the shoo the peccaries and egrets get, and they trot off offended
+    **{c: {'look': {'r': 'react_coati_look'}, 'talk': {'r': 'react_coati_talk'}, 'hand': {'nell': 'clap'}}
        for c in ('ruin_coati', 'ruin_coati2')},
     'aguada_hill_anole': {'look': {'r': 'react_anole_look'}, 'talk': {'r': 'react_anole_talk'},
                           'hand': {'r': 'react_anole_talk', 'nell': 'hand_out'}},

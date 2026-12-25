@@ -212,37 +212,53 @@ for x, y in line:
 for i, (x, y) in enumerate(line):
     put(x, y, MID)
     put(x, y + 0.9, DARK)
-for x, y in polyline(RUN[:5]):     # the drop from the knot down the buttress: two pixels wide, its shadow side dark
-    put(x + 1, y, DARK)
+
+
+def drop(alone=False):
+    """The drop from the knot down the buttress: two pixels wide, its shadow side dark (alone: with its rope and
+    contact edge, which the whole line draws first otherwise)."""
+    for x, y in polyline(RUN[:5]):
+        if alone:
+            put(x, y + 1.6, EDGE)
+            put(x, y, MID)
+            put(x, y + 0.9, DARK)
+        put(x + 1, y, DARK)
+
+
+drop()
 for i, (x, y) in enumerate(line[::4]):
     if i % 3 == 0:
         put(x, y, LIGHT)
+
+
+def turns_knot():
+    """The two turns round the trunk and the knot."""
 # two turns round the trunk, each the front half of a ring seen from a little above: it bows down toward us across
 # the trunk's face (13 units, about five game pixels at its middle) and goes round out of sight at the outline, its
 # ends in the trunk's shadow; a twisted rope two pixels thick with a dark outline above and below and its twist a light
 # pixel every fourth column (round 17: the bands three pixels apart merged into a board; polish round 2: they were
 # flat and lay on the roots)
-BOW = 13
-for band_v, l, r in TURNS:
-    c, rr = (l + r) / 2, (r - l) / 2
-    for u in np.arange(l + 1, r - 0.5, 0.5):
-        t = (u - c) / rr
-        x, y = gp(u, band_v + BOW * np.sqrt(max(0.0, 1 - t * t)))
-        side = abs(t) > 0.7
-        put(x, y - 1.6, EDGE)
-        put(x, y - 0.6, DARK if side else MID)
-        put(x, y + 0.4, DARK if abs(t) > 0.45 else MID)
-        put(x, y + 1.4, EDGE)
-    for u in np.arange(l + 6, r - 5, 4):              # the twist: light on the upper strand, dark on the lower
-        t = (u - c) / rr
-        x, y = gp(u, band_v + BOW * np.sqrt(max(0.0, 1 - t * t)))
-        if abs(t) <= 0.7:
-            put(x, y - 0.6, LIGHT)
-            put(x + 1, y + 0.4, DARK)
-kx, ky = gp(*KNOT)
-for dx, dy, c in [(0, 0, MID), (1, 0, LIGHT), (0, 1, DARK), (1, 1, MID), (-1, 0, DARK), (0, -1, MID), (1, 2, EDGE),
-                  (0, 2, EDGE)]:
-    put(kx + dx, ky + dy, c)
+    BOW = 13
+    for band_v, l, r in TURNS:
+        c, rr = (l + r) / 2, (r - l) / 2
+        for u in np.arange(l + 1, r - 0.5, 0.5):
+            t = (u - c) / rr
+            x, y = gp(u, band_v + BOW * np.sqrt(max(0.0, 1 - t * t)))
+            side = abs(t) > 0.7
+            put(x, y - 1.6, EDGE)
+            put(x, y - 0.6, DARK if side else MID)
+            put(x, y + 0.4, DARK if abs(t) > 0.45 else MID)
+            put(x, y + 1.4, EDGE)
+        for u in np.arange(l + 6, r - 5, 4):              # the twist: light on the upper strand, dark on the lower
+            t = (u - c) / rr
+            x, y = gp(u, band_v + BOW * np.sqrt(max(0.0, 1 - t * t)))
+            if abs(t) <= 0.7:
+                put(x, y - 0.6, LIGHT)
+                put(x + 1, y + 0.4, DARK)
+    kx, ky = gp(*KNOT)
+    for dx, dy, c in [(0, 0, MID), (1, 0, LIGHT), (0, 1, DARK), (1, 1, MID), (-1, 0, DARK), (0, -1, MID), (1, 2, EDGE),
+                      (0, 2, EDGE)]:
+        put(kx + dx, ky + dy, c)
 # the stake at the far bank's lip: a cut sapling peg, the line's end wrapped on it
 sx, sy = gp(684, 425)
 for dy in range(-5, 2):
@@ -250,7 +266,15 @@ for dy in range(-5, 2):
     put(sx + 1, sy + dy, (70, 52, 30))
 put(sx - 1, sy - 1, DARK)
 put(sx + 2, sy + 2, EDGE)
+turns_knot()
 S.save_sheet([[img]], 'sprites/liana_laid.png', scale=SCALE)
+# polish round 4 (the Polish Lead: "I throw the coil down the bank" with no throw): the turns, the knot and the drop
+# to the lip alone, on the same canvas, shown as she ties them; the rest of the line lies down the bank once the
+# thrown coil lands (liana_laid; build_adventure.py COIL_THROW)
+img[:] = 0
+drop(alone=True)
+turns_knot()
+S.save_sheet([[img]], 'sprites/liana_turns.png', scale=SCALE)
 json.dump({'knot': list(KNOT), 'anchor': [LEFT + GW, BOTTOM], 'note': 'liana_laid: its bottom centre is '
            f'({LEFT + GW}, {BOTTOM}) in 960x720 (the canvas is {GW * 2} units wide from x {LEFT})'},
           open('sprites/gully.json', 'w'), indent=2)

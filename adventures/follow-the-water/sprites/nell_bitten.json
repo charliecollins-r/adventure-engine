@@ -1,8 +1,8 @@
 {
   "file": "sprites/nell_bitten.png",
   "frame_width": 192,
-  "frame_height": 90,
-  "columns": 9,
+  "frame_height": 62,
+  "columns": 8,
   "rows": 1,
   "frame_rate": 4,
   "scale": 2.0,

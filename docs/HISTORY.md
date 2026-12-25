@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: Follow the Water, polish round 4 fixes
+
+An independent Polish Lead scored Follow the Water 9.3 against the 9.6 bar, filming every deed at 200%. This round fixes all seven of its finds. Only the generator and the art scripts changed: no Gemini, no ElevenLabs, no voiced line reworded.
+
+- **The kneel's mouth** (`build_pose_talk.py`): the talk overlay was a flat black 2x2 block on her cheek. `drawn_mouth_overlay` took its colours from the darkest pixel near the point, which is the outline. Now the colours are fixed (`MOUTH_COLOURS`: a dark red inside and a lip), and every pose point is re-measured on the lips at 20x: the kneels, the crouch, the half reach, the coil, the reach, the wave, the high chop and the recoil. The three new kneels get mouths too.
+- **The snake** (`build_sprites.py` `BITE`, `build_adventure.py` `SNAKE_BITE`): before, two torches were on screen and she never reached. Now she crouches and plants the torch on its own beat, and `torch_planted` sits 68 units left of her kneel on bare gravel, so the held torch is gone as the planted one shows. She reaches into the heap on her own kneel frame as the snake strikes, then clutches and curls. There is one torch on screen throughout.
+- **The crocodile**: she recoils from the frame the croc breaks the surface. `CROC_FLINCH` is the sick sheet's step back, drawn in front, so the jaws rise behind her shoulder. The recoil is held 0.5 s, and `snap_frame` follows it.
+- **Lighting the ocote** (`build_reactions.py`): she kneels with the fatwood stick level in her fist, out into the fire (`kneel_ocote`). On the deed beat the stick carries the torch's flame (`kneel_ocote_lit`), and a dark curl of pitch smoke rises off it (`ocote_smoke`, a `move_object` that fades). Then she stands with the lit torch.
+- **The bamboo**: before, the chop swung from 130 units in front of the clump. Now she fords to the clump's foot on the far ledge (`STRIKE_FROM`: a `traverse` on the ford set), chops there, and fords back to her mark before the line.
+- **The coati**: before, a Hand reached two body widths short. Now a clap shoos it from where she stands (its reaction set `clap`).
+- **The ceiba** ("I throw the coil down the bank"): she passes the turns at the trunk and only the turns and the knot show (`liana_turns`, on `line_tied`). Then she raises her arm and throws, the coil (`liana_coil`) flies out and drops down the bank, and the line lies there as it lands (`liana_laid`, with `hand_line`).
+- Checks: `make.py check --strict`, the validator `--showcase --strict` (every warning accepted), `check-pixel-art.py`, `route-check.mjs` (wins, 22), `check-docs.mjs`, `make-build-clips.mjs --check`, the tour on its own server, filmed stops for each fix, and `play.cjs --mouse` to a win. No proof was run: the deeds and their flags are unchanged.
+
 ## Dec 25 2026: Blackmarsh, polish round 4 fixes
 
 The independent Polish Lead (8.9, bar 9.6) filmed every deed at 200% and found: seated Tank's chow loop swapping in another man's face, the craft fists flat blocks drawn by code, the spork bend facing away from the bunk with nothing in his hand, the grille's lift never shown, deeds dropping to idle mid-line, the caught deaths reading as idle under the card, and smaller slips. Fixed (generators and art scripts only; one Gemini sheet, $0.067; no ElevenLabs; no voiced line reworded):
