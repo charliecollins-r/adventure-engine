@@ -6,6 +6,8 @@ $0.067), read one cell to a game pixel on its own grid (gus_v2.py), never resamp
 - sprites/gus_caught.png  two frames: hands up, startled; then cuffed, turned three-quarters, head down (facing down;
   the generator's CAUGHT() plays it where he stands before the card, held under it);
 - sprites/gus_collapse.png two frames: knees buckling, then flat on his back (the shocks, the steam and the beating);
+- sprites/gus_surrender.png the hands-up frame alone, held under a card where he is caught standing (polish round 4: the
+  cuffed frame, turned three-quarters with his head down, read as dropping back to his side idle before the card);
 - sprites/gus_flat.png    the last of those alone, a beat to hold him down through a fade.
 
 Each with a sidecar (advkit.sprites.save_sheet), feet on the bottom row, the head centred like his idle frames.
@@ -82,6 +84,7 @@ def main():
     S.save_sheet([place(read[0], W, H), place(read[1], W, H)], "sprites/gus_caught.png", frame_rate=2, scale=2.0, loop=False)
     S.save_sheet([place(read[2], lie_w, H), place(read[3], lie_w, H)], "sprites/gus_collapse.png", frame_rate=2, scale=2.0,
                  loop=False)
+    S.save_sheet([place(read[0], W, H)], "sprites/gus_surrender.png", frame_rate=0, scale=2.0, loop=False)
     S.save_sheet([place(read[3], lie_w, H)], "sprites/gus_flat.png", frame_rate=0, scale=2.0)
     print(f"gus_caught.png 2 x {W}x{H}; gus_collapse.png 2 x {lie_w}x{H} (one cell a game pixel)")
 

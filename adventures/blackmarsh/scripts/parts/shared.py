@@ -51,6 +51,7 @@ def _fist_up():
     return (x + 0.5, float(sum(fist) / len(fist)) + 0.5)
 
 
+TAKE_OFFSET["take_spork"] = TAKE_OFFSET["take"]   # the same reach with the spork in the hand
 TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), *_frame("gus_take_up"))
 # the crouch over a drain (build_deeds.py gus_crouch_down, drawn facing right): his hands between his knees, as drawn
 CROUCH_HAND = (58.0, 100.0)
@@ -108,6 +109,8 @@ def TAKE_SAID(line, set_, facing, *deed, sound=None, spot=None):
     drawn mouth (take, crouch_down: build_gus_talk.py SETS), so his mouth moves on it; a set drawn from behind keeps
     TAKE's `then` (the line after the reach, turned to us). `spot`: walk there first (take_spot's), the line and the
     work starting as he arrives."""
+    if spot:   # he faces the way the spot was worked out for (polish round 4: the bunk's spork bend stood him at the
+        facing = spot[2]   # bunk's foot facing right, away from it, his hand in the air: bend_spork's default facing)
     n = reaches_for(line)
     steps = [{"sprite_set": set_, "seconds": 1.1} for _ in range(n)]
     mid = steps[(n - 1) // 2]
@@ -154,8 +157,8 @@ def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
 
 
 def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
-    """One beat of CAUGHT: one of his sets where he stands (idle; `caught`: hands up, then cuffed; `collapse`: knees
-    buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
+    """One beat of CAUGHT: one of his sets where he stands (idle; `surrender`: hands up, held under the card;
+    `caught`: hands up, then cuffed; `collapse`: knees buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
     with `sound` and `effects` as it shows."""
     st = {"object": obj} if obj else {"sprite_set": set_}
     st["seconds"] = seconds
@@ -244,7 +247,7 @@ def get_up(then=()):
     """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
     lying there: a click to walk gets him up sooner, and then this does nothing."""
     return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
-_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))
+_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="surrender"))
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -436,8 +439,9 @@ def bend_spork(line, facing="right", set_="take", spot=None):
     idle): his hands on the edge (a take set where he stands, facing it, or at `spot`), the fold on the reach's
     closed frame with a crack, then his line."""
     deed = (REM("spork"), ADD("bent_spork"))
-    if set_ == "take":   # side-on, his mouth drawn: the line said while he levers it (polish round 3)
-        return I("use_item", TAKE_SAID(line, set_, facing, *deed, sound="combine", spot=spot), item="spork")
+    if set_ == "take":   # side-on, his mouth drawn: the line said while he levers it (polish round 3), the spork in his
+        # hand across the edge, then up out of his fist folded (take_spork, build_deeds.py: polish round 4)
+        return I("use_item", TAKE_SAID(line, "take_spork", facing, *deed, sound="combine", spot=spot), item="spork")
     if spot:
         return I("use_item", [REACH(spot, set_, *deed, sound="combine", then=[M(line)])], item="spork")
     return I("use_item", [TAKE(set_, facing, *deed, sound="combine", then=[M(line)])], item="spork")

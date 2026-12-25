@@ -319,6 +319,8 @@ adventure = {
                     STEP_(2.0, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6),
                           M("\"On your feet at two a.m., Mulvaney?\"", speaker="Kroll", interrupt=True), sound="kroll_round"),
                     STEP_(2.4, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
-                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught"))])],
+                    # polish round 4 (Bed Check told over idle): turned to the door as the slot opens, his hands up
+                    # in the torch at the end, held under the card
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="surrender"), facing="right")])],
     }],
 }

@@ -17,6 +17,8 @@ resampled), only what no sheet has (and Ruiz's look up, from one picture):
   Food Fight's card (the independent panel's round 25: the card came with no blow shown), drawn on a frame PAD_R wider;
 - `sprites/gus_scratch.png`: Gus's own chin scratch (the idle sheet's front frames 10-11) as a sprite set, for a beat of
   hesitation ("I am not touching Tank");
+- `sprites/gus_eat.png`: the chin frame with the spork's white bowl at his lips, then lowered (polish round 4), for the
+  oatmeal eaten at the slot;
 - `sprites/gus_reach.png`: Gus side-on with a hand out (the food-slot pose's frame, the slot's latch taken out of his
   hand), a sprite set for a hand to the yard fence or held out to someone,.
 
@@ -122,10 +124,24 @@ def ruiz():
                                                             {"from": 0, "dx": 0, "dy": 0}]}
 
 
+GLARE_HEAD = (16, 0, 46, 27)    # x0, y0, x1, y1: his crown to the beard's foot, shoulder to shoulder
+EYE_DARK = (40, 24, 20)
+
+
 def tank():
     """Tank's 13 frames, then his head (rows 1-25, the beard's foot) dipped 1 and 2 pixels into his collar: a nod."""
     fr = cells("chow_tank", 60)
     head = (17, 0, 44, 26)
+    # polish round 4: the sheet's third sitting drawing (the glare's fist on his chest, frames 7-8) has another man's
+    # face (jowly, squinting, nearly beardless), so the glare flickered between two people. Its head is his first
+    # drawing's (the same box the nod moves), its eyes narrowed by code: the whites inked over in the eyes' own dark.
+    glare = fr[7].copy()
+    x0, y0, x1, y1 = GLARE_HEAD
+    glare[y0:y1, x0:x1] = fr[0][y0:y1, x0:x1]
+    eyes = glare[9:15, 20:40]
+    white = (eyes[..., 3] > 0) & (eyes[..., :3].min(-1) > 170)
+    eyes[white] = (*EYE_DARK, 255)
+    fr[7], fr[8] = glare, glare.copy()
     d1 = move(fr[0], head, dy=1, keep=False)
     d2 = move(fr[0], head, dy=2, keep=False)
     for d, n in ((d1, 1), (d2, 2)):   # the collar the beard came off stays the shirt's
@@ -594,6 +610,27 @@ def gus_crouch_dark():
     return int(grey.sum())
 
 
+# the oatmeal eaten (polish round 4: he ate it standing idle): the chin frame's hand with the spork's white bowl at his
+# lips, then lowered to his fist under his chin (a bite, a scoop), outlined in his own outline where it meets the air
+EAT_UP = [(40, 23, "w"), (41, 23, "w"), (42, 23, "w"), (41, 24, "d"), (42, 25, "w"), (43, 26, "w")]
+EAT_DOWN = [(41, 29, "w"), (42, 29, "w"), (43, 29, "w"), (42, 30, "d"), (44, 30, "w"), (45, 31, "w")]
+
+
+def spork_at(frame, pts):
+    f = frame.copy()
+    al = f[..., 3] > 0
+    ink = f[al][np.argsort(f[al][:, :3].astype(int).sum(1))[0]].copy()
+    m = np.zeros(al.shape, bool)
+    for x, y, c in pts:
+        f[y, x] = (236, 234, 226, 255) if c == "w" else (170, 168, 160, 255)
+        m[y, x] = True
+    ring = np.zeros_like(m)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ring |= np.roll(np.roll(m, dy, 0), dx, 1)
+    f[ring & ~m & ~al] = ink
+    return f
+
+
 def gus_sets():
     idle = np.array(Image.open("sprites/gus_idle.png").convert("RGBA"))
     meta = json.load(open("sprites/gus_idle.json")) if os.path.exists("sprites/gus_idle.json") else {}
@@ -604,6 +641,7 @@ def gus_sets():
     chin = max(cols, key=lambda c: int(((c[..., 3] > 0) != (cols[0][..., 3] > 0)).sum()))   # the hand at his chin
     front = [cols[0], chin]
     S.save_sheet(front, "sprites/gus_scratch.png", frame_rate=2, scale=2.0, loop=False)
+    S.save_sheet([spork_at(chin, EAT_UP), spork_at(chin, EAT_DOWN)], "sprites/gus_eat.png", frame_rate=2, scale=2.0)
     slot = np.array(Image.open("sprites/gus_slot.png").convert("RGBA"))
     S.save_sheet([open_hand(slot)], "sprites/gus_reach.png", frame_rate=0, scale=2.0)
 

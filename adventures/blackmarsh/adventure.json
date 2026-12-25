@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "96",
-        "label": "pictures made in Gemini (36 by an agent)"
+        "n": "97",
+        "label": "pictures made in Gemini (37 by an agent)"
       },
       {
         "n": "9",
@@ -10526,6 +10526,28 @@
           ]
         }
       },
+      "eat": {
+        "file": "sprites/gus_eat.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_eat_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [38, 22],
+            [38, 22]
+          ]
+        }
+      },
       "caught": {
         "file": "sprites/gus_caught.png",
         "frame_width": 68,
@@ -10545,6 +10567,18 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "loop": false
+      },
+      "surrender": {
+        "file": "sprites/gus_surrender.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
         "directions": [
           "down"
         ],
@@ -10574,6 +10608,29 @@
         "loop": false,
         "talk_overlay": {
           "file": "sprites/gus_take_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [67, 49],
+            [67, 49]
+          ]
+        }
+      },
+      "take_spork": {
+        "file": "sprites/gus_take_spork.png",
+        "frame_width": 102,
+        "frame_height": 151,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_take_spork_mouth.png",
           "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
@@ -10682,10 +10739,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10704,10 +10761,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10726,10 +10783,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10748,10 +10805,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10770,10 +10827,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10792,10 +10849,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10814,10 +10871,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       },
@@ -10836,10 +10893,10 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 2,
           "anchor": [
-            [32, 22],
-            [32, 22]
+            [32, 25],
+            [32, 25]
           ]
         }
       }
@@ -12129,6 +12186,8 @@
         "chess_pawn_art",
         "blanket_thread_art",
         "dummy_in_bunk",
+        "grille_hole_only",
+        "grille_held",
         "grille_hole",
         "torch_spot",
         "kroll_slot"
@@ -15510,15 +15569,15 @@
               "facing": "right",
               "steps": [
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1,
                   "effects": [
                     {
@@ -15534,15 +15593,15 @@
                   "sound": "combine"
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 }
               ],
@@ -23986,7 +24045,7 @@
                           ]
                         },
                         {
-                          "sprite_set": "caught",
+                          "sprite_set": "surrender",
                           "seconds": 1.6,
                           "sound": "cuffs"
                         }
@@ -30663,6 +30722,38 @@
                               ],
                               "at_frame": 1
                             }
+                          ],
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "facing": "down",
+                              "steps": [
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                }
+                              ]
+                            }
                           ]
                         }
                       ]
@@ -30729,6 +30820,22 @@
                                 }
                               ],
                               "at_frame": 1
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "facing": "down",
+                              "steps": [
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                },
+                                {
+                                  "sprite_set": "eat",
+                                  "seconds": 1.0
+                                }
+                              ]
                             }
                           ]
                         }
@@ -31922,7 +32029,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "caught",
+                                      "sprite_set": "surrender",
                                       "seconds": 1.6,
                                       "sound": "cuffs"
                                     }
@@ -32610,7 +32717,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "caught",
+                                      "sprite_set": "surrender",
                                       "seconds": 1.6,
                                       "sound": "cuffs"
                                     }
@@ -37767,7 +37874,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -38636,7 +38743,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -39378,7 +39485,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -39856,22 +39963,22 @@
                 },
                 {
                   "type": "play_pose",
-                  "facing": "right",
+                  "facing": "left",
                   "steps": [
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1,
                       "effects": [
                         {
@@ -39887,15 +39994,15 @@
                       "sound": "combine"
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     }
                   ],
@@ -39932,22 +40039,22 @@
                 },
                 {
                   "type": "play_pose",
-                  "facing": "right",
+                  "facing": "left",
                   "steps": [
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1,
                       "effects": [
                         {
@@ -39963,15 +40070,15 @@
                       "sound": "combine"
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     },
                     {
-                      "sprite_set": "take",
+                      "sprite_set": "take_spork",
                       "seconds": 1.1
                     }
                   ],
@@ -40589,7 +40696,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "caught",
+                                      "sprite_set": "surrender",
                                       "seconds": 1.6,
                                       "sound": "cuffs"
                                     }
@@ -41277,7 +41384,7 @@
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "caught",
+                                      "sprite_set": "surrender",
                                       "seconds": 1.6,
                                       "sound": "cuffs"
                                     }
@@ -41750,6 +41857,18 @@
               "steps": [
                 {
                   "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
                   "seconds": 1.1,
                   "effects": [
                     {
@@ -41763,6 +41882,24 @@
                     }
                   ],
                   "at_frame": 1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -46419,7 +46556,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -47288,7 +47425,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -48030,7 +48167,7 @@
                                       "type": "play_pose",
                                       "steps": [
                                         {
-                                          "sprite_set": "caught",
+                                          "sprite_set": "surrender",
                                           "seconds": 1.6,
                                           "sound": "cuffs"
                                         }
@@ -49714,6 +49851,10 @@
               "type": "play_pose",
               "facing": "up",
               "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                },
                 {
                   "sprite_set": "take_up",
                   "seconds": 1.1,
@@ -52481,8 +52622,35 @@
               "steps": [
                 {
                   "object": "gus_lift",
-                  "seconds": 1.2,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "gus_lift",
+                  "seconds": 1.0,
                   "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "grille_hole_only"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "grille_held"
+                    }
+                  ],
+                  "sound": "slot_clank"
+                },
+                {
+                  "object": "gus_lift",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "grille_held"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "grille_hole_only"
+                    },
                     {
                       "type": "set_state",
                       "object": "vent_grille",
@@ -52493,14 +52661,24 @@
                       "object": "grille_hole"
                     }
                   ],
-                  "at_frame": 1
+                  "sound": "door_clunk"
                 }
               ],
               "then": [
                 {
-                  "type": "message",
-                  "text": "I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.",
-                  "voice": "audio/voice/c_vent_grille_9.mp3"
+                  "type": "traverse",
+                  "path": [
+                    [396, 700]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "down",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.",
+                      "voice": "audio/voice/c_vent_grille_9.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -53467,7 +53645,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "caught",
+                  "sprite_set": "surrender",
                   "seconds": 1.6,
                   "sound": "door_clunk",
                   "effects": [
@@ -53559,6 +53737,70 @@
         "y": 660,
         "facing": "up"
       }
+    },
+    {
+      "id": "grille_hole_only",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 519,
+        "y": 597.3
+      },
+      "size": {
+        "width": 222,
+        "height": 107
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/grille_hole_only.png",
+        "frame_width": 444,
+        "frame_height": 284,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5,
+        "filter": "none",
+        "pass_through": true
+      },
+      "layer": "floor"
+    },
+    {
+      "id": "grille_held",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 458,
+        "y": 519
+      },
+      "size": {
+        "width": 88,
+        "height": 116
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/grille_held.png",
+        "frame_width": 176,
+        "frame_height": 232,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.5,
+        "filter": "none",
+        "pass_through": true
+      },
+      "layer": "floor"
     },
     {
       "id": "grille_hole",
@@ -54027,15 +54269,15 @@
               "facing": "right",
               "steps": [
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1,
                   "effects": [
                     {
@@ -54051,11 +54293,11 @@
                   "sound": "combine"
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 },
                 {
-                  "sprite_set": "take",
+                  "sprite_set": "take_spork",
                   "seconds": 1.1
                 }
               ],
@@ -58497,7 +58739,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "caught",
+                  "sprite_set": "surrender",
                   "seconds": 1.6,
                   "sound": "siren_distant",
                   "effects": [
@@ -58585,6 +58827,7 @@
                     {
                       "type": "message",
                       "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.",
+                      "position": "top",
                       "voice": "audio/voice/y3_044.mp3"
                     },
                     {
@@ -58659,8 +58902,8 @@
         "y": 60
       },
       "size": {
-        "width": 6,
-        "height": 180
+        "width": 14,
+        "height": 250
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -58670,7 +58913,7 @@
       "initially_visible": false,
       "interactions": [],
       "line": {
-        "from": [489, 237],
+        "from": [497, 306],
         "to": [488, 66],
         "sag": 0,
         "width": 2,
@@ -58830,7 +59073,7 @@
                       "object": "sock_on_roof",
                       "path": [
                         [491, 150],
-                        [490, 262]
+                        [496, 300]
                       ],
                       "seconds": 0.6,
                       "hide_at_end": true
@@ -59089,7 +59332,7 @@
                       "object": "sock_on_roof",
                       "path": [
                         [491, 150],
-                        [490, 262]
+                        [496, 300]
                       ],
                       "seconds": 0.6,
                       "hide_at_end": true
@@ -64414,7 +64657,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "caught",
+                  "sprite_set": "surrender",
                   "seconds": 1.6,
                   "effects": [
                     {
@@ -65295,7 +65538,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -65685,7 +65928,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -66075,7 +66318,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -67704,8 +67947,8 @@
             [29, 19],
             [29, 19],
             [29, 19],
-            [30, 19],
-            [30, 19],
+            [29, 19],
+            [29, 19],
             [29, 19],
             [29, 19],
             [29, 19],
@@ -73229,7 +73472,10 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "sequence": [
+          0
+        ]
       }
     },
     {
@@ -77416,7 +77662,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -77806,7 +78052,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -78196,7 +78442,7 @@
                                               ]
                                             },
                                             {
-                                              "sprite_set": "caught",
+                                              "sprite_set": "surrender",
                                               "seconds": 1.6,
                                               "sound": "cuffs",
                                               "effects": [
@@ -83466,7 +83712,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "caught",
+                  "sprite_set": "surrender",
                   "seconds": 1.6,
                   "sound": "siren_distant",
                   "effects": [
@@ -83485,7 +83731,8 @@
                   "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
                   "voice": "audio/voice/death_bed_check.mp3"
                 }
-              ]
+              ],
+              "facing": "right"
             }
           ]
         }

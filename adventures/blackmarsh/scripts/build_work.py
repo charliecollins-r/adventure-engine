@@ -2,20 +2,20 @@
 """Gus working something in his hands, facing us: the craft poses (`sprites/gus_work*.png`, sprite sets `work`,
 `work_<prop>`).
 
-The independent Polish Lead's round 2: every combination played his side-on tray reach with empty hands, then he said
-the line in profile. Round 2's fix turned the idle frame's hanging forearms a quarter turn, so the spread fingers
-pointed in across his belly: at 200% (the Polish Lead's round 3) the hands read as claws, every craft held the same
-white cord "like handcuffs", and the three frames hardly moved. Now (polish round 3), in whole game pixels on his own
-front standing frame (`gus_idle.png`, column 0; nothing resampled, no new picture):
+The independent Polish Lead's round 2: every combination played his side-on tray reach with empty hands. Round 2's
+fix turned the idle frame's hanging forearms a quarter turn (claws at 200%); round 3 drew forearms and fists by code
+(flat tan blocks stuck out level from his hips while his drawn upper arms still hung, the polish round 4 find). Now
+(polish round 4) the pose is drawn: one Gemini sheet of Gus facing us with his forearms brought forward and his hands
+together at his belt (`sprites/raw/gus_v2_work_raw.png`, `scripts/prompts/gus_v2_work.txt`, $0.067, first try), its
+two front-facing working figures (`USE`: fists a hand-width apart; hands closer, thumbs pressing in) read on the
+sheet's own grid at his standing height by `gus_v2.py` and stood in his idle frame's cell, feet on its bottom row.
+Code only adds the thing each craft makes (`PROPS`), between his hands, and lays the outer halves of his hands back
+over it so his fingers hold its ends:
 
-- the hanging forearms are lifted off and drawn again by code, coming forward from the elbows (a band of his own skin
-  tones read off the forearm, lit on top, shaded underneath, in his outline) to two closed fists at his belt, the
-  size of the idle frame's hands;
-- between the fists, the thing each craft makes (`PROPS`): the line (thread and the bread pawn), the hook (the line
-  and the bent spork), the radio (scrubbed, then fitted with foil), the soap head (kneaded, then with its hair) and the
-  blade (a sheet strip wrapped round one end);
-- two frames that differ clearly: the hands two pixels apart in height and the thing worked (the knot pulled, the
-  scrub across the contacts, the head squeezed, the wrap wound), played at 3 fps.
+- the line (thread and the bread pawn), the hook (the line and the bent spork), the radio (scrubbed, then fitted with
+  foil), the soap head (kneaded, then with its hair) and the blade (a sheet strip wrapped round one end);
+- two frames that differ clearly (the hands closer and the thing worked: the knot pulled, the scrub across the
+  contacts, the head squeezed, the wrap wound), played at 3 fps.
 
 `gus_work.png` (the `work` set) is the same pose with a plain thread, for anything else worked in his hands. He faces
 us throughout, so the craft's line is said to camera, and his drawn mouth (build_gus_talk.py `SETS`) moves on it.
@@ -32,25 +32,17 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 from advkit import sprites as S  # noqa: E402
+sys.path.insert(0, HERE)
+from gus_v2 import sheet as v2  # noqa: E402
 
 os.chdir(os.path.join(HERE, ".."))
 
 FW, FH = 68, 129
-ELBOW = 61           # the arm's first row below the elbow (the upper arm, rows 49-60, stays hanging from the sleeve)
-WRIST = 71           # the forearm's last row above the hand (its colours are read from rows ELBOW..WRIST)
-HAND_END = 84        # one past the fingertips
-TORSO = (17, 51)     # the torso's columns at the forearm's rows: the arms hang outside them
-HAND_Y = 64          # the fists' middle row, at his belt
-FIST_X = (22, FW - 1 - 22)   # the fists' middle columns
-ELBOW_X = (7, FW - 1 - 7)    # where each forearm starts, under the upper arm
-
-FIST = [".#####..",
-        "#LLLLL#.",
-        "#S#S#S##",
-        "#SSSSSL#",
-        "#SSSSSS#",
-        "#DSSSDD#",
-        ".######."]
+RAW = "sprites/raw/gus_v2_work_raw.png"
+USE = [4, 5]         # the sheet's six figures, left to right: the two facing us with their hands at work
+HANDS = (48, 66)     # the rows his hands and forearms can be in (cell rows), laid back over the thing held
+FISTS = (55, 65)     # the rows of the fists in front of his belt
+GRIP = 5             # a fist's middle, in from its inner edge
 
 # the things worked, in the game's own inks (the pawn's bread white, the spork's plastic, the radio's case)
 THREAD, THREAD_D = (214, 208, 196, 255), (150, 144, 134, 255)
@@ -62,20 +54,44 @@ SOAP, SOAP_D = (226, 222, 208, 255), (182, 178, 164, 255)
 HAIR, HAIR_L = (46, 36, 30, 255), (84, 68, 56, 255)
 
 
-def front_frame():
-    idle = np.array(Image.open("sprites/gus_idle.png").convert("RGBA"))
-    assert idle.shape[1] // FW == 105 and idle.shape[0] // FH == 3, idle.shape
-    return idle[:FH, :FW].copy()
+def cell(f):
+    """A read figure stood in his idle frame's cell: feet on the bottom row, centred."""
+    c = np.zeros((FH, FW, 4), np.uint8)
+    x0 = (FW - f.shape[1]) // 2
+    c[FH - f.shape[0]:, x0:x0 + f.shape[1]] = f
+    return c
 
 
-def inks(base):
-    """His outline (the darkest opaque pixel) and three skin tones read off the left forearm (no orange)."""
-    px = base[base[..., 3] > 0][:, :4]
-    outline = px[np.argsort(px[:, :3].astype(int).sum(1))[0]].copy()
-    fa = base[ELBOW:WRIST, 2:TORSO[0] - 1]
-    sk = fa[(fa[..., 3] > 0) & (fa[..., :3].astype(int).sum(-1) > 250)]
-    order = np.argsort(sk[:, :3].astype(int).sum(1))
-    return outline, sk[order[len(order) // 6]].copy(), sk[order[len(order) // 2]].copy(), sk[order[int(len(order) * 0.9)]].copy()
+def inks(f):
+    """His outline: the darkest opaque pixel."""
+    px = f[f[..., 3] > 0][:, :4]
+    return px[np.argsort(px[:, :3].astype(int).sum(1))[0]].copy()
+
+
+def hand_mask(f):
+    """His hands and forearms: the skin and the outline round it, in the rows the hands are in."""
+    rgb, al = f[..., :3].astype(int), f[..., 3] > 0
+    skin = al & (rgb[..., 0] > 150) & (rgb[..., 1] > 100) & (rgb[..., 1] < 200) & (rgb[..., 0] - rgb[..., 1] < 70)
+    m = np.zeros_like(skin)
+    m[HANDS[0]:HANDS[1]] = skin[HANDS[0]:HANDS[1]]
+    grown = m.copy()
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        grown |= np.roll(np.roll(m, dy, 0), dx, 1)
+    dark = al & (rgb.sum(-1) < 200)
+    return m | (grown & dark), skin
+
+
+def hand_points(f):
+    """The middle of each hand's grip (x, y): a hand-width (GRIP) in from the hand's inner edge (the skin nearest the
+    centre in the rows of the fists, inside the torso's columns), at the fists' middle row."""
+    _, skin = hand_mask(f)
+    rows = slice(*FISTS)
+    ys, xs = np.nonzero(skin[rows])
+    ys = ys + FISTS[0]
+    mid = FW // 2
+    lft, rgt = (xs > 14) & (xs < mid), (xs >= mid) & (xs < FW - 14)
+    y = int(round(ys[lft | rgt].mean()))
+    return (int(xs[lft].max()) - GRIP, y), (int(xs[rgt].min()) + GRIP, y)
 
 
 def put(f, x, y, c):
@@ -89,26 +105,6 @@ def draw(f, rows, x0, y0, key):
         for dx, ch in enumerate(row):
             if ch != ".":
                 put(f, x0 + dx, y0 + dy, key[ch])
-
-
-def forearm(f, x0, y0, x1, y1):
-    """A forearm coming forward from the elbow (x0, y0) to the wrist (x1, y1): a band of skin 7 px thick at the elbow,
-    5 at the wrist, lit on top and shaded underneath, outlined above and below."""
-    step = 1 if x1 >= x0 else -1
-    n = abs(x1 - x0)
-    for i in range(n + 1):
-        x, t = x0 + i * step, i / max(1, n)
-        cy, h = round(y0 + (y1 - y0) * t), round(3.4 - 1.2 * t)
-        top, bot = cy - h, cy + h
-        for yy in range(top, bot + 1):
-            put(f, x, yy, SK_L if yy <= top + 1 else SK_D if yy >= bot - 1 else SK)
-        put(f, x, top - 1, OUT)
-        put(f, x, bot + 1, OUT)
-
-
-def fist(f, cx, cy, mirror=False):
-    rows = [r[::-1] for r in FIST] if mirror else FIST
-    draw(f, rows, cx - 3 - (1 if mirror else 0), cy - 3, {"#": OUT, "L": SK_L, "S": SK, "D": SK_D})
 
 
 def thread(f, xa, ya, xb, yb):
@@ -224,27 +220,28 @@ PROPS = {"": p_thread, "line": p_line, "hook": p_hook, "radio": p_radio, "foil":
 
 
 def work_frame(base, prop, t):
+    """`base` (a read working figure in its cell) with the craft's thing between his hands, the outer halves of his
+    hands laid back over it."""
     f = base.copy()
-    f[ELBOW:HAND_END, :TORSO[0]] = 0          # the hanging forearms lifted off
-    f[ELBOW:HAND_END, TORSO[1]:] = 0
-    ly, ry = HAND_Y - 2 * t, HAND_Y           # frame 1: his left fist two pixels up
-    lx, rx = FIST_X
-    forearm(f, ELBOW_X[0], HAND_Y, lx - 3, ly)
-    forearm(f, ELBOW_X[1], HAND_Y, rx + 3, ry)
+    (lx, ly), (rx, ry) = hand_points(base)
     PROPS[prop](f, lx, ly, rx, ry, t)
-    fist(f, lx, ly)
-    fist(f, rx, ry, mirror=True)
+    hands, _ = hand_mask(base)
+    cols = np.arange(FW)[None, :]
+    back = hands & ((cols <= lx) | (cols >= rx))
+    f[back] = base[back]
     return f
 
 
 def main():
-    global OUT, SK_D, SK, SK_L
-    base = front_frame()
-    OUT, SK_D, SK, SK_L = inks(base)
+    global OUT
+    figs = v2(RAW)
+    assert len(figs) == 6, f"{RAW}: {len(figs)} figures, expected 6"
+    bases = [cell(figs[i]) for i in USE]
+    OUT = inks(bases[0])
     for prop in PROPS:
         name = f"sprites/gus_work{'_' + prop if prop else ''}.png"
-        S.save_sheet([work_frame(base, prop, 0), work_frame(base, prop, 1)], name, frame_rate=3, scale=2.0)
-        print(f"{name}: 2 frames of {FW} x {FH}")
+        S.save_sheet([work_frame(bases[t], prop, t) for t in (0, 1)], name, frame_rate=3, scale=2.0)
+        print(f"{name}: 2 frames of {FW} x {FH}; hands {[hand_points(b) for b in bases]}")
 
 
 if __name__ == "__main__":

@@ -208,7 +208,20 @@ sheets['gus_kneel_talk'] = grid([[place(kneel[2], KW, KH, 'left')]])            
 AW, AH = max(f.shape[1] for f in mirror_hook[:3]) + 2 * PAD, max(f.shape[0] for f in mirror_hook[:3]) + PAD
 sheets['gus_mirror'] = grid([[place(mirror_hook[i], AW, AH) for i in (0, 2)]])          # held up, then the flash
 HW, HH = max(f.shape[1] for f in mirror_hook[3:]) + 2 * PAD, max(f.shape[0] for f in mirror_hook[3:]) + PAD
-sheets['gus_hook'] = grid([[place(mirror_hook[i], HW, HH) for i in (3, 4)]])            # reaching up the line, pulling it down
+def unrod(cell):
+    """The line Gemini drew up from his raised fist (a dark rod two pixels wide, set off from the knot) taken off: every
+    top row two pixels or narrower, down to the fist. The generator draws the line itself, one game pixel from his
+    fist to the sock's knot (parts/yard.py hook_thread; polish round 4)."""
+    out = cell.copy()
+    for y in range(out.shape[0]):
+        n = int((out[y, :, 3] > 0).sum())
+        if n > 2:
+            break
+        out[y] = 0
+    return out
+# reaching up the line (the line drawn by the generator), pulling it down; the pose holds the first (polish round 4:
+# the two frames flipped between his back and his front every cycle)
+sheets['gus_hook'] = grid([[unrod(place(mirror_hook[3], HW, HH)), place(mirror_hook[4], HW, HH)]])
 OW, OH = max(f.shape[1] for f in slot) + 2 * PAD, max(f.shape[0] for f in slot) + PAD
 sheets['gus_slot'] = grid([[place(slot[0], OW, OH)]])
 sheets['gus_crouch'] = grid([[place(slot[1], OW, OH)]])

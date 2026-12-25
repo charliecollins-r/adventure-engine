@@ -25,7 +25,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
             [MOVE_OBJ("chow_guard", [CO_STEPS_ASIDE], 0.9, facing="left"), TRAVERSE(ARCH_WALK, from_here=True, facing="right", then=[
                 CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
-                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="left"), sound="cuffs", set_="caught"), facing="right")])])],
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="left"), sound="cuffs", set_="surrender"), facing="right")])])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), 
              # the sock's line after the bell's (both voiced since batch 7: one hand-built sequence, as chain_all can't
              # move the sock's deeds ahead of a line that reads its flags)

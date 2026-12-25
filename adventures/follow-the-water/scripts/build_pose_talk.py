@@ -30,33 +30,41 @@ MOUTHS = {
     'nell_sicken': (52, [(30, 15), (30, 15), None, None, (30, 45), (30, 45), None]),   # hands to her mouth, curled up
     'nell_poisoned': (52, [None, None, None, (30, 18), (30, 18), None, None, (30, 48), (30, 48), None]),  # the bite
     'nell_eat': (73, [(34, 15)]),
-    'nell_kneel': (64, [(45, 15)]),
-    'nell_kneel_r': (64, [(45, 15)]),
-    'nell_crouch_r': (35, [(28, 13)]),                # the in-betweens (Dec 24 2026): the half crouch
-    'nell_reach_half_r': (29, [(14, 14)]),            # ... and the arm half up
-    'nell_kneel_torch_r': (76, [(51, 15)]),          # the kneel's own head, six pixels right (an exact match)
+    'nell_kneel': (64, [(47, 17)]),
+    'nell_kneel_r': (64, [(47, 17)]),
+    'nell_crouch_r': (35, [(29, 13)]),                # the in-betweens (Dec 24 2026): the half crouch
+    'nell_reach_half_r': (29, [(15, 14)]),            # ... and the arm half up
+    'nell_kneel_torch_r': (76, [(53, 17)]),          # the kneel's own head, six pixels right (an exact match)
+    'nell_kneel_ocote_r': (104, [(67, 17)]),         # polish round 4: the ocote held into the fire (20 pixels right)
+    'nell_kneel_ocote_lit_r': (104, [(67, 17)]),     # ... and lit
+    'nell_kneel_leaves_r': (96, [(63, 17)]),         # ... and the armful of leaves (16 pixels right)
     'nell_chop_low_up_r': (106, [(61, 17)]),
     'nell_chop_low_r': (80, [(48, 17)]),
     'nell_chop_up_r': (73, [(43, 21)]),
     'nell_chop_up_l': (73, [(29, 21)]),
     'nell_chop_down_r': (106, [(61, 17)]),
     'nell_chop_down_l': (106, [(44, 17)]),
-    'nell_chop_high_r': (63, [(33, 40)]),
+    'nell_chop_high_r': (63, [(35, 40)]),
     'nell_hand_out': (74, [(37, 18)]),
-    'nell_reach': (45, [(24, 22)]),
+    'nell_reach': (45, [(26, 22)]),
     'nell_reach_high_l': (45, [(20, 22)]),
     'nell_offer_l': (45, [(20, 29)]),
-    'nell_coil_r': (29, [(16, 11)]),
+    'nell_coil_r': (29, [(19, 13)]),
     'nell_slip': (96, [(27, 19), (27, 19), (31, 36)]),
-    'nell_wave': (51, [(27, 22)] * 9),
+    'nell_wave': (51, [(29, 22)] * 9),
     'nell_torch_r': (74, [(37, 18)]),
     'nell_torch_lean_r': (146, [(73, 18)] * 3),
     'nell_dead_air': (106, [(53, 19)] * 4 + [(60, 20), None, None, None]),
-    'nell_recoil': (45, [(23, 12), (20, 12)]),
+    'nell_recoil': (45, [(26, 14), (23, 14)]),
     'nell_mirror_r': (73, [(34, 15)]),
     'nell_ford': (68, [(41, 19), (41, 18)]),
     'nell_clap': (74, [(37, 20), None, (37, 20), None]),   # her hands meet in front of her face on 1 and 3
 }
+
+# The open mouth's colours, from her own lips (polish round 4): the default picks the darkest pixel near the point,
+# which on her dotted outline is near-black, and a 2x2 black block read as a hole in her cheek. A dark red-brown
+# over a lip tone (her kneel sheet's own mouth pair, a shade darker) reads as a mouth on every sheet.
+MOUTH_COLOURS = ((0x4f, 0x1a, 0x18), (0xa1, 0x53, 0x3c))
 
 specs = {}
 print("Nell's mouth on her poses:")
@@ -64,7 +72,8 @@ for name, (fw, pts) in MOUTHS.items():
     base = np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))
     assert base.shape[1] == fw * len(pts), (name, base.shape, fw, len(pts))
     out = f'sprites/{name}_mouth.png'
-    _, spec = drawn_mouth_overlay(base, fw, base.shape[0], len(pts), pts, width=2, shapes=3, out=out)
+    _, spec = drawn_mouth_overlay(base, fw, base.shape[0], len(pts), pts, width=2, shapes=3, out=out,
+                                  colours=MOUTH_COLOURS, lip_from=2)
     specs[name] = spec
     print(f'  {out}')
 with open('scripts/pose_talk.json', 'w') as f:
