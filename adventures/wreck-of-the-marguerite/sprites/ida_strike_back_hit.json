@@ -1,0 +1,22 @@
+{
+  "file": "sprites/ida_strike_back_hit.png",
+  "frame_width": 76,
+  "frame_height": 98,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "directions": [
+    "up"
+  ],
+  "anchors": {
+    "hose": [
+      [
+        [
+          37,
+          17
+        ]
+      ]
+    ]
+  }
+}

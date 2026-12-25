@@ -1,7 +1,7 @@
 {
   "file": "sprites/prop_charge.png",
-  "frame_width": 14,
-  "frame_height": 12,
+  "frame_width": 15,
+  "frame_height": 24,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,

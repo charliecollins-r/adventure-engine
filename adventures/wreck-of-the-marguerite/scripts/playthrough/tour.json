@@ -165,6 +165,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -478,6 +482,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -1003,6 +1011,100 @@
     }
   },
   {
+    "name": "promenade-boots-down",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "promenade"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "hand"
+      }
+    ],
+    "film": {
+      "every": 0.5,
+      "max": 6
+    },
+    "clicks": true,
+    "wait": 300,
+    "expect": {
+      "visible": [
+        "boots_promenade"
+      ],
+      "sprite_set": "float"
+    }
+  },
+  {
     "name": "promenade-afloat",
     "effects": [
       {
@@ -1073,6 +1175,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -1184,6 +1290,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -1320,6 +1430,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -1439,6 +1553,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -1577,6 +1695,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -1790,6 +1912,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -2136,6 +2262,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -2465,6 +2595,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -2581,13 +2715,12 @@
         "item": "hammer"
       }
     ],
+    "clicks": true,
     "wait": 4000,
     "capture": "on_expect",
     "expect": {
-      "pose": "stern_hull_hammer",
-      "heroes": 1
-    },
-    "clicks": false
+      "sprite_set": "strike_back_hit"
+    }
   },
   {
     "name": "stern-morse-widget",
@@ -2819,6 +2952,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -3218,6 +3355,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -3630,6 +3771,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -4032,6 +4177,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -4447,6 +4596,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -4855,6 +5008,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -5271,6 +5428,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -5683,6 +5844,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -5845,6 +6010,420 @@
       }
     ],
     "wait": 2500
+  },
+  {
+    "name": "react-sully-glove",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "bell_rust",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "morse_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_point"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "stop",
+        "points": 5
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "sully_point",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "sprite_set": "reach"
+    }
   },
   {
     "name": "stern-climax-film",
@@ -6084,6 +6663,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -6236,8 +6819,8 @@
         "type": "set_view",
         "view": "stern",
         "at": {
-          "x": 480,
-          "y": 576,
+          "x": 470,
+          "y": 578,
           "facing": "up"
         },
         "walk_in": false
@@ -6268,7 +6851,7 @@
         "then": [
           {
             "type": "set_character",
-            "facing": "right"
+            "facing": "up"
           }
         ]
       },
@@ -6351,215 +6934,215 @@
                 "then": [
                   {
                     "type": "set_character",
-                    "facing": "right"
+                    "facing": "up"
                   },
                   {
                     "type": "play_pose",
                     "steps": [
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.15
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.25
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_up",
+                        "sprite_set": "strike_back_up",
                         "seconds": 0.3
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.3,
                         "sound": "audio/tap_long.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.1
                       },
                       {
-                        "sprite_set": "strike_hit",
+                        "sprite_set": "strike_back_hit",
                         "seconds": 0.1,
                         "sound": "audio/tap_short.mp3"
                       },
                       {
-                        "sprite_set": "strike_mid",
+                        "sprite_set": "strike_back_mid",
                         "seconds": 0.2
                       }
                     ],
@@ -6586,6 +7169,56 @@
                             "at_voice": 2.78,
                             "effects": [
                               {
+                                "type": "play_animation",
+                                "object": "sully_charge",
+                                "frames": [
+                                  3,
+                                  3,
+                                  5,
+                                  5,
+                                  5,
+                                  5,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6,
+                                  6
+                                ],
+                                "fps": 4
+                              }
+                            ]
+                          },
+                          {
+                            "at_voice": 4.28,
+                            "effects": [
+                              {
+                                "type": "hide_object",
+                                "object": "charge"
+                              },
+                              {
+                                "type": "move_object",
+                                "object": "charge",
+                                "path": [
+                                  [
+                                    640,
+                                    509
+                                  ]
+                                ],
+                                "seconds": 0.1
+                              }
+                            ]
+                          },
+                          {
+                            "at_voice": 6.68,
+                            "effects": [
+                              {
                                 "type": "hide_object",
                                 "object": "sully_charge"
                               },
@@ -6594,24 +7227,24 @@
                                 "object": "sully_point"
                               },
                               {
+                                "type": "show_object",
+                                "object": "charge"
+                              },
+                              {
                                 "type": "move_object",
                                 "object": "charge",
                                 "path": [
                                   [
-                                    700,
-                                    470
-                                  ],
-                                  [
-                                    520,
-                                    440
-                                  ],
-                                  [
-                                    372,
+                                    646,
                                     380
                                   ],
                                   [
-                                    372,
-                                    -60
+                                    650,
+                                    200
+                                  ],
+                                  [
+                                    652,
+                                    -80
                                   ]
                                 ],
                                 "seconds": 3.2,
@@ -6692,6 +7325,56 @@
                         "at_voice": 2.78,
                         "effects": [
                           {
+                            "type": "play_animation",
+                            "object": "sully_charge",
+                            "frames": [
+                              3,
+                              3,
+                              5,
+                              5,
+                              5,
+                              5,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6,
+                              6
+                            ],
+                            "fps": 4
+                          }
+                        ]
+                      },
+                      {
+                        "at_voice": 4.28,
+                        "effects": [
+                          {
+                            "type": "hide_object",
+                            "object": "charge"
+                          },
+                          {
+                            "type": "move_object",
+                            "object": "charge",
+                            "path": [
+                              [
+                                640,
+                                509
+                              ]
+                            ],
+                            "seconds": 0.1
+                          }
+                        ]
+                      },
+                      {
+                        "at_voice": 6.68,
+                        "effects": [
+                          {
                             "type": "hide_object",
                             "object": "sully_charge"
                           },
@@ -6700,24 +7383,24 @@
                             "object": "sully_point"
                           },
                           {
+                            "type": "show_object",
+                            "object": "charge"
+                          },
+                          {
                             "type": "move_object",
                             "object": "charge",
                             "path": [
                               [
-                                700,
-                                470
-                              ],
-                              [
-                                520,
-                                440
-                              ],
-                              [
-                                372,
+                                646,
                                 380
                               ],
                               [
-                                372,
-                                -60
+                                650,
+                                200
+                              ],
+                              [
+                                652,
+                                -80
                               ]
                             ],
                             "seconds": 3.2,
@@ -6999,6 +7682,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -7407,6 +8094,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -7808,6 +8499,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -8146,6 +8841,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -8438,6 +9137,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -8641,6 +9344,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -8772,6 +9479,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -8932,6 +9643,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -9158,6 +9873,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -9453,6 +10172,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -9717,6 +10440,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -9963,6 +10690,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -10172,6 +10903,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -10373,6 +11108,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -10494,6 +11233,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -10619,6 +11362,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -10769,6 +11516,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -10927,6 +11678,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -11090,6 +11845,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -11257,6 +12016,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -11435,6 +12198,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -11606,6 +12373,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -11787,6 +12558,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "hide_object",
@@ -12000,6 +12775,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -12239,6 +13018,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -12488,6 +13271,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -12724,6 +13511,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -12971,6 +13762,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -13229,6 +14024,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -13499,6 +14298,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -13747,6 +14550,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -13971,6 +14778,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -14211,6 +15022,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -14442,6 +15257,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -14683,6 +15502,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -14928,6 +15751,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -15022,12 +15849,16 @@
       }
     ],
     "clicks": true,
-    "wait": 4000,
-    "capture": "on_expect",
+    "wait": 1300,
     "expect": {
       "sprite_set": "grab_float",
       "visible": [
         "log_page_held_float"
+      ],
+      "hero_near": [
+        526,
+        549,
+        30
       ]
     }
   },
@@ -15191,6 +16022,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -15455,6 +16290,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -15745,6 +16584,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -16025,6 +16868,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -16332,6 +17179,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -16661,6 +17512,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -16980,6 +17835,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -17303,6 +18162,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -17635,6 +18498,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18016,6 +18883,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18404,6 +19275,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -18808,6 +19683,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -19208,6 +20087,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -19584,6 +20467,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -19940,6 +20827,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -20257,6 +21148,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -20621,6 +21516,10 @@
         "object": "basket"
       },
       {
+        "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
         "type": "add_score",
         "id": "leak_fixed",
         "points": 2
@@ -20743,6 +21642,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -20877,6 +21780,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "add_score",
@@ -21095,6 +22002,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -21507,6 +22418,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -21845,6 +22760,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -22199,6 +23118,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -22618,6 +23541,10 @@
       },
       {
         "type": "show_object",
+        "object": "boots_promenade"
+      },
+      {
+        "type": "show_object",
         "object": "card_gone"
       },
       {
@@ -23014,6 +23941,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",
@@ -23423,6 +24354,10 @@
       {
         "type": "show_object",
         "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "boots_promenade"
       },
       {
         "type": "show_object",

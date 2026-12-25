@@ -1,0 +1,13 @@
+{
+  "file": "sprites/safe_envelope.png",
+  "frame_width": 30,
+  "frame_height": 18,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    684.0,
+    506.7
+  ]
+}
