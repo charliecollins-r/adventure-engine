@@ -8,9 +8,10 @@ import type { Adventure, Effect } from './engine/types';
 import type { EngineSnapshot } from './engine/AdventureEngine';
 import { resolveAsset, hasPackage } from './engine/assetResolver';
 import { isWorkshopId } from './workshop';
+import { PUBLIC_SITE } from './publicUrl';
 
-/** The one switch: false hides the testing list everywhere. */
-export const TEST_STARTS_ON = true;
+/** The one switch: false hides the testing list everywhere. Always off on the public site (the GitHub Pages build). */
+export const TEST_STARTS_ON: boolean = !PUBLIC_SITE;
 
 /** A start: the room, a hint (the route step, or what to do next), the engine state, and effects to run after it. */
 export interface TestStart { label: string; view: string; step: number; hint?: string; snap: EngineSnapshot & { compact?: boolean }; then?: Effect[] }

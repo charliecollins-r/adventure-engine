@@ -992,6 +992,10 @@ function serveAdventures(): Plugin {
 
 The adventure files live outside the `client/` directory (at `adventures/` in the repo root). The repo also has a symlink (`client/public/adventures → ../../adventures`), which works on macOS/Linux but breaks on Windows. The Vite plugin serves the files directly with proper MIME types, so the dev server works either way.
 
+### Base path (the GitHub Pages build)
+
+The dev server and the desktop app serve the build at `/`. The GitHub Pages build (`npm run build:pages`, `vite build --mode pages`, run by `.github/workflows/pages.yml`) is served under `/adventure-engine/` (the environment variable `PAGES_BASE` overrides it; with a custom domain, the repository variable `PAGES_CNAME`, the workflow builds at `/`). Two things change in that mode, both in `vite.config.ts`: `base`, and `build.copyPublicDir: false`, because `client/public/adventures` is a link to the whole adventures folder; `tools/stage-pages.mjs` copies the rest of `client/public` and each shipped adventure as its package has it. In the code, every URL for a file under `client/public` goes through `publicUrl()` (`client/src/publicUrl.ts`: `import.meta.env.BASE_URL` + the root-relative path; a relative, `blob:` or full URL is returned as is): `resolveAsset()`'s default `/adventures/<id>/…`, the manifest and adventure fetches in `AdventureLoader`, `useLobby` and `hostMidGame`, the menu's paintings, music and UI sounds, the Build gallery's index and every path in it, the guide reader's files and images, and the links to `/editor.html`. `editor.html` itself loads `adventures/…` relative to its own address. `PUBLIC_SITE` (`import.meta.env.MODE === 'pages'`) turns the ☰ testing list off (`TEST_STARTS_ON` in `testStarts.ts`).
+
 ### URL Mapping
 
 | URL Path | Filesystem Path |

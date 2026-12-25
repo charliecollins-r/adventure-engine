@@ -723,7 +723,7 @@ function syncSpriteHitbox(obj) {
 // ============================================================
 async function init() {
   try {
-    const r = await fetch('/adventures/manifest.json');
+    const r = await fetch('adventures/manifest.json');
     const ids = await r.json();
     const sel = document.getElementById('adventureSelect');
     sel.innerHTML = '<option value="">-- Select --</option>' +
@@ -755,7 +755,7 @@ async function loadAdventure(id) {
   if (!id) return;
   adventureId = id;
   try {
-    const r = await fetch(`/adventures/${id}/adventure.json`);
+    const r = await fetch(`adventures/${id}/adventure.json`);
     adventure = await r.json();
     charConfig = adventure.character || null;
 
@@ -779,7 +779,7 @@ function loadView(viewId) {
   // Background — respect background_fit from the view JSON (default: cover)
   const bgFile = view.background_file || `backgrounds/${view.background_key}.webp`;
   const bgImg = document.getElementById('bgImage');
-  bgImg.src = `/adventures/${adventureId}/${bgFile}`;
+  bgImg.src = `adventures/${adventureId}/${bgFile}`;
   bgImg.style.objectFit = view.background_fit || 'cover';
 
   // Objects
@@ -1045,7 +1045,7 @@ function renderObjSprite(vp, obj) {
   el.style.top = (screenY - renderH) + 'px';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/adventures/${adventureId}/${sp.file})`;
+  el.style.backgroundImage = `url(adventures/${adventureId}/${sp.file})`;
   el.style.backgroundPosition = `${bgX}px 0px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
 
@@ -1129,7 +1129,7 @@ function renderCharacter(vp) {
   el.style.top = (screenY - renderH) + 'px';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
+  el.style.backgroundImage = `url(adventures/${adventureId}/${ss.file})`;
   el.style.backgroundPosition = `${bgX}px ${bgY}px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
   if (mirrorFacing) {
@@ -1335,7 +1335,7 @@ function renderCharPreview() {
   el.className = 'sprite-el';
   el.style.width = renderW + 'px';
   el.style.height = renderH + 'px';
-  el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
+  el.style.backgroundImage = `url(adventures/${adventureId}/${ss.file})`;
   el.style.backgroundPosition = `${bgX}px ${bgY}px`;
   el.style.backgroundSize = `${sheetW}px ${sheetH}px`;
   if (mirrorFacing) el.style.transform = 'scaleX(-1)';
@@ -1565,7 +1565,7 @@ function renderSpriteDetailPreview(id) {
     el.className = 'sprite-el';
     el.style.width = rw + 'px';
     el.style.height = rh + 'px';
-    el.style.backgroundImage = `url(/adventures/${adventureId}/${ss.file})`;
+    el.style.backgroundImage = `url(adventures/${adventureId}/${ss.file})`;
     el.style.backgroundPosition = `${bgX}px ${bgY}px`;
     el.style.backgroundSize = `${sw}px ${sh}px`;
     if (mirror) el.style.transform = 'scaleX(-1)';
@@ -1588,7 +1588,7 @@ function renderSpriteDetailPreview(id) {
     el.className = 'sprite-el';
     el.style.width = rw + 'px';
     el.style.height = rh + 'px';
-    el.style.backgroundImage = `url(/adventures/${adventureId}/${sp.file})`;
+    el.style.backgroundImage = `url(adventures/${adventureId}/${sp.file})`;
     el.style.backgroundPosition = `${bgX}px 0px`;
     el.style.backgroundSize = `${sw}px ${sh}px`;
     box.appendChild(el);
@@ -1812,7 +1812,7 @@ function floorGhostStyle(el, x, y) {
   const dirs = ss.directions || ['down']; const row = Math.max(0, dirs.indexOf('down'));
   const w = fw * sc, h = fh * sc;
   Object.assign(el.style, { left: `${x - w / 2}px`, top: `${y * SCALE_Y - h}px`, width: `${w}px`, height: `${h}px`,
-    backgroundImage: `url(/adventures/${adventureId}/${ss.file})`, backgroundSize: `${(ss.columns || 1) * w}px ${(ss.rows || 1) * h}px`,
+    backgroundImage: `url(adventures/${adventureId}/${ss.file})`, backgroundSize: `${(ss.columns || 1) * w}px ${(ss.rows || 1) * h}px`,
     backgroundPosition: `0px ${-row * h}px` });
   return true;
 }

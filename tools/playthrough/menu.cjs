@@ -5,7 +5,8 @@
 // Cursors panel (?cursorDemo stands in for Steam), no console errors and no sideways
 // scroll at phone width.
 //
-//   node tools/playthrough/menu.cjs [out-dir] [--base url]     (dev server running; exits 1 on any failure)
+//   node tools/playthrough/menu.cjs [out-dir] [--base url] [--built]     (dev server running; exits 1 on any failure;
+//   --built for a production build such as the Pages site under vite preview: the dev-only ?lobbyDemo and ?cursorDemo sections are skipped)
 //
 // With an out-dir it also saves a screenshot of each step there.
 const path = require('path');
@@ -15,9 +16,11 @@ const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 let base = process.env.PLAYTHROUGH_BASE || 'http://localhost:5173';
 let out = null;
+let built = false;   // --built: a production build (vite preview, the Pages site): the dev-only ?lobbyDemo and ?cursorDemo sections are skipped
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--base') base = args[++i];
-  else if (args[i] === '-h' || args[i] === '--help') { console.log('node tools/playthrough/menu.cjs [out-dir] [--base url]'); process.exit(0); }
+  else if (args[i] === '--built') built = true;
+  else if (args[i] === '-h' || args[i] === '--help') { console.log('node tools/playthrough/menu.cjs [out-dir] [--base url] [--built]'); process.exit(0); }
   else out = args[i];
 }
 base = base.replace(/\/$/, '');
@@ -86,7 +89,7 @@ const clippedTitles = (page, sel) => page.$$eval(sel, (els) => els.filter((e) =>
  *  working condition and working effect, then More), a filter and a search, a clip that plays while hovered, a tile opened
  *  in a modal with its JSON and its schema link, Esc back to the tile; it scrolls in its tab. */
 async function gallery(page) {
-  const index = await page.evaluate(() => fetch('/menu/clips/index.json').then((r) => r.json()));
+  const index = await page.evaluate((u) => fetch(u).then((r) => r.json()), `${base}/menu/clips/index.json`);   // under the base path too (--base …/adventure-engine)
   const tiles = await page.$$eval('[data-clip-tile]', (els) => els.map((e) => ({ key: e.getAttribute('data-clip-tile'), kind: e.getAttribute('data-tile-kind'), family: e.getAttribute('data-family'), name: e.querySelector('[data-tile-name]')?.textContent, example: e.hasAttribute('data-example'), text: e.textContent, w: e.getBoundingClientRect().width })));
   check(tiles.length >= 100 && tiles.length === index.tiles.length, 'See it in action shows the whole gallery (100 or more tiles)', `${tiles.length} of ${index.tiles.length}`);
   const kinds = new Set(tiles.map((t) => t.kind));
@@ -834,8 +837,8 @@ async function reader(browser) {
     await desktop(browser);
     await footExtras(browser);
     for (const w of [390, 360]) await phone(browser, w);
-    await lobbyDemo(browser);
-    await supporter(browser);
+    if (built) console.log('\n(?lobbyDemo is dev-server only: skipped with --built)'); else await lobbyDemo(browser);
+    if (built) console.log('\n(?cursorDemo, the Supporter Pack section, is dev-server only: skipped with --built)'); else await supporter(browser);
     await reducedMotion(browser);
     await reader(browser);
     await ditherWipe(browser);

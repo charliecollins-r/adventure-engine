@@ -106,6 +106,10 @@ The docs are written so an agent given a one-line theme can lay a solid foundati
 
 ---
 
+## Play in your browser
+
+**https://charliecollins-r.github.io/adventure-engine/** plays every adventure on the Play page in a browser, with nothing to install, on a computer or a tablet (add it to the home screen for full-screen play). It is built and published by CI on every merge into `main` (`.github/workflows/pages.yml`): live once the first deploy from `main` has run. On a touch screen, a tap acts, a tap on the verb chip in the top right (or a long press on the picture) changes the verb, and the Items tab and ☰ menu work by touch. Saves stay in that browser. Playing together and the Steam Workshop need the desktop app.
+
 ## Run it
 
 You need Git and Node 20 or newer.
@@ -158,6 +162,7 @@ The app opens on a title screen over a painted gallery. Click once, then pick **
 |---|---|
 | Left-click | On a thing: act with the current verb (look, take, talk, go through). On open floor: walk there, whichever verb is up |
 | Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which); with an item in hand it only puts the item away |
+| Touch | A tap is a left-click; a tap on the verb chip (it always shows on a touch screen, Auto included) or a long press on the picture is the right-click |
 | **1**-**4**, the mouse wheel, or a click on the verb chip | Pick a verb another way: 1 Look, 2 Move, 3 Hand, 4 Talk; the wheel steps both ways |
 | Double-click a way out | Leave at once, without the walk to it |
 | An item, then a thing | Use the item on it, or on another item to combine them |

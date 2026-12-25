@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
 import { marked } from 'marked';
 import { preloadUiSounds, playUiSound } from '../uiSound';
 import { DISPLAY, MENU_CSS, UI } from './menuStyle';
+import { publicUrl } from '../publicUrl';
 
 /**
  * The creator guides, read in the app (?docs=<id>): the Markdown files in the repository, served by Vite through
@@ -24,7 +25,7 @@ const MENU_URL = '/?menu';
 
 const SERIF = '"Georgia", "Times New Roman", serif';
 const styles: Record<string, CSSProperties> = {
-  page: { minHeight: '100vh', background: 'linear-gradient(rgba(11,10,8,0.95), rgba(11,10,8,0.95)), #0b0a08 url(/menu/build.webp) center / cover fixed', color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
+  page: { minHeight: '100vh', background: `linear-gradient(rgba(11,10,8,0.95), rgba(11,10,8,0.95)), #0b0a08 url(${publicUrl('/menu/build.webp')}) center / cover fixed`, color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
   nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid rgba(242,200,107,0.28)', background: 'rgba(14,12,9,0.72)', fontFamily: UI, position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
   brand: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '20px', letterSpacing: '-0.01em', color: '#f6efe1', textDecoration: 'none', display: 'block', marginBottom: '14px' },
   link: { display: 'block', padding: '8px 10px', borderRadius: '4px', color: '#b8a878', textDecoration: 'none', marginBottom: '4px' },
@@ -89,11 +90,11 @@ export function DocsViewer({ docId }: { docId: string }) {
   useEffect(() => {
     let live = true;
     setError(false);
-    fetch(`/guide/${guide.file}`)
+    fetch(publicUrl(`/guide/${guide.file}`))
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((md) => {
         const parsed = anchorHeadings((marked.parse(md, { async: false }) as string)
-          .replace(/(src|href)="(?:\.\/)?(?:docs\/)?images\//g, '$1="/guide/images/'));
+          .replace(/(src|href)="(?:\.\/)?(?:docs\/)?images\//g, `$1="${publicUrl('/guide/images/')}`));
         if (live) { setHtml(parsed.html); setToc(parsed.toc); document.title = `${guide.title} · Adventure Engine`; }
       })
       .catch(() => live && setError(true));
@@ -144,7 +145,7 @@ export function DocsViewer({ docId }: { docId: string }) {
             {g.title}<span style={styles.blurb}>{g.blurb}</span>
           </a>
         ))}
-        <a href="/editor.html" style={{ ...styles.link, marginTop: '18px' }}>Visual editor<span style={styles.blurb}>Place hotspots and floors on your paintings</span></a>
+        <a href={publicUrl('/editor.html')} style={{ ...styles.link, marginTop: '18px' }}>Visual editor<span style={styles.blurb}>Place hotspots and floors on your paintings</span></a>
         {toc.length > 0 && (
           <div data-docs-toc>
             <div style={styles.tocHead}>On this page</div>
