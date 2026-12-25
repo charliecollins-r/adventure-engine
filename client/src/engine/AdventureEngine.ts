@@ -608,6 +608,19 @@ export class AdventureEngine {
     };
   }
 
+  /** show_object at_hero: the object put down at the hero's feet (his walked-to spot, else the view's character spot),
+   *  plus `offset`. A sprite's position is its feet; a plain hotspot's box is centred on them with its foot there. */
+  private placeAtHero(objectId: string, offset?: [number, number]): void {
+    const obj = this.objectIndex.get(objectId);
+    const at = this._characterPos ?? this.getCharacterPlacement();
+    if (!obj || !at || typeof at.x !== 'number' || typeof at.y !== 'number') return;
+    const [dx, dy] = Array.isArray(offset) && offset.length === 2 && offset.every((v) => Number.isFinite(v)) ? offset : [0, 0];
+    const fx = at.x + dx, fy = at.y + dy;
+    this.objectPositions[obj.id] = obj.sprite
+      ? { x: fx, y: fy }
+      : { x: fx - (obj.size?.width ?? 0) / 2, y: fy - (obj.size?.height ?? 0) };
+  }
+
   /** Where a sprite object's feet are now (move_object), or its adventure position. */
   getObjectPosition(objectId: string): { x: number; y: number } | null {
     const obj = this.placed(this.objectIndex.get(objectId));
@@ -3589,6 +3602,7 @@ export class AdventureEngine {
 
         case 'show_object':
           if (e.object) {
+            if (e.at_hero) this.placeAtHero(e.object, e.hero_offset);
             if (this.heroPoses.has(e.object)) this.showHeroPose(e.object);
             this.objectVisibility[e.object] = true;
           }
