@@ -1056,17 +1056,20 @@ trail_objs = [
         I('hand', SAY("Smooth and cool. Strong enough to hang the Cub from.")),
         # round 18 (the panel: the rope simply appeared): she reaches up and takes the turns round the trunk, kneels
         # to tie the bowline, and the line is there as the knot is made (presentation only: the deeds as before)
-        U('liana', [{'type': 'play_pose', 'facing': 'right', 'steps': [
-                        {'sprite_set': 'reach', 'seconds': 1.0},
-                        {'sprite_set': 'kneel', 'seconds': 0.8},
-                        {'sprite_set': 'kneel', 'seconds': 0.9,
-                         'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2)]}],
-                     # round 24 (the panel: she stood over the drawn wrap once it was tied): a step back off the
-                     # trunk to look at her knot
-                     'then': [TRAVERSE([(388, 472)], None, 'walk', facing='right',
-                                       then=[{'type': 'set_character', 'facing': 'right'}])]},
+        # polish round 3 (the Polish Lead: she reached high above where the turns go, the turns popped on mid-kneel,
+        # and the kneel cut to standing 35 units to the right of where she then stood): she walks straight to her spot
+        # a step off the trunk (in place, from wherever she is) and passes the turns round it with her arm out at
+        # their height (hand_out), the line there as the second turn and the bowline are made; she ends where she
+        # stands, looking at her knot (presentation only: the deeds as before)
+        U('liana', [TRAVERSE([(388, 472)], None, 'walk', from_here=True, facing='right',
+                             then=[{'type': 'play_pose', 'facing': 'right', 'steps': [
+                                       {'sprite_set': 'hand_out', 'seconds': 1.0},
+                                       {'sprite_set': 'hand_out', 'seconds': 1.0,
+                                        'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'),
+                                                    SCORE('line', 2)]}],
+                                   'then': [{'type': 'set_character', 'facing': 'right'}]}]),
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
-                        "the coil down the bank. A hand line, down the mud and across.")]),
+                        "the coil down the bank. A hand line, down the mud and across.")], in_place=True),
         U('machete', SAY("No. That tree is my anchor.")),
     ], walk_to=(423, 472, 'right'), look_range=False),
     obj('gully', 'Gully', 'A steep, muddy gully with a stream at the bottom.', 470, 400, 260, 280, [
@@ -1288,16 +1291,19 @@ HAIL_LINE = "Here! Over here!"
 # round 24 (the panel: it moved only from x 424 to 356 and she never went to it, though design.md says she does): it
 # runs all the way in, its bow nosing onto the gravel at the bar's near end (LAUNCH_BEACH, the bar's edge about y 455
 # there), and she walks down from her mark to meet it at the water's edge (MEET_AT), in front of its bow
-LAUNCH_BEACH = (322, 454)
-LAUNCH_WAVE_PATH = [(430, 414), (392, 430), (352, 444), LAUNCH_BEACH]
+# polish round 3 (the Polish Lead: the hull's foot came to rest on the gravel and she stood in front of the boat, the
+# card kept that frame): the run ends a hull's draught out in the shallows, its foot 14 units up the water from the
+# bar's edge, and she walks down to the water a step left of its bow, clear of the hull (build_win_card.py reads both)
+LAUNCH_BEACH = (352, 440)
+LAUNCH_WAVE_PATH = [(430, 414), (400, 426), (374, 434), LAUNCH_BEACH]
 LAUNCH_RUN = 3.6
-MEET_AT = (262, 500, 'right')
+MEET_AT = (226, 508, 'right')
 FOAM_DY = 8                                    # build_sprites.py FOAM_DROP: 3 game pixels under the hull's foot
 # round 20 (the panel: on "Here! Over here!" she stood idle, arms down, while the launch ran in): she waves through her
 # call, the launch's run and the dip to black, until the card covers her (five waves of the arm, about 7.5 s: the call
 # about 1.9 s, the run 3 s, the fade 1.4 s and its hold)
 # round 24: three waves (about 4.5 s: her call and most of his line), then she walks down to the boat as it comes in
-WAVE_TIMES = 3
+WAVE_TIMES = 2                 # polish round 3: two, so the walk down is over well inside his line
 WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave')}] * WAVE_TIMES, 'facing': 'right',
         'then': [TRAVERSE([MEET_AT[:2]], None, 'walk', from_here=True, facing=MEET_AT[2],
                           then=[{'type': 'set_character', 'sprite_set': 'idle', 'facing': MEET_AT[2]}])]}
@@ -1318,8 +1324,16 @@ HAIL_AFTER = round(FLASH_CUE + 0.1, 2)
 # stays a locked one all the while (beats still to come), so a click in the hold is held for the card.
 WALK_DOWN_S = round(1.5 * float(np.hypot(MEET_AT[0] - LAUNCH_MARK[0], MEET_AT[1] - LAUNCH_MARK[1]))
                     / PACE['walk_speed'], 2)   # her walk down to the boat, with room for the depth's slower pace
-MET_REST = 0.8                                  # she stands at the bow a beat before the dip
-DIP_WAIT = round(max(WAVE_TIMES * ANIM('wave') + WALK_DOWN_S + MET_REST - 0.1, LAUNCH_RUN + MET_REST), 2)
+MET_REST = 0.4                                  # she stands by the bow a beat before the dip
+HAIL_S = voicekit.seconds(V('hail', HAIL_LINE), SCN) if V('hail', HAIL_LINE) else 1.9
+BOATMAN_S = voicekit.seconds(V('boatman', BOATMAN_LINE), SCN) if V('boatman', BOATMAN_LINE) else 4.1
+# polish round 3 (the Polish Lead: 1.5-3 s with no line before the dim): the dip comes 0.3 s after his voice ends when
+# nothing is skipped; still a plain `wait` from his beat (a click on his line doesn't bring it early), and never before
+# the picture is over (her waves and walk, counted from her hail's end, and the launch's run)
+PICTURE_S = WAVE_TIMES * ANIM('wave') + WALK_DOWN_S + MET_REST
+DIP_WAIT = round(max(BOATMAN_S + 0.3, PICTURE_S - HAIL_S - 0.1, LAUNCH_RUN + MET_REST), 2)
+# with her hail skipped at once his beat starts 0.1 s into the wave: the dip must still wait for the picture
+assert DIP_WAIT + 0.1 >= PICTURE_S, (DIP_WAIT, PICTURE_S)
 # round 23 (the panel: the flash was a faint warm lift of the whole frame): a star of sun opens on her mirror's glass
 # and a patch of light sits on the boatman's face (build_sprites.py mirror_glint, flash_spot), each held a moment and
 # gone (a run on the spot with hide_at_end: the object is hidden again as the run ends). The mirror's glass is read
@@ -1397,7 +1411,14 @@ RECOIL_AT = (604, 613)   # round 28: where she stands after the warning, a step 
 # the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
 # first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
 # side, which she reached by crossing in front of it)
-BITE_COIL = (round(SNAKE_KNEEL[0] + _SN[0] * 2), round(SNAKE_KNEEL[1] - _SN[1] * 720 / 270))
+# polish round 3 (the Polish Lead: curled up at SNAKE_KNEEL she lay against the heap's right front tips, read as fallen
+# under them): the bite is played a step right of and below the warning's kneel, on the open gravel clear of the tips
+BITE_KNEEL = (614, 614)
+BITE_COIL = (round(BITE_KNEEL[0] + _SN[0] * 2), round(BITE_KNEEL[1] - _SN[1] * 720 / 270))
+# ... and the lit torch, which her kneel and bitten sets don't draw, is stuck upright in the gravel behind her as she
+# goes down (build_sprites.py torch_planted), there through the bite and under the card
+TORCH_PLANTED_AT = (BITE_KNEEL[0] - 54, BITE_KNEEL[1] - 8)
+PLANT_TORCH = {'type': 'conditional_effect', 'when': [HAS('torch')], 'then': [SHOW('torch_planted')]}
 SNAKE_STRIKES = [HIDE('snake'), SHOW('snake_slide'),
                  MOVE_OBJ('snake_slide', [SNAKE_AT, REAR_AT, BITE_COIL], 0.7, facing='left', hide_at_end=True)]
 # the warning's coil: down off its spot to the heap's end as she kneels, rearing there (snake_rear, the sheet's last
@@ -1409,14 +1430,14 @@ REAR_GOES = [HIDE('snake_rear'), SHOW('snake_slide'),
              MOVE_OBJ('snake_slide', [REAR_AT, SNAKE_AT], 1.1, facing='right', hide_at_end=True, then=[SHOW('snake')])]
 
 
-def SNAKE_ROUND(then, facing='right'):
+def SNAKE_ROUND(then, facing='right', to=SNAKE_KNEEL):
     """From wherever she stands, round in front of the heap to the near side of the snake (round 25).
 
     Round 28 (the panel: from the cane, or where the warning left her, she walked 150 units down and left to SNAKE_WAY
     under the heap and back, a V, her legs over the front logs' tips): one walk on the floor's own shortest path to the
     kneel. The floor under the heap's left and middle now stops well in front of the logs' feet (build_floors.py), so
     from the left that path runs round below the heap as SNAKE_WAY did, and from the right it goes straight there."""
-    return TRAVERSE([SNAKE_KNEEL], None, 'walk', from_here=True, facing=facing, then=then)
+    return TRAVERSE([to], None, 'walk', from_here=True, facing=facing, then=then)
 
 
 SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
@@ -1425,12 +1446,13 @@ SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. I
                       # red edge land on the strike
                       SNAKE_ROUND([{'type': 'play_pose', 'facing': 'right',
                                     'steps': [{'sprite_set': 'kneel', 'seconds': 0.8,
-                                               'effects': [*SNAKE_STRIKES, CUE('shake', seconds=1.2)]},
+                                               'effects': [PLANT_TORCH, *SNAKE_STRIKES, CUE('shake', seconds=1.2)]},
                                               {'sprite_set': 'bitten', 'seconds': max(ANIM('bitten') + 0.6, 5.5)}],
                                     'then': [HIDE('snake'),
                                              DIE("Yellow Chin", "The barba amarilla doesn't move until it does. "
                                                  "Never put a hand where a snake can reach: rap the heap with the "
-                                                 "machete from the near end, and let it go.", **DEATH_SOUND)]}])),
+                                                 "machete from the near end, and let it go.", **DEATH_SOUND)]}],
+                                  to=BITE_KNEEL)),
                 in_view=False)
 # round 23 (the panel: a first try with fire on the heap read as a death with only an optional Look before it): the
 # warning is staged: down at the heap, the snake draws back into its S with its tongue going (its sheet's last four
@@ -1476,6 +1498,7 @@ river_objs = [
     ], walk_to=DRIFT_SPOT, look_range=False, sprite=S('snake', pass_through=False, sequence=list(range(11))),
         fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
     prop('snake_slide', 'Snake', 684, 486, S('snake_slide', pass_through=True), visible=False),
+    prop('torch_planted', 'Torch', *TORCH_PLANTED_AT, S('torch_planted', pass_through=True), visible=False),
     prop('snake_rear', 'Snake', *REAR_AT, S('snake', pass_through=True, frame_rate=5, sequence=[11, 12, 13, 14]),
          visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [

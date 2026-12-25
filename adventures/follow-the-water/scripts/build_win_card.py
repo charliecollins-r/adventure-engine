@@ -3,8 +3,8 @@
 
 Polish round 2 (the Polish Lead: "the win card picture leaves Nell out and reverses the staging"): the card used its
 own painting, the fire on the left and a boat on the right with nobody on the bar. Now it is the river as the finale
-ends: the driftwood fire burning on the bar with its white smoke going up, the launch nosed onto the gravel at the
-bar's near end (LAUNCH_BEACH) with the boatman waving, and Nell on the bar in front of its bow (MEET_AT), facing it.
+ends: the driftwood fire burning on the bar with its white smoke going up, the launch run in to the shallows off the
+bar's near end (LAUNCH_BEACH) with the boatman waving, and Nell at the water a step left of its bow (MEET_AT), facing it.
 The smoke is the room's two puff emitters (view.particles, which room_as_played doesn't draw) drawn here once, round
 pixel puffs on the game grid that grow as they rise, from a fixed seed, so a rerun gives the same picture.
 
@@ -35,8 +35,8 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 from advkit.cover import room_as_played  # noqa: E402
 
 # the finale's last positions (build_adventure.py LAUNCH_BEACH, MEET_AT)
-LAUNCH_BEACH = (322, 454)
-MEET_AT = (262, 500, 'right')
+LAUNCH_BEACH = (352, 440)
+MEET_AT = (226, 508, 'right')
 ZOOM = 2                          # 1920x1080; one game pixel is 4x4 picture pixels
 GRID = 4
 
