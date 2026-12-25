@@ -46,6 +46,15 @@ while os.path.dirname(d) != d and not os.path.isdir(os.path.join(d, 'tools', 'ad
     d = os.path.dirname(d)
 sys.path.insert(0, os.path.join(d, 'tools'))
 from advkit import sprites as S
+# polish round 5: every keeper sheet drawn here is saved free of the key's own blue (advkit.sprites.no_key_blue): a prop
+# pasted into his hands (the kipper, the can) can bring a keyed edge of its own
+_save_sheet = S.save_sheet
+def _clean_keeper_sheet(cells, out, *a, **kw):
+    if os.path.basename(out).startswith('keeper_'):
+        nested = len(cells) and isinstance(cells[0], (list, tuple))
+        cells = [[S.no_key_blue(c) for c in r] for r in cells] if nested else [S.no_key_blue(c) for c in cells]
+    return _save_sheet(cells, out, *a, **kw)
+S.save_sheet = _clean_keeper_sheet
 os.chdir(SCN)
 
 def low(name):
@@ -854,6 +863,28 @@ for r in range(3):
     cell = IDLE_SHEET[r * IH:(r + 1) * IH, 0:IW]
     gale_rows.append([gusted(cell, h, b if r != 2 else 0, r, t) for h, b, t in GUSTS])
 S.save_sheet(gale_rows, 'sprites/keeper_in_gale.png', scale=2.0, frame_rate=3, directions=['down', 'right', 'up'])
+# ── watching the lamp take (polish round 5, the reviewer: in the lit hold he was graded one flat cream, sat on top of
+# the glow rather than in it): his side-on idle with the lens's light on the side he faces, the front of the figure
+# (the right edge of the right-facing frame; played facing left, mirrored, it is the side toward the lens): the outline
+# kept, the four pixels inside it pulled toward the flame's amber, strongest at the edge. Whole pixels; the
+# room's lit sprite_filter goes on top as on every set ─────────────────────────────────────────────────────────────────
+LAMP_AMBER = np.array([255, 178, 92])
+def lens_lit(cell, depth=(0.62, 0.44, 0.26, 0.12)):
+    a = cell.copy()
+    al = a[..., 3] > 0
+    for y in range(a.shape[0]):
+        xs = np.nonzero(al[y])[0]
+        if not len(xs):
+            continue
+        x = int(xs.max())                                  # the outline at the front edge, left as drawn
+        for k, w in enumerate(depth, 1):
+            if x - k < 0 or not al[y, x - k]:
+                break
+            px = a[y, x - k, :3].astype(float)
+            a[y, x - k, :3] = np.round(px + (LAMP_AMBER - px) * w).clip(0, 255).astype(np.uint8)
+    return a
+S.save_sheet([lens_lit(IDLE_SHEET[IH:2 * IH, 0:IW])], 'sprites/keeper_watch_lit.png', scale=2.0, frame_rate=0,
+             directions=['right'])
 al = reach[..., 3] > 0
 hand_rows = slice(24, 41)
 xs_h = np.nonzero(al[hand_rows].any(0))[0]

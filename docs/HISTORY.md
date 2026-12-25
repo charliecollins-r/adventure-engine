@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: Halfmoon Ledge, polish round 5 fixes
+
+The independent Polish Lead (9.3 at 5330885, bar 9.6) found round 4's cheats mostly gone and filmed new ones at 200%. Fixed in the generator and the art scripts (no Gemini, no ElevenLabs, no voiced line reworded):
+
+- **The fill's teleport**: `TRAVERSE([STEP_BACK], 1.0, 'walk')` after the fill's kneel was a route of one point, which the engine takes as no walk at all: he popped about 250 px. It is `from_here` now, at his walking pace. **The same trap** sat in `WATCH_STEP_IN`: he popped to the watch room's arrival spot in the black and "The watch room, halfway up…" played over the dip; walked from the stairwell's lip (`from_here`), he arrives as the picture is up (1.75 s, the dip's back fade ends at 1.65 s) and the line follows.
+- **The ghost schooner**: the payoff cutscene's ship sprite had `fade: 0.9`, so her sails showed the clouds and the painted beam through them as she faded in. She is drawn solid (`fade: 0`, no `until`): the scene's own fade from black dims all of it alike, and she sails clean off the right edge.
+- **The weight tube**: the reach that opens the little door is held for the whole line (`clip_seconds`, `ends_with_line`), so his hands stay on the door while he describes it (the tour's `tube-open` step error came from the 1.4 s reach).
+- **The window**: `WINDOW_SPOT` (352, 636) → (360, 616). Measured in a real click, `keeper_reach_up`'s hands sat about 17 units under the glass, on the stone sill; from y 616 (the floor's back edge there is 609) his fingertips are on the sash's foot (y 377), mid-glass, for the warning and the death alike.
+- **Key blue**: every keeper sheet `build_sprites.py` saves has the key's own navy recoloured to the darkest neighbouring outline (`advkit.sprites.no_key_blue`, moved from Follow the Water's script into advkit with a test); the sheets `build_clockwork.py` draws from them inherit it. Only those pixels change (checked sheet by sheet: alpha and every other pixel identical); the validator's 34 `key blue in the hero` warnings are gone.
+- **The lit hold**: he watches the lamp take on `keeper_watch_lit.png` (his side-on idle with the lens's amber pulled into the four pixels inside his outline on the side he faces it, `lens_lit()` in `build_clockwork.py`), held 3.4 s (was 2.4), and the cut to the payoff cutscene is a 0.9 s fade to black on a last watching step (`PAYOFF_FADE_STEP`), so he never turns to us under it.
+- **The book**: after the key, the shut book opens again and a leaf turns back to the rule on "the very rule that says where it's kept" (`KEY_TAIL`), instead of one shut frame held through the rest of the line.
+- **Not done here**: `build_intro.py` stops on its own seam check (a `residue` in the ship fill, `[341, 89, 428, 95]`) when `make.py art` runs; it reads none of the keeper's art and wrote nothing, so the shipped intro pictures are unchanged. Left for the intro's owner.
+
 ## Dec 25 2026: Halfmoon Ledge, polish round 4 fixes
 
 The independent Polish Lead (9.2 at 7aaa3e5, bar 9.6) found every round 3 find fixed, and new cheats by filming every deed at 200%: Commodore's leap through the lit reading lamp, Amos moonwalking out of its way, the fill poured from a can at his belt, an invisible "steaming" matchbox, a dark slab of a forearm on every leant reach, and smaller staging slips. Fixed (generator and art scripts only; no paid generation, no new takes):

@@ -46,7 +46,7 @@ from PIL import Image
 from scipy import ndimage
 
 __all__ = [
-    "load_rgb", "load_rgba", "save", "key_blue", "keyed", "soft_key", "despill", "warm_edges",
+    "load_rgb", "load_rgba", "save", "key_blue", "keyed", "soft_key", "despill", "warm_edges", "no_key_blue",
     "drop_ground_line", "strip_thin", "split_touching", "components", "rgba", "frames", "crop_to_content",
     "mirror", "outline", "shrink", "scale_to", "head_x", "feet_xy", "top_xy", "pole_x", "place", "cells",
     "align", "place_at", "paste", "grid", "loop", "save_sheet", "steps", "palette", "quantize", "pixelate", "snap_to_grid",
@@ -103,6 +103,30 @@ def despill(rgb, where, allowance=12):
     cap = np.maximum(a[..., 0], a[..., 1]) + allowance
     a[..., 2] = np.where(where, np.minimum(a[..., 2], cap), a[..., 2])
     return a
+
+def no_key_blue(cell, fallback=(24, 20, 30)):
+    """Recolour the opaque pixels left in the key's own blue (R and G under 6, B over 45: a keyed edge read as figure,
+    the validator's `key blue in the hero` lint) to the darkest opaque neighbour that isn't key blue (the figure's own
+    outline there), else `fallback`. Alpha and every other pixel are untouched, so anchors and hand points read off the
+    sheet stay put. Follow the Water's round 30 (`no_key_blue` in its build_sprites.py), shared since Halfmoon's polish
+    round 5. Returns a new RGBA array."""
+    c = np.array(cell, copy=True)
+    a = c.astype(int)
+    bad = (a[..., 3] > 0) & (a[..., 0] < 6) & (a[..., 1] < 6) & (a[..., 2] > 45)
+    if not bad.any():
+        return c
+    h, w = bad.shape
+    for y, x in zip(*np.nonzero(bad)):
+        best = None
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy, xx = y + dy, x + dx
+                if (dy or dx) and 0 <= yy < h and 0 <= xx < w and c[yy, xx, 3] > 0 and not bad[yy, xx]:
+                    v = int(a[yy, xx, :3].sum())
+                    if best is None or v < best[0]:
+                        best = (v, c[yy, xx, :3].copy())
+        c[y, x, :3] = best[1] if best is not None else fallback
+    return c
 
 def warm_edges(rgb, alpha, band=4):
     """Recolour blue-tinted pixels within `band` px of the transparent edge to a warm dark brown of the same

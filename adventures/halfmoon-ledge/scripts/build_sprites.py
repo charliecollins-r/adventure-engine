@@ -204,6 +204,13 @@ def swap_legs(cell, kind='contact'):
 
 
 def save(cells, name, **kw):
+    # polish round 5 (the reviewer: a cold rim of the key's own blue on his edges, 361 px on the idle sheet, 820 on the
+    # walk): every one of Amos's sheets is saved with its key-blue pixels recoloured to the neighbouring outline
+    # (advkit.sprites.no_key_blue); the sheets drawn from these (build_clockwork.py, build_pose_talk.py) inherit it
+    if name.startswith('keeper'):
+        clean = lambda c: S.no_key_blue(c)
+        cells = [[clean(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple)) \
+            else [clean(c) for c in cells]
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 

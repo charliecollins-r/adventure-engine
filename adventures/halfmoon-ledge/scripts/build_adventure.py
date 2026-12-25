@@ -191,6 +191,8 @@ character = {
         'book_snip': S('keeper_book_snip'), 'book_key': S('keeper_book_key'),
         # the gallery's own idle: the gale in his coat and beard (the view's character set; walks use `walk`)
         'in_gale': S('keeper_in_gale', talk='talk', walk='walk'),
+        # watching the lamp take (polish round 5): his side-on idle with the lens's amber on the side he faces it
+        'watch_lit': S('keeper_watch_lit'),
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 8, 'color': 'rgba(20,14,24,0.7)', 'opacity': 0.75, 'offset_y': -2},
@@ -267,7 +269,11 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_f
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
-WINDOW_SPOT = (352, 636)        # polish round 4 (the reviewer: from x 382 his hands were in front of the wall below the
+WINDOW_SPOT = (360, 616)        # polish round 5 (the reviewer's film: from (352, 636) his hands were about 17 units
+                                # under the glass, on the stone sill): measured in a real click, keeper_reach_up's
+                                # hands are 222 units over his feet, so from y 616 (the floor's back edge here is 609)
+                                # they sit on the sash's foot (y 377 in the painting), mid-glass (x 252-340).
+                                # polish round 4 (the reviewer: from x 382 his hands were in front of the wall below the
                                 # window's corner): left of the reading lamp, his raised hands (keeper_reach_up) on the
                                 # middle of the sash's foot. Before: right of the window, facing it (round 24: the sash
                                 # warning and death played on him; from (300, 630) under it he faced the wall), his
@@ -285,7 +291,9 @@ RISE = (354, 612)               # where he stands up from the chair, on the floo
 STOVE_FLANK = (306, 672)        # right of the stove, its top and the drying matchbox in view (polish round 1: at x 292
                                 # the stove's curved leg sat in his hand as he spoke to us, a grey horn)
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
-STAIR_ARRIVE = (762, 683)       # where he comes out at the foot of the spiral, coming down (polish round 4, the reviewer:
+STAIR_ARRIVE = (750, 683)       # polish round 5 (re-checked at 200%: from x 762 his cap's right edge just met the post,
+                                # a tangent): 12 units further left, a clear gap of wall between cap and post.
+                                # where he comes out at the foot of the spiral, coming down (polish round 4, the reviewer:
                                 # at STAIR_FOOT the spiral's centre post, x 795-805, rose straight out of his cap): left
                                 # of the post, his cap clear of it, on the floor's strip in front of the barrel
 HATCH_FRONT = (372, 700)        # the lamp room: stepped off the hatch at its right edge, left of the pedestal and clear
@@ -340,7 +348,10 @@ def WATCH_STEP_IN(then=()):
     """Into the watch room off the spiral: he comes up at the stairwell's lip and steps out onto the clear boards as the
     picture comes up, his first look round said once he is there (polish round 1: the line played over black and he
     stood mid-room, nowhere near the stair he came by)."""
-    return TRAVERSE([WATCH_ARRIVE], 1.2, 'walk', facing='left', then=[SET_CHAR(facing='down'), *then])
+    # polish round 5: from_here (a one-point path is no walk: he popped to WATCH_ARRIVE in the black and his line came
+    # over it); walked from the stairwell's lip, he arrives after the picture is up (the dip's back fade ends 1.65 s
+    # in, the walk 1.75 s)
+    return TRAVERSE([WATCH_ARRIVE], 1.2, 'walk', from_here=True, facing='left', then=[SET_CHAR(facing='down'), *then])
 def UP_STAIRS():
     """The keeper's room → the watch room: up the two lowest treads, then the dip."""
     return [*SFX('stair_climb'),
@@ -441,10 +452,18 @@ LIGHT = [REM('dry_matches'), SF('flame_lit'), SCORE('lamp_lit', 3), *SFX('lamp_l
 # the light working: the flash, the lens turning, the schooner going about in the pane (RUN_OFF, 4.2 s)
 # polish round 1 (the reviewer: about 13 s wordless from the match to the card, 4.2 s of it him frozen): the lamp takes
 # and the ship goes about in 2.4 s, then the cut; the cutscene ends as she leaves the frame (card within 9 s of the click)
-PAYOFF_HOLD = 2.4
+PAYOFF_HOLD = 3.4    # polish round 5 (the reviewer: the best frame in the game held about 3 s, then a hard cut): a second
+                     # longer, and the cut is now a 0.9 s fade to black (PAYOFF_END)
 PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF()]
 # then the opening's own shot answered (setting.cutscenes.lamp_lit), then the card
-PAYOFF_END = [CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD]
+# polish round 5: the fade to black runs on a last step of the hold (him still watching the lens in it; as the pose's
+# `then` he turned to us under the fade), the cutscene starting as the black lands, as the step ends
+PAYOFF_FADE = 1.0
+HAVE_PAYOFF_SCENE = have('backgrounds/intro_sea_lit.webp')
+PAYOFF_END = [] if HAVE_PAYOFF_SCENE else [WIN_CARD]
+PAYOFF_FADE_STEP = ([{'sprite_set': 'watch_lit', 'seconds': PAYOFF_FADE,
+                      'effects': FADE([CUTSCENE('lamp_lit', then=[WIN_CARD])], seconds=0.9, hold=0.4, back=0.4)}]
+                    if HAVE_PAYOFF_SCENE else [])
 # Round 24 (the panel: a click during the strike, the payoff or the cutscene was answered: the log walked him away
 # from the lit lamp mid-payoff and "Granite..." played over the flash; on the lit-first branch the floor and hatch
 # lines played over the winding): the whole climax is one locked moment (`sequence` with `lock_input`, the
@@ -459,7 +478,10 @@ def CLIMAX_OF(first, effects):
     return SEQ(BEAT({'type': 'play_pose', 'facing': 'left', 'then': PAYOFF_END, 'steps': [
         # polish round 4 (the reviewer: the bare reach held after the flame took was two raised empty hands meaning
         # nothing): he stands back from the lens and watches it take (his idle, facing it)
-        *first, {'sprite_set': 'idle', 'seconds': PAYOFF_HOLD, 'effects': list(effects)}]}), in_view=False, locked=True)
+        # polish round 5: in the lens's light (watch_lit: the amber on his lens side), held longer, then a fade to
+        # black into the cutscene instead of a hard cut
+        *first, {'sprite_set': 'watch_lit', 'seconds': PAYOFF_HOLD, 'effects': list(effects)}, *PAYOFF_FADE_STEP]}),
+               in_view=False, locked=True)
 # polish round 3 (the reviewer: the lamp flared up from a match held at his chest, 30 game pixels short of the burner):
 # two beats, the match struck at his chest (`strike`), then leant into the lens's open door with it lit at the wick
 # (`reach_in_match`, build_clockwork.py: the strike frame's own match carried out on the trim's lean), and the flame
@@ -534,7 +556,14 @@ def KEY_POSE():
     return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': [
         {'sprite_set': 'book_open', 'seconds': OPEN_FOR}, snip,
         {'sprite_set': 'book_key', 'seconds': 1.8, 'effects': [ADD('oil_key')]},
-        {'sprite_set': 'book_shut', 'seconds': round(max(0.6, total - KEY_AT - 1.8), 2)}]}
+        *KEY_TAIL(round(max(0.6, total - KEY_AT - 1.8), 2))]}
+def KEY_TAIL(tail):
+    """Polish round 5 (the reviewer: the shut book held still through the rest of the line): the book shut on the key,
+    then opened again and a leaf turned back to the rule on "the very rule that says where it's kept"."""
+    if tail < 2.6:
+        return [{'sprite_set': 'book_shut', 'seconds': tail}]
+    return [{'sprite_set': 'book_shut', 'seconds': 1.2}, {'sprite_set': 'book_open', 'seconds': 0.6},
+            {'sprite_set': 'book_flick', 'seconds': 0.4}, {'sprite_set': 'book_open', 'seconds': round(tail - 2.2, 2)}]
 FISH_HOLD = 1.6                                  # the crank held up in his fist at the end of the fishing
 FISH_UP = 0.9                                     # the crank on the hook, coming out of the tube door
 def fishing():
@@ -942,7 +971,8 @@ down = [
                             # up and back, clear of the wick box and the notice (round 19: he stood over both),
                             # then the line to us (polish round 4, the reviewer: it was said side-on as he walked off)
                             then=[ADD('oil_can_full'),
-                                  TRAVERSE([STEP_BACK], 1.0, 'walk', then=[SET_CHAR(facing='down'),
+                                  # polish round 5: from_here (a one-point path is no walk: he popped there)
+                                  TRAVERSE([STEP_BACK], None, 'walk', from_here=True, then=[SET_CHAR(facing='down'),
                                                                            SAY("A full can. Enough to burn till sunrise.")])])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
@@ -1226,7 +1256,9 @@ mid = [
         I('hand', SAY(TUBE_EMPTY), [F('crank_found')]),
         I('hand', SAY(CRANK_DOWN), [F('tube_open')]),
         # round 22 (the Director): his hand stays on the door through the line, not back at his side before it
-        I('hand', [REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=DEED_HOLD), SAY(TUBE_OPENS)]),
+        # polish round 5 (the reviewer: a 1.4 s reach, then idle under the line): held for the whole line
+        I('hand', [REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=clip_seconds(TUBE_OPENS),
+                         with_line=True), SAY(TUBE_OPENS)]),
         # fishing (round 21, the Director: he lifted his hands a second, then stood idle through the line): the hook
         # lowered down the tube on its twine and drawn up hand over hand for the whole line, the crank landing in his
         # fist on its last words; a skip of the line ends it there with the crank his (ends_with_line)
@@ -1775,7 +1807,10 @@ def payoff_cutscene():
     a = INTRO_ART['schooner_lit']
     ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
             'frame_rate': 0, 'scale': 2.0, 'at': a['at'], 'bob': {'amount': 2, 'period': 2.4},
-            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 4.4, 'delay': 0.4}, 'until': 4.3, 'fade': 0.9}
+            # polish round 5 (the reviewer: her own 0.9 s fade-in showed the clouds and the painted beam through her
+            # sails, a ghost ship): solid from the first frame (the scene's fade up from black dims all of it alike),
+            # and no fade out either: she sails clean off the right edge (her bow past x 1020 by 4.8 s)
+            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 4.4, 'delay': 0.4}, 'fade': 0}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
                           # the same file the game's music turns to on lamp_lit, so it carries on into the card
