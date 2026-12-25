@@ -106,8 +106,8 @@
     "columns": 1,
     "anchor": [
       [
-        44,
-        15
+        46,
+        17
       ]
     ]
   },
@@ -119,8 +119,8 @@
     "columns": 1,
     "anchor": [
       [
-        44,
-        15
+        46,
+        17
       ]
     ]
   },
@@ -132,7 +132,7 @@
     "columns": 1,
     "anchor": [
       [
-        27,
+        28,
         13
       ]
     ]
@@ -145,7 +145,7 @@
     "columns": 1,
     "anchor": [
       [
-        13,
+        14,
         14
       ]
     ]
@@ -158,8 +158,47 @@
     "columns": 1,
     "anchor": [
       [
-        50,
-        15
+        52,
+        17
+      ]
+    ]
+  },
+  "nell_kneel_ocote_r": {
+    "file": "sprites/nell_kneel_ocote_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        66,
+        17
+      ]
+    ]
+  },
+  "nell_kneel_ocote_lit_r": {
+    "file": "sprites/nell_kneel_ocote_lit_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        66,
+        17
+      ]
+    ]
+  },
+  "nell_kneel_leaves_r": {
+    "file": "sprites/nell_kneel_leaves_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        62,
+        17
       ]
     ]
   },
@@ -249,7 +288,7 @@
     "columns": 1,
     "anchor": [
       [
-        32,
+        34,
         40
       ]
     ]
@@ -275,7 +314,7 @@
     "columns": 1,
     "anchor": [
       [
-        23,
+        25,
         22
       ]
     ]
@@ -314,8 +353,8 @@
     "columns": 1,
     "anchor": [
       [
-        15,
-        11
+        18,
+        13
       ]
     ]
   },
@@ -348,39 +387,39 @@
     "columns": 1,
     "anchor": [
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ],
       [
-        26,
+        28,
         22
       ]
     ]
@@ -468,12 +507,12 @@
     "columns": 1,
     "anchor": [
       [
-        22,
-        12
+        25,
+        14
       ],
       [
-        19,
-        12
+        22,
+        14
       ]
     ]
   },
