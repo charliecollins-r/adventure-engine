@@ -770,8 +770,8 @@
         {
           "kind": "drift",
           "region": {
-            "x": 190,
-            "y": 393,
+            "x": 172,
+            "y": 390,
             "width": 30,
             "height": 62
           },
@@ -802,8 +802,8 @@
         {
           "kind": "sparks",
           "region": {
-            "x": 194,
-            "y": 451,
+            "x": 176,
+            "y": 448,
             "width": 20,
             "height": 6
           },
@@ -1525,6 +1525,7 @@
         "w_shelf",
         "book",
         "weight_tube",
+        "book_gap",
         "tube_shut",
         "tube_open",
         "twine",
@@ -1538,7 +1539,7 @@
         "crate_moth"
       ],
       "character": {
-        "x": 480,
+        "x": 388,
         "y": 652,
         "facing": "down",
         "sprite_set": "idle"
@@ -2059,7 +2060,7 @@
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 372,
+        "x": 452,
         "y": 700,
         "facing": "down",
         "sprite_set": "idle"
@@ -5927,7 +5928,7 @@
         "y": 640,
         "facing": "up"
       },
-      "look_range": 150
+      "look_range": 60
     },
     {
       "id": "shelf",
@@ -7624,9 +7625,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 652]
+                        [388, 652]
                       ],
-                      "seconds": 1.2,
+                      "seconds": 1.9,
                       "sprite_set": "walk",
                       "from_here": true,
                       "facing": "left",
@@ -7880,8 +7881,8 @@
       "name": "Kipper warming",
       "description": "Kipper warming.",
       "position": {
-        "x": 204,
-        "y": 459
+        "x": 186,
+        "y": 456
       },
       "size": {
         "width": 10,
@@ -7892,9 +7893,9 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/prop_kipper.png",
-        "frame_width": 12,
-        "frame_height": 11,
+        "file": "sprites/prop_kipper_flat.png",
+        "frame_width": 14,
+        "frame_height": 5,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9547,18 +9548,18 @@
                         },
                         {
                           "sprite_set": "watch_lit",
-                          "seconds": 1.0,
+                          "seconds": 0.5,
                           "effects": [
                             {
                               "type": "visual_cue",
                               "cue": "fade_to_black",
-                              "seconds": 0.9,
-                              "hold": 0.4,
-                              "fade_back": 0.4
+                              "seconds": 0.4,
+                              "hold": 0.2,
+                              "fade_back": 0.3
                             },
                             {
                               "type": "delay_then",
-                              "seconds": 1.0,
+                              "seconds": 0.5,
                               "effects": [
                                 {
                                   "type": "play_cutscene",
@@ -9966,7 +9967,7 @@
         "y": 676,
         "facing": "up"
       },
-      "look_range": 60
+      "look_range": 24
     },
     {
       "id": "sea_window",
@@ -10402,9 +10403,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 652]
+                        [388, 652]
                       ],
-                      "seconds": 1.2,
+                      "seconds": 1.9,
                       "sprite_set": "walk",
                       "from_here": true,
                       "facing": "left",
@@ -10688,18 +10689,18 @@
                             },
                             {
                               "sprite_set": "watch_lit",
-                              "seconds": 1.0,
+                              "seconds": 0.5,
                               "effects": [
                                 {
                                   "type": "visual_cue",
                                   "cue": "fade_to_black",
-                                  "seconds": 0.9,
-                                  "hold": 0.4,
-                                  "fade_back": 0.4
+                                  "seconds": 0.4,
+                                  "hold": 0.2,
+                                  "fade_back": 0.3
                                 },
                                 {
                                   "type": "delay_then",
-                                  "seconds": 1.0,
+                                  "seconds": 0.5,
                                   "effects": [
                                     {
                                       "type": "play_cutscene",
@@ -10790,7 +10791,7 @@
                   "steps": [
                     {
                       "sprite_set": "wind",
-                      "seconds": 6.1,
+                      "seconds": 3.0,
                       "sound": "audio/clock_wind.mp3"
                     }
                   ],
@@ -10805,14 +10806,13 @@
                       "type": "add_score",
                       "id": "wound",
                       "points": 1
+                    },
+                    {
+                      "type": "message",
+                      "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+                      "voice": "audio/voice/amos_310.mp3"
                     }
-                  ],
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
-                  "voice": "audio/voice/amos_310.mp3"
+                  ]
                 }
               ]
             }
@@ -11710,7 +11710,7 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 372,
+                        "x": 452,
                         "y": 700
                       },
                       "walk_in": false
@@ -12084,6 +12084,9 @@
                   "sprite_set": "book_open",
                   "seconds": 0.7
                 }
+              ],
+              "also": [
+                "book_gap"
               ]
             },
             {
@@ -12118,6 +12121,9 @@
               "type": "play_pose",
               "facing": "right",
               "ends_with_line": true,
+              "also": [
+                "book_gap"
+              ],
               "steps": [
                 {
                   "sprite_set": "book_open",
@@ -12464,6 +12470,43 @@
         "facing": "right"
       },
       "look_range": 150
+    },
+    {
+      "id": "book_gap",
+      "name": "The gap on the shelf",
+      "description": "The gap on the shelf.",
+      "position": {
+        "x": 404,
+        "y": 475
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_book_gap.png",
+        "frame_width": 16,
+        "frame_height": 21,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "tube_shut",

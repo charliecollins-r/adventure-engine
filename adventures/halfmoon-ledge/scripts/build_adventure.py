@@ -296,7 +296,10 @@ STAIR_ARRIVE = (750, 683)       # polish round 5 (re-checked at 200%: from x 762
                                 # where he comes out at the foot of the spiral, coming down (polish round 4, the reviewer:
                                 # at STAIR_FOOT the spiral's centre post, x 795-805, rose straight out of his cap): left
                                 # of the post, his cap clear of it, on the floor's strip in front of the barrel
-HATCH_FRONT = (372, 700)        # the lamp room: stepped off the hatch at its right edge, left of the pedestal and clear
+HATCH_FRONT = (452, 700)        # polish round 6 (the reviewer: at x 372 his shins stood over the hatch's glow, as if
+                                # teetering on its lip; the lamp Look is played from here): past the hatch's right
+                                # corner, his legs on plain boards; before that (372, 700):
+                                # the lamp room: stepped off the hatch at its right edge, left of the pedestal and clear
                                 # of the clockwork (round 20 put him right of the pedestal, about 450 px from the hatch
                                 # he climbed; at x 470 he stood on the pedestal's axis)
 LAMP_SPOT = tuple(KEEPER['pour_spot'])   # (574, 575), from build_sprites.py (the pour's spout drawn to the font from here)          # at the lens's open door's edge, facing the burner: the match's flame (40 units ahead of
@@ -305,7 +308,10 @@ LAMP_SPOT = tuple(KEEPER['pour_spot'])   # (574, 575), from build_sprites.py (th
 GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
 WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, where he walks to for the stairs
-WATCH_ARRIVE = (480, 652)       # the watch room: where he comes out of the dip, on the clear boards between the desk
+WATCH_ARRIVE = (388, 652)       # polish round 6 (the reviewer: at x 480 he stood on the oil can his first line
+                                # names, its box behind his legs): left of the can, which shows beside him as he names
+                                # it; before that (480, 652):
+                                # the watch room: where he comes out of the dip, on the clear boards between the desk
                                 # and the chimney crate (round 11: at WATCH_FOOT his body hid half the crate and the
                                 # moth batting at its chimneys)
 WATCH_MID = (420, 640)          # the watch room's middle, the window and the barometer in view
@@ -350,8 +356,8 @@ def WATCH_STEP_IN(then=()):
     stood mid-room, nowhere near the stair he came by)."""
     # polish round 5: from_here (a one-point path is no walk: he popped to WATCH_ARRIVE in the black and his line came
     # over it); walked from the stairwell's lip, he arrives after the picture is up (the dip's back fade ends 1.65 s
-    # in, the walk 1.75 s)
-    return TRAVERSE([WATCH_ARRIVE], 1.2, 'walk', from_here=True, facing='left', then=[SET_CHAR(facing='down'), *then])
+    # in, the walk 1.75 s; 2.45 s since polish round 6, from further off)
+    return TRAVERSE([WATCH_ARRIVE], 1.9, 'walk', from_here=True, facing='left', then=[SET_CHAR(facing='down'), *then])
 def UP_STAIRS():
     """The keeper's room → the watch room: up the two lowest treads, then the dip."""
     return [*SFX('stair_climb'),
@@ -458,11 +464,12 @@ PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_
 # then the opening's own shot answered (setting.cutscenes.lamp_lit), then the card
 # polish round 5: the fade to black runs on a last step of the hold (him still watching the lens in it; as the pose's
 # `then` he turned to us under the fade), the cutscene starting as the black lands, as the step ends
-PAYOFF_FADE = 1.0
+PAYOFF_FADE = 0.5    # polish round 6 (the reviewer: a second of full black before the payoff shot): a 0.4 s dip, the
+                     # cutscene coming up out of it (a room can't dissolve into a cutscene)
 HAVE_PAYOFF_SCENE = have('backgrounds/intro_sea_lit.webp')
 PAYOFF_END = [] if HAVE_PAYOFF_SCENE else [WIN_CARD]
 PAYOFF_FADE_STEP = ([{'sprite_set': 'watch_lit', 'seconds': PAYOFF_FADE,
-                      'effects': FADE([CUTSCENE('lamp_lit', then=[WIN_CARD])], seconds=0.9, hold=0.4, back=0.4)}]
+                      'effects': FADE([CUTSCENE('lamp_lit', then=[WIN_CARD])], seconds=0.4, hold=0.2, back=0.3)}]
                     if HAVE_PAYOFF_SCENE else [])
 # Round 24 (the panel: a click during the strike, the payoff or the cutscene was answered: the log walked him away
 # from the lit lamp mid-payoff and "Granite..." played over the flash; on the lit-first branch the floor and hatch
@@ -527,8 +534,9 @@ WIND = [REM('winding_crank'), SF('clock_seen'),
         IF([F('flame_lit')],
            [CLIMAX_OF({'sprite_set': 'wind', 'seconds': WIND_TURNS, **({'sound': WIND_SOUND} if WIND_SOUND else {})},
                       [*WOUND, *PAYOFF])],
-           [POSE('wind', max(WIND_TURNS, clip_seconds(WIND_LINE)), facing='left', sound=WIND_SOUND, then=WOUND,
-                 with_line=True), SAY(WIND_LINE)])]
+           # polish round 6 (the reviewer: "Ninety turns, and she ticks" was said on the crank's first turn): he winds,
+           # and says it once it's wound
+           [POSE('wind', WIND_TURNS, facing='left', sound=WIND_SOUND, then=[*WOUND, SAY(WIND_LINE)])])]
 def THUMBING(total):
     """The green book taken down and thumbed through for its line (polish round 2: one shut frame held 8 s): shut, then
     open, a leaf lifted under his thumb now and then, ending with the line."""
@@ -539,7 +547,10 @@ def THUMBING(total):
             if secs > 0:
                 steps.append({'sprite_set': name, 'seconds': secs})
                 t += secs
-    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': steps}
+    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': steps, 'also': BOOK_OUT}
+# polish round 6 (the reviewer: the painted green spine stayed on the shelf beside the open book in his hands): while
+# a book pose plays, the shelf shows its gap (build_clockwork.py book_gap), and the book is back on it as the pose ends
+BOOK_OUT = ['book_gap']
 # the key found (polish round 3, the reviewer: the book only flapped open and shut and the key just arrived in Items):
 # the book open on "Page fourteen", the scissors' points in the pasted fold with a snip, the brass key lying in the
 # slit page on "a brass key" (3.5 s into the take: its pauses, ffmpeg silencedetect), given then, and the book shut for
@@ -553,7 +564,7 @@ def KEY_POSE():
     snip = {'sprite_set': 'book_snip', 'seconds': round(KEY_AT - OPEN_FOR, 2)}
     if have('audio/snip.mp3'):
         snip['sound'] = 'audio/snip.mp3'
-    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': [
+    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'also': BOOK_OUT, 'steps': [
         {'sprite_set': 'book_open', 'seconds': OPEN_FOR}, snip,
         {'sprite_set': 'book_key', 'seconds': 1.8, 'effects': [ADD('oil_key')]},
         *KEY_TAIL(round(max(0.6, total - KEY_AT - 1.8), 2))]}
@@ -756,6 +767,7 @@ _, HOOK_AT = AT('prop_lantern_hook')
 HOOK_LIT_SHEET, HOOK_LIT_AT = AT('prop_lantern_hook_lit')
 _, TWINE_AT = AT('prop_twine')
 BOOKS_SHEET, BOOKS_AT = AT('prop_shelf_books')
+GAP_SHEET, GAP_AT = AT('prop_book_gap')         # the shelf's dark back where the green book stands (polish round 6)
 HOOK_LOOK = "My lantern hook. An iron S on a nail, bent like a fish hook."
 HOOK_TAKE = "Off its nail. A good hook, with nothing to hang from it."
 TWINE_LOOK = "The twine the chimneys came tied in, hung on a nail."
@@ -796,7 +808,9 @@ SCISSORS_SPOT = reach_spot((SCISSORS_AT[0] + 11, SCISSORS_AT[1] - 4), 'right')
 PLATE_SPOT = reach_spot((KEEPER['plate_box'][0] * 2 + 52, KEEPER['plate_box'][1] * 8 / 3 + 22), 'right')   # the kipper
 # the kipper warming on the stove top, left of where the matchbox dries (polish round 1: it warmed with nothing on the
 # stove and no hand near it): laid there with his reach, steam off it while it spits, taken back up warm
-KIPPER_STOVE_AT = U2(102, 172)   # under his hands from MATCHES_SPOT (polish round 2: they stopped a hand short of it)
+KIPPER_STOVE_AT = U2(93, 171)    # flat on the back hot plate (its ring x 77-101, rows 166-172), left of the matchbox
+                                 # (x 100-112) so both can be on the iron at once; polish round 6 (the reviewer: at
+                                 # (102, 172) the slanted dish kipper stood on its tail at the top's back edge)
 WARMING = "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
 HOT_STOVE = "Hot. I knew it was hot. I touched it anyway."
 STAND_MATCHES = "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
@@ -989,7 +1003,7 @@ down = [
     prop('shelf_books', 'Books on the shelf', *BOOKS_AT.values(), BOOKS_SHEET, layer='floor'),
     prop('plate_empty', 'The empty plate', *U2(273, 158), S('prop_plate_empty', pass_through=True, filter='none'), visible=False),
     prop('kipper_in_dish', 'Kipper in the dish', *U2(154, 209), S('prop_kipper', pass_through=True), visible=False),
-    prop('kipper_on_stove', 'Kipper warming', *KIPPER_STOVE_AT, S('prop_kipper', pass_through=True), visible=False),
+    prop('kipper_on_stove', 'Kipper warming', *KIPPER_STOVE_AT, S('prop_kipper_flat', pass_through=True), visible=False),
     prop('matches_wet_prop', 'Wet matches', *MATCHBOX_AT, S('prop_wet_matches', pass_through=True), visible=False),
     prop('matches_prop', 'Dry matches', *MATCHBOX_AT, S('prop_matches', pass_through=True), visible=False),
     prop('padlock_prop', 'Padlock', *U2(351, 214), S('prop_padlock', pass_through=True)),
@@ -1107,7 +1121,8 @@ up = [
         I('hand', ASIDE("Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the "
                         "Board wrote back to ask what sort.", 'b_log')),
         U('dry_matches', SAY("Not the log. The Board would want to know who burned it, and I'd have to write it in.")),
-    ], walk_to=(*SHELF_SPOT, 'up'), look_range=60),    # read at the shelf, never stopped over the hatch
+    ], walk_to=(*SHELF_SPOT, 'up'), look_range=24),    # read at the shelf, never stopped over the hatch (polish round
+                                                        # 6: from 60 the walk stopped at the hatch's glowing corner)
     obj('sea_window', 'Window', 'The lantern glass, and the sea beyond it.', *U2(26, 30), 104, 288, [
         I('look', SAY("The beam's on the water, sweeping. Out past the ledge she's going about, hard to port."),
           [F('lamp_lit')]),
@@ -1265,6 +1280,8 @@ mid = [
         U('hook_line', [REM('hook_line'), SF('tube_open'), *SFX('tube_door'), FISHING, SAY(FISHED)],
           [NF('crank_found')]),
     ], walk_to=(*TUBE_SPOT, 'right'), look_range=150),
+    # the green book's gap on the shelf, shown only while he holds it (every book pose's `also`, BOOK_OUT)
+    prop('book_gap', 'The gap on the shelf', *GAP_AT.values(), GAP_SHEET, layer='floor', visible=False),
     prop('tube_shut', 'The weight tube', *TUBE_AT.values(), {**TUBE_SHEET, 'sequence': [0]}, layer='floor',
          visible_when=[NF('tube_open')]),
     prop('tube_open', 'The weight tube, its door open', *TUBE_AT.values(), {**TUBE_SHEET, 'sequence': [1]},
@@ -1327,6 +1344,11 @@ out = [
 for o in down:
     if o['id'] in ('matches_spot', 'plate', 'oil_tap', 'ledger', 'notice', 'dish'):
         o['look_range'] = 150
+    # polish round 6 (the reviewer: at the table and shelf Looks the reading lamp's chimney stood on his cap): the notice
+    # looked at from 150 away left him at about x 430, under the lamp, wherever the next Looks found him; from 60 he
+    # stops right of it, the chimney clear of his head
+    if o['id'] == 'notice':
+        o['look_range'] = 60
 objects = down + up + mid + out
 
 # What the player will try with each item on each thing, in Amos's words (first match wins: these go after the

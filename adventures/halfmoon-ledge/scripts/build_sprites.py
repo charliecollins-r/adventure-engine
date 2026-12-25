@@ -556,7 +556,8 @@ def small(name, cells_wide=None, cells_high=None, rotate=0):
 # tray, and a thin red side under it; wet: darker and bluer). Read off the icons it came out a smudge. Round 22 (the
 # Director): it was drawn standing on its side, five pixels tall, and read as a block propped on the stove; now flat.
 PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
-       's': (196, 202, 210), 'S': (112, 118, 132), 'b': (176, 130, 44), 'B': (110, 74, 26), 'h': (250, 238, 176)}
+       's': (196, 202, 210), 'S': (112, 118, 132), 'b': (176, 130, 44), 'B': (110, 74, 26), 'h': (250, 238, 176),
+       'K': (208, 156, 96), 'Q': (172, 114, 52), 'q': (118, 70, 24)}   # the kipper: lit back, gold, shaded belly
 def pix(rows, wet=False):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
     for y, r in enumerate(rows):
@@ -608,6 +609,14 @@ PADLOCK_OPEN = ['...kkkkk...',              # the shackle up out of the body, it
                 'kbbbbkbbbBk',
                 'kBBBBBBBBBk',
                 '.kkkkkkkkk.']
+# the kipper laid flat on the stove's hot plate (polish round 6, the reviewer: the dish's kipper, drawn at a slant,
+# stood on its tail at the stove top's back edge with half of it over the wall): a smoked herring lying on its side,
+# seen from a little above, its head to the left with an eye, its golden back lit, its belly shaded, the tail forked
+KIPPER_FLAT = ['..kkkkkkkkk.kk',
+               '.kQKKKKKKKQkQk',
+               'kQkKKKKKKQQQQk',
+               '.kqqqqqqqqqkqk',
+               '..kkkkkkkkk.kk']
 SCISSORS = ['.kk........',
             'k..kS......',
             '.kkkSsssss.',
@@ -672,6 +681,7 @@ PROPS = {'prop_scissors': pix(SCISSORS),                                # lying 
          'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
          'prop_padlock': pix(PADLOCK), 'prop_padlock_open': pix(PADLOCK_OPEN),
          'prop_kipper': small('kipper', cells_wide=12),                     # in the cat's dish by the stove
+         'prop_kipper_flat': pix(KIPPER_FLAT),                              # laid flat on the stove's hot plate
          'prop_matches': pix(MATCHBOX), 'prop_wet_matches': pix(MATCHBOX, wet=True),
          'prop_plate_empty': empty_plate()}
 for name, img in PROPS.items():

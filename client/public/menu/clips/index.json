@@ -254,7 +254,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"right\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        { \"sprite_set\": \"book_open\", \"seconds\": 0.4 },\n        {\n          \"sprite_set\": \"book_snip\",\n          \"seconds\": 3.1,\n          \"sound\": \"audio/snip.mp3\"\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"right\",\n      \"ends_with_line\": true,\n      \"also\": [\"book_gap\"],\n      \"steps\": [\n        { \"sprite_set\": \"book_open\", \"seconds\": 0.4 },\n        {\n          \"sprite_set\": \"book_snip\",\n          \"seconds\": 3.1,\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Watch Room"
       },

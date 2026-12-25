@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: Halfmoon Ledge, polish round 6 fixes
+
+The independent Polish Lead (9.4 at 268585d, bar 9.6) passed every round-5 fix and filmed what was left at 200%: continuity and staging. Fixed in the generator, the art scripts and one shared player file (no Gemini, no ElevenLabs, no voiced line reworded):
+
+- **The green Instructions on the shelf while he held them**: the book is painted into the watch room's bookcase, so it stayed there beside the open copy in his hands. `build_clockwork.py` `book_gap()` draws the shelf's dark back where it stands (each row the back wall's own pixels from the empty run of shelf left of the brown books, the shadow under the top board, the case's inner corner, the shelf's front edge; the green fringe on the brown book's edge darkened), and every book pose (the thumbing and the key) shows it with `play_pose.also`, so the book is back on the shelf as the pose ends; the tour's `book-in-hand` expects `book_gap`.
+- **The kipper on its tail**: the stove used the dish's slanted kipper at (102, 172), standing on the top's back edge with half of it over the wall. It is `prop_kipper_flat.png` now (drawn pixel by pixel in `build_sprites.py`: on its side, head and eye, gold back, shaded belly, forked tail), on the back hot plate at (93, 171), left of the matchbox so both fit; the steam and the spitting specks (already there since polish rounds 1 and 3, now over it) were filmed rising.
+- **The opening's band pumping the sea** (shared engine, `IntroCinematic.tsx`): the caption backing faded out and in with every line, so the bottom third of each shot dimmed and lifted four times in 25 s. It now holds between a scene's lines when the next line's `pause` is 2.5 s or less (`bandHoldsTo()`, `BAND_HOLD_GAP`), only the words fading; it fades after a scene's last line, before a longer pause and for cards. Measured over Halfmoon's opening at 0.5 s steps, the bottom third's brightness holds steady through each scene. Docs: TECHNICAL_DEEP_DIVE (EndScreen/IntroCinematic paragraph), ADVENTURE_SCHEMA (IntroLine `pause`); test in `IntroCinematic.test.ts`.
+- **The book's close-ups**: the pages are cream leaves with grey rows of print (they were grey with four dots each, dominoes), the snip has his far fist up at the book's corner round the scissors' bows with the blades laid across the page to the fold (they floated with both hands under the book), and the key is a saturated brass (it was brown and grey).
+- **The watch room's arrival on the oil can**: `WATCH_ARRIVE` (480, 652) → (388, 652), left of the can, which shows beside him as he names it (the walk 1.9 s, from further off); the tour's `watch-room-arrive` expects him there.
+- **The fill**: `keeper_pour_in.png`'s can is tipped spout-down (`tipped()`: each column dropped in whole pixels toward the spout, a shear that keeps its pixels; his arms raised 4 px onto the handle) with a three-pixel amber stream from the lip into the font's filler. The spout still crosses in front of the lens frame's upright to reach the open door (he can't stand nearer: the pedestal), its tip inside the door.
+- **The lamp room's hatch**: `HATCH_FRONT` (372, 700) → (452, 700), past the hatch's right corner, his legs on plain boards, not over the glow (the lamp's Look is played from there); the log's Look walks to within 24 of the shelf spot (from 60 it stopped at the hatch's glowing corner).
+- **"Ninety turns, and she ticks"** is said after the 3 s winding (the pose's `then`), not on the crank's first turn.
+- **The payoff's dip**: a room can't dissolve into a cutscene, so the dip to black is 0.4 s (was 0.9 s and a 0.4 s hold), the cutscene coming up out of it.
+- **The reading lamp on his cap**: the notice's Look walked him to 150 from its spot, about x 430, under the lamp, where the route's next Looks (the shelf, the table) found him; from 60 he stops right of it, the chimney clear.
+
+Checks: make.py check --strict, the proof (8,257 states, 0 soft-locked), the validator `--showcase --strict` (0 warnings), the tour, `play.cjs --mouse` to the win, intro.cjs on Halfmoon, Follow the Water and Blackmarsh.
+
 ## Dec 25 2026: Halfmoon Ledge, polish round 5 fixes
 
 The independent Polish Lead (9.3 at 5330885, bar 9.6) found round 4's cheats mostly gone and filmed new ones at 200%. Fixed in the generator and the art scripts (no Gemini, no ElevenLabs, no voiced line reworded):
