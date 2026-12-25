@@ -8,6 +8,28 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: The Wreck of the Marguerite, polish round 2 fixes, and `show_object` `at_hero`
+
+The Polish Lead alone (9.1 at 61223c6, bar 9.6) found a taken pouch and envelope still in the open safe, Sully's lift of the charge a hard cut, the MARCHAND strikes swinging at open water, the charge's warning ("knocks my glove away hard enough to spin me round, and jabs a finger at the charge, then at me") over one still pointing frame, a charge that read as a furry creature, a standing reach in socks on tiptoe, the log page taken at the ship's wheel, cool sprites in the orange dusk at the stern, and a lower list. Fixed in `scripts/build_adventure.py` and the art scripts (all in code but one picture):
+
+- The safe: `build_overlays.py` `safe_items()` takes the pouch and the envelope off the open safe's picture into their own sprites (`safe_pouch`, `safe_envelope`), each gone once taken (`visible_when` on `oilskin_taken`/`locket_taken`); the middle shelf's pair emptied.
+- The strikes land on her iron: a new side sheet seen from behind, `ida_strike_back_up/mid/hit` (one Gemini call, first try, $0.067, `scripts/prompts/ida_strike_back.txt`, with the stern painting, Ida's sheet and the old strike sheet attached), read by `build_sprites.py` at her idle back's helmet size. She stands at the hull (`STERN_STRIKE` (470, 570), facing up) for the afternoon's two taps (`TWO_TAPS`, which replaces the retired kneeling `ida_hammer`) and for every dot and dash of MARCHAND; bubbles off her crown as she speaks (`build_talk.py`).
+- The charge warning played as said: Sully's stern sheet is seven frames drawn in code (`build_reactions.py`): he stands, turns his arm out at her glove (the knock), points up and over at the charge, back at her, and kneels again (`knock`, timed to the line); she reels round once (`ida_spin`: her recoil, then her own idle rows) in `SULLY_KNOCK`.
+- The lift played: he stands, reaches up to the charge, holds its crate at his chest (frame 6), then points while it rises off out of the frame from his hands (`CHARGE_HELD`, `CHARGE_UP`, beats on the line's marks); his box stays on the sand under the pointing frame.
+- The charge is a crate of gelignite drawn in code (`prop_charge`: four paper-capped red sticks with a brass cap and a firing wire), not the icon read small, which read as a creature.
+- The standing reach has her boots under her cuffs (`booted()`: the sock rows cleared, the boots of her idle back frame laid under the legs); "I lift my glove" plays it (both gloves raised) instead of `grab_high`, which read as a level point at Sully's chest.
+- Dusk at the stern: sprites take a warm filter while the room is gold (`DUSK_SPRITES` on the dusk lighting variants), and the rays a touch thinner.
+- The log page: the review's still was a tour artifact (an `on_expect` stop runs the steps without a click, so she never walked to the log); in the game her glove is on the log. The stop now clicks and expects her at the log (`hero_near`, a new `tour.cjs` expect).
+- Her boots stay where she unclips them: a pair (`prop_boots`, her front idle's boots standing empty) is put down at her feet as the boots come off in every room she can float in and gone once she clips on (`BOOTS_DOWN`, the new engine feature below); tour stop `promenade-boots-down` films it.
+- Sully has an air hose (an object `line` behind each of his sheets, up off the top of the frame to the Corbetts' launch).
+- The net cut shows the knife: `ida_saw_float`, the reach frame with the knife in her glove in two strokes, sawing the cords after the glide in.
+
+Engine (`show_object` `at_hero`, `hero_offset`): puts the object down at the hero's feet as it shows (his walked-to spot, else the view's character spot); a sprite's feet there, a plain hotspot's box centred on them. It writes `objectPositions`, which saves and undo keep and the soft-lock search and co-op's state check never read, so it changes nothing a player can do. Schema, types, `placeAtHero()`, `tools/schema-keys.json`, test `AdventureEngine.athero.test.ts`.
+
+Not done: the float shadow on the stair hall's wall (a set's shadow is all or nothing; the swims over sand keep theirs), the afloat safe spot's helmet over the safe's wall (the spot is where her measured glove meets the pouch), a front strip of crystals over Bartholomew (`view.foreground` repaints the polygon whole, so it would paint wall over him; it wants a crystal mask), the boiler ledge's S-kink, Bartholomew's half-transparent beat in the funnel mouth. Amidships' `footsteps: false` is the water column's; booted, her sand steps play (the boots' floor variant), so nothing to change. Spend: one Gemini picture, $0.067 (146 pictures, $9.56 in all); no ElevenLabs.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_sprites.py`, `build_reactions.py`, `build_talk.py`, `build_overlays.py`, `make.py`, `scripts/README.md`, `scripts/prompts/`, `scripts/playthrough/tour.json`, the sheets in `sprites/`, `adventure.json`; `client/src/engine/AdventureEngine.ts`, `types.ts`, `AdventureEngine.athero.test.ts`; `tools/playthrough/tour.cjs`, `tools/schema-keys.json`; `docs/ADVENTURE_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `TECHNICAL_DEEP_DIVE.md`, `CLAUDE.md`.
+
 ## Dec 24 2026: Follow the Water, polish round 1 fixes
 
 The Polish Lead alone (9.1 at d44019d) found two room changes cut instead of played, a machete never worn, a dead pause after the falls death, a shut mouth on about a hundred lines said over poses, key spill on Nell's shirt and a few staging misses. Fixed in `scripts/build_adventure.py` and the art scripts, no new pictures or takes:

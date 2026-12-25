@@ -1,0 +1,13 @@
+{
+  "file": "sprites/safe_pouch.png",
+  "frame_width": 50,
+  "frame_height": 26,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    630.0,
+    498.7
+  ]
+}

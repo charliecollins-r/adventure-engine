@@ -1,0 +1,17 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game: three small figures of the same diver seen from BEHIND, swinging a hammer at an iron wall in front of her, in one row, evenly spaced, each the same size.
+
+The three attached pictures, in order:
+1. A room of this game: the stern of a sunken liner, the iron hull plating rising in front of the sand. Draw with exactly its pixel size: every pixel a hard square block exactly as big as the blocks in that room (480 blocks across the whole picture), with its crisp dark outlines and no anti-aliasing. Do NOT draw the room.
+2. This game's character sheet: copy Ida (the diver) exactly: her design, size, block size, colours and simple, bold way of drawing. The third figure in its top row is Ida seen from behind, standing: that is exactly how she must look in all three new figures, the same size.
+3. Ida striking a hammer side-on, three moments of one blow. Copy that hammer exactly (a short wooden handle and a small dark iron head) and the same three moments, but now seen from BEHIND her instead of from the side.
+
+How to draw her: SIMPLE and BOLD, like the sprites of a 1990s Sierra adventure. A clean dark outline, one block wide, all the way round the figure and round each big shape. Big flat areas of colour, each with only one lit tone and one shadow tone: no dithering, no speckle, no streaks, no fine texture. Hands as clear mitten shapes, her right hand closed round the hammer's handle.
+
+Ida from behind: the back of the big round polished copper helmet with its brass band and the short brass hose fitting at the back of the helmet (no hose drawn), the back of the copper breastplate's shoulders, a baggy oatmeal canvas dress with a teal-grey shadow, a dark brown belt, brass cuffs, heavy weighted diving boots planted apart on the ground. We see her back; her face is never seen. She faces AWAY from us, toward the wall.
+
+All three are seen from directly behind, the same figure in three moments of one hammer blow on the iron wall just in front of her; her legs, boots, body, helmet and left arm (hanging at her side) the same in all three; only her right arm and the hammer move:
+Figure 1, the hammer raised: her right arm lifted high, the elbow out to the right at the height of the top of her helmet, her fist up above and to the right of the helmet, the hammer's head up above her fist, ready to come down.
+Figure 2, half-way: her right arm coming forward and down, the fist beside the right of her helmet at the height of its middle, the hammer tilted forward.
+Figure 3, the blow: her right arm reaching forward away from us at shoulder height, so it looks short, the fist just to the right of the helmet, the hammer's iron head a little above and to the right of the top of her helmet, struck flat against the wall in front of her.
+
+Lit from the upper left with warm light, cool teal shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow, no floor, no scenery, no wall, no water, no bubbles. No text, no letters, numbers or labels.
