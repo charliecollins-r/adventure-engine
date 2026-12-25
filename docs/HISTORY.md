@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: The Wreck of the Marguerite, polish round 4 fixes
+
+An independent Polish Lead scored the Marguerite 9.1 against the 9.6 bar, filming at 200%. Fixed in the generator, the art scripts and three small presentation-only engine keys (no Gemini, no ElevenLabs, no voiced line reworded):
+
+- **The afloat shadow on the walls**: the float and swim sets' shadows sit 42-62 px below her, on the seabed outside; indoors they hung on the panelling. A view can now override a set's shadow by name, `character.set_shadows` (`{"float": false}`; `heroShadow(..., setName)` in `engine/hitbox.ts`), and every interior drops it for her five afloat sets.
+- **The clothesline hose**: indoors afloat the hose ran taut from the door to her across the banister, the piano keys and the tables, and met her belt. Now it drops from the back of the helmet (`hose_drop` in `build_sprites.py`), in front of her swimming sets (sprite set `tether_front`: drawn over her, clipped at `anchor`), to each room's floor line and along it (`tether.rest_floor` with `when` afloat; `HOSE_REST_FLOOR`, `HOSE_IN_VIA`). On the boiler ledge it doubled back in a hairpin because `rest_side` laid it past the ladder's head: the player now never lays a resting line beyond its last fixed point (`restClamp()` in `engine/tetherPath.ts`).
+- **Sully's "I lift my glove"** played her two-armed reach (a surrender): it plays `glove_up`, one glove raised, cut in code from the strike's half-way frame.
+- **The teacup**: her hand tapped the table's foot 200 px under the cup; afloat she floats beside the table with the grab set's measured hand at the cup's rim (`TEACUP_RIM`, `TENANT(reach=True)`); booted she stands at the table and the crab answers as before.
+- **`grab_high` too big**: re-read at the step whose helmet matches her idle's (19 px against 18, was 23), its hand re-measured for every grab spot.
+- **The wireless card**: the pin moved down onto the card's place (`pin_down`), and once the card is taken the wall's hover says "Pin" (`morse_pin`, its existing voiced line).
+- **The air pocket**: she arrived with her back to us and popped round for the breath pose; she now arrives facing us, so the whole breath is said to camera.
+- **Footsteps**: the booted floors already played the character's iron (Amidships its sand; the reviewer read the afloat area's `footsteps: false`); the hold and engine room now say their own, iron at 0.4.
+- **The win card**: the people graded a step further into the sunset (`sunset_card`), and her bare hair auburn as through the faceplate (`auburn()`; the game's finale too).
+- Files: `client/src/engine/{types,hitbox,tetherPath,AdventureEngine}.ts`, `components/{CharacterSprite,TetherLine}.tsx` (+ tests in `hitbox.test.ts`, `tether.test.ts`, `tetherPath.test.ts`), `tools/schema-keys.json`, the Marguerite's `build_adventure.py`, `build_sprites.py`, `build_overlays.py`, `build_win.py`, `make.py` (the glove stop expects `glove_up`). The proof was not re-run (stale as expected: the teacup's Hand now plays a pose; no state changed).
+
 ## Dec 25 2026: Halfmoon Ledge, polish round 5 fixes
 
 The independent Polish Lead (9.3 at 5330885, bar 9.6) found round 4's cheats mostly gone and filmed new ones at 200%. Fixed in the generator and the art scripts (no Gemini, no ElevenLabs, no voiced line reworded):
