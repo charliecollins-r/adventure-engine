@@ -104,3 +104,65 @@ export function stickySide(prev: { key: string; top: boolean } | null, key: stri
   if (key && prev && prev.key === key) return prev;
   return { key, top };
 }
+
+/** How much of the figure `box` hides, as a fraction of the figure's area (0 when they don't meet). */
+export function coverage(fig: FigureBox, box: FigureBox): number {
+  const w = Math.min(fig.x1, box.x1) - Math.max(fig.x0, box.x0);
+  const h = Math.min(fig.y1, box.y1) - Math.max(fig.y0, box.y0);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / Math.max(1e-6, (fig.x1 - fig.x0) * (fig.y1 - fig.y0));
+}
+
+/** A box (picture fractions) as a camera_zoom shows it: pushed in `z` times and moved by `tx`, `ty` (960x540 picture
+ *  pixels, the player's fxCam). No camera, or z 1 with no offset: the box as it is. */
+export function zoomBox(b: FigureBox | null, cam: { z: number; tx: number; ty: number } | null): FigureBox | null {
+  if (!b || !cam || (cam.z === 1 && !cam.tx && !cam.ty)) return b;
+  const X = (x: number) => (x * 960 * cam.z + cam.tx) / 960, Y = (y: number) => (y * 540 * cam.z + cam.ty) / 540;
+  return { x0: X(b.x0), x1: X(b.x1), y0: Y(b.y0), y1: Y(b.y1) };
+}
+
+/** A box hides the hero when it covers more than this share of his drawn figure (a head is about a sixth of it). */
+export const HIDES_HERO = 0.03;
+
+/**
+ * The subtitle band's two places as boxes in picture fractions (setting.subtitle_avoid). The band is `bandH` tall
+ * (1 - bandTopFraction, its bottom gap included) and `w` wide, centred; at the bottom it sits on the picture's foot,
+ * at the top `topAt` down (fsLinesTop, 9%). A portrait beside the line (`portraitH`, about 0.34 with its name) makes
+ * the row the whole panel wide and at least that tall.
+ */
+export function bandBoxes(bandH: number, w = 0.6, portraitH = 0, topAt = 0.09): { bottom: FigureBox; top: FigureBox } {
+  const width = portraitH > 0 ? 0.6 : Math.min(0.6, w);
+  const x0 = 0.5 - width / 2, x1 = 0.5 + width / 2;
+  const h = Math.max(bandH, portraitH);
+  return { bottom: { x0, x1, y0: Math.max(0, 1 - h), y1: 1 }, top: { x0, x1, y0: topAt, y1: Math.min(1, topAt + h) } };
+}
+
+/**
+ * Which edge the line goes to, so it doesn't hide the hero (the panel: a standing Gus under a top box while Shoes
+ * speaks, his feet under the yard's bottom box, his torso in the drone's camera zoom). `wantTop` is the edge chosen
+ * so far (a pose under the band, a portrait, the room's or the line's own position); if that edge's box hides his
+ * figure and the other edge's doesn't (and is allowed), the line goes there. Both or neither: the edge stays.
+ */
+export function chooseEdge(
+  hero: FigureBox | null, boxes: { bottom: FigureBox; top: FigureBox }, wantTop: boolean,
+  allow: { top: boolean; bottom: boolean } = { top: true, bottom: true },
+): boolean {
+  if (!hero) return wantTop;
+  const hides = (b: FigureBox) => coverage(hero, b) > HIDES_HERO;
+  if (wantTop && hides(boxes.top) && allow.bottom && !hides(boxes.bottom)) return false;
+  if (!wantTop && hides(boxes.bottom) && allow.top && !hides(boxes.top)) return true;
+  return wantTop;
+}
+
+/**
+ * The box still hides him at either edge (or the other edge isn't allowed): slide it sideways to the side away from
+ * him, as wide as fits there (at most `maxW`, at least `minW`), `margin` clear of his figure and `edge` in from the
+ * picture's sides (the HUD's corners: the item tab, the room name and the hint button).
+ * Returns the box's new left and right edges (picture fractions), or null when it is clear or nothing fits.
+ */
+export function slideAside(hero: FigureBox | null, box: FigureBox, minW = 0.3, maxW = 0.6, margin = 0.02, edge = 0.1): { x0: number; x1: number } | null {
+  if (!hero || coverage(hero, box) <= HIDES_HERO) return null;
+  const left = () => { const x1 = hero.x0 - margin, x0 = Math.max(edge, x1 - maxW); return x1 - x0 >= minW ? { x0, x1 } : null; };
+  const right = () => { const x0 = hero.x1 + margin, x1 = Math.min(1 - edge, x0 + maxW); return x1 - x0 >= minW ? { x0, x1 } : null; };
+  return (hero.x0 + hero.x1) / 2 >= 0.5 ? left() ?? right() : right() ?? left();
+}

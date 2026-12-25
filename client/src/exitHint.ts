@@ -17,14 +17,17 @@ export function exitArrow(box: Box, stageW = 960, stageH = 540, near = 40): Exit
 }
 
 /** The label's box (its top-left, width and height in stage px): above the hotspot, under it when that is too near
- *  the top, then beside the hero, whichever side has room, when it would cover him (hero: stage fractions). */
+ *  the top, inside it when it runs from the top to the foot, then beside the hero, whichever side has room, when it would cover him (hero: stage fractions). */
 export function exitHintPlace(box: Box, label: { w: number; h: number }, hero: FigureBox | null,
   stageW = 960, stageH = 540): { x: number; y: number } {
   const clampX = (cx: number) => Math.min(stageW - label.w - 4, Math.max(4, cx - label.w / 2));
   const cx = box.x + box.w / 2;
   const above = { x: clampX(cx), y: box.y - 6 - label.h };
   const under = { x: clampX(cx), y: box.y + box.h + 6 };
-  const first = box.y < 40 ? under : above;
+  // a way out from the top of the picture to its foot (the shower block's bars): neither above nor under is on the
+  // stage, so the label sits inside it, at its middle (polish round 3: it hung off the picture's bottom edge)
+  const inside = { x: clampX(cx), y: Math.min(stageH - label.h - 2, Math.max(2, box.y + box.h / 2 - label.h / 2)) };
+  const first = box.y >= 40 ? above : under.y + label.h <= stageH - 2 ? under : inside;
   if (!hero) return first;
   const h = { x0: hero.x0 * stageW, x1: hero.x1 * stageW, y0: hero.y0 * stageH, y1: hero.y1 * stageH };
   const hits = (p: { x: number; y: number }) => p.x < h.x1 && p.x + label.w > h.x0 && p.y < h.y1 && p.y + label.h > h.y0;

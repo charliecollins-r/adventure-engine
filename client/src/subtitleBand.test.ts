@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, zoomBox } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -88,5 +88,39 @@ describe('stickySide', () => {
     expect(side.top).toBe(false);
     side = stickySide(side, '', true);                        // no line: forgotten
     expect(stickySide(side, 'And out of the funnel comes Bartholomew.', true).top).toBe(true);
+  });
+});
+
+describe('the band keeps off the hero as drawn (subtitle_avoid)', () => {
+  // Gus standing at the cell door: x 0.72-0.86, head 0.3, feet 0.86
+  const gus = { x0: 0.72, x1: 0.86, y0: 0.3, y1: 0.86 };
+  it('measures how much of him a box hides', () => {
+    expect(coverage(gus, { x0: 0, x1: 0.5, y0: 0, y1: 1 })).toBe(0);
+    expect(coverage(gus, { x0: 0, x1: 1, y0: 0, y1: 1 })).toBeCloseTo(1);
+  });
+  it('moves a top line (a portrait beside it) down when the top hides his head and the bottom does not', () => {
+    // Shoes's portrait at the top (0.09-0.43) over a standing Gus whose head is at 0.3
+    expect(chooseEdge({ x0: 0.3, x1: 0.42, y0: 0.3, y1: 0.62 }, bandBoxes(0.12, 0.6, 0.34), true)).toBe(false);
+    const high = { x0: 0.4, x1: 0.5, y0: 0.15, y1: 0.55 };   // a figure far back: the top box hides his head, the bottom box not
+    expect(chooseEdge(high, bandBoxes(0.12, 0.6), true)).toBe(false);
+  });
+  it('moves a bottom line up when it hides his feet, unless the room keeps lines low', () => {
+    const near = { x0: 0.45, x1: 0.6, y0: 0.45, y1: 0.95 };
+    const boxes = bandBoxes(0.12, 0.6);
+    expect(chooseEdge(near, boxes, false)).toBe(true);
+    expect(chooseEdge(near, boxes, false, { top: false, bottom: true })).toBe(false);
+  });
+  it('slides the panel to the side away from him when it still hides him', () => {
+    const boxes = bandBoxes(0.12, 0.6);
+    const a = slideAside({ ...gus, y1: 0.95 }, boxes.bottom)!;
+    expect(a.x0).toBeCloseTo(0.1); expect(a.x1).toBeCloseTo(0.7);
+    const b = slideAside({ x0: 0.18, x1: 0.3, y0: 0.4, y1: 0.95 }, boxes.bottom)!;
+    expect(b.x0).toBeCloseTo(0.32); expect(b.x1).toBeCloseTo(0.9);
+    expect(slideAside({ x0: 0, x1: 0.1, y0: 0, y1: 0.1 }, boxes.bottom)).toBeNull();   // clear already
+  });
+  it('reads his figure through the camera zoom', () => {
+    const b = zoomBox({ x0: 0.5, x1: 0.6, y0: 0.4, y1: 0.8 }, { z: 2, tx: -480, ty: -270 })!;
+    expect(b.x0).toBeCloseTo(0.5); expect(b.x1).toBeCloseTo(0.7); expect(b.y0).toBeCloseTo(0.3); expect(b.y1).toBeCloseTo(1.1);
+    expect(zoomBox(gus, null)).toBe(gus);
   });
 });
