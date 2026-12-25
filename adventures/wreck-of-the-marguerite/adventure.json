@@ -66,6 +66,10 @@
         "grouper_roost": "put on his roost as the funnel rings (phase noon), while she is out at the funnel; he swam out of it on screen there, and is already up in the chandelier when she next comes into the ballroom"
       },
       "traverse_floor": [
+        "music_to_purser",
+        "basket_line"
+      ],
+      "path_solid": [
         "music_to_purser"
       ],
       "solid": {
@@ -2604,6 +2608,7 @@
         "bow_ray_0",
         "basket_line",
         "basket",
+        "basket_pomme",
         "bow_hull",
         "bow_plate",
         "anchor",
@@ -2633,8 +2638,8 @@
             [330, 676]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -2999,8 +3004,8 @@
             [240, 676]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -3357,8 +3362,8 @@
             [200, 676]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -3789,8 +3794,8 @@
             [240, 676]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -4607,6 +4612,7 @@
         "grouper",
         "grouper_roost",
         "grouper_lunge",
+        "chandelier_drops",
         "watch_fall",
         "watch",
         "chandelier",
@@ -8125,8 +8131,8 @@
             [300, 640]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -8544,8 +8550,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -8923,7 +8929,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -8934,8 +8950,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -9397,8 +9413,8 @@
             [360, 600]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60
+          "rest_behind": 60,
+          "rest_side": 120
         }
       },
       "walk_area": {
@@ -15811,13 +15827,9 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 560]
+                [772, 450]
               ],
-              "seconds": 2.6
-            },
-            {
-              "type": "add_item",
-              "item": "clamp"
+              "seconds": 2.2
             },
             {
               "type": "play_sound",
@@ -15838,19 +15850,56 @@
                   ]
                 },
                 {
-                  "wait": 3.4,
+                  "wait": 2.2,
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "basket",
+                      "type": "traverse",
                       "path": [
-                        [772, 0]
+                        [694, 596]
                       ],
-                      "seconds": 2.6
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.8,
+                              "effects": [
+                                {
+                                  "type": "add_item",
+                                  "item": "clamp"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "traverse",
+                              "to_floor": true,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "basket",
+                              "path": [
+                                [772, 0]
+                              ],
+                              "seconds": 2.6
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
+              "lock_input": true,
               "in_view": false
             }
           ]
@@ -15877,13 +15926,9 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 560]
+                [772, 450]
               ],
-              "seconds": 2.6
-            },
-            {
-              "type": "add_item",
-              "item": "lamp"
+              "seconds": 2.2
             },
             {
               "type": "play_sound",
@@ -15895,63 +15940,98 @@
                 {
                   "effects": [
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "equip_item",
-                              "item": "lamp"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "lamp_on",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "lamp",
-                              "points": 1
-                            },
-                            {
-                              "type": "message",
-                              "text": "Lamp's on its way. The cable rides with your hose; don't knot them.",
-                              "speaker": "teo",
-                              "style": "radio",
-                              "voice": "audio/voice/teo_eb77895c.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "I clip the lamp to my breastplate. It throws a hard white circle wherever I look.",
-                              "voice": "audio/voice/ida_0618b9af.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
+                      "type": "message",
+                      "text": "Lamp's on its way. The cable rides with your hose; don't knot them.",
+                      "speaker": "teo",
+                      "style": "radio",
+                      "voice": "audio/voice/teo_eb77895c.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 3.4,
+                  "wait": 2.2,
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "basket",
+                      "type": "traverse",
                       "path": [
-                        [772, 0]
+                        [694, 596]
                       ],
-                      "seconds": 2.6
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.8,
+                              "effects": [
+                                {
+                                  "type": "add_item",
+                                  "item": "lamp"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "traverse",
+                              "to_floor": true,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "basket",
+                              "path": [
+                                [772, 0]
+                              ],
+                              "seconds": 2.6
+                            },
+                            {
+                              "type": "play_pose",
+                              "facing": "down",
+                              "steps": [
+                                {
+                                  "sprite_set": "idle",
+                                  "seconds": 0.9,
+                                  "effects": [
+                                    {
+                                      "type": "equip_item",
+                                      "item": "lamp"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "lamp_on",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "add_score",
+                                      "id": "lamp",
+                                      "points": 1
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "message",
+                                  "text": "I clip the lamp to my breastplate. It throws a hard white circle wherever I look.",
+                                  "voice": "audio/voice/ida_0618b9af.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
+              "lock_input": true,
               "in_view": false
             }
           ]
@@ -15975,10 +16055,6 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "pomme"
-            },
-            {
               "type": "set_flag",
               "flag": "pomme_home",
               "value": "true"
@@ -15989,113 +16065,227 @@
               "points": 3
             },
             {
-              "type": "show_object",
-              "object": "basket"
-            },
-            {
-              "type": "move_object",
-              "object": "basket",
-              "path": [
-                [772, 560]
-              ],
-              "seconds": 2.6
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/basket.mp3"
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "I sit Pomme in the basket and tug twice. Up she goes, into the light.",
-                      "voice": "audio/voice/ida_295e94b0.mp3"
+                      "type": "show_object",
+                      "object": "basket"
                     },
                     {
                       "type": "move_object",
                       "object": "basket",
                       "path": [
-                        [772, 0]
+                        [772, 450]
                       ],
-                      "seconds": 2.6
+                      "seconds": 2.2
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/basket.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 1.0,
-                  "after_voice": true,
+                  "wait": 2.2,
                   "effects": [
                     {
-                      "type": "message",
-                      "text": "She's here. Odile's crying. No, wait. Laughing.",
-                      "speaker": "teo",
-                      "style": "radio",
-                      "voice": "audio/voice/teo_3efe1826.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "She says her papa sewed a secret into the doll, so she'd never be scared of the dark. She's opening the seam.",
-                      "speaker": "teo",
-                      "style": "radio",
-                      "voice": "audio/voice/teo_31835765.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.6,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "move_object",
-                      "object": "basket",
+                      "type": "traverse",
                       "path": [
-                        [772, 560]
+                        [694, 596]
                       ],
-                      "seconds": 2.6
-                    },
-                    {
-                      "type": "message",
-                      "text": "Basket's coming down. A key, on a brass tag.",
-                      "speaker": "teo",
-                      "style": "radio",
-                      "voice": "audio/voice/teo_fedeef39.mp3"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "store_key"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "key_found",
-                      "value": "true"
-                    },
-                    {
-                      "type": "advance_phase",
-                      "phase": "afternoon"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "'Eng. Store.' The chief engineer's store, in the engine room.",
-                      "voice": "audio/voice/ida_3840fed4.mp3"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.8,
+                              "effects": [
+                                {
+                                  "type": "remove_item",
+                                  "item": "pomme"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "basket"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "basket_pomme"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "traverse",
+                              "to_floor": true,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "basket_pomme",
+                              "path": [
+                                [772, 0]
+                              ],
+                              "seconds": 2.6,
+                              "hide_at_end": true
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "basket",
+                              "path": [
+                                [772, 0]
+                              ],
+                              "seconds": 0.1
+                            },
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "I sit Pomme in the basket and tug twice. Up she goes, into the light.",
+                                      "voice": "audio/voice/ida_295e94b0.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 1.0,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "She's here. Odile's crying. No, wait. Laughing.",
+                                      "speaker": "teo",
+                                      "style": "radio",
+                                      "voice": "audio/voice/teo_3efe1826.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "She says her papa sewed a secret into the doll, so she'd never be scared of the dark. She's opening the seam.",
+                                      "speaker": "teo",
+                                      "style": "radio",
+                                      "voice": "audio/voice/teo_31835765.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.6,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "basket"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "basket",
+                                      "path": [
+                                        [772, 450]
+                                      ],
+                                      "seconds": 2.2
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Basket's coming down. A key, on a brass tag.",
+                                      "speaker": "teo",
+                                      "style": "radio",
+                                      "voice": "audio/voice/teo_fedeef39.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "key_found",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "advance_phase",
+                                      "phase": "afternoon"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.2,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [694, 596]
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "play_pose",
+                                          "facing": "right",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "grab_high",
+                                              "seconds": 0.6
+                                            },
+                                            {
+                                              "sprite_set": "grab_high",
+                                              "seconds": 0.8,
+                                              "effects": [
+                                                {
+                                                  "type": "add_item",
+                                                  "item": "store_key"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "traverse",
+                                              "to_floor": true,
+                                              "facing": "right"
+                                            },
+                                            {
+                                              "type": "move_object",
+                                              "object": "basket",
+                                              "path": [
+                                                [772, 0]
+                                              ],
+                                              "seconds": 2.6
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "'Eng. Store.' The chief engineer's store, in the engine room.",
+                                              "voice": "audio/voice/ida_3840fed4.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "lock_input": true,
+                              "in_view": false
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
+              "lock_input": true,
               "in_view": false
             }
           ]
@@ -16127,7 +16317,7 @@
       ],
       "walk_to": {
         "x": 652,
-        "y": 646,
+        "y": 602,
         "facing": "right"
       },
       "look_range": false
@@ -16152,6 +16342,35 @@
         "file": "sprites/prop_basket.png",
         "frame_width": 14,
         "frame_height": 20,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "basket_pomme",
+      "name": "Basket",
+      "description": "Basket.",
+      "position": {
+        "x": 772,
+        "y": 450
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_basket_pomme.png",
+        "frame_width": 14,
+        "frame_height": 25,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20272,13 +20491,11 @@
                                                 6,
                                                 6,
                                                 6,
-                                                6,
-                                                6,
-                                                6,
-                                                6,
-                                                6,
-                                                6,
-                                                6
+                                                7,
+                                                7,
+                                                7,
+                                                7,
+                                                7
                                               ],
                                               "fps": 4
                                             }
@@ -20295,14 +20512,14 @@
                                               "type": "move_object",
                                               "object": "charge",
                                               "path": [
-                                                [640, 509]
+                                                [601, 392]
                                               ],
                                               "seconds": 0.1
                                             }
                                           ]
                                         },
                                         {
-                                          "at_voice": 6.68,
+                                          "at_voice": 6.78,
                                           "effects": [
                                             {
                                               "type": "hide_object",
@@ -20320,8 +20537,8 @@
                                               "type": "move_object",
                                               "object": "charge",
                                               "path": [
-                                                [646, 380],
-                                                [650, 200],
+                                                [628, 330],
+                                                [648, 190],
                                                 [652, -80]
                                               ],
                                               "seconds": 3.2,
@@ -20416,13 +20633,11 @@
                                             6,
                                             6,
                                             6,
-                                            6,
-                                            6,
-                                            6,
-                                            6,
-                                            6,
-                                            6,
-                                            6
+                                            7,
+                                            7,
+                                            7,
+                                            7,
+                                            7
                                           ],
                                           "fps": 4
                                         }
@@ -20439,14 +20654,14 @@
                                           "type": "move_object",
                                           "object": "charge",
                                           "path": [
-                                            [640, 509]
+                                            [601, 392]
                                           ],
                                           "seconds": 0.1
                                         }
                                       ]
                                     },
                                     {
-                                      "at_voice": 6.68,
+                                      "at_voice": 6.78,
                                       "effects": [
                                         {
                                           "type": "hide_object",
@@ -20464,8 +20679,8 @@
                                           "type": "move_object",
                                           "object": "charge",
                                           "path": [
-                                            [646, 380],
-                                            [650, 200],
+                                            [628, 330],
+                                            [648, 190],
                                             [652, -80]
                                           ],
                                           "seconds": 3.2,
@@ -22392,7 +22607,7 @@
         "file": "sprites/sully_stern.png",
         "frame_width": 105,
         "frame_height": 92,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
@@ -25140,9 +25355,11 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 480,
-                    "y": 424
-                  }
+                    "x": 600,
+                    "y": 655,
+                    "facing": "right"
+                  },
+                  "walk_in": false
                 }
               ],
               "else": [
@@ -25176,9 +25393,11 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 480,
-                    "y": 424
-                  }
+                    "x": 600,
+                    "y": 655,
+                    "facing": "right"
+                  },
+                  "walk_in": false
                 }
               ],
               "else": [
@@ -26009,6 +26228,43 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "chandelier_drops",
+      "name": "Chandelier",
+      "description": "Chandelier.",
+      "position": {
+        "x": 795,
+        "y": 315
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/chandelier_drops.png",
+        "frame_width": 121,
+        "frame_height": 36,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "front"
     },
     {
       "id": "watch_fall",
@@ -28897,12 +29153,14 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [60, 690],
-                    [460, 690],
-                    [476, 600]
+                    [40, 480],
+                    [170, 372],
+                    [420, 372],
+                    [483, 424]
                   ],
-                  "seconds": 2.6,
-                  "facing": "right"
+                  "seconds": 2.8,
+                  "facing": "right",
+                  "route_facing": "right"
                 }
               ]
             }
@@ -28970,12 +29228,14 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [60, 690],
-                    [460, 690],
-                    [476, 600]
+                    [40, 480],
+                    [170, 372],
+                    [420, 372],
+                    [483, 424]
                   ],
-                  "seconds": 2.6,
-                  "facing": "right"
+                  "seconds": 2.8,
+                  "facing": "right",
+                  "route_facing": "right"
                 }
               ]
             }
@@ -28983,11 +29243,27 @@
         }
       ],
       "walk_to": {
-        "x": 606,
-        "y": 584,
+        "x": 850,
+        "y": 470,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 606,
+            "y": 584,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "music_to_staircase",
@@ -31490,7 +31766,7 @@
         }
       ],
       "walk_to": {
-        "x": 590,
+        "x": 568,
         "y": 615,
         "facing": "right"
       },
@@ -48591,8 +48867,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.4561, 0.0889]
         }
       },
@@ -48648,8 +48924,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -48705,8 +48981,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.6786, 0.3125]
         }
       },
@@ -48765,8 +49041,8 @@
             [300, 640]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -48822,7 +49098,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -48833,8 +49119,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.6667, 0.1163]
         }
       },
@@ -48941,8 +49227,8 @@
             [360, 600]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -48998,8 +49284,8 @@
             [200, 676]
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -49058,7 +49344,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49069,8 +49365,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49129,7 +49425,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49140,8 +49446,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49200,7 +49506,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49211,8 +49527,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49271,7 +49587,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49282,8 +49608,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49342,7 +49668,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49353,8 +49689,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49413,7 +49749,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49424,8 +49770,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49484,7 +49830,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49495,8 +49851,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49555,7 +49911,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49566,8 +49932,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -49633,7 +49999,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49644,8 +50020,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -49711,7 +50087,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49722,8 +50108,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -49791,7 +50177,17 @@
               ]
             },
             {
-              "at": [490, 330],
+              "at": [490, 362],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [491, 332],
               "when": [
                 {
                   "type": "flag_is",
@@ -49802,8 +50198,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
+          "rest_behind": 60,
+          "rest_side": 120,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -51913,13 +52309,11 @@
                                     6,
                                     6,
                                     6,
-                                    6,
-                                    6,
-                                    6,
-                                    6,
-                                    6,
-                                    6,
-                                    6
+                                    7,
+                                    7,
+                                    7,
+                                    7,
+                                    7
                                   ],
                                   "fps": 4
                                 }
@@ -51936,14 +52330,14 @@
                                   "type": "move_object",
                                   "object": "charge",
                                   "path": [
-                                    [640, 509]
+                                    [601, 392]
                                   ],
                                   "seconds": 0.1
                                 }
                               ]
                             },
                             {
-                              "at_voice": 6.68,
+                              "at_voice": 6.78,
                               "effects": [
                                 {
                                   "type": "hide_object",
@@ -51961,8 +52355,8 @@
                                   "type": "move_object",
                                   "object": "charge",
                                   "path": [
-                                    [646, 380],
-                                    [650, 200],
+                                    [628, 330],
+                                    [648, 190],
                                     [652, -80]
                                   ],
                                   "seconds": 3.2,
@@ -52057,13 +52451,11 @@
                                 6,
                                 6,
                                 6,
-                                6,
-                                6,
-                                6,
-                                6,
-                                6,
-                                6,
-                                6
+                                7,
+                                7,
+                                7,
+                                7,
+                                7
                               ],
                               "fps": 4
                             }
@@ -52080,14 +52472,14 @@
                               "type": "move_object",
                               "object": "charge",
                               "path": [
-                                [640, 509]
+                                [601, 392]
                               ],
                               "seconds": 0.1
                             }
                           ]
                         },
                         {
-                          "at_voice": 6.68,
+                          "at_voice": 6.78,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -52105,8 +52497,8 @@
                               "type": "move_object",
                               "object": "charge",
                               "path": [
-                                [646, 380],
-                                [650, 200],
+                                [628, 330],
+                                [648, 190],
                                 [652, -80]
                               ],
                               "seconds": 3.2,
@@ -52450,6 +52842,7 @@
         {
           "type": "message",
           "text": "The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. Down here every room costs me air.",
+          "position": "top",
           "voice": "audio/voice/ida_2bc3f354.mp3"
         }
       ]

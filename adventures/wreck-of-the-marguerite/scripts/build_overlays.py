@@ -15,7 +15,8 @@ porthole and drifting away when cut), card_gone.png,
 store_open.png, store_empty.png, hatch_open.png, safe_open.png (emptied of what she takes: safe_pouch.png and
 safe_envelope.png are their own sprites), sprites/prop_spanner.png (the spanner on its
 hook, from the icon) and sprites/lashings_slack.png (the stern's two slack rope ends once the charge is lifted, drawn in
-code).
+code) and sprites/chandelier_drops.png (the ballroom chandelier's hanging crystals, cut from the room to stand in front
+of the grouper roosting in it).
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -287,4 +288,23 @@ for k, y in enumerate(range(4, 15)):                  # the cut end hanging from
 for x, y in ((21, 15), (23, 15), (22, 16)):           # its frayed tip
     lpx(x, y, LASH_M)
 S.save_sheet([lash], 'sprites/lashings_slack.png', scale=2.0)
+
+# the ballroom (polish round 3): Bartholomew roosts in the chandelier, but drawn over the painting he sat in front of
+# every crystal. The hanging drops below the arms are cut from the room's own pixels (each drop's box, keeping only the
+# crystal's grey-green and its black outline, never the teal wall between them) and drawn in front of him
+# (layer "front"); with nothing behind them changed they are invisible until something passes behind the chandelier.
+def chandelier_drops():
+    a = np.asarray(Image.open('backgrounds/source/ballroom_low.png').convert('RGB')).astype(int)
+    crystal = ((a[..., 1] - a[..., 0]) < 50) & (a[..., 0] > 35)      # grey-green glass, not the teal wall
+    outline = a.mean(2) < 30
+    m = np.zeros(crystal.shape, bool)
+    for x, y in [(339, 86), (351, 97), (384, 106), (393, 107), (401, 107), (409, 106), (397, 114), (443, 94),
+                 (455, 86)]:                                         # each drop's middle, in game pixels
+        box = np.zeros_like(m); box[y - 4:y + 4, x - 2:x + 3] = True
+        m |= box & (crystal | outline)
+    return m
+
+
+cut('ballroom', chandelier_drops(), 'chandelier_drops')
+
 print('lashings_slack:', lash.shape[1], 'x', lash.shape[0])

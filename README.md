@@ -108,7 +108,7 @@ The docs are written so an agent given a one-line theme can lay a solid foundati
 
 ## Play in your browser
 
-**https://charliecollins-r.github.io/adventure-engine/** plays every adventure on the Play page in a browser, with nothing to install, on a computer or a tablet (add it to the home screen for full-screen play). It is built and published by CI on every merge into `main` (`.github/workflows/pages.yml`): live once the first deploy from `main` has run. On a touch screen, a tap acts, a tap on the verb chip in the top right (or a long press on the picture) changes the verb, and the Items tab and ☰ menu work by touch. Saves stay in that browser. Playing together and the Steam Workshop need the desktop app.
+**https://adventureengine.charliecollins.me/** plays every adventure on the Play page in a browser, with nothing to install, on a computer or a tablet (add it to the home screen for full-screen play). It is built and published by CI on every merge into `main` (`.github/workflows/pages.yml`): live once the first deploy from `main` has run. On a touch screen, a tap acts, a tap on the verb chip in the top right (or a long press on the picture) changes the verb, and the Items tab and ☰ menu work by touch. Saves stay in that browser. Playing together and the Steam Workshop need the desktop app.
 
 ## Run it
 
