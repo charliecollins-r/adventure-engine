@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: Blackmarsh, polish round 4 fixes
+
+The independent Polish Lead (8.9, bar 9.6) filmed every deed at 200% and found: seated Tank's chow loop swapping in another man's face, the craft fists flat blocks drawn by code, the spork bend facing away from the bunk with nothing in his hand, the grille's lift never shown, deeds dropping to idle mid-line, the caught deaths reading as idle under the card, and smaller slips. Fixed (generators and art scripts only; one Gemini sheet, $0.067; no ElevenLabs; no voiced line reworded):
+
+- **Tank** (`build_reactions.py` `tank()`): the glare frames (7, 8), drawn as a second man on the sheet, wear frame 0's head with the eyes narrowed (`GLARE_HEAD`, `EYE_DARK`); his mouth points follow (`build_mouths.py`).
+- **The crafts** (`build_work.py`): one Gemini sheet on his second drawing (`sprites/raw/gus_v2_work_raw.png`, `scripts/prompts/gus_v2_work.txt`, first try): facing us, his own hands together at his belt; each craft's thing is drawn between them and his hands laid back over it, so he holds it. The code forearms and fists are gone.
+- **The spork bend** (`parts/shared.py` `TAKE_SAID`): the spot's facing wins over the default (it faced right, away from the bunk), and the take shows the spork, open across his palm, then folded up out of his fist (`build_deeds.py` `take_spork()`, set `take_spork`).
+- **The grille** (`parts/cell.py`): the lift plays in three steps, the middle one showing the grille in his hands over the bare hole (`build_deeds.py` `grille_parts()`: `grille_hole_only`, `grille_held`), then he steps back to `OFF_HOLE` before the line, so no black shows between his arms.
+- **Deeds held**: the blanket thread is a `TAKE_SAID` (the reach for its whole line), the pawn reach plays twice, the oatmeal is eaten facing us with the spork to his lips for the rest of the line (`build_reactions.py` `gus_eat`, set `eat`, `cell.py` `eat_for()`).
+- **The caught deaths** (Extended Stay, Echo Chamber, Food Fight, Bed Check, the shakedown, the yard, the cell): the last step is `surrender`, the hands-up frame alone (`build_caught.py`), held under the card; the cuffed frame read as him standing idle.
+- **The sock hook** (`build_gus.py` `unrod()`, `parts/art.py` `sequence` [0], `parts/yard.py`): one facing for the whole pose (his back, reaching up), Gemini's two-pixel rod taken off the sheet, and the line drawn one game pixel from his fist to the knot; the sock drops into his fist.
+- **The drone line** sits at the top of the picture (`position: "top"`), off his torso under the push in.
+
+Not fixed: the knock still lands on the back wall beside the bunk (the left wall runs behind the bunk its whole length, so no floor spot reaches it; a knock from the bunk needs a drawn pose), and Ruiz and Tank are still talked to from mid-floor (the chow floor's tables leave no small, safe recut). Checks: `make.py check --strict`, route-check (165 steps, a win, 34 points), chow paths 13 of 13, `play.cjs blackmarsh --mouse` to a win with the deeds filmed.
+
 ## Dec 25 2026: Halfmoon Ledge, polish round 4 fixes
 
 The independent Polish Lead (9.2 at 7aaa3e5, bar 9.6) found every round 3 find fixed, and new cheats by filming every deed at 200%: Commodore's leap through the lit reading lamp, Amos moonwalking out of its way, the fill poured from a can at his belt, an invisible "steaming" matchbox, a dark slab of a forearm on every leant reach, and smaller staging slips. Fixed (generator and art scripts only; no paid generation, no new takes):

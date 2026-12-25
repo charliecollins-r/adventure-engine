@@ -147,7 +147,7 @@ def zoom_on(focus, zoom, seconds=1.2):
 AT_DOOR = (750, 645, "right")
 START = (575, 672)          # Gus's start spot in the cell: between the grille and the bowl, clear of both (polish round 2:
                             # at (620, 660) he stood in front of the toilet, and a Look at it covered what he described)
-OFF_HOLE = (484, 712, "down")   # a step back from the open hole (polish round 4): his arms below its black, facing us
+OFF_HOLE = (396, 700, "down")   # a step aside from the open hole (polish round 4): its black clear of his figure, facing us
 AT_GRILLE = (484, 660, "up")   # a step back from the wall: where he kneels to saw it and crawls in (Gus's second drawing)
 GRILLE_FEEL = (373, 640, "right")   # kneeling at the grille's left end, his fingers on the mortar (art.py gus_kneel_grille; polish round 3)
 GAP_CROUCH = (765, 640)              # crouched at the door's gap (art.py gus_crouch): the request form slid under (polish round 3)

@@ -52668,7 +52668,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [484, 712]
+                    [396, 700]
                   ],
                   "sprite_set": "walk",
                   "facing": "down",
