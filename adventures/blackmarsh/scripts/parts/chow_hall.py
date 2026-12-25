@@ -8,7 +8,10 @@ KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
 # Beep Beep: he walks off the floor's right edge into the arch (the walk to a death leaves the floor), and the CO
 # steps round from his post (art.py chow_guard, feet at 764, 512) to stand behind him
 ARCH_WALK = [(690, 560), (806, 528)]
-CO_STEPS_IN = (856, 520)
+# polish round 3: the walk passed through the CO at his post and he then stepped in on top of Gus; now he steps back
+# to the arch's far post as Gus starts for it (CO_STEPS_ASIDE), and in from there on the alarm, behind him
+CO_STEPS_ASIDE = (912, 514)
+CO_STEPS_IN = (900, 518)
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
@@ -19,7 +22,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
             # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
             # walked (the independent panel's round 24): he goes to the arch with the steel on him, it goes off as he
             # steps under it, and the CO turns from his post onto him
-            [TRAVERSE(ARCH_WALK, from_here=True, facing="right", then=[
+            [MOVE_OBJ("chow_guard", [CO_STEPS_ASIDE], 0.9, facing="left"), TRAVERSE(ARCH_WALK, from_here=True, facing="right", then=[
                 CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
                     STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="left"), sound="cuffs", set_="caught"), facing="right")])])],

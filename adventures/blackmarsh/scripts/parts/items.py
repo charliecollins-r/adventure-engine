@@ -51,28 +51,28 @@ items = [
 # profile): his own front frame with the forearms turned in and a cord between the hands (build_work.py), for about
 # as long as the line; not while he lies in the bunk or kneels at the bowl. He faces us after it, so the line stays
 # said to camera (Ground Rule 27).
-def CRAFT(line):
+def CRAFT(line, prop=""):
     """The craft pose for a combination whose words are `line`, held for as long as they are said (their clip, else
-    their reading time)."""
+    their reading time); `prop`: the thing between his fists (build_work.py PROPS: the set `work_<prop>`)."""
     held = round(max(2.4, voicekit.say_seconds(line, VOICES, os.path.join(HERE, ".."))), 1)
     return IF([{"type": "not_hiding"}], [{"type": "play_pose", "facing": "down",
-                                         "steps": [{"sprite_set": "work", "seconds": held}],
+                                         "steps": [{"sprite_set": f"work_{prop}" if prop else "work", "seconds": held}],
                                          "then": [{"type": "set_character", "facing": "down"}]}])
 
 
-def craft(a, b, result, message, then=(), **kw):
-    """A combination worked in his hands (CRAFT) while he says `message`, then `then`."""
-    return combo(a, b, result, message, then=[CRAFT(message), *then], **kw)
+def craft(a, b, result, message, then=(), prop="", **kw):
+    """A combination worked in his hands (CRAFT, with `prop` between his fists) while he says `message`, then `then`."""
+    return combo(a, b, result, message, then=[CRAFT(message, prop), *then], **kw)
 
 
 combinations = [
-    craft("blanket_thread", "bread_pawn", "fishing_line", "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.", then=[SCORE("line", 2)]),
-    craft("fishing_line", "bent_spork", "hook_line", "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds."),
-    craft("broken_radio", "toothpaste", "cleaned_radio", "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though."),
-    craft("cleaned_radio", "butter_foil", "fixed_radio", "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears."),
-    craft("wet_paper", "soap_bar", "blank_head", "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting."),
-    craft("blank_head", "hair_clump", "dummy_head", "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.", then=[SF("dummy_made")]),
-    craft("hacksaw_blade", "sheet_strip", "wrapped_blade", "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."),
+    craft("blanket_thread", "bread_pawn", "fishing_line", "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.", then=[SCORE("line", 2)], prop="line"),
+    craft("fishing_line", "bent_spork", "hook_line", "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.", prop="hook"),
+    craft("broken_radio", "toothpaste", "cleaned_radio", "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.", prop="radio"),
+    craft("cleaned_radio", "butter_foil", "fixed_radio", "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.", prop="foil"),
+    craft("wet_paper", "soap_bar", "blank_head", "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.", prop="head"),
+    craft("blank_head", "hair_clump", "dummy_head", "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.", then=[SF("dummy_made")], prop="hair"),
+    craft("hacksaw_blade", "sheet_strip", "wrapped_blade", "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.", prop="blade"),
     # near misses: a line instead of the generic one, and nothing is used up (the result is an input, already held)
     combo("toilet_paper", "soap_bar", "toilet_paper", "Dry paper and soap just crumble. Wet, though, this would hold a shape.", consumes=False),
     combo("soap_bar", "hair_clump", "soap_bar", "Hair needs something to stick to. Something head-shaped, first.", consumes=False),

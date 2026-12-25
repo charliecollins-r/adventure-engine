@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/.",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log).",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -8479,6 +8479,83 @@
           "voice": "preacher",
           "take": "b8_preacher_abel",
           "prompt": "[slow, warm, moved, a catch in his throat] ...Abel. Thirty-one years, and you're the first one to say it back. Don't you go making an old man cry into his plumbing. Go on, son."
+        }
+      ]
+    },
+    "b9_craft_line": {
+      "text": "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.",
+      "file": "audio/voice/b9_craft_line.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_line",
+          "prompt": "[low, tired, dry, concentrating on his hands] I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style."
+        }
+      ]
+    },
+    "b9_craft_hook": {
+      "text": "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.",
+      "file": "audio/voice/b9_craft_hook.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_hook",
+          "prompt": "[low, tired, dry, concentrating on his hands] I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds."
+        }
+      ]
+    },
+    "b9_craft_radio": {
+      "text": "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.",
+      "file": "audio/voice/b9_craft_radio.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_radio",
+          "prompt": "[low, tired, dry, concentrating on his hands] I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though."
+        }
+      ]
+    },
+    "b9_craft_foil": {
+      "text": "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.",
+      "file": "audio/voice/b9_craft_foil.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_foil",
+          "prompt": "[low, tired, dry, concentrating on his hands] I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears."
+        }
+      ]
+    },
+    "b9_craft_head": {
+      "text": "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.",
+      "file": "audio/voice/b9_craft_head.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_head",
+          "prompt": "[low, tired, dry, concentrating on his hands] I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting."
+        }
+      ]
+    },
+    "b9_craft_hair": {
+      "text": "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.",
+      "file": "audio/voice/b9_craft_hair.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_hair",
+          "prompt": "[low, tired, dry, concentrating on his hands] I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark."
+        }
+      ]
+    },
+    "b9_craft_blade": {
+      "text": "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.",
+      "file": "audio/voice/b9_craft_blade.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b9_craft_blade",
+          "prompt": "[low, tired, dry, concentrating on his hands] I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."
         }
       ]
     }

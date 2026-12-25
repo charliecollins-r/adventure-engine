@@ -148,6 +148,8 @@ AT_DOOR = (750, 645, "right")
 START = (575, 672)          # Gus's start spot in the cell: between the grille and the bowl, clear of both (polish round 2:
                             # at (620, 660) he stood in front of the toilet, and a Look at it covered what he described)
 AT_GRILLE = (484, 660, "up")   # a step back from the wall: where he kneels to saw it and crawls in (Gus's second drawing)
+GRILLE_FEEL = (373, 640, "right")   # kneeling at the grille's left end, his fingers on the mortar (art.py gus_kneel_grille; polish round 3)
+GAP_CROUCH = (765, 640)              # crouched at the door's gap (art.py gus_crouch): the request form slid under (polish round 3)
 UNDER_ROOF = (465, 600, "up")
 AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the mirror, off the drain grate
 # Where he arrives when a walk-out brings him into a room: just inside the way he came in, clear of the people

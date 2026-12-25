@@ -231,10 +231,15 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     # he hauls the wheel's chain hand over hand (build_deeds.py valve_chain; the panel's round 24: told over him idle)
     # and the wheel turns as he hauls (build_deeds.py valve_turn, over the painted one while the pose plays), four
     # hauls to "A quarter turn, then a long wet roar", the roar and the steam on the last (panel polish round 1)
+    # polish round 3: one `take` held four times read as a single push forward; each haul is now the reach up to the
+    # chain and the grab (take, its fist on frame 1), then the fist hauled low with his weight behind it (reach), so
+    # the hand comes down the chain four times, the roar on the last pull
     I("hand", [{"type": "play_pose", "facing": "left", "steps": [
-                    {"sprite_set": "take", "seconds": 1.1, "effects": [SHOW("valve_turn")]},
-                    {"sprite_set": "take", "seconds": 1.1}, {"sprite_set": "take", "seconds": 1.1},
-                    {"sprite_set": "take", "seconds": 1.1, "effects": [SF("chase_cover")], "at_frame": 1, "sound": "valve_roar"}],
+                    {"sprite_set": "take", "seconds": 0.6, "effects": [SHOW("valve_turn")]}, {"sprite_set": "reach", "seconds": 0.5},
+                    {"sprite_set": "take", "seconds": 0.6}, {"sprite_set": "reach", "seconds": 0.5},
+                    {"sprite_set": "take", "seconds": 0.6}, {"sprite_set": "reach", "seconds": 0.5},
+                    {"sprite_set": "take", "seconds": 0.6},
+                    {"sprite_set": "reach", "seconds": 0.5, "effects": [SF("chase_cover")], "sound": "valve_roar"}],
                 "then": [HIDE("valve_turn")]}, M(VALVE_OPEN)], [NF("chase_cover")]),
     I("hand", M("It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.")),
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),

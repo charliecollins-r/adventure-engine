@@ -92,6 +92,36 @@ def TAKE(set_, facing, *deed, times=1, sound=None, then=()):
     return pose
 
 
+ADV_ROOT = os.path.join(HERE, "..")   # the adventure folder (voice clips are read from it)
+
+
+def reaches_for(line, most=7):
+    """How many 1.1 s reaches cover `line` (its recorded clip, else its reading time), at least one."""
+    return max(1, min(most, round((voicekit.say_seconds(line, VOICES, ADV_ROOT) - 0.6) / 1.1)))
+
+
+def TAKE_SAID(line, set_, facing, *deed, sound=None, spot=None):
+    """His line said WHILE his hands do it (the independent Polish Lead's round 3: "the drain hair peeled", "the spork
+    bent under the bunk lip", "the strip torn", "the dummy tucked in" each played one 1.1 s reach and then the rest of
+    the line over him standing idle): [M(line), a play_pose of `set_` reaches for about as long as the line, the deed
+    (`deed`, `sound`) on the closed frame of the middle reach, then he turns to us]. Only for sets drawn side-on with a
+    drawn mouth (take, crouch_down: build_gus_talk.py SETS), so his mouth moves on it; a set drawn from behind keeps
+    TAKE's `then` (the line after the reach, turned to us). `spot`: walk there first (take_spot's), the line and the
+    work starting as he arrives."""
+    n = reaches_for(line)
+    steps = [{"sprite_set": set_, "seconds": 1.1} for _ in range(n)]
+    mid = steps[(n - 1) // 2]
+    if deed:
+        mid.update(effects=list(deed), at_frame=1)
+    if sound:
+        mid["sound"] = sound
+    work = [M(line), {"type": "play_pose", "facing": facing, "steps": steps, "then": [dict(FACE_US)]}]
+    if spot:
+        return [{"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk",
+                 "facing": spot[2], "then": work}]
+    return work
+
+
 def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
     """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece); `then`: his
     line after it, turned to us (a knock from behind keeps his face away while it plays)."""
@@ -242,6 +272,9 @@ SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shaked
 # proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
 KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
 DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
+# polish round 3: at 1.5 the camera's clamp shows x 320-960, which cut his head on the pillow at the frame's left edge;
+# at 1.75 the frame starts at x 411, clear of the bunk's head, so the push is the door alone
+GLASS_ZOOM = 1.75
 DOOR_SLOT = (830, 385)    # the night door's food slot (kroll_slot, 367-405), for a push in
 # Round 29 (the independent panel's round 28: at 2x the camera's clamp left the slot at the frame's right edge, its face
 # about 110x90 px): at 3x the clamp lets the camera centre within 30 game units of the slot, and the face (read at twice
@@ -254,7 +287,7 @@ LIGHTS_OUT = [
     # the night before the shakedown (never the first night: the mirror comes from the showers, day 2 at the earliest)
     IF([F("mirror_taken"), NF("shakedown_done")], [SEQ(
         BEAT(M(LIGHTS_LINE)),
-        after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, 1.5, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
+        after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, GLASS_ZOOM, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
         BEAT(zoom_on(CENTRE, 1, 1.2), after_voice=True, wait=0.6), in_view=False)],
     # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the
     # gate) (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it).
@@ -403,6 +436,8 @@ def bend_spork(line, facing="right", set_="take", spot=None):
     idle): his hands on the edge (a take set where he stands, facing it, or at `spot`), the fold on the reach's
     closed frame with a crack, then his line."""
     deed = (REM("spork"), ADD("bent_spork"))
+    if set_ == "take":   # side-on, his mouth drawn: the line said while he levers it (polish round 3)
+        return I("use_item", TAKE_SAID(line, set_, facing, *deed, sound="combine", spot=spot), item="spork")
     if spot:
         return I("use_item", [REACH(spot, set_, *deed, sound="combine", then=[M(line)])], item="spork")
     return I("use_item", [TAKE(set_, facing, *deed, sound="combine", then=[M(line)])], item="spork")
