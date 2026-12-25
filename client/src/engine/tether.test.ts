@@ -55,3 +55,28 @@ describe('tether.via', () => {
     expect(e.getCharacterPlacement()!.tether!.via).toEqual([[100, 650]]);
   });
 });
+
+// tether.rest_floor: a swimmer floating high trails her line down to the floor line, only while `when` holds
+// (getCharacterPlacement resolves `{y, when}` to a number, or drops it)
+describe('tether.rest_floor', () => {
+  const room = (rest_floor: unknown) => ({
+    schema_version: '1.0', metadata: { id: 'rf', title: 'Rest floor' }, setting: { initial_view: 'room' },
+    flags: { afloat: 'false' }, items: [], objects: [],
+    character: { frame_width: 50, frame_height: 100, sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 1 } } },
+    views: [{ id: 'room', background_key: 'r', background_file: 'r.png', objects: [],
+      character: { x: 400, y: 400, tether: { from: [0, 500], rest: true, rest_floor } } }],
+  }) as unknown as import('./types').Adventure;
+
+  it('uses the floor line only while its conditions hold', async () => {
+    const { AdventureEngine } = await import('./AdventureEngine');
+    const e = new AdventureEngine(room({ y: 650, when: [{ type: 'flag_is', flag: 'afloat' }] }));
+    expect(e.getCharacterPlacement()!.tether!.rest_floor).toBeUndefined();
+    e.runEffects([{ type: 'set_flag', flag: 'afloat', value: 'true' }]);
+    expect(e.getCharacterPlacement()!.tether!.rest_floor).toBe(650);
+  });
+
+  it('keeps a plain number as declared', async () => {
+    const { AdventureEngine } = await import('./AdventureEngine');
+    expect(new AdventureEngine(room(640)).getCharacterPlacement()!.tether!.rest_floor).toBe(640);
+  });
+});

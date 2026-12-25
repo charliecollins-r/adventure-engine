@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tetherPath } from './tetherPath';
+import { restClamp, tetherPath } from './tetherPath';
 
 const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
 
@@ -52,5 +52,17 @@ describe('a resting line rises up his back (rest_behind)', () => {
     expect(restX(100, 0, 20, 2, 15, 1)).toBe(130);
     expect(restX(100, -1, 20, 2, 15, 1)).toBe(60);
     expect(restX(100, 0, undefined, 2, undefined, 1)).toBe(100);
+  });
+});
+
+describe('restClamp', () => {
+  it('never lays a resting line beyond the last fixed point it comes from (no hairpin)', () => {
+    // the ladder's head at 490, the figure at 530: laid 120 toward the ladder it would fall at 410
+    expect(restClamp(410, 490, 530)).toBe(510);
+    expect(restClamp(610, 570, 530)).toBe(550);
+  });
+  it('leaves a rest point between the source and the figure, or away from the source, as laid', () => {
+    expect(restClamp(410, 300, 530)).toBe(410);
+    expect(restClamp(590, 300, 530)).toBe(590);
   });
 });

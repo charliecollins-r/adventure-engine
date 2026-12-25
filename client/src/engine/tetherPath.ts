@@ -38,6 +38,15 @@ export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefi
   return x + behind * (restBehind ?? 0) * scaleX;
 }
 
+/** A resting line never comes down beyond the last fixed point it comes from (`lastFixed`, screen px) on the far side
+ *  from the figure at `x`: laid `rest_side`/`rest_behind` past it, the line doubled back on itself in a hairpin (the
+ *  Marguerite's boiler ledge, a few steps right of the ladder's head the hose came up, ran left and turned back). Then
+ *  it comes down halfway between that point and the figure. */
+export function restClamp(rx: number, lastFixed: number, x: number): number {
+  if (lastFixed <= x && rx < lastFixed) return (lastFixed + x) / 2;
+  if (lastFixed >= x && rx > lastFixed) return (lastFixed + x) / 2;
+  return rx;
+}
 
 /** Which way is behind the figure on screen for the row drawn: a right-facing row is -1 (his back to the left), flipped
  *  or drawn facing left it is 1, a front or back row 0 (TetherLine's `rest_behind`). */

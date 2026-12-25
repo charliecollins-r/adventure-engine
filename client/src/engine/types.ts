@@ -1372,6 +1372,11 @@ export interface Tether {
    *  out between his legs (the Marguerite, round 14: facing us on the boiler ledge her hose hung from her crotch).
    *  Default 0: straight under the clip. */
   rest_side?: number;
+  /** With `rest`: the floor line (960x720 y) the line comes down to when his feet are above it: a swimmer floating
+   *  high in a room trails her hose down to the boards under her, not to her feet line in mid-water (the Marguerite,
+   *  polish round 4: strung like a clothesline over a banister and a piano). Lower feet win (he stands in front of
+   *  it). `{y, when}` uses it only while the conditions hold (afloat); presentation only. */
+  rest_floor?: number | { y: number; when?: Condition[] };
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
@@ -1953,6 +1958,10 @@ export interface SpriteSet {
   /** His shadow while this set is drawn (the character's `shadow` shape), or false for none (open water). Wins over
    *  the placement's and the character's shadow; its `offset_x` is mirrored with the frame. */
   shadow?: CharacterShadow | false;
+  /** true: on this set's frames his tether (a placement's `tether`) is drawn in front of the figure, clipped on at its
+   *  `anchor` point (never `front_anchor`). A prone swimmer's hose rising from the floor to the back of her helmet
+   *  ran behind her body and seemed to clip on at her belt (the Marguerite, polish round 4). Default false (behind). */
+  tether_front?: boolean;
 }
 
 /** A click box in a sprite set's frame pixels: top-left `x`, `y` (default 0) and its size. */
@@ -2041,6 +2050,11 @@ export interface CharacterPlacement {
   flip_h?: boolean;
   object_id?: string;
   shadow?: CharacterShadow;
+  /** This view's own shadow for some of his sprite sets, by set name (a shape, or false for none): wins over the set's
+   *  own `shadow`. The Marguerite's prone swim casts a shadow on the sand outside; inside, where the water column takes
+   *  in the painted wall, that shadow hung on the wall, so the rooms turn it off (`{"float": false}`). Presentation
+   *  only. */
+  set_shadows?: Record<string, CharacterShadow | false>;
   /** Draw him bigger or smaller in this view (a close-up where he is near the camera). Multiplies the set's scale. */
   scale?: number;
   /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */

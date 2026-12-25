@@ -88,4 +88,13 @@ describe('hero shadow per sprite set', () => {
     expect(heroShadow(ch, at('swim', { shadow: { width: 1 } }), ch.sprite_sets.swim)?.width).toBe(90);
     expect(heroShadow(ch, at('open'), ch.sprite_sets.open)).toBeUndefined();
   });
+  it("a view's set_shadows wins over the set's own, by set name (false: none; a shape mirrors too)", () => {
+    expect(heroShadow(ch, at('swim', { set_shadows: { swim: false } }), ch.sprite_sets.swim, 'swim')).toBeUndefined();
+    const own = { width: 40, offset_x: -10 };
+    expect(heroShadow(ch, at('swim', { set_shadows: { swim: own }, facing: 'left' }), ch.sprite_sets.swim, 'swim')?.offset_x).toBe(10);
+    // another set's entry, or no name, leaves the set's own shadow
+    expect(heroShadow(ch, at('swim', { set_shadows: { idle: false } }), ch.sprite_sets.swim, 'swim')?.width).toBe(90);
+    expect(heroShadow(ch, at('swim', { set_shadows: { swim: false } }), ch.sprite_sets.swim)?.width).toBe(90);
+    expect(heroShadow(ch, at('open', { set_shadows: { open: { width: 5 } } }), ch.sprite_sets.open, 'open')).toEqual({ width: 5 });
+  });
 });

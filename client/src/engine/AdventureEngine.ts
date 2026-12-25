@@ -647,6 +647,12 @@ export class AdventureEngine {
         .map((p) => (Array.isArray(p) ? p : p.at));
       placed.tether = { ...placed.tether, via };
     }
+    // tether.rest_floor `{y, when}`: the floor line only while its conditions hold (afloat)
+    const rf = placed.tether?.rest_floor;
+    if (rf !== undefined && typeof rf !== 'number') {
+      const { rest_floor: _rf, ...rest } = placed.tether!;
+      placed.tether = this.evaluateConditions(rf.when) ? { ...rest, rest_floor: rf.y } : rest;
+    }
     if (this._characterPos) {
       placed.x = this._characterPos.x;
       placed.y = this._characterPos.y;

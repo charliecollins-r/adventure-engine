@@ -93,7 +93,8 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   // wearable.sprite_sets: a worn thing that has her drawn from a carry set (engine/wearables.ts carrySet)
-  const baseSet = config.sprite_sets[carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets, placement.facing ?? 'down')];
+  const baseSetName = carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets, placement.facing ?? 'down');
+  const baseSet = config.sprite_sets[baseSetName];
   // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
   // things belong to the set's own sheet, so they show only while he is drawn at its own size.
   const pixelArt = useContext(PixelGrid) !== null;
@@ -230,7 +231,7 @@ export function CharacterSprite({
     ? (e: React.MouseEvent) => { e.stopPropagation(); onObjectClick!(placement.object_id!); }
     : undefined;
 
-  const shadow = hanging ? undefined : heroShadow(config, placement, baseSet);
+  const shadow = hanging ? undefined : heroShadow(config, placement, baseSet, baseSetName);
   const shColor = shadow?.color ?? 'rgba(0,0,0,0.5)';
   const shW = (shadow?.width ?? renderW * 0.6 / depthScale) * depthScale;
   const shH = (shadow?.height ?? 6) * depthScale;
@@ -285,10 +286,10 @@ export function CharacterSprite({
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
-          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, !spriteSet.tether_front && tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
-          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale}
+          zIndex={spriteSet.tether_front ? (layerZ ?? 5) + 1 : Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale}
           behind={sideBehind(directions[row] ?? facing, flipH || mirrorFacing)} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
