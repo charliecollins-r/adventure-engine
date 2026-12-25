@@ -180,7 +180,8 @@
         "item": "machete"
       }
     ],
-    "wait": 50,
+    "wait": 4000,
+    "capture": "on_expect",
     "expect": {
       "pose": "bamboo_chop_up"
     },
