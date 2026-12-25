@@ -6,8 +6,10 @@
  *     A path the package doesn't contain resolves to /__package-missing/<path> (and is warned about once in the console),
  *     so a missing file shows up as a failed load instead of silently loading a same-named file from the server.
  *  2. setAssetBase(url): every adventure's files from another origin (a CDN, a Workshop mirror).
- *  3. the default: /adventures/<id>/<path>, the dev server's adventures folder.
+ *  3. the default: /adventures/<id>/<path>, the dev server's adventures folder (under the build's base path, publicUrl).
  */
+import { publicUrl } from '../publicUrl';
+
 let baseUrl = '';
 
 interface LoadedPackage { adventureId: string; files: Map<string, string> }
@@ -48,10 +50,10 @@ export function resolveAsset(adventureId: string, relativePath: string): string 
     const url = pkg.files.get(key);
     if (url) return url;
     if (!warnedMissing.has(key)) { warnedMissing.add(key); console.warn(`[package] ${key} is not in the adventure package`); }
-    return `/__package-missing/${key}`;
+    return publicUrl(`/__package-missing/${key}`);
   }
   if (baseUrl) {
     return `${baseUrl}/${relativePath}`;
   }
-  return `/adventures/${adventureId}/${relativePath}`;
+  return publicUrl(`/adventures/${adventureId}/${relativePath}`);
 }

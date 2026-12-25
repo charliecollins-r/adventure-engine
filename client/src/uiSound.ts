@@ -12,6 +12,7 @@
  *   has shut the gate, and the menu still answers.
  * - Only the menu calls these, and the password screen (PasswordScreen.tsx), which a game opens from its ☰ menu. `setUiSoundMuted` silences them (nothing in the app mutes the menu yet).
  */
+import { publicUrl } from './publicUrl';
 export type UiSound = 'hover' | 'select' | 'open' | 'back' | 'begin';
 
 /** The game's effect gain (tools/advkit/audio.py GAIN): the files are mastered for it. */
@@ -37,7 +38,7 @@ let gestured = false;
 let listening = false;
 let lastHover = -Infinity;
 
-const url = (f: UiFile) => `/menu/sfx/${f}.mp3`;
+const url = (f: UiFile) => publicUrl(`/menu/sfx/${f}.mp3`);
 
 function hasGesture(): boolean {
   if (gestured) return true;

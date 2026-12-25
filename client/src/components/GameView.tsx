@@ -22,6 +22,11 @@ import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 import { roomFadeSeconds } from '../quickExit';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
+import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
+
+/** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
+ *  the verb (with a mouse, the auto verb has no chip: a right-click changes it). */
+const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 export { VERB_CURSORS };
 
@@ -116,7 +121,11 @@ const styles: Record<string, CSSProperties> = {
     margin: '0 auto',
     border: '2px solid #2a2018',
     borderRadius: '2px',
-  },
+    // a held finger is the right-click (longPress.ts): no text selection or image callout under it
+    WebkitTouchCallout: 'none',
+    WebkitUserSelect: 'none',
+    userSelect: 'none',
+  } as CSSProperties,
   objectLabel: {
     position: 'absolute',
     bottom: '-18px',
@@ -341,7 +350,7 @@ export function GameView({
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
-    : activeVerb === 'auto' ? '' : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
+    : activeVerb === 'auto' ? (TOUCH_SCREEN ? 'Auto' : '') : activeVerb.charAt(0).toUpperCase() + activeVerb.slice(1);
 
   // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
   // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
@@ -520,9 +529,22 @@ export function GameView({
     />
   ));
 
+  // a long press with a finger is the right-click (longPress.ts): fires once, then the browser's own contextmenu and
+  // the click that ends the press are swallowed. A mouse or pen never starts one.
+  const press = useRef(newLongPress());
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearPress = () => { pressEnd(press.current); if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } };
+  useEffect(() => clearPress, []);
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (swallow(press.current, performance.now())) return;
+    clearPress();
     if (onCycleVerb) onCycleVerb();
+  };
+  const onPressDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    clearPress();
+    if (!onCycleVerb || !pressStart(press.current, e.pointerType, e.clientX, e.clientY, performance.now())) return;
+    pressTimer.current = setTimeout(() => { pressTimer.current = null; if (pressFire(press.current, performance.now())) onCycleVerb(); }, LONG_PRESS_MS + 10);
   };
 
   return (
@@ -536,14 +558,17 @@ export function GameView({
         cursor,
       }}
       onClick={handleViewportClick}
-      onClickCapture={(e) => onClickPoint?.(toWorld(e))}
+      onClickCapture={(e) => { if (swallow(press.current, performance.now())) { e.stopPropagation(); e.preventDefault(); return; } onClickPoint?.(toWorld(e)); }}
       onContextMenu={handleContextMenu}
+      onPointerDown={onPressDown}
+      onPointerUp={clearPress}
+      onPointerCancel={clearPress}
       onDoubleClick={onObjectDoubleClick ? (e) => {
         const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
         const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad');
         if (id) onObjectDoubleClick(id);
       } : undefined}
-      onPointerMove={overThing}
+      onPointerMove={(e) => { pressMove(press.current, e.clientX, e.clientY); overThing(e); }}
       onPointerLeave={() => setHoveredObject(null)}
     >
       {grain && <SpriteGrainDefs grain={grain} />}
