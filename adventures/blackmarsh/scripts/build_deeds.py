@@ -15,6 +15,13 @@ Each sheet is cut, in whole game pixels, from frames he already has (the saw fro
 - sprites/gus_saw_up.png       the padlock in the pipe chase, sawn from in front of the gate with his back to us:
   take_up's closed fist with the wrapped blade across it, and the stroke (the raised arm two pixels left). The lock
   hangs above the floor's far edge, out of a standing reach side-on.
+- sprites/grille_hole_only.png, grille_held.png  the open grille (build_state_sprites.py grille_open.png: the hole and
+  the grille leaning beside it) split at GRILLE_SPLIT, so the lift is seen (polish round 4: the kneel cut to idle with
+  the grille already at the wall): the hole alone, and the grille alone, trimmed, which the generator shows raised in
+  his hands behind him for a beat before it is leant on the wall.
+- sprites/gus_take_spork.png  the side-on take (gus_take.png) with the white spork in his hand (polish round 4: the
+  spork bent on the bunk's lip, a door frame or a rim with nothing in his hand): across his open palm, its handle out
+  past his fingers onto the edge (frame 0), then sticking up out of his closed fist, its head folded back over (frame 1).
 - sprites/valve_chain.png      a chain hanging from the left-hand valve wheel to hand height (a chain-wheel operator,
   as boiler rooms have for a wheel out of reach): the painted wheel sits high on the wall, past the floor's edge, so
   no reach of his could touch it. He hauls the chain on his take frames (reach, pull back), twice.
@@ -138,6 +145,52 @@ def grille_saw():
     L, B_ = L + fix[0] - fx, B_ - 1 - fy + frames[0].shape[0]
     anchor = (round((L + L + frames[0].shape[1]) / 2 * 2, 1), round(B_ * 720 / 270, 1))
     return frames, anchor
+
+
+GRILLE_SPLIT = 262   # grille_open.png's column where the leaning grille starts (the hole and its crumbs are left of it)
+
+
+def grille_parts():
+    a = np.array(Image.open("sprites/grille_open.png").convert("RGBA"))
+    hole, held = a.copy(), a.copy()
+    hole[:, GRILLE_SPLIT:] = 0
+    held[:, :GRILLE_SPLIT] = 0
+    ys, xs = np.nonzero(held[..., 3])
+    y0, x0 = ys.min() // 4 * 4, xs.min() // 4 * 4          # on the painting's 4-pixel game grid, a game pixel of air round it
+    y1, x1 = -(-(ys.max() + 1) // 4) * 4, -(-(xs.max() + 1) // 4) * 4
+    held = np.pad(held[y0:y1, x0:x1], ((4, 4), (4, 4), (0, 0)))
+    Image.fromarray(hole).save("sprites/grille_hole_only.png")
+    Image.fromarray(held).save("sprites/grille_held.png")
+    print(f"grille_hole_only {hole.shape[1]}x{hole.shape[0]}, grille_held {held.shape[1]}x{held.shape[0]}")
+
+
+SPORK_W, SPORK_D = (236, 234, 226, 255), (170, 168, 160, 255)
+SPORK_OPEN = [   # (x, y, ink) on frame 0: lying across the open palm, the handle out past the fingertips, down-right
+    *[(87 + i, 85 + i // 2, "w") for i in range(13)], *[(87 + i, 86 + i // 2, "d") for i in range(13)],
+    (85, 84, "w"), (86, 84, "w"), (85, 85, "d"), (86, 85, "w"), (84, 83, "w"), (84, 85, "w")]   # the bowl and tines
+SPORK_FOLDED = [   # frame 1: up out of the fist, the head folded back over it toward him, the handle's stub below
+    *[(86, y, "w") for y in range(70, 77)], *[(87, y, "d") for y in range(70, 77)],
+    (85, 70, "w"), (84, 71, "w"), (83, 72, "w"), (84, 72, "d"), (85, 71, "d"),
+    *[(90, y, "w") for y in range(85, 89)], *[(91, y, "d") for y in range(85, 89)]]
+
+
+def take_spork():
+    """gus_take with the spork in his hand, each white pixel outlined in his own outline where it meets the air."""
+    out = []
+    for f, pts in zip(frames("gus_take", 2), (SPORK_OPEN, SPORK_FOLDED)):
+        al = f[..., 3] > 0
+        ink = f[al][np.argsort(f[al][:, :3].astype(int).sum(1))[0]].copy()
+        m = np.zeros(al.shape, bool)
+        for x, y, c in pts:
+            f[y, x] = SPORK_W if c == "w" else SPORK_D
+            m[y, x] = True
+        ring = np.zeros_like(m)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ring |= np.roll(np.roll(m, dy, 0), dx, 1)
+        ring &= ~m & ~al
+        f[ring] = ink
+        out.append(f)
+    S.save_sheet(out, "sprites/gus_take_spork.png", frame_rate=2, scale=2.0, loop=False)
 
 
 def kneel_reach():
@@ -273,7 +326,9 @@ def main():
     saw_up()
     valve_chain()
     valve_turn()
-    print("gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
+    take_spork()
+    grille_parts()
+    print("gus_take_spork, gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
 
 
 if __name__ == "__main__":

@@ -215,7 +215,7 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
     I("use_item", CAUGHT(DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
                          STEP_(1.0, sound="saw_rasp", set_="saw_up"), STEP_(1.1, sound="saw_rasp", set_="saw_up"),
                          STEP_(2.6, SHOW("chase_torch"), MOVE_OBJ("chase_torch", CHASE_TORCH, 2.2), sound="kroll_round"),
-                         STEP_(1.6, CUE("red_pulse"), set_="caught"), facing="up"),
+                         STEP_(1.6, CUE("red_pulse"), set_="surrender"), facing="up"),
       [ST("left_gate", "locked")], item="wrapped_blade"),
     I("use_item", M("Bare, the blade bites my palm. The strip of sheet is still round the other one."), [ST("left_gate", "locked")], item="hacksaw_blade"),
 ], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))

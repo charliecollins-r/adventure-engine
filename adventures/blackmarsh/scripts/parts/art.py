@@ -24,7 +24,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_crouch", 765, 640, 91, 128, 1, 0, 2.0, {}),
         ("gus_crawl", 482.5, 663.3, 99, 130, 4, 2, 2.0, {"loop": False}),   # the hole's black on the painted hole (build_gus.py)
         ("gus_mirror", AT_PINES[0], AT_PINES[1], 75, 156, 2, 2, 2.0, {}),
-        ("gus_hook", 465, 600, 73, 181, 2, 2, 2.0, {}),
+        ("gus_hook", 465, 600, 73, 181, 2, 2, 2.0, {"sequence": [0]}),   # held reaching up, his back to us (polish round 4)
         # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
         *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,

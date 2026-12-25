@@ -574,6 +574,23 @@
       ]
     ]
   },
+  "take_spork": {
+    "file": "sprites/gus_take_spork_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        67,
+        49
+      ],
+      [
+        67,
+        49
+      ]
+    ]
+  },
   "reach": {
     "file": "sprites/gus_reach_mouth.png",
     "frame_width": 2,
@@ -584,6 +601,23 @@
       [
         57,
         34
+      ]
+    ]
+  },
+  "eat": {
+    "file": "sprites/gus_eat_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        38,
+        22
+      ],
+      [
+        38,
+        22
       ]
     ]
   },
@@ -626,15 +660,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -643,15 +677,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -660,15 +694,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -677,15 +711,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -694,15 +728,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -711,15 +745,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -728,15 +762,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   },
@@ -745,15 +779,15 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 2,
     "anchor": [
       [
         32,
-        22
+        25
       ],
       [
         32,
-        22
+        25
       ]
     ]
   }

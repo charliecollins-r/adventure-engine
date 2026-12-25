@@ -176,8 +176,14 @@ def react_pass(adventure, voices):
     # Gus's own beats: his chin scratch and a hand held out (build_reactions.py), caught (build_caught.py), taking (build_take.py)
     sets = adventure["character"]["sprite_sets"]
     for name, dirs, extra in (("scratch", ["down"], {"loop": False}), ("reach", ["right"], {}),
+                              # the oatmeal eaten at the slot, the spork to his lips (build_reactions.py: polish round 4)
+                              ("eat", ["down"], {}),
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
+                              # hands up, held under the card where he is caught standing (build_caught.py: polish round 4)
+                              ("surrender", ["down"], {"loop": False}),
                               ("flat", ["down"], {}), ("take", ["right"], {"loop": False}),
+                              # the spork bent on an edge, in his hand (build_deeds.py: polish round 4)
+                              ("take_spork", ["right"], {"loop": False}),
                               ("take_up", ["up"], {"loop": False}),
                               # his left fist up on the wall he shares with D-13 (build_knock.py: polish round 3)
                               ("knock_left", ["up"], {"loop": False}),

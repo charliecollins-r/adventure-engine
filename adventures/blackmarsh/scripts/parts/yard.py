@@ -53,7 +53,7 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
     I("use_item", CAUGHT(DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."),
                          STEP_(1.2, CUE("flash"), obj="gus_mirror"),
                          STEP_(1.4, zoom_on((606, 175), 1.6, 0.8), sound="camera_servo"),
-                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught")), [WATCHING], item="steel_mirror"),
+                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="surrender")), [WATCHING], item="steel_mirror"),
     # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
     # the mirror held up for the whole flashing line (panel polish round 1: it came down 3 s in), then the drone: its
     # beats timed from his line's end, not from the click, so the drone never arrives while he is still flashing
@@ -61,7 +61,8 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
         BEAT_(M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
               zoom_on((520, 245), 1.7, 1.4), SF("signal_sent"), SCORE("signal", 3), SF("drone_dropped")),
         BEAT_(HIDE("gus_mirror"), dict(STOP_HIDING), after_voice=True, wait=0.2),
-        BEAT_(M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz"),
+        BEAT_(M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz",
+                position="top"),   # polish round 4: at the bottom, under the push in, the box covered his torso (the sock shows after the line)
               SHOW("drone_flyin"), zoom_on((480, 160), 1.45, 1.2),
               MOVE_OBJ("yard_crow", [(780, 260), (900, 150), (1010, 80)], 1.1, facing="right"), wait=0.6),   # the drone puts the crow up
         BEAT_(HIDE("drone_flyin"), SHOW("sock_on_roof"), wait=4.2),
@@ -72,7 +73,7 @@ HOOK_LINE = M("I thread the hook up through the mesh, snag the knot, and work it
 # "flops", measured from the take (audio/voice/marks.json): the sock drops through the mesh into his raised hand
 _HOOK_CLIP = os.path.splitext(os.path.basename(VOICES.get(HOOK_LINE["text"], "")))[0]
 _FLOPS_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_HOOK_CLIP, "flops") if _HOOK_CLIP else None
-SOCK_TO_HAND = [(491, 150), (490, 262)]   # through the mesh's gap, down the line, into his raised hand (the thread's foot)
+SOCK_TO_HAND = [(491, 150), (496, 300)]   # through the mesh's gap, down the line, into his raised fist (the thread's foot)
 
 
 def hook_the_sock():
@@ -87,11 +88,12 @@ def hook_the_sock():
                    after_voice=True, wait=0.2)]
     return [SHOW("hook_thread")] + kit.hero_pose("gus_hook") + [SEQ(*beats, in_view=False)]
 
-# the fishing line from his hand to the knot: gus_hook.png's thread tip is game px (42, 2) of a 60 x 138 frame drawn
-# at scale 2 from (465, 600), so screen (489, 237); the knot sits at the sock's top. One game pixel wide, the thread's
-# own dark, no sag (it is pulled taut). Its second frame's hand is lower on the same line.
-_THREAD = obj("hook_thread", "Fishing Line", "My line, up through the mesh.", 486, 60, 6, 180, [], visible=False, color=PERSON)
-_THREAD["line"] = {"from": [489, 237], "to": [488, 66], "sag": 0, "width": 2, "color": [40, 34, 40], "outline": None}
+# the fishing line from his fist to the knot (polish round 4: Gemini's rod, two pixels thick and set off from this line,
+# is taken off the sheet, build_gus.py unrod): gus_hook.png's fist top is game px (52.5, 34) of a 73 x 181 frame drawn
+# at scale 2 from (465, 600), so screen (497, 306); the knot sits at the sock's top. One game pixel wide, the thread's
+# own dark, no sag (it is pulled taut).
+_THREAD = obj("hook_thread", "Fishing Line", "My line, up through the mesh.", 486, 60, 14, 250, [], visible=False, color=PERSON)
+_THREAD["line"] = {"from": [497, 306], "to": [488, 66], "sag": 0, "width": 2, "color": [40, 34, 40], "outline": None}
 add(_THREAD)
 
 add(obj("cage_roof", "Mesh Roof", "Chain-link across the top of the cage.", 0, 0, 960, 85, [
