@@ -59,6 +59,14 @@ const TITLE_MS = 5000;
 const MUSIC_DUCK = 0.4;
 const LOOP_DUCK = 0.7;
 const VOICE_VOLUME = 1.0;
+/** The caption backing stays up between two lines of a scene whose pause is at most this many seconds, so a run of
+ *  lines doesn't dim and lift the picture under them on every line (Halfmoon's polish round 6: the sea pumped bright
+ *  and dark four times in 25 s). A longer pause, a scene's end or a card lets it fade. */
+export const BAND_HOLD_GAP = 2.5;
+/** Does the caption backing hold through to `next` (the scene's next line, if any)? */
+export function bandHoldsTo(next?: { pause?: number; style?: string } | null): boolean {
+  return !!next && next.style !== 'card' && (next.pause ?? 0.4) <= BAND_HOLD_GAP;
+}
 
 /** A playing clip and the volume it should sit at before ducking and fades. */
 interface Track { file: string; audio: HTMLAudioElement; base: number; ducked: boolean; gain: number }
@@ -85,6 +93,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   const [sceneIndex, setSceneIndex] = useState(-1);
   const [lineIndex, setLineIndex] = useState(-1);
   const [lineVisible, setLineVisible] = useState(false);
+  /** The caption backing held up between two lines of a scene (bandHoldsTo): only the words fade between them. */
+  const [bandHeld, setBandHeld] = useState(false);
   const [phase, setPhase] = useState<Phase>('title');
   const sceneStart = useRef(performance.now());
   /** A dissolve: the outgoing scene's last frame, drawn over the incoming scene and fading away. */
@@ -238,6 +248,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
     cues.current.lines[li] = (performance.now() - sceneStart.current) / 1000;
     setLineIndex(li);
     setLineVisible(true);
+    setBandHeld(false);
     // Each line ends exactly once: by its clip's 'ended', or by the safety timer if the clip never reports.
     // The token stops a late timer from a finished line ending (and re-starting) the line after it.
     const next = () => {
@@ -245,6 +256,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       lineDone.current = true;
       setLineVisible(false);
       const nextLine = scene.lines?.[li + 1];
+      setBandHeld(bandHoldsTo(nextLine));
       later(() => showLine(si, li + 1), ((nextLine?.pause ?? 0.4) * 1000));
     };
     playVoice(line, next).then((secs) => {
@@ -275,6 +287,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       setSceneIndex(si);
       setLineIndex(-1);
       setLineVisible(false);
+      setBandHeld(false);
       setPhase('scene');
       // Music: crossfade on a new file, fade out on null, carry on when omitted or the same.
       if (scene.music === null) { if (music.current) { ramp(music.current, 0, 1500, true); music.current = null; } }
@@ -330,6 +343,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
     lineDone.current = true;
     setLineVisible(false);
     const scene = scenes[sceneIndex];
+    setBandHeld(bandHoldsTo(scene.lines?.[lineIndex + 1]));
     if (lineIndex + 1 < (scene.lines?.length ?? 0)) later(() => showLine(sceneIndex, lineIndex + 1), 250);
     else goTo(sceneIndex + 1, scene.transition ?? 'fade');
   }, [phase, lineIndex, sceneIndex, scenes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -414,12 +428,14 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
         {line && (
           <div data-intro-line style={{
             ...(card ? styles.card : styles.band),
-            opacity: lineVisible ? 1 : 0,
+            // the backing holds between a scene's lines (bandHeld): only the words fade, so the picture under it
+            // doesn't dim and lift on every line
+            opacity: lineVisible || (bandHeld && !card) ? 1 : 0,
             // the dark band comes up first and goes last, so its first and last frames are never bare words over a
             // bright painting (the Marguerite's round 20: the line faded in over the reef's sand ahead of its backing)
             // (a scene's first line mounts already visible, so the same order is kept on mount by `backwards` animations,
             // which hand back to the inline opacity once they end)
-            ...(card ? null : { transition: lineVisible ? 'opacity 0.3s ease' : 'opacity 0.45s ease 0.2s',
+            ...(card ? null : { transition: lineVisible || bandHeld ? 'opacity 0.3s ease' : 'opacity 0.45s ease 0.2s',
               animation: 'intro-band-in 0.3s ease backwards' }),
           }}>
             <div style={{ ...(line.style === 'radio' ? styles.radio : card ? styles.cardText : styles.narration),
