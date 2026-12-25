@@ -20,27 +20,27 @@
     "columns": 1,
     "anchor": [
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ]
     ]
@@ -230,6 +230,19 @@
       ]
     ]
   },
+  "keeper_reach_in_match": {
+    "file": "sprites/keeper_reach_in_match_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        58,
+        22
+      ]
+    ]
+  },
   "keeper_reach_kipper": {
     "file": "sprites/keeper_reach_kipper_mouth.png",
     "frame_width": 2,
@@ -310,6 +323,32 @@
   },
   "keeper_book_flick": {
     "file": "sprites/keeper_book_flick_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_snip": {
+    "file": "sprites/keeper_book_snip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_key": {
+    "file": "sprites/keeper_book_key_mouth.png",
     "frame_width": 2,
     "frame_height": 2,
     "shapes": 3,

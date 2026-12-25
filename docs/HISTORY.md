@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: The Light at Halfmoon Ledge, polish round 3 fixes
+
+A Polish Lead reviewer scored Halfmoon 9.1 against a 9.6 bar; these are the fixes made without the owner (the score is the next reviewer's to give):
+- **The lamp is lit at the wick.** The strike now leads into a new frame, `keeper_reach_in_match` (`build_clockwork.py` `match_in()`: the lean into the lens door with a lit match drawn from his fingertip), and the flame shows on that step (`STRIKE_STEPS` in `build_adventure.py`, used by the climax and the fixed-light lighting).
+- **The key is seen.** Scissors on the green book: it opens, the snip (`audio/snip.mp3`), the brass key lying in the slit fold as he says "a brass key" (`add_item` on that step), then shut (`KEY_POSE()`; new sets `book_snip`, `book_key`, with mouths).
+- **The crank turns in his hands.** `crank_turn()` redrawn: the arm sweeps round the boss on an ellipse, his fists ride the knob, the wooden handle runs into his grip (`WIND_K`; the `hands` point on the knob).
+- **Warm in the lit lamp room.** `LIT_FILTER`/`FIXED_FILTER` warm him with sepia and brightness (a drop-shadow rim was tried and dropped: mirrored with him, it fell on the side away from the lens).
+- **The cat's leap** faces left all through: the step back is a two-point `traverse` with `route_facing` (a one-point path teleported him front-on), the leap beat at `CAT_LEAP_AT`, the line on the landing.
+- **The kipper** is laid and his hand comes off it while it spits: the reach lasts the deed, then he turns to us for the line; steam in a warm pale grey and a spatter of bright sparks (`kipper_warming` emitters); taken back as the warm kipper after the line.
+- **The win card** follows the white-water shot sooner (`PAYOFF_SCENE_HOLD` 3.6 s, was 4.4).
+- **Checked, no change:** the gulls line (played, he turns to camera and his mouth moves; the reviewer's frame was a stop set without a walk; the tour stop now clicks). **Not fixed:** the trim reach drawn over the lens's front glass (the arm enters past the open door's edge; a real fix is a repainted, wider-open door).
+- Tour stops: `kipper-spitting` (new), `key-found` expects the key frame, the gulls stop clicks (the match at the wick was checked on a film of `climax-lit`). Proof: 8,257 states, exhaustive, 0 soft-locked. Spend: none (no Gemini, no ElevenLabs).
+
 ## Dec 24 2026: Follow the Water, polish round 2 fixes
 
 The Polish Lead's round 2 (9.2, bar 9.6), fixed in the generators and art scripts:
