@@ -370,7 +370,15 @@ def DOWN_TO_ROOM():
 def UP_TO_LAMP():
     """The watch room → the lamp room: to the spiral's foot, then the dip; he comes up beside the hatch."""
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
-                     then=[*SFX('stair_climb'), *ROOM_CHANGE('lamp_room', HATCH_FRONT, 'down', FIRST_UP)])]
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('lamp_room', HATCH_UP, 'right', [LAMP_STEP_IN(FIRST_UP)])])]
+HATCH_UP = (400, 698)           # the lamp room: where he comes up out of the hatch, on the boards' strip at its right
+                                # end (left of x 400 his figure stands on the hatch's glow sprite: the stand-spot lint)
+def LAMP_STEP_IN(then=()):
+    """Into the lamp room up the hatch (polish round 6: "The lamp room. Black as a boot…" came up over the black, as
+    the watch room's did before polish round 5): he comes up at the hatch and steps off it onto the plain boards past
+    its right corner as the picture comes up, the line once he is there (the dip's back fade ends 1.65 s in, the walk
+    1.45 s: the picture all but up)."""
+    return TRAVERSE([HATCH_FRONT], 0.9, 'walk', from_here=True, facing='right', then=[SET_CHAR(facing='down'), *then])
 def DOWN_STAIRS():
     """The lamp room → the watch room: to the hatch's edge, then the dip; he comes out on the clear boards."""
     return [TRAVERSE([HATCH_SIDE], from_here=True, facing='left',

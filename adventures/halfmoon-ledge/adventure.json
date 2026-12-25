@@ -11710,34 +11710,50 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 452,
-                        "y": 700
+                        "x": 400,
+                        "y": 698
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
-                      "facing": "down"
+                      "facing": "right"
                     },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "been_up",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [452, 700]
                       ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
                       "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "been_up",
-                          "value": "true"
+                          "type": "set_character",
+                          "facing": "down"
                         },
                         {
-                          "type": "message",
-                          "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
-                          "voice": "audio/voice/amos_258.mp3"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "been_up",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "been_up",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
+                              "voice": "audio/voice/amos_258.mp3"
+                            }
+                          ]
                         }
                       ]
                     }

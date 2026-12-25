@@ -871,7 +871,7 @@
         "verb": "move"
       }
     ],
-    "wait": 3000,
+    "wait": 4500,
     "expect": {
       "line": "watch room",
       "hero_near": [
@@ -1875,7 +1875,8 @@
         "verb": "move"
       }
     ],
-    "wait": 2600
+    "wait": 3600,
+    "note": "polish round 6: he comes up at the hatch and steps off it as the dip lifts; shot once the picture is up"
   },
   {
     "name": "lamp-room-arrive",
