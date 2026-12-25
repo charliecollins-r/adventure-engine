@@ -6,7 +6,7 @@ Writes:
                                  dim amber, a red tail light, a headlight and its beam on the road ahead; two frames
                                  (the wheel hubs turn)
   sprites/intro_searchlight.png  the guard tower's searchlight: a see-through cone of stepped light with a dithered
-                                 rim, drawn from the sheet's centre to the right, so the intro's `spin` turns it about
+                                 rim, fading out over its far third, drawn from the sheet's centre to the right, so the intro's `spin` turns it about
                                  the lamp (the sheet's centre is the pivot; its left half is empty)
 
 parts/intro.py places them on the marsh painting (backgrounds/ending_marsh.webp, the ending's own picture, darkened to
@@ -84,9 +84,15 @@ def searchlight():
     px = img.load()
     for d in range(L):
         half = 1 + (HALF - 1) * d / L
-        core = int(110 * (1 - d / L) + 18)
+        # the far third fades out to nothing, its last fifth dithered (polish round 3: the cone ended in a hard edge
+        # of light on the water)
+        fade = min(1.0, (L - d) / (0.35 * L))
+        core = int((110 * (1 - d / L) + 18) * fade)
+        thin = d > 0.8 * L
         for y in range(h):
             off = abs(y - HALF)
+            if core <= 0 or (thin and (L + d + y) % 2):
+                continue
             if off <= half - 1:
                 px[L + d, y] = (*BEAM, core)
             elif off <= half and (L + d + y) % 2:

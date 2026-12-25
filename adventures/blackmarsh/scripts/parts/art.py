@@ -34,6 +34,12 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
     if oid in BED_EXIT:
         o["exit_steps"] = BED_EXIT[oid]   # how he gets up from this bunk pose when a click walks him off
 
+# Kneeling at the grille's left end, his fingers on its crumbling mortar (polish round 3: "the old mortar crumbles under
+# my nail" was said standing 70 px off): the bowl's kneeling reach (build_deeds.py gus_kneel_reach, drawn facing right)
+# at GRILLE_FEEL, its middle frame leaning in. The sheet's own mouth (build_gus_talk.py POSES).
+add(obj("gus_kneel_grille", "Gus", "Me.", *GRILLE_FEEL[:2], 196, int(123 * 2.0 / 0.75), [], visible=False, color=PERSON,
+        sprite=sp("gus_kneel_reach", 98, 123, 3, 2, 2.0, pass_through=True, loop=False, **gus_talk("gus_kneel_reach"))))
+
 # Pressed into the dark beside the bowl while Kroll's torch goes by (the independent panel's round 28: "I flatten myself
 # into the dark" was said over him kneeling upright, plainly lit): his low crouch (gus_crouch, side-on toward the bowl)
 # drawn darker than the night room's own filter, in the bowl's shadow. Shown only for that beat (shared.py near miss).

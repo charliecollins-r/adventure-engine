@@ -326,6 +326,9 @@ BUNK_IN_PLACE = [I("hand", DLG(MIRROR_PROMPT, bunk_night_choices(lying=True)), [
 PAWN_SPOT = take_spot("take_up_fist", (481, 291), "up")                 # the pawn on the shelf's board
 ROLL_SPOT = take_spot("take_up_fist", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
 PASTE_SPOT = take_spot("take_up_fist", (621, 324), "up")                # the tube on the sink's rim
+# the request pad on the shelf: he writes standing under it, between the grille and the bowl (take_spot's hand point
+# put him on the night's open grille hole)
+FORM_SPOT = (548, 650, "up")
 # a step back from the sink: at PASTE_SPOT, turned to us, the shelf's roll sat on his head like a hat (panel polish
 # round 1); here his head clears the shelf's things by about 4 game pixels
 SINK_STAND = (PASTE_SPOT[0], PASTE_SPOT[1] + 12, "up")
@@ -399,8 +402,8 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
                   spot=take_spot("take", (300, 556), "left")), "when": [{"type": "not_hiding"}], "in_place": True},   # his hands at the frame's front lip, by the blanket's end
     bend_spork("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
                spot=take_spot("take", (300, 556), "left")),
-    *[I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me."),
-                     REACH(DUMMY_SPOT, "take", REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3), times=2)],
+    *[I("use_item", TAKE_SAID("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me.",
+                              "take", "left", REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3), spot=DUMMY_SPOT),
         [INV("cell_night"), *([{"type": "not_hiding"}] if up else [])], item="dummy_head", **({"in_place": True} if up else {}))
       for up in (True, False)],   # standing: straight to the bunk's side in one walk (in_place); lying in it: up first
     I("use_item", M("In daylight Kroll would spot that in one look. It waits for lights out."), item="dummy_head"),
@@ -424,8 +427,8 @@ add(obj("blanket", "Wool Blanket", "A gray state-issue blanket, folded at the fo
 
 add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400, 110, 50, [
     I("look", M("A sheet, thin as the excuses in my file.")),
-    I("hand", [M("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask."),
-               REACH(DUMMY_SPOT, "take", ADD("sheet_strip"), SF("strip_taken"), times=2, sound="paper_tear")], [NF("strip_taken")]),
+    I("hand", TAKE_SAID("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.",
+                        "take", "left", ADD("sheet_strip"), SF("strip_taken"), sound="paper_tear", spot=DUMMY_SPOT), [NF("strip_taken")]),
     I("hand", M("One strip's plenty. Any more and I'm sleeping on a mattress cover and a prayer.")),
     I("talk", M("I am not talking to a sheet. Yet.")),
     *[I("use_item", M("Saw my own sheet? The stitching's already gone along the edge. My hands will do."), item=x) for x in ("hacksaw_blade", "wrapped_blade")],
@@ -571,9 +574,13 @@ def form_menu(done=frozenset()):
                           [DLG("In the Good Book's numbers, I write:", order_choice(lambda now: written("order", now)))],
                           [F("kite_read"), NF("order_sent"), NHAS("order_kite")]))
     if "stepdown" not in done:
+        # polish round 3: said standing at the shelf; he takes it to the door and slides it under, crouched at the gap
         choices.append(CH("On the front: OTHER. \"Request step-down program. Evening chow.\"", written("stepdown", [
             M("I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.", sfx="slot_clank"),
-            SF("chow_privilege", "pending")]), [F("chow_privilege", "false")]))
+            SF("chow_privilege", "pending"),
+            {"type": "traverse", "from_here": True, "path": [list(GAP_CROUCH)], "sprite_set": "walk", "facing": "right",
+             "then": one_hero_pose("gus_crouch", 2.4, [dict(FACE_US)])}]),
+            [F("chow_privilege", "false")]))
     if "letter" not in done:
         choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
                           M("I read it twice. Three lines. Two years and one night.")), [F("sock_got"), NF("letter_written")]))
@@ -589,7 +596,9 @@ add(obj("request_form", "Request Form", "A pad of inmate request forms.", 526, 2
     I("hand", M("I'd need something to write with.")),
     I("talk", M("\"Dear Warden. Please.\" That's as far as anyone gets.")),
     I("use_item", form_menu(), item="pencil_stub"),
-], color=ITEMC))
+# under the pad, where the pencil's Use writes on it (polish round 3: with no walk_to the Look stopped at the sink and
+# the Use then walked him on to the shelf's middle, a walk and a shuffle; LOOK_RANGE keeps the Look's stop here too)
+], color=ITEMC, walk_to=FORM_SPOT))
 shelf_art("request_form", "shelf_form", 9, 11, 541, SHELF_TOP)
 
 add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk.", 42, 242, 315, 77, [
@@ -628,7 +637,11 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("look", M("Two bolts cut, two still holding. Pushed square, it looks untouched from the door."), [ST("vent_grille", "half")]),
     I("look", M("The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door."), [ST("vent_grille", "cut")]),
     I("look", M("A black square into the crawlspace. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep."), [ST("vent_grille", "open")]),
-    I("hand", [M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."), SF("grille_known")], [ST("vent_grille", "bolted")]),
+    # polish round 3 (told from 70 px away, standing idle): he kneels at its left end, his fingers on the mortar
+    # (gus_kneel_grille, art.py) for the line, then gets up facing us
+    I("hand", [{"type": "traverse", "from_here": True, "path": [list(GRILLE_FEEL[:2])], "sprite_set": "walk", "facing": "right",
+                "then": held_pose("gus_kneel_grille", M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."),
+                                  now=[SF("grille_known")], late=[dict(FACE_US)])}], [ST("vent_grille", "bolted")], in_place=True),
     I("hand", M("It shifts on two cut bolts and stops dead on the other two."), [ST("vent_grille", "half")]),
     I("hand", M("Kroll walks past every ten minutes in daylight. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
     I("hand", [POSE_AT("gus_lift", 1.2, 1, SS("vent_grille", "open"), SHOW("grille_hole"),   # his back to us: the line after
@@ -650,7 +663,8 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
               after_voice=True, wait=0.5),
         BEAT_(HIDE("gus_saw"), dict(STOP_HIDING), *kroll_torch(), after_voice=True, wait=1.2),
         in_view=False)], [ST("vent_grille", "bolted"), F("cover")], item="wrapped_blade"),
-    I("use_item", one_hero_pose("gus_saw", 4.5) + [
+    # polish round 3: up from the saw he turned to us (he stood on with his back to us)
+    I("use_item", one_hero_pose("gus_saw", 4.5, [dict(FACE_US)]) + [
         M("Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.", sfx="flush"), SOUND("saw_rasp"),
         SS("vent_grille", "cut"), SCORE("grille_cut", 2)], [ST("vent_grille", "half"), F("cover")], item="wrapped_blade"),
     # one warning, then the death: the saw rings without Preacher's cover
@@ -878,19 +892,35 @@ add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 6
     I("use_item", lights_out(DIE("Lights Out, Permanently", "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.")), item="spork"),
 ]))
 
+WALL_KNOCK_SPOT = (408, 556, "up")
+
+
+def WALL_KNOCK(*deed, then=()):
+    """Two raps of his raised left fist on the wall to D-13 (knock_left: the open hand going up, then the fist held),
+    the knock's sound on each rap and the deed on the first; `then` after it (his back is to us while it plays)."""
+    steps = [{"sprite_set": "knock_left", "seconds": 0.5},
+             {"sprite_set": "knock_left", "seconds": 0.35, "sound": "pipe_knock", "effects": list(deed)},
+             {"sprite_set": "knock_left", "seconds": 0.45, "sound": "pipe_knock"}]
+    pose = {"type": "play_pose", "facing": "up", "steps": steps}
+    if then:
+        pose["then"] = list(then)
+    return pose
+
+
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
-    # his knuckles on the wall by the bunk's head (round 24: the knock was told over him standing still)
-    I("hand", [KNOCK("left", "pipe_knock", SF("knocked"), then=[M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
-    I("hand", [KNOCK("left", "pipe_knock", SF("knocked")), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
+    # his left fist up on the bricks above the bunk's head (round 24: the knock was told over him standing still;
+    # polish round 3: the hip-height side reach landed on the pillow, so it read as patting it)
+    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US, M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
+    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US]), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
-# at the bunk's head on the floor's back edge, side-on to the wall he knocks (panel polish round 1: facing up, he
-# knocked the back wall; polish round 2: from (412, 566) his knuckles landed on the pillow, so it read as patting it;
-# from here they meet the bricks above the bunk's head)
-], color=NAV, walk_to=(410, 551, "left")))
+# at the corner of the left and back walls on the floor's back edge, his back to us, so his raised left fist
+# (knock_left) meets the left wall's bricks above the bunk's head (panel polish round 1: facing up with his right hand,
+# he knocked the back wall; polish rounds 2-3: side-on at (410, 551) his knuckles landed on the pillow)
+], color=NAV, walk_to=WALL_KNOCK_SPOT))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
-CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach",
+CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach", "gus_kneel_grille",
              "gus_lie_back", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]

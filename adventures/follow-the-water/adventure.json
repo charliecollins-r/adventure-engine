@@ -2916,6 +2916,7 @@
       "objects": [
         "snake",
         "snake_slide",
+        "torch_planted",
         "snake_rear",
         "driftwood",
         "signal_fire",
@@ -14353,62 +14354,47 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "facing": "right",
-              "steps": [
-                {
-                  "sprite_set": "reach_half",
-                  "seconds": 0.15
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 1.0
-                },
-                {
-                  "sprite_set": "crouch",
-                  "seconds": 0.15
-                },
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 0.8
-                },
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 0.9,
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "liana"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "line_tied",
-                      "value": "true"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "hand_line"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "line",
-                      "points": 2
-                    }
-                  ]
-                },
-                {
-                  "sprite_set": "crouch",
-                  "seconds": 0.15
-                }
+              "type": "traverse",
+              "path": [
+                [388, 472]
               ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
               "then": [
                 {
-                  "type": "traverse",
-                  "path": [
-                    [388, 472]
-                  ],
-                  "sprite_set": "walk",
+                  "type": "play_pose",
                   "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "hand_out",
+                      "seconds": 1.0
+                    },
+                    {
+                      "sprite_set": "hand_out",
+                      "seconds": 1.0,
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "liana"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "line_tied",
+                          "value": "true"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "hand_line"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "line",
+                          "points": 2
+                        }
+                      ]
+                    }
+                  ],
                   "then": [
                     {
                       "type": "set_character",
@@ -14423,7 +14409,8 @@
               "text": "Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw the coil down the bank. A hand line, down the mud and across.",
               "voice": "audio/voice/nell_ee4c2cb3.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19304,7 +19291,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19323,6 +19310,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -19336,7 +19338,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -19556,6 +19558,35 @@
         "file": "sprites/snake_slide.png",
         "frame_width": 66,
         "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "torch_planted",
+      "name": "Torch",
+      "description": "Torch.",
+      "position": {
+        "x": 560,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/torch_planted.png",
+        "frame_width": 10,
+        "frame_height": 32,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -19882,7 +19913,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19901,6 +19932,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -19914,7 +19960,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -20542,7 +20588,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -20561,6 +20607,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -20574,7 +20635,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -20642,7 +20703,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -20661,6 +20722,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -20674,7 +20750,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -20742,7 +20818,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -20761,6 +20837,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -20774,7 +20865,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -20842,7 +20933,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [600, 598]
+                        [614, 614]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -20861,6 +20952,21 @@
                               "seconds": 0.8,
                               "effects": [
                                 {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "has_item",
+                                      "item": "torch"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "show_object",
+                                      "object": "torch_planted"
+                                    }
+                                  ]
+                                },
+                                {
                                   "type": "hide_object",
                                   "object": "snake"
                                 },
@@ -20874,7 +20980,7 @@
                                   "path": [
                                     [684, 486],
                                     [680, 554],
-                                    [652, 577]
+                                    [666, 593]
                                   ],
                                   "seconds": 0.7,
                                   "facing": "left",
@@ -22428,10 +22534,6 @@
                         {
                           "sprite_set": "wave",
                           "seconds": 1.5
-                        },
-                        {
-                          "sprite_set": "wave",
-                          "seconds": 1.5
                         }
                       ],
                       "facing": "right",
@@ -22439,7 +22541,7 @@
                         {
                           "type": "traverse",
                           "path": [
-                            [262, 500]
+                            [226, 508]
                           ],
                           "sprite_set": "walk",
                           "from_here": true,
@@ -22478,9 +22580,9 @@
                       "object": "launch_wave",
                       "path": [
                         [430, 414],
-                        [392, 430],
-                        [352, 444],
-                        [322, 454]
+                        [400, 426],
+                        [374, 434],
+                        [352, 440]
                       ],
                       "seconds": 3.6
                     },
@@ -22493,9 +22595,9 @@
                       "object": "launch_foam",
                       "path": [
                         [430, 422],
-                        [392, 438],
-                        [352, 452],
-                        [322, 462]
+                        [400, 434],
+                        [374, 442],
+                        [352, 448]
                       ],
                       "seconds": 3.6,
                       "hide_at_end": true,
@@ -22508,7 +22610,7 @@
                   ]
                 },
                 {
-                  "wait": 6.2,
+                  "wait": 4.38,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -34131,7 +34233,7 @@
       "climb": {
         "file": "sprites/nell_climb.png",
         "frame_width": 78,
-        "frame_height": 83,
+        "frame_height": 84,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,

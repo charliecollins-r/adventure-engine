@@ -41,7 +41,7 @@ _CAST_WORD = "zero one two three four five six seven eight nine ten eleven twelv
 # is; no ranged look sets state; and at night the count only asks whether the bunk is filled, not where he stands.
 LOOK_RANGE = {
     # the cell: the shelf's small things, the mirror, the door's glass and slot, the blanket's loose hem
-    "bible": 100, "chess_set": 170, "request_form": 150, "toilet_paper_roll": 150, "toothpaste_tube": 160,
+    "bible": 100, "chess_set": 170, "request_form": 30, "toilet_paper_roll": 150, "toothpaste_tube": 160,
     "cell_mirror": 150, "door_window": 190, "shoes_face": 180, "tray": 190, "door_gap": 160, "blanket": 160,
     # the yard, the showers, the chow hall (the spoon on the big table; Ruiz's notebook), the chase's stencil
     "dandelion": 140, "yard_drain": 140,

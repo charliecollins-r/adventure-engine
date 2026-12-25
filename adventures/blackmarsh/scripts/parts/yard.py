@@ -179,11 +179,12 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     # Round 26: the ball never moved and he stood up in front of it; he steps back beside it (BALL_BACK, left of it)
     # before the line. Round 27: it squashes under each push (frame 1 of the crouch, a pixel lower) and stays flat
     I("hand", {"type": "traverse", "from_here": True, "path": [list(BALL_SPOT[:2])], "sprite_set": "walk", "facing": "right",
-               "then": [{"type": "play_pose", "facing": "right",
+               # polish round 3: the line on the pushes ("I dribble it" was said after he stood up)
+               "then": [M("I dribble it. It goes \"fwump\" and stays on the floor."), {"type": "play_pose", "facing": "right",
                          "steps": [{"sprite_set": "crouch_down", "seconds": 1.1, "effects": [kit.PLAY_ANIM("yard_ball", BALL_PUSH, 8)], "at_frame": 1},
                                    {"sprite_set": "crouch_down", "seconds": 1.1, "effects": [kit.PLAY_ANIM("yard_ball", BALL_PUSH2, 8)], "at_frame": 1}],
                          "then": [{"type": "traverse", "path": [list(BALL_BACK[:2])], "sprite_set": "walk", "facing": "right",
-                                  "then": [M("I dribble it. It goes \"fwump\" and stays on the floor.")]}]}]}),
+                                  "then": [dict(FACE_US)]}]}]}),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)", walk_to=(int(BALL_SPOT[0]), int(BALL_SPOT[1]), "right")))   # where the crouch puts his hands on it: one walk there (panel polish round 1: a walk to BALL_BACK, then a 70-unit sidestep, the tray's shuffle again); he steps back to BALL_BACK after
 

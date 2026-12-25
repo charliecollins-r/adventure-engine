@@ -46,8 +46,9 @@ add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     # start → plan sent proof in reach: no head, dummy or mirror shakedown before there is a reason for them)
     I("hand", M("A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."), [NF("reply_read")]),
     # crouched over the grate, his hands on it as it comes away (the panel's round 24: told over him standing idle)
-    I("hand", [M("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh."),
-               TAKE("crouch_down", "right", ADD("hair_clump"), SF("hair_taken"))], [NF("hair_taken")]),
+    # polish round 3: one crouch, then 8 s of the line over him standing; now crouched for the line, then up to us
+    I("hand", TAKE_SAID("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh.",
+                        "crouch_down", "right", ADD("hair_clump"), SF("hair_taken")), [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
 ], color=ITEMC, walk_to=DRAIN_SPOT))

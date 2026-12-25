@@ -179,6 +179,8 @@ def react_pass(adventure, voices):
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
                               ("flat", ["down"], {}), ("take", ["right"], {"loop": False}),
                               ("take_up", ["up"], {"loop": False}),
+                              # his left fist up on the wall he shares with D-13 (build_knock.py: polish round 3)
+                              ("knock_left", ["up"], {"loop": False}),
                               # the Lights Out warning: up on his toes under the cage, the hand up (build_reactions.py)
                               ("reach_up", ["up"], {"loop": False}),
                               # the Lights Out death: the same reach, then a hop that puts the spork in the cage (round 30)
@@ -186,7 +188,9 @@ def react_pass(adventure, voices):
                               # the hair out of the drain and the padlock sawn standing (build_deeds.py)
                               ("crouch_down", ["right"], {"loop": False}), ("saw_up", ["up"], {"loop": False}),
                               # a craft worked in his hands, facing us (build_work.py: polish round 2)
-                              ("work", ["down"], {})):
+                              ("work", ["down"], {}),
+                              # the same with the thing each craft makes in his fists (build_work.py PROPS, polish round 3)
+                              *((f"work_{p}", ["down"], {}) for p in ("line", "hook", "radio", "foil", "head", "hair", "blade"))):
         meta = json.load(open(os.path.join(HERE, "..", "sprites", f"gus_{name}.json"), encoding="utf-8"))
         sets[name] = {k: meta[k] for k in ("file", "frame_width", "frame_height", "columns", "rows", "frame_rate")}
         sets[name].update(directions=dirs, **extra, **gus_talk(name))   # his mouth on the sets he speaks over (build_gus_talk.py)

@@ -127,8 +127,10 @@ export function wrongCodeLine(code: string, adventure: string): string {
  * top while the lines are at the bottom, and the other way round). `young` (metadata.audience "young") keeps it up
  * a little longer. The player shows it only once the game is at rest (AdventureEngine.isAtRest).
  */
-export function PasswordReveal({ title, code, onDone, at = 'top', young = false }: {
+export function PasswordReveal({ title, code, onDone, at = 'top', young = false, x0 }: {
   title: string; code: string; onDone: () => void; at?: 'top' | 'bottom'; young?: boolean;
+  /** its left edge as a fraction of the picture, when the player slid it aside off the hero (else centred) */
+  x0?: number;
 }) {
   // the caller's onDone is a new function each render: keep the latest in a ref, so a re-render never restarts the
   // 9 s timer (it once did on every frame, and the first code stayed on screen for the whole game)
@@ -136,7 +138,7 @@ export function PasswordReveal({ title, code, onDone, at = 'top', young = false 
   done.current = onDone;
   useEffect(() => { const t = window.setTimeout(() => done.current(), young ? 12000 : 9000); return () => window.clearTimeout(t); }, [young]);
   return (
-    <div data-code-reveal data-code-reveal-at={at} role="status" style={{ ...st.reveal, ...(at === 'bottom' ? st.revealBottom : null) }} onClick={onDone}>
+    <div data-code-reveal data-code-reveal-at={at} role="status" style={{ ...st.reveal, ...(at === 'bottom' ? st.revealBottom : null), ...(x0 !== undefined ? { left: `${(x0 * 100).toFixed(1)}%`, transform: 'none', animation: 'ae-code-in-aside 0.35s ease-out both' } : null) }} data-code-reveal-aside={x0 !== undefined ? '' : undefined} onClick={onDone}>
       <style>{CSS}</style>
       <div style={st.revealInner} />
       <div style={st.revealKicker}>Password</div>
@@ -151,6 +153,7 @@ const CSS = `
 @keyframes ae-code-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes ae-code-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
 @keyframes ae-code-in { from { transform: translate(-50%, -18px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes ae-code-in-aside { from { transform: translate(0, -18px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 .ae-code-caret { animation: ae-code-blink 1s steps(1) infinite; }
 .ae-code-shake { animation: ae-code-shake 0.4s ease-out; }
 [data-code-pick]:hover, [data-code-pick]:focus-visible { border-color: #f0d27a !important; background: rgba(240,210,122,0.12) !important; outline: none; }

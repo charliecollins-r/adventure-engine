@@ -377,3 +377,9 @@ adventure["metadata"]["lint"]["walk_shuffle"] = {
 # the slot pose played from the tray: bribe() walks him to the pose's own spot first (a traverse the lint doesn't follow)
 adventure["metadata"]["lint"].setdefault("pose_fit", {})["gus_slot"] = (
     "paid at the tray, bribe() walks him to the slot pose's own spot (PAY_SPOT, the floor point nearest (765, 622)) before it plays (Dec 24 2026)")
+# polish round 3: the step-down form is slid under the door crouched at the gap, and the bolted grille's Hand kneels
+# with his hands on its bars: each walks him to the pose's own spot first (a traverse the lint doesn't follow)
+adventure["metadata"]["lint"]["pose_fit"]["gus_kneel_grille"] = (
+    "kneeling at the grille, his hands on the bars: the Hand walks him to the pose's own spot (GRILLE_FEEL) before it plays; shorter by design")
+adventure["metadata"]["lint"]["pose_fit"].setdefault("gus_crouch", (
+    "crouched at the door's gap: the step-down form's choice walks him there (GAP_CROUCH) before it plays"))

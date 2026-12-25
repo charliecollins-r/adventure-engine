@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
-# The playable web build at https://charliecollins-r.github.io/adventure-engine/
-# (or at the custom domain in the repository variable PAGES_CNAME)
+# The playable web build at https://adventureengine.charliecollins.me/
+# (the repository variable PAGES_CNAME picks another domain; "none" serves it
+# at https://charliecollins-r.github.io/adventure-engine/ instead)
 # on every push to main (and by hand from the Actions tab): the player, the
 # menu, the guides and the adventures in adventures/manifest.json, each as
 # its package has it (tools/stage-pages.mjs). CONTRIBUTING.md → The web build.
@@ -61,20 +62,29 @@ jobs:
         working-directory: client
         run: npm ci
 
+      # Where the site is served: the custom domain (the repository
+      # variable PAGES_CNAME, default adventureengine.charliecollins.me)
+      # at /, or with PAGES_CNAME set to "none" the repository's Pages
+      # address under PAGES_BASE (default /adventure-engine/).
+      - name: Pick the site's address
+        env:
+          VAR_CNAME: ${{ vars.PAGES_CNAME }}
+          VAR_BASE: ${{ vars.PAGES_BASE }}
+        run: |
+          cname="${VAR_CNAME:-adventureengine.charliecollins.me}"
+          if [ "$cname" = none ]; then cname=""; fi
+          if [ -n "$cname" ]; then base=/; else base="${VAR_BASE:-/adventure-engine/}"; fi
+          printf 'PAGES_CNAME=%s\nPAGES_BASE=%s\n' "$cname" "$base" >> "$GITHUB_ENV"
+          echo "Serving at ${cname:-the Pages address} with base $base"
+
       # client/public not copied (its adventures symlink is the whole
-      # adventures folder). The base path: the repository variable
-      # PAGES_BASE (default /adventure-engine/), or / when PAGES_CNAME
-      # names a custom domain (a custom domain serves at its root).
+      # adventures folder); PAGES_BASE from the step above.
       - name: Build the player for Pages
         working-directory: client
-        env:
-          PAGES_BASE: ${{ vars.PAGES_CNAME != '' && '/' || vars.PAGES_BASE || '/adventure-engine/' }}
         run: npm run build:pages
 
-      # PAGES_CNAME, if set, is written to the site's CNAME file.
+      # PAGES_CNAME, when set above, is written to the site's CNAME file.
       - name: Stage the site
-        env:
-          PAGES_CNAME: ${{ vars.PAGES_CNAME }}
         run: node tools/stage-pages.mjs --out _site
 
       - uses: actions/configure-pages@v6

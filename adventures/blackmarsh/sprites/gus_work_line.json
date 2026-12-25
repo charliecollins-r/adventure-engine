@@ -1,0 +1,9 @@
+{
+  "file": "sprites/gus_work_line.png",
+  "frame_width": 68,
+  "frame_height": 129,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}
