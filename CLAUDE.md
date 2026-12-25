@@ -34,7 +34,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format
 ├── .gitmessage                   ← Commit message template (git config commit.template .gitmessage)
-├── .github/workflows/pages.yml   ← Deploys the playable site to GitHub Pages on every push to main (https://charliecollins-r.github.io/adventure-engine/): `npm run build:pages`, then tools/stage-pages.mjs; repository variables PAGES_BASE (default /adventure-engine/) and PAGES_CNAME (a custom domain, served at /) (CONTRIBUTING → The web build)
+├── .github/workflows/pages.yml   ← Deploys the playable site to GitHub Pages on every push to main (https://adventureengine.charliecollins.me/; `vars.PAGES_CNAME` `none` → the repository Pages address): `npm run build:pages`, then tools/stage-pages.mjs; repository variables PAGES_BASE (default /adventure-engine/) and PAGES_CNAME (a custom domain, served at /) (CONTRIBUTING → The web build)
 ├── .github/workflows/ci.yml      ← CI on every push and PR: tsc, Vitest, tool and advkit tests, the desktop Steam bridge tests, docs lint, the validators, the route checks, the showcases' and the agent-made games' make.py checks (their proofs too), build
 ├── client/                       ← React 19 + TypeScript + Vite 6: the engine and the player
 │   ├── src/

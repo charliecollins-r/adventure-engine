@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: the web build serves at adventureengine.charliecollins.me
+
+The owner's DNS record for `adventureengine.charliecollins.me` is in, and this session's proxy refuses GitHub's Pages and Actions-variables APIs, so the domain is the workflow's default instead of a repository variable: a "Pick the site's address" step in `.github/workflows/pages.yml` serves the build at `/` with a `CNAME` file for that domain, unless `PAGES_CNAME` names another (or `none`, the old `https://charliecollins-r.github.io/adventure-engine/` under `PAGES_BASE`). The custom domain and Enforce HTTPS are still set once by the owner under Settings → Pages. README, CONTRIBUTING, CLAUDE.md and TECHNICAL_DEEP_DIVE give the new address.
+
 ## Dec 25 2026: Blackmarsh, polish round 3 fixes
 
 The independent Polish Lead's round 3 (8.8 against the 9.6 bar) found told deeds on an idle Gus, one white cord for every craft, subtitles and the code banner over his figure, and a handful of stand spots and leftovers. The fixes, in the generator (`scripts/parts/`), two art scripts and the shared player:
