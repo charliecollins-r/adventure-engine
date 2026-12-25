@@ -1658,7 +1658,7 @@
         "no": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spork\",\n  \"when\": [{ \"type\": \"not_hiding\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"from_here\": true,\n      \"path\": [[388, 714]],\n      \"sprite_set\": \"walk\",\n      \"facing\": \"left\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"facing\": \"left\",\n          \"steps\": […],\n          \"then\": […]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spork\",\n  \"when\": [{ \"type\": \"not_hiding\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"from_here\": true,\n      \"path\": [[388, 714]],\n      \"sprite_set\": \"walk\",\n      \"facing\": \"left\",\n      \"then\": [\n        {\n          \"type\": \"message\",\n          \"text\": \"I hook the spork's handle under the bunk's steel lip and lean.…\",\n          \"voice\": \"audio/voice/c_bunk_24.mp3\"\n        },\n  …",
         "note": false,
         "from": "Blackmarsh Supermax · Cell D-14"
       }
