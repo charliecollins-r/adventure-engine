@@ -242,14 +242,17 @@ def FALL(seconds, sprite_set='collapse', then=(), **step):
 
 
 def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None, facing=None, go=None,
-          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=()):
+          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=(), quick=False):
     """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river).
     fall=True: she crumples where she stands as she says it, and stays down under the card.
     sets=[(set, seconds or None), ...]: her own death moment (owner, Dec 19 2026), played where she stands, each set
     at least as long as it takes to play; the card comes in its `then`, so she stays on the last frame under it.
     go=[...]: she walks there first (from wherever she is); via=(path, seconds, set): then she is carried along a path
     drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set): after the sets she is
-    carried along a path drawn with that set and gone (over the falls). after: effects as the card comes."""
+    carried along a path drawn with that set and gone (over the falls). after: effects as the card comes.
+    quick=True: the last set plays its own length, not stretched to the line's reading time, and starts late enough in
+    her voiced line that she goes under as it ends: a moment that ends with her gone, where the wait for the line's end
+    was an empty bank (polish round 5)"""
     off = [TRAVERSE(gone, 1.4, 'walk', from_here=True, hide_at_end=True)] if gone else []
     wait = max(2.6, round(len(line) / 16, 1))
     card = [*after, DIE(title, reason, **DEATH_SOUND)]
@@ -257,7 +260,7 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
         steps = []
         for n, (name, secs) in enumerate(sets):
             st = {'sprite_set': name, 'seconds': secs or ANIM(name) + 0.6}
-            if n == len(sets) - 1 and not then_go:
+            if n == len(sets) - 1 and not then_go and not quick:
                 st['seconds'] = max(st['seconds'], wait)
             if fade and n == fade[0]:
                 st['effects'] = [CUE('fade_to_black', seconds=fade[1], hold=fade[2], fade_back=fade[3])]
@@ -269,6 +272,15 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
                 **({'instead_of': list(instead)} if instead else {})}
         if via:
             pose = TRAVERSE(via[0], via[1], via[2], then=[pose])
+        if quick and at_voice is None and V('death', line):
+            # ... and the moment is played late in her line, so she goes under as she finishes saying it and the card
+            # follows (the card waits for the voice: played at once, the bank stood empty for 4-5 s); her walk to the
+            # edge still starts with the line
+            moment = sum(st['seconds'] for st in steps) + (via[1] if via else 0)
+            at_voice = max(1.4 if go else 0.0, round(voicekit.seconds(V("death", line), SCN) - moment - 1.0, 2))
+            if go:
+                lead = (*lead, TRAVERSE(go, None, 'walk', from_here=True, **({'facing': facing} if facing else {})))
+                go = None
         if go:
             pose = TRAVERSE(go, None, 'walk', from_here=True,
                             **({'facing': facing} if facing else {}), then=[pose])
@@ -465,7 +477,8 @@ OCOTE_SMOKE_AT = (FIRE_SPOT[0] + 86, FIRE_SPOT[1] - 70)  # polish round 4: the l
 # a stride off and held her arm out at the plane, and the blade vanished as the pose began). She kneels where her
 # hand lands on it: the hand point measured on her kneel sheet (advkit.anchors), the spot worked back from the thing
 # (or the thing laid under her hand where the floor stops short), and it leaves the ground as her hand closes
-KNEEL_HAND = anchors.grab_offset(anchors.hand_point(os.path.join(SCN, 'sprites', 'nell_kneel.png')), 64, 61)
+_KNEEL_SHEET = os.path.join(SCN, 'sprites', 'nell_kneel.png')
+KNEEL_HAND = anchors.grab_offset(anchors.hand_point(_KNEEL_SHEET), *Image.open(_KNEEL_SHEET).size)
 
 
 def KNEEL_SPOT(grab, facing='left'):
@@ -663,7 +676,7 @@ creek_objs = [
         U('tube_creek', SAY("It's full.")),
         U('tube_boiled', SAY("That's boiled. I'm not mixing it with raw.")),
         U('lighter', SAY("Sparks over water. Useful as a joke.")),
-    ], walk_to=(470, 562, 'right')),
+    ], walk_to=(336, 564, 'right')),   # CREEK_KNEEL: the riffle (polish round 5)
     obj('bamboo', 'Green bamboo', 'A clump of thick green bamboo.', 400, 0, 170, 390, [
         I('look', SAY("Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and "
                       "it's a pot. Green, it won't burn through while the water in it boils.")),
@@ -760,9 +773,13 @@ TRADE = [play_pose(steps=[
 # polish round 2 (the Polish Lead: the climb ran up the trunk's front straight across the termite nest, x 535-600,
 # y 157-253, her shoulder in it): up the root column left of the nest instead, clear of it all the way
 FIG_ROOTS = [(520, 512), (490, 452), (462, 384), (446, 316), (448, 262)]   # up the lattice's face, foot to leaves
+# polish round 5 (the Polish Lead: she vanished off the trunk half a second before the dip began): the dip starts
+# FIG_DIP seconds before the climb ends, so the screen is black as she goes into the leaves, and the treetop comes up
+FIG_CLIMB_S, FIG_DIP = 2.6, 0.45
 FIG_UP = [SAY("Up the inside of the lattice, root over root. My arms will remember this tomorrow."),
-          TRAVERSE(FIG_ROOTS, 2.6, 'climb', route_facing='right', hide_at_end=True,
-                   then=FADE([VIEW('canopy'), SF('up_fig')]))]
+          TRAVERSE(FIG_ROOTS, FIG_CLIMB_S, 'climb', route_facing='right', hide_at_end=True,
+                   then=[DELAY(0.1, [VIEW('canopy'), SF('up_fig')])]),
+          DELAY(round(FIG_CLIMB_S - FIG_DIP, 2), [CUE('fade_to_black', seconds=FIG_DIP, hold=0.6, fade_back=0.7)])]
 FIG_DOWN = {'id': 'fig_climb_down', 'one_shot': False,
             'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'fig'}, F('up_fig')]},
             'effects': [SF('up_fig', 'false'),
@@ -908,7 +925,10 @@ canopy_objs = [
 GULLY = json.load(open(os.path.join(SCN, 'sprites', 'gully.json'), encoding='utf-8'))
 # polish round 4: the coil's flight at the ceiba, from her hand held out (hand_out at her tying spot, (388, 472)) to the
 # bank's foot where the laid line ends (build_sprites.py liana_coil)
-COIL_THROW = ((452, 368), (552, 380), (636, 548))   # out, then dropping down the bank
+# polish round 5 (the Polish Lead: the throw read as a flat hand on the bark, then a coil at the stream): it leaves
+# her outstretched hand (hand_out's fingertips at her spot: 63 units right, 163 up; the coil's bottom centre a little
+# under them so it sits in her fist), rises in an arc and drops down the bank
+COIL_THROW = ((452, 330), (500, 302), (552, 318), (600, 400), (636, 548))
 GULLY_TETHER = {'from': GULLY['knot'], 'anchor': 'hands', 'only_with_anchor': True, 'sag': 4, 'width': 3,
                 'color': [96, 76, 40]}
 STAIR_TOP = (852, 368)          # a few steps up the far trail, behind its ferns (the trail's foreground)
@@ -1074,13 +1094,18 @@ trail_objs = [
                                        # polish round 4 (the Polish Lead: "I throw the coil down the bank" and the
                                        # line just appeared): her arm up, then out, the coil flying from her hand
                                        # down the bank, and the line lies there as it lands
-                                       {'sprite_set': 'reach', 'seconds': 0.35},
-                                       {'sprite_set': 'hand_out', 'seconds': 0.5,
+                                       # polish round 5: the wind-up is the arm half raised and drawn back (it
+                                       # was the high reach, read as a palm on the bark), the coil away from her
+                                       # fist as the arm swings out
+                                       {'sprite_set': 'reach_half', 'seconds': 0.3},
+                                       {'sprite_set': 'hand_out', 'seconds': 0.7,
                                         'effects': [SHOW('liana_coil'),
-                                                    MOVE_OBJ('liana_coil', list(COIL_THROW), 0.5,
+                                                    MOVE_OBJ('liana_coil', list(COIL_THROW), 0.7,
                                                              hide_at_end=True)]},
                                        {'sprite_set': 'hand_out', 'seconds': 0.6, 'effects': [SHOW('hand_line')]}],
-                                   'then': [{'type': 'set_character', 'facing': 'right'}]}]),
+                                   # polish round 5 (the Polish Lead: she finished the line side-on, mouth
+                                   # still, for 5 s): the knot made, she turns to us for the rest of it
+                                   'then': [{'type': 'set_character', 'facing': 'down'}]}]),
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
                         "the coil down the bank. A hand line, down the mud and across.")], in_place=True),
         U('machete', SAY("No. That tree is my anchor.")),
@@ -1096,7 +1121,7 @@ trail_objs = [
                       "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a "
                       "liana round the ceiba first: a hand line, down and across.", cue='shake',
                       go=[(520, 500)], facing='right', via=([(548, 536), (590, 600)], 0.8, 'slide'),
-                      sets=[('mired', None)]),
+                      sets=[('mired', None)], quick=True),
                 verbs=('move', 'hand'), when=[NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
         U('liana', SAY("Tied to what? It needs an anchor at the top. Something rooted.")),
@@ -1348,7 +1373,12 @@ BOATMAN_S = voicekit.seconds(V('boatman', BOATMAN_LINE), SCN) if V('boatman', BO
 # nothing is skipped; still a plain `wait` from his beat (a click on his line doesn't bring it early), and never before
 # the picture is over (her waves and walk, counted from her hail's end, and the launch's run)
 PICTURE_S = WAVE_TIMES * ANIM('wave') + WALK_DOWN_S + MET_REST
-DIP_WAIT = round(max(BOATMAN_S + 0.3, PICTURE_S - HAIL_S - 0.1, LAUNCH_RUN + MET_REST), 2)
+# polish round 5 (the Polish Lead: about 3 s from his last word to the card, half of it black): the dip starts 0.1 s
+# after his voice ends (so the card never waits for his line; still never before the picture is over), with a quicker
+# fade (DIP_FADE), and the card comes as the black lands (CARD_AFTER_DIP); the hold is only how long the black would
+# last, the card keeps it under itself
+DIP_WAIT = round(max(BOATMAN_S + 0.1, PICTURE_S - HAIL_S - 0.1, LAUNCH_RUN + MET_REST), 2)
+DIP_FADE, DIP_HOLD, CARD_AFTER_DIP = 0.9, 0.6, 1.0
 # with her hail skipped at once his beat starts 0.1 s into the wave: the dip must still wait for the picture
 assert DIP_WAIT + 0.1 >= PICTURE_S, (DIP_WAIT, PICTURE_S)
 # round 23 (the panel: the flash was a faint warm lift of the whole frame): a star of sun opens on her mirror's glass
@@ -1393,8 +1423,8 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
              # back runs behind the card); round 25 (the panel: the room brightened behind the card about 1.5 s
              # later): a game that ends in the black now keeps it under the card (the player, fadeCue.ts holdsBlack)
-             BEAT(CUE('fade_to_black', seconds=1.2, hold=3.0, fade_back=0.8), wait=DIP_WAIT),
-             BEAT(WIN_CARD, wait=1.4), in_view=False)]
+             BEAT(CUE('fade_to_black', seconds=DIP_FADE, hold=DIP_HOLD, fade_back=0.8), wait=DIP_WAIT),
+             BEAT(WIN_CARD, wait=CARD_AFTER_DIP), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
 # reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
@@ -1584,7 +1614,7 @@ river_objs = [
                 DEATH("I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot "
                       "faster than it looks from the bar.", "Brown Water",
                       "The river was always going to the sea, and now so were you. Stay on the bar and let them come "
-                      "to you: fire, smoke, the mirror.", cue='shake', go=[(490, 452)], sets=[('swept', None)]),
+                      "to you: fire, smoke, the mirror.", cue='shake', go=[(490, 452)], sets=[('swept', None)], quick=True),
                 verbs=('move', 'hand')),
         U('mirror', SAY("Nothing out there to aim at but water."), [NF('launch_here')]),
         U('bamboo_tube', SAY("River water's worse than the creek's. My tube's for clear water.")),
@@ -1805,11 +1835,12 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 1.1, 'walk', from_here=True, facing='up', then=
      'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', route_facing='up', facing='down')])]}])]
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me.", lock=True),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
+                           # polish round 5 (the Polish Lead: the 0.6 s `slip` beat read as her standing upright,
+                           # front-on, mid-climb): the stair goes and she tumbles from the step she is on
                            *TUMBLE(), CUE('shake', seconds=1.2),
-                           {'type': 'play_pose', 'steps': [{'sprite_set': 'slip', 'seconds': 0.6}], 'then': [
-                            TRAVERSE([STAIR_FOOT], 0.6, 'tumbling', facing='left', then=[
+                           TRAVERSE([STAIR_FOOT], 0.6, 'tumbling', facing='left', then=[
                                FALL(5.2, 'landed', then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
-                                   "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])]}])),
+                                   "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])])),
                   in_view=False)
 ruin_objs = [
     obj('stair', 'Stone stair', 'A broken stair straight up the front of the mound.', 420, 190, 140, 290, [
@@ -2141,7 +2172,9 @@ trail_objs += [
     ], walk_to=TAKE_SPOT, look_range=False, sprite=S('food_tortillas', pass_through=False)),
     prop('tortilla_toss', 'Tortilla', *TOSS_PATH[0], S('tortilla_toss', pass_through=True), visible=False, layer='front'),
 ]
-CREEK_KNEEL = (470, 562, 'right')                    # round 24: on the bank's edge, not in the creek
+# round 24: on the bank's edge, not in the creek; polish round 5 (the Polish Lead: "I fill the bamboo at the riffle"
+# was said at the calm edge): at the floor's west end, the white water over the stones just ahead of her
+CREEK_KNEEL = (336, 564, 'right')
 # the tube in her fist at the creek (HELD_PROP): placed from her kneel's spot by the offset build_reactions.py measured
 _TUBE_AT = json.load(open(os.path.join(SCN, 'sprites', 'tube_in_hand_at.json')))['at']
 creek_objs += [prop('creek_tube', 'Bamboo', round(CREEK_KNEEL[0] + 2 * _TUBE_AT[0]),
@@ -2414,6 +2447,20 @@ ruin_objs += [{**o, 'shadow': COATI_SHADOW, 'leave': {**o['leave'], 'fade_out': 
     size=(40, 40), sequence=seq,                          # round 13: rooting (the snout down a row) and a tail flick
     enter=(COATI_IN, secs, 'left'),                       # every visit they walk in from the east, tails up (`enter`)
     group=[c[0] for c in RUIN_COATIS]))]                   # round 16: "They trot off": a Hand on either sends both
+# polish round 5 (the Polish Lead: her shoo still began on a hand held out at coatis 300 units off): a Hand walks her
+# up to the one she clicked, a body width left of it on the dirt, facing it, and the clap shoos them from there (Look
+# and Talk still answer from where she stands)
+COATI_REACH = {'ruin_coati': (548, 560), 'ruin_coati2': (662, 566)}
+for _o in ruin_objs:
+    if _o['id'] in COATI_REACH:
+        _o['walk_to'] = {'x': COATI_REACH[_o['id']][0], 'y': COATI_REACH[_o['id']][1], 'facing': 'right'}
+        for _it in _o['interactions']:
+            if _it['verb'] == 'hand':
+                _it.pop('in_place', None)
+# ... and (the Polish Lead: the pair read as one frame cloned side by side) the nearer one, once in, turns round to
+# root facing the stair and her, the other still facing the way they came
+_o = next(o for o in ruin_objs if o['id'] == 'ruin_coati')
+_o['sprite'] = {**_o['sprite'], 'flip': False}
 
 # the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
 # the snout down). Round 13 moved them off the moss rock; round 14 (the Polish Lead: "on the waterline, without
@@ -3648,8 +3695,10 @@ def pose_props(adventure):
             if oid in STRIKE_FROM:   # out over the stones to the thing, the deed there, and back to her spot
                 spot, via, secs = STRIKE_FROM[oid]
                 home = (o['walk_to']['x'], o['walk_to']['y'])
+                # polish round 5 (the Polish Lead: back from the ford she finished her line side-on, mouth still,
+                # for 2.5 s): home again she faces us (talk_facing "camera"), as a line said at rest turns her
                 back = TRAVERSE([*reversed(via), home], secs, 'ford', route_facing='left',
-                                then=[{'type': 'set_character', 'facing': o['walk_to']['facing']}])
+                                then=[{'type': 'set_character', 'facing': 'down'}])
                 it['then'] = [TRAVERSE([*via, spot], secs, 'ford', route_facing='right',
                                        then=[play_pose(steps=steps, then=[*PICKED_UP.get(oid, ()), back])]),
                               *[{**w, 'lock_input': True} if w.get('type') == 'message' else w for w in words]]
