@@ -98,12 +98,13 @@
         "item": "wick_scissors"
       }
     ],
-    "wait": 3000,
+    "wait": 4300,
     "capture": "on_expect",
     "expect": {
-      "line": "fourteen"
+      "sprite_set": "book_key"
     },
-    "clicks": true
+    "clicks": true,
+    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\""
   },
   {
     "name": "pose-kneel-tap",
@@ -270,7 +271,7 @@
         "item": "kipper"
       }
     ],
-    "wait": 2500,
+    "wait": 1000,
     "expect": {
       "visible": [
         "kipper_on_stove"
@@ -278,7 +279,42 @@
       "sprite_set": "reach_low",
       "line": "spits"
     },
-    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1)",
+    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line",
+    "clicks": true
+  },
+  {
+    "name": "kipper-spitting",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "visible": [
+        "kipper_on_stove"
+      ],
+      "line": "spits"
+    },
+    "note": "polish round 3: his hand off it while it spits on the iron (steam and spatter), turned to us for the line",
     "clicks": true
   },
   {
@@ -1515,7 +1551,8 @@
     "wait": 1500,
     "expect": {
       "line": "Go home"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "down-to-keepers-room",

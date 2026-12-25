@@ -1,0 +1,17 @@
+{
+  "file": "sprites/ida_saw_float_voice.png",
+  "frame_width": 14,
+  "frame_height": 16,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+    [
+      97,
+      61
+    ],
+    [
+      97,
+      61
+    ]
+  ]
+}

@@ -21,7 +21,8 @@
 //   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
 //   (an expect may also say "in_front": [["cat_eating", "chair"]]: where the two sprites overlap, the first is on top)
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
-//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float" }
+//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float",
+//   "hero_near": [x, y, within] (where she stands, 960x720; within defaults to 24) }
 //   (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
@@ -415,6 +416,14 @@ async function main(argv) {
       if (x.sprite_set) {
         const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
         if (set !== x.sprite_set) miss.push(`the hero is drawn in "${set}", expected "${x.sprite_set}"`);
+      }
+      // hero_near: [x, y, within]: where she stands at the shot (960x720), so a reach can't play a room away from
+      // what it reaches for (the Marguerite's log page, polish round 2)
+      if (Array.isArray(x.hero_near)) {
+        const [hx, hy, within = 24] = x.hero_near;
+        const at = e.getCharacterPosition ? e.getCharacterPosition() : null;
+        if (!at) miss.push('no hero position');
+        else if (Math.hypot(at.x - hx, at.y - hy) > within) miss.push(`the hero stands at (${Math.round(at.x)}, ${Math.round(at.y)}), expected within ${within} of (${hx}, ${hy})`);
       }
       if (x.heroes !== undefined) {
         const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;

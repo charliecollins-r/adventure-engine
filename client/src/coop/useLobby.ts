@@ -28,6 +28,7 @@ import type { ChatLine } from './chat';
 import { inviteStep, type InviteEvent, type InviteSeat } from './inviteSeat';
 import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
 import { adventureHash } from './stateHash';
+import { publicUrl } from '../publicUrl';
 
 const ROOM = /^[a-z0-9-]{1,40}$/i;
 
@@ -39,7 +40,7 @@ export interface LobbyStart { adventure: Adventure; setup: CoopSetup; n: number 
 async function loadAdventure(id: string): Promise<Adventure | null> {
   if (!ADVENTURE_ID.test(id)) return null;
   try {
-    const r = await fetch(`/adventures/${id}/adventure.json`);
+    const r = await fetch(publicUrl(`/adventures/${id}/adventure.json`));
     if (!r.ok) return null;
     return (await r.json()) as Adventure;
   } catch { return null; }

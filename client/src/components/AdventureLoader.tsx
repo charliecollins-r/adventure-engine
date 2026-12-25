@@ -25,6 +25,7 @@ import { PasswordScreen, wrongCodeLine } from './PasswordScreen';
 import { findPassword, loadReachedCodes } from '../engine/passwords';
 import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
+import { publicUrl } from '../publicUrl';
 
 interface AdventureLoaderProps {
   /** Start a game; `password` (setting.passwords id): start it from that code's state. */
@@ -53,24 +54,24 @@ const BUILD_STEPS = [
 
 /** The menu's own paintings (client/public/menu/), with a painted-looking gradient until the art is in. */
 const ART = {
-  community: { file: '/menu/community.webp', fallback: 'radial-gradient(ellipse at 30% 30%, #3a5a6a 0%, #1c2a33 45%, #0b0f12 100%)' },
-  build: { file: '/menu/build.webp', fallback: 'radial-gradient(ellipse at 60% 40%, #6a5230 0%, #2e2416 45%, #0d0a06 100%)' },
+  community: { file: publicUrl('/menu/community.webp'), fallback: 'radial-gradient(ellipse at 30% 30%, #3a5a6a 0%, #1c2a33 45%, #0b0f12 100%)' },
+  build: { file: publicUrl('/menu/build.webp'), fallback: 'radial-gradient(ellipse at 60% 40%, #6a5230 0%, #2e2416 45%, #0d0a06 100%)' },
   // the splash's own 16:9 painting (the owner's; source in client/public/menu/source/): a gallery of adventure paintings
-  splash: { file: '/menu/splash.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  splash: { file: publicUrl('/menu/splash.webp'), fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
   // the splash's two parallax layers, cut from it by tools/make-menu-layers.py: the room with the telescope and books
   // painted out (plate), and the telescope and books alone (front)
-  splashPlate: { file: '/menu/splash_plate.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
-  splashFront: { file: '/menu/splash_front.webp', fallback: 'none' },
+  splashPlate: { file: publicUrl('/menu/splash_plate.webp'), fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  splashFront: { file: publicUrl('/menu/splash_front.webp'), fallback: 'none' },
   // the menu's and the Play page's backdrops, blurred once by that script (the cheap path: no live blur filter)
-  splashBlur: { file: '/menu/splash_blur.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
-  communityBlur: { file: '/menu/community_blur.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #3a2d18 0%, #1a140b 60%, #0c0a07 100%)' },
+  splashBlur: { file: publicUrl('/menu/splash_blur.webp'), fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  communityBlur: { file: publicUrl('/menu/community_blur.webp'), fallback: 'radial-gradient(ellipse at 50% 45%, #3a2d18 0%, #1a140b 60%, #0c0a07 100%)' },
 };
 
 /** The menu's title theme (the owner's "Invitation to Adventure"), mastered by tools/make-menu-music.py to -20 LUFS
  *  and played at MENU_MUSIC_VOLUME: heard about -31 LUFS, under the UI sounds (-24 to -26). It fades out and has a
  *  short silence at its end, so <audio loop> restarts it cleanly. A showcase's metadata.menu_audio is the fallback
  *  if the theme can't load. */
-export const MENU_MUSIC = '/menu/music/invitation_to_adventure.mp3';
+export const MENU_MUSIC = publicUrl('/menu/music/invitation_to_adventure.mp3');
 export const MENU_MUSIC_VOLUME = 0.28;
 /** localStorage: 'off' when the menu's ♪ Sound is switched off */
 export const MENU_SOUND_KEY = 'ae.menu.sound';   // keep in step with VOLUME in tools/make-menu-music.py
@@ -889,7 +890,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   const dragDepth = useRef(0);
 
   useEffect(() => {
-    fetch('/adventures/manifest.json')
+    fetch(publicUrl('/adventures/manifest.json'))
       .then((r) => r.json())
       .then((ids: string[]) => {
         setMetas(
@@ -903,14 +904,14 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         const params = new URLSearchParams(window.location.search);
         const direct = params.get('play') || (['dev', 'skipIntro', 'view'].some((k) => params.has(k)) ? ids[0] : null);
         if (autoLaunch && direct) {
-          fetch(`/adventures/${direct}/adventure.json`)
+          fetch(publicUrl(`/adventures/${direct}/adventure.json`))
             .then((r) => r.json())
             .then((data) => onLoad(data as Adventure))
             .catch(() => {});
           return;
         }
         ids.forEach((id) => {
-          fetch(`/adventures/${id}/adventure.json`)
+          fetch(publicUrl(`/adventures/${id}/adventure.json`))
             .then((r) => r.json())
             .then((data) => {
               setMetas((prev) => prev.map((m) => (m.id === id ? metaFrom(m, data) : m)));
@@ -947,7 +948,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       return fresh.length || kept.length !== prev.length ? [...kept, ...fresh] : prev;
     });
     for (const id of add) {
-      fetch(`/adventures/${id}/adventure.json`).then((r) => r.json()).then((data) => {
+      fetch(publicUrl(`/adventures/${id}/adventure.json`)).then((r) => r.json()).then((data) => {
         setMetas((p) => p.map((m) => (m.id === id ? metaFrom(m, data) : m)));
       }).catch(() => setMetas((p) => p.map((m) => (m.id === id ? { ...m, loading: false, error: 'Failed to load' } : m))));
     }
@@ -979,7 +980,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     setLoadingId(id);
     unloadPackage();
     try {
-      const r = await fetch(`/adventures/${id}/adventure.json`);
+      const r = await fetch(publicUrl(`/adventures/${id}/adventure.json`));
       const adventure = (await r.json()) as Adventure;
       onLoad(adventure, opts);
     } catch {
@@ -1027,7 +1028,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   // it on the first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes
   // away. If it can't load, the showcase's metadata.menu_audio plays instead (at its menu_audio_volume).
   const fallbackAudio = useRef<{ url: string; volume: number } | null>(null);
-  fallbackAudio.current = featured?.menuAudio ? { url: `/adventures/${featured.id}/${featured.menuAudio}`, volume: featured.menuVolume ?? 0.7 } : null;
+  fallbackAudio.current = featured?.menuAudio ? { url: publicUrl(`/adventures/${featured.id}/${featured.menuAudio}`), volume: featured.menuVolume ?? 0.7 } : null;
   // ♪ Sound on/off on the menu's foot (round 7: an old front end lets you turn it down): the title theme and the UI
   // sounds, remembered per browser
   const [soundOff, setSoundOff] = useState(() => { try { return localStorage.getItem(MENU_SOUND_KEY) === 'off'; } catch { return false; } });
@@ -1124,7 +1125,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     const m = codeMeta;
     if (!m) return 'That adventure is not here any more.';
     try {
-      const r = await fetch(`/adventures/${m.id}/adventure.json`);
+      const r = await fetch(publicUrl(`/adventures/${m.id}/adventure.json`));
       const adventure = (await r.json()) as Adventure;
       const p = findPassword(adventure, code);
       if (!p) return wrongCodeLine(code, m.title);
@@ -1517,7 +1518,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.green) }}>❀ Tools</div>
                     {/* each tool says what it does, like the guides beside it (round 15: a column of bare links read unfinished) */}
                     <div data-tool="editor" style={styles.guide}>
-                      <a data-doc-link style={styles.docLink} href="/editor.html" target="_blank" rel="noopener">Visual editor →</a>
+                      <a data-doc-link style={styles.docLink} href={publicUrl('/editor.html')} target="_blank" rel="noopener">Visual editor →</a>
                       <div style={styles.stepText}>Drag hotspots onto your painting, draw the floor your hero walks on, line up sprites and their shadows.</div>
                     </div>
                     <div data-tool="open" style={styles.guide}>

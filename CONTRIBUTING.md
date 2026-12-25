@@ -30,6 +30,30 @@ python3 adventures/the-harvest/scripts/make.py check                 # the first
 cd client && npm run build
 ```
 
+## The web build (GitHub Pages)
+
+Every push to `main` deploys the playable site to GitHub Pages, https://charliecollins-r.github.io/adventure-engine/ ([`.github/workflows/pages.yml`](.github/workflows/pages.yml); it can also be run by hand from the Actions tab). One-time setup, by the repository's owner: Settings → Pages → Build and deployment → Source: **GitHub Actions**. Pages is free for a public repository (no bill; a site over the 1 GB limit or 100 GB a month of traffic is throttled, never charged). Pull requests don't deploy; `ci.yml` checks them as before. The workflow:
+
+1. builds the player with `npm run build:pages` (`vite build --mode pages`): served under a base path, and `client/public` is not copied, because its `adventures` link is the whole 1.5 GB adventures folder;
+2. stages the site with `node tools/stage-pages.mjs --out _site`: the build, `client/public` minus that link and the menu's source paintings, and each adventure in `adventures/manifest.json` exactly as its package has it (`tools/pack-adventure.mjs`: validator-gated, `setting.dev_skip` left out, PNGs shrunk, sounds compacted, no `design.md`, scripts, source art or `test-starts.json`); claude.ai links in the guides are replaced (they are private pages); it prints the size (about 170 MB; Pages allows 1 GB) and fails if an adventure won't pack;
+3. uploads and deploys it (`actions/upload-pages-artifact`, `actions/deploy-pages`). The pack caches (`packages/.png-cache`, `packages/.audio-cache`) are kept between runs, so a deploy re-encodes only what changed.
+
+The public build leaves out the testing aids: ☰ → Test: go to a room… is off (`PUBLIC_SITE` in `client/src/publicUrl.ts`), and `?lobbyDemo` and the dev cursor override are dev-server only. Every URL the app builds for a file under `client/public` goes through `publicUrl()`, so the same code works at `/` (the dev server, the desktop app) and under the base path. Two optional repository variables (Settings → Secrets and variables → Actions → Variables) change where it is served:
+
+| Variable | Effect |
+|---|---|
+| `PAGES_BASE` | The base path the build is served under (default `/adventure-engine/`, the repository's Pages address). |
+| `PAGES_CNAME` | A custom domain (`play.example.com`): the build is served at `/` and the staged site gets a `CNAME` file with it. Set the same domain under Settings → Pages → Custom domain and point the domain's DNS at GitHub Pages (a `CNAME` record to `charliecollins-r.github.io`); with Actions deploys, GitHub reads the domain from that setting. |
+
+To try the site locally (Python with Pillow and NumPy, and ffmpeg, as for `pack-adventure`):
+
+```bash
+cd client && npm run build:pages && cd ..
+node tools/stage-pages.mjs --out /tmp/site          # a few minutes the first time (the PNG and sound caches)
+cd client && npx vite preview --mode pages --outDir /tmp/site --port 5179
+# http://localhost:5179/adventure-engine/
+```
+
 ## Branches and pull requests
 
 - `main` is the default branch. Keep it green.

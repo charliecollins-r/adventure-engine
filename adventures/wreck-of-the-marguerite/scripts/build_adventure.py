@@ -321,6 +321,11 @@ character = {
         # the hammer on the hull, side-on (round 9, ida_strike.png): raised behind her helmet, half-way, the blow;
         # the climax's answer struck in Morse on the plating where she stands, facing it
         **{f'strike_{n}': {**S(f'ida_strike_{n}'), **POSE_TALK(f'ida_strike_{n}')} for n in ('up', 'mid', 'hit')},
+        # polish round 2: the same blow seen from behind (ida_strike_back.png), her face to the stern's plating, the
+        # hammer up against it over her helmet: the stern's taps and the MARCHAND answer (the floor stops a sponge bed
+        # short of the hull, so a side-on blow there swung at the water)
+        **{f'strike_back_{n}': {**S(f'ida_strike_back_{n}'), **POSE_TALK(f'ida_strike_back_{n}')}
+           for n in ('up', 'mid', 'hit')},
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
         # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
@@ -329,10 +334,14 @@ character = {
         'grab_high': S('ida_grab_high'),
         'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), **({'shadow': hero_set('ida_float')['shadow']}
                                                   if 'shadow' in hero_set('ida_float') else {'shadow': False})},
+        # polish round 2: the reach with the knife in her glove, sawing (two strokes at 4 fps)
+        'saw_float': {**S('ida_saw_float'), **POSE_TALK('ida_saw_float'), **({'shadow': hero_set('ida_float')['shadow']}
+                                              if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
         # moment, held on its last frame under the card; and two figures carried off (up like a cork, hauled up)
         **{f'die_{n}': S(f'ida_die_{n}') for n in DIE_SETS},
+        'spin': S('ida_spin'),     # polish round 2: Sully's knock turns her round once (CHARGE_GRAB's warning)
         **{f'die_{n}_float': S(f'ida_die_{n}_float') for n in ('net', 'yank')},   # the two deaths that can come afloat
         'cork': S('ida_cork'), 'hauled': S('ida_hauled'),
     },
@@ -382,13 +391,22 @@ def LIFT(set_name, then=None):
 TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float'}     # prone, the way she faces
 # rising: in a room with a rest height (build_floors.FLOAT_CAP) she drifts up to it, then the whole column is hers
 RISE = [SF('rising'), {**TO_FLOOR, 'then': [SF('rising', 'false')]}]
-BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift', then=RISE),
+# Polish round 2 (she floated up and her boots went nowhere; clipping on, they came from nowhere): the pair is left
+# standing on the floor where she unclips them (show_object `at_hero`, a step behind her feet), one prop per room she
+# can float in, shown while she floats; every other room's pair is first put off the picture, so swimming on into
+# another room shows none there. Positions are presentation (the proof never reads them), and the props are always
+# shown, their `visible_when` the afloat flag the game already keeps: nothing a player can do changes.
+BOOTS_AWAY = (-200, 900)
+BOOTS_DOWN = ([MOVE_OBJ(f'boots_{r}', [BOOTS_AWAY], seconds=0) for r in FLOAT_ROOMS]
+              + [IF([INV(r)], [{'type': 'show_object', 'object': f'boots_{r}', 'at_hero': True, 'hero_offset': [-4, -2]}])
+                 for r in FLOAT_ROOMS])
+BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), *BOOTS_DOWN, LIFT('lift', then=RISE),
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
                     "Floating, I can reach anything. I just can't push anything.")])]
 def UNCLIP_THEN(effects):
     """The boots off and the lift, then `effects` (a way that wants floating, taken in one click)."""
-    return [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), SF('floated_once'),
+    return [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), SF('floated_once'), *BOOTS_DOWN,
             LIFT('lift', then=list(effects))]
 
 
@@ -879,7 +897,7 @@ HALL_OUT = [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
 # one quick dip to black that leaves her as the long one would: in the hall afloat at its landing, or on the deck
 # below the porthole with her boots on. The long crossing is kept for the first time each way, when it teaches.
 PROM_DECK = (470, 630)                      # the deck below the porthole, on the booted floor (y 618-674)
-QUICK_IN = [IF([BOOTED], [SF('afloat'), SF('floated_once'), SET_CHAR(sprite_set='float'), *SFX('boots_off')]),
+QUICK_IN = [IF([BOOTED], [SF('afloat'), SF('floated_once'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), *BOOTS_DOWN]),
             *FADE([VIEW('staircase', at=HALL_LAND, walk_in=False), SET_CHAR(facing='down')], hold=0.35)]
 QUICK_OUT = [*FADE([SF('afloat', 'false'), VIEW('promenade', at=PROM_DECK, walk_in=False),
                     SET_CHAR(sprite_set='idle', facing='down'), *SFX('boots_on')], hold=0.35)]
@@ -922,9 +940,11 @@ promenade_objs = [
         # grab_float set, from where its hand lands on the net, NET_SPOT), and the net lets go on the last, drifting
         # off in front of her (net_drift on the front layer)
         U('knife', [{'type': 'play_pose', 'facing': 'left',
-                     'steps': [{'sprite_set': 'grab_float', 'seconds': 0.9, 'sound': 'audio/cut.mp3'},
-                               {'sprite_set': 'grab_float', 'seconds': 0.8, 'sound': 'audio/cut.mp3'},
-                               {'sprite_set': 'grab_float', 'seconds': 1.0, 'at_frame': 1, 'sound': 'audio/cut.mp3',
+                     # polish round 2: the glide in, then the knife in her glove sawing (saw_float), a cut a stroke
+                     'steps': [{'sprite_set': 'grab_float', 'seconds': 0.8},
+                               {'sprite_set': 'saw_float', 'seconds': 0.9, 'sound': 'audio/cut.mp3'},
+                               {'sprite_set': 'saw_float', 'seconds': 0.8, 'sound': 'audio/cut.mp3'},
+                               {'sprite_set': 'saw_float', 'seconds': 1.0, 'at_frame': 3, 'sound': 'audio/cut.mp3',
                                 'effects': [SS('ghost_net', 'cut'), SHOW('net_cleared'), SHOW('net_drift'),
                                             SCORE('net', 2),
                                             MOVE_OBJ('net_drift', [(700, 120), (1000, 60)], 5.0, hide_at_end=True,
@@ -1057,7 +1077,10 @@ funnel_objs = [
 # and heard W-H-O, MARCHAND and the lift there): every line from STOP to "I'm coming up" is `lock_input`, so the
 # sequence is a staged moment (engine.isLockedMoment) and a click that would walk her off is held until it is over.
 # The deeds still ride the later beats (`in_view` false), so the stern is never left with the charge on her plates.
-CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
+# polish round 2: the charge in his hands (sully_stern frame 6: the crate's foot 34 game px over his feet at (640, 600))
+# and hauled straight up out of them on the Corbetts' line
+CHARGE_HELD = (640, 509)
+CHARGE_UP = [(646, 380), (650, 200), (652, -80)]
 SULLY_LOOK = ("Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have "
               "to go through iron.")
 SULLY_TALK = ("Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron "
@@ -1077,17 +1100,34 @@ MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))     # marks inside re
 MORSE_UNIT = 0.1      # seconds a unit: make_audio.py's MORSE_UNIT
 
 
-def strike_steps(word, unit=MORSE_UNIT):
-    """play_pose steps that strike `word` in Morse: lift the hammer, then each mark and gap in turn."""
-    steps = [{'sprite_set': 'strike_mid', 'seconds': 0.15}, {'sprite_set': 'strike_up', 'seconds': 0.25}]
+def strike_steps(word, unit=MORSE_UNIT, sets='strike_back'):
+    """play_pose steps that strike `word` in Morse: lift the hammer, then each mark and gap in turn. Polish round 2:
+    from behind at the stern (`strike_back_*`, she stands at STERN_STRIKE facing the plating), so every blow lands
+    on iron."""
+    up, mid, hit = (f'{sets}_{n}' for n in ('up', 'mid', 'hit'))
+    steps = [{'sprite_set': mid, 'seconds': 0.15}, {'sprite_set': up, 'seconds': 0.25}]
     for kind, n in morse.timeline(word):
         if kind in ('dot', 'dash'):
-            steps.append({'sprite_set': 'strike_hit', 'seconds': round(n * unit, 3),
+            steps.append({'sprite_set': hit, 'seconds': round(n * unit, 3),
                           'sound': 'audio/tap_short.mp3' if kind == 'dot' else 'audio/tap_long.mp3'})
         else:
-            steps.append({'sprite_set': 'strike_mid' if kind == 'gap' else 'strike_up', 'seconds': round(n * unit, 3)})
-    steps.append({'sprite_set': 'strike_mid', 'seconds': 0.2})
+            steps.append({'sprite_set': mid if kind == 'gap' else up, 'seconds': round(n * unit, 3)})
+    steps.append({'sprite_set': mid, 'seconds': 0.2})
     return steps
+
+
+# Polish round 2 (the strikes hit open water: she stood at the shot line swinging side-on, the hull a sponge bed
+# behind her): she stands on the floor's top edge under the plating left of the screws, facing it, so the back
+# strike's hammer head (about 40 right of and 152 above her feet on its blow frame) lands on the riveted plating at
+# about (510, 418), clear of the screws and the Corbetts' line (backgrounds/source/stern_low.png)
+STERN_STRIKE = (470, 570)
+TWO_TAPS = [SET_CHAR(facing='up'),
+            {'type': 'play_pose', 'steps': [{'sprite_set': 'strike_back_mid', 'seconds': 0.2},
+                                            {'sprite_set': 'strike_back_up', 'seconds': 0.4},
+                                            {'sprite_set': 'strike_back_hit', 'seconds': 0.3, 'sound': 'audio/tap_short.mp3'},
+                                            {'sprite_set': 'strike_back_mid', 'seconds': 0.25},
+                                            {'sprite_set': 'strike_back_hit', 'seconds': 0.3, 'sound': 'audio/tap_short.mp3'},
+                                            {'sprite_set': 'strike_back_mid', 'seconds': 0.3}]}]
 
 
 SULLY_UNIT = 0.14     # his taps, a little slower than hers: W-H-O over "dot dash dash. Four dots. Three dashes."
@@ -1114,16 +1154,22 @@ def after_answer(**first):
     strike to end, so a slow machine's longer pose never runs under Sully's beat)."""
     return [BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
                      "asleep, and points up the line. Go on, girl.", lock=True), **first),
-            BEAT(HIDE('sully_charge'), SHOW('sully_point'),
+            # polish round 2 (a hard cut to him pointing while the charge flew off by itself): he stands, reaches up,
+            # unhooks it (the crate gone off the plates, the lashings slack) and holds it like something asleep; on
+            # "and points" he lets it go and points up the line while the Corbetts haul it up out of his hands
+            BEAT(*REACTS('sully_charge', 'sully_stern', 'lift'), at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
+            BEAT(HIDE('charge'), MOVE_OBJ('charge', [CHARGE_HELD], seconds=0.1),
+                 at_voice=round(MARK('ida_36a1737b', 'Then Sully lifts') + 1.5, 2)),
+            BEAT(HIDE('sully_charge'), SHOW('sully_point'), SHOW('charge'),
                  MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
-                 at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
+                 at_voice=round(MARK('ida_36a1737b', 'Then Sully lifts') + 3.9, 2)),
             BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?", lock=True),
                  after_voice=True, wait=1.0),
             BEAT(SAY("His name. Teo, I'm coming up. The shot line.", lock=True), after_voice=True, wait=0.6)]
 
 
 MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
-             IF([INV('stern'), NF('afloat')], [SET_CHAR(facing='right')]),
+             IF([INV('stern'), NF('afloat')], [SET_CHAR(facing='up')]),   # still at the plating she tapped STOP on
              SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.", lock=True)),
                  BEAT(HIDE('sully_charge'), SHOW('sully_turn'), at_voice=MARK('ida_2bf7ffe0', 'He turns')),
                  BEAT(SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
@@ -1132,7 +1178,7 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
                  BEAT(HIDE('sully_tap'), SHOW('sully_charge'),
                       IF([INV('stern'), NF('afloat')],
                          # booted at the stern: she strikes it on the plating, and the rest follows the strike
-                         [SET_CHAR(facing='right'),     # toward the plating and Sully, whatever she faced since
+                         [SET_CHAR(facing='up'),     # her face to the plating (polish round 2: from behind)
                           {'type': 'play_pose', 'steps': strike_steps('MARCHAND'),
                            'then': [SET_CHAR(facing='right'), SEQ(*after_answer(wait=2.5), in_view=False)]},
                           SAY(ANSWER, lock=True)],
@@ -1148,17 +1194,26 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
 # up off the charge as it arrives; afloat the reaction plays alone
 SULLY_SHOULDER = (617, 475)          # his near shoulder, kneeling at the charge (sully_stern frame 0, (15, 45))
 SULLY_SPOT = grab_at(SULLY_SHOULDER, 'grab_high')
-SULLY_SHOVE = [IF([SHOWN('sully_charge')],
+def sully_shove(reaction, after):
+    """Her glove reaching for him or the wire while he comes up off the charge with his `reaction` frames."""
+    return [IF([SHOWN('sully_charge')],
                   [IF([BOOTED],
                       [{'type': 'play_pose', 'facing': 'right',
                         'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
                                   {'sprite_set': 'grab_high', 'seconds': 0.7,
-                                   'effects': REACTS('sully_charge', 'sully_stern', 'shove')},
-                                  {'sprite_set': 'idle', 'seconds': 0.3}]}],
-                      REACTS('sully_charge', 'sully_stern', 'shove'))])]
+                                   'effects': REACTS('sully_charge', 'sully_stern', reaction)},
+                                  *after]}],
+                      REACTS('sully_charge', 'sully_stern', reaction))])]
+
+
+SULLY_SHOVE = sully_shove('shove', [{'sprite_set': 'idle', 'seconds': 0.3}])
+# polish round 2 (the warning said a knock that spins her round over her standing idle): the knock lands on his
+# frame at about 2.1 s, and her glove flies off it and she turns once on the spot (her own `spin` set, build_sprites.py)
+SULLY_KNOCK = sully_shove('knock', [{'sprite_set': 'grab_high', 'seconds': 0.9},
+                                    {'sprite_set': 'spin', 'seconds': 1.0}, {'sprite_set': 'idle', 'seconds': 0.3}])
 SULLY_TURN = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'turn'))]
 CHARGE_GRAB = HAZARD('charge_warned',
-                     [*SULLY_SHOVE, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
+                     [*SULLY_KNOCK, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
                           "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
                      'A Second Sinking',
                      "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and "
@@ -1168,7 +1223,7 @@ CHARGE_GRAB = HAZARD('charge_warned',
                                                                         *SFX('intro_crash')]))
 # the knife on the wire (round 11, the critic): its own card, the blade sawing, not the glove grabbing
 CHARGE_CUT = HAZARD('charge_warned',
-                     [*SULLY_SHOVE, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
+                     [*SULLY_KNOCK, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
                           "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
                      'A Second Sinking',
                      "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
@@ -1194,7 +1249,9 @@ STERN_AFTER = {
 # sully_point_react), played on Talk and Hand, and Ida lifts her glove toward him on Talk (her own grab_high set, booted
 # only: afloat she has no such frame and the line plays alone)
 SULLY_POINT = 'sully_point_react' if REACT.get('sully_point_react') else 'sully_point'
-IDA_GLOVE_UP = [IF([NF('afloat')], [{'type': 'play_pose', 'steps': [{'sprite_set': 'grab_high', 'seconds': 1.4}]}])]
+# (polish round 2: grab_high read as a level point at his chest; her reach is both gloves raised over the helmet, boots
+# planted since this round)
+IDA_GLOVE_UP = [IF([NF('afloat')], [{'type': 'play_pose', 'steps': [{'sprite_set': 'reach', 'seconds': 1.4}]}])]
 stern_objs = [
     obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
         I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
@@ -1207,7 +1264,7 @@ stern_objs = [
         U('hammer', SAY("Morse. I know S-O-S and not much else. There must be a Morse card in the wireless "
                         "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
         U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
-        U('hammer', [*SFX('tap'), SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
+        U('hammer', [*TWO_TAPS, SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
         # The card held up opens the same message (no beat to keep: the keypad above). Only after three wrong
         # messages does Teo count her through it, a net for a player who keeps losing her place, never a way round
         # the puzzle.
@@ -1218,7 +1275,7 @@ stern_objs = [
         U('morse_card', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted'), HAS('hammer')]),
         U('morse_card', SAY(STERN_AFTER['hull_card']), [F('charge_lifted')]),
         U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
-    ], walk_to=(480, 560, 'up'), look_range=False),
+    ], walk_to=(*STERN_STRIKE, 'up'), look_range=False),
     obj('screws', 'Screws', 'The two bronze screws.', 515, 140, 305, 420, [
         I('look', SAY("Two bronze screws, each as tall as a cottage. They were still turning when she struck: "
                       "full ahead, whatever the log says.")),
@@ -1710,6 +1767,13 @@ purser_objs = [
        # under her always (the owner, Dec 22 2026: afloat over the open safe she went behind it): sorted by its base
        # (y 579) it hid her whenever she floated higher; booted she is never behind it (the floor starts at y 606)
        layer='floor'),
+    # polish round 2 (the pouch and the envelope stayed on their shelf once taken): each its own piece of the open
+    # safe, drawn over it (after it, on the same floor layer) until her glove closes on it (build_overlays.py
+    # safe_items(); the clicks stay with safe_open, so nothing a player does or the proof sees has changed)
+    PATCH('safe_pouch', 'Oilskin pouch', 'safe_pouch', visible=True, layer='floor',
+          visible_when=[ST('safe', 'open'), NF('oilskin_taken')]),
+    PATCH('safe_envelope', 'Envelope', 'safe_envelope', visible=True, layer='floor',
+          visible_when=[ST('safe', 'open'), NF('locket_taken')]),
     exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
              # round 12 (the director): (630, 570) laid her prone across the gramophone's table; she comes back onto the
              # open boards below it, clear of the table and the piano, afloat or booted
@@ -2478,7 +2542,9 @@ HINTS['boiler'] = H_INSIDE_GENERAL[:1] + [
 
 # at dusk the water outside goes violet and the light low and gold (the lint and the panel: "the light's going" while
 # the reef shone like noon): a wide dark shade over the room, a low warm glow from the surface
-DUSK = [{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+# the hero and the sprites outside at dusk (polish round 2): a step darker, warmed toward the low gold
+DUSK_SPRITES = 'brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)'
+DUSK = [{'when': [PHASE('dusk')], 'sprite_filter': DUSK_SPRITES, 'lighting': {'flicker': False, 'lights': [
     light(0.5, 0.55, 1.6, [24, 18, 58], 0.05, 0.02, 0.5),
     light(0.3, 0.0, 0.7, [255, 150, 70], 0.1, 0.1, 0.22)]}}]
 OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
@@ -2493,12 +2559,16 @@ def dusk_rays(x, y, extra=()):
     # Round 15 (the director): the reef still read daylight blue as she climbed the line at dusk, its top band (the
     # surface and the cyan rays, where the camera follows her up) barely touched: the shade is deeper there, and a
     # sunset gold lies along the surface.
+    # Polish round 2 (at the stern the room went flat orange while Ida and Sully stayed cool and bright): the variant
+    # lights the sprites as it lights the room (DUSK_SPRITES: darker, warmer), and the surface gold is eased a step
+    # (0.32 and 0.28 before, 0.26 and 0.22 now) so the screws keep some value range
     return lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=[{'when': [PHASE('dusk')], 'lighting': {
         'flicker': False, 'lights': [light(0.5, 0.55, 1.6, [24, 18, 58], 0.05, 0.02, 0.55),
                                      light(x, y, 0.75, [34, 20, 58], 0.05, 0.02, 0.5),
                                      light(0.5, 0.0, 0.9, [40, 22, 60], 0.05, 0.02, 0.4),
-                                     light(0.35, 0.05, 1.1, [255, 140, 60], 0.1, 0.1, 0.32),
-                                     light(0.7, 0.0, 0.6, [255, 120, 50], 0.1, 0.1, 0.28), *extra]}}])
+                                     light(0.35, 0.05, 1.1, [255, 140, 60], 0.1, 0.1, 0.26),
+                                     light(0.7, 0.0, 0.6, [255, 120, 50], 0.1, 0.1, 0.22), *extra]},
+        'sprite_filter': DUSK_SPRITES}])
 
 
 def inside_dusk(*ls, at, r=0.3):
@@ -2703,6 +2773,16 @@ REEF_LIFE = {
               "\"After you.\" It has no ears and no hurry.",
               ([(625, 130), (660, -50)], 6.0, 'right')),       # Dec 21 2026: it pulses up past her and away
 }
+# her boots left where she unclipped them (BOOTS_DOWN): one pair a room she can float in, drawn on the floor layer
+# (she floats in front), hidden until put down and gone again once she clips on (`visible_when`); in the file at the
+# room's own spot, never seen there (every way afloat into a room puts them down or away first)
+BOOTS_PROPS = []
+for v in views:
+    if v['id'] in FLOAT_ROOMS and have('sprites/prop_boots.png'):
+        BOOTS_PROPS.append(prop(f"boots_{v['id']}", 'Her boots', v['character']['x'], v['character']['y'],
+                                S('prop_boots', pass_through=True), visible=False, layer='floor',
+                                visible_when=[AFLOAT], walk_to={'x': v['character']['x'], 'y': v['character']['y']}))
+        v['objects'].insert(0, f"boots_{v['id']}")
 LIFE_OBJS = []
 for v in views:
     for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
@@ -3536,7 +3616,7 @@ adventure = {
     'views': views,
     'items': items,
     'combinations': COMBOS,
-    'objects': [ida, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
+    'objects': [ida, *BOOTS_PROPS, *launch_objs, *descent_objs, *sunset_objs, *bow_objs, *promenade_objs, *funnel_objs, *stern_objs,
                 *staircase_objs, *ballroom_objs, *cabin14_objs, *dining_objs, *galley_objs, *music_objs,
                 *purser_objs, *wireless_objs, *bridge_objs, *hold_objs, *engine_objs, *boiler_objs, *stokehold_objs, *LIFE_OBJS,
                 *TENANT_OBJS],
@@ -3578,6 +3658,13 @@ for o in adventure['objects']:
         o['position'] = {'x': x, 'y': y}
     if o['id'] == 'tin_lid':
         o['position'] = {'x': FEET[TIN][0], 'y': FEET[TIN][1]}
+# polish round 2 ("a hard-hat diver with nothing on his helmet, beside Ida whose hose is drawn everywhere"): Sully's
+# air hose, an object `line` drawn just behind each of his sheets, from inside his back up and away to the Corbetts'
+# launch off the top of the frame (the same black as hers)
+for o in adventure['objects']:
+    if o['id'] in ('sully_charge', 'sully_turn', 'sully_tap', 'sully_point'):
+        o['line'] = {'from': [652, 470], 'to': [560, -20], 'sag': 34, 'width': 3, 'color': list(HOSE),
+                     'outline': None, 'dip': 0}
 # the people on the launch's deck stand (or sit) on the boards: a soft contact shadow under each (owner, Dec 19 2026:
 # Teo "needs to have his feet on the boat")
 DECK_SHADOW = {'teo': 50, 'teo_sunset': 50, 'odile_plain': 58, 'odile_doll': 58, 'odile_sunset': 58}
@@ -3709,7 +3796,6 @@ def snap_to_floors(adventure):
 
 # ── poses: the deed on her own body (a kneel, a pry, the hammer, the spanner) ──────────────────────────────────
 POSED = [   # (object, pose, item that triggers it; None = a bare Hand); the funnel's ring is FUNNEL_STRIKE (round 11)
-    ('stern_hull', 'hammer', 'hammer'),
     ('boiler_hatch', 'spanner', 'spanner'),
     ('boiler_hatch', 'kneel', 'lard'),
     ('store', 'reach', 'store_key'),
