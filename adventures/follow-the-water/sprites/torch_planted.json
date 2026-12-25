@@ -1,0 +1,9 @@
+{
+  "file": "sprites/torch_planted.png",
+  "frame_width": 10,
+  "frame_height": 32,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

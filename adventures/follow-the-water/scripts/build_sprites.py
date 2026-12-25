@@ -888,6 +888,11 @@ back_p = [round(front_t.shape[1] - front_p[0], 1), front_p[1]]
 Image.fromarray(front_t).save('sprites/torch_held.png')        # in frame pixels: the engine scales it with her
 Image.fromarray(side_t).save('sprites/torch_held_side.png')
 Image.fromarray(back_t).save('sprites/torch_held_back.png')
+# polish round 3 (the Polish Lead: the lit torch blinked out of her hand as she knelt at the snake and never came
+# back): the torch stuck upright in the gravel beside her for the bite, the same stick and flame, its whole shaft
+# (no grip gap, no tail), leaning a little back; its foot is the picture's bottom row (a prop's bottom-centre)
+planted_t, _ = held_torch(-12, length=17, tail=0, gap=-1)
+S.save_sheet([planted_t], 'sprites/torch_planted.png', scale=SCALE)
 TORCH = {'frame_width': int(front_t.shape[1]), 'frame_height': int(front_t.shape[0]), 'pivot': front_p,
          'side': {'sprite_file': 'sprites/torch_held_side.png', 'frame_width': int(side_t.shape[1]),
                   'frame_height': int(side_t.shape[0]), 'pivot': side_p},

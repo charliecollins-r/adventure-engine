@@ -147,7 +147,11 @@ save(ford, 'nell_ford', 3, {'hands': [[[round(hx + x0, 1), round(hy + y0, 1)] fo
 climb, o = frames([CLIMB_A, CLIMB_B])
 climb_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                 in zip([hands(CLIMB_A, 'up'), hands(CLIMB_B, 'up')], o)]]
-save(climb, 'nell_climb', 3)
+# polish round 3 (the Polish Lead: up the far bank her raised hand reached for a trunk deep in the background, high
+# over the lip): the climb without the line is her first climbing frame only, both fists forward at the bank's face,
+# the second a game pixel up (a step, as the ford's); on the line (the way back) she keeps the overhead reach
+climb_far, _ = frames([CLIMB_A, CLIMB_A], lift=[0, 1])
+save(climb_far, 'nell_climb', 3)
 save(climb, 'nell_climb_line', 3, {'hands': climb_hands})
 haul, o = frames([HAUL])
 save(haul, 'nell_haul', 0)
