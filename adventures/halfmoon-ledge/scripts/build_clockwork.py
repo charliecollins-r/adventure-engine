@@ -8,6 +8,7 @@ Reads:  backgrounds/source/lamp_low.png, watch_room_low.png, room_low.png (each 
 Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is where it stands, bottom-centre, in units):
   sprites/prop_clockwork.png    the lens's clockwork under the lamp: frame 0 run down with a bare square shaft, frames
                                 1-4 the winding crank on the shaft at four turns of its handle
+  sprites/prop_clockwork_lit.png the same frames warmed in the lit lamp's light
   sprites/prop_weight_tube.png  the weight tube down the watch room's wall, ceiling to floor: frame 0 its little door
                                 shut, frame 1 open on the dark and the weight's chain
   sprites/prop_lantern_hook.png the storm lantern's S-hook on the lamp room's window post (the painted scissors' hook
@@ -17,6 +18,11 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
   sprites/prop_shelf_books.png  the keeper's room shelf's painted green book recoloured to the other spines' brown (the
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
+  sprites/keeper_reach_in*.png, keeper_reach_low*.png   the reach leant into the lens door or over the stove top, the
+                                far forearm carried out in the far sleeve's own shading (polish round 4)
+  sprites/keeper_reach_up.png   the reach raised to the keeper's-room window's sash (polish round 4)
+  sprites/keeper_pour_in.png    the fill at the lamp: the full can on its side in his fists, its spout at the font's
+                                filler from LAMP_SPOT (polish round 4)
   sprites/keeper_wind.png       two frames of it, the hands two pixels apart, the crank's handle in his fists and its
                                 arm out to the shaft: turning a crank
   sprites/keeper_fish.png       his hands raised over the weight tube's open door, the twine from his grip into its
@@ -173,7 +179,9 @@ def clock_frame(turn=None):
         x, y = hx + round(end[0] * t / n), hy + round(end[1] * t / n)
         for dx, dy in ((0, 0), (1, 0) if abs(end[1]) >= abs(end[0]) else (0, 1)):
             lit = (dx == 0) if abs(end[1]) >= abs(end[0]) else (dy == 0)
-            col[(x + dx, y + dy)] = 'J' if lit else 'j'
+            # polish round 4 (the reviewer: the blue iron arm stood out cold beside the lit lens): brass, lit on its
+            # upper edge, as his winding sheet draws it
+            col[(x + dx, y + dy)] = 'y' if lit else 'B'
     ex, ey = hx + end[0], hy + end[1]
     # the handle: a grip toward us (turn 1 nearer, longer; turn 3 away, short), a ferrule where it meets the arm
     grip = {0: [(1, 0), (2, 0), (3, 0), (4, 0)], 1: [(1, 1), (2, 1), (2, 2), (3, 2), (4, 3)],
@@ -200,6 +208,18 @@ CLOCK_OX, CLOCK_W = CASE_X - 6, 50             # the sheet's left edge and width
 clock_cells = [clock_frame()] + [clock_frame(t) for t in range(4)]
 CLOCK_AT = U(CLOCK_OX + CLOCK_W / 2, CASE_Y - 12 + 36)
 save(clock_cells, 'prop_clockwork', CLOCK_AT)
+# the same frames in the lit lamp's light (polish round 4, the reviewer: once the lamp caught the pedestal, the lens and
+# Amos went gold and the clockwork kept the dark room's navy, pasted on): its iron and brass warmed and lifted as the
+# lantern hook's are, the outline kept dark (build_adventure.py shows it once the flame is lit)
+def lit_grade(cell):
+    c = cell.copy()
+    m = (c[..., 3] > 0) & (c[..., :3].astype(int).sum(2) > 3 * 30)
+    rgb = c[..., :3].astype(float)
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    lit = np.clip(0.6 * rgb + 0.4 * lum[..., None] * np.array([1.25, 1.05, 0.75]) + 18, 0, 255)   # toward the room's tan
+    c[..., :3] = np.where(m[..., None], np.minimum(np.round(lit / 4) * 4, 252), rgb).astype(np.uint8)
+    return c
+save([lit_grade(c) for c in clock_cells], 'prop_clockwork_lit', CLOCK_AT)
 
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into
 # the floor, iron like the spiral stair's column, with a little door at the height of his hands ─────────────────
@@ -601,21 +621,37 @@ def lean_reach(src, lean, ext, dy, x0=47, hip=78, head_rows=28):
     ys, xs = np.nonzero(m)
     ok = (xs + ext < arm.shape[1])
     a[20 - dy + ys[ok], PAD + x0 + ext + xs[ok]] = arm[ys[ok], xs[ok]]
-    # the sleeve carried out across the gap, row by row: the coat's edge column copied, where his back hand's skin
-    # was in it the sleeve's navy (the forearm runs on under the hands), the top of each column outlined
+    # the sleeve carried out across the gap (polish round 4, the reviewer: the old fill copied the coat's edge column,
+    # his near hand's skin turned flat navy over the sleeve's outline, a hard dark slab with a darker block at the
+    # elbow): each gap column is a copy of the first column of the far sleeve under his hands (its own top outline,
+    # lit rows and shadow, no skin), so the forearm runs on from the coat to the hands shaded like the sleeve; above it,
+    # where his near hand was, the gap stays open: the hand sits on the end of a reaching forearm
+    skin = lambda c: int(c[0]) > int(c[2]) + 30
+    def sleeve_run(c):                                 # the sleeve's rows at the column's foot, up to the hand
+        rows = []
+        for r in range(arm.shape[0] - 1, WRIST_ROW - 1, -1):
+            if not m[r, c]:
+                if rows:
+                    break
+                continue
+            if int(arm[r, c, 2]) <= int(arm[r, c, 0]) + 15:     # skin, or the hand's warm shadow under it
+                break
+            rows.append(r)
+        return rows
+    src_col = max(range(1, arm.shape[1] // 2), key=lambda c: len(sleeve_run(c)))
+    run = sleeve_run(src_col)
     for k in range(ext):
-        top = None
-        for r in range(arm.shape[0]):
-            if m[r, 0] and m[r, 1:].any() and a[20 - dy + r, PAD + x0 + k, 3] == 0:
-                if r < WRIST_ROW:                       # above his wrist: the hand's top, nothing behind it
-                    continue
-                c = arm[r, 0].copy()
-                if int(c[0]) > int(c[2]) + 30:
-                    c[:3] = SLEEVE
-                a[20 - dy + r, PAD + x0 + k] = c
-                top = r if top is None else top
-        if top is not None:
-            a[20 - dy + top, PAD + x0 + k, :3] = OUTLINE
+        for r in run:
+            if a[20 - dy + r, PAD + x0 + k, 3] == 0:
+                a[20 - dy + r, PAD + x0 + k] = arm[r, src_col]
+        top = 20 - dy + min(run) - 1                   # the sleeve's top edge outlined, as the coat's is
+        if a[top, PAD + x0 + k, 3] == 0:
+            a[top, PAD + x0 + k] = (*OUTLINE, 255)
+    # his near hand's heel, left of the coat's edge and not carried out with the hand: the coat's colour beside it
+    for y in range(20, 54):
+        for x in range(PAD + x0 - 3, PAD + x0):
+            if a[y, x, 3] and skin(a[y, x]):
+                a[y, x] = a[y, x - 1] if not skin(a[y, x - 1]) else (*SLEEVE, 255)
     out = np.zeros_like(a)
     for y in range(h):
         s = lean if y < head_rows else int(round(lean * max(0, hip - y) / (hip - head_rows)))
@@ -674,6 +710,7 @@ def holding(frame, tip, thing, dx=0, dy=0):
 PIX['C'] = (120, 122, 136)
 LEAN_IN, EXT_IN, LIFT_IN = 5, 6, 8
 LEAN_LOW, EXT_LOW, DROP_LOW = 5, 7, 3
+REACH_UP = 6
 REACH_IN, TIP_IN = lean_reach(reach, LEAN_IN, EXT_IN, LIFT_IN)
 REACH_LOW, TIP_LOW = lean_reach(reach, LEAN_LOW, EXT_LOW, -DROP_LOW)
 TIP = (hand_x0, 32)
@@ -696,12 +733,45 @@ def match_in(frame, tip):
     for (x, y), c in flame.items():
         a[y, x] = (*c, 255)
     return a
+# the fill (polish round 4, the reviewer: the pour set held the can at his belt with its spout up at his chin, about
+# 40 units from the font): his arms forward from his reach (out POUR_EXT, leant POUR_LEAN), the full can turned on its
+# side under his fists, its handle in them, and the can's own spout run out to the font's filler where he stands to pour
+# (POUR_SPOT, FONT_FILL: build_sprites.py's, the lamp room's grid), two drops of oil at its lip
+POUR_SPOT = tuple(json.load(open('sprites/keeper.json', encoding='utf-8'))['pour_spot'])
+FONT_FILL = (248, 136)
+POUR_LEAN, POUR_EXT, POUR_DROP = 2, 3, 4      # his fists down on the can's handle
+def pour_in():
+    frame, tip = lean_reach(reach, POUR_LEAN, POUR_EXT, -POUR_DROP)
+    fw, fh = frame.shape[1], frame.shape[0]
+    left = int(np.floor((POUR_SPOT[0] - fw) / 2 + 0.5))
+    foot = int(np.floor(POUR_SPOT[1] * 3 / 8 + 0.5))
+    tx, ty = left + fw - 1 - FONT_FILL[0], FONT_FILL[1] - (foot - fh)   # mirrored: he faces left at the lamp
+    can = sprite_cell('prop_oil_can')[::-1].copy()                        # on its side, the handle up into his fists
+    al = can[..., 3] > 0
+    sy, sx = max(((y, x) for y, x in zip(*np.nonzero(al)) if x == al.shape[1] - 1 or not al[y, x + 1:].any()),
+                 key=lambda q: q[1])                                     # the spout's lip: the can's rightmost pixel
+    x0, y0 = tx - 1 - sx, ty - 1 - sy                                    # the lip one pixel up and left of the filler
+    hands = frame.copy()
+    paste(frame, can, x0, y0)
+    hy0, hy1 = tip[1] - 9, y0 + 4                                        # his fists drawn over the handle
+    for y in range(max(0, hy0), hy1):
+        for x in range(tip[0] - 14, min(fw, tip[0] + 4)):
+            c = hands[y, x]
+            if c[3] and int(c[0]) > int(c[2]) + 30:
+                frame[y, x] = c
+    for (x, y), c in {(tx, ty): (214, 160, 64), (tx, ty + 1): (180, 120, 40)}.items():
+        frame[y, x] = (*c, 255)
+    return frame
 VARIANTS = {
     'keeper_reach_in': REACH_IN,
+    'keeper_pour_in': pour_in(),
     'keeper_reach_in_scissors': holding(REACH_IN, TIP_IN, 'scissors'),
     'keeper_reach_in_wick': holding(REACH_IN, TIP_IN, 'wick', dx=1),
     'keeper_reach_in_match': match_in(REACH_IN, TIP_IN),
     'keeper_reach_low': REACH_LOW,
+    # up at the sash (polish round 4, the reviewer: "I get the sash up an inch" with his hands at his chin a window-width
+    # from it): his arms out and raised REACH_UP pixels, so from WINDOW_SPOT his fingertips are on the sash's foot
+    'keeper_reach_up': lean_reach(reach, 2, 2, REACH_UP)[0],
     'keeper_reach_low_kipper': holding(REACH_LOW, TIP_LOW, 'prop_kipper', dx=-6, dy=2),
     'keeper_reach_low_matches': holding(REACH_LOW, TIP_LOW, 'prop_wet_matches', dx=-5, dy=2),
     'keeper_reach_low_dry': holding(REACH_LOW, TIP_LOW, 'prop_matches', dx=-5, dy=2),

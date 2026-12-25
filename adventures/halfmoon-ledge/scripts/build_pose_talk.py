@@ -35,6 +35,8 @@ SHARED = {'keeper_reach': 67, 'keeper_wind': 71, 'keeper_fish': 67, 'keeper_fish
           # the reach fitted to each deed (polish round 2): leant in, leant low, and the thing in his hands
           **{f'keeper_reach_{v}': 91 for v in ('in', 'in_scissors', 'in_wick', 'low', 'low_kipper', 'low_matches',
                                                'low_dry')},
+          'keeper_pour_in': 91,
+          'keeper_reach_up': 91,             # the hands up at the sash (polish round 4)
           'keeper_reach_in_match': 99,       # the lean in with the lit match (polish round 3), 4 wider each side
           **{f'keeper_reach_{v}': 67 for v in ('kipper', 'scissors', 'hook', 'twine')},
           **{f'keeper_book_{v}': 67 for v in ('shut', 'open', 'flick', 'snip', 'key')}}

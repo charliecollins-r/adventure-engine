@@ -3732,7 +3732,7 @@
     "dark": true,
     "clicks": true,
     "expect": {
-      "sprite_set": "pour"
+      "sprite_set": "pour_in"
     },
     "note": "round 22: played through his own clicks, so he walks to the lamp's stand spot; the pour is held for its line"
   },
@@ -5477,10 +5477,10 @@
     "wait": 1200,
     "expect": {
       "line": "gale",
-      "sprite_set": "reach"
+      "sprite_set": "reach_up"
     },
     "clicks": true,
-    "note": "round 24: his hands up on the sash for the whole warning (reach), from beside the window, facing it"
+    "note": "round 24: his hands up on the sash for the whole warning (reach_up since polish round 4: raised to the sash's foot), from beside the window, facing it"
   },
   {
     "name": "death-noreaster",
