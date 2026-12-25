@@ -98,12 +98,13 @@
         "item": "wick_scissors"
       }
     ],
-    "wait": 3000,
+    "wait": 4300,
     "capture": "on_expect",
     "expect": {
-      "line": "fourteen"
+      "sprite_set": "book_key"
     },
-    "clicks": true
+    "clicks": true,
+    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\""
   },
   {
     "name": "pose-kneel-tap",
@@ -225,6 +226,96 @@
         "padlock_open_prop"
       ]
     }
+  },
+  {
+    "name": "plate-reach",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "plate",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "visible": [
+        "plate_empty"
+      ],
+      "line": "I take the kipper"
+    },
+    "note": "his hands on the kipper as it leaves the plate (polish round 1)",
+    "clicks": true
+  },
+  {
+    "name": "kipper-on-stove",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 1000,
+    "expect": {
+      "visible": [
+        "kipper_on_stove"
+      ],
+      "sprite_set": "reach_low",
+      "line": "spits"
+    },
+    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line",
+    "clicks": true
+  },
+  {
+    "name": "kipper-spitting",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "visible": [
+        "kipper_on_stove"
+      ],
+      "line": "spits"
+    },
+    "note": "polish round 3: his hand off it while it spits on the iron (steam and spatter), turned to us for the line",
+    "clicks": true
   },
   {
     "name": "kipper-cold",
@@ -442,12 +533,16 @@
         "verb": "hand"
       }
     ],
-    "wait": 1500,
+    "wait": 1000,
     "capture": "on_expect",
     "expect": {
-      "pose": "kneel_box"
+      "pose": "kneel_box",
+      "visible": [
+        "wick_box_open"
+      ]
     },
-    "clicks": true
+    "clicks": true,
+    "note": "his hands on the open box's lid, the wick coming out of it (polish round 1)"
   },
   {
     "name": "matches-drying",
@@ -1271,10 +1366,10 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500,
+    "wait": 1800,
     "expect": {
       "line": "thumb it",
-      "sprite_set": "book"
+      "sprite_set": "book_open"
     },
     "note": "the green book in his hands for the whole line (his book set), round 19",
     "clicks": true
@@ -1402,9 +1497,10 @@
     ],
     "wait": 1400,
     "expect": {
-      "pose": "kneel_box"
+      "pose": "kneel_reach"
     },
-    "clicks": true
+    "clicks": true,
+    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1)"
   },
   {
     "name": "cat-heavier",
@@ -1418,8 +1514,9 @@
     ],
     "wait": 3000,
     "expect": {
-      "pose": "kneel_box"
-    }
+      "pose": "kneel_reach"
+    },
+    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1)"
   },
   {
     "name": "gulls-sent-home",
@@ -1454,7 +1551,8 @@
     "wait": 1500,
     "expect": {
       "line": "Go home"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "down-to-keepers-room",
@@ -3048,6 +3146,195 @@
     "clicks": true
   },
   {
+    "name": "trim-reach",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "wick_scissors"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "sprite_set": "reach_in_scissors",
+      "visible": [
+        "burner_clean"
+      ],
+      "line": "Snip"
+    },
+    "dark": true,
+    "note": "his hands into the lens door for the trim, the burner clean on the pose's second step (polish round 1)",
+    "clicks": true
+  },
+  {
     "name": "wick-fitted",
     "effects": [
       {
@@ -3445,7 +3732,7 @@
     "dark": true,
     "clicks": true,
     "expect": {
-      "sprite_set": "pour"
+      "sprite_set": "pour_in"
     },
     "note": "round 22: played through his own clicks, so he walks to the lamp's stand spot; the pour is held for its line"
   },
@@ -5190,10 +5477,10 @@
     "wait": 1200,
     "expect": {
       "line": "gale",
-      "sprite_set": "reach"
+      "sprite_set": "reach_up"
     },
     "clicks": true,
-    "note": "round 24: his hands up on the sash for the whole warning (reach), from beside the window, facing it"
+    "note": "round 24: his hands up on the sash for the whole warning (reach_up since polish round 4: raised to the sash's foot), from beside the window, facing it"
   },
   {
     "name": "death-noreaster",

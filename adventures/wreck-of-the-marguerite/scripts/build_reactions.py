@@ -24,6 +24,7 @@ Writes (each with its sidecar, advkit.sprites.save_sheet):
                                  head turned toward Odile (the head mirrored over its own column)
     sprites/odile_react.png      Odile: at rest, a nod (head a pixel down), and her head turned (a shake)
     sprites/odile_doll_react.png the same with Pomme in her arms
+    sprites/prop_basket_pomme.png  Teo's basket with Pomme sat in it (prop_basket and prop_pomme, build_sprites.py)
     sprites/reactions.json       sprite -> {reaction: frames}, and `mouth`: the talk_overlay anchor per frame
 """
 import json
@@ -104,11 +105,101 @@ assert len({f.shape for f in sully}) == 1, [f.shape for f in sully]
 # own figure) laid under the standing frame wherever that frame is empty
 _h, _w = sully[0].shape[:2]
 _box = (slice(int(_h * 0.84), _h), slice(int(_w * 0.55), _w))
-_empty = sully[2][_box][..., 3] == 0
-sully[2][_box][_empty] = sully[0][_box][_empty]
+# polish round 3 (a pale bent shin and boot right of his leg on every standing frame after the lift): the box is read
+# from the kneeling frame as loaded, on its own 53-pixel canvas; `sully` is re-bound to the widened frames below, and
+# reading `sully[0]` there took the box from 26 pixels further left, his kneeling shin instead of the firing box
+KNEEL = sully[0]
+
+
+def lay_crate(f):
+    f = f.copy()
+    e = f[_box][..., 3] == 0
+    f[_box][e] = KNEEL[_box][e]
+    return f
+
+
+# Polish round 2 (the warning's words said a knock, a jab at the charge and one at her over one standing picture, and
+# the lift was a cut to him pointing while the charge flew off on its own): more of him standing, all from his own
+# pointing frame in whole pixels. The raised arm (left of his helmet, rows 0-35) lifted off; the hanging right arm
+# mirrored onto the left (arms down); that raised arm turned a quarter (pointing left, at her: the knock and the jab);
+# the whole frame mirrored (his other arm up and over to the charge on her plates); and arms down with the charge's
+# crate (prop_charge without its wire) in front of his belt, a hand either side (holding it). The canvas is widened
+# 26 pixels each side for the arm held out, bottom centre kept.
+P = sully[2]
+_arm = np.zeros((_h, _w), bool)
+_arm[0:36, 0:14] = True
+_arm[21:36, 14] = True
+_arm &= P[..., 3] > 0
+body = P.copy()
+body[_arm] = 0
+_ra = np.zeros((_h, _w), bool)
+_ra[22:61, 37:46] = True
+_ra &= P[..., 3] > 0
+down = body.copy()
+for y, x in zip(*np.nonzero(_ra)):
+    tx = (_w - 1) - x
+    if down[y, tx, 3] == 0 or tx < 14:
+        down[y, tx] = P[y, x]
+SIDE = 26
+
+
+def wide(f):
+    return np.pad(f, ((0, 0), (SIDE, SIDE), (0, 0)))
+
+
+knock = wide(lay_crate(body))
+_rot = np.rot90(np.where(_arm[..., None], P, 0)[0:36, 0:15], 1)        # up -> pointing left, the shoulder on the right
+_m = _rot[..., 3] > 0
+knock[27:27 + _rot.shape[0], SIDE + 16 - _rot.shape[1]:SIDE + 16][_m] = _rot[_m]
+over = lay_crate(np.ascontiguousarray(P[:, ::-1]))
+hold = down.copy()
+_r, _g, _b, _a = (hold[..., i].astype(int) for i in range(4))
+_sk = np.zeros((_h, _w), bool)
+_sk[49:62, :16] = True
+_sk[49:62, 37:] = True
+hold[(_a > 0) & (_r > 120) & (_r > _b + 25) & _sk] = 0
+hold[49:62, :14] = 0
+hold[49:62, 38:] = 0
+crate = load('prop_charge')
+crate = crate[np.nonzero((crate[..., 3] > 0).sum(1) >= 10)[0][0] - 3:]    # the sticks and the box, not the wire
+_ch, _cw = crate.shape[:2]
+_y0, _x0 = 45, (_w - 1) // 2 - _cw // 2
+_m = crate[..., 3] > 0
+hold[_y0:_y0 + _ch, _x0:_x0 + _cw][_m] = crate[_m]
+_hand = P[51:59, 38:46]
+for hx, hh in ((_x0 - 6, _hand[:, ::-1]), (_x0 + _cw - 2, _hand)):
+    _m = hh[..., 3] > 0
+    hold[_y0 + 2:_y0 + 10, hx:hx + 8][_m] = hh[_m]
+# polish round 3 (the charge left his hands in one cut, already halfway up the line): the charge raised to the line in
+# his lifted hand before it goes: his pointing frame with the crate's sticks and box (no wire) over the raised fist,
+# the fist's lower rows drawn back over the crate's foot so the glove grips it from below. The generator shows the
+# charge prop rising from here (CHARGE_RAISED), and the next frame is his pointing frame, the same arm, empty
+raise_ = wide(lay_crate(P))
+_cr = load('prop_charge')
+_cr = _cr[np.nonzero((_cr[..., 3] > 0).sum(1) >= 10)[0][0]:]           # the sticks and the box
+_rch, _rcw = _cr.shape[:2]
+RAISE_X0, RAISE_Y0 = SIDE + 7 - _rcw // 2, 1                          # over the fist (columns 3-10 of his frame)
+_m = _cr[..., 3] > 0
+raise_[RAISE_Y0:RAISE_Y0 + _rch, RAISE_X0:RAISE_X0 + _rcw][_m] = _cr[_m]
+_fist = wide(P)[RAISE_Y0 + _rch - 1:RAISE_Y0 + _rch + 4, SIDE + 3:SIDE + 11]
+_m = _fist[..., 3] > 0
+raise_[RAISE_Y0 + _rch - 1:RAISE_Y0 + _rch + 4, SIDE + 3:SIDE + 11][_m] = _fist[_m]
+sully = [wide(sully[0]), wide(sully[1]), wide(lay_crate(P)), wide(lay_crate(down)), knock, wide(over), wide(lay_crate(hold)),
+         raise_]
+# frames: 0 kneeling, 1 turned to her, 2 pointing up the line, 3 standing, 4 arm out at her, 5 arm over to the
+# charge, 6 holding the charge, 7 the charge raised to the line. At REACT_FPS 4, from 0.5 s into the line (the shove
+# pose's second step):
+SULLY_KNOCK = [3] * 6 + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] * 2   # "knocks my glove" 2.1 s, "jabs a finger
+#                                                     at the charge" ~5.4 s, "then at me" ~7.5 s (ida_14e63cff)
+SULLY_HAND_UP = [0] * 7 + [3] * 4 + [5] * 6 + [3] * 2 + [4] * 5 + [3] * 2   # "comes up off the charge" 2.2 s,
+#                                                     "at it" ~3.5 s, "then at me" ~5.3 s (ida_79358f95)
 save('sully_stern', sully, [0], 0, {
     'turn': [1] * 10,                       # a Talk, an item: his faceplate turned her way for a few seconds, then back
-    'shove': [2] * 12,                      # the warning: up off the charge, jabbing a finger (at it, then at her)
+    'shove': SULLY_HAND_UP,                 # a Hand on him: up off the charge, a finger at it, then at her
+    'knock': SULLY_KNOCK,                   # the warning: her glove knocked away, the charge, then her
+    # the climax: he stands, reaches up to the charge, holds it (from 1.5 s), raises it to the line (from 2.75 s); the
+    # generator swaps him to pointing as the charge goes up the line at 4.0 s (polish round 3)
+    'lift': [3] * 2 + [5] * 4 + [6] * 5 + [7] * 5,
 }, anchor_from='sully_charge')
 
 # ── Sully after the climax: pointing up the line, a re-point and a firmer jab ───────────────────────────────────
@@ -118,7 +209,7 @@ save('sully_stern', sully, [0], 0, {
 # sleeve run on under it (the arm thrust straight up the line, frame 2)
 ARM_X = slice(2, 13)
 HAND_ROWS = (10, 20)          # the hand and the cuff under it
-point = load('sully_point')
+point = lay_crate(load('sully_point'))      # polish round 2: his box stays on the sand as he stands to point (it popped)
 
 
 def arm_moved(f, dy):
@@ -286,6 +377,22 @@ for name in ('odile', 'odile_doll'):
         'shake': [2, 0, 2, 0],             # "Not yet": a shake of the head
         'mouth': [m, [m[0], m[1] + 1], turned_mouth(od, 0.3, m)],
     }, anchor_from=name)
+
+# ── Pomme riding up in Teo's basket (polish round 3: the basket went up looking empty) ───────────────────────────
+# the basket's dark open top is its first eight rows; the doll sits in it with her head and shoulders over the rim:
+# drawn over the dark mouth, and the basket's front (row 8 down) drawn back over her lower half. Same width as the
+# basket, five rows taller, bottom kept, so it stands in the basket's place at the same feet
+bk, pm = load('prop_basket'), load('prop_pomme')
+RISE = 5
+bp = np.zeros((bk.shape[0] + RISE, bk.shape[1], 4), np.uint8)
+bp[RISE:] = bk
+_px = (bk.shape[1] - pm.shape[1]) // 2
+_rim = RISE + 8
+_d = pm[:_rim]
+_m = _d[..., 3] > 0
+bp[:_d.shape[0], _px:_px + pm.shape[1]][_m] = _d[_m]
+S.save_sheet([bp], 'sprites/prop_basket_pomme.png', frame_rate=0, scale=SCALE)
+print(f'prop_basket_pomme: {bp.shape[1]}x{bp.shape[0]} game px')
 
 json.dump(REACTIONS, open('sprites/reactions.json', 'w'), indent=2)
 print(f'sprites/reactions.json: {len(REACTIONS)} sheets')

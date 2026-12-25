@@ -47,7 +47,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach\", \"seconds\": 0.45 },\n        { \"sprite_set\": \"reach\", \"seconds\": 0.55, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 14, \"effects\": […] }]\n    },\n    { \"type\": \"set_flag\", \"flag\": \"matches_drying\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I stand the matchbox on the stove top. A quarter of a minute on…\",\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach_low_matches\", \"seconds\": 0.6 },\n        { \"sprite_set\": \"reach_low\", \"seconds\": 0.8, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 13.6, \"effects\": […] }]\n    },\n    { \"type\": \"set_flag\", \"flag\": \"matches_drying\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I stand the matchbox on the stove top. A quarter of a minute on…\",\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -254,7 +254,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"sprite_set\": \"book\",\n          \"seconds\": 9.6,\n          \"effects\": […],\n          \"at_frame\": 1\n        }\n      ],\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"right\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        { \"sprite_set\": \"book_open\", \"seconds\": 0.4 },\n        {\n          \"sprite_set\": \"book_snip\",\n          \"seconds\": 3.1,\n          \"sound\": \"audio/snip.mp3\"\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
@@ -883,7 +883,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"left\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        {\n          \"sprite_set\": \"pour\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/pour.mp3\"\n        },\n        { \"sprite_set\": \"pour\", \"seconds\": 3.9, \"effects\": […] }\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"left\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        {\n          \"sprite_set\": \"pour_in\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/pour.mp3\"\n        },\n        { \"sprite_set\": \"pour_in\", \"seconds\": 3.9, \"effects\": […] }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -1647,20 +1647,20 @@
       "what": "The player is out in the open.",
       "adventure": "blackmarsh",
       "showcase": "Blackmarsh Supermax",
-      "room": "the whole game",
+      "room": "Cell D-14",
       "kind": "demo",
       "demo": "cond",
       "data": {
         "cond": "not_hiding",
-        "verb": null,
-        "obj": null,
-        "yes": "Shoes slides the cup and spork back through the slot.",
-        "no": null
+        "verb": "use_item",
+        "obj": "Bunk",
+        "yes": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
+        "no": "I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."
       },
       "snippet": {
-        "text": "{\n  \"id\": \"yard_call\",\n  \"one_shot\": true,\n  \"trigger\": {\n    \"type\": \"all_of\",\n    \"conditions\": [… 6 before, { \"type\": \"not_hiding\" }, … 1 more]\n  },\n  \"effects\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"object_state\", \"object\": \"tray\", \"state\": \"full\" }],\n      \"then\": [\n        { \"type\": \"set_state\", \"object\": \"tray\", \"state\": \"eaten\" },\n        { \"type\": \"hide_object\", \"object\": \"tray\" },\n        { \"type\": \"play_sound\", \"sound\": \"slot_clank\" },\n        … 1 more\n      ]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spork\",\n  \"when\": [{ \"type\": \"not_hiding\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"from_here\": true,\n      \"path\": [[388, 714]],\n      \"sprite_set\": \"walk\",\n      \"facing\": \"left\",\n      \"then\": [\n        {\n          \"type\": \"message\",\n          \"text\": \"I hook the spork's handle under the bunk's steel lip and lean.…\",\n          \"voice\": \"audio/voice/c_bunk_24.mp3\"\n        },\n  …",
         "note": false,
-        "from": "Blackmarsh Supermax"
+        "from": "Blackmarsh Supermax · Cell D-14"
       }
     },
     {
@@ -2570,11 +2570,11 @@
         "verb": "use_item",
         "obj": "Stove",
         "item": "Wet Matches",
-        "args": "seconds: 14",
+        "args": "seconds: 13.6",
         "line": "The matchbox on the stove has stopped steaming."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach\", \"seconds\": 0.45 },\n        { \"sprite_set\": \"reach\", \"seconds\": 0.55, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 14, \"effects\": […] }]\n    },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach_low_matches\", \"seconds\": 0.6 },\n        { \"sprite_set\": \"reach_low\", \"seconds\": 0.8, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 13.6, \"effects\": […] }]\n    },\n    … 2 more\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -3238,7 +3238,7 @@
       "room": "The Keeper's Room",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 2\n    }\n  ]\n}",
+        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 3\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },

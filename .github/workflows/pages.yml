@@ -1,0 +1,105 @@
+name: Deploy to GitHub Pages
+
+# The playable web build at https://adventureengine.charliecollins.me/
+# (the repository variable PAGES_CNAME picks another domain; "none" serves it
+# at https://charliecollins-r.github.io/adventure-engine/ instead)
+# on every push to main (and by hand from the Actions tab): the player, the
+# menu, the guides and the adventures in adventures/manifest.json, each as
+# its package has it (tools/stage-pages.mjs). CONTRIBUTING.md → The web build.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits for the one in flight.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # ffmpeg/ffprobe: pack-adventure compacts the sounds and its
+      # validator measures voice clips. Pillow and NumPy: optimize-png.py.
+      - name: Install ffmpeg and Python packages
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install pillow==13.0.0 numpy==2.5.3
+
+      # The shrunk PNGs and compacted sounds, cached by content, so a
+      # deploy only re-encodes the files that changed.
+      - name: Restore the pack caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            packages/.png-cache
+            packages/.audio-cache
+          key: pack-cache-${{ github.sha }}
+          restore-keys: pack-cache-
+
+      - name: Install client
+        working-directory: client
+        run: npm ci
+
+      # Where the site is served: the custom domain (the repository
+      # variable PAGES_CNAME, default adventureengine.charliecollins.me)
+      # at /, or with PAGES_CNAME set to "none" the repository's Pages
+      # address under PAGES_BASE (default /adventure-engine/).
+      - name: Pick the site's address
+        env:
+          VAR_CNAME: ${{ vars.PAGES_CNAME }}
+          VAR_BASE: ${{ vars.PAGES_BASE }}
+        run: |
+          cname="${VAR_CNAME:-adventureengine.charliecollins.me}"
+          if [ "$cname" = none ]; then cname=""; fi
+          if [ -n "$cname" ]; then base=/; else base="${VAR_BASE:-/adventure-engine/}"; fi
+          printf 'PAGES_CNAME=%s\nPAGES_BASE=%s\n' "$cname" "$base" >> "$GITHUB_ENV"
+          echo "Serving at ${cname:-the Pages address} with base $base"
+
+      # client/public not copied (its adventures symlink is the whole
+      # adventures folder); PAGES_BASE from the step above.
+      - name: Build the player for Pages
+        working-directory: client
+        run: npm run build:pages
+
+      # PAGES_CNAME, when set above, is written to the site's CNAME file.
+      - name: Stage the site
+        run: node tools/stage-pages.mjs --out _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

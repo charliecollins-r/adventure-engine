@@ -5,22 +5,22 @@ The marsh painting is empty (backgrounds/raw/ending_marsh_raw.webp, redrawn on D
 scripts/prompts/ending_marsh.txt; the owner's earlier ones are in git history), so the people in it are sprites the
 ending can move:
 
-  sprites/gus_king.png      Gus from behind, wading out, raising the bread king (a four-frame Gemini sheet of his second drawing, Dec 22 2026,
-                            sprites/raw/gus_v2_king_raw.png): arms down, hand to his chest pocket, the king half up, the king
-                            held high. Keyed off its blue, read on the sheet's own grid (about 3.56 raw px a cell) at
-                            KING_STEP raw px a game pixel (one sprite pixel per game pixel, scale 2.0), cut at the water
-                            (CUT, his knees) so he stands in the marsh; the frames share his hanging left arm's column.
-                            A broken waterline crosses his shins (WATERLINE: the painting's own water highlight, a ripple
-                            a little wider than his legs) with a short darker reflection under it, so the cut never
-                            reads as a dead-straight edge.
-  sprites/gus_wade.png      Gus turned to us in the marsh for his closing lines (the independent panel's round 25, Ground
-                            Rule 27: he said all four with his back turned), drawn in code from his own frames, no new
-                            picture: his front idle frame (sprites/gus_idle.png, row 0) and the same frame with his right
-                            arm raised from his caught sheet's hands-up frame (sprites/gus_caught.png) and the bread king
-                            in that hand (cut from gus_king's half-up frame); his head always the idle one (no startled
-                            face). Cut at the same height as gus_king (WADE_ROWS) with the same waterline, at one sprite
-                            pixel per game pixel. sprites/gus_wade_mouth.png is his idle mouth (gus_idle_mouth.png's
-                            first column), so his lips move on his voice (talk_overlay, no speaker: the hero's lines).
+  The ending, on the owner's word (Dec 24 2026: "have him crawling out of the pipe in an animation and then face away
+  with the dialog and hold up the king stuff"): he crawls out of the outfall, walks down the bank, wades in and says his
+  lines with his back to us, the king raised in a closed fist against the sky. Every frame is drawn in code from his
+  own sheets (sprites/raw/gus_v2_raw.png, read by build_gus.gus_v2), no new picture:
+
+  sprites/gus_emerge.png    the crawl out (8 frames, played by sprite.sequence at EMERGE_FPS with EMERGE_HOLDS): his
+                            bent kneel stepped right through the pipe's mouth (BENT_RIGHT), cut and darkened inside its
+                            black (pipe_mouth, in_shadow) and hidden where the iron is in front of him, then the kneel
+                            upright on the bank, the slot crouch rising, and his first walk frame at WALK_FROM.
+  sprites/gus_marsh_walk.png   his side walk (sprites/gus_walk.png row 0) for the walk down the bank (WALK_VIA, SHORE).
+  sprites/gus_wade_in.png   the wade from the shore to WADE_TO: the walk frames with the water climbing to his knees
+                            (waterline(): the painting's own highlight broken a little wider than his legs).
+  sprites/gus_king.png      Gus from behind, knee-deep at WADE_TO, for his closing lines (3 frames, chosen by
+                            frame_when on king_up / king_high): arms down; his right fist at his head with the king in
+                            it; the arm straight up, a closed fist drawn in code (FIST, his skin inks) and the white king
+                            (KING) standing in it against the peach sky. No mouth: his back is turned.
   sprites/marsh_drone.png   the drone over the marsh: its two rotor frames (sprites/source/drone.png, made by
                             build_props.py) without the sock it carried into the yard.
   sprites/marsh_drone_cone.png   the drone's light down onto him (round 29, the independent panel's round 28: the
@@ -28,7 +28,7 @@ ending can move:
                             drawn in code on the game grid, a dithered warm cone from under the drone at DRONE_DIP (the end
                             of its loop, below the tower's beam) down round him to the water, thinning out as it falls,
                             drawn behind him (round 30); shown as the loop ends.
-  backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus (arms down), the drone at its dip and its
+  backgrounds/ending_marsh_card.webp   the win card's picture: the marsh with Gus from behind at WADE_TO (arms down), the drone at its dip and its
                             light pasted at their places in the game (each sprite pixel drawn 4x4, as in the game), the light behind him and
                             the sprites graded with the marsh's sprite_filter, as the game draws them (round 30).
   backgrounds/ending_marsh_card_king.webp   the same with the king held high (the card when he carried the king out).
@@ -41,38 +41,27 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import build_props as B   # noqa: E402  (the sheets' keyer and grid reader: keyed, components, rgba, shrink, paste)
 
 UX, UY = 2.0, 720 / 270                   # 960x720 units per game pixel
-KING_RAW = 'sprites/raw/gus_v2_king_raw.png'   # Gus's second drawing (Dec 22 2026): six figures, four used (KING_FRAMES)
-KING_FRAMES = [0, 2, 3, 4]                # arms down, the king out of his pocket, half up, held high (the sixth swaps arms)
-CUT = 468                                 # raw row of the cut above the drawn ripple (499), as far above it as on the first sheet
-KING_STEP = 4.09                          # raw px a game pixel: his height in the marsh as it was (top to ripple 79 game px)
-GUS_AT = (790, 610)                       # bottom centre (the waterline), 960x720: in the open water off the mud spit's
-                                          # point, the tower beyond him (the marsh redrawn Dec 19 2026)
-DRONE_AT = (690, 160)                     # the drone hovering over him (bottom centre), 960x720
-DRONE_DIP = (770, 312)                    # where its loop ends, low over him and under the tower's painted beam (parts/chase.py DRONE_LOOP)
-CONE_BASE = (392, 236, 46)                # the light's foot, game px: its middle, its row (the water past his waterline), its half-width
+V2 = 'sprites/raw/gus_v2_{}_raw.png'       # Gus's second drawing (Dec 22 2026), read by gus_v2.py at his height
+KNEEL_SCALE = 1.27                        # the kneel sheet came back drawn large (kneeling 121 rows, standing 126): read
+                                          # coarser so he kneels about three quarters of his height and fits the pipe
+SLOT_SCALE = 175 / 146                    # the food-slot sheet's own read (build_gus.py): its crouch
+ABOVE = 84                                # rows of him above the water, wading knee-deep (126 standing)
+# Owner, Dec 24 2026: "have him crawling out of the pipe in an animation and then face away with the dialog and hold up
+# the king stuff". Where he goes, game px (480x270) on the marsh painting:
+EMERGE_BOX = (118, 58, 232, 196)          # the crawl's cell: from the pipe's mouth (its black runs x 123-173, y 110-183) to the bank
+BENT_RIGHT = [160, 170, 181, 193, 205]    # the bent kneel's right edge on each step out of the pipe (its head first)
+BENT_FOOT = 186                           # its knees on the pipe's lip, then on the bank beside it
+WALK_FROM = (196, 191)                    # on the bank right of the mouth: where he stands up and the walk starts (feet)
+WALK_VIA = (268, 199)                     # along the mud flat
+SHORE = (276, 205)                        # the flat's edge: the water starts
+WADE_TO = (302, 226)                      # in the open water left of the wall, the sky behind his raised king
+WADE_FRAMES = 8                           # the wade in: his walk, the water climbing his legs to the knee
+GUS_AT = (WADE_TO[0] * 2, WADE_TO[1] * 720 / 270)   # bottom centre (the waterline), 960x720
+DRONE_AT = (520, 150)                     # the drone hovering, its loop's start (bottom centre), 960x720
+DRONE_DIP = (596, 232)                    # where its loop ends: dipped low in front of him, clear of his raised king (parts/chase.py DRONE_LOOP)
+CONE_BASE = (302, 232, 40)                # the light's foot, game px: its middle, its row (the water past his waterline), its half-width
 CONE_INK = (255, 222, 168)                # warm, toward the dawn's gold (round 30: the pale white read as a grey veil)
 SPRITE_FILTER = (0.72, 0.8, 0.25)         # the marsh view's sprite_filter (parts/chow_hall.py): brightness, saturate, sepia
-
-def king_frames():
-    a, mask = B.keyed(KING_RAW)
-    mask &= ~((a[..., 2] > 140) & (a[..., 2] - a[..., 0] > 90) & (a[..., 2] - a[..., 1] > 60))   # its blue is a touch lighter
-    fs = []
-    figs = [c for c in B.components(mask, 3000) if c[0][0].stop - c[0][0].start > 200]
-    for sl, m in [figs[i] for i in KING_FRAMES]:          # left to right
-        sl2 = (slice(sl[0].start, CUT), sl[1])
-        fs.append(B.shrink(B.rgba(a, sl2, m[:CUT - sl[0].start]), a, 1 / KING_STEP, B.off(sl2)))
-    H = max(f.shape[0] for f in fs)
-    # line the frames up on his hanging left arm: the leftmost opaque column in the bottom third
-    lefts = [int(np.nonzero(f[-f.shape[0] // 3:, :, 3].any(0))[0].min()) for f in fs]
-    L = max(lefts)
-    W = max(L - l + f.shape[1] for f, l in zip(fs, lefts))
-    cells = []
-    for f, l in zip(fs, lefts):
-        c = np.zeros((H, W, 4), np.uint8)
-        B.paste(c, f, L - l, H - f.shape[0])
-        cells.append(c)
-    body = [int(np.nonzero(c[-1, :, 3])[0].mean()) for c in cells[:1]][0]   # his body's centre on the bottom row
-    return cells, W, H, body
 
 def water_colours():
     """The painting's water highlight and its darker reflection tone: the commonest colours of the brightest and the
@@ -118,71 +107,178 @@ def waterline(cells):
         out.append(c)
     return out
 
-WADE_TOP = 3                              # his crown's row on the idle and caught frames (both 68x129, lined up)
-ARM_COLS = 34                             # columns left of it come from the hands-up frame (his right arm, raised)
-HEAD_ROWS = 26                            # rows above it come from the idle frame (his own calm face)
-KING_BOX = (13, 22, 52, 57)               # gus_king frame 2 (half up): the king piece above his fingers (rows, cols)
-KING_IN_HAND = (24, 6)                    # where the piece's bottom-centre goes on the raised palm (row, col)
+# ── The crawl out of the pipe, the walk to the water, the wade in (owner, Dec 24 2026) ───────────────────────────────
+from gus_v2 import sheet as v2   # noqa: E402  (his drawings read on their own grid, one cell a game pixel)
 
-def wade_frames(height):
-    """Gus facing us, cut to `height` rows from his crown (the back figure's own height, so both stand in the water
-    alike): arms down, then his right arm up with the king in his hand."""
-    idle = np.asarray(Image.open('sprites/gus_idle.png').convert('RGBA'))[:129, :68].copy()
-    up = np.asarray(Image.open('sprites/gus_caught.png').convert('RGBA'))[:, :68].copy()
-    king = np.asarray(Image.open('sprites/gus_king.png').convert('RGBA'))
-    fw = king.shape[1] // 4
-    r0, r1, c0, c1 = KING_BOX
-    piece = king[r0:r1, 2 * fw + c0:2 * fw + c1]
-    raised = idle.copy()
-    raised[HEAD_ROWS:, :ARM_COLS] = up[HEAD_ROWS:, :ARM_COLS]
-    raised[:HEAD_ROWS, :ARM_COLS] = np.where(idle[:HEAD_ROWS, :ARM_COLS, 3:] > 0, idle[:HEAD_ROWS, :ARM_COLS], up[:HEAD_ROWS, :ARM_COLS])
-    by, bx = KING_IN_HAND
-    ph, pw = piece.shape[:2]
-    B.paste(raised, piece, bx - pw // 2, by - ph)
-    return raise_king([f[WADE_TOP:WADE_TOP + height].copy() for f in (idle, raised)], piece)
+def painting_cells():
+    """The marsh painting on the game grid: each 4x4 block's centre pixel (the painting is drawn on the 480x270 grid)."""
+    return np.asarray(Image.open('backgrounds/ending_marsh.webp').convert('RGB'))[2::4, 2::4].astype(int)
 
-# Round 32 (the independent panel's round 31: held at his ear with a spread hand, "he waves at the drone rather than
-# holding a piece up to its camera"): the forearm and hand lifted KING_LIFT rows (a head higher: the fist at his
-# crown), the forearm stretched at FOREARM_CUT, the open hand replaced by a closed fist drawn in code (FIST) with the
-# king standing in it, its foot behind the fingers. Both frames get KING_LIFT rows of headroom on top (the sheet's
-# anchor is its bottom centre, so he stands where he did).
-KING_LIFT = 24        # rows the fist goes up
-FOREARM_CUT = 44      # the forearm's row (in the cut frame) that is repeated to stretch it
-ARM_COLS_LIFT = 14    # columns left of this hold the raised forearm and hand (his sleeve's orange stays put)
-WRIST = 32            # the lifted wrist's row: above it, only the fist and the king
-FIST_X = 1            # the fist's left column
-FIST = ["..kkkkkkkk..",
-        ".kHsHsHsHsk.",
-        "kssksskssksk",
-        "kHssssssssk.",
-        "kdssssssssk.",
-        "kddsssssssk.",
-        ".kdsssssssk.",
-        "..kdssssssk."]
-FIST_INK = {"k": (40, 34, 40), "H": (222, 170, 134), "s": (205, 147, 112), "d": (158, 110, 86)}   # his arm's own skin
+def pipe_mouth():
+    """The pipe's black mouth on the game grid (True inside), and for each row the column where a body leaves it: the
+    mouth's right edge (a row above or below the mouth takes the nearest mouth row's)."""
+    from scipy import ndimage
+    p = painting_cells()
+    lab, _ = ndimage.label(p.sum(2) < 60)
+    mouth = lab == lab[146, 148]
+    rows = np.nonzero(mouth.any(1))[0]
+    right = {}
+    for y in range(p.shape[0]):
+        r = min(max(y, rows.min()), rows.max())
+        right[y] = int(np.nonzero(mouth[r])[0].max())
+    return mouth, right
 
-def raise_king(frames, piece):
-    L = KING_LIFT
-    pad = lambda f: np.concatenate([np.zeros((L, f.shape[1], 4), np.uint8), f])
-    idle, raised = (pad(f) for f in frames)
-    reg = raised[:FOREARM_CUT + L, :ARM_COLS_LIFT]
-    rgb = reg[..., :3].astype(int)
-    sleeve = (rgb[..., 0] > 150) & (rgb[..., 0] - rgb[..., 2] > 110) & (rgb[..., 1] < 150)
-    arm = np.where(sleeve[..., None], 0, reg).astype(np.uint8)
-    lifted = np.zeros_like(reg)
-    lifted[:FOREARM_CUT] = arm[L:FOREARM_CUT + L]
-    lifted[FOREARM_CUT:FOREARM_CUT + L] = arm[FOREARM_CUT + L - 1]
-    raised[:FOREARM_CUT + L, :ARM_COLS_LIFT] = np.where(sleeve[..., None], reg, lifted)
-    raised[:WRIST, :ARM_COLS_LIFT] = 0                    # the open hand and the old king
-    fh, (ph, pw) = len(FIST), piece.shape[:2]
-    top = WRIST - fh
-    B.paste(raised, piece, FIST_X + len(FIST[0]) // 2 - pw // 2, top - ph + 2)
-    for y, row in enumerate(FIST):
+def in_shadow(f):
+    """A figure as it shows inside the pipe: nearly lost in the dark, the outline gone into the black."""
+    out = f.copy()
+    out[..., :3] = (f[..., :3].astype(float) * 0.16 + 4).astype(np.uint8)
+    return out
+
+def emerge_frames(walk0):
+    """The crawl out, drawn in code from his own frames (no new picture), each cell EMERGE_BOX on the game grid: the
+    bent kneel (his kneel sheet's third figure, head down, hands on his knees) edging out of the mouth a step at a time,
+    head first, with a one-row bob; what is still inside shows in the pipe's black in shadow, and nothing of him shows
+    on the pipe's iron behind the mouth's edge; then up on his knees on the bank, a crouch (the food-slot sheet's), and
+    standing on his walk's first frame exactly where gus_marsh_walk starts. Returns the cells."""
+    x0, y0, x1, y1 = EMERGE_BOX
+    W, H = x1 - x0, y1 - y0
+    mouth, right = pipe_mouth()
+    kneel = v2(V2.format('kneel'), scale=KNEEL_SCALE)
+    bent, upright = kneel[2], kneel[3]
+    crouch = v2(V2.format('slot'), scale=SLOT_SCALE)[1]
+    def cell_with(f, left, foot, clip=False):
+        c = np.zeros((H, W, 4), np.uint8)
+        top = foot - f.shape[0] + 1
+        for yy in range(f.shape[0]):
+            for xx in range(f.shape[1]):
+                if not f[yy, xx, 3]:
+                    continue
+                gx, gy = left + xx, top + yy
+                if not (x0 <= gx < x1 and y0 <= gy < y1):
+                    continue
+                px = f[yy, xx]
+                if clip and gx <= right[gy]:
+                    if not mouth[gy, gx]:
+                        continue                      # behind the pipe's iron
+                    px = in_shadow(f[yy:yy + 1, xx:xx + 1])[0, 0]
+                c[gy - y0, gx - x0] = px
+        return c
+    cells = []
+    for i, r in enumerate(BENT_RIGHT):
+        cells.append(cell_with(bent, r - bent.shape[1] + 1, BENT_FOOT - (i % 2), clip=True))
+    cx = WALK_FROM[0]
+    cells.append(cell_with(upright, cx - upright.shape[1] // 2 + 4, WALK_FROM[1] - 1))
+    cells.append(cell_with(crouch, cx - crouch.shape[1] // 2 + 2, WALK_FROM[1]))
+    wl = cx - walk0.shape[1] // 2                     # the walk cell itself, its bottom centre on WALK_FROM
+    cells.append(cell_with(walk0, wl, WALK_FROM[1]))
+    return cells
+
+# how long each frame of the crawl holds, in steps of EMERGE_FPS: a beat in the dark, five shuffles out, on his
+# knees, the crouch, standing; parts/chow_hall.py plays it as the sprite's sequence (loop false: it holds the last)
+EMERGE_FPS = 4
+EMERGE_HOLDS = [4, 2, 2, 2, 3, 3, 2, 1]
+
+def walk_right():
+    """His walk to the right (sprites/gus_walk.png's first row, six frames, build_gus.py) as its own sheet."""
+    s = np.asarray(Image.open('sprites/gus_walk.png').convert('RGBA'))
+    fw, fh = s.shape[1] // 6, s.shape[0] // 3
+    return [s[:fh, i * fw:(i + 1) * fw].copy() for i in range(6)], fw, fh
+
+def wade_in(walk):
+    """The wade in: his walk frames in turn, the water climbing from his ankles to his knees (each cut at the surface
+    with the waterline's ripple and reflection), all on cells of the walk's height, so the sheet's anchor (its bottom
+    centre) is the surface as it runs down to WADE_TO."""
+    fh = walk[0].shape[0]
+    deepest = fh - (fh - 126) - ABOVE - LINE - 1      # rows cut off at the knee: ABOVE rows of him over the surface
+    out = []
+    for k in range(WADE_FRAMES):
+        keep = fh - int(round(deepest * k / (WADE_FRAMES - 1)))
+        c = waterline([walk[k % 6][:keep].copy()])[0]
+        pad = np.zeros((fh, c.shape[1], 4), np.uint8)
+        pad[fh - keep:] = c
+        out.append(pad)
+    return out
+
+# The king held up from behind (owner, Dec 24 2026: "his arm reaching up with the white king thing looks super weird";
+# "have him facing away ... and hold up the king"). Three frames, all his own back-view drawings read at his height:
+# arms down (the model sheet's back figure), his right fist at his head (the take sheet's raised fist) with the king in
+# it, then the arm straight up (the take sheet's raised arm) with the open hand redrawn as a closed fist round the
+# king's foot, the king standing in it against the sky. Cut at the knee like the wade.
+KING = ["....kk....",
+        "...kwwk...",
+        "..kkwwkk..",
+        "..kwwwsk..",
+        "..kkwskk..",
+        "...kwsk...",
+        ".kkkkkkkk.",
+        ".kwwwwwsk.",
+        "..kwwwsk..",
+        "..kkkkkk..",
+        "..kwwwsk..",
+        "..kwwwsk..",
+        ".kwwwwwsk.",
+        ".kwwwwwsk.",
+        "kwwwwwwwsk",
+        "kkkkkkkkkk"]                          # the white bread king: cross, crown, collar, body, base (10 x 16)
+KING_FOOT = 4        # its bottom rows, hidden in his fist
+KING_INK = {"k": (40, 34, 40), "w": (236, 228, 204), "s": (190, 176, 146)}
+FIST = ["..kkkkkkk..",
+        ".kHsHsHsHk.",
+        "kssssssssdk",
+        "kHssssssddk",
+        "kssssssssdk",
+        ".kssssssdk.",
+        "..kssssdk.."]                            # the back of his closed right fist, knuckles up (11 x 7)
+FIST_INK = {"k": (40, 34, 40), "H": (222, 166, 132), "s": (201, 140, 107), "d": (160, 108, 82)}   # the arm's own skin
+HAND_ROWS = 17       # the open hand on the take sheet's raised arm: its top rows, cleared for the fist
+WRIST_X = 58         # the wrist's middle column there
+
+def draw(cell, pattern, ink, x0, y0):
+    for y, row in enumerate(pattern):
         for x, ch in enumerate(row):
-            if ch != ".":
-                raised[top + y, FIST_X + x] = (*FIST_INK[ch], 255)
-    assert not raised[0].any(), "raise_king: the king leaves the frame"
-    return [idle, raised]
+            if ch != "." and 0 <= y0 + y < cell.shape[0] and 0 <= x0 + x < cell.shape[1]:
+                cell[y0 + y, x0 + x] = (*ink[ch], 255)
+
+def king_frames():
+    """Gus from behind in the water: arms down, the king at his head in his fist, the king held high. Returns the cells
+    (all one size, his body's middle on the cell's middle column, the surface LINE + 1 rows above the bottom)."""
+    model = v2(V2.format('model'))[4]
+    take = v2(V2.format('take'))
+    at_head, high = take[1], take[0].copy()
+    kh, kw = len(KING), len(KING[0])
+    # the open hand on the raised arm becomes a closed fist round the king's foot, the king drawn first so the fist
+    # closes over its foot
+    high[:HAND_ROWS] = 0
+    lifted = kh - KING_FOOT                           # the king's rows over the fist: headroom on top of the sheet
+    high = np.concatenate([np.zeros((lifted + 2, high.shape[1], 4), np.uint8), high])
+    fist_top = HAND_ROWS + lifted + 2 - len(FIST) + 1
+    draw(high, KING, KING_INK, WRIST_X - kw // 2, fist_top - kh + KING_FOOT)
+    draw(high, FIST, FIST_INK, WRIST_X - len(FIST[0]) // 2, fist_top)
+    # the king in his fist at his head (the take sheet's raised-fist frame): drawn first, the frame over it
+    fy = int(np.nonzero(at_head[:, 50:, 3].any(1))[0].min())        # the fist's top row
+    fx = 50 + int(round(np.nonzero(at_head[fy + 2, 50:, 3])[0].mean()))
+    c = np.zeros((at_head.shape[0] + lifted, at_head.shape[1], 4), np.uint8)
+    draw(c, KING, KING_INK, fx - kw // 2, fy + lifted - kh + KING_FOOT + 1)
+    B.paste(c, at_head, 0, lifted)
+    at_head = c
+    figs = [model, at_head, high]
+    # line them up on his head (its left edge, the rows of his crown: the raised arm is right of it)
+    lefts = []
+    for f in figs:
+        top = f.shape[0] - 126
+        lefts.append(int(np.nonzero((f[top:top + 10, :, 3] > 0).any(0))[0].min()))
+    L = max(lefts)
+    Hh = max(f.shape[0] for f in figs)
+    W = max(L - l + f.shape[1] for f, l in zip(figs, lefts))
+    body = L + 10
+    half = max(body, W - body) + 1
+    cells = []
+    for f, l in zip(figs, lefts):
+        c = np.zeros((Hh, 2 * half, 4), np.uint8)
+        B.paste(c, f, half - body + (L - l), Hh - f.shape[0])
+        cells.append(c)
+    keep = Hh - 126 + ABOVE + LINE + 1                # cut at the knee: ABOVE rows of him over the surface
+    return waterline([c[:keep].copy() for c in cells])
 
 def drone_frames():
     sheet = np.asarray(Image.open('sprites/source/drone.png').convert('RGBA'))
@@ -245,21 +341,38 @@ def blend(card, f, x0, y0):
     card[y0:y0 + h, x0:x0 + w] = sub.astype(np.uint8)
 
 
+def bottom_centre(cell_w, cell_h, at):
+    """The 960x720 position (a sheet's anchor, its bottom centre) that puts a cell's bottom-centre pixel on game px `at`."""
+    return (at[0] * UX + (cell_w % 2) * 0.5 * UX, at[1] * UY)
+
+
 if __name__ == '__main__':
-    cells, W, H, body = king_frames()
-    cells = waterline(cells)
-    sheet = np.concatenate(cells, axis=1)
-    Image.fromarray(sheet, 'RGBA').save('sprites/gus_king.png')
-    # the anchor is the sheet's bottom centre: shift so his body (not the cell) stands at GUS_AT
-    gx = GUS_AT[0] + (W / 2 - body - 0.5) * UX
-    print(f'gus_king: frame {W}x{H}, 4 columns, position ({gx:.1f}, {GUS_AT[1]}), scale 2.0')
-    wade = waterline(wade_frames(H))
-    WW, WH = wade[0].shape[1], wade[0].shape[0]
-    Image.fromarray(np.concatenate(wade, axis=1), 'RGBA').save('sprites/gus_wade.png')
-    mouth = np.asarray(Image.open('sprites/gus_idle_mouth.png').convert('RGBA'))[:, :3]
-    Image.fromarray(np.concatenate([mouth, mouth], axis=1), 'RGBA').save('sprites/gus_wade_mouth.png')
-    wx = GUS_AT[0] + (WW / 2 - WW // 2 - 0.5) * UX
-    print(f'gus_wade: frame {WW}x{WH}, 2 columns, position ({wx:.1f}, {GUS_AT[1]}), scale 2.0, mouth at [32, {22 - WADE_TOP + KING_LIFT}]')
+    # imported here: build_back_patch changes folder on import, and the generator imports this file's numbers
+    from build_back_patch import stencil   # the stencilled number patch on his back
+    walk, fw, fh = walk_right()
+    Image.fromarray(np.concatenate(walk, axis=1), 'RGBA').save('sprites/gus_marsh_walk.png')
+    emerge = emerge_frames(walk[0])
+    EW, EH = emerge[0].shape[1], emerge[0].shape[0]
+    Image.fromarray(np.concatenate(emerge, axis=1), 'RGBA').save('sprites/gus_emerge.png')
+    seq = [i for i, n in enumerate(EMERGE_HOLDS) for _ in range(n)]
+    ex = ((EMERGE_BOX[0] + EMERGE_BOX[2]) / 2 * UX, EMERGE_BOX[3] * UY)
+    print(f'gus_emerge: frame {EW}x{EH}, {len(emerge)} columns, position ({ex[0]:.1f}, {ex[1]:.2f}), {EMERGE_FPS} fps,'
+          f' sequence {seq} ({len(seq) / EMERGE_FPS:.2f} s)')
+    wpos = lambda at: (at[0] * UX, at[1] * UY)
+    print(f'gus_marsh_walk: frame {fw}x{fh}, 6 columns, from {wpos(WALK_FROM)} via {wpos(WALK_VIA)} to {wpos(SHORE)}')
+    wade = wade_in(walk)
+    # the number patch on his back stencilled as on every back-facing sheet (build_back_patch.py; polish round 2: the
+    # wade and the raised king, and so the win card, still showed the flat brown box)
+    for f in wade:
+        stencil(f, 60)
+    Image.fromarray(np.concatenate(wade, axis=1), 'RGBA').save('sprites/gus_wade_in.png')
+    print(f'gus_wade_in: frame {fw}x{fh}, {len(wade)} columns, from {wpos(SHORE)} to {wpos(WADE_TO)}')
+    king = king_frames()
+    for f in king:
+        stencil(f, 60)
+    KW, KH = king[0].shape[1], king[0].shape[0]
+    Image.fromarray(np.concatenate(king, axis=1), 'RGBA').save('sprites/gus_king.png')
+    print(f'gus_king: frame {KW}x{KH}, {len(king)} columns, position {wpos(WADE_TO)}, scale 2.0')
     drones, dw, dh = drone_frames()
     Image.fromarray(np.concatenate(drones, axis=1), 'RGBA').save('sprites/marsh_drone.png')
     print(f'marsh_drone: frame {dw}x{dh}, 2 columns, position {DRONE_AT}, scale 2.0')
@@ -267,22 +380,19 @@ if __name__ == '__main__':
     Image.fromarray(cone, 'RGBA').save('sprites/marsh_drone_cone.png')
     print(f'marsh_drone_cone: frame {cone.shape[1]}x{cone.shape[0]}, position ({cone_at[0]:.1f}, {cone_at[1]:.1f}), scale 2.0')
     # the win card: the marsh (1920x1080, 4 screen px a game pixel at the game's 480x270) with both pasted in
-    card = np.asarray(Image.open('backgrounds/ending_marsh.webp').convert('RGBA')).copy()
-    def put(f, bx, by):   # bottom centre in 960x720 units -> 1920x1080 px, each sprite pixel 4x4
+    marsh = np.asarray(Image.open('backgrounds/ending_marsh.webp').convert('RGBA')).copy()
+    def put(card, f, bx, by):   # bottom centre in 960x720 units -> 1920x1080 px, each sprite pixel 4x4
         big = np.repeat(np.repeat(f, 4, 0), 4, 1)
         x0 = int(round(bx * 2 - big.shape[1] / 2)); y0 = int(round(by * 1.5)) - big.shape[0]
         B.paste(card, big, x0, y0)
-    marsh = card.copy()
-    # two cards (the panel's round 12: the card showed him arms down after he held the king up): arms down for a
-    # player who left the king behind, the king held high (the sheet's last frame, as the ending holds it) for one
-    # who carried it out
-    # since round 25 the cards show him as the ending leaves him: turned to us (gus_wade), arms down or the king up
-    # as the game layers them (round 30): the light behind him, then Gus and the drone graded as the marsh grades them
-    for frame, name in ((wade[0], 'ending_marsh_card'), (wade[-1], 'ending_marsh_card_king')):
+    # two cards (the panel's round 12): arms down for a player who left the king behind, the king held high (as the
+    # ending leaves him) for one who carried it out; since Dec 24 2026 his back to us, as the ending stages him;
+    # layered as the game draws them (round 30): the light behind him, then Gus and the drone graded as the marsh grades them
+    for frame, name in ((king[0], 'ending_marsh_card'), (king[-1], 'ending_marsh_card_king')):
         card = marsh.copy()
         big = np.repeat(np.repeat(cone, 4, 0), 4, 1)
         blend(card, big, int(round(cone_at[0] * 2 - big.shape[1] / 2)), int(round(cone_at[1] * 1.5)) - big.shape[0])
-        put(graded(frame), wx, GUS_AT[1])
-        put(graded(drones[0]), *DRONE_DIP)
+        put(card, graded(frame), *wpos(WADE_TO))
+        put(card, graded(drones[0]), *DRONE_DIP)
         Image.fromarray(card[..., :3]).save(f'backgrounds/{name}.webp', lossless=True)
         print(f'wrote backgrounds/{name}.webp')

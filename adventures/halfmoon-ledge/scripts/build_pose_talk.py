@@ -30,8 +30,16 @@ def sheet(name):
 
 # the standing poses' shared head: brow to beard in keeper_reach.png, and its mouth (frame pixels, facing right)
 REF, HEAD, REF_MOUTH = 'keeper_reach', (26, 6, 44, 26), (38, 22)
-SHARED = {'keeper_reach': 67, 'keeper_wind': 67, 'keeper_fish': 67, 'keeper_fish_up': 83, 'keeper_crank': 67,
-          'keeper_book': 67, 'keeper_strike': 67, 'keeper_grip': 67}
+SHARED = {'keeper_reach': 67, 'keeper_wind': 71, 'keeper_fish': 67, 'keeper_fish_up': 83, 'keeper_crank': 67,
+          'keeper_book': 67, 'keeper_strike': 67, 'keeper_grip': 67,
+          # the reach fitted to each deed (polish round 2): leant in, leant low, and the thing in his hands
+          **{f'keeper_reach_{v}': 91 for v in ('in', 'in_scissors', 'in_wick', 'low', 'low_kipper', 'low_matches',
+                                               'low_dry')},
+          'keeper_pour_in': 91,
+          'keeper_reach_up': 91,             # the hands up at the sash (polish round 4)
+          'keeper_reach_in_match': 99,       # the lean in with the lit match (polish round 3), 4 wider each side
+          **{f'keeper_reach_{v}': 67 for v in ('kipper', 'scissors', 'hook', 'twine')},
+          **{f'keeper_book_{v}': 67 for v in ('shut', 'open', 'flick', 'snip', 'key')}}
 # heads of their own (frame w, [point per column or None]); profile and three-quarter heads take a mouth 2 wide
 OWN = {
     'keeper_pour': (99, [(55, 23)]),                                  # the can tipped, head turned to the font

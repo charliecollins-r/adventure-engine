@@ -24,7 +24,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_crouch", 765, 640, 91, 128, 1, 0, 2.0, {}),
         ("gus_crawl", 482.5, 663.3, 99, 130, 4, 2, 2.0, {"loop": False}),   # the hole's black on the painted hole (build_gus.py)
         ("gus_mirror", AT_PINES[0], AT_PINES[1], 75, 156, 2, 2, 2.0, {}),
-        ("gus_hook", 465, 600, 73, 181, 2, 2, 2.0, {}),
+        ("gus_hook", 465, 600, 73, 181, 2, 2, 2.0, {"sequence": [0]}),   # held reaching up, his back to us (polish round 4)
         # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
         *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
@@ -33,6 +33,12 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
     if oid in BED_EXIT:
         o["exit_steps"] = BED_EXIT[oid]   # how he gets up from this bunk pose when a click walks him off
+
+# Kneeling at the grille's left end, his fingers on its crumbling mortar (polish round 3: "the old mortar crumbles under
+# my nail" was said standing 70 px off): the bowl's kneeling reach (build_deeds.py gus_kneel_reach, drawn facing right)
+# at GRILLE_FEEL, its middle frame leaning in. The sheet's own mouth (build_gus_talk.py POSES).
+add(obj("gus_kneel_grille", "Gus", "Me.", *GRILLE_FEEL[:2], 196, int(123 * 2.0 / 0.75), [], visible=False, color=PERSON,
+        sprite=sp("gus_kneel_reach", 98, 123, 3, 2, 2.0, pass_through=True, loop=False, **gus_talk("gus_kneel_reach"))))
 
 # Pressed into the dark beside the bowl while Kroll's torch goes by (the independent panel's round 28: "I flatten myself
 # into the dark" was said over him kneeling upright, plainly lit): his low crouch (gus_crouch, side-on toward the bowl)
@@ -87,12 +93,12 @@ add(obj("dunleavy_waiting", "Dunleavy", "Dunleavy, at the door window, waiting t
     *same_as(I("hand", copy.deepcopy(YARD_KNOCK["then"])), "move"),
     *[I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), item=x)
       for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
-], color=PERSON, sprite=face_sp("face_dunleavy", 8, hit_min=90, **mouth("face_dunleavy", "Dunleavy")), walk_to=AT_DOOR, visible_when=PAY_DUE))
+], color=PERSON, sprite=face_sp("face_dunleavy", 8, hit_min=90, **mouth("face_dunleavy", "Dunleavy")), walk_to=AT_DOOR, walk_to_variants=PAY_STAND, visible_when=PAY_DUE))
 add(obj("dunleavy_waiting_body", "Dunleavy", "Dunleavy, through the food slot.", 832, 466.7, 36, 70, [
     I("look", M("Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.")),
     *copy.deepcopy(PAYS),
 ], color=PERSON, sprite=sp("dunleavy_in_slot", 18, 53, pass_through=True), visible_with="dunleavy_waiting",
-    visible_when=[ST("tray", "full")]))
+    visible_when=[ST("tray", "full")], walk_to=PAY_SPOT))   # shown only while he can be paid: at the slot in one walk
 # the rest of the door takes the payment too, first; while only Shoes is there it says so (not "nobody's there")
 def _shoes_not_dunleavy(item):
     return [I("use_item", M("That's Shoes at the slot, not Dunleavy. Dunleavy's business waits for a yard-day morning, when he works the door."),

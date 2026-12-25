@@ -61,9 +61,14 @@ POSES = {
 # have no face to draw on, so their lines are said after the pose, turned to us (shared.py TAKE/KNOCK/POSE_AT `then`)
 SETS = {
     'take': (102, 151, [(68, 49), (68, 49)], 2),         # side-on to a door, a bunk or a table (one head, two arms)
-    'reach': (91, 128, [(58, 34)], 2),                   # a hand held out, side-on
+    'take_spork': (102, 151, [(68, 49), (68, 49)], 2),   # the same with the spork in his hand (build_deeds.py)
+    'reach': (91, 128, [(58, 34)], 2),
+    'eat': (68, 129, [(39, 22), (39, 22)], 3),             # the oatmeal: the chin frame with the spork (build_reactions.py)                   # a hand held out, side-on
     'scratch': (68, 129, [(33, 22), (39, 22)], 3),       # facing us, then three-quarter with a hand to his chin (as idle's)
     'crouch_down': (91, 128, [(67, 55), (67, 56)], 2),   # crouched over a drain, side-on; the second frame a pixel lower
+    'work': (68, 129, [(33, 25)] * 2, 3),                # facing us, a craft in his hands (build_work.py): his head bent to them
+    # the same pose with the thing each craft makes between his hands (build_work.py PROPS; drawn, polish round 4)
+    **{f'work_{p}': (68, 129, [(33, 25)] * 2, 3) for p in ('line', 'hook', 'radio', 'foil', 'head', 'hair', 'blade')},
 }
 
 

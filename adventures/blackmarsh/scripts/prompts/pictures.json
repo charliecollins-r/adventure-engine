@@ -1,6 +1,6 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, backgrounds/edits/, sprites/raw/ before Dec 19 2026; a redrawn one kept beside it as <name>_original) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 2.719,
+  "total_usd_est": 2.786,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
@@ -465,6 +465,17 @@
       "aspect": "1:1",
       "usd_est": 0.067,
       "use": "Gus kneeling at the cell's grille, sawing with the bare wrapped blade (the framed saw of the try before edited out)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_work_raw.png",
+      "prompt": "scripts/prompts/gus_v2_work.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus working something in both hands, facing us (polish round 4: the craft pose's code-drawn fists read as flat blocks); six figures came back, the two front-facing working ones used (build_work.py), first try"
     }
   ]
 }

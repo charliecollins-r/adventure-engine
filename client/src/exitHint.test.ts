@@ -12,6 +12,8 @@ describe('exit hint', () => {
   it('sits above the hotspot, or under it near the top', () => {
     expect(exitHintPlace({ x: 400, y: 300, w: 100, h: 50 }, { w: 80, h: 20 }, null)).toEqual({ x: 410, y: 274 });
     expect(exitHintPlace({ x: 400, y: 10, w: 100, h: 50 }, { w: 80, h: 20 }, null)).toEqual({ x: 410, y: 66 });
+    // top to foot (a wall of bars): inside, at its middle, never off the picture's bottom edge
+    expect(exitHintPlace({ x: 860, y: 0, w: 100, h: 540 }, { w: 80, h: 20 }, null)).toEqual({ x: 870, y: 260 });
   });
   it('moves beside the hero when it would cover him', () => {
     // the lane: hotspot at the foot, the hero standing just above it at x 560-640

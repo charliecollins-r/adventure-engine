@@ -46,7 +46,7 @@ def run(cmd, cwd=ROOT):
 
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table): the rooms on their own grid, then the sprites and icons, then the floors traced from their masks.
-ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_reactions.py', 'build_floors.py']
+ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_far_walk.py', 'build_reactions.py', 'build_pose_talk.py', 'build_machete.py', 'build_floors.py']
 
 def art():
     for f in ART:
@@ -55,6 +55,7 @@ def art():
 def adventure():
     run([sys.executable, os.path.join(SCRIPTS, 'build_adventure.py'), JSON])
     run([sys.executable, os.path.join(SCRIPTS, 'build_cover.py')], SCN)        # the cover draws the built room
+    run([sys.executable, os.path.join(SCRIPTS, 'build_win_card.py')], SCN)     # the win card: the finale's last shot
     if 'cover' not in json.load(open(JSON, encoding='utf-8'))['metadata']:   # a first cover: put it on the card
         run([sys.executable, os.path.join(SCRIPTS, 'build_adventure.py'), JSON])
 

@@ -33,6 +33,8 @@ pictures.
                                      (prompts/nell_slip.txt): the falls lip, the gully slide and the ruin stair
     sprites/raw/nell_flounder.png    floundering waist-deep, arms up (prompts/nell_flounder.txt): sunk in code into the
                                      river and the mud
+    sprites/raw/nell_inbetween.png   her side stand, a half crouch, an arm half raised (prompts/nell_inbetween.txt):
+                                     the in-betweens into and out of the kneel and the reach
     sprites/raw/snake_strike.png     the barba amarilla coiled, striking, drawing back, rearing, sliding off
                                      (prompts/snake_strike.txt)
     sprites/raw/vulture.png          a black vulture gliding and perching (prompts/vulture.txt): the second dry-out
@@ -45,6 +47,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose)
+    sprites/nell_crouch_r.png, nell_reach_half_r.png   the in-betweens: a half crouch and an arm half up, played
+                               before and after every kneel and reach (sprites/raw/nell_inbetween.png)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
     sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
                                steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
@@ -205,10 +209,53 @@ def no_key_blue(cell):
     return c
 
 
+def no_spill(cell):
+    """Polish round 1 (the panel: saturated teal cells on the khaki shirt's sides and sleeves, 37 on the walk sheet, read
+    as key spill under the jungle's warm light): a teal pixel (green over red, blue near red) with two or more khaki
+    shirt neighbours takes their khaki a shade down (the shadowed side it sat in), repeated so a cluster fills in from
+    its rim. The trousers' own teal shade has olive neighbours, not khaki, and stays. Alpha is untouched."""
+    c = np.array(cell, copy=True)
+    k8 = np.ones((3, 3)); k8[1, 1] = 0
+    for _ in range(6):
+        rgb = c[..., :3].astype(int); a = c[..., 3] > 0
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        kh = a & (r > 120) & (g > 100) & (r >= g - 4) & (g > b + 15) & (r - b < 110)
+        te = a & (g > r + 10) & (b >= r - 6) & (g + b > 90)
+        m = te & (ndimage.convolve(kh.astype(int), k8, mode='constant') >= 2)
+        if not m.any():
+            break
+        for y, x in zip(*np.nonzero(m)):
+            ys, xs = slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2)
+            c[y, x, :3] = np.clip(rgb[ys, xs][kh[ys, xs]].mean(0) * 0.82, 0, 255).astype(np.uint8)
+    return c
+
+
+def no_key_holes(cell):
+    """Polish round 1 (the panel: on the kneel, dark #18141e fills between thigh and forearm read as holes): `read`
+    fills the figure's holes so its dark details stay, and `fringe` turns the key blue left in them to OUTLINE, so a
+    gap between an arm and the body came out a solid dark patch. A patch of exactly OUTLINE (6+ cells, touching no
+    transparent pixel) is such a gap: its inside is cleared, its rim kept as the arm's and body's outline there."""
+    c = np.array(cell, copy=True)
+    a = c[..., 3] > 0
+    plus = [[0, 1, 0], [1, 1, 1], [0, 1, 0]]
+    ol = a & np.all(c[..., :3] == OUTLINE, axis=-1)
+    outside = ndimage.binary_dilation(~a, structure=plus)
+    lab, n = ndimage.label(ol)
+    for i in range(1, n + 1):
+        blob = lab == i
+        if blob.sum() >= 6 and not (blob & outside).any():
+            c[ndimage.binary_erosion(blob, structure=plus), 3] = 0
+    return c
+
+
+def clean(c):
+    return no_key_holes(no_spill(no_key_blue(c)))
+
+
 def save(cells, name, **kw):
     if name.startswith('nell_'):
-        cells = ([[no_key_blue(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple))
-                 else [no_key_blue(c) for c in cells])
+        cells = ([[clean(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple))
+                 else [clean(c) for c in cells])
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
@@ -379,12 +426,14 @@ k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
 USED_POSES = {'kneel', 'chop_up', 'chop_down', 'mirror', 'torch', 'drink'}   # the gully: build_gully.py's sets
 POSES = {}
 POSE_CELLS = {}
+POSE_CROPS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
     if name == 'torch':
         cell = defringe(cell, int(cell.shape[1] * 0.78))
     POSE_CELLS[name] = cell
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
+    POSE_CROPS[name] = cr                     # as saved: the kneel set's own frame (the snake's bite starts on it)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
         if name != 'drink':                   # she drinks from the vine facing left only
             save([cr], f'nell_{name}_r', frame_rate=0)
@@ -400,6 +449,34 @@ for name, piece in zip(POSE_NAMES, ps):
         POSES['chop_high'] = {'frame_width': CW, 'frame_height': CH}
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
+
+# Dec 24 2026 (the owner: her kneel and reach popped straight from standing): the in-betweens, one Gemini sheet
+# (`sprites/raw/nell_inbetween.png`, prompts/nell_inbetween.txt): her side stand (the sheet's scale: read at her
+# standing height, as the poses are), a half crouch (feet flat, knees bent, hands at her knees: on the way down to the
+# kneel and back up) and the near arm half raised (on the way up to the reach). Each is read on the sheet's own grid,
+# anchored at the feet like the poses; build_adventure.py `ease_poses` plays them as the first and last step of every
+# kneel and reach.
+ib_rgb, ib = figures('sprites/raw/nell_inbetween.png')
+assert len(ib) == 3, len(ib)
+k_ib = h(ib[0]) / HERO_H
+
+
+def warm_hair(cell):
+    """The blue screen's spill in her dark hair (this sheet's browns came back plum, (32, 16, 29) where her other
+    sheets have (46, 26, 27)): a dark warm pixel (red over green, not the outline) has its blue held 9 under its red,
+    the hair's brown in every other sheet. The outline and every lighter colour stay."""
+    c = np.array(cell, copy=True)
+    rgb = c[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    m = (c[..., 3] > 0) & (r + g + b < 200) & (r > g) & (b > r - 9) & ~np.all(rgb == OUTLINE, axis=-1)
+    c[m, 2] = np.clip(r[m] - 9, 0, 255).astype(np.uint8)
+    return c
+
+
+for name, piece in (('crouch', ib[1]), ('reach_half', ib[2])):
+    (cr,), PW, PH = S.cells([warm_hair(read(ib_rgb, piece, k_ib))], anchor='feet', pad=1)
+    save([cr], f'nell_{name}_r', frame_rate=0)
+    POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 # round 22 (the panel: at the fig she swung level at air while her line says "I cut one as high as I can reach and
 # pull ... comes down in loops. I coil it over my shoulder"): the cut is the high stroke (chop_high), then the sheet's
@@ -460,6 +537,31 @@ LIANA_LEAF = (72, 110, 44)
 (_coil,), _, _ = S.cells([coil_on(idle[1][0])], anchor='feet', pad=1)
 save([_coil], 'nell_coil_r', frame_rate=0)
 save([liana_fall()], 'liana_fall')
+
+
+def liana_coil(rx=6.5, ry=4.5):
+    """Polish round 4 (the Polish Lead: "I throw the coil down the bank" with no throw): the coil in the air, three
+    turns of the liana a pixel off each other, as coil_on hangs them on her shoulder, on its own canvas."""
+    w, h = int(2 * rx) + 6, int(2 * ry) + 6
+    out = np.zeros((h, w, 4), np.uint8)
+    cx, cy = w / 2, h / 2
+    for k, (ox, oy, grow) in enumerate(((-1.5, -1.0, 0.0), (0.0, 0.5, 0.6), (1.5, 1.0, 0.0))):
+        lx, ly, lrx, lry = cx + ox, cy + oy, rx + grow, ry + grow
+        for y in range(h):
+            for x in range(w):
+                r = ((x + 0.5 - lx) / lrx) ** 2 + ((y + 0.5 - ly) / lry) ** 2
+                ang = math.atan2(y + 0.5 - ly, x + 0.5 - lx)
+                if 0.62 <= r <= 1.0:
+                    c = LIANA_C['li'] if ang < -0.5 else LIANA_C['dk'] if ang > 0.9 else LIANA_C['mi']
+                    if (x + 2 * y + k) % 4 == 0:
+                        c = LIANA_C['hi'] if c == LIANA_C['li'] else LIANA_C['dk']
+                    out[y, x] = (*c, 255)
+                elif (1.0 < r <= 1.3 or 0.42 <= r < 0.62) and out[y, x, 3] == 0:
+                    out[y, x] = (*LIANA_C['ink'], 255)
+    return out
+
+
+save([liana_coil()], 'liana_coil')
 
 # round 23 (the panel: she gathered the cut liana on a rope pose whose head faced away from the vine): the vine is
 # gathered off the ground on her right-facing kneel instead; and the termite nest is struck from under its right side
@@ -813,6 +915,11 @@ back_p = [round(front_t.shape[1] - front_p[0], 1), front_p[1]]
 Image.fromarray(front_t).save('sprites/torch_held.png')        # in frame pixels: the engine scales it with her
 Image.fromarray(side_t).save('sprites/torch_held_side.png')
 Image.fromarray(back_t).save('sprites/torch_held_back.png')
+# polish round 3 (the Polish Lead: the lit torch blinked out of her hand as she knelt at the snake and never came
+# back): the torch stuck upright in the gravel beside her for the bite, the same stick and flame, its whole shaft
+# (no grip gap, no tail), leaning a little back; its foot is the picture's bottom row (a prop's bottom-centre)
+planted_t, _ = held_torch(-12, length=17, tail=0, gap=-1)
+S.save_sheet([planted_t], 'sprites/torch_planted.png', scale=SCALE)
 TORCH = {'frame_width': int(front_t.shape[1]), 'frame_height': int(front_t.shape[0]), 'pivot': front_p,
          'side': {'sprite_file': 'sprites/torch_held_side.png', 'frame_width': int(side_t.shape[1]),
                   'frame_height': int(side_t.shape[0]), 'pivot': side_p},
@@ -1146,41 +1253,8 @@ json.dump(LAUNCH_SIZES, open('sprites/launch_sizes.json', 'w'), indent=1)
 save([lcc[1]], 'launch_look', frame_rate=0)
 
 
-# round 23 (the panel: "the win card's other boat"): the win card's painting had a different boat beached on the bar,
-# not the launch the boatman runs in. Its boat is filled from the bar and the river around it (advkit.edits.patch_fill,
-# whole pixels), and the game's own launch, the boatman at the wheel shading his eyes, is read from the raw sheet at the
-# old boat's size (fresh, never resampled) and set on the bar where it stood, with a row of shade under the hull.
-# Reads backgrounds/source/win_low.png (build_rooms.py's), writes backgrounds/win.webp, so a rerun gives the same.
-def win_card_launch():
-    import cv2
-    from advkit import edits as E
-    low = np.array(Image.open(os.path.join(SCN, 'backgrounds/source/win_low.png')).convert('RGB'))
-    old = np.array([(218, 182), (296, 163), (297, 139), (369, 139), (376, 160), (377, 194), (352, 213), (240, 221),
-                    (216, 206)], np.int32)                         # the old boat, traced on the game grid
-    hole = np.zeros(low.shape[:2], np.uint8)
-    cv2.fillPoly(hole, [old], 1)
-    hole = hole.astype(bool)
-    src = np.zeros_like(hole)
-    src[115:240, 140:430] = True
-    src &= ~cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-    out = E.patch_fill(low, hole, src, half=3, row_window=6)
-    # round 24 (the panel: he shaded his eyes at a boat already beached): his wave, as in the game's last shot
-    boat = read(ln_rgb, ln[2], (ln[2][0][1].stop - ln[2][0][1].start) / 150)
-    ys, xs = np.nonzero(boat[..., 3])
-    boat = boat[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    bh, bw = boat.shape[:2]
-    x0, y0 = 300 - bw // 2, 220 - bh                               # its keel on the bar where the old boat lay
-    on = boat[..., 3] > 0
-    # the shade under the hull: one row below its foot
-    for x in range(bw):
-        col = np.nonzero(on[:, x])[0]
-        if len(col) and col[-1] >= bh - 4:
-            out[y0 + col[-1] + 1, x0 + x] = (out[y0 + col[-1] + 1, x0 + x] * 0.6).astype(np.uint8)
-    out[y0:y0 + bh, x0:x0 + bw][on] = boat[..., :3][on]
-    P.save(P.upscale(out, 4), os.path.join(SCN, 'backgrounds/win.webp'))
-
-
-win_card_launch()
+# the win card's picture: build_win_card.py draws the finale's last shot (polish round 2; it was a painting of its own
+# with the launch set into it here, win_card_launch(), and no Nell)
 # their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
 # 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
 from advkit.sprites import drawn_mouth_overlay
@@ -2265,11 +2339,17 @@ nfx, nfy = S.feet_xy(nell_side)
 topple = fall[2]
 tfx, tfy = ground_x(topple, 0.55)
 # (cell, left edge x from her feet, bottom y above her feet): the croc's pieces sit on the waterline
+# polish round 4 (the Polish Lead: the croc reared over a Nell standing idle, arms at her sides): from the burst she
+# recoils from it, leaning back from the water (the sick sheet's recoil, read as the bite's is below), drawn in front
+# of it: the jaws rise behind her near shoulder, not over her face
+_sk_rgb, _sk = figures('sprites/raw/nell_sick.png')
+CROC_FLINCH = read(_sk_rgb, _sk[5], h(_sk[0]) / (HERO_H - 2))
+ffx, ffy = S.feet_xy(CROC_FLINCH)
 CA_FRAMES = [
     [(nell_side, -nfx, 0), (ca_cells[0], 44, WATERLINE)],
     [(nell_side, -nfx, 0), (ca_cells[0], 24, WATERLINE)],
     [(nell_side, -nfx, 0), (ca_cells[0], 8, WATERLINE)],
-    [(nell_side, -nfx, 0), (ca_cells[1], 0, WATERLINE)],
+    [(ca_cells[1], 0, WATERLINE), (CROC_FLINCH, -ffx, 0)],      # she is on the bank in front of the water it leaves
     [(topple, -tfx, 0), (ca_cells[2], -26, WATERLINE)],
     [(ca_cells[3], -24, WATERLINE)],
     [(ca_cells[4], -14, WATERLINE)],
@@ -2292,9 +2372,9 @@ for f in CA_FRAMES:
     for c, x, y in f:
         S.paste(cell, c, int(round(CAW / 2 + x)), CAH - y - foot_row(c))
     attack.append(cell)
-order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]
+order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]   # polish round 4: her recoil held half a second
 save([[attack[i] for i in order]], 'nell_croc_attack', frame_rate=8, loop=False, directions=['right'])
-POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': 9}
+POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': order.index(4)}
 
 # ── every death its own moment (owner, Dec 19 2026: "those little one-off animations are what give these games their
 # charm"): hero sprite sets played where she stands (play_pose sprite_set), each frame with her spot at its bottom
@@ -2431,15 +2511,17 @@ assert len(sn) == 5, len(sn)
 k_sn = h(sn[0]) / 22                                   # coiled and reared: 22 game pixels, about her knee
 COIL, STRIKE, DRAWBACK, REAR, SLIDE = [S.mirror(read(sn_rgb, p, k_sn)) for p in sn]
 SNX = 14                                                # the coil's near edge, from her spot
-nell_r = idle[1][0]
 SNY = 8                                                 # the snake lies a little up the gravel behind her spot
+# polish round 4 (the Polish Lead: "I reach past it" over a Nell who stood up off her kneel to be bitten): the bite
+# starts on her kneel, reaching (the kneel set's own frame, placed as the set draws it: bottom centre on her spot), so
+# the play_pose's kneel step runs straight into it; struck there, she clutches her arm on her knees and curls up
+KNEEL_AT = (POSE_CROPS['kneel'], -POSE_CROPS['kneel'].shape[1] / 2, 0)
 BITE = [
-    [on_feet(nell_r), (COIL, SNX, SNY)],
-    [on_feet(nell_r), (COIL, SNX, SNY)],
-    [on_feet(nell_r), (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
-    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
-    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
-    [on_feet(DOUBLED), (SLIDE, SNX + 4, SNY)],
+    [KNEEL_AT, (COIL, SNX, SNY)],
+    [KNEEL_AT, (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
+    [KNEEL_AT, (DRAWBACK, SNX + 6, SNY)],
+    [on_ground(KNEES, 0.6), (DRAWBACK, SNX + 6, SNY)],
+    [on_ground(KNEES, 0.6), (SLIDE, SNX + 14, SNY)],
     [on_ground(KNEES, 0.6), (SLIDE, SNX + 24, SNY)],
     [on_ground(KNEES, 0.6)],
     [on_ground(CURLED, 0.5)],

@@ -9,7 +9,7 @@ from .setting import *  # noqa: F401,F403  (everything the parts before this one
 # ═════════════════════════════════════════════════════════════════════════
 ROOM_SOUND = {   # view: (room bed, music)
     "cell": ("ambient_cell", "music_cell"), "cell_night": ("ambient_cell_night", "music_night"),
-    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_showers"),
+    "yard": ("ambient_yard", "music_yard"), "showers": ("ambient_showers", "music_yard"),
     "chow_hall": ("ambient_chow", "music_chow"), "chase_dark": ("ambient_chase", "music_escape"),
     "chase": ("ambient_chase", "music_escape"), "marsh": ("ambient_marsh", "music_dawn"),
 }
@@ -270,6 +270,9 @@ adventure["metadata"]["lint"]["accept"] = {
 # the day faces at the door window (and Kroll's at the night slot) are read at two sheet pixels a game pixel (art.py face_sp, round 21)
 adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}   # (Kroll at the night slot is on the game's grid again since round 30)
 # one spelling: American, the setting's (tools/lint/locale.mjs)
+adventure["metadata"]["lint"]["deed_before_pose"] = {
+    "toilet": "getting up from the bowl (stand_up, the goodbyes): the kneel pose is put away with the hiding, then he "
+              "steps off the bowl (polish round 2); the step is the walk after the deed, not a pose the hide runs under"}
 adventure["metadata"]["lint"]["locale"] = "en-US"
 # every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)
 adventure["metadata"]["lint"]["pickups"] = True
@@ -367,3 +370,16 @@ _untag_hero(adventure)
 # The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
 # shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
 adventure["setting"]["passwords"] = __import__("passwords").build(adventure)
+# walk then shuffle (tools/lint/walk-shuffle.mjs, from this game's tray, Dec 24 2026): on, with the one shuffle kept
+adventure["metadata"]["lint"]["walk_shuffle"] = {
+    "tray": "paid at the tray (the door, its window, the slot and Dunleavy each take it in one walk, PAY_STAND), bribe() walks him on to the slot; the tray's own stand spot is where his hand takes the breakfast, a far more common click on a yard morning",
+    "bunk": "the spork and the dummy head on the bunk go straight to the reach spot (in_place) whenever he is up; only from a hiding pose (lying in it, kneeling at the bowl) does he get up, walk to the bunk's side and reach"}
+# the slot pose played from the tray: bribe() walks him to the pose's own spot first (a traverse the lint doesn't follow)
+adventure["metadata"]["lint"].setdefault("pose_fit", {})["gus_slot"] = (
+    "paid at the tray, bribe() walks him to the slot pose's own spot (PAY_SPOT, the floor point nearest (765, 622)) before it plays (Dec 24 2026)")
+# polish round 3: the step-down form is slid under the door crouched at the gap, and the bolted grille's Hand kneels
+# with his hands on its bars: each walks him to the pose's own spot first (a traverse the lint doesn't follow)
+adventure["metadata"]["lint"]["pose_fit"]["gus_kneel_grille"] = (
+    "kneeling at the grille, his hands on the bars: the Hand walks him to the pose's own spot (GRILLE_FEEL) before it plays; shorter by design")
+adventure["metadata"]["lint"]["pose_fit"].setdefault("gus_crouch", (
+    "crouched at the door's gap: the step-down form's choice walks him there (GAP_CROUCH) before it plays"))

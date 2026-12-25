@@ -41,7 +41,7 @@ _CAST_WORD = "zero one two three four five six seven eight nine ten eleven twelv
 # is; no ranged look sets state; and at night the count only asks whether the bunk is filled, not where he stands.
 LOOK_RANGE = {
     # the cell: the shelf's small things, the mirror, the door's glass and slot, the blanket's loose hem
-    "bible": 100, "chess_set": 170, "request_form": 150, "toilet_paper_roll": 150, "toothpaste_tube": 160,
+    "bible": 100, "chess_set": 170, "request_form": 30, "toilet_paper_roll": 150, "toothpaste_tube": 160,
     "cell_mirror": 150, "door_window": 190, "shoes_face": 180, "tray": 190, "door_gap": 160, "blanket": 160,
     # the yard, the showers, the chow hall (the spoon on the big table; Ruiz's notebook), the chase's stencil
     "dandelion": 140, "yard_drain": 140,
@@ -137,7 +137,7 @@ WAKE_HOLD = 2.8
 adventure = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music and a few chimes are synthesized stand-ins.",
+        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music is ElevenLabs Music, recorded for this game: the cell by day and by night, the yard and showers, the chow hall, the pipe chase and the dawn. The win jingle and a few chimes are synthesized.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",
         "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",
@@ -171,6 +171,7 @@ adventure = {
         "max_score": 34,
         # the owner's talk box: a Sierra-style translucent box with a double rule, naming who speaks (message.speaker)
         "subtitle_style": "box",
+        "subtitle_avoid": True,   # the talk box moves to the top while his feet are under it (panel polish round 1: it cut him off at the shins)
         # a slow start: the music alone on black for WAKE_HOLD seconds (the owner: "let the music play for like 2-3 seconds
         # before you start anything"; the engine keeps the HUD, tips and clicks away during the hold), then the cell fades
         # up over 4 s (the owner found the quick fade abrupt) as Gus's first line starts (the opening's sequence, below)
@@ -318,6 +319,8 @@ adventure = {
                     STEP_(2.0, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6),
                           M("\"On your feet at two a.m., Mulvaney?\"", speaker="Kroll", interrupt=True), sound="kroll_round"),
                     STEP_(2.4, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
-                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught"))])],
+                    # polish round 4 (Bed Check told over idle): turned to the door as the slot opens, his hands up
+                    # in the torch at the end, held under the card
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="surrender"), facing="right")])],
     }],
 }

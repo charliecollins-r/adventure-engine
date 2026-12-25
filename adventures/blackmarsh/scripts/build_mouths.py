@@ -37,9 +37,9 @@ MOUTHS = {
     'chow_guard': (78, 105, [(42, 19), (32, 19), None, (42, 19)]),            # the CO at the detector; the wand raised turns his head; the yawn covers it
     'chow_shoes': (56, 46, [(29, 19), (20, 19), None, (29, 20)]),              # the sneeze; the grin opens wider
     'preacher': (41, 108, [(20, 18), None, (23, 19), (21, 18)]),               # the cough
-    'chow_tank_r': (60, 58, [(30, 19), None, (31, 19), None, (30, 20), (30, 21)]),   # build_reactions.py: + the nod's two dips                   # the cornbread; the shout
+    'chow_tank_r': (60, 58, [(30, 19), None, (30, 19), None, (30, 20), (30, 21)]),   # build_reactions.py: + the nod's two dips                   # the cornbread; the shout
     'chow_tank_stand': (67, 79, [(33, 21)]),   # two rows of crown on top (build_props.py crown, round 21)
-    'chow_ruiz_r': (64, 65, [(39, 34), (39, 32), (29, 27), (39, 34)]),          # build_reactions.py: 7 rows of headroom; head lifted 2, then looking up at Gus (under his moustache), writing
+    'chow_ruiz_r': (64, 65, [(41, 33), (41, 31), (35, 29), (41, 33)]),          # build_reactions.py: 7 rows of headroom; head lifted 2, then looking up at Gus (under his moustache), writing (Dec 24 2026, the owner: off his mouth; the look-up point sat on his cheek, re-measured at 20x)
 }
 
 

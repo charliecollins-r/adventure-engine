@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, bandBoxes, chooseEdge, slideAside, zoomBox, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -117,6 +117,9 @@ function freshEngine(adventure: Adventure, password?: Password | null): Adventur
   e.startFromPassword(password);
   return e;
 }
+
+/** How long the end screen waits after the last line's voice has ended (the game ends a beat after it anyway). */
+const END_AFTER_VOICE_MS = 700;
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -407,6 +410,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const engineRef = useRef<AdventureEngine>(null as unknown as AdventureEngine);
   // the subtitle band's side, kept for as long as one line is up (subtitleBand.stickySide)
   const lineSideRef = useRef<{ key: string; top: boolean } | null>(null);
+  const lineAsideRef = useRef<{ key: string; aside: { x0: number; x1: number } | null } | null>(null);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -1022,6 +1026,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const adventureId = adventure.metadata.id;
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
+  /** The caption (lines joined) whose own voice clip last played to its end: the end screen needs no reading time for it. */
+  const voiceDoneKey = useRef('');
   // Skipping talk (ADVENTURE_SCHEMA → Skipping talk): when the player last started something or a voice last began, so
   // a click right after (a double-click) never skips the line it has just started; and what his last action was.
   const lastSayAt = useRef(0);
@@ -1253,7 +1259,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const locks = isLockVoice(file);
         // a sequence beat waiting for this line (after_voice) carries on when it ends, fails or is refused
         const ended = () => { engineRef.current.voiceEnded(file); bump(); };
-        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); ended(); };
+        audio.onended = () => { voiceRef.current = null; voiceDoneKey.current = audio.dataset.lineKey ?? ''; if (locks) releaseLock(1200); ended(); };
         audio.onerror = () => { if (locks) releaseLock(0); ended(); };
         // Skip intro is skipping the landing's locked lines: this one is skipped within a tick, so it makes no sound
         // (one said under a pose or a walk is heard until that ends: openingSkipStep waits for the staging)
@@ -2549,11 +2555,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
     const leaving = engine.getCurrentView().enter_sound;
     engine.navigateBack();
+    // stepping back runs the events, and one may stage him (a climb back down the tree he went up): draw it now,
+    // not on the next change, or he stands at the old spot until something else happens
+    takeMoves();
+    playPendingSounds();
     const s = leaving !== undefined ? leaving : adventure.setting.sounds?.room_transition;
     if (s) playSound(adventure.setting.sounds?.[s] ?? s);
     prevViewRef.current = engine.currentViewId;
     bump();
-  }, [engine, bump, playSound, adventure]);
+  }, [engine, bump, playSound, playPendingSounds, adventure]);
 
   const handleHint = useCallback(() => {
     if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
@@ -3007,7 +3017,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const voiceOn = () => { const a = voiceRef.current; return !!a && !a.paused && !a.ended; };
     if (!fullscreen || (lines.length === 0 && !(v && !v.paused))) { setEndShown(endSig); return; }
     const t0 = performance.now();
-    const readMs = Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
+    // a voiced last line already heard to its end needs no reading time: the card follows its voice by about a second
+    // (Blackmarsh's marsh, owner, Dec 24 2026: "such a long pause after gus stops speaking at the end")
+    const heard = !voiceOn() && voiceDoneKey.current !== '' && voiceDoneKey.current === lines.join('\n');
+    const readMs = heard ? END_AFTER_VOICE_MS : Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
     let done = false;
     const reveal = () => {
       if (done) return;
@@ -3498,14 +3511,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
   // A staged moment (a climax, a finale told on screen) folds the item tray to its tab, and pins it again after if it
   // was pinned (trayFold.ts; the Marguerite's round 18: the open tray covered Sully and the launch)
-  const momentNow = engine.isLockedMoment();
+  // A view with `items_tray: "folded"` holds it folded the same way while the player is there (the Marguerite's stern)
+  const trayHeld = engine.isLockedMoment() || engine.getCurrentView()?.items_tray === 'folded';
   useEffect(() => {
-    const t = trayFoldTurn(trayFoldRef.current, { locked: momentNow, pinned: itemsPinned });
+    const t = trayFoldTurn(trayFoldRef.current, { locked: trayHeld, pinned: itemsPinned });
     trayFoldRef.current = t.next;
     if (t.act === 'fold') { clearTimeout(itemsCloseTimer.current); setItemsOpen(false); setItemsPinned(false); }
     else if (t.act === 'repin') setItemsPinned(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [momentNow]);
+  }, [trayHeld]);
   const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
   const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
   const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)
@@ -3577,8 +3591,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // A reached code: only once the game is at rest (revealReady), never over a dialogue or the end card, and at the
   // picture's other edge from the subtitle band (linesTop: the lines are at the top, so the banner goes to the bottom)
   // (codeBanner.ts: never over a conversation, the keypad or any widget, a close-up or the end card)
-  const revealBanner = (linesTop: boolean) => bannerUp && revealing ? (
-    <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} at={linesTop ? 'bottom' : 'top'}
+  const revealBanner = (place: { at: 'top' | 'bottom'; x0?: number }) => bannerUp && revealing ? (
+    <PasswordReveal key={revealing.id} title={revealing.title} code={revealing.code} at={place.at} x0={place.x0}
       young={adventure.metadata.audience === 'young'} onDone={closeBanner} />
   ) : null;
 
@@ -3599,7 +3613,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
       {/* the reached code (revealBanner, below): framed play draws it here; full screen draws it beside the subtitles */}
-      {!fullscreen && revealBanner(false)}
+      {!fullscreen && revealBanner({ at: 'top' })}
       {saveScreen && (
         <SaveScreen mode={saveScreen} adventure={adventure.metadata.title} saves={listSaves(adventure.metadata.id)}
           fits={(e) => saveFits(adventure, e)} onClose={() => setSaveScreen(null)}
@@ -4140,12 +4154,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the band moves to the top while a play_pose figure stands under it (by default), and with
   // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
   const avoid = adventure.setting.subtitle_avoid;
-  const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+  // view.subtitle_position "bottom": the band stays at the foot of this room (what the player watches is up high: the
+  // yard's camera on its pole); only a line's own message.position moves it
+  const keepLow = engine.getCurrentView().subtitle_position === 'bottom';
+  const linesAvoid = hasLine && !activeWidget && avoid !== false && !keepLow && (() => {
     let hero: { x: number; y: number } | null = null;
     if (avoid && !engine.isHiding()) {
       const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
       if (at) hero = { x: at.x, y: at.y };
-    }
+    } else if (avoid) hero = engine.getHidePoseFeet();   // the pose he hides in is where he is drawn (a kneel at the bowl)
     const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
     // the box style's speaker name adds most of a line on top
     const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
@@ -4158,11 +4175,45 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
-  const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const portraitPlaced = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const portraitAt = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
   // chosen once per line: a pose ending or the hero moving mid-line never sends the box to the other edge
-  const lineSide = stickySide(lineSideRef.current, hasLine && !activeWidget ? shownLines.join('\u0001') : '', linesUp || !!portraitAt?.top);
+  // setting.subtitle_avoid: the edge chosen so far is tested against his figure as drawn (heroBox, through the
+  // camera_zoom's push), the top box as much as the bottom one, portrait included: if it hides him and the other edge
+  // doesn't, the line goes there; still hidden, the panel slides to the side away from him (subtitleBand.chooseEdge,
+  // slideAside). A room's or a line's own position is kept to (its other edge is not allowed).
+  const subKey = hasLine && !activeWidget ? shownLines.join('\u0001') : '';
+  const heroSeen = (hasLine || bannerUp) && avoid !== false ? zoomBox(heroBox(), fxCam) : null;
+  const lineBoxes = (() => {
+    if (!subKey) return null;
+    const pictureW = 960 * stageScale, pictureH = 540 * stageScale;
+    const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
+    const wrapped = wrappedLineCount(shownLines, pictureW * 0.6 - 1.6 * fsLine, fsLine);
+    const longest = Math.max(...shownLines.map((m) => m.length));
+    const w = (Math.min(longest, 400) * fsLine * 0.5 + 1.6 * fsLine) / pictureW;
+    return bandBoxes(1 - bandTopFraction(wrapped + boxExtra, fsLine, pictureH), w, linePortrait ? 0.34 : 0);
+  })();
+  const forcedTop = engine.getCurrentView().subtitle_position === 'top' || shownLines.some((m) => engine.getLinePosition(m) === 'top');
+  const wantTop = linesUp || !!portraitAt?.top;
+  const edgeTop = lineBoxes && heroSeen ? chooseEdge(heroSeen, lineBoxes, wantTop, { top: !keepLow, bottom: !forcedTop }) : wantTop;
+  const lineSide = stickySide(lineSideRef.current, subKey, edgeTop);
   lineSideRef.current = lineSide;
   const linesTop = lineSide.top;
+  // chosen once per line too: the hero walking mid-line never sends the panel back and forth
+  const asideNow = lineBoxes && heroSeen ? slideAside(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
+  const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
+  lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
+  // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps
+  // off his figure, slid aside if both hide him (the panel: PIPE TALK over Gus's torso); its box is about 120 px tall
+  // and min(560 px, 62%) wide, as PasswordScreen draws it
+  const bannerPlace = ((): { at: 'top' | 'bottom'; x0?: number } => {
+    if (!bannerUp) return { at: linesTop ? 'bottom' : 'top' };
+    const pictureW = 960 * stageScale, h = 120 / (540 * stageScale), w = Math.min(560, 0.62 * pictureW) / pictureW;
+    const box = (top: boolean): FigureBox => ({ x0: 0.5 - w / 2, x1: 0.5 + w / 2, y0: top ? 0.09 : 0.89 - h, y1: top ? 0.09 + h : 0.89 });
+    const top = hasLine ? !linesTop : chooseEdge(heroSeen, { top: box(true), bottom: box(false) }, true);
+    const aside = slideAside(heroSeen, box(top), w - 0.005, w, 0.03, 0.03);
+    return { at: top ? 'top' : 'bottom', ...(aside ? { x0: aside.x0 } : {}) };
+  })();
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -4324,9 +4375,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
-          {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests */}
+          {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests. It starts under
+              the verb chip: on a short stage (a tablet held upright) 14% of it lay over the chip, so a tap on the chip opened Items */}
           {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !cinematicUp && !wakeBlack && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
@@ -4364,12 +4416,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>) : null; })()}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
-            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
+            <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-aside={!activeWidget && lineAside ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
               style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+                ...(!activeWidget && lineAside ? { left: `${(lineAside.x0 * 100).toFixed(1)}%`, right: `${((1 - lineAside.x1) * 100).toFixed(1)}%` } : null),
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}
         </div>
-        {revealBanner(linesTop)}
+        {revealBanner(bannerPlace)}
         {overlays}
       </div>
     );

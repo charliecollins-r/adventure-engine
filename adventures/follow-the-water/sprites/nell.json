@@ -47,6 +47,14 @@
       "frame_width": 74,
       "frame_height": 87
     },
+    "crouch": {
+      "frame_width": 35,
+      "frame_height": 70
+    },
+    "reach_half": {
+      "frame_width": 29,
+      "frame_height": 86
+    },
     "chop_low_up": {
       "frame_width": 106,
       "frame_height": 84
@@ -71,7 +79,7 @@
       "frame_width": 310,
       "frame_height": 94,
       "frames": 20,
-      "snap_frame": 9
+      "snap_frame": 10
     },
     "poisoned": {
       "frame_width": 52,
@@ -115,8 +123,8 @@
     },
     "bitten": {
       "frame_width": 192,
-      "frame_height": 90,
-      "frames": 9,
+      "frame_height": 62,
+      "frames": 8,
       "snake": [
         26.0,
         8

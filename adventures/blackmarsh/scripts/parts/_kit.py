@@ -24,16 +24,26 @@ def one_hero_pose(obj_id, seconds, after=()):
     """advkit's one_hero_pose(), one hero at a time (the panel's round 8: lying on the bunk, then talking into the bowl, showed
     him twice): each pose names its sprite as the hiding pose, so the engine puts away the pose shown before it."""
     return kit.pose(obj_id, seconds, after, one_hero=True)
+def held_pose(obj_id, *lines, now=(), late=()):
+    """A pose held for as long as his words describe it (panel polish round 1: the door gap's crouch, the sock hook and
+    the mirror stood him up 3 s into a 9 s line, the thing already in his pocket): the pose and his first line with `now`
+    (flags, score, what leaves his hands: so leaving can't undo them), each further line after the one before it, then,
+    once the last is said (its voice, or its reading time), `late` (the thing arriving in his hands) and he gets up.
+    in_view=False: the deed rides the last beat, so it follows him if he walks off mid-line."""
+    beats = [kit.BEAT(lines[0], *now)] + [kit.BEAT(l, after_voice=True, wait=0.3) for l in lines[1:]]
+    beats.append(kit.BEAT(HIDE(obj_id), dict(STOP_HIDING), *late, after_voice=True, wait=0.2))
+    return kit.hero_pose(obj_id) + [kit.SEQ(*beats, in_view=False)]
+
 VOICES = json.load(open(os.path.join(HERE, "../audio/voice/voices.json")))   # exact line text -> clip (install_voice.py)
 _KIT_CH = CH
-def CH(label, then, when=None, say=None, words=None):
+def CH(label, then, when=None, say=None, words=None, **kw):
     """advkit's CH(); a choice whose words Gus has recorded (audio/voice/ch_*.mp3, voices.json by exact text) opens
     with him saying them aloud: the choice becomes a talk (advkit.voice.chain_all below: the deeds at once, each answer after the
     line before it, its voice attached by text)."""
     quoted = '"' + label.strip().strip('"\u201c\u201d') + '"'   # his spoken words, as recorded (in quotes)
     if say is None and words is None and VOICES.get(quoted, "").startswith("audio/voice/ch_"):
         then = [M(quoted, speaker="Gus"), *(then if isinstance(then, list) else [then])]
-    return _KIT_CH(label, then, when, say=say, words=words)
+    return _KIT_CH(label, then, when, say=say, words=words, **kw)
 
 def sp(name, w, h, cols=1, fps=0, scale=2.0, **kw):
     """A one-row sprite sheet from sprites/<name>.png (Blackmarsh is 480x270 game pixels: sprites are drawn at 2.0, one
@@ -107,6 +117,11 @@ def NOT(c):
 # and the tray all take the payment.
 PAY_WITH = ANY(HAS("ruiz_marker"), ALL(HAS("stamp_book"), F("knows_debt")))
 PAY_DUE = [MORNING, YARD_DAY, NOT_OUT, NF("bribed"), PAY_WITH, NF("shoes_paying")]   # not while Shoes is still at the glass paying for his radio
+# while Dunleavy can be paid, the door's things stand him at the slot (PAY_SPOT: the floor's point nearest the gus_slot
+# pose's own spot, (765, 622), which is a few units off the floor's edge), so paying is one walk, not a walk to AT_DOOR
+# and then a step (panel polish round 1: the tray's walk-then-shuffle again); bribe() walks there too
+PAY_SPOT = (757, 634, "right")
+PAY_STAND = [{"when": PAY_DUE, "walk_to": {"x": PAY_SPOT[0], "y": PAY_SPOT[1], "facing": "right"}}]
 NOT_PAY_DUE = NOT(ALL(*PAY_DUE))
 DUNLEAVY_ASKS = "\"Mulvaney. You got something for me?\""   # his arrival line (silent: no take recorded yet)
 DUNLEAVY_ARRIVES = [M("No Shoes at the glass this morning. Dunleavy's face fills it, and he's looking right at me."),
@@ -130,8 +145,12 @@ def zoom_on(focus, zoom, seconds=1.2):
 
 # Where Gus stands for things.
 AT_DOOR = (750, 645, "right")
-START = (620, 660)          # Gus's start spot in the cell: clear of the grille, so the grille reads first
+START = (575, 672)          # Gus's start spot in the cell: between the grille and the bowl, clear of both (polish round 2:
+                            # at (620, 660) he stood in front of the toilet, and a Look at it covered what he described)
+OFF_HOLE = (396, 700, "down")   # a step aside from the open hole (polish round 4): its black clear of his figure, facing us
 AT_GRILLE = (484, 660, "up")   # a step back from the wall: where he kneels to saw it and crawls in (Gus's second drawing)
+GRILLE_FEEL = (373, 640, "right")   # kneeling at the grille's left end, his fingers on the mortar (art.py gus_kneel_grille; polish round 3)
+GAP_CROUCH = (765, 640)              # crouched at the door's gap (art.py gus_crouch): the request form slid under (polish round 3)
 UNDER_ROOF = (465, 600, "up")
 AT_PINES = (372, 652, "up")  # the yard: his start spot and where he flashes the mirror, off the drain grate
 # Where he arrives when a walk-out brings him into a room: just inside the way he came in, clear of the people

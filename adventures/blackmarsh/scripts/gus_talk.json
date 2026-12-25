@@ -574,6 +574,23 @@
       ]
     ]
   },
+  "take_spork": {
+    "file": "sprites/gus_take_spork_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        67,
+        49
+      ],
+      [
+        67,
+        49
+      ]
+    ]
+  },
   "reach": {
     "file": "sprites/gus_reach_mouth.png",
     "frame_width": 2,
@@ -584,6 +601,23 @@
       [
         57,
         34
+      ]
+    ]
+  },
+  "eat": {
+    "file": "sprites/gus_eat_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        38,
+        22
+      ],
+      [
+        38,
+        22
       ]
     ]
   },
@@ -618,6 +652,142 @@
       [
         66,
         56
+      ]
+    ]
+  },
+  "work": {
+    "file": "sprites/gus_work_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_line": {
+    "file": "sprites/gus_work_line_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_hook": {
+    "file": "sprites/gus_work_hook_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_radio": {
+    "file": "sprites/gus_work_radio_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_foil": {
+    "file": "sprites/gus_work_foil_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_head": {
+    "file": "sprites/gus_work_head_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_hair": {
+    "file": "sprites/gus_work_hair_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
+  },
+  "work_blade": {
+    "file": "sprites/gus_work_blade_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
       ]
     ]
   }

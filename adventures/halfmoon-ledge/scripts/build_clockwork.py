@@ -8,6 +8,7 @@ Reads:  backgrounds/source/lamp_low.png, watch_room_low.png, room_low.png (each 
 Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is where it stands, bottom-centre, in units):
   sprites/prop_clockwork.png    the lens's clockwork under the lamp: frame 0 run down with a bare square shaft, frames
                                 1-4 the winding crank on the shaft at four turns of its handle
+  sprites/prop_clockwork_lit.png the same frames warmed in the lit lamp's light
   sprites/prop_weight_tube.png  the weight tube down the watch room's wall, ceiling to floor: frame 0 its little door
                                 shut, frame 1 open on the dark and the weight's chain
   sprites/prop_lantern_hook.png the storm lantern's S-hook on the lamp room's window post (the painted scissors' hook
@@ -17,6 +18,11 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
   sprites/prop_shelf_books.png  the keeper's room shelf's painted green book recoloured to the other spines' brown (the
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
+  sprites/keeper_reach_in*.png, keeper_reach_low*.png   the reach leant into the lens door or over the stove top, the
+                                far forearm carried out in the far sleeve's own shading (polish round 4)
+  sprites/keeper_reach_up.png   the reach raised to the keeper's-room window's sash (polish round 4)
+  sprites/keeper_pour_in.png    the fill at the lamp: the full can on its side in his fists, its spout at the font's
+                                filler from LAMP_SPOT (polish round 4)
   sprites/keeper_wind.png       two frames of it, the hands two pixels apart, the crank's handle in his fists and its
                                 arm out to the shaft: turning a crank
   sprites/keeper_fish.png       his hands raised over the weight tube's open door, the twine from his grip into its
@@ -173,7 +179,9 @@ def clock_frame(turn=None):
         x, y = hx + round(end[0] * t / n), hy + round(end[1] * t / n)
         for dx, dy in ((0, 0), (1, 0) if abs(end[1]) >= abs(end[0]) else (0, 1)):
             lit = (dx == 0) if abs(end[1]) >= abs(end[0]) else (dy == 0)
-            col[(x + dx, y + dy)] = 'J' if lit else 'j'
+            # polish round 4 (the reviewer: the blue iron arm stood out cold beside the lit lens): brass, lit on its
+            # upper edge, as his winding sheet draws it
+            col[(x + dx, y + dy)] = 'y' if lit else 'B'
     ex, ey = hx + end[0], hy + end[1]
     # the handle: a grip toward us (turn 1 nearer, longer; turn 3 away, short), a ferrule where it meets the arm
     grip = {0: [(1, 0), (2, 0), (3, 0), (4, 0)], 1: [(1, 1), (2, 1), (2, 2), (3, 2), (4, 3)],
@@ -200,6 +208,18 @@ CLOCK_OX, CLOCK_W = CASE_X - 6, 50             # the sheet's left edge and width
 clock_cells = [clock_frame()] + [clock_frame(t) for t in range(4)]
 CLOCK_AT = U(CLOCK_OX + CLOCK_W / 2, CASE_Y - 12 + 36)
 save(clock_cells, 'prop_clockwork', CLOCK_AT)
+# the same frames in the lit lamp's light (polish round 4, the reviewer: once the lamp caught the pedestal, the lens and
+# Amos went gold and the clockwork kept the dark room's navy, pasted on): its iron and brass warmed and lifted as the
+# lantern hook's are, the outline kept dark (build_adventure.py shows it once the flame is lit)
+def lit_grade(cell):
+    c = cell.copy()
+    m = (c[..., 3] > 0) & (c[..., :3].astype(int).sum(2) > 3 * 30)
+    rgb = c[..., :3].astype(float)
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    lit = np.clip(0.6 * rgb + 0.4 * lum[..., None] * np.array([1.25, 1.05, 0.75]) + 18, 0, 255)   # toward the room's tan
+    c[..., :3] = np.where(m[..., None], np.minimum(np.round(lit / 4) * 4, 252), rgb).astype(np.uint8)
+    return c
+save([lit_grade(c) for c in clock_cells], 'prop_clockwork_lit', CLOCK_AT)
 
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into
 # the floor, iron like the spiral stair's column, with a little door at the height of his hands ─────────────────
@@ -361,7 +381,7 @@ def fist_bottom(a, x):
 # bare shaft through the pose, and this sheet draws the boss on the shaft's end (KNOB_AXIS, measured from SHAFT and the
 # stand spot below, the way the engine places a mirrored frame), the iron arm from it to the knob and the handle through
 # his fists, which are carried on the knob: each frame's fists sit on the knob's row. Seen side on the crank turns in
-# the plane across the shaft, so the knob only rises and falls (WIND_KY, a radius of WIND_R game pixels in six steps);
+# the plane across the shaft, so the knob rises and falls (since polish round 3 seen a little from the front, WIND_K);
 # his hands are drawn WIND_DX pixels back toward him so the arm shows between his front fist and the boss.
 def reach_offsets(a):
     """Units right of (facing right) and above his feet that his reaching hands are: clockwork.json's reach_dx/dy."""
@@ -392,29 +412,45 @@ def shift_hands(src, dx, x0=47):
     ok = (xs2 >= 0) & (xs2 < arm.shape[1])
     a[20 + ys[ok], x0 + xs2[ok]] = arm[ys[ok], xs[ok]]
     return a
-WIND_R, WIND_DX = 5, -4
-WIND_KY = (-5, -3, 3, 5, 3, -3)                 # the knob's rise and fall round the shaft, one turn
-def crank_turn(ky, bx, by):
-    """His fists on the knob, ky game pixels below (+) or above (-) the shaft's axis at sheet (bx, by)."""
-    a = shift_hands(lift(reach, -ky), WIND_DX)
+# polish round 2 (his fists circled 7-15 game pixels off the shaft, the crank barely seen in the dark room): his front
+# fist on the handle by the boss (WIND_DX -2, was -4), the crank's arm in lit brass, not dark iron
+# polish round 3 (the reviewer: the crank still not seen in his hands): the frame padded WIND_PAD pixels each side, so
+# the boss and the arm's lit edge on the frame's last column are no longer cut off, the throw a pixel longer, and the
+# arm three pixels wide (dark, lit, glint) outlined against the dark room
+WIND_DX, WIND_PAD = -2, 2
+WIND_K = ((0, -5), (3, -3), (3, 3), (0, 5), (-3, 3), (-3, -3))   # the knob round the shaft, one turn (kx, ky)
+def crank_turn(kx, ky, bx, by):
+    """His fists on the knob, (kx, ky) game pixels from the shaft's axis at sheet (bx, by): right (+) or left (-) and
+    below (+) or above (-). Polish round 3 (the reviewer: the crank still not seen in his hands, "Ninety turns" with
+    nothing turning): the crank seen a little from the front, so the knob goes round an ellipse about the boss (the
+    arm a slanting brass bar that sweeps round, not a stub sliding up and down behind his fists), his fists carried
+    round with it, and the wooden handle run from the knob back into his front fist."""
+    a = shift_hands(lift(reach, -ky), WIND_DX + min(kx, 0))   # never further out: his sleeve would part from the coat
+    pad = np.zeros((a.shape[0], WIND_PAD, 4), np.uint8)
+    a = np.concatenate([pad, a, pad], 1)
     c = {}
-    step = 1 if ky >= 0 else -1
-    for y in range(by, by + ky + step, step):          # the iron arm, two pixels wide, lit on its near edge
-        c[(bx, y)] = 'J'; c[(bx + 1, y)] = 'j'
-    for x in range(bx - 3, bx):                        # the wooden handle into his front fist
-        c[(x, by + ky)] = 'H'; c[(x, by + ky + 1)] = 'h'
-    c[(bx, by + ky)] = 'y'; c[(bx + 1, by + ky)] = 'B'   # the knob's brass ferrule
+    n = max(abs(kx), abs(ky), 1)
+    for t in range(n + 1):                             # the arm, boss to knob, two pixels wide, lit on its near edge
+        x, y = bx + round(kx * t / n), by + round(ky * t / n)
+        c[(x, y)] = 'y'; c[(x + 1, y)] = 'B'
+    kxx, kyy = bx + kx, by + ky
+    x = kxx - 1                                        # the wooden handle, from the knob back into his front fist
+    while x > 40 and a[kyy, x, 3] == 0 and a[kyy + 1, x, 3] == 0:
+        c[(x, kyy)] = 'H'; c[(x, kyy + 1)] = 'h'
+        x -= 1
+    c[(kxx, kyy)] = 'Y'; c[(kxx + 1, kyy)] = 'B'      # the knob's brass ferrule
     keep = {q: ch for q, ch in c.items() if a[q[1], q[0], 3] == 0}   # behind his fists
     for (x, y) in [(bx, by - 1), (bx + 1, by - 1), (bx - 1, by), (bx, by), (bx + 1, by), (bx, by + 1), (bx + 1, by + 1)]:
         keep[(x, y)] = 'B'                             # the boss on the shaft's end, over the arm's root
     keep[(bx, by)] = 'Y'; keep[(bx, by - 1)] = 'g!'
     put_cells(a, keep)
     return a
-KNOB_AXIS = wind_axis(reach.shape[1], reach.shape[0])
+KNOB_AXIS = wind_axis(reach.shape[1] + 2 * WIND_PAD, reach.shape[0])
 # his fists' point on every frame (the handle's middle), for the validator's pose-hands lint: played from CLOCK_SPOT
 # the knob circles the shaft's axis (clockwork.json shaft_axis) within the crank's throw
-S.save_sheet([crank_turn(ky, *KNOB_AXIS) for ky in WIND_KY], 'sprites/keeper_wind.png', scale=2.0, frame_rate=8,
-             directions=['right'], anchors={'hands': [[[KNOB_AXIS[0] - 2, KNOB_AXIS[1] + ky] for ky in WIND_KY]]})
+S.save_sheet([crank_turn(kx, ky, *KNOB_AXIS) for kx, ky in WIND_K], 'sprites/keeper_wind.png', scale=2.0,
+             frame_rate=8, directions=['right'],
+             anchors={'hands': [[[KNOB_AXIS[0] + kx, KNOB_AXIS[1] + ky] for kx, ky in WIND_K]]})   # on the knob itself
 
 # his hands gripping the gallery rail for the warning (round 23, the panel: his fists rested on the rail's top): the
 # reach frame with his forearms let down so the rail's top bar runs through the middle of both fists (it is painted
@@ -522,6 +558,230 @@ def book_frame(open_):
     return a
 S.save_sheet([book_frame(False), book_frame(True)], 'sprites/keeper_book.png', scale=2.0, frame_rate=1.5,
              directions=['right'])
+# thumbing it (polish round 2: the shut book held still for the whole line): the book shut, open, and open with a leaf
+# lifted under his thumb, each its own still sheet so the pose plays them in order (build_adventure.py THUMBING)
+def book_flick():
+    a = book_frame(True)
+    for x in range(56, 61):                            # a leaf turning up off the right-hand page, lit edge, outline over
+        a[24, x] = (*PIX['l'], 255)
+        a[23, x] = (*PIX['k'], 255)
+    a[24, 55] = a[24, 61] = (*PIX['k'], 255)
+    return a
+# the key found (polish round 3, the reviewer: 9.6 s of the book flapping and the key just arriving in Items): the
+# scissors' points in the pasted fold of the open book, the slit, then the brass key lying across the right-hand page
+# where the fold was, each its own still sheet (build_adventure.py KEY_STEPS times them to the line)
+def book_snip():
+    a = book_frame(True)
+    rows = ['.kkkkk.kkk.',                              # the scissors, lit steel, their points in the gutter's fold
+            'kwJJJJkkJkk',                              # and their bows in his fingers past the page's right edge
+            '.kkkkkkk.k.',
+            'kJjjjjkkJkk',
+            '.kkkkk.kkk.']
+    paste(a, pix(rows), 54, 22)
+    return a
+def book_key():
+    a = book_frame(True)
+    for x in range(55, 62):                             # the slit fold, opened: a dark line down the right page's top
+        a[26, x] = (*PIX['L'], 255)
+    rows = ['.kk......',                                # Haskell's brass key across the page: its bow, the shank,
+            'kBbkkkkk.',                                # two teeth, the glint on the bow (a dark brass, so it reads
+            'kbBBBBBbk',                                # on the pale page)
+            '.kk.kbkbk',
+            '....k.k.k']
+    paste(a, pix(rows), 54, 27)
+    a[28, 55] = (*PIX['g!'], 255)
+    return a
+for _n, _f in (('shut', book_frame(False)), ('open', book_frame(True)), ('flick', book_flick()), ('snip', book_snip()),
+               ('key', book_key())):
+    S.save_sheet([_f], f'sprites/keeper_book_{_n}.png', scale=2.0, frame_rate=0, directions=['right'])
+
+# ── his reach fitted to each deed (polish round 2, Dec 24 2026: one chest-high, empty-handed reach stood in for ten
+# hand deeds, short of the thing and held for the whole line). Three reaches drawn from his own frame in whole game
+# pixels, each with the thing he holds in his hands:
+#   reach_in   leaning into the lens's open door (the trim, the fit): the body leant LEAN_IN pixels at the shoulders
+#              (the head moved whole, so its mouth is the shared one), the forearms out EXT_IN further and up LIFT_IN,
+#              so his hands are at the burner from LAMP_SPOT, the floor's edge (he can't stand nearer: the pedestal)
+#   reach_low  leaning over the stove top (the matchbox, the kipper, the hot iron): out EXT_LOW, down DROP_LOW, his
+#              hands on the top's right end from STOVE_SPOT, clear of the stove's leg
+#   reach      as before, at chin height (the plate, the scissors, the hook, the twine, the tube's door, the sash)
+# The frames are padded PAD pixels each side, so his feet stay mid-frame.
+PAD = 12
+WRIST_ROW = 13                                         # arm-band row where his back wrist starts (frame row 33)
+SLEEVE, OUTLINE = (27, 36, 69), (24, 20, 30)          # his sleeve's navy and outline, read off the frame
+def lean_reach(src, lean, ext, dy, x0=47, hip=78, head_rows=28):
+    """`src` with the arms (right of the coat's edge x0, shoulder to elbow) out `ext` and up `dy` (− down), the
+    sleeve carried out to them from its own edge column, and the body leant `lean` forward: the head's rows moved
+    whole, the coat from the shoulders to the hip sheared back to nothing. Returns (frame, fingertip offset)."""
+    h, w = src.shape[:2]
+    a = np.zeros((h, w + 2 * PAD, 4), np.uint8)
+    a[:, PAD:PAD + w] = src
+    arm = a[20:54, PAD + x0:].copy()
+    a[20:54, PAD + x0:] = 0
+    m = arm[..., 3] > 0
+    ys, xs = np.nonzero(m)
+    ok = (xs + ext < arm.shape[1])
+    a[20 - dy + ys[ok], PAD + x0 + ext + xs[ok]] = arm[ys[ok], xs[ok]]
+    # the sleeve carried out across the gap (polish round 4, the reviewer: the old fill copied the coat's edge column,
+    # his near hand's skin turned flat navy over the sleeve's outline, a hard dark slab with a darker block at the
+    # elbow): each gap column is a copy of the first column of the far sleeve under his hands (its own top outline,
+    # lit rows and shadow, no skin), so the forearm runs on from the coat to the hands shaded like the sleeve; above it,
+    # where his near hand was, the gap stays open: the hand sits on the end of a reaching forearm
+    skin = lambda c: int(c[0]) > int(c[2]) + 30
+    def sleeve_run(c):                                 # the sleeve's rows at the column's foot, up to the hand
+        rows = []
+        for r in range(arm.shape[0] - 1, WRIST_ROW - 1, -1):
+            if not m[r, c]:
+                if rows:
+                    break
+                continue
+            if int(arm[r, c, 2]) <= int(arm[r, c, 0]) + 15:     # skin, or the hand's warm shadow under it
+                break
+            rows.append(r)
+        return rows
+    src_col = max(range(1, arm.shape[1] // 2), key=lambda c: len(sleeve_run(c)))
+    run = sleeve_run(src_col)
+    for k in range(ext):
+        for r in run:
+            if a[20 - dy + r, PAD + x0 + k, 3] == 0:
+                a[20 - dy + r, PAD + x0 + k] = arm[r, src_col]
+        top = 20 - dy + min(run) - 1                   # the sleeve's top edge outlined, as the coat's is
+        if a[top, PAD + x0 + k, 3] == 0:
+            a[top, PAD + x0 + k] = (*OUTLINE, 255)
+    # his near hand's heel, left of the coat's edge and not carried out with the hand: the coat's colour beside it
+    for y in range(20, 54):
+        for x in range(PAD + x0 - 3, PAD + x0):
+            if a[y, x, 3] and skin(a[y, x]):
+                a[y, x] = a[y, x - 1] if not skin(a[y, x - 1]) else (*SLEEVE, 255)
+    out = np.zeros_like(a)
+    for y in range(h):
+        s = lean if y < head_rows else int(round(lean * max(0, hip - y) / (hip - head_rows)))
+        out[y, s:] = a[y, :a.shape[1] - s] if s else a[y]
+    tip = (hand_x0 + PAD + ext + lean, 32 - dy)
+    return out, tip
+_al = reach[..., 3] > 0
+hand_x0 = int(np.nonzero(_al[24:41].any(0))[0].max()) - 2        # his fingertips' inside edge (as reach_dx reads)
+
+HELD = {   # what he holds, facing right, its left end in his fingers (rows from its top; anchored at its row `grip`)
+    'scissors': (['.kk....',
+                  'kCkJJJk',
+                  '.kkJjjk',
+                  'kCkjk..',
+                  '.kk....'], 2),                      # the bows in his fist, the blades out past his fingers
+    'wick': (['kwk',
+              'kwk',
+              'klk',
+              'kwk',
+              'klk',
+              'kwk',
+              '.k.'], 0),                              # a flat white cotton wick hanging from his fingers
+    'hook': (['.kkk.',
+              'kjIik',
+              '.k.ik',
+              '..kik',
+              '.kjik',
+              'kjIk.',
+              'kik..',
+              '.k...'], 1),                            # the iron S-hook
+    'twine': (['.kkkk.',
+               'kuTTuk',
+               'kTkkTk',
+               'kuTTuk',
+               '.kkTk.',
+               '...kTk',
+               '....k.'], 2),                          # a hank of tarred twine, its end hanging
+}
+def sprite_cell(name):
+    return np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))[..., :]
+def holding(frame, tip, thing, dx=0, dy=0):
+    """`thing` (a HELD key or a prop sheet's name) pasted in his fingers at `tip`; drawn in front of his hands except
+    where it would cover his fingertips' outline (it sits in his grip)."""
+    a = frame.copy()
+    if thing in HELD:
+        rows, grip = HELD[thing]
+        b = pix(rows)
+    else:
+        b = sprite_cell(thing)
+        grip = b.shape[0] // 2
+    x, y = tip[0] - 2 + dx, tip[1] - grip + dy
+    if x + b.shape[1] > a.shape[1]:
+        x = a.shape[1] - b.shape[1]
+    paste(a, b, x, y)
+    return a
+PIX['C'] = (120, 122, 136)
+LEAN_IN, EXT_IN, LIFT_IN = 5, 6, 8
+LEAN_LOW, EXT_LOW, DROP_LOW = 5, 7, 3
+REACH_UP = 6
+REACH_IN, TIP_IN = lean_reach(reach, LEAN_IN, EXT_IN, LIFT_IN)
+REACH_LOW, TIP_LOW = lean_reach(reach, LEAN_LOW, EXT_LOW, -DROP_LOW)
+TIP = (hand_x0, 32)
+# the lit match in his fingers at the burner (polish round 3, the reviewer: the lamp lit from a match held at his chest
+# two feet short of the wick): leant into the lens's open door, the match out of his front fingertips (TIP_IN) slanting
+# up and forward to the wick, its flame (a white-hot core, yellow, an orange tip) at
+# the wick as the lamp catches
+FLAME_HOT, FLAME_MID, FLAME_TIP = (255, 246, 206), (255, 204, 84), (236, 132, 44)   # the match's flame, core out
+PIX['m'] = (176, 140, 92); PIX['M'] = (214, 182, 132)                        # the match stick, shadow and lit
+MATCH_PAD = 4                                          # the frame widened both sides for the match (feet mid-frame)
+def match_in(frame, tip):
+    pad = np.zeros((frame.shape[0], MATCH_PAD, 4), np.uint8)
+    a = np.concatenate([pad, frame, pad], 1)
+    tx, ty = tip[0] + MATCH_PAD, tip[1]
+    cells = {(tx + 1, ty - 1): 'M', (tx + 2, ty - 2): 'M', (tx + 3, ty - 3): 'm'}
+    put_cells(a, cells)
+    flame = {(tx + 4, ty - 4): FLAME_HOT, (tx + 4, ty - 5): FLAME_HOT, (tx + 5, ty - 4): FLAME_MID,
+             (tx + 3, ty - 4): FLAME_MID, (tx + 3, ty - 5): FLAME_MID, (tx + 5, ty - 5): FLAME_MID,
+             (tx + 4, ty - 6): FLAME_MID, (tx + 4, ty - 7): FLAME_TIP, (tx + 5, ty - 6): FLAME_TIP}
+    for (x, y), c in flame.items():
+        a[y, x] = (*c, 255)
+    return a
+# the fill (polish round 4, the reviewer: the pour set held the can at his belt with its spout up at his chin, about
+# 40 units from the font): his arms forward from his reach (out POUR_EXT, leant POUR_LEAN), the full can turned on its
+# side under his fists, its handle in them, and the can's own spout run out to the font's filler where he stands to pour
+# (POUR_SPOT, FONT_FILL: build_sprites.py's, the lamp room's grid), two drops of oil at its lip
+POUR_SPOT = tuple(json.load(open('sprites/keeper.json', encoding='utf-8'))['pour_spot'])
+FONT_FILL = (248, 136)
+POUR_LEAN, POUR_EXT, POUR_DROP = 2, 3, 4      # his fists down on the can's handle
+def pour_in():
+    frame, tip = lean_reach(reach, POUR_LEAN, POUR_EXT, -POUR_DROP)
+    fw, fh = frame.shape[1], frame.shape[0]
+    left = int(np.floor((POUR_SPOT[0] - fw) / 2 + 0.5))
+    foot = int(np.floor(POUR_SPOT[1] * 3 / 8 + 0.5))
+    tx, ty = left + fw - 1 - FONT_FILL[0], FONT_FILL[1] - (foot - fh)   # mirrored: he faces left at the lamp
+    can = sprite_cell('prop_oil_can')[::-1].copy()                        # on its side, the handle up into his fists
+    al = can[..., 3] > 0
+    sy, sx = max(((y, x) for y, x in zip(*np.nonzero(al)) if x == al.shape[1] - 1 or not al[y, x + 1:].any()),
+                 key=lambda q: q[1])                                     # the spout's lip: the can's rightmost pixel
+    x0, y0 = tx - 1 - sx, ty - 1 - sy                                    # the lip one pixel up and left of the filler
+    hands = frame.copy()
+    paste(frame, can, x0, y0)
+    hy0, hy1 = tip[1] - 9, y0 + 4                                        # his fists drawn over the handle
+    for y in range(max(0, hy0), hy1):
+        for x in range(tip[0] - 14, min(fw, tip[0] + 4)):
+            c = hands[y, x]
+            if c[3] and int(c[0]) > int(c[2]) + 30:
+                frame[y, x] = c
+    for (x, y), c in {(tx, ty): (214, 160, 64), (tx, ty + 1): (180, 120, 40)}.items():
+        frame[y, x] = (*c, 255)
+    return frame
+VARIANTS = {
+    'keeper_reach_in': REACH_IN,
+    'keeper_pour_in': pour_in(),
+    'keeper_reach_in_scissors': holding(REACH_IN, TIP_IN, 'scissors'),
+    'keeper_reach_in_wick': holding(REACH_IN, TIP_IN, 'wick', dx=1),
+    'keeper_reach_in_match': match_in(REACH_IN, TIP_IN),
+    'keeper_reach_low': REACH_LOW,
+    # up at the sash (polish round 4, the reviewer: "I get the sash up an inch" with his hands at his chin a window-width
+    # from it): his arms out and raised REACH_UP pixels, so from WINDOW_SPOT his fingertips are on the sash's foot
+    'keeper_reach_up': lean_reach(reach, 2, 2, REACH_UP)[0],
+    'keeper_reach_low_kipper': holding(REACH_LOW, TIP_LOW, 'prop_kipper', dx=-6, dy=2),
+    'keeper_reach_low_matches': holding(REACH_LOW, TIP_LOW, 'prop_wet_matches', dx=-5, dy=2),
+    'keeper_reach_low_dry': holding(REACH_LOW, TIP_LOW, 'prop_matches', dx=-5, dy=2),
+    'keeper_reach_kipper': holding(reach, TIP, 'prop_kipper', dx=-4, dy=2),
+    'keeper_reach_scissors': holding(reach, TIP, 'scissors'),
+    'keeper_reach_hook': holding(reach, TIP, 'hook'),
+    'keeper_reach_twine': holding(reach, TIP, 'twine'),
+}
+for _name, _f in VARIANTS.items():
+    S.save_sheet([_f], f'sprites/{_name}.png', scale=2.0, frame_rate=0, directions=['right'])
 
 # ── on the gallery in the gale (round 19, the Director: he stood outside as still as by the stove): his idle, a frame
 # a row, with the wind in it, in whole pixels: his coat's back skirt flapping out behind him (side on) or its hem
@@ -605,6 +865,8 @@ meta = {
     'reach_dy': round((FH - hand_y) * 8 / 3),               # units above his feet
     'clock_shaft': U(SHAFT[0] + 5, SHAFT[1]), 'shaft_axis': [(SHAFT[0] + 6) * 2 + 1, round((SHAFT[1] + 0.5) * 8 / 3, 1)], 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
     'twine': U(TWINE_X, 138), 'book_box': BOOK_BOX, 'shelf_box': CASE_BOX,
+    # the leant-low reach's fingertips (keeper_reach_low, polish round 2): units ahead of and above his feet
+    'reach_low_dx': round((TIP_LOW[0] + 0.5 - REACH_LOW.shape[1] / 2) * 2), 'reach_low_dy': round((FH - TIP_LOW[1]) * 8 / 3),
 }
 json.dump(meta, open('sprites/clockwork.json', 'w'), indent=2)
 

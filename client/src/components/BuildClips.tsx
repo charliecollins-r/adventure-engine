@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { DISPLAY, UI, INK, DIM, GOLD } from './menuStyle';
 import { Demo, DEMO_CSS } from './BuildDemos';
+import { publicUrl } from '../publicUrl';
 
 /**
  * The Build page's "See it in action" gallery, in the header's own four categories: every puzzle pattern, every working
@@ -40,9 +41,11 @@ function useGallery(): Gallery {
   const [g, setG] = useState<Gallery>({ families: [], tiles: [] });
   useEffect(() => {
     let live = true;
-    loading ??= fetch('/menu/clips/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => [])
+    loading ??= fetch(publicUrl('/menu/clips/index.json')).then((r) => (r.ok ? r.json() : [])).catch(() => [])
       // the first index was a bare list of clips
-      .then((j) => (Array.isArray(j) ? { families: [], tiles: j } : { families: j.families ?? [], tiles: j.tiles ?? [] }));
+      .then((j) => (Array.isArray(j) ? { families: [], tiles: j } : { families: j.families ?? [], tiles: j.tiles ?? [] }))
+      // its file paths are root-relative (/menu/clips/…): under the build's base path on the Pages site
+      .then((x: Gallery) => ({ ...x, tiles: x.tiles.map((t) => ({ ...t, poster: t.poster && publicUrl(t.poster), webm: t.webm && publicUrl(t.webm), mp4: t.mp4 && publicUrl(t.mp4), icons: t.icons?.map((ic) => ({ ...ic, src: publicUrl(ic.src) })) })) }));
     loading.then((x) => { if (live) setG(x); });
     return () => { live = false; };
   }, []);

@@ -242,7 +242,20 @@ def steps():
     os.makedirs('audio/steps', exist_ok=True)
     for name in STEPS:
         for i, x in enumerate(steps_from(TAKES[name]), 1):
-            sfx.save_short(x, f'audio/steps/{name}_{i}.mp3', lufs=-24)
+            if name == 'sandal':
+                x = softened(x)
+            sfx.save_short(x, f'audio/steps/{name}_{i}.mp3', lufs=SOFT_LUFS if name == 'sandal' else -24)
+
+# Dec 24 2026 (the owner: "gus footsteps in the cell are a little too slappy"): the rubber sandal's slap is its
+# bright first few milliseconds, so the concrete steps (the cell, the yard, the chow hall) lose everything over about
+# 1.8 kHz, the attack is eased in over 6 ms, the tail is cut to 0.22 s, and they sit 3 dB lower than the other floors.
+SOFT_LUFS = -27
+
+def softened(x, hi=1800, attack=0.006, length=0.22):
+    x = sfx.band(np.asarray(x, dtype=np.float64), None, hi)[:int(length * sfx.SR)].copy()
+    n = int(attack * sfx.SR); x[:n] *= np.linspace(0, 1, n) ** 2
+    m = int(0.06 * sfx.SR); x[-m:] *= np.linspace(1, 0, m)
+    return x
 
 def foley():
     """Combining items (tape and twist) and the cell door's lock between rooms."""
@@ -259,13 +272,15 @@ def music():
 
 MUSIC_LUFS = -22.0      # where the chiptune cues sat (heard at setting.music_volume 0.35, about -31)
 
-def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, eq=None):
     """audio/source/music/`src` (an ElevenLabs Music take, scripts/music_takes.json) cut to a seamless loop of
     `beats` beats at `bpm` and mastered to `lufs` into audio/`dst` (Halfmoon's and the Marguerite's recorded_loop()):
     exits on a click or a hole at the wrap, or a tune that is mostly bass (read through a 200 Hz high-pass)."""
     import wave, tempfile
     from advkit import audio as AU
     x, sr = AU._load_stereo(f'audio/source/music/{src}')
+    if eq:   # a take that is mostly bass: lift its tune before the loop is cut (advkit.audio.eq, Halfmoon's theme)
+        x = AU.eq(x, sr, **eq)
     cut = AU.loop_point(x, sr, bpm, beats)
     loop = AU.make_loop(x, sr, cut, crossfade)
     with tempfile.TemporaryDirectory() as tmp:
@@ -306,14 +321,20 @@ def recorded_cue(src, dst, end, fade=3.0, lufs=MUSIC_LUFS):
     print(f'  audio/{dst}: {end:.1f} s cue, {got:.1f} LUFS ({small:.1f} on a small speaker)')
 
 def recorded():
-    """The recorded score (Dec 24 2026, the owner's go): two ElevenLabs Music takes in audio/source/music/
-    (scripts/music_takes.json, fetched once each by tools/advkit/musicgen.py; credits.log). The cell's theme by day,
-    a minor blues at 72 BPM (bass, brushes, piano, harmonica and a tenor sax), cut to 48 beats (twelve bars, 40 s)
-    from its first downbeat, the take fading out after 44 s; it is also setting.music, so it plays wherever a room has
-    no music of its own. The dawn cue for the marsh ending: the sax over organ and strings turning to A major, played
-    to its held chord (the take's own fade starts about 32 s in; cut at 37 s). The night, yard, showers, chow hall
-    and pipe chase keep their chiptune cues (audio/songs/), each written on the same theme."""
+    """The recorded score (Dec 24 2026, the owner's go twice): ElevenLabs Music takes in audio/source/music/
+    (scripts/music_takes.json, fetched once each by tools/advkit/musicgen.py; credits.log), all in the cell theme's
+    band and key. The cell's theme by day, a minor blues at 72 BPM (bass, brushes, piano, harmonica and a tenor sax),
+    cut to 48 beats (twelve bars, 40 s) from its first downbeat; it is also setting.music. The night: the same band
+    hushed at 72 BPM, 28 beats (the take thins and fades after 30 s). The yard and the showers share one piece, a
+    loping 84 BPM blues with a dobro, 40 beats. The chow hall: a 92 BPM boogie shuffle with low sax honks, 48 beats.
+    The pipe chase: 100 BPM, a bass ostinato and a muted tom, 56 beats; it came back mostly bass (15 dB under on a
+    small speaker), so its tune is lifted before the cut. The dawn cue for the marsh ending is played once to its
+    held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
     recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
+    recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
+    recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
+    recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48)
+    recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(250, -14), bell=(1200, 8, 4)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
 
 def intro():

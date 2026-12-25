@@ -180,7 +180,8 @@
         "item": "machete"
       }
     ],
-    "wait": 50,
+    "wait": 4000,
+    "capture": "on_expect",
     "expect": {
       "pose": "bamboo_chop_up"
     },
@@ -268,6 +269,55 @@
       ]
     },
     "clicks": true
+  },
+  {
+    "name": "fig-climbing",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fig_tree",
+        "verb": "move"
+      }
+    ],
+    "wait": 1200,
+    "film": {
+      "every": 0.5,
+      "max": 3
+    }
+  },
+  {
+    "name": "fig-climbing-down",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "set_view",
+        "view": "canopy"
+      },
+      {
+        "type": "set_flag",
+        "flag": "up_fig",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "back"
+      }
+    ],
+    "wait": 300,
+    "film": {
+      "every": 0.5,
+      "max": 3
+    }
   },
   {
     "name": "fig-chop-liana",
@@ -396,7 +446,8 @@
     "wait": 1600,
     "expect": {
       "visible": [
-        "nest_cut"
+        "nest_cut",
+        "nest_crumbs"
       ],
       "pose": "termite_nest_kneel"
     },

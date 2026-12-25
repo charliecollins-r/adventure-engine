@@ -1948,6 +1948,71 @@
   }
  },
  {
+  "name": "win-marsh-crawl",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 15000,
+  "expect": {
+   "line": "I crawl out of the outfall pipe",
+   "visible": [
+    "gus_emerge"
+   ],
+   "hidden": [
+    "gus_king"
+   ]
+  },
+  "capture": "on_expect"
+ },
+ {
   "name": "win-marsh",
   "effects": [
    {
@@ -2000,17 +2065,85 @@
     "verb": "move"
    }
   ],
-  "wait": 20000,
+  "wait": 60000,
   "expect": {
-   "line": "I find the bread king in my pocket",
+   "line": "I find the bread king",
    "visible": [
-    "gus_wade"
+    "gus_king"
    ],
-   "frames": {
-    "gus_wade": 1
-   }
+   "hidden": [
+    "gus_emerge"
+   ]
   },
   "capture": "on_expect"
+ },
+ {
+  "name": "win-marsh-film",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   },
+   {
+    "type": "set_state",
+    "object": "left_gate",
+    "state": "open"
+   },
+   {
+    "type": "show_object",
+    "object": "gate_open"
+   },
+   {
+    "type": "add_item",
+    "item": "white_king"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_gate",
+    "verb": "move"
+   }
+  ],
+  "wait": 0,
+  "expect": {
+   "game_over": "win",
+   "reason": "I walked out of the Hole",
+   "frames": {
+    "gus_king": 2
+   }
+  },
+  "film": {
+   "every": 1,
+   "max": 60
+  },
+  "until_end_card": true,
+  "score_ok": true
  },
  {
   "name": "win-end-card",

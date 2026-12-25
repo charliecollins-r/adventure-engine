@@ -1,0 +1,39 @@
+{
+  "file": "sprites/ida_spin.png",
+  "frame_width": 118,
+  "frame_height": 104,
+  "columns": 5,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          56,
+          24
+        ],
+        [
+          58,
+          20
+        ],
+        [
+          61,
+          21
+        ],
+        [
+          60,
+          20
+        ],
+        [
+          56,
+          21
+        ]
+      ]
+    ]
+  }
+}

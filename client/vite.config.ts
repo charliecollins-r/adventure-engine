@@ -83,9 +83,17 @@ function serveAdventures(): Plugin {
   }
 }
 
-export default defineConfig({
+/**
+ * `vite build --mode pages` (npm run build:pages) is the GitHub Pages build (.github/workflows/pages.yml): served under
+ * /adventure-engine/ (PAGES_BASE overrides it), and public/ is NOT copied (its adventures symlink is the whole
+ * 1.5 GB adventures folder): tools/stage-pages.mjs copies the menu, the guides and each shipped adventure's packed files.
+ * Every other mode (the dev server, the desktop app's build) is served at the root as before.
+ */
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? (process.env.PAGES_BASE || '/adventure-engine/').replace(/\/*$/, '/') : '/',
   plugins: [react(), serveAdventures(), editorSave()],
   server: {
     port: 5173,
   },
-})
+  build: mode === 'pages' ? { copyPublicDir: false } : {},
+}))

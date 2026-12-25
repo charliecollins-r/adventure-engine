@@ -20,27 +20,27 @@
     "columns": 1,
     "anchor": [
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ],
       [
-        37,
+        39,
         22
       ]
     ]
@@ -128,6 +128,253 @@
   },
   "keeper_grip": {
     "file": "sprites/keeper_grip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_in": {
+    "file": "sprites/keeper_reach_in_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_in_scissors": {
+    "file": "sprites/keeper_reach_in_scissors_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_in_wick": {
+    "file": "sprites/keeper_reach_in_wick_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_low": {
+    "file": "sprites/keeper_reach_low_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_low_kipper": {
+    "file": "sprites/keeper_reach_low_kipper_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_low_matches": {
+    "file": "sprites/keeper_reach_low_matches_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_low_dry": {
+    "file": "sprites/keeper_reach_low_dry_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        54,
+        22
+      ]
+    ]
+  },
+  "keeper_pour_in": {
+    "file": "sprites/keeper_pour_in_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_up": {
+    "file": "sprites/keeper_reach_up_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_in_match": {
+    "file": "sprites/keeper_reach_in_match_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        58,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_kipper": {
+    "file": "sprites/keeper_reach_kipper_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_scissors": {
+    "file": "sprites/keeper_reach_scissors_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_hook": {
+    "file": "sprites/keeper_reach_hook_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_reach_twine": {
+    "file": "sprites/keeper_reach_twine_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_shut": {
+    "file": "sprites/keeper_book_shut_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_open": {
+    "file": "sprites/keeper_book_open_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_flick": {
+    "file": "sprites/keeper_book_flick_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_snip": {
+    "file": "sprites/keeper_book_snip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        37,
+        22
+      ]
+    ]
+  },
+  "keeper_book_key": {
+    "file": "sprites/keeper_book_key_mouth.png",
     "frame_width": 2,
     "frame_height": 2,
     "shapes": 3,

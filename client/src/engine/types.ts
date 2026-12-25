@@ -816,11 +816,17 @@ export interface View {
   talk_range?: number | false;
   /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
   quick_exit?: boolean;
+  /** Full screen: `"folded"` folds the item tray to its tab while the player is in this view, and pins it open again
+   *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
+   *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
+  items_tray?: 'folded';
   /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
   /** Full screen: where this view's subtitle band sits: "top" keeps every line at the top of the picture here (a room
-   *  whose floor holds what the player reads, like a pickup at the foot of the frame); "bottom" or unset: as usual. */
+   *  whose floor holds what the player reads, like a pickup at the foot of the frame); "bottom" keeps it at the foot
+   *  even while setting.subtitle_avoid would lift it for the hero, a line's portrait too (a room whose top holds
+   *  what the player watches: Blackmarsh's yard camera); only a line's own message.position moves it; unset: as usual. */
   subtitle_position?: 'top' | 'bottom';
   /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
   /** A camera move the first time the player enters this view: the picture starts zoomed in on `focus` (960x720) and
@@ -1070,6 +1076,13 @@ export interface Effect {
   /** set_view: where the character appears in the new view (walking views). start_hiding: where he stands while
    *  hidden, so he gets up from there (lying in a bunk: the spot beside it). */
   at?: StandPoint;
+  /** show_object: true puts the object at the hero's feet as it shows (a sprite's bottom-centre feet; a plain hotspot's
+   *  box centred on them, its foot there): the boots she unclips left on the sand where she stood. Where he stands is
+   *  presentation (the soft-lock search and co-op's state check don't read object positions), so it never changes
+   *  what a player can do; with no position yet (he hasn't walked) the view's own character spot. */
+  at_hero?: boolean;
+  /** show_object with at_hero: [dx, dy] added to his feet, in 960x720 (the boots a step behind him). */
+  hero_offset?: [number, number];
   /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
   walk_in?: boolean;
   /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. move_object: the

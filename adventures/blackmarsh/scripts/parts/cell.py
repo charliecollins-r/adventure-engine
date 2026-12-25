@@ -144,7 +144,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
             # seen before the cuffs)
             STEP_(1.4, SHOW("kroll_face"), *torch_walks(KROLL_GLARE, 1.0), sound="kroll_round"),
             STEP_(1.0, CUE("shake"), sound="door_bang"),
-            STEP_(1.6, sound="cuffs", set_="caught"), facing="right")], [F("kroll_jab_warned")]),
+            STEP_(1.6, sound="cuffs", set_="surrender"), facing="right")], [F("kroll_jab_warned")]),
     ]), [NIGHT]),
     I("hand", [KNOCK("right", "door_bang", times=3), M("I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.")], [NIGHT]),
     I("hand", M("Nobody's opening that door again till the morning count."), [F("went_out")]),
@@ -165,7 +165,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     I("use_item", M("There's nobody at the window to take them. Mornings, the guards come by."), item="stamp_book"),
     *[I("use_item", M("Shoes's radio goes back to Shoes, through the slot, when he brings breakfast. Mornings."), item=x) for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
     *SAW_THE_DOOR,
-], walk_to=AT_DOOR))
+], walk_to=AT_DOOR, walk_to_variants=PAY_STAND))
 
 # The window's Look says who is in it: whoever's face is shown now (object_visible), first match; with no face in it,
 # the plain tier. Shoes's face goes away whenever a guard takes the glass (at_window, kroll_at_window, bribe, the yard
@@ -180,7 +180,7 @@ add(obj("door_window", "Door Window", "A narrow pane of wired glass.", 816, 141,
     I("hand", M("Wired glass. You could hit it with a chair for a week. You'd need a week, and a chair.")),
     I("talk", M("I fog the glass and draw a little sun in it. Morale.")),
     *copy.deepcopy(SAW_THE_DOOR),
-]))
+], walk_to_variants=PAY_STAND))
 
 add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food cart.", 835, 288, 10, 123, [
     # one-time mornings: his radio went to Ruiz; the morning after the sock
@@ -216,7 +216,7 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
     I("hand", M("I wave. He waves back with a ladle.", sfx="pipe_knock")),   # his ladle taps the glass
-], visible=True, color=PERSON, sprite=face_sp("face_shoes", 10, hit_min=60, **mouth("face_shoes", "Shoes")), walk_to=AT_DOOR,
+], visible=True, color=PERSON, sprite=face_sp("face_shoes", 10, hit_min=60, **mouth("face_shoes", "Shoes")), walk_to=AT_DOOR, walk_to_variants=PAY_STAND,
     visible_when=[NOT_PAY_DUE]))   # Dunleavy's face takes the window while he's due to be paid (dunleavy_waiting)
 
 # the slot sits in the middle of the door: at the hours the door opens, a Hand on it is a knock on the door
@@ -230,25 +230,36 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
     I("use_item", shoes_return(), [MORNING, NOT_OUT, SHOWN("shoes_face")], item="fixed_radio"),   # only while he's at the glass
     I("use_item", M("Shoes is the man to give that to, and he only comes by with breakfast."), item="fixed_radio"),
     *copy.deepcopy(SAW_THE_DOOR),
-], walk_to=AT_DOOR))
+], walk_to=AT_DOOR, walk_to_variants=PAY_STAND))
 
 # The open slot's picture (build_props.py food_slot_open) takes no clicks: the tray's own hotspot is only the painted tray
 # at the bottom of the opening, so a click on it walks him to the door, side-on to the slot (owner: never his back to
 # us, never up by the toilet). Shown exactly while the tray is (visible_with).
 add(obj("tray_slot", "Food Slot", "The food slot, open.", 796, 464, 152, 115, [],
         color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none", pass_through=True), visible_with="tray"))
-TRAY_SPOT = take_spot("take", (772, 430), "right")   # his hand on the tray on the open slot
+# his hand on the tray's near half, so he stands right of the bowl (polish round 2: from (684, 597) his seat was over
+# the toilet as he reached, as if he sat on it to take breakfast)
+TRAY_SPOT = take_spot("take", (830, 450), "right")
+TRAY_KEEP = "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."
+TRAY_AGAIN = "Oatmeal again. I eat it. The tray goes back through the slot."
+def eat_for(line):
+    """The spork to his lips and down again, facing us, for the rest of `line` after the reach (build_reactions.py eat)."""
+    return {"type": "play_pose", "facing": "down", "steps": [{"sprite_set": "eat", "seconds": 1.0} for _ in range(max(1, reaches_for(line) - 1))]}
 add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 384, 140, 64, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
     # he eats at the slot side-on, facing it, then turns to face us as he talks (owner: never his back to us)
     # the tray taken off the slot in his hands (the panel's round 24: told over him standing idle), then the line
-    I("hand", [SEQ(BEAT_([M("I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."),
-                          REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray"))]),
+    # then eaten where he stands, the spork to his lips for the rest of the line (polish round 4: he ate it idle)
+    I("hand", [SEQ(BEAT_([M(TRAY_KEEP),
+                          REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray"),
+                                then=[eat_for(TRAY_KEEP)])]),
                    BEAT_(FACE_US, wait=1.0))], [NF("tray_kept")]),
-    I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), HIDE("tray"))]),
+    I("hand", [SEQ(BEAT_([M(TRAY_AGAIN, sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), HIDE("tray"), then=[eat_for(TRAY_AGAIN)])]),
                    BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
-], state="full", color=ITEMC, walk_to=AT_DOOR))
+# walk_to is the reach spot itself (Dec 24 2026, the owner: he walked to the door spot, then up and left to reach it,
+# "looks jank"): the approach ends where the reach starts, so REACH's own walk is nothing
+], state="full", color=ITEMC, walk_to=TRAY_SPOT))
 # Shoes himself through the open slot (build_props.py shoes_in_slot): his shirt tail, belt and trousers fill the opening
 # while his face is at the window, while the slot is open with breakfast in it (visible_with, visible_when).
 add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 832, 466.7, 36, 70, [
@@ -273,14 +284,14 @@ add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 77
     I("look", M("Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one.")),
     I("hand", M("I slide my fingers under. Cold concrete and somebody's lost button.")),
     I("talk", M("I whisper under the door. A cockroach leaves, offended.")),
-    *[I("use_item", one_hero_pose("gus_crouch", 3) + send_order(), [HAS("order_kite")], item=line) for line in LINES],
-    *[I("use_item", one_hero_pose("gus_crouch", 3) + [M("I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.", sfx="slot_clank"),
-                                             ADD("kite"), SF("kite_received")], [F("met_preacher"), NF("kite_received")], item=line) for line in LINES],
+    *[I("use_item", send_order(), [HAS("order_kite")], item=line) for line in LINES],
+    *[I("use_item", held_pose("gus_crouch", M("I slide the line under the door and flick it toward D-13. A pause. Three tugs. I reel in, slow, and a folded paper triangle comes in on the pawn. A kite.", sfx="slot_clank"),
+                              now=[SF("kite_received")], late=[ADD("kite")]), [F("met_preacher"), NF("kite_received")], item=line) for line in LINES],
     *[i for line in LINES for i in (
         I("use_item", M("Preacher's got my order. The rest happens in the yard."), [F("order_sent")], item=line),
         I("use_item", M("I flick the line out. Nothing comes back. Preacher's got nothing more to say until I've done my part."), [F("met_preacher")], item=line))],
     *[I("use_item", M("I flick the line out under the door. It comes back with lint and nothing else. Out there, they don't know to tie anything on. Yet."), item=line) for line in LINES],
-    I("use_item", one_hero_pose("gus_crouch", 3) + send_order(), [ANY(HAS("fishing_line"), HAS("hook_line"))], item="order_kite"),
+    I("use_item", send_order(), [ANY(HAS("fishing_line"), HAS("hook_line"))], item="order_kite"),
     I("use_item", M("Sending it needs a line to carry it. I'll tie it on and flick it under."), item="order_kite"),
     I("use_item", M("A thread alone just lies there. It needs a weight to travel."), item="blanket_thread"),
     I("use_item", M("Send his own kite back? He wrote it. My job is to read it, and then answer."), item="kite"),
@@ -322,6 +333,12 @@ BUNK_IN_PLACE = [I("hand", DLG(MIRROR_PROMPT, bunk_night_choices(lying=True)), [
 PAWN_SPOT = take_spot("take_up_fist", (481, 291), "up")                 # the pawn on the shelf's board
 ROLL_SPOT = take_spot("take_up_fist", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
 PASTE_SPOT = take_spot("take_up_fist", (621, 324), "up")                # the tube on the sink's rim
+# the request pad on the shelf: he writes standing under it, between the grille and the bowl (take_spot's hand point
+# put him on the night's open grille hole)
+FORM_SPOT = (548, 650, "up")
+# a step back from the sink: at PASTE_SPOT, turned to us, the shelf's roll sat on his head like a hat (panel polish
+# round 1); here his head clears the shelf's things by about 4 game pixels
+SINK_STAND = (PASTE_SPOT[0], PASTE_SPOT[1] + 12, "up")
 THREAD_AT = (279, 544)                                             # the loose thread, off the folded blanket's end
 THREAD_SPOT = take_spot("take", (THREAD_AT[0], THREAD_AT[1] - 16), "left")
 DUMMY_SPOT = take_spot("take", (300, 470), "left")                 # the dummy's shoulder under the blanket
@@ -345,7 +362,9 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("look", M("The bunk, with a lumpy someone asleep under the blanket. He looks peaceful. He looks like me, if I was made of soap."), [ST("bunk", "dummy")]),
     I("look", M("My bunk, striped by the floodlight. Sleep is the only thing in here that makes time go faster.")),
     # day
-    I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT]),
+    # in place: Kroll's call comes where he stands, and walk_out walks him to the door from there (panel polish round 1:
+    # he walked to the bunk first, then back across the cell)
+    I("hand", forced_shower(), [MORNING, SHOWER_DAY, NOT_OUT], in_place=True),
     # the first step-down day the bunk can't skip the evening (the owner, Dec 15 2026: he slept through day after day
     # and Dunleavy never came): sleep runs the day out to evening chow, he gets up, and the chow_call event takes him
     I("hand", DLG("The bunk. Lie down now and the day's gone, right up to evening chow.", [
@@ -384,9 +403,16 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("hand", DLG(MIRROR_PROMPT, bunk_night_choices()), MIRROR_ON),
     I("hand", DLG(NIGHT_PROMPT, bunk_night_choices())),
     I("talk", M("\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all.")),
-    I("use_item", [M("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."), REM("spork"), ADD("bent_spork")], item="spork"),
-    I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me."),
-                   REACH(DUMMY_SPOT, "take", REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3), times=2)], [INV("cell_night")], item="dummy_head"),
+    # straight to the reach spot from wherever he stands (in_place: the bunk's walk_to is for lying down, and walking
+    # there first made a walk-then-shuffle; the walk shuffle lint); lying in it, he gets up first as before
+    {**bend_spork("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
+                  spot=take_spot("take", (300, 556), "left")), "when": [{"type": "not_hiding"}], "in_place": True},   # his hands at the frame's front lip, by the blanket's end
+    bend_spork("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint.",
+               spot=take_spot("take", (300, 556), "left")),
+    *[I("use_item", TAKE_SAID("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me.",
+                              "take", "left", REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3), spot=DUMMY_SPOT),
+        [INV("cell_night"), *([{"type": "not_hiding"}] if up else [])], item="dummy_head", **({"in_place": True} if up else {}))
+      for up in (True, False)],   # standing: straight to the bunk's side in one walk (in_place); lying in it: up first
     I("use_item", M("In daylight Kroll would spot that in one look. It waits for lights out."), item="dummy_head"),
     I("use_item", M("Halfway there. A bald paper head in a bunk looks less like a sleeping man and more like a crime scene. It needs hair."), item="blank_head"),
 ], state="empty", walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
@@ -401,15 +427,17 @@ add(obj("blanket", "Wool Blanket", "A gray state-issue blanket, folded at the fo
     *kit.answers_like([
         *copy.deepcopy(BUNK_IN_PLACE),
         I("look", M("Gray wool, scratchy enough to sand furniture with. The hem's coming loose.")),
-        I("hand", [M("I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch."), TAKE("take", "left", ADD("blanket_thread"), SF("thread_taken"))], [NF("thread_taken")]),
+        # pulled for as long as the line (polish round 4: one 0.8 s reach, then "And pull. And pull." over him idle)
+        I("hand", TAKE_SAID("I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch.",
+                            "take", "left", ADD("blanket_thread"), SF("thread_taken")), [NF("thread_taken")]),
     ], [i for i in the("bunk")["interactions"] if i["verb"] == "hand"]),    # then it's the bunk: sleep, hide, the dummy (no copy its own answers shadow)
     I("talk", M("\"You and me, blanket. Sixty days.\"", speaker="Gus")),
 ], walk_to=THREAD_SPOT))
 
 add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400, 110, 50, [
     I("look", M("A sheet, thin as the excuses in my file.")),
-    I("hand", [M("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask."),
-               REACH(DUMMY_SPOT, "take", ADD("sheet_strip"), SF("strip_taken"), times=2, sound="paper_tear")], [NF("strip_taken")]),
+    I("hand", TAKE_SAID("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.",
+                        "take", "left", ADD("sheet_strip"), SF("strip_taken"), sound="paper_tear", spot=DUMMY_SPOT), [NF("strip_taken")]),
     I("hand", M("One strip's plenty. Any more and I'm sleeping on a mattress cover and a prayer.")),
     I("talk", M("I am not talking to a sheet. Yet.")),
     *[I("use_item", M("Saw my own sheet? The stitching's already gone along the edge. My hands will do."), item=x) for x in ("hacksaw_blade", "wrapped_blade")],
@@ -509,7 +537,7 @@ add(obj("chess_set", "Bread Chess Set", "A chess set molded out of bread.", 464,
     I("look", M("A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time."), [NF("pawn_taken")]),
     I("look", M("Thirty-one pieces now. The white side will have to manage.")),
     # the reach with his back to us, then the line turned to us (the independent panel's round 27: pose mouth)
-    I("hand", [TAKE("take_up", "up", ADD("bread_pawn"), SF("pawn_taken"), then=[M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.")])], [NF("pawn_taken")]),
+    I("hand", [TAKE("take_up", "up", ADD("bread_pawn"), SF("pawn_taken"), times=2, then=[M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.")])], [NF("pawn_taken")]),
     I("hand", M("I play a move against myself. I lose.")),
     I("talk", [M("\"Pawn to king four.\"", speaker="Gus"), M("\"...knight... bishop three...\"", speaker="Preacher")]),
 ], walk_to=PAWN_SPOT))
@@ -555,9 +583,13 @@ def form_menu(done=frozenset()):
                           [DLG("In the Good Book's numbers, I write:", order_choice(lambda now: written("order", now)))],
                           [F("kite_read"), NF("order_sent"), NHAS("order_kite")]))
     if "stepdown" not in done:
+        # polish round 3: said standing at the shelf; he takes it to the door and slides it under, crouched at the gap
         choices.append(CH("On the front: OTHER. \"Request step-down program. Evening chow.\"", written("stepdown", [
             M("I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.", sfx="slot_clank"),
-            SF("chow_privilege", "pending")]), [F("chow_privilege", "false")]))
+            SF("chow_privilege", "pending"),
+            {"type": "traverse", "from_here": True, "path": [list(GAP_CROUCH)], "sprite_set": "walk", "facing": "right",
+             "then": one_hero_pose("gus_crouch", 2.4, [dict(FACE_US)])}]),
+            [F("chow_privilege", "false")]))
     if "letter" not in done:
         choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
                           M("I read it twice. Three lines. Two years and one night.")), [F("sock_got"), NF("letter_written")]))
@@ -573,11 +605,13 @@ add(obj("request_form", "Request Form", "A pad of inmate request forms.", 526, 2
     I("hand", M("I'd need something to write with.")),
     I("talk", M("\"Dear Warden. Please.\" That's as far as anyone gets.")),
     I("use_item", form_menu(), item="pencil_stub"),
-], color=ITEMC))
+# under the pad, where the pencil's Use writes on it (polish round 3: with no walk_to the Look stopped at the sink and
+# the Use then walked him on to the shelf's middle, a walk and a shuffle; LOOK_RANGE keeps the Look's stop here too)
+], color=ITEMC, walk_to=FORM_SPOT))
 shelf_art("request_form", "shelf_form", 9, 11, 541, SHELF_TOP)
 
 add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk.", 42, 242, 315, 77, [
-    bend_spork("I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw."),
+    bend_spork("I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw.", facing="up", set_="take_up"),
     I("look", M("A second steel shelf over the bunk, for the cellmate they promised and never sent. It holds dust and a view of the ceiling.")),
     I("hand", M("Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.")),
     I("talk", M("\"Nice to have the place to myself.\" Nobody argues.")),
@@ -595,7 +629,8 @@ add(obj("toothpaste_tube", "Toothpaste", "A squeezed tube of toothpaste.", 605, 
     I("look", M("A flattened tube of prison toothpaste. Gritty. Used for teeth, sticking posters up and, in an emergency, everything else.")),
     # the reach first, then the line turned to us (the independent panel's round 25: said with his back turned)
     I("hand", [TAKE("take_up", "up", ADD("toothpaste"), HIDE("toothpaste_tube"), HIDE("toothpaste_tube_art"),
-                    then=[M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.")])]),
+                    then=[{"type": "traverse", "path": [list(SINK_STAND[:2])], "sprite_set": "walk", "facing": "up",
+                           "then": [M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.")]}])]),
     I("talk", M("\"Minty.\" Barely.")),
 ], color=ITEMC, walk_to=PASTE_SPOT))
 shelf_art("toothpaste_tube", "shelf_toothpaste", 9, 6, 621, 331)
@@ -611,11 +646,24 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("look", M("Two bolts cut, two still holding. Pushed square, it looks untouched from the door."), [ST("vent_grille", "half")]),
     I("look", M("The grille sits in its hole, cut clean through. From the door it looks bolted. From here it looks like a door."), [ST("vent_grille", "cut")]),
     I("look", M("A black square into the crawlspace. The 2 a.m. count shines a light on every bunk; whoever's in mine had better look asleep."), [ST("vent_grille", "open")]),
-    I("hand", [M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."), SF("grille_known")], [ST("vent_grille", "bolted")]),
+    # polish round 3 (told from 70 px away, standing idle): he kneels at its left end, his fingers on the mortar
+    # (gus_kneel_grille, art.py) for the line, then gets up facing us
+    I("hand", [{"type": "traverse", "from_here": True, "path": [list(GRILLE_FEEL[:2])], "sprite_set": "walk", "facing": "right",
+                "then": held_pose("gus_kneel_grille", M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."),
+                                  now=[SF("grille_known")], late=[dict(FACE_US)])}], [ST("vent_grille", "bolted")], in_place=True),
     I("hand", M("It shifts on two cut bolts and stops dead on the other two."), [ST("vent_grille", "half")]),
     I("hand", M("Kroll walks past every ten minutes in daylight. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
-    I("hand", [POSE_AT("gus_lift", 1.2, 1, SS("vent_grille", "open"), SHOW("grille_hole"),   # his back to us: the line after
-                       then=[M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.")])], [ST("vent_grille", "cut")]),
+    # the lift seen (polish round 4: the kneel cut to idle with the grille already at the wall): his hands on it, then
+    # the grille up out of its hole in his hands (behind him), then leant on the wall with a clunk; then a step back
+    # off the hole, so the black of it never shows between his arms and his sides, and his line, turned to us
+    I("hand", [{"type": "play_pose", "steps": [
+        {"object": "gus_lift", "seconds": 0.9},
+        {"object": "gus_lift", "seconds": 1.0, "effects": [SHOW("grille_hole_only"), SHOW("grille_held")], "sound": "slot_clank"},
+        {"object": "gus_lift", "seconds": 0.5, "effects": [HIDE("grille_held"), HIDE("grille_hole_only"), SS("vent_grille", "open"),
+                                                           SHOW("grille_hole")], "sound": "door_clunk"}],
+        "then": [{"type": "traverse", "path": [list(OFF_HOLE[:2])], "sprite_set": "walk", "facing": OFF_HOLE[2],
+                  "then": [M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.")]}]}],
+      [ST("vent_grille", "cut")]),
     *into_the_wall(["hand", "move"], [ST("vent_grille", "open")]),
     I("move", M("Not with Kroll strolling past. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
     I("move", M("It's cut. I need to lift it out first."), [ST("vent_grille", "cut")]),
@@ -633,7 +681,8 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
               after_voice=True, wait=0.5),
         BEAT_(HIDE("gus_saw"), dict(STOP_HIDING), *kroll_torch(), after_voice=True, wait=1.2),
         in_view=False)], [ST("vent_grille", "bolted"), F("cover")], item="wrapped_blade"),
-    I("use_item", one_hero_pose("gus_saw", 4.5) + [
+    # polish round 3: up from the saw he turned to us (he stood on with his back to us)
+    I("use_item", one_hero_pose("gus_saw", 4.5, [dict(FACE_US)]) + [
         M("Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.", sfx="flush"), SOUND("saw_rasp"),
         SS("vent_grille", "cut"), SCORE("grille_cut", 2)], [ST("vent_grille", "half"), F("cover")], item="wrapped_blade"),
     # one warning, then the death: the saw rings without Preacher's cover
@@ -646,17 +695,23 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
                          # pushes in on the window as his face fills it, then his torch walks across the floor onto Gus
                          # round 26: the slit read as a slit even pushed in; the slot bangs open and his face fills it
                          STEP_(1.4, SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6), CUE("red_pulse"), sound="slot_clank"),
-                         STEP_(1.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
+                         STEP_(1.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="surrender")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
 ], state="bolted", walk_to=AT_GRILLE))
 
+# the lift's two beats (build_deeds.py grille_parts): the hole alone, and the grille raised in his hands behind him
+add(obj("grille_hole_only", "", "", 519, 597.3, 222, 107, [], visible=False, layer="floor",
+        sprite=sp("grille_hole_only", 444, 284, scale=0.5, filter="none", pass_through=True)))
+add(obj("grille_held", "", "", 458, 519, 88, 116, [], visible=False, layer="floor",
+        sprite=sp("grille_held", 176, 232, scale=0.5, filter="none", pass_through=True)))
 add(obj("grille_hole", "Hole in the Wall", "A black square into the crawlspace.", 519, 597.3, 222, 107, [
     I("look", M("A black square into the crawlspace. Cold air, the smell of the river, and the pipes ticking.")),
     *into_the_wall(["hand", "move"]),
     I("talk", M("\"Anybody down there?\" Just the river, very far off.")),
-], visible=False, color=NAV, sprite=sp("grille_open", 444, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE))
+], visible=False, color=NAV, sprite=sp("grille_open", 444, 284, scale=0.5, filter="none"), walk_to=AT_GRILLE,
+   layer="floor"))   # the hole is in the back wall: never drawn over him at the shelf (panel polish round 1)
 
 # the "thirty-one years" refrain is kept for the name and the win (the panel's round 11): elsewhere, other words
 GOODBYE_PROMPT = "A lifetime on the other end of that pipe. I owe him more than a goodbye."
@@ -668,7 +723,7 @@ def goodbye_choices():
     Director asked for one (GOODBYE_HOLD), and he gets up only after "Tell the river I said hello." has hung there.
     One hand-built sequence per answer (kit.CH: no automatic talk), so chain_all leaves its timing alone; the lines
     keep their recorded takes (attached by exact text)."""
-    up = [HIDE("gus_kneel_talk"), STOP_HIDING]
+    up = [HIDE("gus_kneel_talk"), STOP_HIDING, STEP_OFF_BOWL]
     def said(label, deeds, *steps):
         beats = [BEAT_(M(label, speaker="Gus"), *deeds)]
         for line, wait, sound in steps:
@@ -699,18 +754,24 @@ def goodbye_choices():
 
 PIPE_QUIET = 20   # seconds after Preacher's first pipe scene before Dunleavy's yard call may come (the panel's round 11)
 
+# Up from a kneel at the bowl, he steps back and left of it, facing us (polish round 2: stood up where he knelt, his
+# figure overlapped the bowl, as if he sat on it)
+OFF_BOWL = (572, 664, "down")
+STEP_OFF_BOWL = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
+
+
 def stand_up(choice):
     """A dialogue answer that ends the kneeling-at-the-bowl pose."""
-    choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING] + choice["then"]
+    choice["then"] = [HIDE("gus_kneel_talk"), STOP_HIDING, STEP_OFF_BOWL] + choice["then"]
     return choice
 
 add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 604, 370, 94, 202, [
     bend_spork("I lever it against the steel rim. The rim doesn't give. The spork does: folded flat, stiff as a screwdriver."),
     # the stash: behind the bowl, where the pipe goes into the wall (Kroll looks in toilets, not behind them)
     I("use_item", [M("I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them."),
-                   POSE_AT("gus_kneel_reach", 1.5, 1, REM("steel_mirror"), SF("mirror_stashed"))], item="steel_mirror"),
+                   POSE_AT("gus_kneel_reach", 3.4, 1, REM("steel_mirror"), SF("mirror_stashed"), then=[STEP_OFF_BOWL])], item="steel_mirror"),
     I("hand", [M("I fish the mirror out from behind the bowl. Damp, but it still throws the light."),
-               POSE_AT("gus_kneel_reach", 1.5, 1, ADD("steel_mirror"), SF("mirror_stashed", "false"))], [F("mirror_stashed")]),
+               POSE_AT("gus_kneel_reach", 3.0, 1, ADD("steel_mirror"), SF("mirror_stashed", "false"), then=[STEP_OFF_BOWL])], [F("mirror_stashed")]),
     *[I("use_item", M("Drop Shoes's radio in a toilet? He'd never forgive me. Neither would the radio."), item=x) for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
     I("use_item", M("Not down the pipe. Preacher can mail it, but it goes to him on the line, under the door."), item="danny_letter"),
     I("look", M("A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."), [ST("toilet", "full")]),
@@ -731,7 +792,9 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         SF("met_preacher"), SCORE("met_preacher", 1)], [ST("toilet", "dry"), NF("met_preacher")]),
     # Gus kneels at the bowl for the whole conversation (the goodbye answer, added last, never had the stand-up)
     # The goodbye ("Grille's off") keeps him kneeling: its answers get him up themselves, after the last line (round 20)
-    I("talk", [*hero_pose("gus_kneel_talk"), DLG("\"Go on, son.\"", [
+    # kneeling for the whole conversation (panel polish round 1: he stood up between questions, at night back by the
+    # bunk): a returning conversation, on his knees at the bowl's own spot, up only on "That's all for now."
+    I("talk", [{**START_HIDING, "object": "gus_kneel_talk", "at": {"x": 590, "y": 612, "facing": "right"}}, SHOW("gus_kneel_talk"), DLG("\"Go on, son.\"", [
         CH("Grille's off, Preacher.", [
             pause_before(M("\"Then what are you still doing talking to a toilet, son?\""), 1.6, "cough_pipe"),
             SF("goodbye_said"),
@@ -745,7 +808,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
                     DLG(GOODBYE_PROMPT, goodbye_choices())],
                    [NF("chow_left", "3"), NF("thanks_passed")]),
                 *goodbye_choices()])], [ANY(ST("vent_grille", "cut"), ST("vent_grille", "open")), NF("goodbye_said")]),
-        *map(stand_up, [
+        *[
         # two choices with the same words, one talk each (a talk's branch says one voiced line at most): the first
         # time he asks, the white king too
         CH("Cover me tonight. I'm cutting the grille.", [
@@ -792,9 +855,10 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         CH("Who's Birdie?", [M("\"My sister's boy. Six when they put me in. Flies his little machine like it's a kite now. Patient boy.\"")], [F("order_sent")]),
         CH("Why help me?", [M("\"I'm too old to crawl and too stubborn to die in here without winning something.\""),
             M("\"Birdie's flying machines over prison walls for his old uncle. Least I can do is give him somebody worth flying for.\"")]),
-        CH("That's all for now.", [M("\"Go with God, and go quiet.\"")]),
-    ])])], [ST("toilet", "dry")]),
-    I("use_item", one_hero_pose("gus_kneel_bail", 3.2) + [M("I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."), SS("toilet", "dry"), SCORE("bail", 1)],
+        stand_up(CH("That's all for now.", [M("\"Go with God, and go quiet.\"")], leave=True)),
+    ]], return_=True)], [ST("toilet", "dry")]),
+    I("use_item", held_pose("gus_kneel_bail", M("I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."),
+                            now=[SS("toilet", "dry"), SCORE("bail", 1)], late=[STEP_OFF_BOWL]),
       [ST("toilet", "full")], item="styrofoam_cup"),
     I("use_item", M("It's already dry."), item="styrofoam_cup"),
     I("use_item", M("I am not flushing my only roll of toilet paper. It has a destiny."), item="toilet_paper"),
@@ -802,11 +866,12 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("use_item", M("\"That's my own hand. You've got the Good Book. Count.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="kite"),
     I("use_item", M("\"Where does any book start, Mulvaney? Count from there.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="reply_kite"),
     I("use_item", M("\"Not yet. Hold it up when you're out.\"", speaker="Preacher"), [ST("toilet", "dry"), F("met_preacher")], item="white_king"),
-], state="full", walk_to=(590, 612, "right")))
+], state="full", walk_to=(590, 612, "right"),
+   talk_range=60))   # from the bunk at night he gets up and walks to the bowl before he kneels (panel polish round 1)
 
 add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604, 326, 74, 44, [
     I("use_item", M("The sink runs three seconds at a time. It's the bowl where the water's in the way."), item="styrofoam_cup"),
-    bend_spork("I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one."),
+    bend_spork("I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one.", facing="up", set_="take_up"),
     I("look", M("A push-button tap that runs for exactly three seconds, cold.")),
     I("hand", M("I splash my face. Three seconds of cold water. Today's highlight.")),
     I("talk", M("I gargle a hymn. Preacher gargles back."), [F("met_preacher")]),
@@ -815,7 +880,7 @@ add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604,
     I("use_item", [TAKE("take_up", "up", REM("toilet_paper"), ADD("wet_paper"), times=2,
                         then=[M("I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.")])], item="toilet_paper"),
     I("use_item", M("Wetting it again won't help. It needs something to bind it."), item="wet_paper"),
-], color="rgba(160,200,220,0.35)", walk_to=PASTE_SPOT))
+], color="rgba(160,200,220,0.35)", walk_to=SINK_STAND))
 
 add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the sink.", 611, 188, 62, 114, [
     I("look", M("Polished steel, not glass: glass is a weapon. My face looks back, blurry and tired. Somebody's going to have to look this tired in my bunk.")),
@@ -850,16 +915,35 @@ add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 6
     I("use_item", lights_out(DIE("Lights Out, Permanently", "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.")), item="spork"),
 ]))
 
+WALL_KNOCK_SPOT = (408, 556, "up")
+
+
+def WALL_KNOCK(*deed, then=()):
+    """Two raps of his raised left fist on the wall to D-13 (knock_left: the open hand going up, then the fist held),
+    the knock's sound on each rap and the deed on the first; `then` after it (his back is to us while it plays)."""
+    steps = [{"sprite_set": "knock_left", "seconds": 0.5},
+             {"sprite_set": "knock_left", "seconds": 0.35, "sound": "pipe_knock", "effects": list(deed)},
+             {"sprite_set": "knock_left", "seconds": 0.45, "sound": "pipe_knock"}]
+    pose = {"type": "play_pose", "facing": "up", "steps": steps}
+    if then:
+        pose["then"] = list(then)
+    return pose
+
+
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
-    # his knuckles on the wall by the bunk's head (round 24: the knock was told over him standing still)
-    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up", then=[M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
-    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up"), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
+    # his left fist up on the bricks above the bunk's head (round 24: the knock was told over him standing still;
+    # polish round 3: the hip-height side reach landed on the pillow, so it read as patting it)
+    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US, M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
+    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US]), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
-], color=NAV, walk_to=(390, 580, "up")))   # by the bunk's head, his knuckles on the wall left of the shelf (KNOCK_UP)
+# at the corner of the left and back walls on the floor's back edge, his back to us, so his raised left fist
+# (knock_left) meets the left wall's bricks above the bunk's head (panel polish round 1: facing up with his right hand,
+# he knocked the back wall; polish rounds 2-3: side-on at (410, 551) his knuckles landed on the pillow)
+], color=NAV, walk_to=WALL_KNOCK_SPOT))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
-CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach",
+CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach", "gus_kneel_grille",
              "gus_lie_back", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
@@ -959,7 +1043,7 @@ RADIO_LINE = "Down the tier, faint and tinny, a saxophone. Shoes's radio, workin
 # itself plays faint under Dunleavy's walk past the other cells (forced_chow)
 V["cell"]["on_enter"] = [IF([F("radio_returned"), NF("radio_heard"), *NO_CHOW_DUE], [SF("radio_heard"), DELAY(2.0, [M(RADIO_LINE, sfx="radio_sax")])])]
 V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
-    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole", "torch_spot", "kroll_slot"], hints=[
+    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole_only", "grille_held", "grille_hole", "torch_spot", "kroll_slot"], hints=[
     H("Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],

@@ -171,15 +171,24 @@ character = {
         # his own poses, played on him where he stands (play_pose sprite_set): the match held to the burner, the can
         # tipped into the font, braced against the gale, and the blast (thrown back, falling, down: held under the card)
         'strike': S('keeper_strike'), 'pour': S('keeper_pour'), 'gale': S('keeper_gale'),
+        # the fill at the lamp (polish round 4): the can on its side in his fists, its spout at the font's filler
+        'pour_in': S('keeper_pour_in'),
         'blast': S('keeper_blast'),
         # his hands forward at chin height (the strike frame without its match, build_clockwork.py): taking the hook
         # off its post, the twine off its nail, opening the tube's door and fishing in it; `wind` turns the crank
         'reach': S('keeper_reach'), 'grip': S('keeper_grip'), 'wind': S('keeper_wind'), 'fish_up': S('keeper_fish_up'),
+        # the reach fitted to each deed (polish round 2: one chest-high empty-handed reach stood in for ten): leant
+        # into the lens's door (`reach_in`), leant over the stove top (`reach_low`), and each with the thing he holds
+        **{f'reach_{v}': S(f'keeper_reach_{v}') for v in ('in', 'in_scissors', 'in_wick', 'low', 'low_kipper',
+                                                        'low_matches', 'low_dry', 'kipper', 'scissors', 'hook',
+                                                        'twine', 'in_match', 'up')},
         # fishing the crank up the weight tube: his hands over its open door with the twine into the dark, paying out
         # and drawing up hand over hand; then the crank hanging from his fist (round 21: the fishing was told)
         'fish': S('keeper_fish'), 'crank': S('keeper_crank'),
         # the green Instructions in his hands, shut then open (build_clockwork.py; round 19: he thumbed it empty-handed)
         'book': S('keeper_book'),
+        'book_shut': S('keeper_book_shut'), 'book_open': S('keeper_book_open'), 'book_flick': S('keeper_book_flick'),
+        'book_snip': S('keeper_book_snip'), 'book_key': S('keeper_book_key'),
         # the gallery's own idle: the gale in his coat and beard (the view's character set; walks use `walk`)
         'in_gale': S('keeper_in_gale', talk='talk', walk='walk'),
     },
@@ -206,16 +215,29 @@ def spot(target, kind, facing):
     """Where he kneels so his hands are at `target` (x, y in 960x720)."""
     dx, dy = REACH[kind]['hand_dx'], REACH[kind]['hand_dy']
     return (round(target[0] + (dx if facing == 'left' else -dx)), round(target[1] + dy))
-DISH_HANDS, TAP_HANDS, BOX_HANDS = U2(153, 207), U2(351, 205), U2(300, 180)
+# the wick box's hands on its lid's near edge (polish round 1: at x 600 his reaching hands stopped about 45 units short
+# of the box, and he pulled the wick out of the air)
+DISH_HANDS, TAP_HANDS, BOX_HANDS = U2(153, 207), U2(351, 205), U2(322.5, 180)
 CAN_HANDS = U2(247, 211)                          # the watch room: the can on the boards by the chimney crate
 DISH_SPOT = spot(DISH_HANDS, 'low', 'left')      # right of the dish, reaching down-left into it
 TAP_SPOT = spot(TAP_HANDS, 'low', 'right')       # in front of the wick box, reaching right to the tap
 BOX_SPOT = spot(BOX_HANDS, 'high', 'right')      # left of the wick box, reaching to its lid
 CAN_SPOT = spot(CAN_HANDS, 'low', 'right')       # left of the can, reaching down to it
-STEP_BACK = (470, 676)                           # where he stands back to: clear of the leap and the dish
-DEED_FRAME = 2                                    # the hands-down frame of every kneel sheet
-def kneel(id, at, sheet):
-    return prop(id, 'Amos kneeling', *at, S(sheet, pass_through=True), visible=False)
+STEP_BACK = (470, 676)                           # where he stands back to from the tap: clear of the box and notice
+CAT_SPOT = (496, 636)                            # where he talks to Commodore or holds a thing out to him: left of the
+                                                 # wick box, clear of the cat (polish round 4, the reviewer: from
+                                                 # BOX_SPOT he stood half over Commodore)
+CAT_STEP_BACK = (530, 680)                       # where he stands back to from the dish: right of the cat's leap,
+                                                 # which arcs over his head's height to the left of him (polish
+                                                 # round 1: at STEP_BACK the cat flew through his shoulders)
+# Polish round 1 (every kneel opened on a squat with his hands on his knees for a third of a second, which read as a
+# stumble): the stoop is one frame at 6 fps, the kneel held two, then the hands-down frame (the sheet's 2) fourth in the
+# sequence, where the deed lands (at_frame counts sequence frames at the sprite's rate)
+KNEEL_SEQ, KNEEL_FPS = [0, 1, 1, 2], 6
+DEED_FRAME = 3                                    # the hands-down frame of every kneel, as played
+def kneel(id, at, sheet, sequence=KNEEL_SEQ):
+    return prop(id, 'Amos kneeling', *at, S(sheet, pass_through=True, frame_rate=KNEEL_FPS, sequence=list(sequence)),
+                visible=False)
 def KNEEL(id, seconds, deed=(), then=(), sound=None):
     """He kneels in his place; `deed` lands as his hands come down (frame 2), `then` once he's up."""
     return play_pose(steps=[pose_step(id, seconds, sound=sound, effects=deed, at_frame=DEED_FRAME if deed else None)],
@@ -245,7 +267,9 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_f
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
-WINDOW_SPOT = (382, 636)        # right of the window, facing it: his reaching hands at its sill (round 24: the sash
+WINDOW_SPOT = (352, 636)        # polish round 4 (the reviewer: from x 382 his hands were in front of the wall below the
+                                # window's corner): left of the reading lamp, his raised hands (keeper_reach_up) on the
+                                # middle of the sash's foot. Before: right of the window, facing it (round 24: the sash
                                 # warning and death played on him; from (300, 630) under it he faced the wall), his
                                 # head left of the reading lamp
 READING_LAMP_SPOT = (486, 614)  # right of the reading lamp, on the floor's back edge: his reaching hands at its font
@@ -258,8 +282,12 @@ START_FACING = 'right'
 DOZE_AT = tuple(sheet('sprites/keeper_doze.png', root=R, at=True)[1].values())   # the chair (build_sprites.py:
                                 # his fingertips asleep on the tabletop by his letter, the chair at the table's end)
 RISE = (354, 612)               # where he stands up from the chair, on the floor's edge in front of its seat
-STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
+STOVE_FLANK = (306, 672)        # right of the stove, its top and the drying matchbox in view (polish round 1: at x 292
+                                # the stove's curved leg sat in his hand as he spoke to us, a grey horn)
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
+STAIR_ARRIVE = (762, 683)       # where he comes out at the foot of the spiral, coming down (polish round 4, the reviewer:
+                                # at STAIR_FOOT the spiral's centre post, x 795-805, rose straight out of his cap): left
+                                # of the post, his cap clear of it, on the floor's strip in front of the barrel
 HATCH_FRONT = (372, 700)        # the lamp room: stepped off the hatch at its right edge, left of the pedestal and clear
                                 # of the clockwork (round 20 put him right of the pedestal, about 450 px from the hatch
                                 # he climbed; at x 470 he stood on the pedestal's axis)
@@ -284,7 +312,7 @@ def reach_spot(target, facing):
     return (round(target[0] + (CW['reach_dx'] if facing == 'left' else -CW['reach_dx'])), round(target[1] + CW['reach_dy']))
 # where his hands must land in the poses that work a thing (tools/lint/pose-hands.mjs; round 23, the panel: the crank
 # turned beside his fists, his hands rested on the rail): the wind's knob circles the shaft's axis within the crank's
-# throw (5 game pixels, 2 behind the knob: 12 screen px), the grip's front fist closes on the rail's top bar, measured
+# throw (5 game pixels round the shaft since polish round 3, the hands point on the knob: 12 screen px), the grip's front fist closes on the rail's top bar, measured
 # from the gallery's painting (its top edge at y 151.5 + (x - 300) / 4 game pixels; his front fist at x 343)
 POSE_HANDS = {'wind': {'target': CW['shaft_axis'], 'within': 12},
               'grip': {'target': [343 * 2 + 1, round((151.5 + (343 - 300) / 4 + 1) * 8 / 3, 1)], 'within': 4}}
@@ -292,7 +320,9 @@ CLOCK_SPOT = reach_spot((CW['clock_shaft'][0] + 4, round(CW['clock_shaft'][1])),
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
 TUBE_SPOT = reach_spot(CW['tube_door'], 'right') # the watch room: at the tube's little door, clear of the bookcase
 TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
-WSHELF_SPOT = (392, 600)                        # the watch room: before the bookcase's right end, under the green book
+WSHELF_SPOT = (376, 600)                        # the watch room: before the bookcase's right end, under the green book
+                                                # (polish round 4: at x 392 the book in his hands sat against the weight
+                                                # tube's brass door)
 def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
     return (b[0] * 2 - pad, round(b[1] * 8 / 3) - pad, (b[2] - b[0]) * 2 + 2 * pad, round((b[3] - b[1]) * 8 / 3) + 2 * pad)
 BOOK_BOX, WSHELF_BOX = _box(CW['book_box']), _box(CW['shelf_box'], 0)
@@ -306,15 +336,20 @@ BOOK_BOX, WSHELF_BOX = _box(CW['book_box']), _box(CW['shelf_box'], 0)
 STAIR_STEPS = [U2(415, 257), U2(426, 236)]      # the spiral's two lowest treads in the keeper's room
 def ROOM_CHANGE(view, at, facing, then=()):
     return FADE([VIEW(view, at=at, walk_in=False), SET_CHAR(facing=facing), *then])
+def WATCH_STEP_IN(then=()):
+    """Into the watch room off the spiral: he comes up at the stairwell's lip and steps out onto the clear boards as the
+    picture comes up, his first look round said once he is there (polish round 1: the line played over black and he
+    stood mid-room, nowhere near the stair he came by)."""
+    return TRAVERSE([WATCH_ARRIVE], 1.2, 'walk', facing='left', then=[SET_CHAR(facing='down'), *then])
 def UP_STAIRS():
     """The keeper's room → the watch room: up the two lowest treads, then the dip."""
     return [*SFX('stair_climb'),
             TRAVERSE(STAIR_STEPS, 0.9, 'walk', facing='up',
-                     then=ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'down', FIRST_MID))]
+                     then=ROOM_CHANGE('watch_room', STAIR_SIDE, 'left', [WATCH_STEP_IN(FIRST_MID)]))]
 def DOWN_TO_ROOM():
     """The watch room → the keeper's room: to the stairwell's lip, then the dip; he comes out at the spiral's foot."""
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
-                     then=[*SFX('stair_climb'), *ROOM_CHANGE('room', STAIR_FOOT, 'left')])]
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('room', STAIR_ARRIVE, 'left')])]
 def UP_TO_LAMP():
     """The watch room → the lamp room: to the spiral's foot, then the dip; he comes up beside the hatch."""
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
@@ -322,7 +357,7 @@ def UP_TO_LAMP():
 def DOWN_STAIRS():
     """The lamp room → the watch room: to the hatch's edge, then the dip; he comes out on the clear boards."""
     return [TRAVERSE([HATCH_SIDE], from_here=True, facing='left',
-                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'left')])]
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', STAIR_SIDE, 'left', [WATCH_STEP_IN()])])]
 def OUT_TO_GALLERY():
     return [*SFX('gallery_door'), VIEW('gallery', at=GALLERY_IN, walk_in=False), SET_CHAR(facing='right'), *FIRST_OUT]
 def IN_FROM_GALLERY():
@@ -381,7 +416,8 @@ WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/endin
 # smaller and fading (sprites/idle/up_ship_away_*.png, played once)
 def RUN_OFF():
     at = json.load(open(os.path.join(HERE, 'idle_life.json'), encoding='utf-8'))   # each starts on its stage's spot
-    def run(oid, dx, dy, secs=4.2):
+    def run(oid, dx, dy, secs=None):
+        secs = secs or PAYOFF_HOLD
         # round 23 (the panel: she was gone in 0.8 s): she goes about and stands off a little way, held on her
         # turned frame (the sheet's last, played once) until the payoff cuts to the opening's shot
         x, y = at[oid]['position']
@@ -403,8 +439,10 @@ def RUN_OFF():
 # wound first, the clock waits for a flame. Whichever is second plays the payoff.
 LIGHT = [REM('dry_matches'), SF('flame_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit')]
 # the light working: the flash, the lens turning, the schooner going about in the pane (RUN_OFF, 4.2 s)
+# polish round 1 (the reviewer: about 13 s wordless from the match to the card, 4.2 s of it him frozen): the lamp takes
+# and the ship goes about in 2.4 s, then the cut; the cutscene ends as she leaves the frame (card within 9 s of the click)
+PAYOFF_HOLD = 2.4
 PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF()]
-PAYOFF_HOLD = 4.2
 # then the opening's own shot answered (setting.cutscenes.lamp_lit), then the card
 PAYOFF_END = [CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD]
 # Round 24 (the panel: a click during the strike, the payoff or the cutscene was answered: the log walked him away
@@ -414,17 +452,27 @@ PAYOFF_END = [CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_s
 # click on a way out waits. And he watches the lamp take instead of snapping back to his idle frame for the 4.2 s
 # before the cut (his hands still forward from the strike: `reach`, the strike frame without its match).
 def CLIMAX_OF(first, effects):
-    """The payoff, whichever deed comes second: `first` (the strike, or the winding), then he holds the reach while the
-    light takes, `effects` (the deed's own, the flash, the schooner going about) landing on that step; then the
-    cutscene and the card, all one locked moment."""
+    """The payoff, whichever deed comes second: `first` (the strike's steps, or the winding), then he holds the reach
+    while the light takes, `effects` (the flash, the schooner going about) landing on that step; then the cutscene and
+    the card, all one locked moment."""
+    first = first if isinstance(first, list) else [first]
     return SEQ(BEAT({'type': 'play_pose', 'facing': 'left', 'then': PAYOFF_END, 'steps': [
-        first, {'sprite_set': 'reach', 'seconds': PAYOFF_HOLD, 'effects': list(effects)}]}), in_view=False, locked=True)
-CLIMAX = CLIMAX_OF({'sprite_set': 'strike', 'seconds': 1.3}, [*LIGHT, *PAYOFF])
+        # polish round 4 (the reviewer: the bare reach held after the flame took was two raised empty hands meaning
+        # nothing): he stands back from the lens and watches it take (his idle, facing it)
+        *first, {'sprite_set': 'idle', 'seconds': PAYOFF_HOLD, 'effects': list(effects)}]}), in_view=False, locked=True)
+# polish round 3 (the reviewer: the lamp flared up from a match held at his chest, 30 game pixels short of the burner):
+# two beats, the match struck at his chest (`strike`), then leant into the lens's open door with it lit at the wick
+# (`reach_in_match`, build_clockwork.py: the strike frame's own match carried out on the trim's lean), and the flame
+# takes on that frame, as the match touches the wick
+STRIKE_STEPS = [{'sprite_set': 'strike', 'seconds': 0.8},
+                {'sprite_set': 'reach_in_match', 'seconds': 0.8, 'effects': list(LIGHT)}]
+CLIMAX = CLIMAX_OF(STRIKE_STEPS, PAYOFF)
 FIXED_LINE = ("Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong "
               "rock.")
 # lit before the clock is wound: the strike, the flame, and his line (held: the lens standing still is the story's
 # turn), one locked moment too
-LIT_FIXED = SEQ(BEAT(POSE('strike', 1.3, facing='left', then=[*LIGHT, SF('clock_seen'), SAY(FIXED_LINE, lock=True)])),
+LIT_FIXED = SEQ(BEAT({'type': 'play_pose', 'facing': 'left', 'steps': STRIKE_STEPS,
+                      'then': [SF('clock_seen'), SAY(FIXED_LINE, lock=True)]}),
                 in_view=False, locked=True)
 
 # the clockwork on the pedestal: run down, its winding crank gone down the weight tube; Halfmoon's mark said here,
@@ -459,6 +507,34 @@ WIND = [REM('winding_crank'), SF('clock_seen'),
                       [*WOUND, *PAYOFF])],
            [POSE('wind', max(WIND_TURNS, clip_seconds(WIND_LINE)), facing='left', sound=WIND_SOUND, then=WOUND,
                  with_line=True), SAY(WIND_LINE)])]
+def THUMBING(total):
+    """The green book taken down and thumbed through for its line (polish round 2: one shut frame held 8 s): shut, then
+    open, a leaf lifted under his thumb now and then, ending with the line."""
+    steps, t = [{'sprite_set': 'book_shut', 'seconds': 1.0}], 1.0
+    while t < total:
+        for name, secs in (('book_open', 1.6), ('book_flick', 0.4)):
+            secs = round(min(secs, total - t), 2)
+            if secs > 0:
+                steps.append({'sprite_set': name, 'seconds': secs})
+                t += secs
+    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': steps}
+# the key found (polish round 3, the reviewer: the book only flapped open and shut and the key just arrived in Items):
+# the book open on "Page fourteen", the scissors' points in the pasted fold with a snip, the brass key lying in the
+# slit page on "a brass key" (3.5 s into the take: its pauses, ffmpeg silencedetect), given then, and the book shut for
+# the rest of the line
+# polish round 4 (the reviewer: "sealed inside it, a brass key" ran ahead of the snip): the book opens for a moment
+# and the scissors go into the fold on "Page fourteen" (0.4 s in), so the snip is done before "And sealed inside it"
+# (2.0 s in, the take's pause) and the key shows on "a brass key"
+KEY_AT, OPEN_FOR = 3.5, 0.4
+def KEY_POSE():
+    total = clip_seconds(KEY_FOUND, fallback=9.6)
+    snip = {'sprite_set': 'book_snip', 'seconds': round(KEY_AT - OPEN_FOR, 2)}
+    if have('audio/snip.mp3'):
+        snip['sound'] = 'audio/snip.mp3'
+    return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': [
+        {'sprite_set': 'book_open', 'seconds': OPEN_FOR}, snip,
+        {'sprite_set': 'book_key', 'seconds': 1.8, 'effects': [ADD('oil_key')]},
+        {'sprite_set': 'book_shut', 'seconds': round(max(0.6, total - KEY_AT - 1.8), 2)}]}
 FISH_HOLD = 1.6                                  # the crank held up in his fist at the end of the fishing
 FISH_UP = 0.9                                     # the crank on the hook, coming out of the tube door
 def fishing():
@@ -469,12 +545,14 @@ def fishing():
         {'sprite_set': 'crank', 'seconds': FISH_HOLD, 'sound': 'audio/chain.mp3',
          'effects': [ADD('winding_crank'), SF('crank_found'), SCORE('crank', 1)]}]}
 
-def REACH(facing, deed, then=(), seconds=1.0, sound=None, with_line=False):
+DEED_HOLD = 1.4   # polish round 2: a reach lasts as long as the deed, then the line goes on with him turned to us
+def REACH(facing, deed, then=(), seconds=1.0, sound=None, with_line=False, sets=('reach', 'reach')):
     """His hands forward on the thing (his `reach` frame, where he stands); `deed` lands as they get there: the reach is
-    one still frame, so it is held a beat first and the deed is on a second step of the same set (an at_frame on a
-    still sheet lands at once, and the thing was gone as his arm came up; Dec 22 2026, the pickups lint)."""
+    one still frame, so it is held a beat first and the deed is on a second step (an at_frame on a still sheet lands at
+    once, and the thing was gone as his arm came up; Dec 22 2026, the pickups lint). `sets`: the two steps' frames, so
+    the thing is in his hands before it lands, or after he takes it (reach_kipper, reach_low_matches ...)."""
     hold = round(min(seconds * 0.45, 0.6), 2)
-    st = [{'sprite_set': 'reach', 'seconds': hold}, {'sprite_set': 'reach', 'seconds': round(seconds - hold, 2)}]
+    st = [{'sprite_set': sets[0], 'seconds': hold}, {'sprite_set': sets[1], 'seconds': round(seconds - hold, 2)}]
     if sound:
         st[0]['sound'] = sound
     if deed:
@@ -494,18 +572,34 @@ THUMB_BOOK = ("I take it down and thumb it. The Board sent it uncut, the leaves 
 COLD_KIPPER = ("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On "
                "the Mary Pell the cook warmed his.")
 FONT_FULL = "The font takes the whole can and asks for nothing more."
-CAT_AT, CAT_EATS = U2(319, 180), U2(172, 214)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
+CAT_AT, CAT_EATS = U2(319, 180), U2(167, 214)   # eating: his head down in the dish (polish round 1: at x 172 it
+                                                # rested beside the kipper)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
 # Round 24 (the panel: impatient clicks broke it, a Look answered over the leap, a Hand walked him off mid-kneel): the
 # kneel, the step back, the leap and the landing are one locked moment, each beat timed to the one before it (the
 # kneel's 1.4 s, the step's 1.0 s, the leap's 1.0 s), so every pause between them holds the clicks too
 CAT_KNEEL, CAT_STEP, CAT_FLIGHT = 1.4, 1.0, 1.0
+CAT_LEAP_AT = 0.5                                # the leap starts halfway through his step back
 CAT_MOMENT = SEQ(
     BEAT(KNEEL('kneel_dish', CAT_KNEEL, [SHOW('kipper_in_dish')])),
-    BEAT(TRAVERSE([STEP_BACK], CAT_STEP, 'walk', then=[SET_CHAR(facing='left')]), wait=CAT_KNEEL),
+    # he ends the step facing the dish, watching the leap (polish round 2: he stood front-on to us under it)
+    # polish round 3 (the reviewer: he popped to the spot and stood to camera a second and a half before the cat
+    # moved): a real step back from the dish, still facing it (route_facing), so he watches the leap side on
+    # polish round 4 (the reviewer: walking right with his face and stride to the left read as a moonwalk): he walks
+    # the step facing the way he goes, then turns back to watch the leap
+    BEAT(TRAVERSE([DISH_SPOT[:2], CAT_STEP_BACK], CAT_STEP, 'walk', facing='right', route_facing='right',
+                  then=[SET_CHAR(facing='left')]), wait=CAT_KNEEL),
+    # up off the box, over the height of his cap (his cap's top about y 365 standing at CAT_STEP_BACK), and down to
+    # the dish left of him (polish round 1: the old path ran through his shoulders); since polish round 3 the cat goes
+    # as he steps back, not a beat after he has stopped
     BEAT(HIDE('cat'), SHOW('cat_leap'),
-         MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], CAT_FLIGHT, hide_at_end=True, fade_out=0.05),
-         wait=CAT_STEP),
-    BEAT(SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps', lock=True), wait=CAT_FLIGHT),
+         # polish round 4 (the reviewer: at x 425 the old arc ran through the lit reading lamp's chimney, its box
+         # 404-444 x 283-407): up off the box and over the lamp, his feet about 45 units above the chimney's top,
+         # coming down left of it (his 102-unit-wide sheet clear of the box), clear of the glass
+         MOVE_OBJ('cat_leap', [U2(266, 100), U2(216, 89), U2(176, 104), CAT_EATS], CAT_FLIGHT, hide_at_end=True,
+                  fade_out=0.05),
+         wait=CAT_LEAP_AT),
+    # the line's first word on the thump (it started after the cat was already eating)
+    BEAT(SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps', lock=True), wait=CAT_FLIGHT - 0.1),
     in_view=False, locked=True)
 
 # Commodore answers on screen, not only in words (owner, Dec 21 2026: "what the words say, the screen shows"; Follow
@@ -600,7 +694,7 @@ SASH = SAY("I throw the sash up to hail her. The gale tears it out of my hands, 
 WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale nearly takes it out of my hands. Spray "
                      "comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the "
                      "next sea comes in with it.",
-                     SEQ(BEAT(POSE('reach', clip_seconds(SASH['text']), facing='left', with_line=True), SASH,
+                     SEQ(BEAT(POSE('reach_up', clip_seconds(SASH['text']), facing='left', with_line=True), SASH,
                               SF('sash_open'), CUE('shake', shake=9, seconds=1.2), *SFX('intro_thunder')),
                          after_line(SASH, POSE('blast', 1.2, effects=[CUE('flash', seconds=0.9, color=[200, 230, 240])],
                                                then=[DIE("Nor'easter", "Nineteen years on this rock, and you opened a "
@@ -608,7 +702,7 @@ WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale ne
                                                          "you anyway. Light the lamp up top: that's how a keeper "
                                                          "shouts.")])),
                          in_view=False),
-                     verb='hand', pose='reach', facing='left')
+                     verb='hand', pose='reach_up', facing='left')
 # the gallery: the iron walkway round the lantern, in a full gale. The rail is waist-high and wet.
 GALLERY_WARNING = ("I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and "
                    "nothing past it but the ledge. Waving won't turn her. The light will.")
@@ -627,6 +721,7 @@ def AT(name, **kw):
     blk, pos = sheet(f'sprites/{name}.png', root=R, at=True)
     return {**blk, 'pass_through': True, 'filter': 'none', 'edge_ok': ['left', 'right', 'top', 'bottom'], **kw}, pos
 CLOCK_SHEET, CLOCK_AT = AT('prop_clockwork')
+CLOCK_LIT_SHEET, _ = AT('prop_clockwork_lit')
 TUBE_SHEET, TUBE_AT = AT('prop_weight_tube')
 _, HOOK_AT = AT('prop_lantern_hook')
 HOOK_LIT_SHEET, HOOK_LIT_AT = AT('prop_lantern_hook_lit')
@@ -649,8 +744,11 @@ CRANK_LOOK = "The winding crank, cold from the tube and smelling of chain oil."
 WSHELF_LOOK = "The watch shelf by the fog desk: the light list, an almanac, and the Board's green Instructions."
 
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)
-TAKE_MATCHES = [REACH('left', [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot')],
-                      [SCORE('matches', 3), SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")])]
+# held through his line (polish round 1: turned to us at the stove, its curved leg read as a horn in his hand)
+DRY_MATCHES = "Dry matches. One strike's all I'll need, and I've got a dozen."
+TAKE_MATCHES = [SCORE('matches', 3),
+                REACH('left', [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot')],
+                      seconds=DEED_HOLD, sets=('reach_low', 'reach_low_dry')), SAY(DRY_MATCHES)]
 # Dec 22 2026 (a pickup is seen taken): he reaches for each from a spot on the floor that puts his reaching hands
 # on it (reach_spot, clockwork.json's measured hand); the stove's floor stops at its flank, so the matchbox stands at
 # the top's right end, where his hand gets to, not by the front lid
@@ -659,9 +757,34 @@ MATCHBOX_AT = U2(106, 171)       # flat on the stove top's right end, set back f
                                  # top's front right corner); his hand lands on its right half, 2 px in from its
                                  # centre, since the floor stops at the stove's flank
 MATCHES_WONDER = "Those matches ought to be dry by now. I'd best go down and look."
-MATCHES_SPOT = reach_spot((MATCHBOX_AT[0] + 4, MATCHBOX_AT[1] - 15), 'left')
+# polish round 2: from his leant-over-the-top reach (`reach_low`, build_clockwork.py: clockwork.json's reach_low_dx/dy
+# ahead of and above his feet), his fingertips on the matchbox's right end from x 304, where the stove's curved leg is
+# clear of his hand as he turns to us (at x 276, and still at 292, it sat under it, a grey boot)
+LOW_DX, LOW_DY = CW['reach_low_dx'], CW['reach_low_dy']
+MATCHES_SPOT = (MATCHBOX_AT[0] + 8 + LOW_DX, MATCHBOX_AT[1] - 6 + LOW_DY)
 SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the reading lamp (the table's top: y 148-160)
 SCISSORS_SPOT = reach_spot((SCISSORS_AT[0] + 11, SCISSORS_AT[1] - 4), 'right')
+PLATE_SPOT = reach_spot((KEEPER['plate_box'][0] * 2 + 52, KEEPER['plate_box'][1] * 8 / 3 + 22), 'right')   # the kipper
+# the kipper warming on the stove top, left of where the matchbox dries (polish round 1: it warmed with nothing on the
+# stove and no hand near it): laid there with his reach, steam off it while it spits, taken back up warm
+KIPPER_STOVE_AT = U2(102, 172)   # under his hands from MATCHES_SPOT (polish round 2: they stopped a hand short of it)
+WARMING = "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
+HOT_STOVE = "Hot. I knew it was hot. I touched it anyway."
+STAND_MATCHES = "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
+def WARM_KIPPER():
+    # polish round 2: the kipper in his hands, laid on the top, his hands warming over it by the iron while it spits
+    # (on the stove top, not raised in the air), then taken back up in them
+    # polish round 3 (the reviewer: his hand hovered over it the whole 9.5 s line, so it read as held): laid down in
+    # DEED_HOLD, he turns to us for the line while it spits (steam and spatter, the stove's particles), and takes it
+    # back up once the line is said; one locked moment, so a click skips the line and he takes it up then
+    return [SEQ(BEAT(REACH('left', [SHOW('kipper_on_stove'), SF('kipper_warming'), *SFX('hiss')],
+                           seconds=DEED_HOLD, sets=('reach_low_kipper', 'reach_low')), SAY(WARMING)),
+                BEAT(REACH('left', [HIDE('kipper_on_stove'), SF('kipper_warming', 'false'),
+                                    {'type': 'transform_item', 'item': 'kipper', 'into': 'warm_kipper'},
+                                    SF('kipper_warm')], seconds=0.9, sets=('reach_low', 'reach_low_kipper'),
+                           sound='audio/cat_grumble.mp3' if have('audio/cat_grumble.mp3') else None),
+                     after_voice=True, wait=0.3),
+                in_view=False, locked=True)]
 
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
@@ -683,23 +806,21 @@ down = [
                       "never let me down.")),
         I('hand', SAY("Not yet. They're still steaming."), [F('matches_drying'), NF('matches_dry')]),
         I('hand', TAKE_MATCHES, [F('matches_dry'), NHAS('dry_matches'), NF('matches_taken')]),
-        I('hand', SAY("Hot. I knew it was hot. I touched it anyway.")),
+        I('hand', [REACH('left', (), seconds=1.2, sets=('reach_low', 'reach_low')), SAY(HOT_STOVE)]),
         U('wet_matches', [REACH('left', [REM('wet_matches'), SHOW('matches_wet_prop'), SHOW('matches_spot')],
+                                seconds=DEED_HOLD, sets=('reach_low_matches', 'reach_low'),
                                 # dry wherever he is; he sees it only in the room (round 21, the owner: he announced
                                 # it from upstairs): elsewhere he wonders, and goes to look
-                                [DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'),
+                                # (the 14 s counted from the click: the pose holds for his line first)
+                                then=[DELAY(round(15.0 - DEED_HOLD, 1), [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'),
                                             IF([INV('room')], [*SFX('hiss'),
                                                                SAY("The matchbox on the stove has stopped steaming.")],
                                                [SAY(MATCHES_WONDER)])])]),
-                          SF('matches_drying'),
-                          SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.")]),
+                          SF('matches_drying'), SAY(STAND_MATCHES)]),
         U('warm_kipper', SAY("It's warm. Any warmer and it's his breakfast too.")),
         # warmed, it is another thing in his pocket (owner, Dec 20 2026): the item itself changes, in the same slot,
         # so the Items strip shows what he did; `kipper_warm` stays for the hints
-        U('kipper', [{'type': 'transform_item', 'item': 'kipper', 'into': 'warm_kipper'}, SF('kipper_warm'), *SFX('hiss'),
-                     SAY("I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick "
-                         "box comes a long, interested rumble."),
-                     DELAY(1.2, [*SFX('cat_grumble')])]),
+        U('kipper', WARM_KIPPER()),
         *STOVE_OIL,
         U('lamp_wick', SAY("A wick on a hot stove is a short wick.")),
         U('dry_matches', SAY("They're dry. Back on the stove they'd only light themselves.")),
@@ -740,10 +861,11 @@ down = [
         I('look', SAY("My supper. A kippered herring, cold. Commodore has been watching it since six o'clock."),
           [NF('kipper_taken')]),
         I('look', SAY("An empty plate and a smell of herring. Commodore's two favorite things.")),
-        I('hand', [ADD('kipper'), SF('kipper_taken'), SHOW('plate_empty'),
-                   SAY("I take the kipper. Supper can wait. The ship can't.")], [NF('kipper_taken')]),
+        # his hands on the kipper as it leaves the plate (polish round 1: it vanished behind him, nothing moving)
+        I('hand', [REACH('right', [ADD('kipper'), SF('kipper_taken'), SHOW('plate_empty')],
+                         [SAY("I take the kipper. Supper can wait. The ship can't.")], sets=('reach', 'reach_kipper'))], [NF('kipper_taken')]),
         I('hand', SAY("Nothing left on it but the smell.")),
-    ], walk_to=(546, 640, 'up')),
+    ], walk_to=(*PLATE_SPOT, 'right')),
     obj('notice', 'Notice', "Inspector Haskell's notice.", *U2(277, 101), 54, 88, [
         I('look', [SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per "
                        "Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per "
@@ -760,15 +882,17 @@ down = [
     obj('scissors', 'Wick Scissors', 'My wick scissors, on the table.', *SCISSORS_AT, 22, 10, [
         I('look', SAY("My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.")),
         I('hand', REACH('right', [ADD('wick_scissors'), SF('scissors_taken'), HIDE('scissors')],
-                        [SAY("The wick scissors. The lamp up top will want them, and so might a book.")])),
+                        [SAY("The wick scissors. The lamp up top will want them, and so might a book.")],
+                        sets=('reach', 'reach_scissors'))),
     ], sprite=S('prop_scissors'), walk_to=(*SCISSORS_SPOT, 'right'), look_range=150),
     obj('wick_box', 'Wick Box', 'The box of spare wicks.', *U2(295, 170), 88, 116, [
         I('look', SAY("The wick box. New wicks in there, a hundred of them. And on top, Commodore."), [cat_on_box]),
         I('look', SAY("The wick box, free of cats for the first time since September.")),
         I('hand', SAY("Not while he's on it. He'd take my thumb for the trouble."), [cat_on_box]),
         I('move', SAY("Not with a whole tom on the lid."), [cat_on_box]),
-        I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick')], [SCORE('wick', 2),
-                                             SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])],
+        I('hand', [play_pose(steps=[pose_step('kneel_box', 1.4, effects=[ADD('lamp_wick')], at_frame=DEED_FRAME)],
+                             also=['wick_box_open'],
+                             then=[SCORE('wick', 2), SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])],
           [NHAS('lamp_wick'), NF('wick_fitted')]),
         I('hand', SAY("One wick will do. The Board counts them.")),
     ], walk_to=(*BOX_SPOT, 'right')),
@@ -778,16 +902,19 @@ down = [
                       "him; I serve mine cold, and he's never forgiven me.")),
         I('talk', [*SFX('cat_grumble'), CAT_SEEN('cat_ear'),
                    *ASIDE("'Commodore. Shift.' One ear moves. The rest of him declines.", 'b_cat')]),
-        I('hand', [*SFX('cat_grumble'), CAT_SEEN('cat_growl', 'kneel_box'),
-                   SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")]),
-        I('move', [*SFX('cat_grumble'), CAT_SEEN('cat_heavy', 'kneel_box'),
-                   SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")]),
+        # his kneel at the box is drawn at BOX_SPOT: he walks straight there (in_place: not to CAT_SPOT first)
+        I('hand', [*SFX('cat_grumble'), TRAVERSE([BOX_SPOT[:2]], None, 'walk', from_here=True, facing='right', then=[
+                   CAT_SEEN('cat_growl', 'kneel_reach'),
+                   SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")])], in_place=True),
+        I('move', [*SFX('cat_grumble'), TRAVERSE([BOX_SPOT[:2]], None, 'walk', from_here=True, facing='right', then=[
+                   CAT_SEEN('cat_heavy', 'kneel_reach'),
+                   SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")])], in_place=True),
         U('kipper', [CAT_SEEN('cat_snub'),
                      SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
         U('warm_kipper', [CAT_SEEN('cat_snub'),
                           SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
         U('wick_scissors', [CAT_SEEN('cat_growl'), SAY("I'm desperate, not foolish.")]),
-    ], sprite=S('cat_loaf'), walk_to=(*BOX_SPOT, 'right'), name_in_line='Commodore'),
+    ], sprite=S('cat_loaf'), walk_to=(*CAT_SPOT, 'right'), name_in_line='Commodore'),
     obj('barrel', 'Oil Butt', 'The oil butt.', *U2(338, 160), 112, 172, [
         I('look', SAY("The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no "
                       "naked flame within six feet. For once Haskell and I agree.")),
@@ -812,9 +939,11 @@ down = [
         U('oil_can', SAY("Padlocked. The can stays as empty as the lamp."), [tap_locked]),
         U('oil_can', [REM('oil_can'), SCORE('oil', 4),
                       KNEEL('kneel_fill', 2.0, sound='audio/pour.mp3',
-                            then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise."),
-                                  # up and back, clear of the wick box and the notice (round 19: he stood over both)
-                                  TRAVERSE([STEP_BACK], 1.0, 'walk', then=[SET_CHAR(facing='right')])])]),
+                            # up and back, clear of the wick box and the notice (round 19: he stood over both),
+                            # then the line to us (polish round 4, the reviewer: it was said side-on as he walked off)
+                            then=[ADD('oil_can_full'),
+                                  TRAVERSE([STEP_BACK], 1.0, 'walk', then=[SET_CHAR(facing='down'),
+                                                                           SAY("A full can. Enough to burn till sunrise.")])])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
     ], state='locked', walk_to=(*TAP_SPOT, 'right')),
@@ -828,8 +957,9 @@ down = [
     # what shows and hides: props laid over the painting (no clicks of their own)
     # the painted green book on this shelf in the shelf's brown (the green Instructions are upstairs now)
     prop('shelf_books', 'Books on the shelf', *BOOKS_AT.values(), BOOKS_SHEET, layer='floor'),
-    prop('plate_empty', 'The empty plate', *U2(273, 158), S('prop_plate_empty', pass_through=True), visible=False),
+    prop('plate_empty', 'The empty plate', *U2(273, 158), S('prop_plate_empty', pass_through=True, filter='none'), visible=False),
     prop('kipper_in_dish', 'Kipper in the dish', *U2(154, 209), S('prop_kipper', pass_through=True), visible=False),
+    prop('kipper_on_stove', 'Kipper warming', *KIPPER_STOVE_AT, S('prop_kipper', pass_through=True), visible=False),
     prop('matches_wet_prop', 'Wet matches', *MATCHBOX_AT, S('prop_wet_matches', pass_through=True), visible=False),
     prop('matches_prop', 'Dry matches', *MATCHBOX_AT, S('prop_matches', pass_through=True), visible=False),
     prop('padlock_prop', 'Padlock', *U2(351, 214), S('prop_padlock', pass_through=True)),
@@ -844,6 +974,12 @@ down = [
     kneel('kneel_dish_hold', DISH_SPOT, 'keeper_kneel_dish_hold_l'),   # the cold kipper held over the dish (round 20)
     kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
     kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
+    # reaching for Commodore: the wick box's kneel without its last frame, so no wick is in his hands before he has
+    # one (polish round 1)
+    kneel('kneel_reach', BOX_SPOT, 'keeper_kneel_box_r', sequence=[0, 1, 1]),
+    # the wick box's lid stood open while he kneels at it (build_deeds.py), so the wick comes out of the box
+    prop('wick_box_open', 'The wick box, open', *AT('prop_box_open')[1].values(), S('prop_box_open', pass_through=True, filter='none'),
+         visible=False),
     # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
     # chair, so all three stand at its sidecar's anchor
     # The empty chair is on the floor layer, under every sorted sprite: Commodore eats at his dish beside its legs,
@@ -886,24 +1022,36 @@ def LAMP_LOOK():
                    SAY("The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what "
                        "the Board thinks I do about that.")]),
     ]
+# Polish round 1 (the reviewer: the trim and the fit played over him standing to camera, arms down, while the fill and
+# the strike beside them are staged): his hands into the lens's open door (`reach`, facing the burner from LAMP_SPOT)
+# for the whole line, the deed landing on the pose's second step, as the pour's does
+TRIM_LINE = "Snip, snip. The burnt stub comes away black and crumbling. A clean burner now, waiting for a wick."
+FIT_LINE = "I feed the new wick up through the burner and square it off. Cat-warm, and dry."
+# Polish round 2 (his hands stopped 40 units short of the burner, empty, held for the whole line): leant into the
+# door (`reach_in`: his hands at the burner from LAMP_SPOT, the floor's edge), the scissors or the wick in them, for the
+# deed only; then he turns to us for the rest of the line
+def AT_LAMP(deed, line, sets, sound=None, first=0.6):
+    st = {'sprite_set': sets[1], 'seconds': round(DEED_HOLD + 0.2 - first, 1), 'effects': list(deed)}
+    if sound and have(sound):
+        st['sound'] = sound
+    return [{'type': 'play_pose', 'facing': 'left', 'steps': [{'sprite_set': sets[0], 'seconds': first}, st]},
+            SAY(line)]
 up = [
     obj('lamp', 'The Lamp', 'The light: its burner inside the great lens.', *U2(200, 26), 200, 360, [
         *LAMP_LOOK(),
-        U('wick_scissors', [SF('wick_trimmed'), SCORE('trim', 1), *SFX('snip'),
-                            SAY("Snip, snip. The burnt stub comes away black and crumbling. A clean burner now, "
-                                "waiting for a wick.")], [NF('wick_trimmed')]),
+        U('wick_scissors', [SCORE('trim', 1), *AT_LAMP([SF('wick_trimmed')], TRIM_LINE, ('reach_in_scissors', 'reach_in_scissors'), sound='audio/snip.mp3')],
+          [NF('wick_trimmed')]),
         U('wick_scissors', SAY("It's trimmed. Any more and I'll be trimming the burner.")),
         U('lamp_wick', SAY("Not over that burnt stub. It wants trimming out first. The scissors, then the wick."),
           [NF('wick_trimmed')]),
-        U('lamp_wick', [REM('lamp_wick'), SF('wick_fitted'), SCORE('fit', 1),
-                        SAY("I feed the new wick up through the burner and square it off. Cat-warm, and dry.")]),
+        U('lamp_wick', [REM('lamp_wick'), SCORE('fit', 1), *AT_LAMP([SF('wick_fitted')], FIT_LINE, ('reach_in_wick', 'reach_in'))]),
         # round 22: the pour is held for its line (it was 2 s, then the words over him standing idle), and the
         # font is full on the pose's second beat, as the oil goes in
         U('oil_can_full', [REM('oil_can_full'), SCORE('fill', 1),
                            {'type': 'play_pose', 'facing': 'left', 'ends_with_line': True, 'steps': [
-                               {'sprite_set': 'pour', 'seconds': 0.8,
+                               {'sprite_set': 'pour_in', 'seconds': 0.8,
                                 **({'sound': 'audio/pour.mp3'} if have('audio/pour.mp3') else {})},
-                               {'sprite_set': 'pour', 'seconds': round(clip_seconds(FONT_FULL, fallback=3.5) - 0.8, 1),
+                               {'sprite_set': 'pour_in', 'seconds': round(clip_seconds(FONT_FULL, fallback=3.5) - 0.8, 1),
                                 'effects': [SF('lamp_filled')]}]},
                            SAY(FONT_FULL)]),
         U('oil_can', SAY("Empty. The oil's down in the butt, behind Haskell's padlock.")),
@@ -975,14 +1123,23 @@ up = [
     ], walk_to=(*CLOCK_SPOT, 'left'), look_range=40),   # looked at from its spot beside it (round 19: from 150 away
     # he stopped left of the pedestal and his head was over it)
     prop('clock_bare', 'Clockwork, run down', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [0]}, layer='floor',
-         visible_when=[NF('clock_wound')]),
+         visible_when=[NF('clock_wound'), NF('flame_lit')]),
     prop('clock_crank', 'Clockwork, wound', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [1]}, layer='floor',
-         visible_when=[F('clock_wound')]),
+         visible_when=[F('clock_wound'), NF('flame_lit')]),
+    # polish round 4 (the reviewer: once the lamp caught, the pedestal, the lens and Amos went gold and the clockwork
+    # kept the dark room's navy, pasted on): the same frames graded in the flame's light (build_clockwork.py's prop_clockwork_lit)
+    prop('clock_bare_lit', 'Clockwork, run down', *CLOCK_AT.values(),
+         {**CLOCK_LIT_SHEET, 'sequence': [0]}, layer='floor',
+         visible_when=[NF('clock_wound'), F('flame_lit')]),
+    prop('clock_crank_lit', 'Clockwork, wound', *CLOCK_AT.values(),
+         {**CLOCK_LIT_SHEET, 'sequence': [1]}, layer='floor',
+         visible_when=[F('clock_wound'), F('flame_lit')]),
     # the storm lantern's S-hook on the window post right of the lens (listed after the gallery door it sits beside)
     obj('lantern_hook', 'Lantern Hook', 'An iron S-hook on the window post, where I hang the storm lantern.',
         *HOOK_AT.values(), 36, 42, [
         I('look', SAY(HOOK_LOOK)),
-        I('hand', REACH('right', [HIDE('lantern_hook'), ADD('iron_hook'), SF('hook_taken')], [SAY(HOOK_TAKE)])),
+        I('hand', REACH('right', [HIDE('lantern_hook'), ADD('iron_hook'), SF('hook_taken')], [SAY(HOOK_TAKE)],
+                        sets=('reach', 'reach_hook'))),
     ], sprite={**S('prop_lantern_hook'), 'filter': 'none', 'hit_min': 36}, walk_to=(*HOOK_SPOT, 'right'),
         look_range=150),
     # the hook in the lamp's light once it burns (round 21: it stayed a black squiggle by the lit lens); clicks go
@@ -1054,10 +1211,8 @@ mid = [
         I('look', SAY("Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board "
                       "never cut the pages, so nobody's read it. One fold near the front has been pasted shut.")),
         # the book in his hands while he says it (his `book` set: shut, then open; round 19: he thumbed nothing)
-        I('hand', [POSE('book', clip_seconds(THUMB_BOOK), facing='right', with_line=True), SAY(THUMB_BOOK)]),
-        U('wick_scissors', [SF('key_found'), SCORE('key', 4),
-                            POSE('book', clip_seconds(KEY_FOUND), facing='right', at_frame=1, with_line=True,
-                                 effects=[ADD('oil_key')]), SAY(KEY_FOUND, 'key_found')],
+        I('hand', [THUMBING(clip_seconds(THUMB_BOOK)), SAY(THUMB_BOOK)]),
+        U('wick_scissors', [SF('key_found'), SCORE('key', 4), KEY_POSE(), SAY(KEY_FOUND, 'key_found')],
           [NF('key_found')]),
         U('wick_scissors', SAY("I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut "
                                   "again. Fifteen is about fire; that one's on the butt.")),
@@ -1071,8 +1226,7 @@ mid = [
         I('hand', SAY(TUBE_EMPTY), [F('crank_found')]),
         I('hand', SAY(CRANK_DOWN), [F('tube_open')]),
         # round 22 (the Director): his hand stays on the door through the line, not back at his side before it
-        I('hand', [REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=clip_seconds(TUBE_OPENS),
-                         with_line=True), SAY(TUBE_OPENS)]),
+        I('hand', [REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=DEED_HOLD), SAY(TUBE_OPENS)]),
         # fishing (round 21, the Director: he lifted his hands a second, then stood idle through the line): the hook
         # lowered down the tube on its twine and drawn up hand over hand for the whole line, the crank landing in his
         # fist on its last words; a skip of the line ends it there with the crank his (ends_with_line)
@@ -1085,7 +1239,8 @@ mid = [
          layer='floor', visible_when=[F('tube_open')]),
     obj('twine', 'Twine', 'A hank of tarred twine on a nail.', *TWINE_AT.values(), 28, 56, [
         I('look', SAY(TWINE_LOOK)),
-        I('hand', REACH('right', [HIDE('twine'), ADD('twine'), SF('twine_taken')], [SAY(TWINE_TAKE)])),
+        I('hand', REACH('right', [HIDE('twine'), ADD('twine'), SF('twine_taken')], [SAY(TWINE_TAKE)],
+                        sets=('reach', 'reach_twine'))),
     ], sprite={**S('prop_twine'), 'filter': 'none', 'hit_min': 36}, walk_to=(*TWINE_SPOT, 'right'), look_range=150),
 ]
 
@@ -1276,6 +1431,8 @@ for k, o in life.items():
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
+        # her five frames played out within the payoff's hold (polish round 1 cut it from 4.2 s to 2.4)
+        o['sprite']['frame_rate'] = round(o['sprite']['columns'] / (PAYOFF_HOLD - 0.3), 2)
 # the lit lens and its flame give light (sprite.glow, round 13): a slow warm halo round the lens's own pixels, and a
 # smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`. Round 14:
 # the lens's halo tight and barely brighter, so its prisms keep their dark edges, and the flame the hottest point; in
@@ -1353,8 +1510,12 @@ SPRITE_FILTER = 'brightness(0.72) saturate(0.9) sepia(0.18)'   # warm: the stove
 UP_FILTER = 'brightness(0.6) saturate(0.85)'   # round 22: a step darker with the wash
 # the lamp room once the lamp burns (round 22, the Director: the walls turned gold and he kept the dark navy filter):
 # warm and near full brightness in the lamp's own light (the lighting variant's sprite_filter); a fixed light, a step less
-LIT_FILTER = 'brightness(1.04) saturate(1.1) sepia(0.4)'
-FIXED_FILTER = 'brightness(0.9) saturate(1.0) sepia(0.22)'
+# polish round 2 (his coat stayed cold navy beside the blazing lens, a cut-out on the ochre room): a step warmer still
+# polish round 3 (the reviewer, again: still cold navy beside the blazing lens): warmer still, his navy coat taken most
+# of the way to the lamp's brown-gold (a drop-shadow rim was tried: a mirrored sprite throws it on the side away from
+# the lens, so it read as a halo, not light)
+LIT_FILTER = 'brightness(1.15) saturate(1.1) sepia(0.8)'
+FIXED_FILTER = 'brightness(1.0) saturate(1.05) sepia(0.6)'
 MID_FILTER = 'brightness(0.7) saturate(0.88)'
 OUT_FILTER = 'brightness(0.64) saturate(0.8)'      # outside in the storm: cold, wet, the colour washed out
 
@@ -1561,9 +1722,11 @@ def intro_scenes():
                 # this names another, so it plays through the thunderclap and is handed to the room still playing
                 'music': MUSIC['theme'], 'music_volume': 0.3,
                 'fade_in': 2.0,
-                # in close on the lantern, easing back to the whole tower and its beam over the sea
-                'camera': {'from': {'zoom': 1.22, 'x': -150, 'y': -60}, 'to': {'zoom': 1.02, 'x': -6, 'y': 0},
-                           'seconds': 12},
+                # in close on the lantern, easing back to the whole tower and its beam over the sea, and settled on the
+                # dark shot's own framing before the dissolve starts (polish round 1: still at 1.02 and moving, the
+                # two seas, rocks and horizon doubled through the cross-fade)
+                'camera': {'from': {'zoom': 1.22, 'x': -150, 'y': -60}, 'to': {'zoom': 1.0, 'x': 0, 'y': 0},
+                           'seconds': 10.5},
                 'ambient_lighting': {'lights': [{'x': 0.235, 'y': 0.16, 'radius': 0.09, 'color': [255, 226, 150],
                                                  'alpha': 0.35, 'pulse_speed': 0.7, 'pulse_amount': 0.2}]},
                 'effects': [rain,
@@ -1594,12 +1757,15 @@ def intro_scenes():
     room = {'background': PAINTING,
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
-            'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
-                        _landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']])],
+            # polish round 4 (the reviewer: the sleeping keeper see-through over the drawn room a moment after the
+            # flash): each sprite's own 0.4 s fade-in off, so the room and everything in it come up together
+            'sprites': [{**_landing(o['sprite'], [o['position']['x'], o['position']['y']]), 'fade': 0} for o in figures]
+                       + [{**_landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']]), 'fade': 0}],
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
     return [*lit, sea, room]
 INTRO = intro_scenes()
 
+PAYOFF_SCENE_HOLD = 3.6
 def payoff_cutscene():
     """setting.cutscenes.lamp_lit: the opening's shot answered. The lamp lit and its beam on the water
     (backgrounds/intro_sea_lit.webp), the schooner full size in it, gold in the light, going about and running off to
@@ -1609,7 +1775,7 @@ def payoff_cutscene():
     a = INTRO_ART['schooner_lit']
     ship = {'file': a['file'], 'frame_width': a['frame_width'], 'frame_height': a['frame_height'], 'columns': 1,
             'frame_rate': 0, 'scale': 2.0, 'at': a['at'], 'bob': {'amount': 2, 'period': 2.4},
-            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
+            'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 4.4, 'delay': 0.4}, 'until': 4.3, 'fade': 0.9}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
                           # the same file the game's music turns to on lamp_lit, so it carries on into the card
@@ -1617,7 +1783,9 @@ def payoff_cutscene():
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
                           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
                                        'size': 2, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
-                          'hold': 7.0, 'tail': 0, 'transition': 'fade'}]}
+                          # polish round 3 (the reviewer: about 1.5 s of empty sea after her stern left the frame
+                          # before the card): the card fades in over her going (she clears the frame about 4.2 s in)
+                          'hold': PAYOFF_SCENE_HOLD, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
 
 # the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines
@@ -1744,13 +1912,16 @@ adventure = {
                  # a deed pose done long before the line telling it (round 21: the fishing). Accepted: the matchbox set
                  # on the stove and the can lifted from under the table are done in a second; the line after is his
                  # comment on the thing, not the deed told ("I stand the matchbox on the stove top. A hot box...")
-                 "pose_short_of_line": {"allow": ["stove", "oil_can_spot"]},
+                 "pose_short_of_line": {"allow": ["stove", "oil_can_spot", "matches_spot"]},
                  # the arrival at the hatch's right edge stands him in the hatch's own glow (a light drawn as a sprite,
                  # not a thing); round 21 put him there, beside the hatch he climbed, clear of the clockwork
                  "stand_spot": {"arrive:lamp_room:372,700": "in the hatch's glow, a light, not a thing: beside the hatch he climbed, clear of the clockwork"},
                  # tools/check-edge-copies.py: the keeper's room and the watch room are the same spiral stair's
                  # two landings, drawn as one stair on purpose
                  "edge_copies": {"room|watch_room": "one spiral stair seen from its two landings, by design"},
+                 # polish round 4: the cat's stand spot is CAT_SPOT, clear of him; the Hand and Move kneels are drawn at
+                 # BOX_SPOT, which those two walk to themselves (in_place, a from_here walk) before the kneel plays
+                 "pose_fit": {"kneel_reach": "played only after a from_here walk to BOX_SPOT, its own anchor"},
                  # every line on the winning route has a take: a reworded one now fails the showcase row
                  "route_voiced": True},
         "generated_by": "scripts/build_adventure.py",
@@ -1847,9 +2018,23 @@ adventure = {
             # (round 23, the panel: its near-white was lost on the pale wall behind it at 1x: a darker, cooler
             # blue-grey that reads on the wall and on the stove's dark alike)
             # round 24 (the panel: single dots, easy to miss): soft puffs that grow as they rise off the box
-            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 12, 'y': MATCHBOX_AT[1] - 60, 'width': 30, 'height': 62}, 'count': 9, 'angle': -90,
+            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 12, 'y': MATCHBOX_AT[1] - 60, 'width': 30, 'height': 62}, 'count': 14, 'angle': -90,
              'spread': 10, 'speed': 14, 'sway': 3, 'period': [2.0, 3.2], 'size': [4, 6], 'grow': 1.8, 'shape': 'puff',
-             'opacity': 0.7, 'color': [92, 108, 146], 'first': 0, 'when': [F('matches_drying'), NF('matches_dry')]},
+             # polish round 4 (the reviewer: that blue-grey was the stones' own colour, mean (69, 74, 103) behind the
+             # box, so not one puff read in 15 s at 200%): the kipper's pale warm grey, which reads on stone and iron, and
+             # more of them, so a puff is always rising
+             'opacity': 0.7, 'color': [214, 210, 200], 'first': 0, 'when': [F('matches_drying'), NF('matches_dry')]},
+            # and off the kipper while it warms there (polish round 1), the same puffs, a little warmer grey
+            {'kind': 'drift', 'region': {'x': KIPPER_STOVE_AT[0] - 14, 'y': KIPPER_STOVE_AT[1] - 66, 'width': 30, 'height': 62}, 'count': 9, 'angle': -90,
+             'spread': 10, 'speed': 16, 'sway': 3, 'period': [1.8, 2.8], 'size': [5, 8], 'grow': 1.8, 'shape': 'puff',
+             # polish round 3: a warm pale grey (its blue-grey was the wall's own colour: no one saw it)
+             'opacity': 0.6, 'color': [206, 198, 186], 'first': 0, 'when': [F('kipper_warming')]},
+            # and it spits (polish round 3, the reviewer: "till it spits" with a hiss and nothing seen): little hot
+            # specks of fat jumping off it and falling back on the iron
+            {'kind': 'sparks', 'region': {'x': KIPPER_STOVE_AT[0] - 10, 'y': KIPPER_STOVE_AT[1] - 8, 'width': 20, 'height': 6},
+             'count': 4, 'every': [0.3, 0.8], 'angle': -90, 'spread': 50, 'speed': 120, 'gravity': 520,
+             'period': [0.35, 0.6], 'size': 3, 'opacity': 0.95, 'color': [255, 230, 168], 'first': 0.2,
+             'when': [F('kipper_warming')]},
             # round 24 (the panel: the deaths were told over him standing still): the fire and the sea the death
             # words name, from the blast's first frame (flags set on the blast step, read by nothing else)
             *[e for (x, y, w, h, flag) in [(118, 380, 150, 70, 'stove_blaze'), (398, 318, 52, 86, 'reading_lamp_blaze'),

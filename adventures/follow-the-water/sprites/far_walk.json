@@ -1,0 +1,9 @@
+{
+  "file": "sprites/far_walk.png",
+  "frame_width": 16,
+  "frame_height": 31,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

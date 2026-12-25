@@ -39,7 +39,8 @@
       "pose_short_of_line": {
         "allow": [
           "stove",
-          "oil_can_spot"
+          "oil_can_spot",
+          "matches_spot"
         ]
       },
       "stand_spot": {
@@ -47,6 +48,9 @@
       },
       "edge_copies": {
         "room|watch_room": "one spiral stair seen from its two landings, by design"
+      },
+      "pose_fit": {
+        "kneel_reach": "played only after a from_here walk to BOX_SPOT, its own anchor"
       },
       "route_voiced": true
     },
@@ -169,11 +173,11 @@
             "y": -60
           },
           "to": {
-            "zoom": 1.02,
-            "x": -6,
+            "zoom": 1.0,
+            "x": 0,
             "y": 0
           },
-          "seconds": 12
+          "seconds": 10.5
         },
         "ambient_lighting": {
           "lights": [
@@ -347,7 +351,8 @@
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [648, 229]
+            "at": [648, 229],
+            "fade": 0
           },
           {
             "file": "sprites/idle/schooner_light.png",
@@ -356,7 +361,8 @@
             "columns": 12,
             "frame_rate": 3,
             "scale": 2.0,
-            "at": [297.0, 298.7]
+            "at": [297.0, 298.7],
+            "fade": 0
           },
           {
             "file": "sprites/idle/lamp_flame.png",
@@ -365,7 +371,8 @@
             "columns": 20,
             "frame_rate": 7,
             "scale": 2.0,
-            "at": [425.0, 352.0]
+            "at": [425.0, 352.0],
+            "fade": 0
           },
           {
             "file": "sprites/prop_scissors.png",
@@ -375,7 +382,8 @@
             "frame_rate": 0,
             "scale": 2.0,
             "at": [407, 424],
-            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
           },
           {
             "file": "sprites/cat_loaf.png",
@@ -399,7 +407,8 @@
             ],
             "scale": 2.0,
             "at": [638, 480],
-            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
           },
           {
             "file": "sprites/prop_padlock.png",
@@ -409,7 +418,8 @@
             "frame_rate": 0,
             "scale": 2.0,
             "at": [702, 571],
-            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
           },
           {
             "file": "sprites/idle/stove_fire.png",
@@ -418,7 +428,8 @@
             "columns": 8,
             "frame_rate": 4,
             "scale": 2.0,
-            "at": [194.0, 576.0]
+            "at": [194.0, 576.0],
+            "fade": 0
           },
           {
             "file": "sprites/keeper_doze.png",
@@ -431,7 +442,8 @@
             ],
             "scale": 2.0,
             "at": [361, 576],
-            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
           }
         ],
         "hold": 1.6,
@@ -461,11 +473,11 @@
               },
               "move": {
                 "to": [1151, 586.667],
-                "seconds": 7.0,
-                "delay": 0.6
+                "seconds": 4.4,
+                "delay": 0.4
               },
-              "until": 6.4,
-              "fade": 1.2
+              "until": 4.3,
+              "fade": 0.9
             },
             {
               "file": "sprites/intro_sea_band_lit.png",
@@ -507,7 +519,7 @@
               "speed": 520
             }
           ],
-          "hold": 7.0,
+          "hold": 3.6,
           "tail": 0,
           "transition": "fade"
         }
@@ -575,6 +587,7 @@
         "shelf_books",
         "plate_empty",
         "kipper_in_dish",
+        "kipper_on_stove",
         "matches_wet_prop",
         "matches_prop",
         "padlock_prop",
@@ -592,6 +605,8 @@
         "kneel_tap",
         "kneel_fill",
         "kneel_box",
+        "kneel_reach",
+        "wick_box_open",
         "chair",
         "doze_asleep",
         "doze_woken",
@@ -724,7 +739,7 @@
             "width": 30,
             "height": 62
           },
-          "count": 9,
+          "count": 14,
           "angle": -90,
           "spread": 10,
           "speed": 14,
@@ -735,9 +750,9 @@
           "shape": "puff",
           "opacity": 0.7,
           "color": [
-            92,
-            108,
-            146
+            214,
+            210,
+            200
           ],
           "first": 0,
           "when": [
@@ -749,6 +764,69 @@
             {
               "type": "flag_not",
               "flag": "matches_dry",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 190,
+            "y": 393,
+            "width": 30,
+            "height": 62
+          },
+          "count": 9,
+          "angle": -90,
+          "spread": 10,
+          "speed": 16,
+          "sway": 3,
+          "period": [1.8, 2.8],
+          "size": [5, 8],
+          "grow": 1.8,
+          "shape": "puff",
+          "opacity": 0.6,
+          "color": [
+            206,
+            198,
+            186
+          ],
+          "first": 0,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "kipper_warming",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 194,
+            "y": 451,
+            "width": 20,
+            "height": 6
+          },
+          "count": 4,
+          "every": [0.3, 0.8],
+          "angle": -90,
+          "spread": 50,
+          "speed": 120,
+          "gravity": 520,
+          "period": [0.35, 0.6],
+          "size": 3,
+          "opacity": 0.95,
+          "color": [
+            255,
+            230,
+            168
+          ],
+          "first": 0.2,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "kipper_warming",
               "value": "true"
             }
           ]
@@ -1960,6 +2038,8 @@
         "clockwork",
         "clock_bare",
         "clock_crank",
+        "clock_bare_lit",
+        "clock_crank_lit",
         "lantern_hook",
         "hook_lit",
         "up_schooner_light",
@@ -2280,7 +2360,7 @@
               }
             ]
           },
-          "sprite_filter": "brightness(1.04) saturate(1.1) sepia(0.4)"
+          "sprite_filter": "brightness(1.15) saturate(1.1) sepia(0.8)"
         },
         {
           "when": [
@@ -2379,7 +2459,7 @@
               }
             ]
           },
-          "sprite_filter": "brightness(0.9) saturate(1.0) sepia(0.22)"
+          "sprite_filter": "brightness(1.0) saturate(1.05) sepia(0.6)"
         }
       ],
       "particles": [
@@ -4038,7 +4118,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_up",
                   "seconds": 14.0
                 }
               ],
@@ -4071,7 +4151,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "reach",
+                          "sprite_set": "reach_up",
                           "seconds": 8.9
                         }
                       ],
@@ -4250,7 +4330,7 @@
         }
       ],
       "walk_to": {
-        "x": 382,
+        "x": 352,
         "y": 636,
         "facing": "left"
       },
@@ -4328,15 +4408,20 @@
           ],
           "then": [
             {
+              "type": "add_score",
+              "id": "matches",
+              "points": 3
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.45
+                  "sprite_set": "reach_low",
+                  "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "sprite_set": "reach_low_dry",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -4358,19 +4443,12 @@
                   ]
                 }
               ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "add_score",
-                  "id": "matches",
-                  "points": 3
-                },
-                {
-                  "type": "message",
-                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-                  "voice": "audio/voice/amos_073.mp3"
-                }
-              ]
+              "facing": "left"
+            },
+            {
+              "type": "message",
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         },
@@ -4378,6 +4456,20 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach_low",
+                  "seconds": 0.54
+                },
+                {
+                  "sprite_set": "reach_low",
+                  "seconds": 0.66
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "message",
               "text": "Hot. I knew it was hot. I touched it anyway.",
@@ -4394,12 +4486,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.45
+                  "sprite_set": "reach_low_matches",
+                  "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "sprite_set": "reach_low",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -4420,7 +4512,7 @@
               "then": [
                 {
                   "type": "delay_then",
-                  "seconds": 14,
+                  "seconds": 13.6,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -4496,33 +4588,91 @@
           "when": [],
           "then": [
             {
-              "type": "transform_item",
-              "item": "kipper",
-              "into": "warm_kipper"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kipper_warm",
-              "value": "true"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/hiss.mp3"
-            },
-            {
-              "type": "message",
-              "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.",
-              "voice": "audio/voice/amos_077.mp3"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/cat_grumble.mp3"
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "reach_low_kipper",
+                          "seconds": 0.6
+                        },
+                        {
+                          "sprite_set": "reach_low",
+                          "seconds": 0.8,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "kipper_on_stove"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "kipper_warming",
+                              "value": "true"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/hiss.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "left"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.",
+                      "voice": "audio/voice/amos_077.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "reach_low",
+                          "seconds": 0.41,
+                          "sound": "audio/cat_grumble.mp3"
+                        },
+                        {
+                          "sprite_set": "reach_low_kipper",
+                          "seconds": 0.49,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "kipper_on_stove"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "kipper_warming",
+                              "value": "false"
+                            },
+                            {
+                              "type": "transform_item",
+                              "item": "kipper",
+                              "into": "warm_kipper"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "kipper_warm",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "left"
+                    }
+                  ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -4709,8 +4859,8 @@
         }
       ],
       "walk_to": {
-        "x": 276,
-        "y": 668,
+        "x": 304,
+        "y": 669,
         "facing": "left"
       }
     },
@@ -4857,7 +5007,7 @@
                               "object": "kipper_in_dish"
                             }
                           ],
-                          "at_frame": 2
+                          "at_frame": 3
                         }
                       ]
                     }
@@ -4869,10 +5019,13 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [470, 676]
+                        [403, 636],
+                        [530, 680]
                       ],
                       "seconds": 1.0,
                       "sprite_set": "walk",
+                      "facing": "right",
+                      "route_facing": "right",
                       "then": [
                         {
                           "type": "set_character",
@@ -4883,7 +5036,7 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.5,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -4897,9 +5050,10 @@
                       "type": "move_object",
                       "object": "cat_leap",
                       "path": [
-                        [580, 427],
-                        [464, 485],
-                        [344, 571]
+                        [532, 267],
+                        [432, 237],
+                        [352, 277],
+                        [334, 571]
                       ],
                       "seconds": 1.0,
                       "hide_at_end": true,
@@ -4908,7 +5062,7 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.9,
                   "effects": [
                     {
                       "type": "show_object",
@@ -5539,22 +5693,40 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "kipper"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kipper_taken",
-              "value": "true"
-            },
-            {
-              "type": "show_object",
-              "object": "plate_empty"
-            },
-            {
-              "type": "message",
-              "text": "I take the kipper. Supper can wait. The ship can't.",
-              "voice": "audio/voice/amos_118.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach_kipper",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "kipper"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kipper_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "plate_empty"
+                    }
+                  ]
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the kipper. Supper can wait. The ship can't.",
+                  "voice": "audio/voice/amos_118.mp3"
+                }
+              ]
             }
           ]
         },
@@ -5607,9 +5779,9 @@
         }
       ],
       "walk_to": {
-        "x": 546,
-        "y": 640,
-        "facing": "up"
+        "x": 500,
+        "y": 622,
+        "facing": "right"
       },
       "look_range": 150
     },
@@ -5898,7 +6070,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_scissors",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -6052,8 +6224,11 @@
                       "item": "lamp_wick"
                     }
                   ],
-                  "at_frame": 2
+                  "at_frame": 3
                 }
+              ],
+              "also": [
+                "wick_box_open"
               ],
               "then": [
                 {
@@ -6167,7 +6342,7 @@
         }
       ],
       "walk_to": {
-        "x": 516,
+        "x": 561,
         "y": 636,
         "facing": "right"
       }
@@ -6289,26 +6464,38 @@
               "sound": "audio/cat_grumble.mp3"
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [561, 636]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "kneel_box",
-                  "seconds": 2.25
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "kneel_reach",
+                      "seconds": 2.25
+                    }
+                  ],
+                  "also": [
+                    "cat_growl"
+                  ],
+                  "instead_of": [
+                    "cat"
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "He growls before my hand gets there. I need both thumbs to light a lamp.",
+                  "voice": "audio/voice/amos_152.mp3"
                 }
-              ],
-              "also": [
-                "cat_growl"
-              ],
-              "instead_of": [
-                "cat"
               ]
-            },
-            {
-              "type": "message",
-              "text": "He growls before my hand gets there. I need both thumbs to light a lamp.",
-              "voice": "audio/voice/amos_152.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "move",
@@ -6319,26 +6506,38 @@
               "sound": "audio/cat_grumble.mp3"
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [561, 636]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "kneel_box",
-                  "seconds": 3.5
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "kneel_reach",
+                      "seconds": 3.5
+                    }
+                  ],
+                  "also": [
+                    "cat_heavy"
+                  ],
+                  "instead_of": [
+                    "cat"
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "I put a hand under him to shift him. He becomes heavier. He can do that.",
+                  "voice": "audio/voice/amos_153.mp3"
                 }
-              ],
-              "also": [
-                "cat_heavy"
-              ],
-              "instead_of": [
-                "cat"
               ]
-            },
-            {
-              "type": "message",
-              "text": "I put a hand under him to shift him. He becomes heavier. He can do that.",
-              "voice": "audio/voice/amos_153.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -6667,7 +6866,7 @@
         }
       ],
       "walk_to": {
-        "x": 516,
+        "x": 496,
         "y": 636,
         "facing": "right"
       },
@@ -7137,11 +7336,6 @@
                   "item": "oil_can_full"
                 },
                 {
-                  "type": "message",
-                  "text": "A full can. Enough to burn till sunrise.",
-                  "voice": "audio/voice/amos_177.mp3"
-                },
-                {
                   "type": "traverse",
                   "path": [
                     [470, 676]
@@ -7151,7 +7345,12 @@
                   "then": [
                     {
                       "type": "set_character",
-                      "facing": "right"
+                      "facing": "down"
+                    },
+                    {
+                      "type": "message",
+                      "text": "A full can. Enough to burn till sunrise.",
+                      "voice": "audio/voice/amos_177.mp3"
                     }
                   ]
                 }
@@ -7414,34 +7613,49 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 480,
-                        "y": 652
+                        "x": 600,
+                        "y": 651
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
-                      "facing": "down"
+                      "facing": "left"
                     },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "been_mid",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [480, 652]
                       ],
+                      "seconds": 1.2,
+                      "sprite_set": "walk",
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "been_mid",
-                          "value": "true"
+                          "type": "set_character",
+                          "facing": "down"
                         },
                         {
-                          "type": "message",
-                          "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
-                          "voice": "audio/voice/amos_182.mp3"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "been_mid",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "been_mid",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
+                              "voice": "audio/voice/amos_182.mp3"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -7626,7 +7840,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7638,6 +7853,35 @@
       "position": {
         "x": 308,
         "y": 557
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_kipper.png",
+        "frame_width": 12,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kipper_on_stove",
+      "name": "Kipper warming",
+      "description": "Kipper warming.",
+      "position": {
+        "x": 204,
+        "y": 459
       },
       "size": {
         "width": 10,
@@ -7781,7 +8025,7 @@
       "name": "Commodore eating",
       "description": "Commodore eating.",
       "position": {
-        "x": 344,
+        "x": 334,
         "y": 571
       },
       "size": {
@@ -8156,10 +8400,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_dish_l_mouth.png",
           "frame_width": 2,
@@ -8198,10 +8448,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_dish_hold_l_mouth.png",
           "frame_width": 2,
@@ -8240,10 +8496,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_tap_r_mouth.png",
           "frame_width": 2,
@@ -8282,10 +8544,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_fill_r_mouth.png",
           "frame_width": 2,
@@ -8307,7 +8575,7 @@
       "name": "Amos kneeling",
       "description": "Amos kneeling.",
       "position": {
-        "x": 516,
+        "x": 561,
         "y": 636
       },
       "size": {
@@ -8324,10 +8592,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_box_r_mouth.png",
           "frame_width": 2,
@@ -8340,6 +8614,83 @@
             [51, 25]
           ]
         }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_reach",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 561,
+        "y": 636
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_box_r.png",
+        "frame_width": 89,
+        "frame_height": 105,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_box_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [51, 25],
+            [51, 25]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "wick_box_open",
+      "name": "The wick box, open",
+      "description": "The wick box, open.",
+      "position": {
+        "x": 634,
+        "y": 501
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_box_open.png",
+        "frame_width": 50,
+        "frame_height": 32,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -8532,8 +8883,8 @@
         }
       ],
       "walk_to": {
-        "x": 292,
-        "y": 668,
+        "x": 306,
+        "y": 672,
         "facing": "left"
       },
       "look_range": 150
@@ -8607,15 +8958,20 @@
           "when": [],
           "then": [
             {
+              "type": "add_score",
+              "id": "matches",
+              "points": 3
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.45
+                  "sprite_set": "reach_low",
+                  "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "sprite_set": "reach_low_dry",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -8637,26 +8993,19 @@
                   ]
                 }
               ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "add_score",
-                  "id": "matches",
-                  "points": 3
-                },
-                {
-                  "type": "message",
-                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-                  "voice": "audio/voice/amos_073.mp3"
-                }
-              ]
+              "facing": "left"
+            },
+            {
+              "type": "message",
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 276,
-        "y": 668,
+        "x": 304,
+        "y": 669,
         "facing": "left"
       },
       "look_range": 150
@@ -8835,18 +9184,31 @@
           ],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "wick_trimmed",
-              "value": "true"
-            },
-            {
               "type": "add_score",
               "id": "trim",
               "points": 1
             },
             {
-              "type": "play_sound",
-              "sound": "audio/snip.mp3"
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "reach_in_scissors",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach_in_scissors",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "wick_trimmed",
+                      "value": "true"
+                    }
+                  ],
+                  "sound": "audio/snip.mp3"
+                }
+              ]
             },
             {
               "type": "message",
@@ -8895,14 +9257,30 @@
               "item": "lamp_wick"
             },
             {
-              "type": "set_flag",
-              "flag": "wick_fitted",
-              "value": "true"
-            },
-            {
               "type": "add_score",
               "id": "fit",
               "points": 1
+            },
+            {
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "reach_in_wick",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach_in",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "wick_fitted",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -8931,12 +9309,12 @@
               "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "pour",
+                  "sprite_set": "pour_in",
                   "seconds": 0.8,
                   "sound": "audio/pour.mp3"
                 },
                 {
-                  "sprite_set": "pour",
+                  "sprite_set": "pour_in",
                   "seconds": 3.9,
                   "effects": [
                     {
@@ -9127,11 +9505,11 @@
                       "steps": [
                         {
                           "sprite_set": "strike",
-                          "seconds": 1.3
+                          "seconds": 0.8
                         },
                         {
-                          "sprite_set": "reach",
-                          "seconds": 4.2,
+                          "sprite_set": "reach_in_match",
+                          "seconds": 0.8,
                           "effects": [
                             {
                               "type": "remove_item",
@@ -9150,7 +9528,13 @@
                             {
                               "type": "play_sound",
                               "sound": "audio/lamp_lit.mp3"
-                            },
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 2.4,
+                          "effects": [
                             {
                               "type": "set_flag",
                               "flag": "lamp_lit",
@@ -9186,7 +9570,7 @@
                                   "path": [
                                     [97.0, 346.3]
                                   ],
-                                  "seconds": 4.2
+                                  "seconds": 2.4
                                 }
                               ],
                               "else": [
@@ -9210,7 +9594,7 @@
                                       "path": [
                                         [99.0, 320.7]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ],
                                   "else": [
@@ -9224,7 +9608,7 @@
                                       "path": [
                                         [100.0, 307.3]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ]
                                 }
@@ -9254,32 +9638,38 @@
                   "effects": [
                     {
                       "type": "play_pose",
+                      "facing": "left",
                       "steps": [
                         {
                           "sprite_set": "strike",
-                          "seconds": 1.3
+                          "seconds": 0.8
+                        },
+                        {
+                          "sprite_set": "reach_in_match",
+                          "seconds": 0.8,
+                          "effects": [
+                            {
+                              "type": "remove_item",
+                              "item": "dry_matches"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "flame_lit",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "lamp_lit",
+                              "points": 3
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/lamp_lit.mp3"
+                            }
+                          ]
                         }
                       ],
-                      "facing": "left",
                       "then": [
-                        {
-                          "type": "remove_item",
-                          "item": "dry_matches"
-                        },
-                        {
-                          "type": "set_flag",
-                          "flag": "flame_lit",
-                          "value": "true"
-                        },
-                        {
-                          "type": "add_score",
-                          "id": "lamp_lit",
-                          "points": 3
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/lamp_lit.mp3"
-                        },
                         {
                           "type": "set_flag",
                           "flag": "clock_seen",
@@ -9982,14 +10372,29 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 480,
-                        "y": 652
+                        "x": 600,
+                        "y": 651
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
                       "facing": "left"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 652]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "down"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10239,8 +10644,8 @@
                               "sound": "audio/clock_wind.mp3"
                             },
                             {
-                              "sprite_set": "reach",
-                              "seconds": 4.2,
+                              "sprite_set": "idle",
+                              "seconds": 2.4,
                               "effects": [
                                 {
                                   "type": "set_flag",
@@ -10287,7 +10692,7 @@
                                       "path": [
                                         [97.0, 346.3]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ],
                                   "else": [
@@ -10311,7 +10716,7 @@
                                           "path": [
                                             [99.0, 320.7]
                                           ],
-                                          "seconds": 4.2
+                                          "seconds": 2.4
                                         }
                                       ],
                                       "else": [
@@ -10325,7 +10730,7 @@
                                           "path": [
                                             [100.0, 307.3]
                                           ],
-                                          "seconds": 4.2
+                                          "seconds": 2.4
                                         }
                                       ]
                                     }
@@ -10428,6 +10833,11 @@
           "type": "flag_not",
           "flag": "clock_wound",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "flame_lit",
+          "value": "true"
         }
       ]
     },
@@ -10475,6 +10885,115 @@
           "type": "flag_is",
           "flag": "clock_wound",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "flame_lit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "clock_bare_lit",
+      "name": "Clockwork, run down",
+      "description": "Clockwork, run down.",
+      "position": {
+        "x": 492,
+        "y": 496
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_clockwork_lit.png",
+        "frame_width": 50,
+        "frame_height": 36,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "clock_wound",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "clock_crank_lit",
+      "name": "Clockwork, wound",
+      "description": "Clockwork, wound.",
+      "position": {
+        "x": 492,
+        "y": 496
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_clockwork_lit.png",
+        "frame_width": 50,
+        "frame_height": 36,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          1
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "clock_wound",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
         }
       ]
     },
@@ -10520,7 +11039,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_hook",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -11054,7 +11573,7 @@
                       "object": "oil_can_spot"
                     }
                   ],
-                  "at_frame": 2
+                  "at_frame": 3
                 }
               ],
               "then": [
@@ -11270,8 +11789,8 @@
                       "type": "set_view",
                       "view": "room",
                       "at": {
-                        "x": 800,
-                        "y": 682
+                        "x": 762,
+                        "y": 683
                       },
                       "walk_in": false
                     },
@@ -11325,10 +11844,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_can_r_mouth.png",
           "frame_width": 2,
@@ -11388,7 +11913,7 @@
         }
       ],
       "walk_to": {
-        "x": 392,
+        "x": 376,
         "y": 600,
         "facing": "up"
       },
@@ -11447,14 +11972,82 @@
           "then": [
             {
               "type": "play_pose",
+              "facing": "right",
+              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "book",
-                  "seconds": 17.7
+                  "sprite_set": "book_shut",
+                  "seconds": 1.0
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 0.7
                 }
-              ],
-              "facing": "right",
-              "ends_with_line": true
+              ]
             },
             {
               "type": "message",
@@ -11486,21 +12079,33 @@
             },
             {
               "type": "play_pose",
+              "facing": "right",
+              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "book",
-                  "seconds": 9.6,
+                  "sprite_set": "book_open",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_snip",
+                  "seconds": 3.1,
+                  "sound": "audio/snip.mp3"
+                },
+                {
+                  "sprite_set": "book_key",
+                  "seconds": 1.8,
                   "effects": [
                     {
                       "type": "add_item",
                       "item": "oil_key"
                     }
-                  ],
-                  "at_frame": 1
+                  ]
+                },
+                {
+                  "sprite_set": "book_shut",
+                  "seconds": 4.3
                 }
-              ],
-              "facing": "right",
-              "ends_with_line": true
+              ]
             },
             {
               "type": "message",
@@ -11571,7 +12176,7 @@
         }
       ],
       "walk_to": {
-        "x": 392,
+        "x": 376,
         "y": 600,
         "facing": "up"
       },
@@ -11688,7 +12293,7 @@
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 7.6,
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -11702,8 +12307,7 @@
                   ]
                 }
               ],
-              "facing": "right",
-              "ends_with_line": true
+              "facing": "right"
             },
             {
               "type": "message",
@@ -11947,7 +12551,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_twine",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -14082,7 +14686,7 @@
         "frame_height": 22,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14119,7 +14723,7 @@
         "frame_height": 17,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14156,7 +14760,7 @@
         "frame_height": 12,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14563,6 +15167,28 @@
           "right"
         ]
       },
+      "pour_in": {
+        "file": "sprites/keeper_pour_in.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_in_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
+          ]
+        }
+      },
       "blast": {
         "file": "sprites/keeper_blast.png",
         "frame_width": 167,
@@ -14629,7 +15255,7 @@
       },
       "wind": {
         "file": "sprites/keeper_wind.png",
-        "frame_width": 67,
+        "frame_width": 71,
         "frame_height": 117,
         "columns": 6,
         "rows": 1,
@@ -14641,12 +15267,12 @@
         "anchors": {
           "hands": [
             [
-              [62, 27],
-              [62, 29],
-              [62, 35],
-              [62, 37],
-              [62, 35],
-              [62, 29]
+              [66, 27],
+              [69, 29],
+              [69, 35],
+              [66, 37],
+              [63, 35],
+              [63, 29]
             ]
           ]
         },
@@ -14657,12 +15283,12 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [37, 22],
-            [37, 22],
-            [37, 22],
-            [37, 22],
-            [37, 22],
-            [37, 22]
+            [39, 22],
+            [39, 22],
+            [39, 22],
+            [39, 22],
+            [39, 22],
+            [39, 22]
           ]
         }
       },
@@ -14685,6 +15311,292 @@
           "columns": 1,
           "anchor": [
             [45, 22]
+          ]
+        }
+      },
+      "reach_in": {
+        "file": "sprites/keeper_reach_in.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_in_scissors": {
+        "file": "sprites/keeper_reach_in_scissors.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_scissors_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_in_wick": {
+        "file": "sprites/keeper_reach_in_wick.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_wick_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low": {
+        "file": "sprites/keeper_reach_low.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_kipper": {
+        "file": "sprites/keeper_reach_low_kipper.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_kipper_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_matches": {
+        "file": "sprites/keeper_reach_low_matches.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_matches_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_dry": {
+        "file": "sprites/keeper_reach_low_dry.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_dry_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_kipper": {
+        "file": "sprites/keeper_reach_kipper.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_kipper_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_scissors": {
+        "file": "sprites/keeper_reach_scissors.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_scissors_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_hook": {
+        "file": "sprites/keeper_reach_hook.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_hook_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_twine": {
+        "file": "sprites/keeper_reach_twine.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_twine_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_in_match": {
+        "file": "sprites/keeper_reach_in_match.png",
+        "frame_width": 99,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_match_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [58, 22]
+          ]
+        }
+      },
+      "reach_up": {
+        "file": "sprites/keeper_reach_up.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_up_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
           ]
         }
       },
@@ -14754,6 +15666,116 @@
           "columns": 1,
           "anchor": [
             [37, 22],
+            [37, 22]
+          ]
+        }
+      },
+      "book_shut": {
+        "file": "sprites/keeper_book_shut.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_shut_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_open": {
+        "file": "sprites/keeper_book_open.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_open_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_flick": {
+        "file": "sprites/keeper_book_flick.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_flick_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_snip": {
+        "file": "sprites/keeper_book_snip.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_snip_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_key": {
+        "file": "sprites/keeper_book_key.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_key_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
             [37, 22]
           ]
         }

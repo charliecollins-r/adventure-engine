@@ -15,8 +15,10 @@ Side-on or with her back to us on her feet she has no face to move; `character.t
 us for her own lines, where the mouth is. Each overlay's sidecar (sprites/<name>.json) is its whole `talk_overlay`
 block, read by build_adventure.py.
 
-Reads:  sprites/ida_idle.png, ida_walk.png, ida_float.png, ida_swim.png (and their sidecars)
-Writes: sprites/ida_idle_mouth.png, ida_walk_mouth.png, ida_float_voice.png, ida_swim_voice.png (+ .json each)
+Reads:  sprites/ida_idle.png, ida_walk.png, ida_float.png, ida_swim.png, and the pose sheets in POSE_MOUTHS and
+        POSE_VOICES (and their sidecars)
+Writes: sprites/ida_idle_mouth.png, ida_walk_mouth.png, ida_float_voice.png, ida_swim_voice.png, <pose>_mouth.png
+        and <pose>_voice.png (+ .json each)
 Run after build_sprites.py (make.py art does).
 """
 import json
@@ -35,6 +37,16 @@ from advkit import sprites as S   # noqa: E402
 # the middle of her closed mouth in each frame of the row that faces us (frame pixels)
 MOUTHS = {'ida_idle': [(28, 19), (28, 18)],
           'ida_walk': [(33, 19), (31, 19), (36, 19), (33, 19)]}
+# polish round 1 (Ground Rule 27: she said 25 lines over poses with a still face): her one-frame pose sheets.
+# Toward us, or three-quarters with the faceplate showing, a mouth in the faceplate (frame pixels, measured at 16x);
+# underwater with the side port or the back of the helmet toward us, the bubbles as afloat. The poses in the boiler
+# room's dry air pocket (the pry, the tin kneels) and the reach on the launch's deck show no face and no water: the
+# generator lists them in metadata.lint.pose_mouth.allow
+POSE_MOUTHS = {'ida_faceplate': ([(28, 19)], 3), 'ida_press': ([(28, 19)], 3),
+               'ida_spanner': ([(32, 18)], 2)}
+FROM_BEHIND = {'ida_reach', 'ida_strike_back_up', 'ida_strike_back_mid', 'ida_strike_back_hit'}                 # seen from behind: the bubbles rise off the crown
+POSE_VOICES = ['ida_grab_float', 'ida_saw_float', 'ida_strike_up', 'ida_strike_mid', 'ida_strike_hit', 'ida_kneel', 'ida_reach',
+               'ida_strike_back_up', 'ida_strike_back_mid', 'ida_strike_back_hit']   # polish round 2: the blow from behind
 BUBBLE, RIM = (226, 246, 255, 255), (150, 200, 226, 255)   # the rooms' bubble particles' pale blue, and its shade
 PATCH_W, PATCH_H = 14, 16
 
@@ -60,6 +72,17 @@ def mouth(name):
     base = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
     sheet, spec = S.drawn_mouth_overlay(base[row * fh:(row + 1) * fh], fw, fh, cols, MOUTHS[name], width=3, shapes=3)
     write(f'{name}_mouth', np.asarray(sheet), {**spec, 'directions': ['down']})
+
+
+def pose_mouth(name):
+    """A mouth in the faceplate of a one-frame pose sheet (its first row)."""
+    car = sidecar(name)
+    fw, fh, cols = car['frame_width'], car['frame_height'], car['columns']
+    base = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
+    points, width = POSE_MOUTHS[name]
+    kw = {'width': 3, 'shapes': 3} if width == 3 else {'width': 2, 'shapes': 3, 'lip_from': 2}
+    sheet, spec = S.drawn_mouth_overlay(base[:fh], fw, fh, cols, points * cols, **kw)
+    write(f'{name}_mouth', np.asarray(sheet), spec)
 
 
 def helmet_box(cell):
@@ -109,9 +132,14 @@ def voice(name, shapes=4):
     anchors = []
     for c in range(cols):
         cell = base[:fh, c * fw:(c + 1) * fw]
-        left, top, _, _ = helmet_box(cell)
-        # the patch sits up and behind the helmet's back edge, its foot four pixels into the copper's height
+        left, top, right, _ = helmet_box(cell)
+        # the patch sits up and behind the helmet's back edge, its foot four pixels into the copper's height; on a
+        # sheet seen from behind (her arms up either side of it) straight up off the helmet's crown
         x, y = max(0, left - PATCH_W + 3), max(0, top + 6 - PATCH_H + 8)
+        if name in FROM_BEHIND:   # the crown: the highest opaque pixel over the copper's middle
+            mid = (left + right) // 2
+            crown = int(np.nonzero(cell[:, mid, 3] > 0)[0].min())
+            x, y = max(0, mid - PATCH_W // 2), max(0, crown - PATCH_H + 3)
         anchors.append([x, y])
         patch = cell[y:y + PATCH_H, x:x + PATCH_W]
         for k in range(shapes):
@@ -127,5 +155,7 @@ if __name__ == '__main__':
     print("Ida's talk cues:")
     for n in MOUTHS:
         mouth(n)
-    for n in ('ida_float', 'ida_swim'):
+    for n in ('ida_float', 'ida_swim', *POSE_VOICES):
         voice(n)
+    for n in POSE_MOUTHS:
+        pose_mouth(n)

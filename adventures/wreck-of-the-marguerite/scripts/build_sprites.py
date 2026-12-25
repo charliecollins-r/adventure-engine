@@ -513,9 +513,38 @@ SINK = [[into(S1, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)]]   # fr
 save(SINK, 'ida_sink', frame_rate=2.5, directions=['right'], loop=False,
      anchors={'hose': [[hose_back(SINK[0][0])] + [hose(c) for c in SINK[0][1:]]]})
 
+def booted(cell):
+    """Polish round 2 (the standing reach drew her in her socks on tiptoe, from the float sheet: she seemed to
+    levitate at the bow's clamp and the engine store): her weighted boots from her idle back frame laid under the
+    reach's trouser cuffs, soles on the cell's bottom row. The grey socks (the rows under the last row of trouser
+    canvas) are cleared first; the boots are centred under the legs."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    sock = a & (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) < 45) & ((r + g + b) > 330)
+    frac = sock.sum(1) / np.maximum(a.sum(1), 1)
+    top = cell.shape[0] - 1
+    while top > cell.shape[0] * 0.75 and (frac[top - 1] > 0.3 or not a[top - 1].any()):
+        top -= 1                                    # up through the sock rows from the soles
+    print(f'  ida_reach: socks from row {top} of {cell.shape[0]} replaced by her boots')
+    out = cell.copy()
+    out[top:] = 0
+    legs = np.nonzero(a[top - 4:top].any(0))[0]
+    back = all_cells[4]
+    bh = back.shape[0]
+    boots = back[bh - (cell.shape[0] - top):]       # as many rows of her idle's feet as the socks took
+    bx = np.nonzero((boots[..., 3] > 0).any(0))[0]
+    dx = int(round((legs.min() + legs.max()) / 2 - (bx.min() + bx.max()) / 2))
+    ys, xs = np.nonzero(boots[..., 3] > 0)
+    keep = (xs + dx >= 0) & (xs + dx < cell.shape[1])
+    out[top + ys[keep], xs[keep] + dx] = boots[ys[keep], xs[keep]]
+    return out
+
+
 POSES = {}
-for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
+for name in ('kneel', 'pry', 'reach', 'rope', 'spanner'):   # polish round 2: the stern's taps are strike_back
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
+    if name == 'reach':
+        cr = booted(cr)
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 # the hammer on the hull, side-on (round 9: the round 8 answer was the kneeling hammer pose mirrored, tapping away
@@ -545,10 +574,66 @@ def by_helmet(frames):
     return out
 
 
+def tan_suit(frames, ref, belt=0.48):
+    """Polish round 1 (the strike's sleeves and chest came out all teal against her tan idle): the teal cloth above
+    the belt (green and blue both well over red) is matched by brightness rank to the cloth above her standing
+    frame's belt, tan and its teal shadows both, so the lit folds come out tan and the shadowed ones keep the idle's
+    teal, in her own palette. The legs already match and are left alone."""
+    def cloth(a):
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        tealish = (g > r + 18) & (b > r + 14)
+        tan = (r > g) & (g > b) & (r - b > 25) & (r - b < 75) & (r > 90) & (g * 100 > r * 82)   # not copper
+        return (a[..., 3] > 0) & (r + g + b > 120), tealish, tan
+
+    def upper(a):
+        ys = np.nonzero((a[..., 3] > 0).any(1))[0]
+        m = np.zeros(a.shape[:2], bool)
+        m[:int(ys[0] + (ys[-1] - ys[0]) * belt)] = True
+        return m
+    lit, tealish, tan = cloth(ref)
+    pool = ref[lit & (tealish | tan) & upper(ref)][:, :3]
+    pool = pool[np.argsort(pool.astype(int).sum(1), kind='stable')]
+    lum = lambda px: px[:, :3].astype(int).sum(1)
+    masks = []
+    for f in frames:
+        lit, tealish, _ = cloth(f)
+        masks.append(lit & tealish & upper(f))
+    every = np.sort(np.concatenate([lum(f[m]) for f, m in zip(frames, masks)]))
+    out = []
+    for f, m in zip(frames, masks):
+        f = f.copy()
+        rank = np.searchsorted(every, lum(f[m])) / max(1, len(every) - 1)
+        f[m, :3] = pool[np.clip((rank * (len(pool) - 1)).astype(int), 0, len(pool) - 1)]
+        out.append(f)
+    return out
+
+
+STRIKE = tan_suit(STRIKE, idle_side)
 STRIKE_C = by_helmet(STRIKE)
 print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall (idle side {idle_side.shape[0]})')
 for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
     save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
+
+# polish round 2 (the MARCHAND strikes swung side-on at the water in front of the hull: the floor stops a sponge bed
+# short of her plating, so a side-on blow never meets iron): the same blow seen from behind, her face to the hull and
+# the hammer up against the plating over her helmet. ida_strike_back.png (prompts/ida_strike_back.txt, no layout
+# guide: her back idle and the side-on strike attached) draws the hammer cocked behind her helmet, swung forward and
+# down onto the wall (tilted, its head ahead), and held out between blows; read so its helmet is as wide as her back
+# idle's, each frame on her back idle's helmet column and feet.
+SB_RGB, SBP = figures('sprites/raw/ida_strike_back.png', 1200, row_height=None, pure=True, group=4)
+assert len(SBP) == 3, len(SBP)
+SBP = sorted(SBP, key=lambda p: p[0][1].start)
+k_sb = GRID * float(np.median([copper_w(read(SB_RGB, p, GRID)) for p in SBP])) / copper_w(idle_back)
+STRIKE_B = tan_suit([S.crop_to_content(read(SB_RGB, p, k_sb)) for p in SBP], idle_back)
+HXB_OFF = hose(all_cells[4])[0] - W / 2          # her helmet's column off the cell's middle, seen from behind
+_hx = HX_OFF
+HX_OFF = HXB_OFF
+STRIKE_BC = by_helmet(STRIKE_B)
+HX_OFF = _hx
+print(f'  ida_strike_back: read at {k_sb:.2f}, {[h_.shape[0] for h_ in STRIKE_B]} tall (idle back {idle_back.shape[0]})')
+# drawn: cocked, swung onto the plating, held out; played: up (cocked), hit (swung onto it), mid (held out)
+for name, c in zip(('up', 'hit', 'mid'), STRIKE_BC):
+    save([[c]], f'ida_strike_back_{name}', frame_rate=0, directions=['up'], anchors=hoses([c]))
 
 # taking a thing in her hand (Dec 22 2026: a pickup is seen taken; her reach has both arms overhead and her kneel is
 # too low for a bench or a hook): ida_grab.png (prompts/ida_grab.txt, laid out by layout_guide.py grab) draws her
@@ -569,6 +654,32 @@ save([[GRAB_HIGH]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=Fa
 # afloat: from the glide she was in to the reach, once (2.5 fps: the hand is out 0.4 s in), held
 GRF = [[on_hose(S1, PW_F, PH_F + 40), on_hose(GRAB_F, PW_F, PH_F + 40)]]
 save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF))
+
+# polish round 2 (the net cut: "an open palm beside the net, no knife, nothing sawn"): the reach frame with the
+# knife in her glove, two strokes (the blade tipped up, then down) for a saw at 4 fps. The glove is the reach's
+# farthest-forward pixel above the boots, as the game's grab_at measures it, so the blade runs on past it into the net.
+def with_knife(cell, tip):
+    pad = np.zeros((cell.shape[0], 10, 4), cell.dtype)      # both sides, so her feet keep the cell's middle
+    c = np.concatenate([pad, cell, pad], axis=1)
+    on = c[:int(c.shape[0] * 0.85), :, 3] > 40
+    ys, xs = np.nonzero(on)
+    hx = int(xs.max()); hy = int(np.median(ys[xs == hx]))
+    OUT, HAFT, BLADE, EDGE = (22, 20, 24, 255), (92, 58, 34, 255), (176, 184, 190, 255), (228, 232, 236, 255)
+    pts = [(hx - 1, hy), (hx, hy)]                          # the haft in her glove
+    blade = [(hx + 1 + i, hy + round(tip * i / 6)) for i in range(7)]
+    for x, y in pts + blade:                                 # outline first, one cell round every cell
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if 0 <= y + dy < c.shape[0] and c[y + dy, x + dx, 3] < 40:
+                    c[y + dy, x + dx] = OUT
+    for x, y in pts:
+        c[y, x] = HAFT
+    for i, (x, y) in enumerate(blade):
+        c[y, x] = EDGE if i in (2, 3) else BLADE
+    return c
+_reach = GRF[0][1]
+SAWF = [[with_knife(_reach, -3), with_knife(_reach, 2)]]
+save(SAWF, 'ida_saw_float', frame_rate=4, directions=['right'], anchors=hoses_prone(SAWF))
 
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
@@ -617,6 +728,11 @@ for name, frames in DEATH_SETS.items():
             row.append(d_hose(c, row[-1] if row else None))
         pts.append(row)
     save(rows, f'ida_die_{name}', frame_rate=2, directions=['right', 'down', 'up'], loop=False, anchors={'hose': pts})
+# polish round 2 (the charge's warning said Sully's knock spins her round, over her standing idle): knocked back off
+# his arm (the recoil), then round once on the spot, her own idle rows in turn (her back, her left side mirrored, her
+# front) and back to face him; not a death: one row, played once
+SPIN = [[D['recoil'], D_IDLE[2], np.ascontiguousarray(D_IDLE[0][:, ::-1]), D_IDLE[1], D_IDLE[0]]]
+save(SPIN, 'ida_spin', frame_rate=5, directions=['right'], loop=False, anchors=hoses(SPIN))
 # carried off: one frame each, for a traverse (up like a cork, boots off; hauled up the hose by Sully's line)
 for name in ('cork', 'hauled'):
     (cr,), _, _ = S.cells([D[name]], anchor='feet', pad=1)
@@ -642,9 +758,27 @@ def helmet_middle(cell):
     return [int(round((xs[band].min() + xs[band].max()) / 2)), int(round((ys[band].min() + ys[band].max()) / 2))]
 
 
+def chest_facing(cell, facing):
+    """chest() for a row facing `facing`. Polish round 1 (the lamp sat on her back on every walk away, and side-on
+    mid-torso on her shoulder blade): facing away there is no point (the engine draws no lamp on that row: it is on
+    her front, out of sight), and side-on (drawn facing right, mirrored for left) the point is on the breastplate's
+    front edge at that height, three pixels in so the lamp's six-pixel disc sits on it."""
+    if facing == 'up':
+        return None
+    x, y = chest(cell)
+    if facing == 'right':
+        xs = np.nonzero(cell[y, :, 3] > 0)[0]
+        x = int(xs[-1]) - 3
+    return [x, y]
+
+
+def chest_rows(rows, dirs):
+    return [[] if d == 'up' else [chest_facing(c, d) for c in row] for row, d in zip(rows, dirs)]
+
+
 anchors = {
-    'idle': [[chest(c) for c in row] for row in idle],
-    'walk': [[chest(c) for c in row] for row in walk],
+    'idle': chest_rows(idle, ['down', 'right', 'up']),
+    'walk': chest_rows(walk, ['right', 'down', 'up']),
     'float': [[chest_prone(c) for c in row] for row in FLOAT],
     'swim': [[chest_prone(c) for c in row] for row in SWIM],
 }
@@ -1141,9 +1275,24 @@ def small(name, cells_wide):
 
 
 # props: things lying in the rooms, read small from their icons' art (one picture, two sizes)
-PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'charge': 14, 'pocket_watch': 6}
+PROPS = {'basket': 14, 'pomme': 10, 'tin': 10, 'tin_open': 12, 'pocket_watch': 6}
 for name, cw in PROPS.items():
     save([small(name, cw)], f'prop_{name}', frame_rate=0)
+
+# her boots standing empty where she unclipped them (polish round 2: she floated up and her boots were nowhere; read
+# small from the icon they were mush): her own front idle frame's boots, the bottom 12 rows (the leather band down),
+# each shaft's cut top closed with a dark row so it reads as an opening
+_feet = all_cells[0][-12:].copy()
+_feet = S.crop_to_content(_feet)
+_top = _feet[0, :, 3] > 0
+_feet[0, _top] = (24, 26, 34, 255)
+_cols = np.nonzero(_feet[..., 3].any(0))[0]
+_gap = [c for c in range(_cols.min(), _cols.max()) if not _feet[:, c, 3].any()]
+if _gap:                                   # set down side by side, two columns apart, not in her stance
+    _l, _r = _feet[:, :_gap[0]], _feet[:, _gap[-1] + 1:]
+    _feet = np.concatenate([_l, np.zeros((_feet.shape[0], 2, 4), _feet.dtype), _r], axis=1)
+save([_feet], 'prop_boots', frame_rate=0)
+
 
 
 # ── small life drawn here pixel by pixel ────────────────────────────────────────────────────────────────────────
@@ -1154,6 +1303,42 @@ def pix(rows, pal):
             if ch != '.':
                 a[y, x] = (*pal[ch], 255)
     return a
+
+
+# the Corbetts' charge, drawn in code (polish round 2: read small from its icon, the crate came out an orange-speckled
+# blob with two dark "eyes" that players took for a creature): the crate of gelignite the Look names, a small open box
+# of pale boards with five sticks standing in it (red-brown, paper-capped), a rope lashing round it, and the firing
+# wire leaving the cap on the middle stick and climbing out of the top of the sprite toward the Corbetts' line
+CH_PAL = {'o': (34, 20, 16), 'r': (150, 50, 38), 'R': (196, 84, 60), 'p': (220, 196, 146), 'w': (14, 14, 18),
+          'W': (74, 76, 84), 'b': (200, 166, 72), 'k': (170, 126, 74), 'K': (128, 90, 52), 'L': (206, 164, 104),
+          'n': (96, 78, 56)}
+CHARGE = pix([
+    '..............w',
+    '..............W',
+    '.............w.',
+    '.............w.',
+    '.............W.',
+    '............w..',
+    '............w..',
+    '............W..',
+    '...........w...',
+    '..........w....',
+    '.........w.....',
+    '.oppoppobboppo.',
+    '.oRRoRRoRRoRRo.',
+    '.orroRrorroRro.',
+    'ooooooooooooooo',
+    'oLLLLLLLLLLLLLo',
+    'okkkkkkkkkkkkko',
+    'onnnnnnnnnnnnno',
+    'okkkkkkkkkkkkko',
+    'oKKKKKKKKKKKKKo',
+    'oLLLLLLLLLLLLLo',
+    'okkkkkkkkkkkkko',
+    'oKKKKKKKKKKKKKo',
+    '.ooooooooooooo.',
+], CH_PAL)
+save([CHARGE], 'prop_charge', frame_rate=0)
 
 
 FISH_PAL = {'y': (250, 214, 64), 'o': (236, 140, 40), 'k': (30, 30, 46), 'w': (255, 250, 220)}

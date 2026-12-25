@@ -15,9 +15,19 @@ Each sheet is cut, in whole game pixels, from frames he already has (the saw fro
 - sprites/gus_saw_up.png       the padlock in the pipe chase, sawn from in front of the gate with his back to us:
   take_up's closed fist with the wrapped blade across it, and the stroke (the raised arm two pixels left). The lock
   hangs above the floor's far edge, out of a standing reach side-on.
+- sprites/grille_hole_only.png, grille_held.png  the open grille (build_state_sprites.py grille_open.png: the hole and
+  the grille leaning beside it) split at GRILLE_SPLIT, so the lift is seen (polish round 4: the kneel cut to idle with
+  the grille already at the wall): the hole alone, and the grille alone, trimmed, which the generator shows raised in
+  his hands behind him for a beat before it is leant on the wall.
+- sprites/gus_take_spork.png  the side-on take (gus_take.png) with the white spork in his hand (polish round 4: the
+  spork bent on the bunk's lip, a door frame or a rim with nothing in his hand): across his open palm, its handle out
+  past his fingers onto the edge (frame 0), then sticking up out of his closed fist, its head folded back over (frame 1).
 - sprites/valve_chain.png      a chain hanging from the left-hand valve wheel to hand height (a chain-wheel operator,
   as boiler rooms have for a wheel out of reach): the painted wheel sits high on the wall, past the floor's edge, so
   no reach of his could touch it. He hauls the chain on his take frames (reach, pull back), twice.
+- sprites/valve_turn.png      the painted wheel itself turning while he hauls (panel polish round 1: "the wheel never
+  turns"): three frames of the room's own wheel, its spokes turned 0, 30 and 60 degrees inside the rim (the side-on
+  ellipse unsquashed, turned and squashed back, nearest cell, never resampled), transparent outside the rim's inside.
 
     python3 adventures/blackmarsh/scripts/build_deeds.py
 """
@@ -137,6 +147,52 @@ def grille_saw():
     return frames, anchor
 
 
+GRILLE_SPLIT = 262   # grille_open.png's column where the leaning grille starts (the hole and its crumbs are left of it)
+
+
+def grille_parts():
+    a = np.array(Image.open("sprites/grille_open.png").convert("RGBA"))
+    hole, held = a.copy(), a.copy()
+    hole[:, GRILLE_SPLIT:] = 0
+    held[:, :GRILLE_SPLIT] = 0
+    ys, xs = np.nonzero(held[..., 3])
+    y0, x0 = ys.min() // 4 * 4, xs.min() // 4 * 4          # on the painting's 4-pixel game grid, a game pixel of air round it
+    y1, x1 = -(-(ys.max() + 1) // 4) * 4, -(-(xs.max() + 1) // 4) * 4
+    held = np.pad(held[y0:y1, x0:x1], ((4, 4), (4, 4), (0, 0)))
+    Image.fromarray(hole).save("sprites/grille_hole_only.png")
+    Image.fromarray(held).save("sprites/grille_held.png")
+    print(f"grille_hole_only {hole.shape[1]}x{hole.shape[0]}, grille_held {held.shape[1]}x{held.shape[0]}")
+
+
+SPORK_W, SPORK_D = (236, 234, 226, 255), (170, 168, 160, 255)
+SPORK_OPEN = [   # (x, y, ink) on frame 0: lying across the open palm, the handle out past the fingertips, down-right
+    *[(87 + i, 85 + i // 2, "w") for i in range(13)], *[(87 + i, 86 + i // 2, "d") for i in range(13)],
+    (85, 84, "w"), (86, 84, "w"), (85, 85, "d"), (86, 85, "w"), (84, 83, "w"), (84, 85, "w")]   # the bowl and tines
+SPORK_FOLDED = [   # frame 1: up out of the fist, the head folded back over it toward him, the handle's stub below
+    *[(86, y, "w") for y in range(70, 77)], *[(87, y, "d") for y in range(70, 77)],
+    (85, 70, "w"), (84, 71, "w"), (83, 72, "w"), (84, 72, "d"), (85, 71, "d"),
+    *[(90, y, "w") for y in range(85, 89)], *[(91, y, "d") for y in range(85, 89)]]
+
+
+def take_spork():
+    """gus_take with the spork in his hand, each white pixel outlined in his own outline where it meets the air."""
+    out = []
+    for f, pts in zip(frames("gus_take", 2), (SPORK_OPEN, SPORK_FOLDED)):
+        al = f[..., 3] > 0
+        ink = f[al][np.argsort(f[al][:, :3].astype(int).sum(1))[0]].copy()
+        m = np.zeros(al.shape, bool)
+        for x, y, c in pts:
+            f[y, x] = SPORK_W if c == "w" else SPORK_D
+            m[y, x] = True
+        ring = np.zeros_like(m)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ring |= np.roll(np.roll(m, dy, 0), dx, 1)
+        ring &= ~m & ~al
+        f[ring] = ink
+        out.append(f)
+    S.save_sheet(out, "sprites/gus_take_spork.png", frame_rate=2, scale=2.0, loop=False)
+
+
 def kneel_reach():
     back, bail = frames("gus_kneel_bail", 2)
     reach = take_out(bail.copy(), CUP)        # the arm out behind the bowl, the cup taken out of his hand
@@ -219,6 +275,47 @@ def valve_chain(length=103):
     S.save_sheet([c], "sprites/valve_chain.png", scale=2.0)
 
 
+# the wheel on the chase's painting, game pixels: the crop box and the side-on rim's centre and half-axes
+WHEEL_BOX = (44, 64, 64, 88)
+WHEEL_RIM = (53.7, 75.8, 5.6, 8.8)
+
+
+def valve_turn(frames=8):
+    """The painted valve wheel turning (WHEEL_BOX/WHEEL_RIM): a full turn in `frames` frames. Polish round 2: the
+    painting's own cells rotated read as a dark smudge flickering, so the spokes are drawn: four spokes in the rim's
+    own grey, and a handle knob on the rim in its highlight that goes round, the part an eye follows."""
+    room = np.asarray(Image.open("backgrounds/chase.webp").convert("RGBA"))[2::4, 2::4]   # its game pixels
+    x0, y0, x1, y1 = WHEEL_BOX
+    p = room[y0:y1, x0:x1].copy()
+    cx, cy, rx, ry = WHEEL_RIM[0] - x0, WHEEL_RIM[1] - y0, WHEEL_RIM[2], WHEEL_RIM[3]
+    yy, xx = np.mgrid[0:p.shape[0], 0:p.shape[1]]
+    inside = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 0.62
+    lum = p[..., :3].astype(int).sum(2)
+    ring = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 >= 0.62) & (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1.1)
+    order = np.argsort(lum[ring])
+    hub = tuple(int(v) for v in p[inside][np.argsort(lum[inside])[0]][:3]) + (255,)        # the darkest inside
+    spoke = tuple(int(v) for v in p[ring][order[len(order) * 3 // 4]][:3]) + (255,)        # the rim's grey
+    knob = tuple(min(255, int(v * 1.35)) for v in p[ring][order[-1]][:3]) + (255,)         # its highlight, lifted
+    out = []
+    for i in range(frames):
+        t = 2 * np.pi * i / frames
+        f = np.zeros_like(p)
+        f[inside] = hub
+        for k in range(4):
+            a = t + k * np.pi / 2
+            for r in np.linspace(0.0, 0.78, 12):
+                x, y = int(round(cx + r * rx * np.cos(a))), int(round(cy + r * ry * np.sin(a)))
+                if 0 <= y < f.shape[0] and 0 <= x < f.shape[1]:
+                    f[y, x] = spoke
+        kx, ky = int(round(cx + 0.9 * rx * np.cos(t))), int(round(cy + 0.9 * ry * np.sin(t)))
+        for dy in (0, 1):
+            for dx in (0, 1):
+                if 0 <= ky + dy < f.shape[0] and 0 <= kx + dx < f.shape[1]:
+                    f[ky + dy, kx + dx] = knob
+        out.append(f)
+    S.save_sheet(out, "sprites/valve_turn.png", frame_rate=8, scale=2.0)
+
+
 def main():
     (push, pull, bare), anchor = grille_saw()
     S.save_sheet([push, pull, push, pull], "sprites/gus_saw.png", frame_rate=4, scale=2.0)
@@ -228,7 +325,10 @@ def main():
     crouch_down()
     saw_up()
     valve_chain()
-    print("gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain")
+    valve_turn()
+    take_spork()
+    grille_parts()
+    print("gus_take_spork, gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
 
 
 if __name__ == "__main__":

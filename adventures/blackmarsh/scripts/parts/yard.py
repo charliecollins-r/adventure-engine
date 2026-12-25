@@ -53,31 +53,47 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
     I("use_item", CAUGHT(DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."),
                          STEP_(1.2, CUE("flash"), obj="gus_mirror"),
                          STEP_(1.4, zoom_on((606, 175), 1.6, 0.8), sound="camera_servo"),
-                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught")), [WATCHING], item="steel_mirror"),
+                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="surrender")), [WATCHING], item="steel_mirror"),
     # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
-    I("use_item", one_hero_pose("gus_mirror", 3) + [
-        M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
-        zoom_on((520, 245), 1.7, 1.4),
-        SF("signal_sent"), SCORE("signal", 3),
-        DELAY(2, [M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz"),
-                  SHOW("drone_flyin"), SF("drone_dropped"), zoom_on((480, 160), 1.45, 1.2),
-                  MOVE_OBJ("yard_crow", [(780, 260), (900, 150), (1010, 80)], 1.1, facing="right")]),   # the drone puts the crow up
-        DELAY(6.2, [HIDE("drone_flyin"), SHOW("sock_on_roof")]),
-        DELAY(7.4, [zoom_on((480, 360), 1, 1.4)])], item="steel_mirror"),
+    # the mirror held up for the whole flashing line (panel polish round 1: it came down 3 s in), then the drone: its
+    # beats timed from his line's end, not from the click, so the drone never arrives while he is still flashing
+    I("use_item", kit.hero_pose("gus_mirror") + [SEQ(
+        BEAT_(M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
+              zoom_on((520, 245), 1.7, 1.4), SF("signal_sent"), SCORE("signal", 3), SF("drone_dropped")),
+        BEAT_(HIDE("gus_mirror"), dict(STOP_HIDING), after_voice=True, wait=0.2),
+        BEAT_(M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz",
+                position="top"),   # polish round 4: at the bottom, under the push in, the box covered his torso (the sock shows after the line)
+              SHOW("drone_flyin"), zoom_on((480, 160), 1.45, 1.2),
+              MOVE_OBJ("yard_crow", [(780, 260), (900, 150), (1010, 80)], 1.1, facing="right"), wait=0.6),   # the drone puts the crow up
+        BEAT_(HIDE("drone_flyin"), SHOW("sock_on_roof"), wait=4.2),
+        BEAT_(zoom_on((480, 360), 1, 1.4), wait=1.2), in_view=False)], item="steel_mirror"),
 ], walk_to=AT_PINES))
+
+HOOK_LINE = M("I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.")
+# "flops", measured from the take (audio/voice/marks.json): the sock drops through the mesh into his raised hand
+_HOOK_CLIP = os.path.splitext(os.path.basename(VOICES.get(HOOK_LINE["text"], "")))[0]
+_FLOPS_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_HOOK_CLIP, "flops") if _HOOK_CLIP else None
+SOCK_TO_HAND = [(491, 150), (496, 300)]   # through the mesh's gap, down the line, into his raised fist (the thread's foot)
+
 
 def hook_the_sock():
     """The line runs from his raised hand up to the sock's knot while he works it (the thread baked into gus_hook.png
-    stops short of the roof; the panel's round 16), and the sock goes when the pose ends, as it drops into his hands."""
-    return [SHOW("hook_thread")] + one_hero_pose("gus_hook", 3, after=[HIDE("hook_thread"), HIDE("sock_on_roof")]) + [
-        M("I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg."),
-        ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"), SF("sock_got"), SCORE("sock", 3)]
+    stops short of the roof; the panel's round 16); on "flops" the sock drops through the mesh down the line into his
+    hand (polish round 2: it stayed on the roof while he said it flopped into his hands), and the haul is his once
+    the line is said and he lowers his arms."""
+    drop = [HIDE("hook_thread"), MOVE_OBJ("sock_on_roof", SOCK_TO_HAND, 0.6, hide_at_end=True)]
+    beats = [BEAT_(HOOK_LINE, SF("sock_got"), SCORE("sock", 3)),
+             (BEAT_(*drop, at_voice=_FLOPS_AT) if _FLOPS_AT is not None else BEAT_(*drop, after_voice=True, wait=0.1)),
+             BEAT_(HIDE("gus_hook"), dict(STOP_HIDING), ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"),
+                   after_voice=True, wait=0.2)]
+    return [SHOW("hook_thread")] + kit.hero_pose("gus_hook") + [SEQ(*beats, in_view=False)]
 
-# the fishing line from his hand to the knot: gus_hook.png's thread tip is game px (42, 2) of a 60 x 138 frame drawn
-# at scale 2 from (465, 600), so screen (489, 237); the knot sits at the sock's top. One game pixel wide, the thread's
-# own dark, no sag (it is pulled taut). Its second frame's hand is lower on the same line.
-_THREAD = obj("hook_thread", "Fishing Line", "My line, up through the mesh.", 486, 60, 6, 180, [], visible=False, color=PERSON)
-_THREAD["line"] = {"from": [489, 237], "to": [488, 66], "sag": 0, "width": 2, "color": [40, 34, 40], "outline": None}
+# the fishing line from his fist to the knot (polish round 4: Gemini's rod, two pixels thick and set off from this line,
+# is taken off the sheet, build_gus.py unrod): gus_hook.png's fist top is game px (52.5, 34) of a 73 x 181 frame drawn
+# at scale 2 from (465, 600), so screen (497, 306); the knot sits at the sock's top. One game pixel wide, the thread's
+# own dark, no sag (it is pulled taut).
+_THREAD = obj("hook_thread", "Fishing Line", "My line, up through the mesh.", 486, 60, 14, 250, [], visible=False, color=PERSON)
+_THREAD["line"] = {"from": [497, 306], "to": [488, 66], "sag": 0, "width": 2, "color": [40, 34, 40], "outline": None}
 add(_THREAD)
 
 add(obj("cage_roof", "Mesh Roof", "Chain-link across the top of the cage.", 0, 0, 960, 85, [
@@ -115,7 +131,8 @@ def yard_preacher_dlg(prompt):
         CH("How do I get Dunleavy to look away?", [M("\"Every guard in this place wants something, son. Dunleavy wants it worse. And guards talk like we're furniture.\"")], [F("kite_read"), NF("bribed")]),
         CH("Nice day.", [M("\"Every day's a nice day you're still breathing, son.\"", speaker="Preacher")]),
     ])
-add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 881, 586.7, 150, 400, [
+# 30 units left of where he stood (panel polish round 1: the item strip's tiles sat on his shoulder and arm)
+add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 851, 586.7, 150, 400, [
     I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
     I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),
     I("hand", M("I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.", sfx="fence_rattle")),
@@ -164,13 +181,14 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     # Round 26: the ball never moved and he stood up in front of it; he steps back beside it (BALL_BACK, left of it)
     # before the line. Round 27: it squashes under each push (frame 1 of the crouch, a pixel lower) and stays flat
     I("hand", {"type": "traverse", "from_here": True, "path": [list(BALL_SPOT[:2])], "sprite_set": "walk", "facing": "right",
-               "then": [{"type": "play_pose", "facing": "right",
+               # polish round 3: the line on the pushes ("I dribble it" was said after he stood up)
+               "then": [M("I dribble it. It goes \"fwump\" and stays on the floor."), {"type": "play_pose", "facing": "right",
                          "steps": [{"sprite_set": "crouch_down", "seconds": 1.1, "effects": [kit.PLAY_ANIM("yard_ball", BALL_PUSH, 8)], "at_frame": 1},
                                    {"sprite_set": "crouch_down", "seconds": 1.1, "effects": [kit.PLAY_ANIM("yard_ball", BALL_PUSH2, 8)], "at_frame": 1}],
                          "then": [{"type": "traverse", "path": [list(BALL_BACK[:2])], "sprite_set": "walk", "facing": "right",
-                                  "then": [M("I dribble it. It goes \"fwump\" and stays on the floor.")]}]}]}),
+                                  "then": [dict(FACE_US)]}]}]}),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
-], color="rgba(220,120,60,0.40)", walk_to=(int(BALL_BACK[0]), int(BALL_BACK[1]), "right")))   # left of it, clear of the flat ball (always shown since round 27): Preacher sits right of it
+], color="rgba(220,120,60,0.40)", walk_to=(int(BALL_SPOT[0]), int(BALL_SPOT[1]), "right")))   # where the crouch puts his hands on it: one walk there (panel polish round 1: a walk to BALL_BACK, then a 70-unit sidestep, the tray's shuffle again); he steps back to BALL_BACK after
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
@@ -197,3 +215,6 @@ V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     H("The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.", [F("drone_dropped"), NF("sock_got")],
       "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"),
 ])
+# the lines stay at the foot of the yard (polish round 2: lifted over Gus by subtitle_avoid, the top band and
+# Preacher's portrait covered the camera head on its pole, the thing a player must watch here)
+V["yard"]["subtitle_position"] = "bottom"

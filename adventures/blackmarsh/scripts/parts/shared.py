@@ -51,6 +51,7 @@ def _fist_up():
     return (x + 0.5, float(sum(fist) / len(fist)) + 0.5)
 
 
+TAKE_OFFSET["take_spork"] = TAKE_OFFSET["take"]   # the same reach with the spork in the hand
 TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), *_frame("gus_take_up"))
 # the crouch over a drain (build_deeds.py gus_crouch_down, drawn facing right): his hands between his knees, as drawn
 CROUCH_HAND = (58.0, 100.0)
@@ -92,6 +93,38 @@ def TAKE(set_, facing, *deed, times=1, sound=None, then=()):
     return pose
 
 
+ADV_ROOT = os.path.join(HERE, "..")   # the adventure folder (voice clips are read from it)
+
+
+def reaches_for(line, most=7):
+    """How many 1.1 s reaches cover `line` (its recorded clip, else its reading time), at least one."""
+    return max(1, min(most, round((voicekit.say_seconds(line, VOICES, ADV_ROOT) - 0.6) / 1.1)))
+
+
+def TAKE_SAID(line, set_, facing, *deed, sound=None, spot=None):
+    """His line said WHILE his hands do it (the independent Polish Lead's round 3: "the drain hair peeled", "the spork
+    bent under the bunk lip", "the strip torn", "the dummy tucked in" each played one 1.1 s reach and then the rest of
+    the line over him standing idle): [M(line), a play_pose of `set_` reaches for about as long as the line, the deed
+    (`deed`, `sound`) on the closed frame of the middle reach, then he turns to us]. Only for sets drawn side-on with a
+    drawn mouth (take, crouch_down: build_gus_talk.py SETS), so his mouth moves on it; a set drawn from behind keeps
+    TAKE's `then` (the line after the reach, turned to us). `spot`: walk there first (take_spot's), the line and the
+    work starting as he arrives."""
+    if spot:   # he faces the way the spot was worked out for (polish round 4: the bunk's spork bend stood him at the
+        facing = spot[2]   # bunk's foot facing right, away from it, his hand in the air: bend_spork's default facing)
+    n = reaches_for(line)
+    steps = [{"sprite_set": set_, "seconds": 1.1} for _ in range(n)]
+    mid = steps[(n - 1) // 2]
+    if deed:
+        mid.update(effects=list(deed), at_frame=1)
+    if sound:
+        mid["sound"] = sound
+    work = [M(line), {"type": "play_pose", "facing": facing, "steps": steps, "then": [dict(FACE_US)]}]
+    if spot:
+        return [{"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk",
+                 "facing": spot[2], "then": work}]
+    return work
+
+
 def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
     """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece); `then`: his
     line after it, turned to us (a knock from behind keeps his face away while it plays)."""
@@ -104,11 +137,11 @@ def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
     return pose
 
 
-def REACH(spot, set_, *deed, times=1, sound=None):
+def REACH(spot, set_, *deed, times=1, sound=None, then=()):
     """Walk to `spot` (take_spot's), then TAKE there: a deed done at a place the thing's own walk_to doesn't stand him
-    (the bunk's walk_to is for lying down)."""
+    (the bunk's walk_to is for lying down). `then`: TAKE's (his line, after the reach)."""
     return {"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk", "facing": spot[2],
-            "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound)]}
+            "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound, then=then)]}
 
 
 def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
@@ -124,8 +157,8 @@ def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
 
 
 def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
-    """One beat of CAUGHT: one of his sets where he stands (idle; `caught`: hands up, then cuffed; `collapse`: knees
-    buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
+    """One beat of CAUGHT: one of his sets where he stands (idle; `surrender`: hands up, held under the card;
+    `caught`: hands up, then cuffed; `collapse`: knees buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
     with `sound` and `effects` as it shows."""
     st = {"object": obj} if obj else {"sprite_set": set_}
     st["seconds"] = seconds
@@ -214,7 +247,7 @@ def get_up(then=()):
     """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
     lying there: a click to walk gets him up sooner, and then this does nothing."""
     return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
-_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))
+_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="surrender"))
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -242,6 +275,9 @@ SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shaked
 # proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
 KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
 DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
+# polish round 3: at 1.5 the camera's clamp shows x 320-960, which cut his head on the pillow at the frame's left edge;
+# at 1.75 the frame starts at x 411, clear of the bunk's head, so the push is the door alone
+GLASS_ZOOM = 1.75
 DOOR_SLOT = (830, 385)    # the night door's food slot (kroll_slot, 367-405), for a push in
 # Round 29 (the independent panel's round 28: at 2x the camera's clamp left the slot at the frame's right edge, its face
 # about 110x90 px): at 3x the clamp lets the camera centre within 30 game units of the slot, and the face (read at twice
@@ -254,7 +290,7 @@ LIGHTS_OUT = [
     # the night before the shakedown (never the first night: the mirror comes from the showers, day 2 at the earliest)
     IF([F("mirror_taken"), NF("shakedown_done")], [SEQ(
         BEAT(M(LIGHTS_LINE)),
-        after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, 1.5, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
+        after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, GLASS_ZOOM, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
         BEAT(zoom_on(CENTRE, 1, 1.2), after_voice=True, wait=0.6), in_view=False)],
     # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the
     # gate) (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it).
@@ -354,8 +390,15 @@ def kroll_at_window():
 
 def bribe(lines, paid_with):
     """Gus at the slot, Dunleavy at the window for five seconds, then the deal."""
-    return (one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
-            + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)])
+    # walked to the pose's own spot first (Dec 24 2026): the tray's walk_to is now its reach spot, 85 units from the
+    # slot pose, so paid at the tray he jumped to the slot; from the door's spot it is a step
+    return [{"type": "traverse", "from_here": True, "path": [list(PAY_SPOT[:2])], "sprite_set": "walk", "facing": "right",
+             # his face stays at the glass until the last line is said (polish round 2: a 5 s delay took it away
+             # while his own "I smoke slow" still played)
+             "then": one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"),
+                     SEQ(BEAT_(lines[0], REM(paid_with), SF("bribed"), SCORE("bribe", 3)),
+                         *[BEAT_(l, after_voice=True) for l in lines[1:]],
+                         BEAT_(HIDE("dunleavy_face"), after_voice=True, wait=0.4), in_view=False)]}]
 
 SMOKE_SLOW = "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\""   # Dunleavy, once he's paid
 SHOES_MAGIC = "\"Listen to THAT. Mulvaney, you're a magician.\""
@@ -383,15 +426,25 @@ def shoes_return():
 
 # ── the line under the door ──
 def send_order():
-    return [M("I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.", sfx="slot_clank"),
-            M("Five minutes later the line comes back with an answer: a strip of paper, all numbers. Preacher's reply. It starts 1:3:7."),
-            REM("order_kite"), ADD("reply_kite"), SF("order_sent")]
+    """Crouched at the door gap for both lines; the reply is in his hands once the second is said (held_pose)."""
+    return held_pose("gus_crouch",
+                     M("I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.", sfx="slot_clank"),
+                     M("Five minutes later the line comes back with an answer: a strip of paper, all numbers. Preacher's reply. It starts 1:3:7."),
+                     now=[REM("order_kite"), SF("order_sent")], late=[ADD("reply_kite")])
 
 # ── the spork folds double on any hard edge in the cell ──
-def bend_spork(line):
+def bend_spork(line, facing="right", set_="take", spot=None):
     """The spork folded on a hard edge, said in that edge's own words (the round 12 skeptic: one sentence on every
-    object read machine-made; the bunk's line names the fold in full)."""
-    return I("use_item", [M(line), REM("spork"), ADD("bent_spork")], item="spork")
+    object read machine-made; the bunk's line names the fold in full). Shown (panel polish round 1: told, he stood
+    idle): his hands on the edge (a take set where he stands, facing it, or at `spot`), the fold on the reach's
+    closed frame with a crack, then his line."""
+    deed = (REM("spork"), ADD("bent_spork"))
+    if set_ == "take":   # side-on, his mouth drawn: the line said while he levers it (polish round 3), the spork in his
+        # hand across the edge, then up out of his fist folded (take_spork, build_deeds.py: polish round 4)
+        return I("use_item", TAKE_SAID(line, "take_spork", facing, *deed, sound="combine", spot=spot), item="spork")
+    if spot:
+        return I("use_item", [REACH(spot, set_, *deed, sound="combine", then=[M(line)])], item="spork")
+    return I("use_item", [TAKE(set_, facing, *deed, sound="combine", then=[M(line)])], item="spork")
 
 # ── into the wall: the crawl, the empty-bunk warning, then the death ──
 def enter_chase():
@@ -506,7 +559,7 @@ def torch_walks(path, seconds):
 # ═════════════════════════════════════════════════════════════════════════
 # 2. THE ROOMS
 # ═════════════════════════════════════════════════════════════════════════
-def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scale=None, on_enter=None):
+def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scale=None, on_enter=None, particles=None):
     walk = {"floor": floor}
     if depth_scale:
         walk["depth_scale"] = depth_scale
@@ -515,6 +568,8 @@ def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scal
          "name": name, "background_key": bg, "background_file": f"backgrounds/{bg}.webp", "objects": objs}
     if on_enter:
         v["on_enter"] = on_enter
+    if particles:
+        v["particles"] = particles
     v["hints"] = hints
     return v
 V = {}
