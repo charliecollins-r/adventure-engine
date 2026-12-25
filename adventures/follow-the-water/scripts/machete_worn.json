@@ -2,12 +2,12 @@
  "wearable": {
   "slot": "hip",
   "sprite_file": "sprites/machete_worn.png",
-  "frame_width": 4,
-  "frame_height": 27,
+  "frame_width": 6,
+  "frame_height": 20,
   "anchor": "hip",
   "pivot": [
    2.0,
-   6.5
+   5.5
   ],
   "side": {
    "sprite_file": "sprites/machete_worn_side.png",
@@ -20,11 +20,11 @@
   },
   "back": {
    "sprite_file": "sprites/machete_worn_back.png",
-   "frame_width": 4,
-   "frame_height": 27,
+   "frame_width": 6,
+   "frame_height": 20,
    "pivot": [
-    2.0,
-    6.5
+    4.0,
+    5.5
    ]
   },
   "auto_equip": true
@@ -33,11 +33,11 @@
   "idle": [
    [
     [
-     27.5,
+     28.5,
      41.0
     ],
     [
-     27.5,
+     28.5,
      40.0
     ]
    ],
@@ -83,19 +83,19 @@
    ],
    [
     [
-     26.5,
+     27.5,
      43.0
     ],
     [
-     26.5,
+     27.5,
      42.0
     ],
     [
-     26.5,
+     27.5,
      43.0
     ],
     [
-     26.5,
+     27.5,
      42.0
     ]
    ],
@@ -121,15 +121,15 @@
   "talk": [
    [
     [
-     27.5,
+     28.5,
      41.0
     ],
     [
-     27.5,
+     28.5,
      41.0
     ],
     [
-     27.5,
+     28.5,
      41.0
     ]
    ]

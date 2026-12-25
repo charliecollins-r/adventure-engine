@@ -1,7 +1,7 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 9.491,
- "count": 145,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.56",
+ "total_usd_est": 9.558,
+ "count": 146,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -1841,6 +1841,20 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the grouper's death card: Bartholomew with a helmet in his lips, in the ballroom (Dec 23 2026, round 12: drawn again with the redrawn ballroom and his own sheet attached, so the card is the room the player was in; v1/ is the first, drawn on the ballroom as it was)"
+  },
+  {
+   "at": "2026-12-24T23:21:06Z",
+   "out": "sprites/raw/ida_strike_back.png",
+   "prompt": "scripts/prompts/ida_strike_back.txt",
+   "refs": [
+    "backgrounds/raw/stern.png",
+    "sprites/raw/ida_sheet3.png",
+    "sprites/raw/ida_strike.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the MARCHAND strikes and the stern's two taps seen from behind, her face to the plating (Dec 24 2026, polish round 2: the side-on strike swung at the water in front of the hull; first try, read by build_sprites.py as ida_strike_back_up/mid/hit)"
   }
  ]
 }

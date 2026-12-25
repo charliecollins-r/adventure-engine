@@ -104,11 +104,79 @@ assert len({f.shape for f in sully}) == 1, [f.shape for f in sully]
 # own figure) laid under the standing frame wherever that frame is empty
 _h, _w = sully[0].shape[:2]
 _box = (slice(int(_h * 0.84), _h), slice(int(_w * 0.55), _w))
-_empty = sully[2][_box][..., 3] == 0
-sully[2][_box][_empty] = sully[0][_box][_empty]
+
+
+def lay_crate(f):
+    f = f.copy()
+    e = f[_box][..., 3] == 0
+    f[_box][e] = sully[0][_box][e]
+    return f
+
+
+# Polish round 2 (the warning's words said a knock, a jab at the charge and one at her over one standing picture, and
+# the lift was a cut to him pointing while the charge flew off on its own): more of him standing, all from his own
+# pointing frame in whole pixels. The raised arm (left of his helmet, rows 0-35) lifted off; the hanging right arm
+# mirrored onto the left (arms down); that raised arm turned a quarter (pointing left, at her: the knock and the jab);
+# the whole frame mirrored (his other arm up and over to the charge on her plates); and arms down with the charge's
+# crate (prop_charge without its wire) in front of his belt, a hand either side (holding it). The canvas is widened
+# 26 pixels each side for the arm held out, bottom centre kept.
+P = sully[2]
+_arm = np.zeros((_h, _w), bool)
+_arm[0:36, 0:14] = True
+_arm[21:36, 14] = True
+_arm &= P[..., 3] > 0
+body = P.copy()
+body[_arm] = 0
+_ra = np.zeros((_h, _w), bool)
+_ra[22:61, 37:46] = True
+_ra &= P[..., 3] > 0
+down = body.copy()
+for y, x in zip(*np.nonzero(_ra)):
+    tx = (_w - 1) - x
+    if down[y, tx, 3] == 0 or tx < 14:
+        down[y, tx] = P[y, x]
+SIDE = 26
+
+
+def wide(f):
+    return np.pad(f, ((0, 0), (SIDE, SIDE), (0, 0)))
+
+
+knock = wide(lay_crate(body))
+_rot = np.rot90(np.where(_arm[..., None], P, 0)[0:36, 0:15], 1)        # up -> pointing left, the shoulder on the right
+_m = _rot[..., 3] > 0
+knock[27:27 + _rot.shape[0], SIDE + 16 - _rot.shape[1]:SIDE + 16][_m] = _rot[_m]
+over = lay_crate(np.ascontiguousarray(P[:, ::-1]))
+hold = down.copy()
+_r, _g, _b, _a = (hold[..., i].astype(int) for i in range(4))
+_sk = np.zeros((_h, _w), bool)
+_sk[49:62, :16] = True
+_sk[49:62, 37:] = True
+hold[(_a > 0) & (_r > 120) & (_r > _b + 25) & _sk] = 0
+hold[49:62, :14] = 0
+hold[49:62, 38:] = 0
+crate = load('prop_charge')
+crate = crate[np.nonzero((crate[..., 3] > 0).sum(1) >= 10)[0][0] - 3:]    # the sticks and the box, not the wire
+_ch, _cw = crate.shape[:2]
+_y0, _x0 = 45, (_w - 1) // 2 - _cw // 2
+_m = crate[..., 3] > 0
+hold[_y0:_y0 + _ch, _x0:_x0 + _cw][_m] = crate[_m]
+_hand = P[51:59, 38:46]
+for hx, hh in ((_x0 - 6, _hand[:, ::-1]), (_x0 + _cw - 2, _hand)):
+    _m = hh[..., 3] > 0
+    hold[_y0 + 2:_y0 + 10, hx:hx + 8][_m] = hh[_m]
+sully = [wide(sully[0]), wide(sully[1]), wide(lay_crate(P)), wide(lay_crate(down)), knock, wide(over), wide(lay_crate(hold))]
+# frames: 0 kneeling, 1 turned to her, 2 pointing up the line, 3 standing, 4 arm out at her, 5 arm over to the
+# charge, 6 holding the charge. At REACT_FPS 4, from 0.5 s into the line (the shove pose's second step):
+SULLY_KNOCK = [3] * 6 + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] * 2   # "knocks my glove" 2.1 s, "jabs a finger
+#                                                     at the charge" ~5.4 s, "then at me" ~7.5 s (ida_14e63cff)
+SULLY_HAND_UP = [0] * 7 + [3] * 4 + [5] * 6 + [3] * 2 + [4] * 5 + [3] * 2   # "comes up off the charge" 2.2 s,
+#                                                     "at it" ~3.5 s, "then at me" ~5.3 s (ida_79358f95)
 save('sully_stern', sully, [0], 0, {
     'turn': [1] * 10,                       # a Talk, an item: his faceplate turned her way for a few seconds, then back
-    'shove': [2] * 12,                      # the warning: up off the charge, jabbing a finger (at it, then at her)
+    'shove': SULLY_HAND_UP,                 # a Hand on him: up off the charge, a finger at it, then at her
+    'knock': SULLY_KNOCK,                   # the warning: her glove knocked away, the charge, then her
+    'lift': [3] * 2 + [5] * 4 + [6] * 12,   # the climax: he stands, reaches up to the charge, and holds it
 }, anchor_from='sully_charge')
 
 # ── Sully after the climax: pointing up the line, a re-point and a firmer jab ───────────────────────────────────
@@ -118,7 +186,7 @@ save('sully_stern', sully, [0], 0, {
 # sleeve run on under it (the arm thrust straight up the line, frame 2)
 ARM_X = slice(2, 13)
 HAND_ROWS = (10, 20)          # the hand and the cuff under it
-point = load('sully_point')
+point = lay_crate(load('sully_point'))      # polish round 2: his box stays on the sand as he stands to point (it popped)
 
 
 def arm_moved(f, dy):

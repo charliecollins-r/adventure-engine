@@ -299,6 +299,10 @@ TOUR = [
          wait=1500),
     # the promenade
     dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
+    # polish round 2: her boots left standing on the deck where she unclips them (show_object at_hero), filmed as she
+    # lifts off them
+    dict(name='promenade-boots-down', at=('after', 'bow_to_promenade', 'move'), clicks=True, steps=[I('ida', 'hand')],
+         wait=300, film={'every': 0.5, 'max': 6}, expect={'visible': ['boots_promenade'], 'sprite_set': 'float'}),
     dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), extra=FLOAT, wait=1500,
          expect={'visible': ['net_cleared']}),
     dict(name='promenade-net-cut', clicks=True, at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')],
@@ -317,10 +321,11 @@ TOUR = [
     dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
     dict(name='stern-dusk-charge', at=('after', 'funnel_to_stern', 'move'), wait=1500,
          expect={'visible': ['charge', 'sully_charge']}),
-    # in the afternoon (round 7: at dusk the hammer opens the Morse widget over the pose): two taps, all's well
+    # in the afternoon (round 7: at dusk the hammer opens the Morse widget over the pose): two taps, all's well;
+    # polish round 2: struck from behind on the plating at STERN_STRIKE, the hammer head on the iron
     dict(name='pose-stern-hammer', at=('after', 'motor_car', 'hand'), go='stern',
-         steps=[I('stern_hull', 'use_item', 'hammer')], wait=4000, capture='on_expect',
-         expect={'pose': 'stern_hull_hammer', 'heroes': 1}),
+         steps=[I('stern_hull', 'use_item', 'hammer')], wait=4000, capture='on_expect', clicks=True,
+         expect={'sprite_set': 'strike_back_hit'}),
     dict(name='stern-morse-widget', at=('after', 'funnel_to_stern', 'move'),
          steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
@@ -339,6 +344,9 @@ TOUR = [
          clicks=True, wait=3000, expect={'visible': ['lashings_slack']}),
     dict(name='after-corbett-line', at=('before', 'Up the shot line'), go='stern', steps=[I('corbett_line', 'look')],
          wait=2500),
+    # polish round 2: "I lift my glove" is both gloves raised (her reach), not a level point at his chest
+    dict(name='react-sully-glove', at=('before', 'Up the shot line'), go='stern', clicks=True,
+         steps=[I('sully_point', 'talk')], wait=900, expect={'sprite_set': 'reach'}),
     # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
     # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)
@@ -417,7 +425,10 @@ TOUR = [
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
     # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=4000, capture='on_expect', expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float']}),
+         wait=1300, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float'], 'hero_near': [526, 549, 30]}),
+    # polish round 2 (the shot showed the reach by the wheel: `capture: on_expect` runs the steps without the clicks,
+    # so she reached from where she arrived, not from the log): clicked, so she swims to the log first, then shot
+    # 1.3 s after she arrives, the page in her glove; hero_near holds her at the log's spot
     # polish round 1: the 600 ms shot came before the walk and the deed (1.2 s into the reach): shot as they show
     # round 18: the page in her glove (log_page_held_float) as her line is said; the shot waits from the line, which
     # comes at the deed's frame

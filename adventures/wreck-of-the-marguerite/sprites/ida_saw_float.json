@@ -1,0 +1,26 @@
+{
+  "file": "sprites/ida_saw_float.png",
+  "frame_width": 242,
+  "frame_height": 158,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "anchors": {
+    "hose": [
+      [
+        [
+          112,
+          65
+        ],
+        [
+          112,
+          65
+        ]
+      ]
+    ]
+  }
+}

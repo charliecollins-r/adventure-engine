@@ -1076,6 +1076,13 @@ export interface Effect {
   /** set_view: where the character appears in the new view (walking views). start_hiding: where he stands while
    *  hidden, so he gets up from there (lying in a bunk: the spot beside it). */
   at?: StandPoint;
+  /** show_object: true puts the object at the hero's feet as it shows (a sprite's bottom-centre feet; a plain hotspot's
+   *  box centred on them, its foot there): the boots she unclips left on the sand where she stood. Where he stands is
+   *  presentation (the soft-lock search and co-op's state check don't read object positions), so it never changes
+   *  what a player can do; with no position yet (he hasn't walked) the view's own character spot. */
+  at_hero?: boolean;
+  /** show_object with at_hero: [dx, dy] added to his feet, in 960x720 (the boots a step behind him). */
+  hero_offset?: [number, number];
   /** set_view: false = he appears standing at `at` even when character.walk_in is on (a ladder, a fall, a cutscene). */
   walk_in?: boolean;
   /** traverse: the route the character is carried along (960x720 feet positions), ignoring the floor. move_object: the

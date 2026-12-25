@@ -5,7 +5,7 @@ Drawn by code in whole game pixels (no new pictures): a leather scabbard with th
 out of it, worn as a wearable (`slot: "hip"`, `anchor: "hip"`) on her idle, walk and talk sets and the torch carry
 sets; a pose set (a chop, a kneel) has no hip point, so the blade in her hand there is the only machete on screen.
 
-sprites/machete_worn.png        facing us: down the front of her left thigh (our right), the grip above the belt
+sprites/machete_worn.png        facing us: on her left hip's edge (our right), angled out along the thigh, the grip above the belt
 sprites/machete_worn_back.png   from behind: the same on our left
 sprites/machete_worn_side.png   side-on: empty (her left hip is the far one, hidden behind her)
 scripts/machete_worn.json       the pictures' pivots and each set's `hip` point per row and column, measured here on
@@ -21,10 +21,14 @@ INK, GRIP, GRIP_LIT = (24, 20, 30), (78, 40, 22), (126, 70, 38)
 LEATHER, LEATHER_LIT, MOUTH = (74, 46, 28), (118, 78, 44), (44, 28, 18)
 
 
-def scabbard(length=20, grip=6):
-    """Facing us: 4 px wide, the grip `grip` rows over a mouth row, then the sheath `length` rows to a point."""
+def scabbard(length=14, grip=5, slant=5):
+    """Facing us: 4 px wide, the grip `grip` rows over a mouth row, then the sheath `length` rows to a point, its tip
+    swung out a pixel every `slant` rows (polish round 2, the Polish Lead: the old one, 20 rows straight down from the
+    buckle near her middle, read as a strap at the crotch; now it is shorter, hangs from the hip's edge and angles out
+    along her thigh as a sheath on a belt does)."""
     h = grip + 1 + length
-    a = np.zeros((h, 4, 4), np.uint8)
+    w = 4 + (length - 1) // slant
+    a = np.zeros((h, w, 4), np.uint8)
 
     def px(y, x, c):
         a[y, x, :3], a[y, x, 3] = c, 255
@@ -35,12 +39,13 @@ def scabbard(length=20, grip=6):
         px(grip, x, MOUTH)
     for y in range(grip + 1, h):
         k = y - grip - 1
+        d = k // slant
         if k < length - 3:
-            px(y, 0, INK); px(y, 1, LEATHER_LIT); px(y, 2, LEATHER); px(y, 3, INK)
+            px(y, d, INK); px(y, d + 1, LEATHER_LIT); px(y, d + 2, LEATHER); px(y, d + 3, INK)
         elif k < length - 1:
-            px(y, 1, LEATHER_LIT); px(y, 0, INK); px(y, 2, INK)
+            px(y, d + 1, LEATHER_LIT); px(y, d, INK); px(y, d + 2, INK)
         else:
-            px(y, 1, INK)
+            px(y, d + 1, INK)
     return a, [2.0, grip + 0.5]
 
 
@@ -67,8 +72,9 @@ def hip(f, way):
         xs = np.nonzero(tr[y])[0]
         # the trousers' first full row: over half their widest row (the shirt's few teal-green cells don't count)
         if len(xs) >= 0.55 * full:
+            # on the hip's outer edge (polish round 2: 1.5 px inside it, the sheath read as hanging at her middle)
             if way == 'down':
-                return [float(xs.max()) - 1.5, float(y)]
+                return [float(xs.max()) - 0.5, float(y)]
             if way == 'up':
                 return [float(xs.min()) + 0.5, float(y)]
             return [float(xs.min()) + 0.5, float(y)]

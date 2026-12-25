@@ -12,11 +12,12 @@ with sheet(at=True)). Nothing outside the changed cells is drawn, so the room's 
 
 Writes sprites/net_cleared.png, net_hung.png and net_drift.png (the net itself, cut from the room, draped over the
 porthole and drifting away when cut), card_gone.png,
-store_open.png, store_empty.png, hatch_open.png, safe_open.png, sprites/prop_spanner.png (the spanner on its
+store_open.png, store_empty.png, hatch_open.png, safe_open.png (emptied of what she takes: safe_pouch.png and
+safe_envelope.png are their own sprites), sprites/prop_spanner.png (the spanner on its
 hook, from the icon) and sprites/lashings_slack.png (the stern's two slack rope ends once the charge is lifted, drawn in
 code).
 """
-import os, sys
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 def _engine_root():
@@ -157,6 +158,74 @@ def in_outline(points):
 
 
 patch('purser', 'purser_safe', 'safe_open', (264, 55, 440, 222), keep=in_outline(SAFE_OUTLINE))
+# polish round 2 (the oilskin pouch and the Cabin 14 envelope stayed on their shelf after she took them, and the edit
+# drew a second pouch and envelope on the middle shelf, so the safe showed two of each against one of each in the
+# words): the middle shelf is emptied for good, and the bottom shelf's pouch with its clasp and its envelope (where her
+# glove lands, standing or afloat: the floors hold her below SAFE_REACH) are cut out as their own sprites (safe_pouch, safe_envelope, standing where they were cut; the generator hides each once
+# it is taken). The emptied cells are filled along the shelves' own slant (about 1 in 15, down to the right) from the
+# nearest clean cell to their right, so the back wall and the shelf's edge lines run on through.
+SAFE_ITEMS = {   # in the safe_open sprite's own pixels
+    'pouch': [(22, 101), (30, 97), (38, 97), (57, 99), (60, 104), (52, 111), (46, 118), (30, 118), (20, 115),
+              (15, 110), (16, 106)],
+    'envelope': [(56, 108), (66, 108), (79, 111), (79, 118), (70, 121), (56, 120), (52, 116), (52, 112)],
+    'middle_pouch': [(19, 74), (28, 69), (36, 66), (43, 67), (55, 73), (55, 82), (46, 88), (28, 89), (20, 87),
+                     (17, 80)],
+    'middle_envelope': [(56, 77), (66, 77), (79, 79), (79, 86), (73, 90), (62, 90), (52, 87), (52, 80)],
+}
+SAFE_WALL_X = 80          # the safe's right inner wall: never filled, never sampled past (SAFE_SAMPLE_MAX)
+SAFE_SAMPLE_MAX = 77
+
+
+def safe_items():
+    side = json.load(open('sprites/safe_open.json'))
+    cell = np.asarray(Image.open('sprites/safe_open.png').convert('RGBA')).copy()
+    h, w = cell.shape[:2]
+    ox, by1 = side['anchor'][0] / 2 - w / 2, side['anchor'][1] * 270 / 720       # the sprite's left and foot, game px
+    oy = by1 - h
+
+    def poly(pts):
+        im = Image.new('1', (w, h), 0)
+        ImageDraw.Draw(im).polygon(pts, fill=1, outline=1)
+        return ndimage.binary_dilation(np.asarray(im, bool), iterations=2)   # the items' dark outlines too
+
+    masks = {k: poly(v) for k, v in SAFE_ITEMS.items()}
+    for k in masks:
+        masks[k][:, SAFE_WALL_X:] = False
+    gone = masks['pouch'] | masks['envelope'] | masks['middle_pouch'] | masks['middle_envelope']
+    empty = cell.copy()
+    for y, x in zip(*np.nonzero(gone)):
+        got = None
+        for dx in range(1, w):
+            xx, yy = x + dx, int(round(y + dx / 15))
+            if xx > SAFE_SAMPLE_MAX:
+                break
+            if not gone[yy, xx] and cell[yy, xx, 3]:
+                got = cell[yy, xx]
+                break
+        if got is None:
+            for dx in range(1, w):
+                xx, yy = x - dx, int(round(y - dx / 15))
+                if xx < 0:
+                    break
+                if not gone[yy, xx] and cell[yy, xx, 3]:
+                    got = cell[yy, xx]
+                    break
+        empty[y, x] = got if got is not None else (0x18, 0x2b, 0x32, 255)
+    S.save_sheet([empty], 'sprites/safe_open.png', scale=2.0, anchor=side['anchor'])
+    # the envelope lies over the pouch's corner: it keeps its own cells, the pouch the rest of its own
+    changed = np.abs(cell.astype(int) - empty.astype(int)).sum(2) > 0
+    for name, m in (('safe_envelope', masks['envelope'] & changed),
+                    ('safe_pouch', masks['pouch'] & changed & ~masks['envelope'])):
+        ys, xs = np.nonzero(m)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        part = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        part[m[y0:y1, x0:x1]] = cell[y0:y1, x0:x1][m[y0:y1, x0:x1]]
+        anchor = [float(2 * ox + x0 + x1), round((oy + y1) * 720 / 270, 3)]
+        S.save_sheet([part], f'sprites/{name}.png', scale=2.0, anchor=anchor)
+        print(f'{name}: {x1 - x0}x{y1 - y0} game px at {anchor}')
+
+
+safe_items()
 # the spanner on its hook inside the store: the icon read small
 icon = np.asarray(Image.open('items/spanner.png').convert('RGBA'))
 k = max(icon.shape[:2]) / 18                       # a big spanner: as long as the two gauges beside the hook are wide

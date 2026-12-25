@@ -346,22 +346,27 @@
         "effects": [
           {
             "type": "particles",
-            "motion": "drift",
-            "area": [
-              0,
-              300,
-              960,
-              120
-            ],
-            "count": 18,
+            "kind": "drift",
+            "region": {
+              "x": 0,
+              "y": 288,
+              "width": 960,
+              "height": 30
+            },
+            "count": 14,
+            "angle": 0,
+            "spread": 6,
+            "speed": 5,
+            "sway": 2,
+            "period": [10, 16],
+            "size": [8, 12],
+            "opacity": 0.16,
+            "shape": "puff",
             "color": [
               236,
               226,
               214
-            ],
-            "size": 10,
-            "alpha": 0.22,
-            "speed": 6
+            ]
           },
           {
             "type": "particles",
@@ -2222,7 +2227,7 @@
         "sprite_set": "idle",
         "object_id": "nell",
         "tether": {
-          "from": [484, 402],
+          "from": [504, 322],
           "anchor": "hands",
           "only_with_anchor": true,
           "sag": 4,
@@ -4068,6 +4073,7 @@
         "lilies",
         "sky_gap",
         "hill_steps",
+        "far_nell",
         "aguada_to_ruin",
         "croc_glide",
         "aguada_morpho",
@@ -4440,10 +4446,10 @@
       "wearable": {
         "slot": "hip",
         "sprite_file": "sprites/machete_worn.png",
-        "frame_width": 4,
-        "frame_height": 27,
+        "frame_width": 6,
+        "frame_height": 20,
         "anchor": "hip",
-        "pivot": [2.0, 6.5],
+        "pivot": [2.0, 5.5],
         "side": {
           "sprite_file": "sprites/machete_worn_side.png",
           "frame_width": 1,
@@ -4452,9 +4458,9 @@
         },
         "back": {
           "sprite_file": "sprites/machete_worn_back.png",
-          "frame_width": 4,
-          "frame_height": 27,
-          "pivot": [2.0, 6.5]
+          "frame_width": 6,
+          "frame_height": 20,
+          "pivot": [4.0, 5.5]
         },
         "auto_equip": true
       },
@@ -5506,60 +5512,97 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "fire_pit_kneel_crouch",
-                  "seconds": 0.15
-                },
-                {
-                  "object": "fire_pit_kneel",
-                  "seconds": 1.6,
-                  "sound": "audio/boil.mp3"
-                },
-                {
-                  "object": "fire_pit_kneel",
-                  "seconds": 2.0,
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "tube_creek"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "tube_boiled"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "boiled",
-                      "points": 2
-                    }
-                  ]
-                },
-                {
-                  "object": "fire_pit_kneel_crouch",
-                  "seconds": 0.15
-                }
-              ],
-              "also": [
-                "boil_pot"
-              ]
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
                   "effects": [
                     {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "fire_pit_kneel_crouch",
+                          "seconds": 0.15
+                        },
+                        {
+                          "object": "fire_pit_kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "object": "fire_pit_kneel",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "boil_pot"
+                            }
+                          ]
+                        },
+                        {
+                          "object": "fire_pit_kneel_crouch",
+                          "seconds": 0.15
+                        }
+                      ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/boil.mp3"
+                    },
+                    {
                       "type": "message",
                       "text": "I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_70eb8040.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 0.4,
+                  "wait": 0.3,
                   "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "fire_pit_kneel_crouch",
+                          "seconds": 0.15
+                        },
+                        {
+                          "object": "fire_pit_kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "object": "fire_pit_kneel",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "boil_pot"
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "tube_creek"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "tube_boiled"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "boiled",
+                              "points": 2
+                            }
+                          ]
+                        },
+                        {
+                          "object": "fire_pit_kneel_crouch",
+                          "seconds": 0.15
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.8,
                   "effects": [
                     {
                       "type": "conditional_effect",
@@ -5568,6 +5611,11 @@
                           "type": "flag_not",
                           "flag": "water_solved",
                           "value": "true"
+                        },
+                        {
+                          "type": "meter_below",
+                          "meter": "water",
+                          "threshold": 12
                         }
                       ],
                       "then": [
@@ -8720,10 +8768,10 @@
               "type": "traverse",
               "path": [
                 [520, 512],
-                [506, 452],
-                [514, 384],
-                [500, 316],
-                [508, 262]
+                [490, 452],
+                [462, 384],
+                [446, 316],
+                [448, 262]
               ],
               "seconds": 2.6,
               "sprite_set": "climb",
@@ -8791,10 +8839,10 @@
               "type": "traverse",
               "path": [
                 [520, 512],
-                [506, 452],
-                [514, 384],
-                [500, 316],
-                [508, 262]
+                [490, 452],
+                [462, 384],
+                [446, 316],
+                [448, 262]
               ],
               "seconds": 2.6,
               "sprite_set": "climb",
@@ -10497,7 +10545,7 @@
       "name": "Fallen figs",
       "description": "Small purple figs dropped among the roots.",
       "position": {
-        "x": 440,
+        "x": 476,
         "y": 522
       },
       "size": {
@@ -10584,7 +10632,7 @@
         }
       ],
       "walk_to": {
-        "x": 392,
+        "x": 430,
         "y": 548,
         "facing": "right"
       },
@@ -15422,7 +15470,7 @@
       "sprite": {
         "file": "sprites/liana_laid.png",
         "frame_width": 136,
-        "frame_height": 68,
+        "frame_height": 96,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -19254,11 +19302,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -19298,6 +19341,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -19832,11 +19880,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -19876,6 +19919,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -20492,11 +20540,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -20536,6 +20579,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -20592,11 +20640,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -20636,6 +20679,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -20692,11 +20740,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -20736,6 +20779,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -20792,11 +20840,6 @@
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [600, 598]
@@ -20836,6 +20879,11 @@
                                   "seconds": 0.7,
                                   "facing": "left",
                                   "hide_at_end": true
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "seconds": 1.2
                                 }
                               ]
                             },
@@ -28642,35 +28690,71 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.45,
-                      "hold": 0.5,
-                      "fade_back": 0.7
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [750, 302]
+                      ],
+                      "seconds": 0
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 0.55,
-                      "effects": [
+                      "type": "show_object",
+                      "object": "far_nell"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [724, 302],
+                        [706, 306],
+                        [690, 330],
+                        [664, 334],
+                        [642, 332],
+                        [626, 320],
+                        [600, 318],
+                        [580, 322],
+                        [566, 324],
+                        [548, 334],
+                        [516, 322],
+                        [482, 304]
+                      ],
+                      "seconds": 5.4,
+                      "facing": "left",
+                      "hide_at_end": true,
+                      "fade_out": 0.4,
+                      "then": [
                         {
-                          "type": "set_view",
-                          "view": "aguada_hill",
-                          "at": {
-                            "x": 150,
-                            "y": 606
-                          },
-                          "walk_in": false
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [212, 590],
-                            [268, 578],
-                            [320, 600]
-                          ],
-                          "seconds": 1.9,
-                          "sprite_set": "walk",
-                          "facing": "right"
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "aguada_hill",
+                              "at": {
+                                "x": 150,
+                                "y": 606
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [212, 590],
+                                [268, 578],
+                                [320, 600]
+                              ],
+                              "seconds": 1.9,
+                              "sprite_set": "walk",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -28715,35 +28799,71 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.45,
-                      "hold": 0.5,
-                      "fade_back": 0.7
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [750, 302]
+                      ],
+                      "seconds": 0
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 0.55,
-                      "effects": [
+                      "type": "show_object",
+                      "object": "far_nell"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [724, 302],
+                        [706, 306],
+                        [690, 330],
+                        [664, 334],
+                        [642, 332],
+                        [626, 320],
+                        [600, 318],
+                        [580, 322],
+                        [566, 324],
+                        [548, 334],
+                        [516, 322],
+                        [482, 304]
+                      ],
+                      "seconds": 5.4,
+                      "facing": "left",
+                      "hide_at_end": true,
+                      "fade_out": 0.4,
+                      "then": [
                         {
-                          "type": "set_view",
-                          "view": "aguada_hill",
-                          "at": {
-                            "x": 150,
-                            "y": 606
-                          },
-                          "walk_in": false
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [212, 590],
-                            [268, 578],
-                            [320, 600]
-                          ],
-                          "seconds": 1.9,
-                          "sprite_set": "walk",
-                          "facing": "right"
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "aguada_hill",
+                              "at": {
+                                "x": 150,
+                                "y": 606
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [212, 590],
+                                [268, 578],
+                                [320, 600]
+                              ],
+                              "seconds": 1.9,
+                              "sprite_set": "walk",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -29013,35 +29133,71 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.45,
-                      "hold": 0.5,
-                      "fade_back": 0.7
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [750, 302]
+                      ],
+                      "seconds": 0
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 0.55,
-                      "effects": [
+                      "type": "show_object",
+                      "object": "far_nell"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [724, 302],
+                        [706, 306],
+                        [690, 330],
+                        [664, 334],
+                        [642, 332],
+                        [626, 320],
+                        [600, 318],
+                        [580, 322],
+                        [566, 324],
+                        [548, 334],
+                        [516, 322],
+                        [482, 304]
+                      ],
+                      "seconds": 5.4,
+                      "facing": "left",
+                      "hide_at_end": true,
+                      "fade_out": 0.4,
+                      "then": [
                         {
-                          "type": "set_view",
-                          "view": "aguada_hill",
-                          "at": {
-                            "x": 150,
-                            "y": 606
-                          },
-                          "walk_in": false
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [212, 590],
-                            [268, 578],
-                            [320, 600]
-                          ],
-                          "seconds": 1.9,
-                          "sprite_set": "walk",
-                          "facing": "right"
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "aguada_hill",
+                              "at": {
+                                "x": 150,
+                                "y": 606
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [212, 590],
+                                [268, 578],
+                                [320, 600]
+                              ],
+                              "seconds": 1.9,
+                              "sprite_set": "walk",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -29086,35 +29242,71 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.45,
-                      "hold": 0.5,
-                      "fade_back": 0.7
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [750, 302]
+                      ],
+                      "seconds": 0
                     },
                     {
-                      "type": "delay_then",
-                      "seconds": 0.55,
-                      "effects": [
+                      "type": "show_object",
+                      "object": "far_nell"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "far_nell",
+                      "path": [
+                        [724, 302],
+                        [706, 306],
+                        [690, 330],
+                        [664, 334],
+                        [642, 332],
+                        [626, 320],
+                        [600, 318],
+                        [580, 322],
+                        [566, 324],
+                        [548, 334],
+                        [516, 322],
+                        [482, 304]
+                      ],
+                      "seconds": 5.4,
+                      "facing": "left",
+                      "hide_at_end": true,
+                      "fade_out": 0.4,
+                      "then": [
                         {
-                          "type": "set_view",
-                          "view": "aguada_hill",
-                          "at": {
-                            "x": 150,
-                            "y": 606
-                          },
-                          "walk_in": false
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.45,
+                          "hold": 0.5,
+                          "fade_back": 0.7
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [212, 590],
-                            [268, 578],
-                            [320, 600]
-                          ],
-                          "seconds": 1.9,
-                          "sprite_set": "walk",
-                          "facing": "right"
+                          "type": "delay_then",
+                          "seconds": 0.55,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "aguada_hill",
+                              "at": {
+                                "x": 150,
+                                "y": 606
+                              },
+                              "walk_in": false
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [212, 590],
+                                [268, 578],
+                                [320, 600]
+                              ],
+                              "seconds": 1.9,
+                              "sprite_set": "walk",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -29158,6 +29350,36 @@
         "facing": "up"
       },
       "look_range": false
+    },
+    {
+      "id": "far_nell",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 750,
+        "y": 302
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/far_walk.png",
+        "frame_width": 16,
+        "frame_height": 31,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true,
+        "fade_in": 0.3
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "aguada_to_ruin",
@@ -33698,8 +33920,8 @@
           ],
           "hip": [
             [
-              [27.5, 41.0],
-              [27.5, 40.0]
+              [28.5, 41.0],
+              [28.5, 40.0]
             ],
             [
               [23.5, 36.0],
@@ -33755,10 +33977,10 @@
               [20.5, 36.0]
             ],
             [
-              [26.5, 43.0],
-              [26.5, 42.0],
-              [26.5, 43.0],
-              [26.5, 42.0]
+              [27.5, 43.0],
+              [27.5, 42.0],
+              [27.5, 43.0],
+              [27.5, 42.0]
             ],
             [
               [16.5, 43.0],
@@ -33790,9 +34012,9 @@
           ],
           "hip": [
             [
-              [27.5, 41.0],
-              [27.5, 41.0],
-              [27.5, 41.0]
+              [28.5, 41.0],
+              [28.5, 41.0],
+              [28.5, 41.0]
             ]
           ]
         }
@@ -34877,17 +35099,17 @@
         },
         {
           "type": "set_character",
-          "x": 508,
+          "x": 448,
           "y": 262,
           "facing": "right"
         },
         {
           "type": "traverse",
           "path": [
-            [508, 262],
-            [500, 316],
-            [514, 384],
-            [506, 452],
+            [448, 262],
+            [446, 316],
+            [462, 384],
+            [490, 452],
             [520, 512]
           ],
           "seconds": 2.4,

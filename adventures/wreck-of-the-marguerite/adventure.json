@@ -786,6 +786,306 @@
             "sound": "audio/boots_off.mp3"
           },
           {
+            "type": "move_object",
+            "object": "boots_staircase",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_ballroom",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_cabin14",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_dining",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_galley",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_music",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_purser",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_wireless",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_bridge",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_hold",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_engine",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "move_object",
+            "object": "boots_promenade",
+            "path": [
+              [-200, 900]
+            ],
+            "seconds": 0
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "staircase"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_staircase",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "ballroom"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_ballroom",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "cabin14"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_cabin14",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "dining"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_dining",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "galley"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_galley",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "music"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_music",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "purser"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_purser",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "wireless"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_wireless",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "bridge"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_bridge",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "hold"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_hold",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "engine"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_engine",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
+            "type": "conditional_effect",
+            "when": [
+              {
+                "type": "view_is",
+                "view": "promenade"
+              }
+            ],
+            "then": [
+              {
+                "type": "show_object",
+                "object": "boots_promenade",
+                "at_hero": true,
+                "hero_offset": [-4, -2]
+              }
+            ]
+          },
+          {
             "type": "play_pose",
             "steps": [
               {
@@ -1519,6 +1819,10 @@
           {
             "type": "show_object",
             "object": "basket"
+          },
+          {
+            "type": "show_object",
+            "object": "boots_promenade"
           },
           {
             "type": "hide_object",
@@ -2267,7 +2571,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.32
+                "alpha": 0.26
               },
               {
                 "x": 0.7,
@@ -2280,10 +2584,11 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.28
+                "alpha": 0.22
               }
             ]
-          }
+          },
+          "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)"
         }
       ],
       "ambient_audio": "audio/ambient_reef.mp3"
@@ -2629,7 +2934,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.32
+                "alpha": 0.26
               },
               {
                 "x": 0.7,
@@ -2642,10 +2947,11 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.28
+                "alpha": 0.22
               }
             ]
-          }
+          },
+          "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)"
         }
       ],
       "ambient_audio": "audio/ambient_reef.mp3"
@@ -2659,6 +2965,7 @@
         "promenade_jelly_2",
         "promenade_angelfish_1",
         "promenade_fish_0",
+        "boots_promenade",
         "porthole",
         "ghost_net",
         "net_cleared",
@@ -2972,6 +3279,7 @@
               "phase": "dusk"
             }
           ],
+          "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)",
           "lighting": {
             "flicker": false,
             "lights": [
@@ -3388,7 +3696,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.32
+                "alpha": 0.26
               },
               {
                 "x": 0.7,
@@ -3401,7 +3709,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.28
+                "alpha": 0.22
               },
               {
                 "x": 0.02,
@@ -3430,7 +3738,8 @@
                 "alpha": 0.18
               }
             ]
-          }
+          },
+          "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)"
         }
       ],
       "ambient_audio": "audio/ambient_reef.mp3"
@@ -3456,8 +3765,7 @@
         "stern_to_funnel",
         "moray",
         "moray_lunge",
-        "ida",
-        "stern_hull_hammer"
+        "ida"
       ],
       "character": {
         "x": 306,
@@ -3775,7 +4083,7 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.32
+                "alpha": 0.26
               },
               {
                 "x": 0.7,
@@ -3788,10 +4096,11 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.28
+                "alpha": 0.22
               }
             ]
-          }
+          },
+          "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)"
         }
       ],
       "items_tray": "folded",
@@ -3805,6 +4114,7 @@
       "objects": [
         "staircase_fish_1",
         "staircase_angelfish_port_0",
+        "boots_staircase",
         "deck_plan",
         "shaft",
         "hall_porthole",
@@ -4293,6 +4603,7 @@
       "objects": [
         "ballroom_fish_1",
         "ballroom_jacks_0",
+        "boots_ballroom",
         "grouper",
         "grouper_roost",
         "grouper_lunge",
@@ -4761,6 +5072,7 @@
       "background_file": "backgrounds/cabin14.webp",
       "objects": [
         "cabin14_fish_0",
+        "boots_cabin14",
         "bunk",
         "pomme_doll",
         "anton_photo",
@@ -5182,6 +5494,7 @@
       "background_file": "backgrounds/dining.webp",
       "objects": [
         "dining_angelfish_0",
+        "boots_dining",
         "cutlery",
         "tables",
         "dining_portholes",
@@ -5601,6 +5914,7 @@
       "background_file": "backgrounds/galley.webp",
       "objects": [
         "galley_fish_0",
+        "boots_galley",
         "crock",
         "biscuit_tins",
         "pans",
@@ -6041,6 +6355,7 @@
       "background_file": "backgrounds/music.webp",
       "objects": [
         "music_fish_0",
+        "boots_music",
         "dictating",
         "cylinder_rack",
         "piano",
@@ -6467,11 +6782,14 @@
       "background_file": "backgrounds/purser.webp",
       "objects": [
         "purser_fish_0",
+        "boots_purser",
         "ledger",
         "ledger_torn",
         "pigeonholes",
         "safe",
         "safe_open",
+        "safe_pouch",
+        "safe_envelope",
         "purser_to_music",
         "tenant_lobster",
         "ida"
@@ -6895,6 +7213,7 @@
       "objects": [
         "wireless_fish_1",
         "wireless_parrotfish_0",
+        "boots_wireless",
         "morse_chart",
         "card_gone",
         "spike",
@@ -7325,6 +7644,7 @@
       "background_file": "backgrounds/bridge.webp",
       "objects": [
         "bridge_jacks_0",
+        "boots_bridge",
         "log_page_held_float",
         "log_page_held_boot",
         "telegraph",
@@ -7771,6 +8091,7 @@
         "hold_lobster_2",
         "hold_fish_1",
         "hold_fish_0",
+        "boots_hold",
         "motor_car",
         "hold_crates",
         "scorpionfish",
@@ -8187,6 +8508,7 @@
       "background_file": "backgrounds/engine.webp",
       "objects": [
         "engine_fish_0",
+        "boots_engine",
         "store",
         "store_open",
         "spanner_hung",
@@ -10819,6 +11141,306 @@
               "sound": "audio/boots_off.mp3"
             },
             {
+              "type": "move_object",
+              "object": "boots_staircase",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_ballroom",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_cabin14",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_dining",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_galley",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_music",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_purser",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_wireless",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_bridge",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_hold",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_engine",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_promenade",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_staircase",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_ballroom",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_cabin14",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_dining",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_galley",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_music",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_purser",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_wireless",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_bridge",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_hold",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_engine",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_promenade",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
@@ -11070,6 +11692,498 @@
       ],
       "walk_to": false,
       "look_range": false
+    },
+    {
+      "id": "boots_promenade",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 300,
+        "y": 640
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 308,
+        "y": 640
+      }
+    },
+    {
+      "id": "boots_staircase",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 480,
+        "y": 650
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 650
+      }
+    },
+    {
+      "id": "boots_ballroom",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 300,
+        "y": 640
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 300,
+        "y": 640
+      }
+    },
+    {
+      "id": "boots_cabin14",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 240,
+        "y": 620
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 272,
+        "y": 620
+      }
+    },
+    {
+      "id": "boots_dining",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 300,
+        "y": 620
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 300,
+        "y": 644
+      }
+    },
+    {
+      "id": "boots_galley",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 400,
+        "y": 660
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 400,
+        "y": 660
+      }
+    },
+    {
+      "id": "boots_music",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 520,
+        "y": 620
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 520,
+        "y": 620
+      }
+    },
+    {
+      "id": "boots_purser",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 240,
+        "y": 620
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 476,
+        "y": 620
+      }
+    },
+    {
+      "id": "boots_wireless",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 380,
+        "y": 640
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 408,
+        "y": 640
+      }
+    },
+    {
+      "id": "boots_bridge",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 300,
+        "y": 620
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 300,
+        "y": 620
+      }
+    },
+    {
+      "id": "boots_hold",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 500,
+        "y": 650
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 500,
+        "y": 650
+      }
+    },
+    {
+      "id": "boots_engine",
+      "name": "Her boots",
+      "description": "Her boots.",
+      "position": {
+        "x": 220,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_boots.png",
+        "frame_width": 25,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "afloat",
+          "value": "true"
+        }
+      ],
+      "walk_to": {
+        "x": 264,
+        "y": 652
+      }
     },
     {
       "id": "teo",
@@ -15562,6 +16676,306 @@
                 {
                   "type": "play_sound",
                   "sound": "audio/boots_off.mp3"
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_staircase",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_ballroom",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_cabin14",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_dining",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_galley",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_music",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_purser",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_wireless",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_bridge",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_hold",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_engine",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_promenade",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "staircase"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_staircase",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "ballroom"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_ballroom",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "cabin14"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_cabin14",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "dining"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_dining",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "galley"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_galley",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "music"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_music",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "purser"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_purser",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "wireless"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_wireless",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "bridge"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_bridge",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "hold"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_hold",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "engine"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_engine",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "promenade"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_promenade",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
                 }
               ]
             },
@@ -15635,6 +17049,306 @@
                 {
                   "type": "play_sound",
                   "sound": "audio/boots_off.mp3"
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_staircase",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_ballroom",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_cabin14",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_dining",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_galley",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_music",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_purser",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_wireless",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_bridge",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_hold",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_engine",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "move_object",
+                  "object": "boots_promenade",
+                  "path": [
+                    [-200, 900]
+                  ],
+                  "seconds": 0
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "staircase"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_staircase",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "ballroom"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_ballroom",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "cabin14"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_cabin14",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "dining"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_dining",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "galley"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_galley",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "music"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_music",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "purser"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_purser",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "wireless"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_wireless",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "bridge"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_bridge",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "hold"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_hold",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "engine"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_engine",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "promenade"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "show_object",
+                      "object": "boots_promenade",
+                      "at_hero": true,
+                      "hero_offset": [-4, -2]
+                    }
+                  ]
                 }
               ]
             },
@@ -15693,6 +17407,306 @@
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
+            },
+            {
+              "type": "move_object",
+              "object": "boots_staircase",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_ballroom",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_cabin14",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_dining",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_galley",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_music",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_purser",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_wireless",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_bridge",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_hold",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_engine",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_promenade",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_staircase",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_ballroom",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_cabin14",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_dining",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_galley",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_music",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_purser",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_wireless",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_bridge",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_hold",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_engine",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_promenade",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
             },
             {
               "type": "play_pose",
@@ -15762,6 +17776,306 @@
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
+            },
+            {
+              "type": "move_object",
+              "object": "boots_staircase",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_ballroom",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_cabin14",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_dining",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_galley",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_music",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_purser",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_wireless",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_bridge",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_hold",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_engine",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_promenade",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_staircase",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_ballroom",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_cabin14",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_dining",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_galley",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_music",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_purser",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_wireless",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_bridge",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_hold",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_engine",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_promenade",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
             },
             {
               "type": "play_pose",
@@ -16177,18 +18491,22 @@
               "steps": [
                 {
                   "sprite_set": "grab_float",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "saw_float",
                   "seconds": 0.9,
                   "sound": "audio/cut.mp3"
                 },
                 {
-                  "sprite_set": "grab_float",
+                  "sprite_set": "saw_float",
                   "seconds": 0.8,
                   "sound": "audio/cut.mp3"
                 },
                 {
-                  "sprite_set": "grab_float",
+                  "sprite_set": "saw_float",
                   "seconds": 1.0,
-                  "at_frame": 1,
+                  "at_frame": 3,
                   "sound": "audio/cut.mp3",
                   "effects": [
                     {
@@ -17487,28 +19805,13 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "stern_hull_hammer",
-                  "seconds": 0.6
-                },
-                {
-                  "object": "stern_hull_hammer",
-                  "seconds": 0.8,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "morse_tried",
-                      "value": "true"
-                    },
-                    {
-                      "type": "open_widget",
-                      "widget": "morse"
-                    }
-                  ]
-                }
-              ]
+              "type": "set_flag",
+              "flag": "morse_tried",
+              "value": "true"
+            },
+            {
+              "type": "open_widget",
+              "widget": "morse"
             }
           ]
         },
@@ -17523,16 +19826,37 @@
                 {
                   "effects": [
                     {
+                      "type": "set_character",
+                      "facing": "up"
+                    },
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "object": "stern_hull_hammer",
-                          "seconds": 0.6
+                          "sprite_set": "strike_back_mid",
+                          "seconds": 0.2
                         },
                         {
-                          "object": "stern_hull_hammer",
-                          "seconds": 0.8,
-                          "sound": "audio/tap.mp3"
+                          "sprite_set": "strike_back_up",
+                          "seconds": 0.4
+                        },
+                        {
+                          "sprite_set": "strike_back_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_back_mid",
+                          "seconds": 0.25
+                        },
+                        {
+                          "sprite_set": "strike_back_hit",
+                          "seconds": 0.3,
+                          "sound": "audio/tap_short.mp3"
+                        },
+                        {
+                          "sprite_set": "strike_back_mid",
+                          "seconds": 0.3
                         }
                       ]
                     },
@@ -17616,7 +19940,7 @@
                       "then": [
                         {
                           "type": "set_character",
-                          "facing": "right"
+                          "facing": "up"
                         }
                       ]
                     },
@@ -17699,215 +20023,215 @@
                               "then": [
                                 {
                                   "type": "set_character",
-                                  "facing": "right"
+                                  "facing": "up"
                                 },
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.15
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.25
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_up",
+                                      "sprite_set": "strike_back_up",
                                       "seconds": 0.3
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.3,
                                       "sound": "audio/tap_long.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.1
                                     },
                                     {
-                                      "sprite_set": "strike_hit",
+                                      "sprite_set": "strike_back_hit",
                                       "seconds": 0.1,
                                       "sound": "audio/tap_short.mp3"
                                     },
                                     {
-                                      "sprite_set": "strike_mid",
+                                      "sprite_set": "strike_back_mid",
                                       "seconds": 0.2
                                     }
                                   ],
@@ -17934,6 +20258,53 @@
                                           "at_voice": 2.78,
                                           "effects": [
                                             {
+                                              "type": "play_animation",
+                                              "object": "sully_charge",
+                                              "frames": [
+                                                3,
+                                                3,
+                                                5,
+                                                5,
+                                                5,
+                                                5,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6,
+                                                6
+                                              ],
+                                              "fps": 4
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "at_voice": 4.28,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "charge"
+                                            },
+                                            {
+                                              "type": "move_object",
+                                              "object": "charge",
+                                              "path": [
+                                                [640, 509]
+                                              ],
+                                              "seconds": 0.1
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "at_voice": 6.68,
+                                          "effects": [
+                                            {
                                               "type": "hide_object",
                                               "object": "sully_charge"
                                             },
@@ -17942,13 +20313,16 @@
                                               "object": "sully_point"
                                             },
                                             {
+                                              "type": "show_object",
+                                              "object": "charge"
+                                            },
+                                            {
                                               "type": "move_object",
                                               "object": "charge",
                                               "path": [
-                                                [700, 470],
-                                                [520, 440],
-                                                [372, 380],
-                                                [372, -60]
+                                                [646, 380],
+                                                [650, 200],
+                                                [652, -80]
                                               ],
                                               "seconds": 3.2,
                                               "hide_at_end": true,
@@ -18028,6 +20402,53 @@
                                       "at_voice": 2.78,
                                       "effects": [
                                         {
+                                          "type": "play_animation",
+                                          "object": "sully_charge",
+                                          "frames": [
+                                            3,
+                                            3,
+                                            5,
+                                            5,
+                                            5,
+                                            5,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6,
+                                            6
+                                          ],
+                                          "fps": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "at_voice": 4.28,
+                                      "effects": [
+                                        {
+                                          "type": "hide_object",
+                                          "object": "charge"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "charge",
+                                          "path": [
+                                            [640, 509]
+                                          ],
+                                          "seconds": 0.1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "at_voice": 6.68,
+                                      "effects": [
+                                        {
                                           "type": "hide_object",
                                           "object": "sully_charge"
                                         },
@@ -18036,13 +20457,16 @@
                                           "object": "sully_point"
                                         },
                                         {
+                                          "type": "show_object",
+                                          "object": "charge"
+                                        },
+                                        {
                                           "type": "move_object",
                                           "object": "charge",
                                           "path": [
-                                            [700, 470],
-                                            [520, 440],
-                                            [372, 380],
-                                            [372, -60]
+                                            [646, 380],
+                                            [650, 200],
+                                            [652, -80]
                                           ],
                                           "seconds": 3.2,
                                           "hide_at_end": true,
@@ -18178,8 +20602,8 @@
         }
       ],
       "walk_to": {
-        "x": 480,
-        "y": 576,
+        "x": 470,
+        "y": 578,
         "facing": "up"
       },
       "look_range": false
@@ -18410,22 +20834,55 @@
                                   "type": "play_animation",
                                   "object": "sully_charge",
                                   "frames": [
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    3,
+                                    3
                                   ],
                                   "fps": 4
                                 }
                               ]
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.9
+                            },
+                            {
+                              "sprite_set": "spin",
+                              "seconds": 1.0
                             },
                             {
                               "sprite_set": "idle",
@@ -18439,18 +20896,43 @@
                           "type": "play_animation",
                           "object": "sully_charge",
                           "frames": [
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            3,
+                            3
                           ],
                           "fps": 4
                         }
@@ -18622,22 +21104,55 @@
                                   "type": "play_animation",
                                   "object": "sully_charge",
                                   "frames": [
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2,
-                                    2
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    3,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    4,
+                                    3,
+                                    3
                                   ],
                                   "fps": 4
                                 }
                               ]
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.9
+                            },
+                            {
+                              "sprite_set": "spin",
+                              "seconds": 1.0
                             },
                             {
                               "sprite_set": "idle",
@@ -18651,18 +21166,43 @@
                           "type": "play_animation",
                           "object": "sully_charge",
                           "frames": [
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2,
-                            2
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            3,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            5,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            4,
+                            3,
+                            3
                           ],
                           "fps": 4
                         }
@@ -18799,8 +21339,8 @@
       },
       "sprite": {
         "file": "sprites/prop_charge.png",
-        "frame_width": 14,
-        "frame_height": 12,
+        "frame_width": 15,
+        "frame_height": 24,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -18919,18 +21459,32 @@
                               "type": "play_animation",
                               "object": "sully_charge",
                               "frames": [
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2,
-                                2
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                3,
+                                3,
+                                3,
+                                3,
+                                5,
+                                5,
+                                5,
+                                5,
+                                5,
+                                5,
+                                3,
+                                3,
+                                4,
+                                4,
+                                4,
+                                4,
+                                4,
+                                3,
+                                3
                               ],
                               "fps": 4
                             }
@@ -18948,18 +21502,32 @@
                       "type": "play_animation",
                       "object": "sully_charge",
                       "frames": [
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        3,
+                        3,
+                        3,
+                        3,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        5,
+                        3,
+                        3,
+                        4,
+                        4,
+                        4,
+                        4,
+                        4,
+                        3,
+                        3
                       ],
                       "fps": 4
                     }
@@ -19822,9 +22390,9 @@
       },
       "sprite": {
         "file": "sprites/sully_stern.png",
-        "frame_width": 53,
+        "frame_width": 105,
         "frame_height": 92,
-        "columns": 3,
+        "columns": 7,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
@@ -19841,7 +22409,20 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "line": {
+        "from": [652, 470],
+        "to": [560, -20],
+        "sag": 34,
+        "width": 3,
+        "color": [
+          30,
+          32,
+          34
+        ],
+        "outline": null,
+        "dip": 0
+      }
     },
     {
       "id": "sully_turn",
@@ -19870,7 +22451,20 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "line": {
+        "from": [652, 470],
+        "to": [560, -20],
+        "sag": 34,
+        "width": 3,
+        "color": [
+          30,
+          32,
+          34
+        ],
+        "outline": null,
+        "dip": 0
+      }
     },
     {
       "id": "sully_tap",
@@ -19941,7 +22535,20 @@
         }
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "line": {
+        "from": [652, 470],
+        "to": [560, -20],
+        "sag": 34,
+        "width": 3,
+        "color": [
+          30,
+          32,
+          34
+        ],
+        "outline": null,
+        "dip": 0
+      }
     },
     {
       "id": "sully_point",
@@ -19991,7 +22598,7 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "grab_high",
+                      "sprite_set": "reach",
                       "seconds": 1.4
                     }
                   ]
@@ -20071,7 +22678,20 @@
         ]
       },
       "look_range": false,
-      "talk_range": 60
+      "talk_range": 60,
+      "line": {
+        "from": [652, 470],
+        "to": [560, -20],
+        "sag": 34,
+        "width": 3,
+        "color": [
+          30,
+          32,
+          34
+        ],
+        "outline": null,
+        "dip": 0
+      }
     },
     {
       "id": "charge_lashings",
@@ -20911,6 +23531,306 @@
               "value": "true"
             },
             {
+              "type": "move_object",
+              "object": "boots_staircase",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_ballroom",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_cabin14",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_dining",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_galley",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_music",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_purser",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_wireless",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_bridge",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_hold",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_engine",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_promenade",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_staircase",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_ballroom",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_cabin14",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_dining",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_galley",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_music",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_purser",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_wireless",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_bridge",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_hold",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_engine",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_promenade",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
@@ -21038,6 +23958,306 @@
               "type": "set_flag",
               "flag": "floated_once",
               "value": "true"
+            },
+            {
+              "type": "move_object",
+              "object": "boots_staircase",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_ballroom",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_cabin14",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_dining",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_galley",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_music",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_purser",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_wireless",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_bridge",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_hold",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_engine",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "move_object",
+              "object": "boots_promenade",
+              "path": [
+                [-200, 900]
+              ],
+              "seconds": 0
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "staircase"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_staircase",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "ballroom"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_ballroom",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "cabin14"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_cabin14",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "dining"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_dining",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "galley"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_galley",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "music"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_music",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "purser"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_purser",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "wireless"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_wireless",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "bridge"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_bridge",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "hold"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_hold",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "engine"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_engine",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "view_is",
+                  "view": "promenade"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "boots_promenade",
+                  "at_hero": true,
+                  "hero_offset": [-4, -2]
+                }
+              ]
             },
             {
               "type": "play_pose",
@@ -28304,6 +31524,104 @@
             "y": 616,
             "facing": "right"
           }
+        }
+      ]
+    },
+    {
+      "id": "safe_pouch",
+      "name": "Oilskin pouch",
+      "description": "Oilskin pouch.",
+      "position": {
+        "x": 630,
+        "y": 499
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/safe_pouch.png",
+        "frame_width": 50,
+        "frame_height": 26,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "safe",
+          "state": "open"
+        },
+        {
+          "type": "flag_not",
+          "flag": "oilskin_taken",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "safe_envelope",
+      "name": "Envelope",
+      "description": "Envelope.",
+      "position": {
+        "x": 684,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/safe_envelope.png",
+        "frame_width": 30,
+        "frame_height": 18,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "safe",
+          "state": "open"
+        },
+        {
+          "type": "flag_not",
+          "flag": "locket_taken",
+          "value": "true"
         }
       ]
     },
@@ -45225,63 +48543,6 @@
       "look_range": false
     },
     {
-      "id": "stern_hull_hammer",
-      "name": "Ida",
-      "description": "Ida.",
-      "position": {
-        "x": 480,
-        "y": 576
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/ida_hammer.png",
-        "frame_width": 51,
-        "frame_height": 89,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "talk_overlay": {
-          "file": "sprites/ida_hammer_mouth.png",
-          "frame_width": 2,
-          "frame_height": 2,
-          "shapes": 3,
-          "columns": 1,
-          "anchor": [
-            [30, 18]
-          ]
-        },
-        "tether": {
-          "from": [0, 668],
-          "front_anchor": "hose_front",
-          "sag": 6,
-          "color": [
-            30,
-            32,
-            34
-          ],
-          "width": 3,
-          "via": [
-            [240, 676]
-          ],
-          "rest": true,
-          "rest_behind": 26,
-          "rest_side": 60,
-          "attach": [0.5882, 0.1236]
-        }
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
       "id": "boiler_hatch_spanner",
       "name": "Ida",
       "description": "Ida.",
@@ -47085,6 +50346,93 @@
           ]
         }
       },
+      "strike_back_up": {
+        "file": "sprites/ida_strike_back_up.png",
+        "frame_width": 76,
+        "frame_height": 98,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "up"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 18]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_back_up_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [31, 0]
+          ]
+        }
+      },
+      "strike_back_mid": {
+        "file": "sprites/ida_strike_back_mid.png",
+        "frame_width": 76,
+        "frame_height": 98,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "up"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 17]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_back_mid_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [29, 0]
+          ]
+        }
+      },
+      "strike_back_hit": {
+        "file": "sprites/ida_strike_back_hit.png",
+        "frame_width": 76,
+        "frame_height": 98,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "up"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 17]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_back_hit_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [29, 0]
+          ]
+        }
+      },
       "reach_float": {
         "file": "sprites/ida_reach_float.png",
         "frame_width": 222,
@@ -47155,6 +50503,45 @@
           "anchor": [
             [91, 62],
             [87, 61]
+          ]
+        },
+        "shadow": {
+          "width": 132,
+          "height": 12,
+          "offset_x": -52,
+          "offset_y": -62,
+          "color": "rgba(10,30,50,0.6)",
+          "opacity": 0.62
+        }
+      },
+      "saw_float": {
+        "file": "sprites/ida_saw_float.png",
+        "frame_width": 242,
+        "frame_height": 158,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [112, 65],
+              [112, 65]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_saw_float_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [97, 61],
+            [97, 61]
           ]
         },
         "shadow": {
@@ -47486,6 +50873,30 @@
               [60, 25],
               [81, 38],
               [104, 86]
+            ]
+          ]
+        }
+      },
+      "spin": {
+        "file": "sprites/ida_spin.png",
+        "frame_width": 118,
+        "frame_height": 104,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [56, 24],
+              [58, 20],
+              [61, 21],
+              [60, 20],
+              [56, 21]
             ]
           ]
         }
@@ -48170,7 +51581,7 @@
           "then": [
             {
               "type": "set_character",
-              "facing": "right"
+              "facing": "up"
             }
           ]
         },
@@ -48253,215 +51664,215 @@
                   "then": [
                     {
                       "type": "set_character",
-                      "facing": "right"
+                      "facing": "up"
                     },
                     {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.15
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.25
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_up",
+                          "sprite_set": "strike_back_up",
                           "seconds": 0.3
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.3,
                           "sound": "audio/tap_long.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.1
                         },
                         {
-                          "sprite_set": "strike_hit",
+                          "sprite_set": "strike_back_hit",
                           "seconds": 0.1,
                           "sound": "audio/tap_short.mp3"
                         },
                         {
-                          "sprite_set": "strike_mid",
+                          "sprite_set": "strike_back_mid",
                           "seconds": 0.2
                         }
                       ],
@@ -48488,6 +51899,53 @@
                               "at_voice": 2.78,
                               "effects": [
                                 {
+                                  "type": "play_animation",
+                                  "object": "sully_charge",
+                                  "frames": [
+                                    3,
+                                    3,
+                                    5,
+                                    5,
+                                    5,
+                                    5,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6,
+                                    6
+                                  ],
+                                  "fps": 4
+                                }
+                              ]
+                            },
+                            {
+                              "at_voice": 4.28,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "charge"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "charge",
+                                  "path": [
+                                    [640, 509]
+                                  ],
+                                  "seconds": 0.1
+                                }
+                              ]
+                            },
+                            {
+                              "at_voice": 6.68,
+                              "effects": [
+                                {
                                   "type": "hide_object",
                                   "object": "sully_charge"
                                 },
@@ -48496,13 +51954,16 @@
                                   "object": "sully_point"
                                 },
                                 {
+                                  "type": "show_object",
+                                  "object": "charge"
+                                },
+                                {
                                   "type": "move_object",
                                   "object": "charge",
                                   "path": [
-                                    [700, 470],
-                                    [520, 440],
-                                    [372, 380],
-                                    [372, -60]
+                                    [646, 380],
+                                    [650, 200],
+                                    [652, -80]
                                   ],
                                   "seconds": 3.2,
                                   "hide_at_end": true,
@@ -48582,6 +52043,53 @@
                           "at_voice": 2.78,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "sully_charge",
+                              "frames": [
+                                3,
+                                3,
+                                5,
+                                5,
+                                5,
+                                5,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6,
+                                6
+                              ],
+                              "fps": 4
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 4.28,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "charge"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "charge",
+                              "path": [
+                                [640, 509]
+                              ],
+                              "seconds": 0.1
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 6.68,
+                          "effects": [
+                            {
                               "type": "hide_object",
                               "object": "sully_charge"
                             },
@@ -48590,13 +52098,16 @@
                               "object": "sully_point"
                             },
                             {
+                              "type": "show_object",
+                              "object": "charge"
+                            },
+                            {
                               "type": "move_object",
                               "object": "charge",
                               "path": [
-                                [700, 470],
-                                [520, 440],
-                                [372, 380],
-                                [372, -60]
+                                [646, 380],
+                                [650, 200],
+                                [652, -80]
                               ],
                               "seconds": 3.2,
                               "hide_at_end": true,
