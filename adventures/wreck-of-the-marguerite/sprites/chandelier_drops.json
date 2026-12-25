@@ -1,0 +1,13 @@
+{
+  "file": "sprites/chandelier_drops.png",
+  "frame_width": 121,
+  "frame_height": 36,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    795.0,
+    314.7
+  ]
+}

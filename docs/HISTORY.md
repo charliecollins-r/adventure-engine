@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 25 2026: The Marguerite, polish round 3's fixes
+
+An independent Polish Lead scored the Marguerite 9.0 against the 9.6 bar; this round fixes what it found (no Gemini, no ElevenLabs, no voiced line reworded):
+
+- **The bow's basket line is played.** Teo's basket comes down the line to her glove's height (`move_object`), she steps up to it, reaches into it (the grab pose, the item given on the reach), steps back onto the floor (`traverse` `to_floor`) and the basket goes up: the clamp, the lamp, Pomme sent up sitting in the basket (`sprites/prop_basket_pomme.png`, drawn by `build_reactions.py`) and the store key sent down. `basket()`/`basket_take()` in `build_adventure.py`.
+- **Sully after the lift keeps no stray shin.** `build_reactions.py`'s `lay_crate` read the crate's box from the widened frames, so the kneel's shin and boot were pasted onto every standing frame; it reads the first kneel frame now (`KNEEL`). The lift has a hook-on beat: a new frame 7 raises the charge in his fists before it rises out of the frame (`CHARGE_RAISED`, the swap on Ida's "Then Sully lifts"); the firing box stays on the sand.
+- **The music salon.** Afloat from the stair hall she comes in low in front of the gramophone's table, her legs clear of the piano, and stays there (`walk_in: false`: the walk-in swam her up across the table). Into the purser's office afloat she swims in high, clear over the desk, instead of through the wastebasket and the drawers (`PURSER_IN`; `path_solid` accepted with the reason).
+- **Smaller things:** the chandelier's hanging crystals are cut from the ballroom into a front patch (`build_overlays.py` `chandelier_drops`), so Bartholomew roosts among them; the hold's first line is at the top (her boots were under the talk box as she walked in); afloat she takes from the open safe with her helmet at its frame, not inside it; the hose rests further out (`rest_side` 120, `rest_behind` 60) so it meets her at the arm and shoulder, not the hanging glove; up on the boiler room's ledge it turns over the lip in a short bend (a via point under the lip), not an S.
+- **Tour:** `bow-basket-clamp-film` and `bow-basket-pomme-film` film the deliveries; `react-sully-shove` expects frames 4-5 (the shove never plays 2) and `react-grouper-snap` is clicked and expects `grab_float`; `make.py tourjson` lets a stop's own expect win.
+
+Not changed, with the reason: the dusk side-reach measured the same hue as her front frame under the same filter (its row is drawn darker, not cooler); the item strip's second column on the launch is the shared player's wrap when nine items don't fit a column (player code, out of this adventure's scope); Amidships' `footsteps: false` is the afloat floor only, the booted variant plays sand steps.
+
 ## Dec 25 2026: The playable site on GitHub Pages, and touch play on tablets
 
 The owner asked to play the adventures on an Android tablet (a Galaxy Tab in Chrome) and for CI to deploy the web build to GitHub's free host.

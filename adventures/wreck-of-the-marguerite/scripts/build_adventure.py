@@ -801,15 +801,37 @@ descent_objs = [
 ]
 
 # ── the bow: the leak, the basket line, the builder's plate, the anchor ─────────────────────────────────────────
-BASKET_DOWN = MOVE_OBJ('basket', [(772, 560)], 2.6)
-BASKET_UP = MOVE_OBJ('basket', [(772, 0)], 2.6)
+# polish round 3 (the panel: she stood 120 units off the sinker, the things were in Items before the basket landed,
+# Pomme left Items at the click and the key arrived with no take): each delivery is played in order. The basket comes
+# down the line to her glove's height, she steps up to the line off the floor's edge (the staghorn is under the line's
+# foot), her glove goes out to it (grab_high) and the thing changes hands as it closes, she steps back onto the sand,
+# and the basket goes up. Pomme rides up in it (basket_pomme, the basket with her head over the rim).
+BASKET_X = 772
+LINE_STEP = (694, 596)                           # her feet at the line: the glove (GRAB_HAND) lands on the basket
+BASKET_GRAB = (LINE_STEP[0] + round(GRAB_HAND['grab_high'][0]), round(LINE_STEP[1] + GRAB_HAND['grab_high'][1]))
+BASKET_HELD = (BASKET_X, BASKET_GRAB[1] + 26)    # the basket's foot, its middle at her glove
+BASKET_S = 2.2
+BASKET_DOWN = MOVE_OBJ('basket', [BASKET_HELD], BASKET_S)
+BASKET_UP = MOVE_OBJ('basket', [(BASKET_X, 0)], 2.6)
+STEP_UP = TRAVERSE([LINE_STEP], facing='right')
+STEP_BACK = {'type': 'traverse', 'to_floor': True, 'facing': 'right'}
 
 
-def basket(things, line):
-    """The basket comes down the line with `things` in it; she takes them and it goes back up."""
-    return [SHOW('basket'), BASKET_DOWN, *[ADD(t) for t in things], *SFX('basket'),
-            # back up the line once she has had time to take them out (it arrives in 2.6 s), over Teo's words
-            SEQ(BEAT(*line), BEAT(BASKET_UP, wait=3.4), in_view=False)]
+def basket_take(deeds, then):
+    """At the line: she steps up, her glove goes out to the basket and `deeds` land as it closes, she steps back onto
+    the floor, then `then`."""
+    pose = GRAB('grab_high', list(deeds))
+    pose['then'] = [STEP_BACK, *then]
+    return {**STEP_UP, 'then': [pose]}
+
+
+def basket(things, line, after=()):
+    """The basket comes down the line with `things` in it; she takes them out and it goes back up. `after`: what she
+    does with them once she is back on the sand (the lamp clipped on)."""
+    return [SHOW('basket'), BASKET_DOWN, *SFX('basket'),
+            SEQ(BEAT(*line),
+                BEAT(basket_take([ADD(t) for t in things], [BASKET_UP, *after]), wait=BASKET_S),
+                in_view=False, locked=True)]
 
 
 bow_objs = [
@@ -818,26 +840,39 @@ bow_objs = [
                       "basket. A tug tells him to look lively.")),
         I('hand', basket(['clamp'], [TEO("Clamp coming down. Screw it over the coupling behind your helmet.")]),
           [F('leak'), NHAS('clamp')]),
-        I('hand', basket(['lamp'], [EQUIP('lamp'), SF('lamp_on'), SCORE('lamp', 1),
-                                    TEO("Lamp's on its way. The cable rides with your hose; don't knot them."),
-                                    SAY("I clip the lamp to my breastplate. It throws a hard white circle "
-                                        "wherever I look.")]),
+        # the lamp clipped on once it is out of the basket: she turns to us with it on her breastplate (equip_item
+        # on that step), and her line says so after
+        I('hand', basket(['lamp'], [TEO("Lamp's on its way. The cable rides with your hose; don't knot them.")],
+                         after=[{'type': 'play_pose', 'facing': 'down',
+                                 'steps': [{'sprite_set': 'idle', 'seconds': 0.9,
+                                            'effects': [EQUIP('lamp'), SF('lamp_on'), SCORE('lamp', 1)]}],
+                                 'then': [SAY("I clip the lamp to my breastplate. It throws a hard white circle "
+                                              "wherever I look.")]}]),
           [F('need_lamp'), NHAS('lamp')]),
         I('hand', [TEO("Nothing to send, love. Tell me what you need.")]),
-        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), SHOW('basket'), BASKET_DOWN, *SFX('basket'),
-                    SEQ(BEAT(SAY("I sit Pomme in the basket and tug twice. Up she goes, into the light."),
-                             BASKET_UP),
-                        BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=1.0),
-                        BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of the "
-                                 "dark. She's opening the seam."), after_voice=True, wait=0.4),
-                        BEAT(BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
-                             ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=0.6),
-                        BEAT(SAY("'Eng. Store.' The chief engineer's store, in the engine room."),
-                             after_voice=True, wait=0.4), in_view=False)]),   # round 10: 4.2 s of idle waits cut
+        # Pomme: the empty basket down to her glove, Pomme sat in it as the glove closes (basket_pomme shown in its
+        # place), the tug, up it goes with her in it; the empty basket comes back down with the key, taken the same way
+        U('pomme', [SF('pomme_home'), SCORE('pomme', 3),
+                    SEQ(BEAT(SHOW('basket'), BASKET_DOWN, *SFX('basket')),
+                        BEAT(basket_take([REM('pomme'), HIDE('basket'), SHOW('basket_pomme')], [
+                            MOVE_OBJ('basket_pomme', [(BASKET_X, 0)], 2.6, hide_at_end=True),
+                            MOVE_OBJ('basket', [(BASKET_X, 0)], 0.1),      # hidden: back at the top for the key
+                            SEQ(BEAT(SAY("I sit Pomme in the basket and tug twice. Up she goes, into the light.")),
+                                BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=1.0),
+                                BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of "
+                                         "the dark. She's opening the seam."), after_voice=True, wait=0.4),
+                                BEAT(SHOW('basket'), BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
+                                     SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=0.6),
+                                BEAT(basket_take([ADD('store_key')], [
+                                    BASKET_UP, SAY("'Eng. Store.' The chief engineer's store, in the engine room.")]),
+                                     after_voice=True, wait=0.2),
+                                in_view=False, locked=True)]), wait=BASKET_S),
+                        in_view=False, locked=True)]),
         U('sealed_cylinder', SAY("Not in a wire basket. This goes up in my own hands.")),
         U('photograph', SAY("Teo has seen it. It stays with me.")),
-    ], walk_to=(688, 646, 'right'), color=NAV_COLOR, look_range=False),   # beside the sinker, never in front of it
-    prop('basket', 'Basket', 772, 0, S('prop_basket', pass_through=True), visible=False),
+    ], walk_to=(664, 598, 'right'), color=NAV_COLOR, look_range=False),   # the floor's edge nearest the line
+    prop('basket', 'Basket', BASKET_X, 0, S('prop_basket', pass_through=True), visible=False),
+    prop('basket_pomme', 'Basket', BASKET_X, BASKET_HELD[1], S('prop_basket_pomme', pass_through=True), visible=False),
     # the hull first, so the plate and the anchor listed after it take their clicks
     obj('bow_hull', 'The bow', 'The Marguerite\'s bow, sitting on the sand.', 55, 15, 610, 560, [
         I('look', SAY("The Marguerite. She sits up on the sand as if she meant to sail again, bow first, with the "
@@ -1077,10 +1112,11 @@ funnel_objs = [
 # and heard W-H-O, MARCHAND and the lift there): every line from STOP to "I'm coming up" is `lock_input`, so the
 # sequence is a staged moment (engine.isLockedMoment) and a click that would walk her off is held until it is over.
 # The deeds still ride the later beats (`in_view` false), so the stern is never left with the charge on her plates.
-# polish round 2: the charge in his hands (sully_stern frame 6: the crate's foot 34 game px over his feet at (640, 600))
-# and hauled straight up out of them on the Corbetts' line
-CHARGE_HELD = (640, 509)
-CHARGE_UP = [(646, 380), (650, 200), (652, -80)]
+# polish round 2: the charge in his hands (drawn on sully_stern frame 6), hauled up out of them on the Corbetts' line;
+# polish round 3: raised to the line in his lifted fist first (sully_stern frame 7, build_reactions.py: the crate's foot
+# 78 game px over his feet, 19.5 px left of his centre), then hauled from there across onto the line and up it
+CHARGE_RAISED = (601, 392)
+CHARGE_UP = [(628, 330), (648, 190), (652, -80)]
 SULLY_LOOK = ("Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have "
               "to go through iron.")
 SULLY_TALK = ("Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron "
@@ -1158,11 +1194,13 @@ def after_answer(**first):
             # unhooks it (the crate gone off the plates, the lashings slack) and holds it like something asleep; on
             # "and points" he lets it go and points up the line while the Corbetts haul it up out of his hands
             BEAT(*REACTS('sully_charge', 'sully_stern', 'lift'), at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
-            BEAT(HIDE('charge'), MOVE_OBJ('charge', [CHARGE_HELD], seconds=0.1),
+            BEAT(HIDE('charge'), MOVE_OBJ('charge', [CHARGE_RAISED], seconds=0.1),
                  at_voice=round(MARK('ida_36a1737b', 'Then Sully lifts') + 1.5, 2)),
+            # polish round 3: from 2.75 s the lift reaction holds it up to the line in his fist (frame 7); at 4.0 s
+            # the prop takes over from exactly there and the Corbetts haul it off his raised hand, finger still up
             BEAT(HIDE('sully_charge'), SHOW('sully_point'), SHOW('charge'),
                  MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
-                 at_voice=round(MARK('ida_36a1737b', 'Then Sully lifts') + 3.9, 2)),
+                 at_voice=round(MARK('ida_36a1737b', 'Then Sully lifts') + 4.0, 2)),
             BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?", lock=True),
                  after_voice=True, wait=1.0),
             BEAT(SAY("His name. Teo, I'm coming up. The shot line.", lock=True), after_voice=True, wait=0.6)]
@@ -1535,6 +1573,9 @@ ballroom_objs = [
         U('spoon', SPOON_TOSS),
     ], sprite=S('grouper_react' if REACT.get('grouper_react') else 'grouper'), visible=False, look_range=False),
     prop('grouper_lunge', 'Bartholomew', 790, 330, S('grouper_gape', pass_through=True), visible=False),
+    # polish round 3: the chandelier's hanging crystals cut from the painting (build_overlays.py) and drawn in front,
+    # so the grouper roosts among them instead of over every one
+    PATCH('chandelier_drops', 'Chandelier', 'chandelier_drops', visible=True, layer='front'),
     prop('watch_fall', 'Gold watch', 850, 300, S('prop_pocket_watch', pass_through=True), visible=False),
     obj('watch', 'Gold watch', 'A gold pocket watch on the floor.', 0, 0, 1, 1, [
         I('look', SAY("A gold hunter watch, on the floor where Bartholomew dropped it.")),
@@ -1679,8 +1720,11 @@ galley_objs = [
 # it ended). A scripted way in names no set unless only one mode can use it: she comes in as she is.
 PURSER_IN = [VIEW('purser', at=(476, 620), walk_in=False),
              IF([BOOTED], [TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')],
-                # round 13 (the builder): afloat too she comes along the desk's front, below it, then rises
-                [TRAVERSE([(60, 690), (460, 690), (476, 600)], 2.6, facing='right')])]
+                # round 13 (the builder): afloat she came along the desk's front, but prone she hangs about 80 units
+                # over her feet's point, so she swam through the wastebasket and the desk's drawers (polish round 3).
+                # Now she swims in high through the arch, clear over the desk and its ledger (her whole figure above
+                # the desk top), and comes down to the open water by the safe where the afloat arrival puts her
+                [TRAVERSE([(40, 480), (170, 372), (420, 372), (483, 424)], 2.8, facing='right', route_facing='right')])]
 # ── the music salon: the dictating machine ──────────────────────────────────────────────────────────────────────
 music_objs = [
     obj('dictating', 'Dictating machine', "The purser's dictating machine.", 520, 240, 100, 125, [
@@ -2374,7 +2418,11 @@ HOSE_VIA = {
     'hold': [(150, 200), (180, 400), (206, 588), (300, 640)],   # down the ladder's right rail to its foot, then past
                                 # the mail sacks along the plates (round 12)
     'engine': [(245, 662)],     # past the oil can
-    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
+    # polish round 3 (up on the ledge the line shot up past the lip and doubled back in an S: the smooth curve through
+    # a long climb then a sharp turn onto the deck overshoots): a point just under the lip as well as the lip, so the
+    # turn from the ladder onto the deck is short and the line goes on to the boards behind her (rest)
+    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 362], 'when': [F('on_ledge')]},
+               {'at': [491, 332], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
     'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
@@ -2403,7 +2451,12 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                             # (polish round 1: at 36 the rising stretch still showed in the gap
                                             # between her legs facing us, and met the deck at a right angle; at 60
                                             # it comes down outside her boot and meets the deck at a slant)
-                                            'rest': True, 'rest_behind': 26, 'rest_side': 60} if id in HOSE_VIA else {})}
+                                            # (polish round 3: at 60 the rise met her silhouette at her hanging glove,
+                                            # as if she held it like a leash; at 120 it slants in to meet her at the
+                                            # upper arm, going behind her shoulder to the helmet; side-on the same:
+                                            # at 26 behind it rose straight up her back to her hanging hand, at 60 it
+                                            # slants in to meet her back at the shoulder)
+                                            'rest': True, 'rest_behind': 60, 'rest_side': 120} if id in HOSE_VIA else {})}
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
@@ -3405,8 +3458,10 @@ EVENTS = [
     {'id': 'saw_hatch', 'trigger': INV('engine'), 'one_shot': True,
      'effects': [SF('saw_hatch')]},
     {'id': 'deep_first', 'trigger': INV('hold'), 'one_shot': True,
+     # polish round 3: said as she walks in off the ladder, her boots still in the bottom band before the talk box
+     # lifts for her: at the top from the start
      'effects': [SAY("The hold. My lamp makes a white room in the dark, and the pump's thump in my helmet slows. "
-                     "Down here every room costs me air.")]},
+                     "Down here every room costs me air.", position='top')]},
     # every arrival in the hold: a death below (out of air) restarts here, not at the first visit
     {'id': 'deep_checkpoint', 'trigger': INV('hold'), 'effects': [CHECKPOINT('deep', text='the hold')]},
     # the moray's doorstep (a floor zone at the stern): the first time she stops on it, a warning; the second, the end
@@ -3486,9 +3541,15 @@ adventure = {
                             'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
                                              "the funnel; he swam out of it on screen there, and is already up in "
                                              "the chandelier when she next comes into the ballroom"},
-                 # the purser's way in starts in his arch, off the floor, on purpose: along the desk's front, on foot and
-                 # afloat (PURSER_IN); the lint can't see a door walk inside a conditional
-                 'traverse_floor': ['music_to_purser'],
+                 # the purser's way in starts in his arch, off the floor, on purpose: along the desk's front on foot,
+                 # over it afloat (PURSER_IN); the lint can't see a door walk inside a conditional
+                 # polish round 3: at the bow she steps up to the basket line's foot, a pace past the floor's inset
+                 # edge above the staghorn, takes from the basket and steps back onto the floor (basket_take)
+                 'traverse_floor': ['music_to_purser', 'basket_line'],
+                 # polish round 3: afloat she swims into the purser's office high, clear over the desk (prone, along
+                 # its front she hung through the wastebasket and the drawers); the lint reads the path's points,
+                 # not her figure, which is above the desk top the whole way
+                 'path_solid': ['music_to_purser'],
                  # round 13: the furniture she is never drawn over (build_floors.SOLID; tools/lint/path-solid.mjs)
                  'solid': SOLID,
                  'accept': {
@@ -3694,7 +3755,10 @@ FLOAT_SPOTS = {'morse_chart', 'hall_porthole', 'porthole', 'ghost_net', 'bunk', 
 # beside it with her glove on it (the prone sheet: her glove is the leading end, about 50 units ahead of her feet's
 # point and 110 above it); in boots, beside it on the floor and facing it, never in front of it. Object: (afloat, booted)
 TWO_SPOTS = {
-    'safe_open': ((*grab_at(SAFE_REACH, 'grab_float'), 'right'), (*grab_at(SAFE_REACH, 'grab_high'), 'right')),
+    # polish round 3 (afloat her helmet and chest lay inside the open compartment): afloat 22 units further out, her
+    # helmet at the door's frame and only her arm in, the glove at the pouch's left edge
+    'safe_open': ((*grab_at((SAFE_REACH[0] - 22, SAFE_REACH[1]), 'grab_float'), 'right'),
+                  (*grab_at(SAFE_REACH, 'grab_high'), 'right')),
     # the crock: afloat low on the doorway side, glove at its lid (above-right would lie over the octopus on the
     # range); booted, at its right, facing it (she stood on its front and hid it)
     'crock': ((370, 600, 'right'), (505, 600, 'left')),
@@ -3719,6 +3783,9 @@ TWO_SPOTS = {
     'log': LOG_SPOTS,
     # polish round 1 (her glove a body length short of him): from where her reach lands on his flank, afloat and booted
     'grouper': ((*grab_at(GROUPER_FLANK_FLOAT, 'grab_float'), 'right'), (*grab_at(GROUPER_FLANK, 'grab_high'), 'right')),
+    # polish round 3 (afloat she left for the purser's office lying on the boards, through the desk's legs): afloat she
+    # swims to the doorway at mid-height, above the fallen stool and in front of the door's frame; booted, by the stool
+    'music_to_purser': ((850, 470, 'right'), (630, 560, 'right')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 
@@ -3973,11 +4040,15 @@ if __name__ == '__main__':
         # afloat she comes in low over the open boards, right of the wheel's stand and under the telegraph's foot
         if n.get('type') == 'set_view' and n.get('view') == 'bridge' and isinstance(at, dict):
             return IF([AFLOAT], [{**n, 'at': {**at, 'x': 600, 'y': 685, 'facing': 'right'}}], [n])
-        # the music salon from the purser's office (round 12, the director): at its rest height she lay across the
-        # gramophone's table; afloat she comes in low over the open boards below it, as on foot
-        if n.get('type') == 'set_view' and n.get('view') == 'music' and isinstance(at, dict) \
-                and (at.get('x'), at.get('y')) == (600, 655):
-            return n
+        # the music salon (round 12, the director: at its rest height she lay across the gramophone's table; polish
+        # round 3: from the stair hall her legs sank into the piano's case): afloat she comes in low over the open
+        # boards in front of the table and the fallen palm, her legs (158 units behind her feet's point) clear of the
+        # piano's case, and stays there: no walk-in, which swam her on toward the middle of the afloat floor and up
+        # across the table
+        if n.get('type') == 'set_view' and n.get('view') == 'music' and isinstance(at, dict):
+            if (at.get('x'), at.get('y')) == (600, 655):
+                return {**n, 'walk_in': False}
+            return IF([AFLOAT], [{**n, 'at': {**at, 'x': 600, 'y': 655, 'facing': 'right'}, 'walk_in': False}], [n])
         if n.get('type') == 'set_view' and n.get('view') in FLOAT_CAP and isinstance(at, dict) \
                 and at.get('y', 0) > FLOAT_CAP[n['view']]:
             y = FLOAT_CAP[n['view']] - 6     # inside the rest band (its foot is a unit or two above the cap)

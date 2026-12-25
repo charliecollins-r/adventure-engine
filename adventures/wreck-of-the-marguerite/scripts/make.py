@@ -295,6 +295,12 @@ TOUR = [
     dict(name='descent', at=('after', 'descent_to_bow', 'move'), go='descent', wait=1500),
     dict(name='bow-leak', at=('after', 'descent_to_bow', 'move'), wait=1500),
     dict(name='bow-basket-down', at=('after', 'descent_to_bow', 'move'), steps=[I('basket_line', 'hand')], wait=4000),
+    # polish round 3: each basket delivery in order, through her clicks: the basket down to her glove, her step up to
+    # the line, the glove out as the thing changes hands, her step back, the basket up (Pomme riding in it)
+    dict(name='bow-basket-clamp-film', clicks=True, at=('after', 'descent_to_bow', 'move'), steps=[I('basket_line', 'hand')],
+         film={'every': 0.5, 'max': 14}, wait=300),
+    dict(name='bow-basket-pomme-film', clicks=True, at=('after', 'promenade_to_bow', 'move'),
+         steps=[I('basket_line', 'use_item', 'pomme')], film={'every': 0.75, 'max': 40}, wait=300),
     dict(name='bow-plate-closeup', at=('after', 'ida', 'use_item', 'clamp'), steps=[I('bow_plate', 'look')],
          wait=1500),
     # the promenade
@@ -356,7 +362,9 @@ TOUR = [
     # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
     # polish round 1: her glove goes out to his shoulder (grab_high, from SULLY_SPOT) and the shove lands on it
     dict(name='react-sully-shove', clicks=True, at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
-         capture='on_expect', wait=6000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': 2}}),
+         capture='on_expect', wait=6000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': [4, 5]}}),
+    # polish round 3: the expect asked for frame 2 (pointing up the line), which the shove never plays; its jabs are
+    # frame 5 (at the charge) and 4 (at her)
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
@@ -365,8 +373,10 @@ TOUR = [
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
          steps=[I('moray', 'use_item', 'hammer')], capture='on_expect', wait=4000, expect={'frames': {'moray': 5}}),
-    dict(name='react-grouper-snap', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
-         capture='on_expect', wait=3000, expect={'frames': {'grouper': [2, 3]}}),
+    # polish round 3: played on the engine from the arrival spot she pushed his flank from across the room and the
+    # paused game never reached the reach's frame, so the snap never showed: through her clicks, shot as it lands
+    dict(name='react-grouper-snap', clicks=True, at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+         wait=700, expect={'frames': {'grouper': [2, 3]}, 'sprite_set': 'grab_float'}),
     # polish round 1: played by a click, so she glides to his flank and her glove meets him as the gills flare
     dict(name='react-grouper-snap-film', clicks=True, at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
          film={'every': 0.25, 'max': 3}, wait=500, expect={'line': 'gills flare'}),
@@ -595,7 +605,7 @@ def tourjson():
             if k in t:
                 stop[k] = t[k]
         if drawn and 'kind' not in t:
-            stop['expect'] = {**stop.get('expect', {}), **drawn}
+            stop['expect'] = {**drawn, **stop.get('expect', {})}   # a stop's own expect wins (a reach afloat)
         # round 15 (the builder): a Hand or item step is played through her clicks by default, so she walks to her
         # stand spot as a player's would (a stop shot on_expect is paused and can't click: it plays on the engine)
         if 'clicks' not in stop and any(x.get('do') == 'interact' and x.get('verb') in ('hand', 'use_item')
