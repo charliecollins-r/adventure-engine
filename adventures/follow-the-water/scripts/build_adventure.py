@@ -179,6 +179,9 @@ character = {
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
         **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
         **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch')},
+        # Dec 24 2026 (the owner: the kneel and reach popped straight from standing): the in-betweens, a half crouch
+        # and an arm half up (build_sprites.py, one Gemini sheet), played into and out of them by ease_poses below
+        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('crouch', 'reach_half')},
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -278,11 +281,12 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
                BEAT(*card, wait=wait), in_view=False)
 
 
-def WARNED(flag, warn, death, verbs=('hand',), when=()):
-    """The first try warns (sets `flag`), the second dies: one pair of interactions per verb."""
+def WARNED(flag, warn, death, verbs=('hand',), when=(), death_kw=None):
+    """The first try warns (sets `flag`), the second dies: one pair of interactions per verb (`death_kw`: extra keys
+    on the dying interaction, e.g. in_place when the death walks her itself)."""
     out = []
     for verb in verbs:
-        out += [I(verb, [SF(flag), *warn], [*when, NF(flag)]), I(verb, death, [*when, F(flag)])]
+        out += [I(verb, [SF(flag), *warn], [*when, NF(flag)]), I(verb, death, [*when, F(flag)], **(death_kw or {}))]
     return out
 
 
@@ -539,11 +543,23 @@ crash_objs = [
                          "tinder fine as dust to catch."), [pit_bare]),
         # round 18 (the panel: the direct route never drinks it, so the Water milestone never comes): until she has
         # drunk water she boiled herself, the boil ends on her own thirst (the hint's recorded nudge), a prompt to
-        # drink it; words only, nothing gated
-        U('tube_creek', [REM('tube_creek'), ADD('tube_boiled'), SCORE('boiled', 2), *SFX('boil'),
-                         SEQ(BEAT(SAY("I stand the green bamboo in the coals. The water keeps the cane from burning "
-                                      "while it boils. A rolling boil, then I let it cool. Safe to drink.")),
-                             BEAT(IF([NF('water_solved')], [SAY(DRINK_NUDGE)]), after_voice=True, wait=0.4))],
+        # drink it; words only, nothing gated. Polish round 2 (the Polish Lead: "I'm thirsty" said beside 19/20 on the
+        # HUD): only when the meter shows it, under 12 of 20; a full meter ends on the boil line alone.
+        # Polish round 2 (the Polish Lead: the pot vanished from the coals mid-line as she stood, nothing in her hands):
+        # she kneels and stands the bamboo in the coals as the line starts, stands while it boils and the line runs
+        # (locked, so the lift can't be left behind), then kneels again and lifts it out as the boiled water is hers
+        U('tube_creek', [SEQ(BEAT(play_pose(steps=[pose_step('fire_pit_kneel', 0.9),
+                                                   pose_step('fire_pit_kneel', 0.7, effects=[SHOW('boil_pot')])]),
+                                  *SFX('boil'),
+                                  SAY("I stand the green bamboo in the coals. The water keeps the cane from burning "
+                                      "while it boils. A rolling boil, then I let it cool. Safe to drink.", lock=True)),
+                             BEAT(play_pose(steps=[pose_step('fire_pit_kneel', 0.9),
+                                                   pose_step('fire_pit_kneel', 0.7,
+                                                             effects=[HIDE('boil_pot'), REM('tube_creek'),
+                                                                      ADD('tube_boiled'), SCORE('boiled', 2)])]),
+                                  after_voice=True, wait=0.3),
+                             BEAT(IF([NF('water_solved'), {'type': 'meter_below', 'meter': 'water', 'threshold': 12}],
+                                     [SAY(DRINK_NUDGE)]), wait=1.8))],
           [pit_lit]),
         U('tube_creek', SAY("No fire yet to boil it on."), [pit_bare]),
         U('tube_creek', SAY("It's laid, not lit. A spark first.")),
@@ -562,7 +578,7 @@ crash_objs = [
     # the tinder laid in the ring, centred where the fire will burn; gone once it is lit
     prop('pit_tinder', 'Tinder', 662, 472, S('pit_tinder', pass_through=True), visible_when=[pit_laid]),
     prop('crash_fire', 'The fire', 662, 472, S('fire', pass_through=True, glow=GLOW), visible=False),
-    prop('boil_pot', 'Bamboo', 666, 474, S('boil_pot', pass_through=True), visible=False),   # the boil (WITH_PROP)
+    prop('boil_pot', 'Bamboo', 666, 474, S('boil_pot', pass_through=True), visible=False),   # the boil: set in, then lifted out
     obj('tin', 'Survival tin', 'My survival tin, pried open.', 255, 590, 170, 90, [
         I('look', SAY("My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. "
                       "Small muddy hand prints on the lid. Not a thief who wears shoes."), [NF('mirror_taken')]),
@@ -739,7 +755,9 @@ TRADE = [play_pose(steps=[
 # her own `climb` set, root over root up the trunk's face, and is gone into the leaves as the dip to black takes her
 # to the top; the way down (the treetop's "Climb down" bar returns to the fig) is the same climb in reverse, on the
 # `fig_climb_down` event, so she comes down the roots to her spot at the foot instead of standing there at once
-FIG_ROOTS = [(520, 512), (506, 452), (514, 384), (500, 316), (508, 262)]   # up the lattice's face, foot to leaves
+# polish round 2 (the Polish Lead: the climb ran up the trunk's front straight across the termite nest, x 535-600,
+# y 157-253, her shoulder in it): up the root column left of the nest instead, clear of it all the way
+FIG_ROOTS = [(520, 512), (490, 452), (462, 384), (446, 316), (448, 262)]   # up the lattice's face, foot to leaves
 FIG_UP = [SAY("Up the inside of the lattice, root over root. My arms will remember this tomorrow."),
           TRAVERSE(FIG_ROOTS, 2.6, 'climb', route_facing='right', hide_at_end=True,
                    then=FADE([VIEW('canopy'), SF('up_fig')]))]
@@ -1403,9 +1421,11 @@ def SNAKE_ROUND(then, facing='right'):
 
 SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
                           lock=True),
-                      CUE('shake', seconds=1.2),
+                      # polish round 2 (the Polish Lead: the red pulse came before she had moved): the shake and its
+                      # red edge land on the strike
                       SNAKE_ROUND([{'type': 'play_pose', 'facing': 'right',
-                                    'steps': [{'sprite_set': 'kneel', 'seconds': 0.8, 'effects': SNAKE_STRIKES},
+                                    'steps': [{'sprite_set': 'kneel', 'seconds': 0.8,
+                                               'effects': [*SNAKE_STRIKES, CUE('shake', seconds=1.2)]},
                                               {'sprite_set': 'bitten', 'seconds': max(ANIM('bitten') + 0.6, 5.5)}],
                                     'then': [HIDE('snake'),
                                              DIE("Yellow Chin", "The barba amarilla doesn't move until it does. "
@@ -1429,8 +1449,12 @@ SHOO = [SF('snake_gone'), HIDE('snake'), SHOW('snake_slide'), SCORE('snake', 1),
         SAY("From the near end of the heap I rap the logs with the flat of the blade, hard, at arm's length. The "
             "snake uncoils without hurrying and pours off across the gravel into the river. I wait a long minute "
             "before I breathe.")]
+# polish round 2 (the Polish Lead: the second try walked her across the heap's front to its near end, then back across
+# it to the snake): the bite is answered where she stands (in_place), and SNAKE_ROUND walks her once, from there, on
+# the floor's shortest path to the kneel; from the warning's recoil spot that is a step or two, never past the heap
+BITE_KW = {'in_place': True}
 SNAKE_TRIES = [U(it, SNAKE_WARN, [SNAKE_HERE, NF('snake_warned')]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')] + \
-              [U(it, SNAKE_BITE, [SNAKE_HERE]) for it in ('torch', 'tinder', 'lighter', 'green_leaves')]
+              [U(it, SNAKE_BITE, [SNAKE_HERE], **BITE_KW) for it in ('torch', 'tinder', 'lighter', 'green_leaves')]
 # back through the hill: she comes out of the stream passage at the cave mouth, the way in played backwards (Dec 18
 # 2026: she used to appear standing in front of the mouth)
 BACK_UP_CAVE = [VIEW('cave', at=(352, 512), walk_in=False),
@@ -1443,7 +1467,7 @@ river_objs = [
                       "Central America, asleep exactly where I need to build a fire.")),
         I('talk', SAY("Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.")),
         *WARNED('snake_warned', [SAY("I don't. I get as far as thinking about it, and my hand decides for me.")],
-                SNAKE_BITE),
+                SNAKE_BITE, death_kw=BITE_KW),
         U('machete', SHOO),
         U('torch', SAY("Fire in its face might move it, or make it angry. I'd rather it left on its own: a knock "
                        "from a distance.")),
@@ -1463,7 +1487,7 @@ river_objs = [
         I('look', SAY("Driftwood, bleached and bone dry, heaped up by the last flood. Out here on the open bar, "
                       "a fire would be seen from the river.")),
         I('hand', SAY("Hot. I keep my distance."), [drift_lit]),
-        *WARNED('snake_warned', SNAKE_WARN[1:], SNAKE_BITE, when=[SNAKE_HERE]),
+        *WARNED('snake_warned', SNAKE_WARN[1:], SNAKE_BITE, when=[SNAKE_HERE], death_kw=BITE_KW),
         *SNAKE_TRIES,
         U('machete', SHOO, [SNAKE_HERE]),
         U('machete', SAY("It's firewood already. It needs a flame, not a blade.")),
@@ -1887,9 +1911,20 @@ CROSS_FROM = (676, 574)                              # the east bank by the reed
 CROSS_REEDS = [(742, 560), (812, 536)]               # the reeds' foot at the path's east end, and in among them
 HILL_UP = [VIEW('aguada_hill', at=(150, 606), walk_in=False),
            TRAVERSE([(212, 590), (268, 578), (320, 600)], 1.9, 'walk', facing='right')]
+# polish round 2 (the Polish Lead: "out onto the old wall, block to block", and she walked into the reeds and faded):
+# once she is in the reeds, she is seen far off crossing the old wall's blocks on the far bank (`far_nell`,
+# build_far_walk.py: her side walk read at a third of her height), top of the big block, down onto the low ones, the
+# small one, the bank, to the foot of the steps, a dip at each step down; the room dips to black only as she reaches
+# the steps. Its spots measured on the painting (block tops: x 703-753 at y 302, 638-687 at 332, 593-633 at 318,
+# 550-573 at 323, the low block between at 332; the steps' foot about (480, 302)).
+FAR_START = (750, 302)
+FAR_WALL = [(724, 302), (706, 306), (690, 330), (664, 334), (642, 332), (626, 320), (600, 318), (580, 322),
+            (566, 324), (548, 334), (516, 322), (482, 304)]
 CROSS = [TRAVERSE([CROSS_FROM], from_here=True, then=[
     SAY("Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."),
-    TRAVERSE(CROSS_REEDS, 1.3, 'walk', facing='right', hide_at_end=True, then=FADE(HILL_UP))])]
+    TRAVERSE(CROSS_REEDS, 1.3, 'walk', facing='right', hide_at_end=True, then=[
+        MOVE_OBJ('far_nell', [FAR_START], 0), SHOW('far_nell'),
+        MOVE_OBJ('far_nell', FAR_WALL, 5.4, facing='left', hide_at_end=True, fade_out=0.4, then=FADE(HILL_UP))])])]
 AGUADA_BACK = [VIEW('aguada', at=(680, 588))]      # by the reeds at the path's east end, walking in (character.walk_in)
 HILL_DOWN = [TRAVERSE([(268, 578), (212, 590), (150, 606)], None, 'walk', from_here=True, facing='left',
                       hide_at_end=True, then=[SAY("Back down and along the wall while it's still nosing round the far "
@@ -1956,6 +1991,7 @@ aguada_objs = [
         # never ends a walk on the bank; the walk onto it is the deliberate one, warned the first time)
         I('move', [TRAVERSE([EDGE], from_here=True)]), I('hand', [TRAVERSE([EDGE], from_here=True)]),
     ], walk_to=(EDGE[0], 600, 'up'), look_range=False),
+    prop('far_nell', 'Nell', *FAR_START, S('far_walk', pass_through=True, fade_in=0.3), visible=False),   # CROSS
     exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
              (292, 600, 'left'), [VIEW('ruin', at=(840, 489))]),   # on the path, well off the bank's zone
 ]
@@ -2078,11 +2114,13 @@ fig_objs += [
     prop('nest_cut', 'Termite nest', *_at('nest_cut'), S('nest_cut', pass_through=True), visible=False),
     prop('nest_crumbs', 'Crumbs', 592, 250, S('nest_crumbs', pass_through=True), visible=False),
     # polish round 1: moved off the nest's crumb spot (her kneeling hands came down on the figs, not the crumbs)
-    FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (440, 522),
+    # polish round 2 (the Polish Lead: at the trade spot, x 420, they peeked out behind her shin as a purple patch):
+    # clear of her right side there, still short of the climb's foot (x 520)
+    FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (476, 522),
          "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and "
          "everything in this forest eats them.",
          "I split one: pink seeds and honey inside. Three more, and my legs come back.",
-         sprite='food_figs', walk_to=(392, 548, 'right')),
+         sprite='food_figs', walk_to=(430, 548, 'right')),
 ]
 canopy_objs += [
     FOOD('canopy_figs', 'Ripe figs', 'A cluster of ripe figs on the branch.', (800, 562),
@@ -2665,8 +2703,12 @@ def _strip_scene():
         ],
         'sounds': [{'file': 'audio/intro_takeoff.mp3', 'delay': roll_at - 1.4, 'volume': 0.6}],   # its run-up at 1.4 s
         # dawn mist lifting off the lake, and the dust the roll kicks up off the red earth
-        'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 300, 960, 120], 'count': 18, 'color': [236, 226, 214],
-                     'size': 10, 'alpha': 0.22, 'speed': 6},
+        # polish round 2 (the Polish Lead: pale squares of different sizes hung over the water and the sky): the mist is
+        # the rooms' round puffs (an intro room emitter, on the game grid), faint, lying along the far shore's foot
+        # where water meets land, not out on the open water's flat blue
+        'effects': [{'type': 'particles', 'kind': 'drift', 'region': {'x': 0, 'y': 288, 'width': 960, 'height': 30},
+                     'count': 14, 'angle': 0, 'spread': 6, 'speed': 5, 'sway': 2, 'period': [10, 16], 'size': [8, 12],
+                     'opacity': 0.16, 'shape': 'puff', 'color': [236, 226, 214]},
                     {'type': 'particles', 'motion': 'rise', 'area': [520, 500, 420, 50], 'count': 14, 'color': [176, 104, 72],
                      'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
         # a breath before each line (owner, Dec 19 2026: space between the lines, a film's pace, not a reading)
@@ -3126,7 +3168,11 @@ adventure = {
                               # round 23: the nest's high stroke and the two kneels she gathers on
                               'termite_nest_chop_high': 'the machete raised over her head: her own size, the blade above it',
                               'termite_nest_kneel': 'she kneels: the frame is cropped to the kneeling figure',
-                              'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure'},
+                              'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure',
+                              # Dec 24 2026: the half crouch on her way down to each kneel and back up (ease_poses)
+                              **{f'{k}_crouch': 'her half crouch into and out of the kneel: the frame is cropped to the crouching figure'
+                                 for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel', 'driftwood_kneel_torch',
+                                           'driftwood_kneel_leaves', 'termite_nest_kneel', 'lianas_kneel')}},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
@@ -3406,7 +3452,7 @@ POSED = {
 POSED_ON_HER = {('driftwood', 'machete')}
 # a thing set in place for a kneeling deed, shown for the pose (round 17: "I stand the green bamboo in the coals" with
 # nothing in the fire): the bamboo steaming in the coals while she kneels; it is in her hands again as she stands
-WITH_PROP = {('fire_pit', 'tube_creek'): 'boil_pot'}
+WITH_PROP = {}   # polish round 2: the boil is staged in its own interaction (the pot set in, then lifted out)
 # a stroke struck up at something overhead instead of down (round 19: the creek's banana bunch hangs above her head;
 # build_sprites.py `with_machete`)
 CHOP_HIT = {'bananas_plant': 'chop_high', 'lane_brush': 'chop_low', 'lianas': 'chop_high', 'termite_nest': 'chop_high'}
@@ -3963,6 +4009,114 @@ def snake_warn_stage(adventure):
     assert k >= 6, k
 
 
+# ── the in-betweens (Dec 24 2026, the owner: her kneel and reach popped straight from standing to the pose and back):
+# every pose of hers that kneels gets the half crouch as a step before its kneel and after it (unless the pose ends
+# with her on the ground: a death in `then`, or a step that is itself a fall), and every reach gets the arm half up.
+# Each in-between is its own short step, so every deed keeps its step and its `at_frame` (nothing shifts); a pose of
+# props (at a fixed spot) gets a prop of the in-between at the same spot and facing, a pose of her own sets gets the
+# set. Presentation only: nothing a move reads, so the soft-lock proof is unchanged.
+EASE_SECONDS = 0.15
+EASE_LOW = 'crouch'           # into and out of a kneel
+EASE_HIGH = 'reach_half'      # into and out of a reach
+GROUNDED = {'collapse', 'croc_attack', 'getup', 'sit', 'kneel_line', 'descend', *DEATH_SETS}
+
+
+def _ease_class(step, objs):
+    """'low' (a kneel), 'high' (a reach), 'ground' (a fall or a death: no in-between next to it) or None."""
+    if 'sprite_set' in step:
+        n = step['sprite_set']
+        return 'low' if n == 'kneel' else 'high' if n == 'reach' else 'ground' if n in GROUNDED else None
+    f = os.path.basename(objs.get(step.get('object'), {}).get('sprite', {}).get('file', ''))
+    if f.startswith('nell_kneel') and 'line' not in f:
+        return 'low'
+    if f.startswith(('nell_reach_high', 'nell_offer')):
+        return 'high'
+    return None
+
+
+def ease_poses(adventure):
+    objs = {o['id']: o for o in adventure['objects']}
+    views_of = {oid: v for v in adventure['views'] for oid in v['objects']}
+    made = {}
+
+    def tween(step, kind):
+        name = EASE_LOW if kind == 'low' else EASE_HIGH
+        if 'sprite_set' in step:
+            return {'sprite_set': name, 'seconds': EASE_SECONDS}
+        src = objs[step['object']]
+        pid = f"{src['id']}_{name}"
+        if pid not in made:
+            sp = src['sprite']
+            left = os.path.basename(sp['file']).endswith('_l.png') != bool(sp.get('flip'))
+            o = json.loads(json.dumps(src))
+            o['id'] = pid
+            o['sprite'] = {**S(f'nell_{name}_r', pass_through=True), **{k: sp[k] for k in ('filter', 'layer') if k in sp}}
+            if left:
+                o['sprite']['flip'] = True
+            o['sprite'].pop('talk_overlay', None)
+            adventure['objects'].append(o)
+            objs[pid] = o
+            views_of[src['id']]['objects'].append(pid)
+            made[pid] = o
+        return {'object': pid, 'seconds': EASE_SECONDS}
+
+    done = set()
+
+    def ease(pose):
+        # one pose dict can sit in several interactions (the snake's death, shared): eased once
+        if pose.get('hide_player') is False or id(pose) in done:
+            return 0
+        done.add(id(pose))
+        if 'steps' not in pose and 'sprite_set' in pose:
+            pose['steps'] = [{k: pose.pop(k) for k in ('sprite_set', 'seconds', 'sound', 'effects', 'at_frame') if k in pose}]
+        steps = pose.get('steps', [])
+        kinds = [_ease_class(st, objs) for st in steps]
+        if not any(k in ('low', 'high') for k in kinds):
+            return 0
+        down = 'game_over' in json.dumps(pose.get('then', []))
+        out = []
+        for i, (st, k) in enumerate(zip(steps, kinds)):
+            prev = kinds[i - 1] if i else None
+            if k in ('low', 'high') and prev != k and prev != 'ground':
+                out.append(tween(st, k))
+            out.append(st)
+            nxt = kinds[i + 1] if i + 1 < len(steps) else None
+            if k in ('low', 'high') and nxt != k and nxt != 'ground' and not (nxt is None and down) \
+                    and not (k == 'high' and nxt == 'low'):   # a reach then a kneel: the crouch alone between them
+                out.append(tween(st, k))
+        # a thing in her fist for the kneel (HELD_PROP: the tube at the creek) is shown with the kneel, not the whole
+        # pose: in the air at the kneel's hand while she is still on her way down it floated
+        held = [x for x in pose.get('also', []) if x in HELD_PROP.values()]
+        if held:
+            pose['also'] = [x for x in pose['also'] if x not in held]
+            if not pose['also']:
+                del pose['also']
+            first = next(i for i, k in enumerate(kinds) if k == 'low')
+            steps[first]['effects'] = [*[SHOW(x) for x in held], *steps[first].get('effects', [])]
+            last = len(out) - 1 - next(i for i, st in enumerate(reversed(out)) if st in steps and kinds[steps.index(st)] == 'low')
+            if last + 1 < len(out) and out[last + 1] not in steps:      # the crouch on her way back up
+                out[last + 1]['effects'] = [HIDE(x) for x in held]
+            pose['then'] = [*[HIDE(x) for x in held], *pose.get('then', [])]
+        pose['steps'] = out
+        return 1
+
+    n = 0
+
+    def walk(x):
+        nonlocal n
+        if isinstance(x, dict):
+            if x.get('type') == 'play_pose':
+                n += ease(x)
+            for v in list(x.values()):
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk([adventure['objects'], adventure['views'], adventure.get('events', []), adventure['setting'], adventure['items']])
+    assert n >= 50, n
+    return n
+
+
 def pose_mouths(adventure):
     """Her mouth on every pose she speaks from (polish round 1, Ground Rule 27): the talk_overlay blocks that
     build_pose_talk.py drew by code on each pose sheet, put on each sprite set and pose prop drawn from that sheet."""
@@ -3991,8 +4145,9 @@ if __name__ == '__main__':
     pose_props(adventure)
     item_lines(adventure)
     REACTED = react_pass(adventure)
-    pose_mouths(adventure)
     snake_warn_stage(adventure)
+    ease_poses(adventure)
+    pose_mouths(adventure)
     food_flags(adventure)
     named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)

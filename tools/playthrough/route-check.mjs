@@ -262,6 +262,9 @@ for (const step of route) {
   }
   const g = over();
   if (g) fail(n, step, `the game is already over (${g.won ? 'won' : 'lost'}) with route steps left`);
+  // a close-up still up from the last step is closed by the player's next click, as play.cjs closes it after each step's
+  // shot (left open, it kept a returning conversation from coming back here while the browser brought it back)
+  if (e.getCloseupImage?.()) e.dismissCloseup();
   // a returning conversation (show_dialogue.return) is back by the next step, as in the browser once the words are said:
   // the route leaves it with its way out (a "choose" step naming its leave label) before doing anything else
   if (!e.getDialogue() && e.hasDialogueReturn?.()) e.reopenDialogue();

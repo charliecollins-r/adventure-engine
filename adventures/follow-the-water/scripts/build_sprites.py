@@ -33,6 +33,8 @@ pictures.
                                      (prompts/nell_slip.txt): the falls lip, the gully slide and the ruin stair
     sprites/raw/nell_flounder.png    floundering waist-deep, arms up (prompts/nell_flounder.txt): sunk in code into the
                                      river and the mud
+    sprites/raw/nell_inbetween.png   her side stand, a half crouch, an arm half raised (prompts/nell_inbetween.txt):
+                                     the in-betweens into and out of the kneel and the reach
     sprites/raw/snake_strike.png     the barba amarilla coiled, striking, drawing back, rearing, sliding off
                                      (prompts/snake_strike.txt)
     sprites/raw/vulture.png          a black vulture gliding and perching (prompts/vulture.txt): the second dry-out
@@ -45,6 +47,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose)
+    sprites/nell_crouch_r.png, nell_reach_half_r.png   the in-betweens: a half crouch and an arm half up, played
+                               before and after every kneel and reach (sprites/raw/nell_inbetween.png)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
     sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
                                steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
@@ -443,6 +447,34 @@ for name, piece in zip(POSE_NAMES, ps):
         POSES['chop_high'] = {'frame_width': CW, 'frame_height': CH}
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
+
+# Dec 24 2026 (the owner: her kneel and reach popped straight from standing): the in-betweens, one Gemini sheet
+# (`sprites/raw/nell_inbetween.png`, prompts/nell_inbetween.txt): her side stand (the sheet's scale: read at her
+# standing height, as the poses are), a half crouch (feet flat, knees bent, hands at her knees: on the way down to the
+# kneel and back up) and the near arm half raised (on the way up to the reach). Each is read on the sheet's own grid,
+# anchored at the feet like the poses; build_adventure.py `ease_poses` plays them as the first and last step of every
+# kneel and reach.
+ib_rgb, ib = figures('sprites/raw/nell_inbetween.png')
+assert len(ib) == 3, len(ib)
+k_ib = h(ib[0]) / HERO_H
+
+
+def warm_hair(cell):
+    """The blue screen's spill in her dark hair (this sheet's browns came back plum, (32, 16, 29) where her other
+    sheets have (46, 26, 27)): a dark warm pixel (red over green, not the outline) has its blue held 9 under its red,
+    the hair's brown in every other sheet. The outline and every lighter colour stay."""
+    c = np.array(cell, copy=True)
+    rgb = c[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    m = (c[..., 3] > 0) & (r + g + b < 200) & (r > g) & (b > r - 9) & ~np.all(rgb == OUTLINE, axis=-1)
+    c[m, 2] = np.clip(r[m] - 9, 0, 255).astype(np.uint8)
+    return c
+
+
+for name, piece in (('crouch', ib[1]), ('reach_half', ib[2])):
+    (cr,), PW, PH = S.cells([warm_hair(read(ib_rgb, piece, k_ib))], anchor='feet', pad=1)
+    save([cr], f'nell_{name}_r', frame_rate=0)
+    POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 # round 22 (the panel: at the fig she swung level at air while her line says "I cut one as high as I can reach and
 # pull ... comes down in loops. I coil it over my shoulder"): the cut is the high stroke (chop_high), then the sheet's
@@ -1189,41 +1221,8 @@ json.dump(LAUNCH_SIZES, open('sprites/launch_sizes.json', 'w'), indent=1)
 save([lcc[1]], 'launch_look', frame_rate=0)
 
 
-# round 23 (the panel: "the win card's other boat"): the win card's painting had a different boat beached on the bar,
-# not the launch the boatman runs in. Its boat is filled from the bar and the river around it (advkit.edits.patch_fill,
-# whole pixels), and the game's own launch, the boatman at the wheel shading his eyes, is read from the raw sheet at the
-# old boat's size (fresh, never resampled) and set on the bar where it stood, with a row of shade under the hull.
-# Reads backgrounds/source/win_low.png (build_rooms.py's), writes backgrounds/win.webp, so a rerun gives the same.
-def win_card_launch():
-    import cv2
-    from advkit import edits as E
-    low = np.array(Image.open(os.path.join(SCN, 'backgrounds/source/win_low.png')).convert('RGB'))
-    old = np.array([(218, 182), (296, 163), (297, 139), (369, 139), (376, 160), (377, 194), (352, 213), (240, 221),
-                    (216, 206)], np.int32)                         # the old boat, traced on the game grid
-    hole = np.zeros(low.shape[:2], np.uint8)
-    cv2.fillPoly(hole, [old], 1)
-    hole = hole.astype(bool)
-    src = np.zeros_like(hole)
-    src[115:240, 140:430] = True
-    src &= ~cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-    out = E.patch_fill(low, hole, src, half=3, row_window=6)
-    # round 24 (the panel: he shaded his eyes at a boat already beached): his wave, as in the game's last shot
-    boat = read(ln_rgb, ln[2], (ln[2][0][1].stop - ln[2][0][1].start) / 150)
-    ys, xs = np.nonzero(boat[..., 3])
-    boat = boat[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    bh, bw = boat.shape[:2]
-    x0, y0 = 300 - bw // 2, 220 - bh                               # its keel on the bar where the old boat lay
-    on = boat[..., 3] > 0
-    # the shade under the hull: one row below its foot
-    for x in range(bw):
-        col = np.nonzero(on[:, x])[0]
-        if len(col) and col[-1] >= bh - 4:
-            out[y0 + col[-1] + 1, x0 + x] = (out[y0 + col[-1] + 1, x0 + x] * 0.6).astype(np.uint8)
-    out[y0:y0 + bh, x0:x0 + bw][on] = boat[..., :3][on]
-    P.save(P.upscale(out, 4), os.path.join(SCN, 'backgrounds/win.webp'))
-
-
-win_card_launch()
+# the win card's picture: build_win_card.py draws the finale's last shot (polish round 2; it was a painting of its own
+# with the launch set into it here, win_card_launch(), and no Nell)
 # their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
 # 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
 from advkit.sprites import drawn_mouth_overlay

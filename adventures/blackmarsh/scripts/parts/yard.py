@@ -68,13 +68,24 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
         BEAT_(zoom_on((480, 360), 1, 1.4), wait=1.2), in_view=False)], item="steel_mirror"),
 ], walk_to=AT_PINES))
 
+HOOK_LINE = M("I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg.")
+# "flops", measured from the take (audio/voice/marks.json): the sock drops through the mesh into his raised hand
+_HOOK_CLIP = os.path.splitext(os.path.basename(VOICES.get(HOOK_LINE["text"], "")))[0]
+_FLOPS_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_HOOK_CLIP, "flops") if _HOOK_CLIP else None
+SOCK_TO_HAND = [(491, 150), (490, 262)]   # through the mesh's gap, down the line, into his raised hand (the thread's foot)
+
+
 def hook_the_sock():
     """The line runs from his raised hand up to the sock's knot while he works it (the thread baked into gus_hook.png
-    stops short of the roof; the panel's round 16), and the sock goes when the pose ends, as it drops into his hands."""
-    return [SHOW("hook_thread")] + held_pose("gus_hook",
-        M("I thread the hook up through the mesh, snag the knot, and work it to the edge. The sock flops through a gap into my hands: two hacksaw blades, a penlight and a folded map, hand-drawn. I stuff it all down my jumpsuit leg."),
-        now=[SF("sock_got"), SCORE("sock", 3)],
-        late=[HIDE("hook_thread"), HIDE("sock_on_roof"), ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map")])
+    stops short of the roof; the panel's round 16); on "flops" the sock drops through the mesh down the line into his
+    hand (polish round 2: it stayed on the roof while he said it flopped into his hands), and the haul is his once
+    the line is said and he lowers his arms."""
+    drop = [HIDE("hook_thread"), MOVE_OBJ("sock_on_roof", SOCK_TO_HAND, 0.6, hide_at_end=True)]
+    beats = [BEAT_(HOOK_LINE, SF("sock_got"), SCORE("sock", 3)),
+             (BEAT_(*drop, at_voice=_FLOPS_AT) if _FLOPS_AT is not None else BEAT_(*drop, after_voice=True, wait=0.1)),
+             BEAT_(HIDE("gus_hook"), dict(STOP_HIDING), ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"),
+                   after_voice=True, wait=0.2)]
+    return [SHOW("hook_thread")] + kit.hero_pose("gus_hook") + [SEQ(*beats, in_view=False)]
 
 # the fishing line from his hand to the knot: gus_hook.png's thread tip is game px (42, 2) of a 60 x 138 frame drawn
 # at scale 2 from (465, 600), so screen (489, 237); the knot sits at the sock's top. One game pixel wide, the thread's
@@ -201,3 +212,6 @@ V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     H("The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.", [F("drone_dropped"), NF("sock_got")],
       "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"),
 ])
+# the lines stay at the foot of the yard (polish round 2: lifted over Gus by subtitle_avoid, the top band and
+# Preacher's portrait covered the camera head on its pole, the thing a player must watch here)
+V["yard"]["subtitle_position"] = "bottom"

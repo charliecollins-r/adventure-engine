@@ -73,3 +73,16 @@ describe('visual_cue fade_to_black', () => {
     expect(cue?.shake).toBe(0);
   });
 });
+
+describe('getHidePoseFeet (setting.subtitle_avoid reads it while he hides)', () => {
+  it('is the hiding pose\'s anchor while he hides in it, null otherwise', () => {
+    const a = adventure();
+    (a.objects as unknown as { id: string; position: { x: number; y: number } }[]).find((o) => o.id === 'lying')!.position = { x: 310, y: 640 };
+    const e = new AdventureEngine(a);
+    expect(e.getHidePoseFeet()).toBeNull();
+    e.interact('bunk', 'hand');
+    expect(e.getHidePoseFeet()).toEqual({ x: 310, y: 640 });
+    e.stopHiding();
+    expect(e.getHidePoseFeet()).toBeNull();
+  });
+});

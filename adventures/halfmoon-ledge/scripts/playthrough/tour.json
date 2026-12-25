@@ -275,7 +275,7 @@
       "visible": [
         "kipper_on_stove"
       ],
-      "sprite_set": "reach",
+      "sprite_set": "reach_low",
       "line": "spits"
     },
     "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1)",
@@ -1330,10 +1330,10 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500,
+    "wait": 1800,
     "expect": {
       "line": "thumb it",
-      "sprite_set": "book"
+      "sprite_set": "book_open"
     },
     "note": "the green book in his hands for the whole line (his book set), round 19",
     "clicks": true
@@ -3285,9 +3285,9 @@
         "item": "wick_scissors"
       }
     ],
-    "wait": 2200,
+    "wait": 1200,
     "expect": {
-      "sprite_set": "reach",
+      "sprite_set": "reach_in_scissors",
       "visible": [
         "burner_clean"
       ],

@@ -96,6 +96,9 @@
         "sprites/face_kroll.png": 2,
         "sprites/face_shoes.png": 2
       },
+      "deed_before_pose": {
+        "toilet": "getting up from the bowl (stand_up, the goodbyes): the kneel pose is put away with the hiding, then he steps off the bowl (polish round 2); the step is the walk after the deed, not a pose the hide runs under"
+      },
       "locale": "en-US",
       "pickups": true,
       "told_pickups": true,
@@ -10649,6 +10652,29 @@
           "up"
         ],
         "loop": false
+      },
+      "work": {
+        "file": "sprites/gus_work.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 4,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_work_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 22],
+            [32, 22],
+            [32, 22]
+          ]
+        }
       }
     },
     "lip_sync": "always",
@@ -10716,8 +10742,8 @@
         ]
       },
       "character": {
-        "x": 620,
-        "y": 660,
+        "x": 575,
+        "y": 672,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -11879,8 +11905,8 @@
         ]
       },
       "character": {
-        "x": 620,
-        "y": 660,
+        "x": 575,
+        "y": 672,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -12668,6 +12694,7 @@
           "nudge": "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?"
         }
       ],
+      "subtitle_position": "bottom",
       "fallbacks": {
         "use_item": [
           "Waving that at the {object}, under a camera. Smart.",
@@ -14922,19 +14949,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 7.2
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -14966,19 +14991,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 9.5
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -15005,19 +15028,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 10.5
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -15044,19 +15065,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 11.5
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -15083,19 +15102,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 10.8
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -15122,19 +15139,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 9.4
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -15166,19 +15181,17 @@
           "then": [
             {
               "type": "play_pose",
-              "facing": "right",
+              "facing": "down",
               "steps": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
+                  "sprite_set": "work",
+                  "seconds": 10.0
+                }
+              ],
+              "then": [
                 {
-                  "sprite_set": "take",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 1.1
+                  "type": "set_character",
+                  "facing": "down"
                 }
               ]
             }
@@ -24002,35 +24015,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -24045,20 +24070,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24070,14 +24085,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -24114,35 +24127,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -24157,21 +24183,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24182,7 +24197,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24194,14 +24208,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -24596,35 +24608,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -24639,20 +24663,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24664,14 +24678,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -24746,35 +24758,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -24789,21 +24814,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24814,7 +24828,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -24826,14 +24839,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -25193,35 +25204,47 @@
                       "facing": "right",
                       "then": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
                           "type": "sequence",
                           "beats": [
                             {
                               "effects": [
                                 {
-                                  "type": "start_hiding",
-                                  "object": "gus_slot"
+                                  "type": "message",
+                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                                  "voice": "audio/voice/c_cell_door_19.mp3"
                                 },
                                 {
-                                  "type": "show_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_face"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "dunleavy_face"
-                                },
-                                {
-                                  "type": "delay_then",
-                                  "seconds": 5,
-                                  "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "dunleavy_face"
-                                    }
-                                  ]
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
                                 },
                                 {
                                   "type": "remove_item",
@@ -25236,20 +25259,10 @@
                                   "type": "add_score",
                                   "id": "bribe",
                                   "points": 3
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                                  "voice": "audio/voice/c_cell_door_19.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "slot_clank"
                                 }
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -25261,14 +25274,12 @@
                               ]
                             },
                             {
+                              "wait": 0.4,
                               "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "stop_hiding"
+                                  "object": "dunleavy_face"
                                 }
                               ]
                             }
@@ -25308,35 +25319,48 @@
                       "facing": "right",
                       "then": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
                           "type": "sequence",
                           "beats": [
                             {
                               "effects": [
                                 {
-                                  "type": "start_hiding",
-                                  "object": "gus_slot"
+                                  "type": "message",
+                                  "text": "\"Ruiz... cleared it?\"",
+                                  "voice": "audio/voice/c_cell_door_21.mp3",
+                                  "speaker": "Dunleavy"
                                 },
                                 {
-                                  "type": "show_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_face"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "dunleavy_face"
-                                },
-                                {
-                                  "type": "delay_then",
-                                  "seconds": 5,
-                                  "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "dunleavy_face"
-                                    }
-                                  ]
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
                                 },
                                 {
                                   "type": "remove_item",
@@ -25351,21 +25375,10 @@
                                   "type": "add_score",
                                   "id": "bribe",
                                   "points": 3
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "\"Ruiz... cleared it?\"",
-                                  "voice": "audio/voice/c_cell_door_21.mp3",
-                                  "speaker": "Dunleavy"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "slot_clank"
                                 }
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -25376,7 +25389,6 @@
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -25388,14 +25400,12 @@
                               ]
                             },
                             {
+                              "wait": 0.4,
                               "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "stop_hiding"
+                                  "object": "dunleavy_face"
                                 }
                               ]
                             }
@@ -26487,35 +26497,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -26530,20 +26552,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -26555,14 +26567,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -26637,35 +26647,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -26680,21 +26703,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -26705,7 +26717,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -26717,14 +26728,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -28173,35 +28182,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -28216,20 +28237,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -28241,14 +28252,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -28323,35 +28332,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -28366,21 +28388,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -28391,7 +28402,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -28403,14 +28413,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -29946,35 +29954,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -29989,20 +30009,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -30014,14 +30024,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -30096,35 +30104,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -30139,21 +30160,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -30164,7 +30174,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -30176,14 +30185,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -30414,7 +30421,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [684, 597]
+                        [742, 617]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -30498,7 +30505,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [684, 597]
+                        [742, 617]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -30556,8 +30563,8 @@
         }
       ],
       "walk_to": {
-        "x": 684,
-        "y": 597,
+        "x": 742,
+        "y": 617,
         "facing": "right"
       },
       "look_range": 190
@@ -53490,7 +53497,7 @@
               "steps": [
                 {
                   "object": "gus_kneel_reach",
-                  "seconds": 1.5,
+                  "seconds": 3.4,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -53503,6 +53510,17 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "from_here": true,
+                  "path": [
+                    [572, 664]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "down"
                 }
               ]
             }
@@ -53528,7 +53546,7 @@
               "steps": [
                 {
                   "object": "gus_kneel_reach",
-                  "seconds": 1.5,
+                  "seconds": 3.0,
                   "effects": [
                     {
                       "type": "add_item",
@@ -53541,6 +53559,17 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "from_here": true,
+                  "path": [
+                    [572, 664]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "down"
                 }
               ]
             }
@@ -53951,6 +53980,15 @@
                                                             },
                                                             {
                                                               "type": "stop_hiding"
+                                                            },
+                                                            {
+                                                              "type": "traverse",
+                                                              "from_here": true,
+                                                              "path": [
+                                                                [572, 664]
+                                                              ],
+                                                              "sprite_set": "walk",
+                                                              "facing": "down"
                                                             }
                                                           ]
                                                         }
@@ -54024,6 +54062,15 @@
                                                             },
                                                             {
                                                               "type": "stop_hiding"
+                                                            },
+                                                            {
+                                                              "type": "traverse",
+                                                              "from_here": true,
+                                                              "path": [
+                                                                [572, 664]
+                                                              ],
+                                                              "sprite_set": "walk",
+                                                              "facing": "down"
                                                             }
                                                           ]
                                                         }
@@ -54090,6 +54137,15 @@
                                                             },
                                                             {
                                                               "type": "stop_hiding"
+                                                            },
+                                                            {
+                                                              "type": "traverse",
+                                                              "from_here": true,
+                                                              "path": [
+                                                                [572, 664]
+                                                              ],
+                                                              "sprite_set": "walk",
+                                                              "facing": "down"
                                                             }
                                                           ]
                                                         }
@@ -54225,6 +54281,15 @@
                                             },
                                             {
                                               "type": "stop_hiding"
+                                            },
+                                            {
+                                              "type": "traverse",
+                                              "from_here": true,
+                                              "path": [
+                                                [572, 664]
+                                              ],
+                                              "sprite_set": "walk",
+                                              "facing": "down"
                                             }
                                           ]
                                         }
@@ -54298,6 +54363,15 @@
                                             },
                                             {
                                               "type": "stop_hiding"
+                                            },
+                                            {
+                                              "type": "traverse",
+                                              "from_here": true,
+                                              "path": [
+                                                [572, 664]
+                                              ],
+                                              "sprite_set": "walk",
+                                              "facing": "down"
                                             }
                                           ]
                                         }
@@ -54364,6 +54438,15 @@
                                             },
                                             {
                                               "type": "stop_hiding"
+                                            },
+                                            {
+                                              "type": "traverse",
+                                              "from_here": true,
+                                              "path": [
+                                                [572, 664]
+                                              ],
+                                              "sprite_set": "walk",
+                                              "facing": "down"
                                             }
                                           ]
                                         }
@@ -55548,6 +55631,15 @@
                               "type": "stop_hiding"
                             },
                             {
+                              "type": "traverse",
+                              "from_here": true,
+                              "path": [
+                                [572, 664]
+                              ],
+                              "sprite_set": "walk",
+                              "facing": "down"
+                            },
+                            {
                               "type": "message",
                               "text": "\"That's all for now.\"",
                               "voice": "audio/voice/ch_pipe_that_s_all_for_now.mp3"
@@ -55630,6 +55722,15 @@
                     },
                     {
                       "type": "stop_hiding"
+                    },
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
                     }
                   ]
                 }
@@ -56445,8 +56546,8 @@
         }
       ],
       "walk_to": {
-        "x": 412,
-        "y": 566,
+        "x": 410,
+        "y": 551,
         "facing": "left"
       },
       "fallbacks": {
@@ -58116,6 +58217,25 @@
                   ]
                 },
                 {
+                  "at_voice": 4.7,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "hook_thread"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "sock_on_roof",
+                      "path": [
+                        [491, 150],
+                        [490, 262]
+                      ],
+                      "seconds": 0.6,
+                      "hide_at_end": true
+                    }
+                  ]
+                },
+                {
                   "wait": 0.2,
                   "after_voice": true,
                   "effects": [
@@ -58125,14 +58245,6 @@
                     },
                     {
                       "type": "stop_hiding"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "hook_thread"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "sock_on_roof"
                     },
                     {
                       "type": "add_item",
@@ -58364,6 +58476,25 @@
                   ]
                 },
                 {
+                  "at_voice": 4.7,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "hook_thread"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "sock_on_roof",
+                      "path": [
+                        [491, 150],
+                        [490, 262]
+                      ],
+                      "seconds": 0.6,
+                      "hide_at_end": true
+                    }
+                  ]
+                },
+                {
                   "wait": 0.2,
                   "after_voice": true,
                   "effects": [
@@ -58373,14 +58504,6 @@
                     },
                     {
                       "type": "stop_hiding"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "hook_thread"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "sock_on_roof"
                     },
                     {
                       "type": "add_item",
@@ -63896,7 +64019,7 @@
         "file": "sprites/valve_turn.png",
         "frame_width": 20,
         "frame_height": 24,
-        "columns": 3,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
@@ -72925,35 +73048,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -72968,20 +73103,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -72993,14 +73118,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -73075,35 +73198,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -73118,21 +73254,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -73143,7 +73268,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -73155,14 +73279,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -73199,35 +73321,47 @@
                       "facing": "right",
                       "then": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
                           "type": "sequence",
                           "beats": [
                             {
                               "effects": [
                                 {
-                                  "type": "start_hiding",
-                                  "object": "gus_slot"
+                                  "type": "message",
+                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                                  "voice": "audio/voice/c_cell_door_19.mp3"
                                 },
                                 {
-                                  "type": "show_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_face"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "dunleavy_face"
-                                },
-                                {
-                                  "type": "delay_then",
-                                  "seconds": 5,
-                                  "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "dunleavy_face"
-                                    }
-                                  ]
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
                                 },
                                 {
                                   "type": "remove_item",
@@ -73242,20 +73376,10 @@
                                   "type": "add_score",
                                   "id": "bribe",
                                   "points": 3
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                                  "voice": "audio/voice/c_cell_door_19.mp3"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "slot_clank"
                                 }
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -73267,14 +73391,12 @@
                               ]
                             },
                             {
+                              "wait": 0.4,
                               "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "stop_hiding"
+                                  "object": "dunleavy_face"
                                 }
                               ]
                             }
@@ -73314,35 +73436,48 @@
                       "facing": "right",
                       "then": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 3,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_slot"
+                            },
+                            {
+                              "type": "stop_hiding"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dunleavy_face"
+                        },
+                        {
                           "type": "sequence",
                           "beats": [
                             {
                               "effects": [
                                 {
-                                  "type": "start_hiding",
-                                  "object": "gus_slot"
+                                  "type": "message",
+                                  "text": "\"Ruiz... cleared it?\"",
+                                  "voice": "audio/voice/c_cell_door_21.mp3",
+                                  "speaker": "Dunleavy"
                                 },
                                 {
-                                  "type": "show_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "shoes_face"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "dunleavy_face"
-                                },
-                                {
-                                  "type": "delay_then",
-                                  "seconds": 5,
-                                  "effects": [
-                                    {
-                                      "type": "hide_object",
-                                      "object": "dunleavy_face"
-                                    }
-                                  ]
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
                                 },
                                 {
                                   "type": "remove_item",
@@ -73357,21 +73492,10 @@
                                   "type": "add_score",
                                   "id": "bribe",
                                   "points": 3
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "\"Ruiz... cleared it?\"",
-                                  "voice": "audio/voice/c_cell_door_21.mp3",
-                                  "speaker": "Dunleavy"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "slot_clank"
                                 }
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -73382,7 +73506,6 @@
                               ]
                             },
                             {
-                              "wait": 0.5,
                               "after_voice": true,
                               "effects": [
                                 {
@@ -73394,14 +73517,12 @@
                               ]
                             },
                             {
+                              "wait": 0.4,
                               "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "gus_slot"
-                                },
-                                {
-                                  "type": "stop_hiding"
+                                  "object": "dunleavy_face"
                                 }
                               ]
                             }
@@ -74495,35 +74616,47 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -74538,20 +74671,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                          "voice": "audio/voice/c_cell_door_19.mp3"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -74563,14 +74686,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }
@@ -74645,35 +74766,48 @@
               "facing": "right",
               "then": [
                 {
+                  "type": "start_hiding",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "show_object",
+                  "object": "gus_slot"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "gus_slot"
+                    },
+                    {
+                      "type": "stop_hiding"
+                    }
+                  ]
+                },
+                {
+                  "type": "hide_object",
+                  "object": "shoes_face"
+                },
+                {
+                  "type": "show_object",
+                  "object": "dunleavy_face"
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
                       "effects": [
                         {
-                          "type": "start_hiding",
-                          "object": "gus_slot"
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
                         },
                         {
-                          "type": "show_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "hide_object",
-                          "object": "shoes_face"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "dunleavy_face"
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 5,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "dunleavy_face"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         },
                         {
                           "type": "remove_item",
@@ -74688,21 +74822,10 @@
                           "type": "add_score",
                           "id": "bribe",
                           "points": 3
-                        },
-                        {
-                          "type": "message",
-                          "text": "\"Ruiz... cleared it?\"",
-                          "voice": "audio/voice/c_cell_door_21.mp3",
-                          "speaker": "Dunleavy"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -74713,7 +74836,6 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
@@ -74725,14 +74847,12 @@
                       ]
                     },
                     {
+                      "wait": 0.4,
                       "after_voice": true,
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "gus_slot"
-                        },
-                        {
-                          "type": "stop_hiding"
+                          "object": "dunleavy_face"
                         }
                       ]
                     }

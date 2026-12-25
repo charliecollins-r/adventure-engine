@@ -824,7 +824,9 @@ export interface View {
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
   /** Full screen: where this view's subtitle band sits: "top" keeps every line at the top of the picture here (a room
-   *  whose floor holds what the player reads, like a pickup at the foot of the frame); "bottom" or unset: as usual. */
+   *  whose floor holds what the player reads, like a pickup at the foot of the frame); "bottom" keeps it at the foot
+   *  even while setting.subtitle_avoid would lift it for the hero, a line's portrait too (a room whose top holds
+   *  what the player watches: Blackmarsh's yard camera); only a line's own message.position moves it; unset: as usual. */
   subtitle_position?: 'top' | 'bottom';
   /** The idle line under the picture in this view (shown when there is no message), instead of setting.ambient_text; "" for none. */
   /** A camera move the first time the player enters this view: the picture starts zoomed in on `focus` (960x720) and

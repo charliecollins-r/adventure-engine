@@ -2574,6 +2574,16 @@ export class AdventureEngine {
     return out;
   }
 
+  /** Where the pose he hides in (start_hiding.object: kneeling at a bowl, lying in a bunk) stands in this room: its
+   *  sprite's anchor (feet, bottom centre) in 960x720 units, or null when he isn't hiding or it isn't shown here.
+   *  setting.subtitle_avoid reads it while he hides, since his own spot is not where he is drawn then. */
+  getHidePoseFeet(): { x: number; y: number } | null {
+    const id = this._isHiding ? this._hidePose : null;
+    if (!id || !this.objectVisibility[id] || !(this.getCurrentView().objects ?? []).includes(id)) return null;
+    const o = this.objectIndex.get(id);
+    return o ? { x: o.position.x, y: o.position.y } : null;
+  }
+
   /** Game-clock time of a patrol's first sweep, or null if it hasn't started (first_after, `when` never held yet). */
   private patrolFirst(p: Patrol): number | null {
     const shift = this.patrolShift[p.id] ?? 0;

@@ -20,6 +20,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Talk to the **Toilet**. *I put my head down to the dry bowl. "Hello? Anybody down there?"*
 - Talk to the **Toilet**.
 - Say: *"Tell me about this cell"* *"Tell me about this cell."*
+- Say: *"That's all for now."* *"That's all for now."*
 - Use your hand on the **Wool Blanket**. *I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch.*
 - Use your hand on the **Bread Chess Set**. *I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.*
 - Look at the **Blanket Thread** in your items. *Ten feet of gray thread. On its own it won't go anywhere: it needs something heavy on the end.*
@@ -55,10 +56,9 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"No, Sergeant"* *"No, Sergeant."*
 - Talk to the **Toilet**.
 - Say: *"What are you in for?"* *"What are you in for?"*
-- Talk to the **Toilet**.
 - Say: *"Why help me?"* *"Why help me?"*
-- Talk to the **Toilet**.
 - Say: *"Tell me about this cell"* *"Tell me about this cell."*
+- Say: *"That's all for now."* *"That's all for now."*
 - Use your hand on the **Bunk**.
 - Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
 
@@ -107,7 +107,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"Coming."* *"Coming."*
 - Say: *"It's your cornbread"* *"It's your cornbread, Tank."*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *"Detector by the door's new. They lost a whole drawer of spoons. Now they wand you for kitchen steel."*
+- Talk to the **Serving Line**. *"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Look at **Ruiz**. *Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him…*
 - Talk to **Ruiz**.
@@ -119,7 +119,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
+- Say: *"Sleep, and wake up in the night."* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -127,6 +127,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Combine the **Fishing Line** with the **Bent Spork**. *I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.*
 - Talk to the **Toilet**.
 - Say: *"What's the plan?"* *"What's the plan?"*
+- Say: *"That's all for now."* *"That's all for now."*
 - Use the **Steel Mirror** on the **Toilet**. *I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them.*
 - Use your hand on the **Bunk**.
 - Say: *"Sleep till morning"* *I lie down. The count goes past twice. Then it's morning, because it always is.*
@@ -143,7 +144,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Cage Gate**. *The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.*
 - Talk to **Preacher**.
 - Say: *"Where's Birdie?"* *"Where's Birdie?"*
-- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
+- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
 - Use your hand on the **Treeline**. *It's a quarter mile away and there's a wall in between. I can wave.*
 - Wait until the camera turns to the wall.
 - Use the **Steel Mirror** on the **Treeline**. *The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny…*
@@ -157,12 +158,13 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 3, evening and night: the escape (the second meal is a knock, not taken)
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep, and wake up in the night."* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
 - Use your hand on the **Sheet**. *I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask.*
 - Combine the **Hacksaw Blades** with the **Sheet Strip**. *I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.*
 - Use the **Dummy Head** on the **Bunk**. *I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to…*
 - Talk to the **Toilet**.
 - Say: *"Cover me tonight"* *"Cover me tonight. I'm cutting the grille."*
+- Say: *"That's all for now."* *"That's all for now."*
 - Look at the **White King** in your items. *The white king, molded out of bread by a patient man. When I'm out, I hold it up for Birdie. The white side won.*
 - Use the **Wrapped Blade** on the **Floor Grille**. *Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Flush, saw, flush, saw.*
 - Use the **Wrapped Blade** on the **Floor Grille**. *Flush, saw, flush, saw. The last bolt goes with a tiny ping, and the grille is free in its frame.*

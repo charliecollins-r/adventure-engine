@@ -4153,12 +4153,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the band moves to the top while a play_pose figure stands under it (by default), and with
   // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
   const avoid = adventure.setting.subtitle_avoid;
-  const linesAvoid = hasLine && !activeWidget && avoid !== false && (() => {
+  // view.subtitle_position "bottom": the band stays at the foot of this room (what the player watches is up high: the
+  // yard's camera on its pole); only a line's own message.position moves it
+  const keepLow = engine.getCurrentView().subtitle_position === 'bottom';
+  const linesAvoid = hasLine && !activeWidget && avoid !== false && !keepLow && (() => {
     let hero: { x: number; y: number } | null = null;
     if (avoid && !engine.isHiding()) {
       const at = pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPosition() ?? engine.getCharacterPlacement();
       if (at) hero = { x: at.x, y: at.y };
-    }
+    } else if (avoid) hero = engine.getHidePoseFeet();   // the pose he hides in is where he is drawn (a kneel at the bowl)
     const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
     // the box style's speaker name adds most of a line on top
     const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
@@ -4171,7 +4174,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
-  const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const portraitPlaced = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  const portraitAt = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
   // chosen once per line: a pose ending or the hero moving mid-line never sends the box to the other edge
   const lineSide = stickySide(lineSideRef.current, hasLine && !activeWidget ? shownLines.join('\u0001') : '', linesUp || !!portraitAt?.top);
   lineSideRef.current = lineSide;
