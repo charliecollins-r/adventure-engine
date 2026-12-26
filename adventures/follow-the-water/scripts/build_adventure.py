@@ -262,6 +262,8 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
             st = {'sprite_set': name, 'seconds': secs or ANIM(name) + 0.6}
             if n == len(sets) - 1 and not then_go and not quick:
                 st['seconds'] = max(st['seconds'], wait)
+            if n == len(sets) - 1 and quick and not secs:
+                st['seconds'] = round(ANIM(name) + 0.2, 2)   # polish round 6: the card holds her last frame, not the set
             if fade and n == fade[0]:
                 st['effects'] = [CUE('fade_to_black', seconds=fade[1], hold=fade[2], fade_back=fade[3])]
             steps.append(st)
@@ -277,7 +279,10 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
             # follows (the card waits for the voice: played at once, the bank stood empty for 4-5 s); her walk to the
             # edge still starts with the line
             moment = sum(st['seconds'] for st in steps) + (via[1] if via else 0)
-            at_voice = max(1.4 if go else 0.0, round(voicekit.seconds(V("death", line), SCN) - moment - 1.0, 2))
+            # polish round 6: the card now follows a voiced last line a beat after its voice (captionTime.ts
+            # endCardDue), so the moment ends 0.3 s before the voice does, not a second: her last frame (a hand above
+            # the mud, a head in the river) holds about a second before the card, not two
+            at_voice = max(1.4 if go else 0.0, round(voicekit.seconds(V("death", line), SCN) - moment - 0.3, 2))
             if go:
                 lead = (*lead, TRAVERSE(go, None, 'walk', from_here=True, **({'facing': facing} if facing else {})))
                 go = None
@@ -676,7 +681,7 @@ creek_objs = [
         U('tube_creek', SAY("It's full.")),
         U('tube_boiled', SAY("That's boiled. I'm not mixing it with raw.")),
         U('lighter', SAY("Sparks over water. Useful as a joke.")),
-    ], walk_to=(336, 564, 'right')),   # CREEK_KNEEL: the riffle (polish round 5)
+    ], walk_to=(556, 549, 'right')),   # CREEK_KNEEL: the riffle (polish round 6)
     obj('bamboo', 'Green bamboo', 'A clump of thick green bamboo.', 400, 0, 170, 390, [
         I('look', SAY("Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and "
                       "it's a pot. Green, it won't burn through while the water in it boils.")),
@@ -777,7 +782,9 @@ FIG_ROOTS = [(520, 512), (490, 452), (462, 384), (446, 316), (448, 262)]   # up 
 # FIG_DIP seconds before the climb ends, so the screen is black as she goes into the leaves, and the treetop comes up
 FIG_CLIMB_S, FIG_DIP = 2.6, 0.45
 FIG_UP = [SAY("Up the inside of the lattice, root over root. My arms will remember this tomorrow."),
-          TRAVERSE(FIG_ROOTS, FIG_CLIMB_S, 'climb', route_facing='right', hide_at_end=True,
+          # polish round 6 (carried: she still vanished before the dip): no hide_at_end, she holds her last climb
+          # frame in the leaves until the room changes under the black
+          TRAVERSE(FIG_ROOTS, FIG_CLIMB_S, 'climb', route_facing='right',
                    then=[DELAY(0.1, [VIEW('canopy'), SF('up_fig')])]),
           DELAY(round(FIG_CLIMB_S - FIG_DIP, 2), [CUE('fade_to_black', seconds=FIG_DIP, hold=0.6, fade_back=0.7)])]
 FIG_DOWN = {'id': 'fig_climb_down', 'one_shot': False,
@@ -1809,12 +1816,20 @@ chicle_objs = [
 ]
 
 # ── the ruin: a Maya temple mound in the forest (danger: the loose stair) ─────────────────────────────────────────────
-# Round 7 (Dec 19 2026): the warning was told, not shown. Now she climbs three steps (STAIR_UP), a block rocks out from
+# Round 7 (Dec 19 2026): the warning was told, not shown. Now she climbs three steps (STAIR_UP3), a block rocks out from
 # under her boot and bounces down past her onto the plaza (stone_block, a stone sound), and she backs down; the death
 # is the same climb, the stair going under her, a slide to its foot and the collapse there, held under the card.
-STAIR_UP = [(480, 500), (488, 474), (494, 450)]      # three steps, as her line says (round 17: it climbed two)
+# polish round 6 (the Polish Lead: both climbs walked her only to the stair's foot, by `from_here`'s floor path, while the
+# lines say "three/four steps up"; the walk back down was a one-point path, so she snapped from the slip to standing
+# at the foot; the death's 0.6 s tumble barely read): the interaction's walk_to brings her to the foot, then a plain
+# traverse carries her up the painted treads (each tread about 17 units high, the flight's middle measured on the
+# painting, kept right of it so her slip, which leans back to the left, stays over the treads), the slip plays up there, the walk back down is its own route
+# down the same treads, and the death tumbles the whole flight in 1.1 s.
 STAIR_FOOT = (470, 535)
-BLOCK_FALL = [(512, 498), (522, 490), (540, 532), (552, 526), (578, 566)]
+STAIR_TREADS = [STAIR_FOOT, (466, 506), (466, 482), (471, 465), (476, 448), (481, 430), (484, 413)]
+STAIR_UP3 = STAIR_TREADS[:6]           # three treads up, as the warning's line says
+STAIR_UP4 = STAIR_TREADS                # four treads up, as the death's line says
+BLOCK_FALL = [(506, 452), (516, 446), (526, 492), (540, 484), (560, 530), (578, 566)]
 
 
 def TUMBLE():
@@ -1826,19 +1841,20 @@ def TUMBLE():
 # talking"): the fumble plays on her while she says it. Up three steps, the block rocks out under her boot (her `slip`
 # set on the stair, the block bouncing down past her, the shake) and the line starts on that step, so it is said over
 # the slip, not turned to the camera; then she backs down the stair still facing it, the way a cat comes down a tree.
-STAIR_WARN = [TRAVERSE(STAIR_UP, 1.1, 'walk', from_here=True, facing='up', then=[
+STAIR_WARN = [TRAVERSE(STAIR_UP3, 1.4, 'walk', facing='up', then=[
     {'type': 'play_pose', 'steps': [{'sprite_set': 'slip', 'seconds': 0.9, 'effects': [
         *TUMBLE(), CUE('shake', seconds=0.3),
         SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
             "way a cat comes down a tree. The whole stair is sitting on roots and rot.")]}],
-     # she backs down facing the stair, then turns to us at its foot for the rest of the line (round 17: her back)
-     'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', route_facing='up', facing='down')])]}])]
+     # she backs down the treads facing the stair, then turns to us at its foot for the rest of the line
+     'then': [IF([NF('stair_fell')], [TRAVERSE(STAIR_UP3[::-1], 1.8, 'walk', route_facing='up', facing='down')])]}])]
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me.", lock=True),
-                       TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
+                       TRAVERSE(STAIR_UP4, 1.6, 'walk', facing='up', then=[
                            # polish round 5 (the Polish Lead: the 0.6 s `slip` beat read as her standing upright,
-                           # front-on, mid-climb): the stair goes and she tumbles from the step she is on
+                           # front-on, mid-climb): the stair goes and she tumbles from the step she is on, the whole
+                           # flight in 1.1 s (round 6: 0.6 s from the foot barely read)
                            *TUMBLE(), CUE('shake', seconds=1.2),
-                           TRAVERSE([STAIR_FOOT], 0.6, 'tumbling', facing='left', then=[
+                           TRAVERSE([STAIR_UP4[-1], (474, 450), (466, 482), (464, 510), STAIR_FOOT], 1.1, 'tumbling', facing='left', then=[
                                FALL(5.2, 'landed', then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
                                    "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])])),
                   in_view=False)
@@ -1872,7 +1888,7 @@ ruin_objs = [
         I('look', SAY("A strangler fig has grown over the side of the mound like candle wax. Give it another "
                       "hundred years and it'll be a fig with a temple inside.")),
     ], look_range=False),
-    prop('stone_block', 'Stone block', *STAIR_UP[-1], S('stone_block', pass_through=True), visible=False),
+    prop('stone_block', 'Stone block', 498, 428, S('stone_block', pass_through=True), visible=False),
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
     exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
@@ -1982,6 +1998,16 @@ CROC_ZONES = [{'flag': 'croc_edge', 'value': side, 'region': [[x0, EDGE_TOP], [x
 # (`aguada_hill`): two bonus points, never on the way to the win. Without the stone the steps still walk her onto
 # the bank, and the croc takes her.
 LURE_SPOT = (250, 466)                               # where the stone went in, far west among the lilies
+# polish round 6 (the Polish Lead: "I pitch a stone…" played with her standing still): she stoops for a stone, winds up
+# and throws it left (her crouch, reach_half and hand_out sets); the stone leaves her hand as the throw shows, arcs
+# over the lilies, and the splash and the croc's turn come as it lands. Her hand on hand_out facing left is 62 units
+# out and 165 up from her feet at the pebbles' stand spot (380, 616), measured on the sheet (x 68, y 25 of 74x87)
+PEBBLE_ARC = [(296, 400), (270, 410), (LURE_SPOT[0], LURE_SPOT[1] - 2)]
+PEBBLE_THROW = {'type': 'play_pose', 'facing': 'left', 'steps': [
+    {'sprite_set': 'crouch', 'seconds': 0.5}, {'sprite_set': 'reach_half', 'seconds': 0.35},
+    {'sprite_set': 'hand_out', 'seconds': 1.2, 'effects': [
+        SHOW('thrown_pebble'), MOVE_OBJ('thrown_pebble', PEBBLE_ARC, 0.7, hide_at_end=True, then=[
+            *SFX('splash'), MOVE_OBJ('croc', [LURE_SPOT], 3.0)])]}]}
 CROSS_FROM = (676, 574)                              # the east bank by the reeds, where the old wall starts
 # polish round 1 (the crossing was a line, a dip to black and her standing on the terrace): one walk from wherever she
 # is (the clicks are answered in place, so no stop at the thing's stand spot first) along the path to the reeds and
@@ -2048,10 +2074,10 @@ aguada_objs = [
                       "any splash in its water: that's how you get past one, you give it something to go and look at.")),
         I('hand', SAY("It's still nosing about the far end where the stone went in. Now, if I'm going over."),
           [F('croc_lured')]),
-        I('hand', [SAY("I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, "
-                       "and a V of ripples heads off after the splash."),
-                   *SFX('splash'), MOVE_OBJ('croc', [LURE_SPOT], 3.0), SF('croc_lured')]),
+        I('hand', [SF('croc_lured'), SAY("I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, "
+                       "and a V of ripples heads off after the splash."), PEBBLE_THROW]),
     ], walk_to=(380, 616, 'up'), look_range=False),
+    prop('thrown_pebble', 'Stone', 318, 451, S('thrown_pebble', pass_through=True), visible=False, layer='front'),
     obj('lilies', 'Water lilies', 'White water lilies on the pond.', 300, 450, 440, 70, [
         I('look', SAY("White water lilies, open in the sun, as if somebody set a table out on the water.")),
         I('hand', SAY("Out on the water, past the edge. I'll look.")),
@@ -2174,7 +2200,10 @@ trail_objs += [
 ]
 # round 24: on the bank's edge, not in the creek; polish round 5 (the Polish Lead: "I fill the bamboo at the riffle"
 # was said at the calm edge): at the floor's west end, the white water over the stones just ahead of her
-CREEK_KNEEL = (336, 564, 'right')
+# polish round 6 (the Polish Lead: the tube still stood on the dry bank below the waterline): the floor's west end
+# has a band of dry stones between the bank and the water, so she kneels at the floor's top edge by the big stone
+# instead, where the white water comes down to the bank: her hand point (tube_in_hand_at.json) lands in the foam
+CREEK_KNEEL = (556, 549, 'right')
 # the tube in her fist at the creek (HELD_PROP): placed from her kneel's spot by the offset build_reactions.py measured
 _TUBE_AT = json.load(open(os.path.join(SCN, 'sprites', 'tube_in_hand_at.json')))['at']
 creek_objs += [prop('creek_tube', 'Bamboo', round(CREEK_KNEEL[0] + 2 * _TUBE_AT[0]),
@@ -2732,9 +2761,10 @@ def _plane_scene():
               for i, (dx, dy, tx, ty, d) in enumerate([(-10, 0, -170, -230, 0.10), (12, -6, 190, -220, 0.18),
                                                         (-24, 8, -110, -280, 0.28), (26, 4, 120, -300, 0.36)])),
         ],
-        # the flight and the crash at half gain: at the intro mixer's 0.9 they were heard at -21 and -19 LUFS, over the
-        # effect range (advkit/audio.py --check reads the intro at its own gains)
-        'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.5},
+        # the flight and the landing are light and a bit comic since Dec 26 2026 (the owner: the grinding engine and
+        # the metal crunch were overdone): a putt-putt, a pop, a slide whistle, a leafy thunk (make_intro_audio.py),
+        # quieter than the old ones (heard about -27 and -29 LUFS at these gains; advkit/audio.py --check)
+        'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.6},
                    {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
                    {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
         'effects': [
@@ -3303,14 +3333,19 @@ adventure = {
                                           # in front of it facing right, the snake behind it (the box's middle is left)
                                           **{f'driftwood {v}': "she reaches for the heap's right-hand end, the snake behind it"
                                              for v in ('hand', 'use_item torch', 'use_item tinder', 'use_item lighter',
-                                                       'use_item green_leaves')}}},
+                                                       'use_item green_leaves')},
+                                          # polish round 6: the creek runs the room's width; she kneels at the white
+                                          # water by the big stone, which is on her right, not at the box's middle
+                                          'creek_water': 'she faces the white water by the big stone, right of her'}},
                  # round 24: at the heap she kneels at the snake's end, facing the snake, the heap's box behind her
-                 'deed_facing': {'driftwood': 'she faces the snake, left of the heap'},
+                 'deed_facing': {'driftwood': 'she faces the snake, left of the heap',
+                                 'creek_water': 'she fills the tube in the white water by the big stone, right of her'},
                  # round 24: no scripted walk through or onto a sprite (the snake's second try did both); the walk
                  # out down the lane goes only once it is cut, when the fallen tops are hidden
                  # polish round 1: the fatal second look over the falls edges her out onto the wet moss of the lip, off
                  # the floor on purpose, before she slips
-                 'traverse_floor': ['waterfall'],
+                 # polish round 6: both stair tries climb the painted treads, off the floor on purpose (the stair)
+                 'traverse_floor': ['waterfall', 'stair'],
                  # polish round 1: every pose she speaks from has a mouth drawn by code (build_pose_talk.py) but two
                  # whose face is hidden: the drink at the water vine (her mouth on it) and the haul up the gully's
                  # line (face down into the bank)

@@ -6,6 +6,10 @@ app, Steam Workshop (players subscribe to adventures, builders publish them), on
 a cursor each, and the rest of Steam (cloud saves, achievements, presence, the store). It replaces the Workshop-only
 plan that was here before.
 
+## Where it stands, in short
+
+The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; the store page and the game's own Steam ID are still to come (the rest of this page). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
+
 ## The shape of it
 
 - **One free app on Steam.** It ships the nine adventures in `adventures/manifest.json`. Everything else comes from the Workshop.
@@ -265,6 +269,25 @@ clicks the toy chest; the hero walks there and the line plays on all three scree
 beside it. Alex picks up the magnet from the shared item strip; it rides Alex's cursor only. Sam middle-clicks the
 floor crack, and a ring pulses there on everyone's screen: "look here". They talk on Discord. Sam saves; Jo and Alex
 keep a copy too, so either can carry on alone later.
+
+### What's built, for players
+
+Every adventure plays this way, Workshop ones included, and a builder writes nothing extra for it.
+
+- **Two ways to play.** *One driver*: one player clicks and the others point and suggest; the wheel can be passed, or asked for. *Everyone drives*: anyone can click. The host chooses in the lobby and can switch during the game.
+- **A lobby on the Play page.** Invite Steam friends to the seats, suggest an adventure (the host sees "Sam likes this"), chat, and press **Begin for everyone**. A friend who joins late is taken straight into the game, and when the host leaves the game, everyone is back in the lobby together. Playing alone, **Play together** in the game's ☰ menu opens your game to friends as it stands: Steam's invite window opens, and a friend who accepts joins you where you are, with nothing restarted.
+- **Chat in the game.** Press **T**, type, and press Enter. While you type, no key reaches the game.
+- **Everyone sees the same game.** The host's game makes every decision: each move and each timed event. The other games replay it in the same order and check a fingerprint of the game state after each step. Puzzles, keypads, deaths and endings all happen for everyone at the same moment.
+- **Over Steam, with no server of ours.** Messages go peer to peer through Steam lobbies. It runs today in the desktop app on Valve's test app, until the game has its own Steam ID. On one machine, `?lobby=host` and `?lobby=join&room=<name>` play it across browser tabs, for testing.
+
+<p align="center">
+  <img src="images/readme-coop-four.webp" width="860" alt="The same moment on all four players' screens, side by side: the same room, the same line of dialogue and the same hero, each screen showing the other three players' cursors" />
+  <br><sub>From a four-player test: the same moment on all four screens. Each player sees the other three cursors, each at half strength so their own stands out.</sub>
+</p>
+
+<p align="center">
+  <img src="images/readme-coop-lobby.webp" width="860" alt="The Play page as a lobby: Ann hosting, Sam joined and a third seat being invited from Steam, Tilly and the Attic Door chosen with Sam's suggestion tag, the One driver / Everyone drives switch, Begin for everyone, and the lobby chat" />
+</p>
 
 ### Who decides: the host
 

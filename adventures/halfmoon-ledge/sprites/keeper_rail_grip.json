@@ -1,0 +1,22 @@
+{
+  "file": "sprites/keeper_rail_grip.png",
+  "frame_width": 75,
+  "frame_height": 94,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "anchors": {
+    "hands": [
+      [
+        [
+          70,
+          38
+        ]
+      ]
+    ]
+  }
+}

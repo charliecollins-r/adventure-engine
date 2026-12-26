@@ -4,11 +4,49 @@ This page covers how to run the project, how changes get into `main`, and how to
 
 ## Run it
 
-You need Git, Node 20+ and, for the tools' tests and build scripts, Python 3 with Pillow, NumPy, OpenCV and SciPy (and ffmpeg for sound).
+You need Git and Node 20 or newer to play; for the tools' tests and build scripts, Python 3 with Pillow, NumPy, OpenCV and SciPy (and ffmpeg for sound).
 
 ```bash
-cd client && npm ci && npm run dev    # http://localhost:5173
+git clone https://github.com/charliecollins-r/adventure-engine.git
+cd adventure-engine/client && npm install
+npm run dev          # then open http://localhost:5173
 ```
+
+The repository is about 1 GB (pictures and sound), so the clone takes a few minutes. On Windows, `client/public/adventures` is a symbolic link: clone with `git clone -c core.symlinks=true` after turning on Developer Mode, or clone inside WSL. If that path turns out to be a small text file, the games won't load.
+
+<details>
+<summary>Or hand the setup to your coding agent</summary>
+
+```text
+Please set up the Adventure Engine on this computer so I can play it in my browser. Work through these steps, fix what's missing as you go, and only ask me before installing system software or if something needs my password.
+
+1. Check the tools. I need Git and Node.js 20 or newer (npm comes with Node). Run `git --version` and `node --version`. If Node is missing or older than 20, install the current LTS: on macOS with Homebrew (`brew install node`) or nvm, on Windows with `winget install OpenJS.NodeJS.LTS`, on Linux with nvm or the distro's NodeSource package. Python and ffmpeg are NOT needed just to play.
+
+2. Get the code. Clone https://github.com/charliecollins-r/adventure-engine (the default branch, `main`, has the latest games). The repository is large (about 1 GB, mostly pictures and sound), so the clone takes a few minutes. If GitHub asks for access, the repository may be private: tell me, and I'll get access from its owner.
+   - Windows only: the project uses symbolic links (client/public/adventures points to ../../adventures). Clone with `git clone -c core.symlinks=true ...` after turning on Developer Mode (Settings → System → For developers), or clone inside WSL. If client/public/adventures turns out to be a small text file instead of a folder link, the games won't load: fix the link.
+
+3. Install and start. In the `client` folder run `npm install`, then `npm run dev`. Leave the server running.
+
+4. Check it works. Open http://localhost:5173 in a browser. I should see a splash screen with a painted gallery; a click opens "Play an adventure" and "Build your own", and the Play page shows a row of adventure cards. If the cards are missing or a game won't load, look at the terminal and the browser console and fix the cause (the usual one is the adventures link in step 2).
+
+5. Tell me how to start it again next time: open a terminal in the project's client folder and run `npm run dev`, then open http://localhost:5173.
+```
+
+</details>
+
+The app opens on a title screen over a painted gallery. Click once, then pick **Play an adventure** (the adventures in one row of cards, on your own or with up to three friends) or **Build your own** (two ways to build, what the engine can do with clips from the games, and the guides). **Load an adventure file** on the Play page opens a package someone sent you, or drop the `.zip` on the page.
+
+<p align="center">
+  <img src="docs/images/readme-splash.webp" width="32%" alt="The title screen: Adventure Engine over the painted gallery" />
+  <img src="docs/images/readme-doors.webp" width="32%" alt="The main menu: Play an adventure and Build your own" />
+  <img src="docs/images/readme-build.webp" width="32%" alt="The Build page: start with an agent and a one-line idea, or write it yourself" />
+</p>
+
+<p align="center">
+  <img src="docs/images/readme-play-page.webp" width="760" alt="The Play an adventure page: the Supporter Pack banner and the seats along the top, Choose an adventure, then a row of cards (Follow the Water, The Wreck of the Marguerite, The Light at Halfmoon Ledge, and Blackmarsh Supermax coming into view) and the Steam Workshop tile" />
+</p>
+
+For a working copy you'll commit from, `npm ci` installs exactly what the lockfile pins: `cd client && npm ci && npm run dev`.
 
 Before you push, run what CI runs ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 
@@ -18,6 +56,7 @@ npm install --no-save canvas@3.2.3               # once: node-canvas at the repo
 node --test tools/test/*.test.mjs                # soft-lock search, validator and docs lints
 python3 -m pytest tools/advkit -q                # the Python build kit
 node tools/check-docs.mjs                        # the docs haven't drifted from the schema
+(cd desktop && npm test)                         # the desktop app's Steam, Workshop and store bridges, against stand-ins
 node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json
 node tools/validate-adventure.mjs adventures/tilly-and-the-attic-door/adventure.json
 node tools/validate-adventure.mjs adventures/the-harvest/adventure.json --views act1
@@ -87,3 +126,38 @@ To get the template in your editor: `git config commit.template .gitmessage`.
 - After any change that can strand the player (a `remove_item`, `consumes: true`, an irreversible `set_state`, gated navigation, a one-shot dialogue choice), run the soft-lock search: `node tools/softlock-search.mjs <adventure.json> --goal win`, or `--milestones` for a big game ([`CLAUDE.md`](CLAUDE.md) → Key Commands → Soft-lock analysis).
 - The engine never knows about a particular game. A new capability is a schema field first: `docs/ADVENTURE_SCHEMA.md` and `client/src/engine/types.ts`, then the engine, then the JSON.
 - Keep the docs in step: a change to anything they describe updates them in the same pull request. `node tools/check-docs.mjs` catches some drift (the schema docs against `types.ts`, retired facts), not all of it.
+
+## Repository layout
+
+The full map, file by file, is in [`CLAUDE.md`](CLAUDE.md) → Repository Layout.
+
+```
+client/                 the game: React + TypeScript (Vite)
+  src/coop/             playing together: the lobby, the host-decides protocol, chat, cursors
+  src/engine/           AdventureEngine, the schema's types, walking geometry, passwords, tests
+  src/components/       the player, game view, sprites, overlays, menus, journal, dev panel
+  public/editor.html    the visual editor
+  public/menu/          menu paintings, title theme and UI sounds
+desktop/                the desktop app (Electron): Steam lobbies and peer-to-peer, the Workshop, the Supporter Pack
+adventures/              the adventures (listed in manifest.json)
+tools/                  validator, soft-lock search, packager, previews, playthrough harness, advkit, sound tools
+docs/                   schema reference, art guide, hotspot and walking guides, architecture, build log
+.claude/skills/         the agent guide (adventure-builder) and the review panel (review-dashboard)
+reviews/                the review panel's scores, as data
+```
+
+## Roadmap
+
+- [x] One JSON schema for a whole adventure: 42 working effects, 24 working conditions, 30 puzzle patterns
+- [x] Walking, voices, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal, passwords
+- [x] The validator, the exhaustive soft-lock search, the playthrough harness
+- [x] An agent guide a fresh agent can build a winnable first version from, ready for people to play and polish
+- [x] Packages that play from a single `.zip`
+- [x] Saved games, passwords, secrets, and eight adventures on one Play page
+- [x] Online co-op for up to four over Steam (on Valve's test app): one driver or everyone drives, chat, joining a game already under way
+- [x] The desktop app: Steam Workshop subscribe and publish behind the validator and the soft-lock proof (tested against stand-ins), the Supporter Pack's cursor set
+- [ ] Every adventure to 9 out of 10 with every reviewer
+- [ ] More puzzle widgets (dials, combination locks, toggles, sequences)
+- [ ] The antagonist AI (`killer_is`), or retire it in favour of patrols and pursuers
+- [ ] Steam release: the game's own Steam ID and store page, the Workshop's first real upload, cloud saves, achievements ([the plan](docs/STEAM.md))
+- [ ] A tooling server (validation, editor API, save sync)

@@ -666,6 +666,16 @@ for _j, _row in enumerate(TORT_CELLS):
             _t[_j, _i] = (*TORT[_ch], 255)
 save([_t], 'tortilla_toss', 0)
 
+# polish round 6 (the Polish Lead: "I pitch a stone…" was told, not shown): the pebble she throws at the reservoir,
+# a chip of the old wall's grey stone, lit on its top, that arcs from her hand to the far lilies
+_PEB = {'d': (40, 38, 36), 'm': (150, 146, 132), 'l': (214, 208, 188)}
+_peb = np.zeros((4, 5, 4), np.uint8)
+for _j, _row in enumerate(['.lll.', 'dllmd', 'dmmmd', '.ddd.']):
+    for _i, _ch in enumerate(_row):
+        if _ch != '.':
+            _peb[_j, _i] = (*_PEB[_ch], 255)
+save([_peb], 'thrown_pebble', 0)
+
 # the boatman on the launch (100 x 45): he leans out a row and back, a look along the bar
 f = frames('launch_look')
 REACT['react_boatman'] = ([lift(c, n, 1) for c, n in ((f[0], 0), (f[0], 1), (f[0], 1), (f[0], 0), (f[0], 1),

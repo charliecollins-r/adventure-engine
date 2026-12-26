@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captionDue, captionReadingMs, voicedFloorMs, watchCaption, VOICE_TAIL_MS, VOICED_MIN_MS, CAPTION_MAX_MS } from './captionTime';
+import { captionDue, captionReadingMs, voicedFloorMs, watchCaption, VOICE_TAIL_MS, VOICED_MIN_MS, CAPTION_MAX_MS, endCardDue, endReadingMs, watchEndCard, END_AFTER_VOICE_MS } from './captionTime';
 
 /** Poll every 100 ms from 0; the clip sounds from `from` to `to` (ms). Returns when the caption left. */
 function leavesAt(chars: number, from?: number, to?: number): number {
@@ -56,5 +56,29 @@ describe('captionTime', () => {
     expect(captionDue(w, 3200, true)).toBe(false);    // sounding again
     expect(captionDue(w, 6000, false)).toBe(false);
     expect(captionDue(w, 6000 + VOICE_TAIL_MS, false)).toBe(true);
+  });
+});
+
+describe('end card timing', () => {
+  /** Poll every 100 ms; the voice sounds until `to` (ms). Returns when the card comes. */
+  const cardAt = (chars: number, voiced: boolean, heard: boolean, to = 0) => {
+    const w = watchEndCard(0, chars, voiced, heard);
+    for (let t = 0; t <= 60000; t += 100) if (endCardDue(w, t, t < to)) return t;
+    return Infinity;
+  };
+  it('an unvoiced last line keeps its reading time', () => {
+    expect(cardAt(10, false, false)).toBe(2200);
+    expect(cardAt(100, false, false)).toBe(5500);
+    expect(endReadingMs(1000)).toBe(9000);
+  });
+  it('a voiced line heard to its end: the card a beat later', () => {
+    expect(cardAt(100, false, true)).toBe(END_AFTER_VOICE_MS);
+  });
+  it('a voiced line still sounding: a beat after its voice, not its reading time on top (falls, polish round 6)', () => {
+    expect(cardAt(100, true, false, 600)).toBe(600 + END_AFTER_VOICE_MS);
+    expect(cardAt(100, true, false, 8000)).toBe(8000 + END_AFTER_VOICE_MS);
+  });
+  it('never longer than 25 s', () => {
+    expect(cardAt(100, true, false, 50000)).toBe(25100);
   });
 });

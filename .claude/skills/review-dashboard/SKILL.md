@@ -308,7 +308,7 @@ then `detail` holds the complete runbook step.
 
 Write `reviews/<id>/round-<N>.json` and copy it to `reviews/<id>/latest.json` (every round is kept, so progress shows
 over time; `tools/make-readme-panel.py` draws the README's chart from the round files and `tools/check-docs.mjs`
-fails when the README's averages differ from `latest.json`):
+fails when the averages in README.md or adventures/README.md differ from `latest.json`):
 
 ```json
 {
@@ -333,7 +333,7 @@ fails when the README's averages differ from `latest.json`):
 yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. `"panel": 6` (the
 number) marks a six-reviewer round; `average` is the mean of the six scores, carried ones included, to two decimals.
 Commit the reviews with a one-line summary of the scores, and in the same commit bring the docs that quote them up
-to date: README.md (the scores table under "How they were made" and the chart: `python3 tools/make-readme-panel.py`), CLAUDE.md's
+to date: README.md (the Panel column of its adventures table and the chart's alt text: `python3 tools/make-readme-panel.py`), adventures/README.md (the scores by round), CLAUDE.md's
 adventure row, and the all-adventures board (`python3 tools/all-progress.py`).
 After a round's fixes land, write each fix a future game could repeat into the agent guide's First-Try Checklist (or
 the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so the next adventure starts from it.
