@@ -85,13 +85,17 @@ export function inBox(b: WorldBox | null, pt: { x: number; y: number }): boolean
  * The shadow drawn under him in this set: the set's own `shadow` (false: none) wins over the placement's and the
  * character's, since it describes the pose (a prone swimmer's shadow under her body, not under her feet point). A set
  * shadow's `offset_x` is mirrored with the frame (facing left drawn from the right row), so it stays under the body.
+ * A view's placement `set_shadows[setName]` (a shape, or false) wins over the set's own: the prone swim's shadow, right
+ * on the sand outside, hung on the painted wall inside.
  */
-export function heroShadow(ch: CharacterConfig, pl: CharacterPlacement, set: SpriteSet | undefined): CharacterShadow | undefined {
+export function heroShadow(ch: CharacterConfig, pl: CharacterPlacement, set: SpriteSet | undefined, setName?: string): CharacterShadow | undefined {
   if (set?.anchor === 'top') return undefined;
-  if (set?.shadow === false) return undefined;
-  if (set?.shadow) {
-    const { mirrored } = drawnRow(set, pl.facing, pl.flip_h);
-    return mirrored && set.shadow.offset_x ? { ...set.shadow, offset_x: -set.shadow.offset_x } : set.shadow;
+  // the view's own word for this set (placement `set_shadows`) wins over the set's
+  const own = setName !== undefined && pl.set_shadows && setName in pl.set_shadows ? pl.set_shadows[setName] : set?.shadow;
+  if (own === false) return undefined;
+  if (own) {
+    const mirrored = !!set && drawnRow(set, pl.facing, pl.flip_h).mirrored;
+    return mirrored && own.offset_x ? { ...own, offset_x: -own.offset_x } : own;
   }
   return pl.shadow ?? ch.shadow;
 }

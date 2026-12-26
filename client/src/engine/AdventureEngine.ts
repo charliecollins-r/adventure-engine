@@ -647,6 +647,12 @@ export class AdventureEngine {
         .map((p) => (Array.isArray(p) ? p : p.at));
       placed.tether = { ...placed.tether, via };
     }
+    // tether.rest_floor `{y, when}`: the floor line only while its conditions hold (afloat)
+    const rf = placed.tether?.rest_floor;
+    if (rf !== undefined && typeof rf !== 'number') {
+      const { rest_floor: _rf, ...rest } = placed.tether!;
+      placed.tether = this.evaluateConditions(rf.when) ? { ...rest, rest_floor: rf.y } : rest;
+    }
     if (this._characterPos) {
       placed.x = this._characterPos.x;
       placed.y = this._characterPos.y;
@@ -1395,6 +1401,10 @@ export class AdventureEngine {
     if (now !== 'up' && !mute) return;
     const facing = how === 'camera' ? 'down' : this._characterPos.x < 480 ? 'right' : 'left';
     this._characterPos = { ...this._characterPos, facing };
+    // said as he walks in through a door (character.walk_in, not yet drawn): the walk ends facing the way the line
+    // turned him. The player ends a walk-in on its route's own facing, so a line begun at the door used to leave him
+    // side-on for the rest of it, mouth still (Follow the Water polish round 5: 8 s at the Old Reservoir)
+    if (this._walkIn) this._walkIn = { ...this._walkIn, end: { ...this._walkIn.end, facing } };
   }
 
   /** Is a pose of his own showing (a pose object in his place: hide_player not false)? */

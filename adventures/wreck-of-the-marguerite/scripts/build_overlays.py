@@ -116,8 +116,30 @@ cut('promenade', net, 'net_hung', NET_SHIFT, base=NET_BASE)
 cut('promenade', net, 'net_drift', NET_SHIFT, base=NET_BASE)
 # the wireless room: the Morse card gone from the wall. Since the room's single-room redraw (Dec 22 2026) the card hangs
 # lower and smaller; the edit of the new room drew the card's pin a little above where it hung, so the cut takes the
-# card's own cells and that pin with them ("Just the pin, now.")
-patch('wireless', 'wireless_card', 'card_gone', (38, 56, 80, 138))
+# card's own cells and that pin with them ("Just the pin, now."), and pin_down moves the pin onto the card's top edge
+# Polish round 4 (the pin hung on bare wall 25 game pixels above the patch the card leaves): the pin (the cells of the
+# piece above the card that differ from its wall) is moved down onto the patch's top edge, where the card hung from it
+def pin_down(cell):
+    al = cell[..., 3] > 0
+    rows = np.nonzero(al.any(1))[0]
+    gap = np.nonzero(~al.any(1)[rows[0]:])[0]
+    top_end = rows[0] + int(gap[0])                       # the piece above the card ends at the first empty row
+    card_top = top_end + int(np.nonzero(al.any(1)[top_end:])[0][0])
+    piece = cell[:top_end].astype(int)
+    on = piece[..., 3] > 0
+    wall = np.median(piece[on, :3], axis=0)
+    pin = on & (np.abs(piece[..., :3] - wall).sum(2) > 40)
+    lab, n = ndimage.label(pin, structure=np.ones((3, 3)))
+    pin = lab == 1 + int(np.argmax(ndimage.sum(pin, lab, range(1, n + 1))))   # the pin alone, no stray specks
+    ys, xs = np.nonzero(pin)
+    dy = card_top + 2 - ys.max()                         # its foot two pixels inside the patch's top edge
+    keep = cell[:top_end].copy()
+    cell[:top_end] = 0
+    cell[ys + dy, xs] = keep[ys, xs]
+    print(f'card_gone: the pin moved down {dy} game px onto the patch')
+
+
+patch('wireless', 'wireless_card', 'card_gone', (38, 56, 80, 138), after=pin_down)
 # the engine room: the store open (its left door swung out to the left, the shelves inside; the spanner hangs on the
 # hook as its own prop), and the hatch open (the whole ring, its leaf swung toward us over the cage's right end). Each
 # window takes the whole redrawn thing; the store's ends where the hatch leaf starts (the cage's narrow right-hand

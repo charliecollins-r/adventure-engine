@@ -48,11 +48,14 @@
       "stand_spot_over": true,
       "stand_over": {
         "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below",
-        "tenant_crab": "the base spot is her afloat one, prone with her glove at his claws on the wheel's hub, her body to his left (the lint reads it standing); booted she stands below the wheel"
+        "tenant_crab": "the base spot is her afloat one, prone with her glove at his claws on the wheel's hub, her body to his left (the lint reads it standing); booted she stands below the wheel",
+        "sully_charge": "booted, her grab_high glove reaches his near shoulder (SULLY_SPOT; polish round 4: that set read at her idle's helmet size, so she stands a stride nearer); filmed at 200% her figure stays left of his kneeling one, the lint reading her whole idle frame over his"
       },
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
-        "screws": "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels at the charge there, and she hides from no one"
+        "screws": "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels at the charge there, and she hides from no one",
+        "charge": "booted, her grab_high glove reaches his near shoulder (SULLY_SPOT; polish round 4: that set read at her idle's helmet size, so she stands a stride nearer); filmed at 200% her figure stays left of his kneeling one, the lint reading her whole idle frame over his",
+        "sully_charge": "booted, her grab_high glove reaches his near shoulder (SULLY_SPOT; polish round 4: that set read at her idle's helmet size, so she stands a stride nearer); filmed at 200% her figure stays left of his kneeling one, the lint reading her whole idle frame over his"
       },
       "wearable_anchor": {
         "leak": "the leak bubbles from the helmet where the hose clips on"
@@ -4143,13 +4146,37 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [332, 520],
+            [322, 652]
+          ],
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 664,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -4634,13 +4661,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 650,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -5098,13 +5145,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 630,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -5520,13 +5587,37 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [150, 525],
+            [330, 600]
+          ],
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 612,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -5941,13 +6032,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 650,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -6381,13 +6492,37 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [110, 560],
+            [300, 662]
+          ],
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 640,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -6811,13 +6946,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 650,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -7221,6 +7376,7 @@
         "wireless_parrotfish_0",
         "boots_wireless",
         "morse_chart",
+        "morse_pin",
         "card_gone",
         "spike",
         "marconi",
@@ -7239,13 +7395,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 660,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -7673,13 +7849,33 @@
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 620,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -8132,7 +8328,24 @@
           ],
           "rest": true,
           "rest_behind": 60,
-          "rest_side": 120
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 640,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -8183,7 +8396,16 @@
               [564, 613],
               [574, 607],
               [773, 605]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/iron_1.mp3",
+                "audio/steps/iron_2.mp3",
+                "audio/steps/iron_3.mp3",
+                "audio/steps/iron_4.mp3"
+              ],
+              "volume": 0.4
+            }
           }
         }
       ],
@@ -8551,7 +8773,24 @@
           ],
           "rest": true,
           "rest_behind": 60,
-          "rest_side": 120
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "set_shadows": {
+          "float": false,
+          "swim": false,
+          "grab_float": false,
+          "saw_float": false,
+          "reach_float": false
         }
       },
       "walk_area": {
@@ -8588,7 +8827,16 @@
               [251, 690],
               [738, 690],
               [738, 641]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/iron_1.mp3",
+                "audio/steps/iron_2.mp3",
+                "audio/steps/iron_3.mp3",
+                "audio/steps/iron_4.mp3"
+              ],
+              "volume": 0.4
+            }
           }
         }
       ],
@@ -13765,7 +14013,7 @@
       ],
       "walk_to": {
         "x": 636,
-        "y": 622,
+        "y": 615,
         "facing": "right"
       },
       "sprite": {
@@ -15827,7 +16075,7 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 450]
+                [772, 473]
               ],
               "seconds": 2.2
             },
@@ -15926,7 +16174,7 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 450]
+                [772, 473]
               ],
               "seconds": 2.2
             },
@@ -16077,7 +16325,7 @@
                       "type": "move_object",
                       "object": "basket",
                       "path": [
-                        [772, 450]
+                        [772, 473]
                       ],
                       "seconds": 2.2
                     },
@@ -16197,7 +16445,7 @@
                                       "type": "move_object",
                                       "object": "basket",
                                       "path": [
-                                        [772, 450]
+                                        [772, 473]
                                       ],
                                       "seconds": 2.2
                                     },
@@ -16357,7 +16605,7 @@
       "description": "Basket.",
       "position": {
         "x": 772,
-        "y": 450
+        "y": 473
       },
       "size": {
         "width": 10,
@@ -21548,8 +21796,8 @@
         }
       ],
       "walk_to": {
-        "x": 547,
-        "y": 647,
+        "x": 559,
+        "y": 624,
         "facing": "right"
       },
       "sprite": {
@@ -22599,8 +22847,8 @@
         }
       ],
       "walk_to": {
-        "x": 547,
-        "y": 647,
+        "x": 559,
+        "y": 624,
         "facing": "right"
       },
       "sprite": {
@@ -22813,7 +23061,7 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "reach",
+                      "sprite_set": "glove_up",
                       "seconds": 1.4
                     }
                   ]
@@ -25880,8 +26128,8 @@
             }
           ],
           "walk_to": {
-            "x": 505,
-            "y": 627,
+            "x": 517,
+            "y": 604,
             "facing": "right"
           }
         }
@@ -31796,8 +32044,8 @@
             }
           ],
           "walk_to": {
-            "x": 566,
-            "y": 616,
+            "x": 578,
+            "y": 617,
             "facing": "right"
           }
         }
@@ -32061,6 +32309,51 @@
               "voice": "audio/voice/ida_8e0fda33.mp3"
             }
           ]
+        }
+      ],
+      "walk_to": {
+        "x": 200,
+        "y": 400,
+        "facing": "left"
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "card_taken",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "morse_pin",
+      "name": "Pin",
+      "description": "The pin the Morse card hung from.",
+      "position": {
+        "x": 112,
+        "y": 226
+      },
+      "size": {
+        "width": 44,
+        "height": 40
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Pin"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just the pin, now.",
+              "voice": "audio/voice/ida_a91ad5b0.mp3"
+            }
+          ]
         },
         {
           "verb": "hand",
@@ -32079,7 +32372,14 @@
         "y": 400,
         "facing": "left"
       },
-      "look_range": false
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "card_taken",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "card_gone",
@@ -32518,8 +32818,8 @@
       "name": "The loose page",
       "description": "The loose page.",
       "position": {
-        "x": 613,
-        "y": 372
+        "x": 601,
+        "y": 395
       },
       "size": {
         "width": 10,
@@ -35268,8 +35568,8 @@
         }
       ],
       "walk_to": {
-        "x": 420,
-        "y": 656,
+        "x": 408,
+        "y": 633,
         "facing": "left"
       },
       "look_range": false
@@ -35869,8 +36169,8 @@
             }
           ],
           "walk_to": {
-            "x": 422,
-            "y": 644,
+            "x": 434,
+            "y": 621,
             "facing": "right"
           }
         },
@@ -36569,7 +36869,7 @@
       "walk_to": {
         "x": 780,
         "y": 326,
-        "facing": "up"
+        "facing": "down"
       },
       "look_range": false
     },
@@ -40237,26 +40537,75 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "tenant_teacup",
-              "frames": [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                1
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/skitter.mp3"
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_float",
+                      "seconds": 1.6,
+                      "at_frame": 1,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_teacup",
+                          "frames": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/skitter.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_animation",
+                  "object": "tenant_teacup",
+                  "frames": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1
+                  ],
+                  "fps": 4
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/skitter.mp3"
+                }
+              ]
             },
             {
               "type": "message",
@@ -41015,9 +41364,9 @@
         }
       ],
       "walk_to": {
-        "x": 640,
-        "y": 642,
-        "facing": "up"
+        "x": 628,
+        "y": 557,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/tenant_teacup.png",
@@ -41079,7 +41428,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 640,
+            "y": 642,
+            "facing": "up"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_cuttlefish",
@@ -48869,6 +49234,16 @@
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.4561, 0.0889]
         }
       },
@@ -48926,6 +49301,16 @@
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -48983,6 +49368,16 @@
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.6786, 0.3125]
         }
       },
@@ -49043,6 +49438,16 @@
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
+          "rest_floor": {
+            "y": 640,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -49165,13 +49570,26 @@
         "tether": {
           "from": [40, 690],
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 650,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.8103, 0.1268]
         }
       },
@@ -50381,8 +50799,8 @@
         "anchors": {
           "hose": [
             [
-              [77, 6],
-              [77, 6]
+              [71, 15],
+              [71, 15]
             ]
           ],
           "hose_front": [
@@ -50433,7 +50851,8 @@
             [61, 2],
             [61, 2]
           ]
-        }
+        },
+        "tether_front": true
       },
       "swim": {
         "file": "sprites/ida_swim.png",
@@ -50449,12 +50868,12 @@
         "anchors": {
           "hose": [
             [
-              [77, 6],
-              [77, 6],
-              [77, 6],
-              [76, 6],
-              [76, 6],
-              [77, 6]
+              [71, 15],
+              [71, 15],
+              [71, 15],
+              [71, 15],
+              [71, 15],
+              [71, 15]
             ]
           ],
           "hose_front": [
@@ -50520,7 +50939,8 @@
             [61, 2],
             [61, 2]
           ]
-        }
+        },
+        "tether_front": true
       },
       "rope": {
         "file": "sprites/ida_rope.png",
@@ -50829,6 +51249,35 @@
           ]
         }
       },
+      "glove_up": {
+        "file": "sprites/ida_glove_up.png",
+        "frame_width": 82,
+        "frame_height": 94,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [37, 12]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_strike_mid_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [14, 1]
+          ]
+        }
+      },
       "reach_float": {
         "file": "sprites/ida_reach_float.png",
         "frame_width": 222,
@@ -50844,16 +51293,17 @@
         "anchors": {
           "hose": [
             [
-              [107, 26],
-              [106, 25]
+              [101, 35],
+              [102, 34]
             ]
           ]
-        }
+        },
+        "tether_front": true
       },
       "grab_high": {
         "file": "sprites/ida_grab_high.png",
         "frame_width": 88,
-        "frame_height": 97,
+        "frame_height": 90,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -50865,7 +51315,7 @@
         "anchors": {
           "hose": [
             [
-              [40, 11]
+              [40, 18]
             ]
           ]
         }
@@ -50885,8 +51335,8 @@
         "anchors": {
           "hose": [
             [
-              [107, 66],
-              [102, 65]
+              [101, 75],
+              [97, 74]
             ]
           ]
         },
@@ -50901,6 +51351,7 @@
             [87, 61]
           ]
         },
+        "tether_front": true,
         "shadow": {
           "width": 132,
           "height": 12,
@@ -50924,8 +51375,8 @@
         "anchors": {
           "hose": [
             [
-              [112, 65],
-              [112, 65]
+              [107, 74],
+              [107, 74]
             ]
           ]
         },
@@ -50940,6 +51391,7 @@
             [97, 61]
           ]
         },
+        "tether_front": true,
         "shadow": {
           "width": 132,
           "height": 12,

@@ -2,7 +2,7 @@
   "file": "sprites/nell_mired.png",
   "frame_width": 68,
   "frame_height": 66,
-  "columns": 7,
+  "columns": 5,
   "rows": 1,
   "frame_rate": 3,
   "scale": 2.0,

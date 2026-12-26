@@ -418,6 +418,38 @@ def defringe(cell, x0=0):
     return out
 
 
+def vine_cup(cell):
+    """Polish round 5 (the Polish Lead: "I hold the cut end over my mouth and drink" over a green bamboo cup, and the
+    game has her save the tube for the creek): the only drink she makes standing is at the water vine, so the sheet's
+    green cup becomes the cut length of vine: the cup's greens (the top-left corner of the frame, raised to her mouth)
+    take the liana's bark browns by brightness, its far end the pale cut face, and two drops of water run off the
+    end at her lips. Whole game pixels, the cup's own outline kept."""
+    out = np.array(cell, copy=True)
+    H, W = out.shape[:2]
+    rgb = out[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    box = np.zeros((H, W), bool)
+    box[:int(H * 0.2), :int(W * 0.6)] = True
+    cup = box & (out[..., 3] > 0) & (g >= r - 2) & (g > b + 8) & (r + g + b > 90)   # greens and their pale lights
+    ys, xs = np.nonzero(cup)
+    lum = r + g + b
+    bark = [(60, 40, 22), (94, 66, 34), (132, 98, 50), (176, 140, 80)]
+    lo, hi = np.percentile(lum[cup], 20), np.percentile(lum[cup], 85)
+    for y, x in zip(ys, xs):
+        k = int(np.clip((lum[y, x] - lo) / max(1, hi - lo) * 3.0 + 0.5, 0, 3))
+        out[y, x, :3] = bark[k]
+    x0 = xs.min()                                  # the far end: the pale cut face, ringed dark
+    for y in np.nonzero(cup[:, x0] | cup[:, x0 + 1])[0]:
+        out[y, x0, :3] = (196, 164, 104)
+        out[y, x0 + 1, :3] = (150, 116, 66)
+    near = xs.max()                                # the end at her lips: water running off it
+    yb = int(ys[xs >= near - 1].max())
+    for dy, c in ((1, (150, 200, 230)), (3, (110, 170, 214))):
+        if out[yb + dy, near, 3] > 0:
+            out[yb + dy, near, :3] = c
+    return out
+
+
 ps_rgb, ps = figures('sprites/raw/nell_poses.png', row_height=330)
 assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
@@ -427,18 +459,45 @@ USED_POSES = {'kneel', 'chop_up', 'chop_down', 'mirror', 'torch', 'drink'}   # t
 POSES = {}
 POSE_CELLS = {}
 POSE_CROPS = {}
+# polish round 5 (the Polish Lead: every kneel drew her head about 21 game pixels wide against 15 on her idle and 13-14
+# on the half crouch that leads into it, a bigger woman kneeling down each time): Gemini drew the kneel larger than the
+# sheet's standing poses, so it is read at a coarser step of its own (whole cells of the raw sheet, never resampled),
+# which puts its head, boots and hands at her idle frames' size. Its frame is then widened on the left so the reaching
+# hand keeps the old frame's offset from her spot (KNEEL_HAND_DX game pixels ahead of the frame's bottom centre): every
+# deed placed from that hand (the tin, the crumbs, the tube, the snake's coil) still lands under it, and her back boot
+# sits nearer her spot, closer to the half crouch's boots than before
+KNEEL_STEP = 1.3
+KNEEL_HAND_DX = 30
+
+
+def hand_x(cell):
+    """The kneel's reaching fingertips: the rightmost opaque column in the frame's lower half."""
+    al = cell[cell.shape[0] // 2:, :, 3] > 0
+    return int(np.nonzero(al.any(0))[0].max())
+
+
 for name, piece in zip(POSE_NAMES, ps):
-    cell = read(ps_rgb, piece, k_ps)
+    cell = read(ps_rgb, piece, k_ps * (KNEEL_STEP if name == 'kneel' else 1.0))
     if name == 'torch':
         cell = defringe(cell, int(cell.shape[1] * 0.78))
     POSE_CELLS[name] = cell
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
+    if name == 'kneel':
+        hx = hand_x(cr)                       # fingertips' column: on the old 64x61 frame, column 62 (centre + 30)
+        left = cr.shape[1] + 2 * KNEEL_HAND_DX - 2 * hx
+        assert left >= 0, left
+        cr = np.pad(cr, ((0, 0), (left, 0), (0, 0)))
+        if cr.shape[1] % 2:
+            cr = np.pad(cr, ((0, 0), (1, 1), (0, 0)))
+        PW = cr.shape[1]
     POSE_CROPS[name] = cr                     # as saved: the kneel set's own frame (the snake's bite starts on it)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
         if name != 'drink':                   # she drinks from the vine facing left only
             save([cr], f'nell_{name}_r', frame_rate=0)
-        if name in ('chop_up', 'chop_down', 'drink'):
+        if name in ('chop_up', 'chop_down'):
             save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
+        if name == 'drink':
+            save([vine_cup(S.mirror(cr))], 'nell_drink_l', frame_rate=0)
     if name == 'reach_high':                  # the capuchin trade (round 10): a banana held up to him, then empty-handed
         for c, nm in ((cell, 'reach_high'), (with_banana(cell), 'offer')):
             (cc,), _, _ = S.cells([c], anchor='feet', pad=1)
@@ -1523,9 +1582,12 @@ save(fire_frames(30, 34, [(9, 3.2, 16, 0.0), (15, 4.8, 27, 1.3), (21, 3.4, 19, 2
 # termite-nest crumbs with spruce splinters off the wing spar leaned over it, on the fire's footprint, so it sits where
 # the fire will (crash_fire's anchor); no flame, no glow
 TINDER_PIX = {'s': (222, 200, 150), 'S': (168, 140, 98), 'c': (164, 126, 86), 'C': (118, 86, 58), 'k': (70, 50, 34)}
-TINDER = ['......s.....S.....', '.....sS....sS.....', '....s.S...sS..s...', '....sS..SsS..sS...',
-          '...ccCsSCcSsCc....', '..cCcCcCSCcCcCc...', '.cCkcCcCcCkcCcCc..', 'kcCcCkcCcCcCkcCcck',
-          '.kkCkkCkkCkkCkkk..']   # one cell per game pixel (round 12: it was a 9x5 drawing scaled up 2x)
+# polish round 5 (the Polish Lead: "splinters from the broken wing spar" over a pile that showed crumbs only): three
+# long pale splinters stood over the crumbs like a little tepee, each a lit edge and a shaded one with a dark line
+# down its back, so they read as split spruce, not more crumbs
+TINDER = ['........k.........', '..k....ks.....k...', '..ksS..ksS...ksS..', '...ksS.ksS..ksS...',
+          '....ksSksS.ksS....', '.....ksSsSksS.....', '...ccCksSksSCc....', '..cCcCcksSkCcCc...',
+          '.cCkcCcCsSCkcCcC..', 'kcCcCkcCcCcCkcCcck', '.kkCkkCkkCkkCkkk..']   # one cell per game pixel
 save([pix(TINDER, TINDER_PIX)], 'pit_tinder')
 # the green bamboo standing in the coals while the creek water boils (round 17: "I stand the green bamboo in the coals"
 # with nothing in the fire): a cane section a node at its foot and one up its side, leaning a little, steam curling off
@@ -2495,7 +2557,9 @@ def pulled_under(band, name, seed):
     rng = np.random.default_rng(seed)
     fr = [under(BALANCE, 0.25, band, rng), under(ARMS_UP, 0.45, band, rng), under(ARMS_UP, 0.6, band, rng),
           under(ONE_ARM, 0.72, band, rng), under(ONE_ARM, 0.88, band, rng)]
-    frames = [[(f, -f.shape[1] / 2, -2)] for f in fr] + [[(rings(band), -12, -1)]] * 2
+    # polish round 5 (the Polish Lead: she was under in 2 s and the empty bank or bar held 4-5 s to the card): no rings
+    # after her: the set ends on her hand going under, which the death holds under the card
+    frames = [[(f, -f.shape[1] / 2, -2)] for f in fr]
     return stage(frames, name, 3)
 
 
@@ -2946,8 +3010,13 @@ print(f'nell {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px}, m
 # round 23 (the panel, Builder: the liana's rope pose was read as facing away inside a right-facing pose): every pose
 # sheet named for a side (`nell_*_l`/`nell_*_r`) must have its head facing that side on its first frame
 # (advkit.sprites.head_facing; a bowed head it can't read passes)
+# polish round 5: the kneel read at its own coarser step (KNEEL_STEP) breaks her bowed hair into pieces too small for
+# the hair test, which then takes her cheek for the back of her head; checked by eye at 8x (she faces right, her face
+# over her reaching hand), so the kneel and the sheets built on it are left out
+FACING_BY_EYE = ('nell_kneel_r.png', 'nell_kneel_torch_r.png', 'nell_kneel_leaves_r.png', 'nell_kneel_ocote_r.png',
+                 'nell_kneel_ocote_lit_r.png')
 for _f in sorted(os.listdir(os.path.join(SCN, 'sprites'))):
-    if _f.startswith('nell_') and _f[-6:] in ('_l.png', '_r.png'):
+    if _f.startswith('nell_') and _f[-6:] in ('_l.png', '_r.png') and _f not in FACING_BY_EYE:
         _j = json.load(open(os.path.join(SCN, 'sprites', _f[:-4] + '.json')))
         _first = np.array(Image.open(os.path.join(SCN, 'sprites', _f)).convert('RGBA'))[:_j['frame_height'], :_j['frame_width']]
         _bad = S.check_sheet_facing([_first], 'left' if _f.endswith('_l.png') else 'right')

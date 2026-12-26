@@ -8,7 +8,8 @@ bar's near end (LAUNCH_BEACH) with the boatman waving, and Nell at the water a s
 The smoke is the room's two puff emitters (view.particles, which room_as_played doesn't draw) drawn here once, round
 pixel puffs on the game grid that grow as they rise, from a fixed seed, so a rerun gives the same picture.
 
-Reads adventure.json (run after build_adventure.py: make.py's adventure step) and writes backgrounds/win.webp."""
+Reads adventure.json (run after build_adventure.py: make.py's adventure step) and writes backgrounds/win.webp at
+480x270, one pixel per game pixel (the card scales it up with hard pixels)."""
 import json
 import os
 import sys
@@ -88,6 +89,12 @@ def main():
     img = room_as_played(adv, 'river', state, hero={'at': MEET_AT[:2], 'facing': MEET_AT[2], 'sprite_set': 'idle'},
                          zoom=ZOOM, root=SCN)
     img = smoke(img, np.random.default_rng(1953))
+    # polish round 5 (the Polish Lead: the card's picture came out soft): saved at one pixel per game pixel (the
+    # centre of each GRID block; everything above is drawn in whole blocks), so the card draws it scaled UP with the
+    # game's hard pixels (a browser keeps `image-rendering: pixelated` for upscaling only: the 1920 picture shrunk
+    # to the card was smoothed)
+    a = np.asarray(img.convert('RGB'))[GRID // 2::GRID, GRID // 2::GRID]
+    img = Image.fromarray(np.ascontiguousarray(a))
     img.save(os.path.join(SCN, 'backgrounds', 'win.webp'), lossless=True)
     print('wrote backgrounds/win.webp (the finale\'s last shot)')
 

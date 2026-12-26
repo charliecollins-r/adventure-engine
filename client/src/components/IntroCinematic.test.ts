@@ -45,3 +45,14 @@ describe('intro emitters (a particles effect written as a room emitter)', () => 
     expect(emitterParticles(e as never, 3, 0, 'front')).toEqual([]);
   });
 });
+
+describe('the caption backing between lines', () => {
+  it('holds through a short pause to the next line, not past a long one, a card or the scene end', async () => {
+    const { bandHoldsTo, BAND_HOLD_GAP } = await import('./IntroCinematic');
+    expect(bandHoldsTo({})).toBe(true);                                   // the default 0.4 s pause
+    expect(bandHoldsTo({ pause: BAND_HOLD_GAP })).toBe(true);
+    expect(bandHoldsTo({ pause: BAND_HOLD_GAP + 0.1 })).toBe(false);
+    expect(bandHoldsTo({ style: 'card' })).toBe(false);
+    expect(bandHoldsTo(undefined)).toBe(false);                           // the scene's last line: it fades
+  });
+});

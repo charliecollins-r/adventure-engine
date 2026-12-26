@@ -5850,7 +5850,7 @@
       "sprite": {
         "file": "sprites/pit_tinder.png",
         "frame_width": 18,
-        "frame_height": 9,
+        "frame_height": 11,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7214,8 +7214,8 @@
         }
       ],
       "walk_to": {
-        "x": 470,
-        "y": 562,
+        "x": 336,
+        "y": 564,
         "facing": "right"
       }
     },
@@ -7346,7 +7346,7 @@
                       "then": [
                         {
                           "type": "set_character",
-                          "facing": "right"
+                          "facing": "down"
                         }
                       ]
                     }
@@ -7771,8 +7771,8 @@
       "name": "Bamboo",
       "description": "Bamboo.",
       "position": {
-        "x": 532,
-        "y": 557
+        "x": 390,
+        "y": 564
       },
       "size": {
         "width": 10,
@@ -7785,7 +7785,7 @@
       "sprite": {
         "file": "sprites/tube_in_hand.png",
         "frame_width": 8,
-        "frame_height": 17,
+        "frame_height": 13,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8866,15 +8866,8 @@
               "hide_at_end": true,
               "then": [
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
                   "type": "delay_then",
-                  "seconds": 0.55,
+                  "seconds": 0.1,
                   "effects": [
                     {
                       "type": "set_view",
@@ -8886,6 +8879,19 @@
                       "value": "true"
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.15,
+              "effects": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.6,
+                  "fade_back": 0.7
                 }
               ]
             }
@@ -8937,15 +8943,8 @@
               "hide_at_end": true,
               "then": [
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
                   "type": "delay_then",
-                  "seconds": 0.55,
+                  "seconds": 0.1,
                   "effects": [
                     {
                       "type": "set_view",
@@ -8957,6 +8956,19 @@
                       "value": "true"
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.15,
+              "effects": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.6,
+                  "fade_back": 0.7
                 }
               ]
             }
@@ -10382,7 +10394,7 @@
       ],
       "walk_to": {
         "x": 388,
-        "y": 608,
+        "y": 600,
         "facing": "left"
       },
       "sprite": {
@@ -14478,19 +14490,11 @@
                     },
                     {
                       "sprite_set": "reach_half",
-                      "seconds": 0.15
-                    },
-                    {
-                      "sprite_set": "reach",
-                      "seconds": 0.35
-                    },
-                    {
-                      "sprite_set": "reach_half",
-                      "seconds": 0.15
+                      "seconds": 0.3
                     },
                     {
                       "sprite_set": "hand_out",
-                      "seconds": 0.5,
+                      "seconds": 0.7,
                       "effects": [
                         {
                           "type": "show_object",
@@ -14500,11 +14504,13 @@
                           "type": "move_object",
                           "object": "liana_coil",
                           "path": [
-                            [452, 368],
-                            [552, 380],
+                            [452, 330],
+                            [500, 302],
+                            [552, 318],
+                            [600, 400],
                             [636, 548]
                           ],
-                          "seconds": 0.5,
+                          "seconds": 0.7,
                           "hide_at_end": true
                         }
                       ]
@@ -14523,7 +14529,7 @@
                   "then": [
                     {
                       "type": "set_character",
-                      "facing": "right"
+                      "facing": "down"
                     }
                   ]
                 }
@@ -14681,6 +14687,20 @@
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
+                      "type": "traverse",
+                      "path": [
+                        [520, 500]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 3.82,
+                  "effects": [
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
@@ -14688,42 +14708,31 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [520, 500]
+                        [548, 536],
+                        [590, 600]
                       ],
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "right",
+                      "seconds": 0.8,
+                      "sprite_set": "slide",
                       "then": [
                         {
-                          "type": "traverse",
-                          "path": [
-                            [548, 536],
-                            [590, 600]
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "mired",
+                              "seconds": 2.27
+                            }
                           ],
-                          "seconds": 0.8,
-                          "sprite_set": "slide",
                           "then": [
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "mired",
-                                  "seconds": 7.4
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Mud Season",
-                                  "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
-                                  "voice": "audio/voice/death_mud_season.mp3",
-                                  "sound": "audio/death.mp3"
-                                }
-                              ],
-                              "facing": "right"
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Mud Season",
+                              "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                              "voice": "audio/voice/death_mud_season.mp3",
+                              "sound": "audio/death.mp3"
                             }
-                          ]
+                          ],
+                          "facing": "right"
                         }
                       ]
                     }
@@ -14816,6 +14825,20 @@
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
+                      "type": "traverse",
+                      "path": [
+                        [520, 500]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 3.82,
+                  "effects": [
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "seconds": 1.2
@@ -14823,42 +14846,31 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [520, 500]
+                        [548, 536],
+                        [590, 600]
                       ],
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "facing": "right",
+                      "seconds": 0.8,
+                      "sprite_set": "slide",
                       "then": [
                         {
-                          "type": "traverse",
-                          "path": [
-                            [548, 536],
-                            [590, 600]
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "mired",
+                              "seconds": 2.27
+                            }
                           ],
-                          "seconds": 0.8,
-                          "sprite_set": "slide",
                           "then": [
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "mired",
-                                  "seconds": 7.4
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Mud Season",
-                                  "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
-                                  "voice": "audio/voice/death_mud_season.mp3",
-                                  "sound": "audio/death.mp3"
-                                }
-                              ],
-                              "facing": "right"
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Mud Season",
+                              "reason": "Ten feet of soap down and ten back up, and no line. The rain came in the afternoon. Tie a liana round the ceiba first: a hand line, down and across.",
+                              "voice": "audio/voice/death_mud_season.mp3",
+                              "sound": "audio/death.mp3"
                             }
-                          ]
+                          ],
+                          "facing": "right"
                         }
                       ]
                     }
@@ -15569,7 +15581,7 @@
       "description": "Liana.",
       "position": {
         "x": 452,
-        "y": 368
+        "y": 330
       },
       "size": {
         "width": 10,
@@ -22228,36 +22240,39 @@
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [490, 452]
                       ],
                       "sprite_set": "walk",
-                      "from_here": true,
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.54,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "swept",
+                          "seconds": 2.27
+                        }
+                      ],
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "swept",
-                              "seconds": 7.8
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Brown Water",
-                              "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
-                              "voice": "audio/voice/death_brown_water.mp3",
-                              "sound": "audio/death.mp3"
-                            }
-                          ]
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Brown Water",
+                          "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                          "voice": "audio/voice/death_brown_water.mp3",
+                          "sound": "audio/death.mp3"
                         }
                       ]
                     }
@@ -22330,36 +22345,39 @@
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "seconds": 1.2
-                    },
-                    {
                       "type": "traverse",
                       "path": [
                         [490, 452]
                       ],
                       "sprite_set": "walk",
-                      "from_here": true,
+                      "from_here": true
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.54,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 1.2
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "swept",
+                          "seconds": 2.27
+                        }
+                      ],
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "swept",
-                              "seconds": 7.8
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Brown Water",
-                              "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
-                              "voice": "audio/voice/death_brown_water.mp3",
-                              "sound": "audio/death.mp3"
-                            }
-                          ]
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Brown Water",
+                          "reason": "The river was always going to the sea, and now so were you. Stay on the bar and let them come to you: fire, smoke, the mirror.",
+                          "voice": "audio/voice/death_brown_water.mp3",
+                          "sound": "audio/death.mp3"
                         }
                       ]
                     }
@@ -22855,19 +22873,19 @@
                   ]
                 },
                 {
-                  "wait": 4.38,
+                  "wait": 4.18,
                   "effects": [
                     {
                       "type": "visual_cue",
                       "cue": "fade_to_black",
-                      "seconds": 1.2,
-                      "hold": 3.0,
+                      "seconds": 0.9,
+                      "hold": 0.6,
                       "fade_back": 0.8
                     }
                   ]
                 },
                 {
-                  "wait": 1.4,
+                  "wait": 1.0,
                   "effects": [
                     {
                       "type": "game_over",
@@ -25397,7 +25415,7 @@
       "description": "A canvas mail sack lying in the lane.",
       "position": {
         "x": 322,
-        "y": 648
+        "y": 656
       },
       "size": {
         "width": 60,
@@ -27129,41 +27147,30 @@
                           "seconds": 1.2
                         },
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "slip",
-                              "seconds": 0.6
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [470, 535]
                           ],
+                          "seconds": 0.6,
+                          "sprite_set": "tumbling",
+                          "facing": "left",
                           "then": [
                             {
-                              "type": "traverse",
-                              "path": [
-                                [470, 535]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "landed",
+                                  "seconds": 5.2
+                                }
                               ],
-                              "seconds": 0.6,
-                              "sprite_set": "tumbling",
-                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "landed",
-                                      "seconds": 5.2
-                                    }
-                                  ],
-                                  "then": [
-                                    {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Ancient History",
-                                      "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
-                                      "voice": "audio/voice/death_ancient_history.mp3",
-                                      "sound": "audio/death.mp3"
-                                    }
-                                  ]
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Ancient History",
+                                  "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                  "voice": "audio/voice/death_ancient_history.mp3",
+                                  "sound": "audio/death.mp3"
                                 }
                               ]
                             }
@@ -27342,41 +27349,30 @@
                           "seconds": 1.2
                         },
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "slip",
-                              "seconds": 0.6
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [470, 535]
                           ],
+                          "seconds": 0.6,
+                          "sprite_set": "tumbling",
+                          "facing": "left",
                           "then": [
                             {
-                              "type": "traverse",
-                              "path": [
-                                [470, 535]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "landed",
+                                  "seconds": 5.2
+                                }
                               ],
-                              "seconds": 0.6,
-                              "sprite_set": "tumbling",
-                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "landed",
-                                      "seconds": 5.2
-                                    }
-                                  ],
-                                  "then": [
-                                    {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Ancient History",
-                                      "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
-                                      "voice": "audio/voice/death_ancient_history.mp3",
-                                      "sound": "audio/death.mp3"
-                                    }
-                                  ]
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Ancient History",
+                                  "reason": "The stair stood for a thousand years and was tired of it. Nothing at the top was worth a broken neck: the way out is downhill, not up.",
+                                  "voice": "audio/voice/death_ancient_history.mp3",
+                                  "sound": "audio/death.mp3"
                                 }
                               ]
                             }
@@ -28171,15 +28167,15 @@
                   "sprite_set": "clap",
                   "seconds": 0.82
                 }
-              ]
+              ],
+              "facing": "right"
             },
             {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended.",
               "voice": "audio/voice/nell_956f4411.mp3"
             }
-          ],
-          "in_place": true
+          ]
         },
         {
           "verb": "talk",
@@ -28207,7 +28203,11 @@
           "in_place": true
         }
       ],
-      "walk_to": false,
+      "walk_to": {
+        "x": 548,
+        "y": 560,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/coati.png",
         "frame_width": 19,
@@ -28218,7 +28218,7 @@
         "scale": 2.0,
         "pass_through": false,
         "hit_min": 26,
-        "flip": true,
+        "flip": false,
         "sequence": [
           0,
           0,
@@ -28374,15 +28374,15 @@
                   "sprite_set": "clap",
                   "seconds": 0.82
                 }
-              ]
+              ],
+              "facing": "right"
             },
             {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended.",
               "voice": "audio/voice/nell_956f4411.mp3"
             }
-          ],
-          "in_place": true
+          ]
         },
         {
           "verb": "talk",
@@ -28410,7 +28410,11 @@
           "in_place": true
         }
       ],
-      "walk_to": false,
+      "walk_to": {
+        "x": 662,
+        "y": 566,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/coati.png",
         "frame_width": 19,
@@ -30727,7 +30731,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -30740,7 +30744,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },
@@ -30766,7 +30770,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_ocote_r.png",
         "frame_width": 104,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -30779,7 +30783,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [66, 17]
+            [69, 14]
           ]
         }
       },
@@ -30805,7 +30809,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_ocote_lit_r.png",
         "frame_width": 104,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -30818,7 +30822,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [66, 17]
+            [69, 14]
           ]
         }
       },
@@ -30830,8 +30834,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 470,
-        "y": 562
+        "x": 336,
+        "y": 564
       },
       "size": {
         "width": 10,
@@ -30844,7 +30848,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -30857,7 +30861,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },
@@ -31117,7 +31121,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31130,7 +31134,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },
@@ -31274,7 +31278,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31288,7 +31292,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },
@@ -31655,7 +31659,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31668,7 +31672,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },
@@ -31694,7 +31698,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_leaves_r.png",
         "frame_width": 96,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31707,7 +31711,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [62, 17]
+            [65, 14]
           ]
         }
       },
@@ -31733,7 +31737,7 @@
       "sprite": {
         "file": "sprites/nell_kneel_torch_r.png",
         "frame_width": 76,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31746,7 +31750,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [52, 17]
+            [55, 14]
           ]
         }
       },
@@ -32767,8 +32771,7 @@
         "frame_rate": 4,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -32798,8 +32801,7 @@
         "frame_rate": 4,
         "scale": 2.0,
         "loop": false,
-        "pass_through": true,
-        "flip": true
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -34088,8 +34090,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 470,
-        "y": 562
+        "x": 336,
+        "y": 564
       },
       "size": {
         "width": 10,
@@ -34871,7 +34873,7 @@
         "file": "sprites/nell_swept.png",
         "frame_width": 68,
         "frame_height": 66,
-        "columns": 7,
+        "columns": 5,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -34884,7 +34886,7 @@
         "file": "sprites/nell_mired.png",
         "frame_width": 68,
         "frame_height": 66,
-        "columns": 7,
+        "columns": 5,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -34896,7 +34898,7 @@
       "bitten": {
         "file": "sprites/nell_bitten.png",
         "frame_width": 192,
-        "frame_height": 62,
+        "frame_height": 51,
         "columns": 8,
         "rows": 1,
         "frame_rate": 4,
@@ -35076,7 +35078,7 @@
       "kneel": {
         "file": "sprites/nell_kneel.png",
         "frame_width": 64,
-        "frame_height": 61,
+        "frame_height": 47,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -35092,7 +35094,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [46, 17]
+            [49, 14]
           ]
         }
       },

@@ -25,19 +25,24 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.sprites import drawn_mouth_overlay  # noqa: E402
 
+# the kneel's closed mouth (polish round 5: the kneel is read at its own coarser step, build_sprites.py KNEEL_STEP; it
+# was (47, 17) on the old read): the dark red-brown pixel under the nose at the face's front, row 14; the sheets built
+# on the kneel (build_reactions.py kneel_with) widen it by the same on both sides, so their mouths move with the pad
+KX, KY = 50, 14
+
 # sheet -> (frame width, one closed-mouth point per column or None), frame pixels
 MOUTHS = {
     'nell_sicken': (52, [(30, 15), (30, 15), None, None, (30, 45), (30, 45), None]),   # hands to her mouth, curled up
     'nell_poisoned': (52, [None, None, None, (30, 18), (30, 18), None, None, (30, 48), (30, 48), None]),  # the bite
     'nell_eat': (73, [(34, 15)]),
-    'nell_kneel': (64, [(47, 17)]),
-    'nell_kneel_r': (64, [(47, 17)]),
+    'nell_kneel': (64, [(KX, KY)]),
+    'nell_kneel_r': (64, [(KX, KY)]),
     'nell_crouch_r': (35, [(29, 13)]),                # the in-betweens (Dec 24 2026): the half crouch
     'nell_reach_half_r': (29, [(15, 14)]),            # ... and the arm half up
-    'nell_kneel_torch_r': (76, [(53, 17)]),          # the kneel's own head, six pixels right (an exact match)
-    'nell_kneel_ocote_r': (104, [(67, 17)]),         # polish round 4: the ocote held into the fire (20 pixels right)
-    'nell_kneel_ocote_lit_r': (104, [(67, 17)]),     # ... and lit
-    'nell_kneel_leaves_r': (96, [(63, 17)]),         # ... and the armful of leaves (16 pixels right)
+    'nell_kneel_torch_r': (76, [(KX + 6, KY)]),      # the kneel's own head, six pixels right (an exact match)
+    'nell_kneel_ocote_r': (104, [(KX + 20, KY)]),    # polish round 4: the ocote held into the fire (20 pixels right)
+    'nell_kneel_ocote_lit_r': (104, [(KX + 20, KY)]),  # ... and lit
+    'nell_kneel_leaves_r': (96, [(KX + 16, KY)]),    # ... and the armful of leaves (16 pixels right)
     'nell_chop_low_up_r': (106, [(61, 17)]),
     'nell_chop_low_r': (80, [(48, 17)]),
     'nell_chop_up_r': (73, [(43, 21)]),
