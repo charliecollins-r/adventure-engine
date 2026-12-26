@@ -56,3 +56,24 @@ export function sideBehind(drawn: string, flipped: boolean): -1 | 0 | 1 {
   return 0;
 }
 
+
+/** A sprite set's `tether_trail` on a side-on frame (`behind` -1 or 1): its points, given relative to the clip in
+ *  960x720 units (x toward the figure's back, y down), as screen px around the clip `end`, farthest first (the order
+ *  the line runs from its fixed end). A front or back frame (`behind` 0) or no trail: none. A prone swimmer's hose
+ *  rose ruler-straight from the deck to the crown of her helmet across her body (the Marguerite, polish round 5): the
+ *  trail lays it back over her shoulders and off behind her feet before it drops. */
+export function trailPoints(trail: [number, number][] | undefined, end: Pt, behind: -1 | 0 | 1,
+  scaleX: number, scaleY: number): Pt[] {
+  if (!trail?.length || behind === 0) return [];
+  return trail.map(([dx, dy]) => [end[0] + behind * dx * scaleX, end[1] + dy * scaleY] as Pt).reverse();
+}
+
+/** The resting line's floor point `corner`, rounded where the line turns back on itself there (it comes along the floor
+ *  from `prev` one way and leaves for `next` the other): a second point `r` px past the corner and a little up, so
+ *  the curve through both is a U, never a V (the Marguerite's dining saloon and galley, polish round 5). Decided by
+ *  the x's alone, so a bobbing figure's line keeps the same number of points and its two paths can be animated. */
+export function roundTurn(prev: Pt, corner: Pt, next: Pt, r: number): Pt[] {
+  const inDx = corner[0] - prev[0], outDx = next[0] - corner[0];
+  if (Math.abs(inDx) < r || Math.abs(outDx) < r || Math.sign(inDx) === Math.sign(outDx)) return [corner];
+  return [corner, [corner[0] + Math.sign(inDx) * r, corner[1] - r * 0.8]];
+}

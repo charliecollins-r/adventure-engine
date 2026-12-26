@@ -459,7 +459,10 @@ export function GameView({
   // a pose seen before plays faster (setting.pose_replay_speed): its frames keep step with its shorter steps
   const paced = (obj: (typeof objects)[number], sp: NonNullable<(typeof objects)[number]['sprite']>) => {
     const fast = engine.getPoseSpeed(obj.id);
-    return fast > 1 ? { ...sp, frame_rate: sp.frame_rate * fast } : sp;
+    // a pose's copy of the hero's tether follows the same conditional points as his (polish round 5: at the boiler
+    // room's air pocket the line cut straight across the water, its ledge points dropped)
+    const t = sp.tether ? { ...sp, tether: engine.resolveTether(sp.tether) } : sp;
+    return fast > 1 ? { ...t, frame_rate: t.frame_rate * fast } : t;
   };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number; size?: number }) => (
     <SpriteObject
