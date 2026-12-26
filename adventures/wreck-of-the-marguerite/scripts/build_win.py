@@ -8,7 +8,8 @@ under the sea (round 7). Also writes the finale's sea band, `sprites/sea_band_su
 painting's own sea, drawn in front of the launch in the game too) and `sprites/sea_moored_sunset.png` (round 18:
 the sea round her once she lies at rest: the band's colour from the sea behind her, a broken reflection under her
 keel, three gold glints at her bow). Each sprite gets the sunset view's warm
-`sprite_filter` (sepia 0.25, saturate 1.1, brightness 0.92), as the game draws them.
+`sprite_filter` (sepia 0.25, saturate 1.1, brightness 0.92), as the game draws them, and the people on the card a
+little more into the sun's orange (sunset_card, polish round 4).
 
     python3 scripts/build_win.py      # backgrounds/win_card.webp (1920x1080), read by build_adventure.py
 
@@ -39,6 +40,20 @@ def sunset_filter(rgb):
     return np.clip(out, 0, 255).round().astype(np.uint8)
 
 
+# Polish round 4 (the figures stood cool and neutral against the orange sunset: the view's mild filter alone): on the
+# card the people are lit by the low sun too, the filter's result pulled 40% of the way toward its own lightness in
+# the sunset's orange, so a white blouse reads peach and a grey suit warm khaki, their shading kept
+SUN = np.array([1.0, 0.72, 0.5])
+SUN_MIX = 0.4
+
+
+def sunset_card(rgb):
+    out = sunset_filter(rgb).astype(float)
+    lum = out @ np.array([0.299, 0.587, 0.114])
+    warm = lum[..., None] * SUN / (SUN @ np.array([0.299, 0.587, 0.114]))
+    return np.clip(out * (1 - SUN_MIX) + warm * SUN_MIX, 0, 255).round().astype(np.uint8)
+
+
 def frame(name, col=0, flip=False):
     folder = os.path.join(SCN, 'sprites', 'source' if name == 'odile_doll' else '')   # a build input (round 11)
     im = np.asarray(Image.open(os.path.join(folder, f'{name}.png')).convert('RGBA'))
@@ -48,8 +63,8 @@ def frame(name, col=0, flip=False):
     return cell[:, ::-1] if flip else cell
 
 
-def lay(room, cell, at):
-    """A sprite with its bottom-centre at `at` (960x720 units) onto the 480x270 room."""
+def lay(room, cell, at, grade=sunset_filter):
+    """A sprite with its bottom-centre at `at` (960x720 units) onto the 480x270 room, graded by `grade`."""
     x, y = round(at[0] / 2), round(at[1] * 0.375)
     h, w = cell.shape[:2]
     x0, y0 = x - w // 2, y - h
@@ -57,7 +72,7 @@ def lay(room, cell, at):
         for c in range(w):
             yy, xx = y0 + r, x0 + c
             if 0 <= yy < room.shape[0] and 0 <= xx < room.shape[1] and cell[r, c, 3] > 0:
-                room[yy, xx] = sunset_filter(cell[r, c, :3][None, None])[0, 0]
+                room[yy, xx] = grade(cell[r, c, :3][None, None])[0, 0]
     return room
 
 
@@ -154,7 +169,7 @@ on = over[..., 3] > 0                                                           
 room[y0:y0 + over.shape[0], x0:x0 + over.shape[1]][on] = over[..., :3][on]
 for name, at, kw in (('teo', FS.TEO, {'flip': True}), ('edison_cylinder', FS.CYLINDER, {}),
                      ('odile_doll', FS.ODILE, {}), ('ida_bare', FS.IDA, {})):
-    room = lay(room, frame(name, **kw), at)
+    room = lay(room, frame(name, **kw), at, sunset_card)
 big = np.repeat(np.repeat(room, 4, 0), 4, 1)
 Image.fromarray(big).save(os.path.join(SCN, 'backgrounds', 'win_card.webp'), lossless=True)
 print('win card: the finale\'s last moment -> backgrounds/win_card.webp')

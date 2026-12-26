@@ -7,11 +7,14 @@ from .chase import *  # noqa: F401,F403  (everything the parts before this one d
 KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
 # Beep Beep: he walks off the floor's right edge into the arch (the walk to a death leaves the floor), and the CO
 # steps round from his post (art.py chow_guard, feet at 764, 512) to stand behind him
-ARCH_WALK = [(690, 560), (806, 528)]
-# polish round 3: the walk passed through the CO at his post and he then stepped in on top of Gus; now he steps back
-# to the arch's far post as Gus starts for it (CO_STEPS_ASIDE), and in from there on the alarm, behind him
-CO_STEPS_ASIDE = (912, 514)
-CO_STEPS_IN = (900, 518)
+# polish round 5: Gus ended in the arch with his feet at the top of Ruiz's table (it is painted across the arch's foot),
+# and the CO, stepped aside to the far post and in from there, stood on the table over Ruiz's head. Now nobody leaves
+# the floor: the CO steps off his post to the left, in front of the serving line, as Gus starts for the arch; Gus stops
+# on the open floor in front of its left post (clear of the table's corner at x 782), the arch goes off, and the CO
+# steps in behind him from the left
+ARCH_WALK = [(690, 560), (735, 546)]
+CO_STEPS_ASIDE = (612, 526)
+CO_STEPS_IN = (632, 536)
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
@@ -25,7 +28,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
             [MOVE_OBJ("chow_guard", [CO_STEPS_ASIDE], 0.9, facing="left"), TRAVERSE(ARCH_WALK, from_here=True, facing="right", then=[
                 CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
-                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="left"), sound="cuffs", set_="surrender"), facing="right")])])],
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="right"), sound="cuffs", set_="surrender"), facing="right")])])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), 
              # the sock's line after the bell's (both voiced since batch 7: one hand-built sequence, as chain_all can't
              # move the sock's deeds ahead of a line that reads its flags)
@@ -63,7 +66,7 @@ add(obj("kitchen_door", "Kitchen Door", "A swinging door with a porthole.", 75, 
 ]))
 
 add(obj("dish_cart", "Dish Cart", "A cart of stacked aluminum pie tins.", 209, 300, 122, 197, [
-    I("look", M("A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.")),
+    I("look", M("A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.")),
     I("hand", [M("I slide a pie tin under my shirt. Cold, shiny, and very, very metal. The detector by the door is going to love this."),
                M("Shiny's good. Shiny that can't get past a detector is just a pie tin."), ADD("pie_tin")], [NHAS("pie_tin")]),
     I("hand", M("One's plenty. One might already be one too many.")),
@@ -77,7 +80,7 @@ SPOON_AT = (296, 538)                                   # the spoon's middle, ne
 AT_TABLE = take_spot("take", SPOON_AT, "left")          # his hand on it from the floor's end (shared.py TAKE)
 AT_TANK = (380, 556, "left")    # the back of the floor, level with Tank's end of the table
 add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 511, 328, 201, [
-    I("look", M("A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery."), [NHAS("steel_spoon"), NF("spoon_gone")]),
+    I("look", M("A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewelry."), [NHAS("steel_spoon"), NF("spoon_gone")]),
     I("look", M("A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.")),
     I("hand", [M("I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story."),
                M("And the mortar's done anyway. What that grille wants is a hacksaw, not a spoon."),

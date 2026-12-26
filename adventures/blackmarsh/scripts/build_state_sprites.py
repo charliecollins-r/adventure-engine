@@ -70,7 +70,34 @@ def on_room_grid(room, rgb):
 def raw_of(path):
     if path.endswith('/chow_spoon_before.webp'):
         return spoon_before()
+    if path.endswith('/gate_open_edit.webp'):
+        return gate_open_fixed()
     return np.asarray(Image.open(path).convert('RGB').crop((0, 0) + RAW))   # Gemini's edits are 1377 wide: crop, never resample
+
+# Polish round 5 (Dec 25 2026): the open gate's edit kept the closed gate's bars in the arch above the swung leaf (it
+# read as still barred) and painted the arch's right inner side as a pale streaked panel. One masked Gemini edit of it
+# (backgrounds/edits/gate_open_fix.webp, scripts/prompts/gate_open_fix.txt, $0.067, first try; the masked input
+# sprites/raw/ref_gate_fix_masked.png) repainted those two areas: the empty arch under its stone ring, and the inner
+# side's stone blocks. Only those areas are taken from it (raw 1376x768 polygons, aligned by advkit.edits.merge, no
+# feather), and the result is read on the room's grid below like every edit: whole game pixels.
+GATE_FIX_AREAS = [
+    [(322, 262), (322, 245), (345, 205), (370, 185), (400, 166), (440, 153), (480, 148), (520, 149), (560, 156),
+     (598, 170), (612, 178), (603, 182)],                                              # the arch above the leaf's top rail
+    [(614, 180), (638, 198), (652, 232), (660, 290), (662, 640), (614, 640)],          # the arch's right inner side
+]
+
+
+def gate_open_fixed():
+    from PIL import ImageDraw
+    from advkit import edits
+    orig = np.asarray(Image.open('backgrounds/edits/gate_open_edit.webp').convert('RGB').crop((0, 0) + RAW))
+    fix = np.asarray(Image.open('backgrounds/edits/gate_open_fix.webp').convert('RGB').crop((0, 0) + RAW))
+    m = Image.new('L', RAW, 0)
+    for area in GATE_FIX_AREAS:
+        ImageDraw.Draw(m).polygon(area, fill=255)
+    out, info = edits.merge(orig, fix, np.asarray(m) > 0, feather=0, grow=1)
+    assert info['resid'] < 40, f"gate_open_fix: aligned badly (resid {info['resid']:.1f})"
+    return out
 
 SPOON_BOX = (300, 548, 390, 592)
 def spoon_before():
@@ -142,6 +169,12 @@ for name, (room, edit, (x0, y0, x1, y1)) in EDITS.items():
             top = np.abs(e.astype(int) - base.astype(int)).sum(2) > 90
             top = ndimage.binary_fill_holes(ndimage.binary_dilation(top, iterations=2))
             changed[:WHOLE_ABOVE[name]] = top[:WHOLE_ABOVE[name]]
+        if name == 'gate_open':                  # the repainted arch whole: where its shadowed air is near the bars' dark,
+            from PIL import ImageDraw             # the closed bars showed through faintly (polish round 5)
+            m = Image.new('L', (LOW[0], LOW[1]), 0)
+            for area in GATE_FIX_AREAS:
+                ImageDraw.Draw(m).polygon([to_game(x, y) for x, y in area], fill=255)
+            changed |= ndimage.binary_erosion(np.asarray(m) > 0, iterations=1)
         if name in DILATE:
             changed = ndimage.binary_dilation(changed, iterations=DILATE[name])
         if name in MIN_PIECE:

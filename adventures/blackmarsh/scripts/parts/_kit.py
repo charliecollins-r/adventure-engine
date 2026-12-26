@@ -31,8 +31,19 @@ def held_pose(obj_id, *lines, now=(), late=()):
     once the last is said (its voice, or its reading time), `late` (the thing arriving in his hands) and he gets up.
     in_view=False: the deed rides the last beat, so it follows him if he walks off mid-line."""
     beats = [kit.BEAT(lines[0], *now)] + [kit.BEAT(l, after_voice=True, wait=0.3) for l in lines[1:]]
-    beats.append(kit.BEAT(HIDE(obj_id), dict(STOP_HIDING), *late, after_voice=True, wait=0.2))
+    if obj_id.startswith(("gus_kneel", "gus_crouch")):   # off his knees through the half-rise; what comes to his hands after it
+        rise = {"type": "play_pose", "steps": [{**RISE_POSE["steps"][0], "effects": [HIDE(obj_id)]}]}
+        if late:
+            rise["then"] = list(late)
+        beats.append(kit.BEAT(dict(STOP_HIDING), rise, after_voice=True, wait=0.2))
+    else:
+        beats.append(kit.BEAT(HIDE(obj_id), dict(STOP_HIDING), *late, after_voice=True, wait=0.2))
     return kit.hero_pose(obj_id) + [kit.SEQ(*beats, in_view=False)]
+
+
+# halfway up from a squat or a kneel, hands on the front knee (build_floor.py gus_rise.png), played where he stands as he
+# gets up from every kneel and crouch (polish round 5: he popped from the floor to standing; Follow the Water's ease poses)
+RISE_POSE = {"type": "play_pose", "steps": [{"sprite_set": "rise", "seconds": 0.45}]}
 
 VOICES = json.load(open(os.path.join(HERE, "../audio/voice/voices.json")))   # exact line text -> clip (install_voice.py)
 _KIT_CH = CH

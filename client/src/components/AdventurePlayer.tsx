@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, bandBoxes, chooseEdge, slideAside, zoomBox, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -39,7 +39,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
-import { captionDue, captionReadingMs, watchCaption } from '../captionTime';
+import { captionDue, captionReadingMs, watchCaption, endCardDue, watchEndCard } from '../captionTime';
 import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
@@ -118,8 +118,6 @@ function freshEngine(adventure: Adventure, password?: Password | null): Adventur
   return e;
 }
 
-/** How long the end screen waits after the last line's voice has ended (the game ends a beat after it anyway). */
-const END_AFTER_VOICE_MS = 700;
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -3016,11 +3014,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const v = voiceRef.current;
     const voiceOn = () => { const a = voiceRef.current; return !!a && !a.paused && !a.ended; };
     if (!fullscreen || (lines.length === 0 && !(v && !v.paused))) { setEndShown(endSig); return; }
-    const t0 = performance.now();
-    // a voiced last line already heard to its end needs no reading time: the card follows its voice by about a second
-    // (Blackmarsh's marsh, owner, Dec 24 2026: "such a long pause after gus stops speaking at the end")
-    const heard = !voiceOn() && voiceDoneKey.current !== '' && voiceDoneKey.current === lines.join('\n');
-    const readMs = heard ? END_AFTER_VOICE_MS : Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
+    // a voiced last line, heard to its end or still sounding, needs no reading time: the card follows its voice by
+    // about a second (Blackmarsh's marsh, owner, Dec 24 2026: "such a long pause after gus stops speaking at the
+    // end"; Follow the Water's falls, polish round 6: 4 s of empty ledge after she went over on her last words)
+    const key = lines.join('\n');
+    const heard = !voiceOn() && voiceDoneKey.current !== '' && voiceDoneKey.current === key;
+    const voicedNow = voiceOn() && v?.dataset.lineKey === key;
+    const watch = watchEndCard(performance.now(), lines.join(' ').length, voicedNow, heard);
     let done = false;
     const reveal = () => {
       if (done) return;
@@ -3035,8 +3035,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       e.preventDefault(); e.stopPropagation(); reveal();
     };
     const poll = window.setInterval(() => {
-      const t = performance.now() - t0;
-      if ((t >= readMs && !voiceOn()) || t > 25000) reveal();
+      if (endCardDue(watch, performance.now(), voiceOn())) reveal();
     }, 200);
     window.addEventListener('pointerdown', onInput, true);
     window.addEventListener('keydown', onInput, true);
@@ -4200,7 +4199,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   lineSideRef.current = lineSide;
   const linesTop = lineSide.top;
   // chosen once per line too: the hero walking mid-line never sends the panel back and forth
-  const asideNow = lineBoxes && heroSeen ? slideAside(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
+  // with a portrait the words keep at least a quarter of the picture's width beside it (slideAsidePortrait)
+  const asideNow = lineBoxes && heroSeen ? (linePortrait ? slideAsidePortrait : slideAside)(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
   const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
   lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
   // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps

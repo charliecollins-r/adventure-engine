@@ -476,8 +476,7 @@
                 "seconds": 4.4,
                 "delay": 0.4
               },
-              "until": 4.3,
-              "fade": 0.9
+              "fade": 0
             },
             {
               "file": "sprites/intro_sea_band_lit.png",
@@ -771,8 +770,8 @@
         {
           "kind": "drift",
           "region": {
-            "x": 190,
-            "y": 393,
+            "x": 172,
+            "y": 390,
             "width": 30,
             "height": 62
           },
@@ -803,8 +802,8 @@
         {
           "kind": "sparks",
           "region": {
-            "x": 194,
-            "y": 451,
+            "x": 176,
+            "y": 448,
             "width": 20,
             "height": 6
           },
@@ -1526,6 +1525,7 @@
         "w_shelf",
         "book",
         "weight_tube",
+        "book_gap",
         "tube_shut",
         "tube_open",
         "twine",
@@ -1539,7 +1539,7 @@
         "crate_moth"
       ],
       "character": {
-        "x": 480,
+        "x": 388,
         "y": 652,
         "facing": "down",
         "sprite_set": "idle"
@@ -2060,7 +2060,7 @@
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 372,
+        "x": 452,
         "y": 700,
         "facing": "down",
         "sprite_set": "idle"
@@ -4330,8 +4330,8 @@
         }
       ],
       "walk_to": {
-        "x": 352,
-        "y": 636,
+        "x": 360,
+        "y": 616,
         "facing": "left"
       },
       "look_range": 60
@@ -5928,7 +5928,7 @@
         "y": 640,
         "facing": "up"
       },
-      "look_range": 150
+      "look_range": 60
     },
     {
       "id": "shelf",
@@ -7340,8 +7340,8 @@
                   "path": [
                     [470, 676]
                   ],
-                  "seconds": 1.0,
                   "sprite_set": "walk",
+                  "from_here": true,
                   "then": [
                     {
                       "type": "set_character",
@@ -7625,10 +7625,11 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 652]
+                        [388, 652]
                       ],
-                      "seconds": 1.2,
+                      "seconds": 1.9,
                       "sprite_set": "walk",
+                      "from_here": true,
                       "facing": "left",
                       "then": [
                         {
@@ -7880,8 +7881,8 @@
       "name": "Kipper warming",
       "description": "Kipper warming.",
       "position": {
-        "x": 204,
-        "y": 459
+        "x": 186,
+        "y": 456
       },
       "size": {
         "width": 10,
@@ -7892,9 +7893,9 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/prop_kipper.png",
-        "frame_width": 12,
-        "frame_height": 11,
+        "file": "sprites/prop_kipper_flat.png",
+        "frame_width": 14,
+        "frame_height": 5,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9430,78 +9431,7 @@
                     {
                       "type": "play_pose",
                       "facing": "left",
-                      "then": [
-                        {
-                          "type": "play_cutscene",
-                          "cutscene": "lamp_lit",
-                          "then": [
-                            {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "The Light at Halfmoon Ledge",
-                              "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
-                              "image": "backgrounds/ending.webp",
-                              "celebrate": false,
-                              "epilogue": [
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_is",
-                                      "flag": "schooner_4",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
-                                  "voice": "audio/voice/amos_288.mp3"
-                                },
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_is",
-                                      "flag": "schooner_3",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "schooner_4",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "She'd come near enough that I'd heard her bell as she went about.",
-                                  "voice": "audio/voice/amos_289.mp3"
-                                },
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "schooner_3",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "Her crew never knew how near they'd come.",
-                                  "voice": "audio/voice/amos_290.mp3"
-                                },
-                                {
-                                  "text": "Commodore had been back on the wick box since midnight.",
-                                  "voice": "audio/voice/amos_291.mp3"
-                                },
-                                {
-                                  "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
-                                  "voice": "audio/voice/amos_292.mp3"
-                                },
-                                {
-                                  "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
-                                  "voice": "audio/voice/win_narr.mp3",
-                                  "narrator": true
-                                }
-                              ],
-                              "voice_parts": true,
-                              "voice": "audio/voice/win.mp3",
-                              "sound": "audio/win.mp3"
-                            }
-                          ]
-                        }
-                      ],
+                      "then": [],
                       "steps": [
                         {
                           "sprite_set": "strike",
@@ -9532,8 +9462,8 @@
                           ]
                         },
                         {
-                          "sprite_set": "idle",
-                          "seconds": 2.4,
+                          "sprite_set": "watch_lit",
+                          "seconds": 3.4,
                           "effects": [
                             {
                               "type": "set_flag",
@@ -9570,7 +9500,7 @@
                                   "path": [
                                     [97.0, 346.3]
                                   ],
-                                  "seconds": 2.4
+                                  "seconds": 3.4
                                 }
                               ],
                               "else": [
@@ -9594,7 +9524,7 @@
                                       "path": [
                                         [99.0, 320.7]
                                       ],
-                                      "seconds": 2.4
+                                      "seconds": 3.4
                                     }
                                   ],
                                   "else": [
@@ -9608,7 +9538,96 @@
                                       "path": [
                                         [100.0, 307.3]
                                       ],
-                                      "seconds": 2.4
+                                      "seconds": 3.4
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "watch_lit",
+                          "seconds": 0.5,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 0.4,
+                              "hold": 0.2,
+                              "fade_back": 0.3
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "play_cutscene",
+                                  "cutscene": "lamp_lit",
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "win",
+                                      "title": "The Light at Halfmoon Ledge",
+                                      "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
+                                      "image": "backgrounds/ending.webp",
+                                      "celebrate": false,
+                                      "epilogue": [
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "schooner_4",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
+                                          "voice": "audio/voice/amos_288.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "schooner_3",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "schooner_4",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "She'd come near enough that I'd heard her bell as she went about.",
+                                          "voice": "audio/voice/amos_289.mp3"
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "schooner_3",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "Her crew never knew how near they'd come.",
+                                          "voice": "audio/voice/amos_290.mp3"
+                                        },
+                                        {
+                                          "text": "Commodore had been back on the wick box since midnight.",
+                                          "voice": "audio/voice/amos_291.mp3"
+                                        },
+                                        {
+                                          "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
+                                          "voice": "audio/voice/amos_292.mp3"
+                                        },
+                                        {
+                                          "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                          "voice": "audio/voice/win_narr.mp3",
+                                          "narrator": true
+                                        }
+                                      ],
+                                      "voice_parts": true,
+                                      "voice": "audio/voice/win.mp3",
+                                      "sound": "audio/win.mp3"
                                     }
                                   ]
                                 }
@@ -9948,7 +9967,7 @@
         "y": 676,
         "facing": "up"
       },
-      "look_range": 60
+      "look_range": 24
     },
     {
       "id": "sea_window",
@@ -10384,10 +10403,11 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 652]
+                        [388, 652]
                       ],
-                      "seconds": 1.2,
+                      "seconds": 1.9,
                       "sprite_set": "walk",
+                      "from_here": true,
                       "facing": "left",
                       "then": [
                         {
@@ -10565,78 +10585,7 @@
                         {
                           "type": "play_pose",
                           "facing": "left",
-                          "then": [
-                            {
-                              "type": "play_cutscene",
-                              "cutscene": "lamp_lit",
-                              "then": [
-                                {
-                                  "type": "game_over",
-                                  "result": "win",
-                                  "title": "The Light at Halfmoon Ledge",
-                                  "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
-                                  "image": "backgrounds/ending.webp",
-                                  "celebrate": false,
-                                  "epilogue": [
-                                    {
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "schooner_4",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
-                                      "voice": "audio/voice/amos_288.mp3"
-                                    },
-                                    {
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "schooner_3",
-                                          "value": "true"
-                                        },
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "schooner_4",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "text": "She'd come near enough that I'd heard her bell as she went about.",
-                                      "voice": "audio/voice/amos_289.mp3"
-                                    },
-                                    {
-                                      "when": [
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "schooner_3",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "text": "Her crew never knew how near they'd come.",
-                                      "voice": "audio/voice/amos_290.mp3"
-                                    },
-                                    {
-                                      "text": "Commodore had been back on the wick box since midnight.",
-                                      "voice": "audio/voice/amos_291.mp3"
-                                    },
-                                    {
-                                      "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
-                                      "voice": "audio/voice/amos_292.mp3"
-                                    },
-                                    {
-                                      "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
-                                      "voice": "audio/voice/win_narr.mp3",
-                                      "narrator": true
-                                    }
-                                  ],
-                                  "voice_parts": true,
-                                  "voice": "audio/voice/win.mp3",
-                                  "sound": "audio/win.mp3"
-                                }
-                              ]
-                            }
-                          ],
+                          "then": [],
                           "steps": [
                             {
                               "sprite_set": "wind",
@@ -10644,8 +10593,8 @@
                               "sound": "audio/clock_wind.mp3"
                             },
                             {
-                              "sprite_set": "idle",
-                              "seconds": 2.4,
+                              "sprite_set": "watch_lit",
+                              "seconds": 3.4,
                               "effects": [
                                 {
                                   "type": "set_flag",
@@ -10692,7 +10641,7 @@
                                       "path": [
                                         [97.0, 346.3]
                                       ],
-                                      "seconds": 2.4
+                                      "seconds": 3.4
                                     }
                                   ],
                                   "else": [
@@ -10716,7 +10665,7 @@
                                           "path": [
                                             [99.0, 320.7]
                                           ],
-                                          "seconds": 2.4
+                                          "seconds": 3.4
                                         }
                                       ],
                                       "else": [
@@ -10730,7 +10679,96 @@
                                           "path": [
                                             [100.0, 307.3]
                                           ],
-                                          "seconds": 2.4
+                                          "seconds": 3.4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "watch_lit",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "fade_to_black",
+                                  "seconds": 0.4,
+                                  "hold": 0.2,
+                                  "fade_back": 0.3
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.5,
+                                  "effects": [
+                                    {
+                                      "type": "play_cutscene",
+                                      "cutscene": "lamp_lit",
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "win",
+                                          "title": "The Light at Halfmoon Ledge",
+                                          "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
+                                          "image": "backgrounds/ending.webp",
+                                          "celebrate": false,
+                                          "epilogue": [
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "schooner_4",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
+                                              "voice": "audio/voice/amos_288.mp3"
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_is",
+                                                  "flag": "schooner_3",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "schooner_4",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "She'd come near enough that I'd heard her bell as she went about.",
+                                              "voice": "audio/voice/amos_289.mp3"
+                                            },
+                                            {
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "schooner_3",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "text": "Her crew never knew how near they'd come.",
+                                              "voice": "audio/voice/amos_290.mp3"
+                                            },
+                                            {
+                                              "text": "Commodore had been back on the wick box since midnight.",
+                                              "voice": "audio/voice/amos_291.mp3"
+                                            },
+                                            {
+                                              "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
+                                              "voice": "audio/voice/amos_292.mp3"
+                                            },
+                                            {
+                                              "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                              "voice": "audio/voice/win_narr.mp3",
+                                              "narrator": true
+                                            }
+                                          ],
+                                          "voice_parts": true,
+                                          "voice": "audio/voice/win.mp3",
+                                          "sound": "audio/win.mp3"
                                         }
                                       ]
                                     }
@@ -10753,7 +10791,7 @@
                   "steps": [
                     {
                       "sprite_set": "wind",
-                      "seconds": 6.1,
+                      "seconds": 3.0,
                       "sound": "audio/clock_wind.mp3"
                     }
                   ],
@@ -10768,14 +10806,13 @@
                       "type": "add_score",
                       "id": "wound",
                       "points": 1
+                    },
+                    {
+                      "type": "message",
+                      "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+                      "voice": "audio/voice/amos_310.mp3"
                     }
-                  ],
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
-                  "voice": "audio/voice/amos_310.mp3"
+                  ]
                 }
               ]
             }
@@ -11673,34 +11710,50 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 372,
-                        "y": 700
+                        "x": 400,
+                        "y": 698
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
-                      "facing": "down"
+                      "facing": "right"
                     },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "been_up",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [452, 700]
                       ],
+                      "seconds": 0.9,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
                       "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "been_up",
-                          "value": "true"
+                          "type": "set_character",
+                          "facing": "down"
                         },
                         {
-                          "type": "message",
-                          "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
-                          "voice": "audio/voice/amos_258.mp3"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "been_up",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "been_up",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
+                              "voice": "audio/voice/amos_258.mp3"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -11789,7 +11842,7 @@
                       "type": "set_view",
                       "view": "room",
                       "at": {
-                        "x": 762,
+                        "x": 750,
                         "y": 683
                       },
                       "walk_in": false
@@ -12047,6 +12100,9 @@
                   "sprite_set": "book_open",
                   "seconds": 0.7
                 }
+              ],
+              "also": [
+                "book_gap"
               ]
             },
             {
@@ -12081,6 +12137,9 @@
               "type": "play_pose",
               "facing": "right",
               "ends_with_line": true,
+              "also": [
+                "book_gap"
+              ],
               "steps": [
                 {
                   "sprite_set": "book_open",
@@ -12103,7 +12162,19 @@
                 },
                 {
                   "sprite_set": "book_shut",
-                  "seconds": 4.3
+                  "seconds": 1.2
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 2.1
                 }
               ]
             },
@@ -12293,7 +12364,7 @@
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.8,
+                  "seconds": 7.6,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -12307,7 +12378,8 @@
                   ]
                 }
               ],
-              "facing": "right"
+              "facing": "right",
+              "ends_with_line": true
             },
             {
               "type": "message",
@@ -12414,6 +12486,43 @@
         "facing": "right"
       },
       "look_range": 150
+    },
+    {
+      "id": "book_gap",
+      "name": "The gap on the shelf",
+      "description": "The gap on the shelf.",
+      "position": {
+        "x": 404,
+        "y": 475
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_book_gap.png",
+        "frame_width": 16,
+        "frame_height": 21,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "tube_shut",
@@ -14686,7 +14795,7 @@
         "frame_height": 22,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2.38,
+        "frame_rate": 1.61,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14723,7 +14832,7 @@
         "frame_height": 17,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2.38,
+        "frame_rate": 1.61,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14760,7 +14869,7 @@
         "frame_height": 12,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2.38,
+        "frame_rate": 1.61,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -15795,6 +15904,18 @@
         ],
         "talk": "talk",
         "walk": "walk"
+      },
+      "watch_lit": {
+        "file": "sprites/keeper_watch_lit.png",
+        "frame_width": 64,
+        "frame_height": 118,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
       }
     },
     "frame_width": 64,

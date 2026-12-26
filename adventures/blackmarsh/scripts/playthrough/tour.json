@@ -3245,14 +3245,14 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 3000,
+  "wait": 1200,
   "expect": {
    "frames": {
     "preacher_yard": [
-     7,
-     8
+     0
     ]
-   }
+   },
+   "sprite_set": "palm"
   },
   "clicks": true
  },

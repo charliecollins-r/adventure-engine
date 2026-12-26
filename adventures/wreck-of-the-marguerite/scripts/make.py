@@ -350,9 +350,9 @@ TOUR = [
          clicks=True, wait=3000, expect={'visible': ['lashings_slack']}),
     dict(name='after-corbett-line', at=('before', 'Up the shot line'), go='stern', steps=[I('corbett_line', 'look')],
          wait=2500),
-    # polish round 2: "I lift my glove" is both gloves raised (her reach), not a level point at his chest
+    # polish round 2: "I lift my glove" is a raised glove, not a level point at his chest (round 4: one glove, glove_up)
     dict(name='react-sully-glove', at=('before', 'Up the shot line'), go='stern', clicks=True,
-         steps=[I('sully_point', 'talk')], wait=900, expect={'sprite_set': 'reach'}),
+         steps=[I('sully_point', 'talk')], wait=900, expect={'sprite_set': 'glove_up'}),
     # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
     # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)

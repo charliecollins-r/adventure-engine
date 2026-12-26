@@ -125,6 +125,11 @@ hand_out = torch.copy()
 hand_out[:25, 62:] = 0                           # the flame and the stick out of her fist, above it
 hand_out[31:40, 61:] = 0                         # ... and the stick's end below it
 kneel = frames('nell_kneel_r')[0]
+# her front fist on the kneel (polish round 5: measured, since the kneel is read at its own step; it was (61, 47) on
+# the old 64x61 frame): the reaching fingertips' column less three, six rows above where they touch down
+_kal = kneel[kneel.shape[0] // 2:, :, 3] > 0
+_ktip = int(np.nonzero(_kal.any(0))[0].max())
+KNEEL_FIST = (_ktip - 1, kneel.shape[0] // 2 + int(np.nonzero(_kal[:, _ktip])[0].max()) - 5)
 reach = S.mirror(frames('nell_reach_high_l')[0])
 
 
@@ -256,7 +261,7 @@ def kneel_with(cell, thing):
     H, W = cell.shape[:2]
     out = np.zeros((H, W + 2 * pad, 4), np.uint8)
     out[:, pad:pad + W] = cell
-    hx, hy = pad + 61, 47                             # her front fist, on the kneel's reaching hand
+    hx, hy = pad + KNEEL_FIST[0], KNEEL_FIST[1]     # her front fist, on the kneel's reaching hand
     if thing == 'torch':
         piece = torch[:25, 62:]                       # the flame and the stick above her fist on the torch pose
         ys, xs = np.nonzero(piece[..., 3])
@@ -282,6 +287,10 @@ def kneel_with(cell, thing):
     elif thing == 'bamboo':                           # round 23: the green bamboo tube, dipped from her fist into the
         # water ahead (the panel: "I fill the bamboo" with an empty hand); open end down, a pale node band near the top
         greens = [(54, 92, 30), (84, 126, 46), (124, 160, 70), (30, 52, 18)]
+        # polish round 5 (the Polish Lead: the tube stood beside her fingertips): the coarser kneel holds its hand off
+        # the ground, so the tube is gripped in it, four pixels back and four down from the fist point the others use
+        # (its fingers over the tube's near side)
+        hx, hy = hx - 4, hy + 4
         for i in range(-5, 11):                       # down and forward from the fist, four pixels wide
             x, y = hx - 1 + (i + 5) // 4, hy + i
             for dx, c in ((-1, greens[3]), (0, greens[1]), (1, greens[2]), (2, greens[1]), (3, greens[3])):
@@ -656,6 +665,16 @@ for _j, _row in enumerate(TORT_CELLS):
         if _ch != '.':
             _t[_j, _i] = (*TORT[_ch], 255)
 save([_t], 'tortilla_toss', 0)
+
+# polish round 6 (the Polish Lead: "I pitch a stone…" was told, not shown): the pebble she throws at the reservoir,
+# a chip of the old wall's grey stone, lit on its top, that arcs from her hand to the far lilies
+_PEB = {'d': (40, 38, 36), 'm': (150, 146, 132), 'l': (214, 208, 188)}
+_peb = np.zeros((4, 5, 4), np.uint8)
+for _j, _row in enumerate(['.lll.', 'dllmd', 'dmmmd', '.ddd.']):
+    for _i, _ch in enumerate(_row):
+        if _ch != '.':
+            _peb[_j, _i] = (*_PEB[_ch], 255)
+save([_peb], 'thrown_pebble', 0)
 
 # the boatman on the launch (100 x 45): he leans out a row and back, a look along the bar
 f = frames('launch_look')

@@ -49,10 +49,11 @@
       }
     ],
     "wait": 2500,
-    "capture": "on_expect",
     "expect": {
       "line": "NOTICE"
-    }
+    },
+    "clicks": true,
+    "note": "polish round 6: looked at from 60 he stops right of the reading lamp, its chimney clear of his cap"
   },
   {
     "name": "key-found",
@@ -870,10 +871,16 @@
         "verb": "move"
       }
     ],
-    "wait": 3000,
+    "wait": 4500,
     "expect": {
-      "line": "watch room"
-    }
+      "line": "watch room",
+      "hero_near": [
+        388,
+        652,
+        24
+      ]
+    },
+    "note": "polish round 6: he arrives left of the oil can his first line names, the can beside him"
   },
   {
     "name": "watch-room-barometer",
@@ -1369,9 +1376,12 @@
     "wait": 1800,
     "expect": {
       "line": "thumb it",
-      "sprite_set": "book_open"
+      "sprite_set": "book_open",
+      "visible": [
+        "book_gap"
+      ]
     },
-    "note": "the green book in his hands for the whole line (his book set), round 19",
+    "note": "the green book in his hands for the whole line (his book set), round 19; polish round 6: the shelf shows the gap the book left while he holds it (book_gap)",
     "clicks": true
   },
   {
@@ -1865,7 +1875,8 @@
         "verb": "move"
       }
     ],
-    "wait": 2600
+    "wait": 3600,
+    "note": "polish round 6: he comes up at the hatch and steps off it as the dip lifts; shot once the picture is up"
   },
   {
     "name": "lamp-room-arrive",
@@ -2026,8 +2037,14 @@
     ],
     "wait": 5000,
     "expect": {
-      "line": "lamp room"
-    }
+      "line": "lamp room",
+      "hero_near": [
+        452,
+        700,
+        24
+      ]
+    },
+    "note": "polish round 6: off the hatch past its right corner, his legs on plain boards, not over the glow"
   },
   {
     "name": "lamp-look",

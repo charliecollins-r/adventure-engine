@@ -53,3 +53,39 @@ export function captionDue(w: CaptionWatch, now: number, sounding: boolean): boo
   }
   return now - w.shownAt >= captionReadingMs(w.chars);
 }
+
+/**
+ * When the end card follows the game's last line (full-screen play). The card never dims the last words: an unvoiced
+ * line keeps its reading time (`endReadingMs`); a voiced one, heard to its end or still sounding when the game ends,
+ * gets a beat after its voice (`END_AFTER_VOICE_MS`), not its reading time on top: a death that carries the hero out
+ * of the frame on her last words (over the falls, under the river) used to leave the empty room on screen for 4 s
+ * (Follow the Water, polish round 6). 25 s at most, whatever the clip does.
+ */
+export const END_AFTER_VOICE_MS = 700;
+export const END_MAX_MS = 25000;
+export function endReadingMs(chars: number): number {
+  return Math.min(9000, Math.max(2200, chars * 55));
+}
+
+export interface EndCardWatch {
+  startedAt: number;
+  chars: number;
+  /** The line on screen is voiced: its clip was heard to its end already, or is the one sounding now. */
+  voiced: boolean;
+  endedAt: number | null;
+}
+
+export function watchEndCard(now: number, chars: number, voiced: boolean, heardAlready: boolean): EndCardWatch {
+  return { startedAt: now, chars, voiced: voiced || heardAlready, endedAt: heardAlready ? now : null };
+}
+
+/** Is it time for the end card? `sounding`: the voice is playing now. Poll it every 200 ms or so. */
+export function endCardDue(w: EndCardWatch, now: number, sounding: boolean): boolean {
+  if (now - w.startedAt > END_MAX_MS) return true;
+  if (sounding) { w.endedAt = null; return false; }
+  if (w.voiced) {
+    if (w.endedAt === null) w.endedAt = now;
+    return now - w.endedAt >= END_AFTER_VOICE_MS;
+  }
+  return now - w.startedAt >= endReadingMs(w.chars);
+}

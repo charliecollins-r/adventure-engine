@@ -653,3 +653,21 @@ class HeadFacingTest(unittest.TestCase):
         cells = [self.figure(True), self.figure(False)]
         self.assertEqual(S.check_sheet_facing(cells, 'right'), [(1, 'left')])
         self.assertEqual(S.check_sheet_facing(cells[:1], 'right'), [])
+
+
+def test_no_key_blue_takes_the_darkest_neighbour():
+    import numpy as np
+    from advkit import sprites as S
+    c = np.zeros((3, 3, 4), np.uint8)
+    c[..., 3] = 255
+    c[..., :3] = (90, 80, 70)
+    c[0, 0, :3] = (30, 28, 26)              # the outline: darkest neighbour
+    c[1, 1, :3] = (0, 0, 71)                # key blue
+    c[2, 2, 3] = 0                          # transparent: never chosen, never changed
+    c[2, 2, :3] = (0, 0, 200)
+    out = S.no_key_blue(c)
+    assert tuple(out[1, 1, :3]) == (30, 28, 26)
+    assert tuple(out[2, 2, :3]) == (0, 0, 200) and out[2, 2, 3] == 0
+    assert (out[..., 3] == c[..., 3]).all()
+    mask = np.ones((3, 3), bool); mask[1, 1] = False
+    assert (out[mask] == c[mask]).all()

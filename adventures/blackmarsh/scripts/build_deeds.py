@@ -259,20 +259,29 @@ def saw_up():
     S.save_sheet([out[0], out[1], out[0], out[1]], "sprites/gus_saw_up.png", frame_rate=4, scale=2.0, loop=False)
 
 
-def valve_chain(length=103):
-    """A hanging loop of chain, two strands, links alternating face-on and edge-on, 5 x `length` game pixels."""
+def _chain(length, t=0):
+    """The chain's links moved `t` pixels down its length (two strands; the near one t, the far one -t: hauled down
+    one side of the wheel, it runs up the other)."""
     c = np.zeros((length, 5, 4), np.uint8)
     dark, mid, hi = (14, 12, 16, 255), (40, 36, 38, 255), (70, 62, 58, 255)   # in the tunnel's dark (the lint: the room reads 24 of 255)
     for x0 in (0, 3):
         for y in range(length):
-            k = (y + (2 if x0 else 0)) % 4
+            k = (y + (2 if x0 else 0) + (t if x0 else -t)) % 4
             if k in (0, 1):            # a face-on link: a ring
                 c[y, x0] = dark
                 c[y, x0 + 1] = hi if k == 0 else mid
             else:                      # an edge-on link: one pixel
                 c[y, x0] = mid if k == 2 else dark
                 c[y, x0 + 1] = dark
-    S.save_sheet([c], "sprites/valve_chain.png", scale=2.0)
+    return c
+
+
+def valve_chain(length=111):   # polish round 5: 8 links longer, down through his open hand and fist (was 103)
+    """A hanging loop of chain, two strands, links alternating face-on and edge-on, 5 x `length` game pixels; and
+    valve_chain_pull.png, the same chain hauled (polish round 5: "the chain never moves"): its links running a pixel a
+    frame, the near strand down and the far strand up, shown in its place while he hauls."""
+    S.save_sheet([_chain(length)], "sprites/valve_chain.png", scale=2.0)
+    S.save_sheet([_chain(length, -t) for t in range(1, 5)], "sprites/valve_chain_pull.png", frame_rate=8, scale=2.0)
 
 
 # the wheel on the chase's painting, game pixels: the crop box and the side-on rim's centre and half-axes
@@ -316,7 +325,71 @@ def valve_turn(frames=8):
     S.save_sheet(out, "sprites/valve_turn.png", frame_rate=8, scale=2.0)
 
 
+HOOK_FIST = (52, 34)     # gus_hook.png frame 0: his raised fist's top (parts/yard.py _THREAD), game px
+SOCK_KNOT = (4, 3)       # sock_on_roof.png: the knot, top-left of the lying sock
+
+
+def _feet(f):
+    """(the middle of his feet, his lowest row) in a frame."""
+    al = f[..., 3] > 0
+    ys = np.nonzero(al.any(axis=1))[0]
+    xs = np.nonzero(al[ys.max() - 5:ys.max() + 1].any(axis=0))[0]
+    return (xs.min() + xs.max()) // 2, ys.max()
+
+
+def _up_fist(f):
+    """take_up's lowered closed fist (frame 1), as parts/shared.py _fist_up finds it: right of his crown."""
+    a = f[..., 3] > 40
+    top = next(y for y in range(a.shape[0]) if a[y].any())
+    head = max(np.nonzero(a[y])[0].max() for y in range(top, top + 3))
+    fist = [y for y in range(top, top + 30) if np.nonzero(a[y])[0].max() > head + 8][:8]
+    return int(np.median([np.nonzero(a[y])[0].max() for y in fist])) - 3, int(round(sum(fist) / len(fist)))
+
+
+def hook_sock():
+    """gus_hook_sock.png (polish round 5: "the sock vanishes instead of dropping into his hands"): the sock caught in
+    his raised fist (gus_hook's frame 0, its loose line taken off right of the forearm, the roof's sock sprite hung by
+    its knot from the fist), then his arm brought down with it (take_up's lowered fist, from behind, the sock in it),
+    feet where gus_hook's stand, one frame size."""
+    hook = frames("gus_hook", 2)[0]
+    up = frames("gus_take_up", 2)[1]
+    sock = np.array(Image.open("sprites/sock_on_roof.png").convert("RGBA"))
+    # the loose line Gemini drew from the fist down his right side: one or two dark pixels a row, right of the forearm
+    for y in range(HOOK_FIST[1] + 6, hook.shape[0]):
+        row = np.nonzero(hook[y, :, 3])[0]
+        if len(row):
+            runs = np.split(row, np.nonzero(np.diff(row) > 1)[0] + 1)
+            if len(runs) > 1 and len(runs[-1]) <= 2 and runs[-1][0] > HOOK_FIST[0] - 4:
+                hook[y, runs[-1]] = 0
+    from scipy import ndimage
+    lab, _ = ndimage.label(hook[..., 3] > 0)              # what is left of the line: specks off the figure
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if (lab[sl] == i).sum() < 40:
+            hook[lab == i] = 0
+    fx, fy = _feet(hook)
+    ux, uy = _feet(up)
+    W = 2 * (max(fx, hook.shape[1] - fx, ux, up.shape[1] - ux) + sock.shape[1])
+    H = max(hook.shape[0], up.shape[0])
+    out = []
+    for f, (px, py), (hx, hy) in ((hook, (fx, fy), (HOOK_FIST[0], HOOK_FIST[1] + 3)), (up, (ux, uy), _up_fist(up))):
+        cell = np.zeros((H, W, 4), np.uint8)
+        x0, y0 = W // 2 - px, H - 1 - py
+        cell[y0:y0 + f.shape[0], x0:x0 + f.shape[1]] = f
+        sx, sy = x0 + hx - SOCK_KNOT[0], y0 + hy - SOCK_KNOT[1]
+        m = sock[..., 3] > 0
+        reg = cell[sy:sy + sock.shape[0], sx:sx + sock.shape[1]]
+        reg[m] = sock[m]
+        # the fist over the knot: his own pixels within 3 of the fist's point drawn again on top
+        k = f[max(0, hy - 3):hy + 3, max(0, hx - 3):hx + 4]
+        km = k[..., 3] > 0
+        cell[y0 + max(0, hy - 3):y0 + hy + 3, x0 + max(0, hx - 3):x0 + hx + 4][km] = k[km]
+        out.append(cell)
+    S.save_sheet(out, "sprites/gus_hook_sock.png", frame_rate=1, scale=2.0, loop=False)
+    return W, H
+
+
 def main():
+    print("gus_hook_sock %d x %d" % hook_sock())
     (push, pull, bare), anchor = grille_saw()
     S.save_sheet([push, pull, push, pull], "sprites/gus_saw.png", frame_rate=4, scale=2.0)
     print(f"gus_saw 4 x {push.shape[1]}x{push.shape[0]} at ({anchor[0]}, {anchor[1]})")

@@ -1,6 +1,6 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, backgrounds/edits/, sprites/raw/ before Dec 19 2026; a redrawn one kept beside it as <name>_original) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 2.786,
+  "total_usd_est": 2.92,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
@@ -476,6 +476,29 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "Gus working something in both hands, facing us (polish round 4: the craft pose's code-drawn fists read as flat blocks); six figures came back, the two front-facing working ones used (build_work.py), first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_floor_raw.png",
+      "prompt": "scripts/prompts/gus_v2_floor.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_back_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus side-on at the floor (polish round 5: the drain and the door's gap played a generic crouch with nothing in his hand): a squat reaching to the floor, the squat holding the hair clump, the squat sliding the form, and the half-rise; build_floor.py, first try"
+    },
+    {
+      "out": "backgrounds/edits/gate_open_fix.webp",
+      "prompt": "scripts/prompts/gate_open_fix.txt",
+      "refs": [
+        "sprites/raw/ref_gate_fix_masked.png",
+        "backgrounds/raw/chase_raw.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the open gate's edit with two magenta areas repainted (polish round 5: the closed bars ghosted in the arch above the swung leaf, the right jamb a pale streaked smear): the empty arch and its inner stone side, merged in those areas only by build_state_sprites.py gate_open_fixed(), first try"
     }
   ]
 }

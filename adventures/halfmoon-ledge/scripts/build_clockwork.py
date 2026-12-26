@@ -15,6 +15,8 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
                                 on the far post, copied pixel for pixel)
   sprites/prop_lantern_hook_lit.png the same hook caught in the lit lamp's light (warmed, its outline kept)
   sprites/prop_twine.png        a hank of tarred twine on a nail over the chimney crate
+  sprites/prop_book_gap.png     the watch room shelf's dark back where the green Instructions stand, shown while
+                                he holds them (polish round 6)
   sprites/prop_shelf_books.png  the keeper's room shelf's painted green book recoloured to the other spines' brown (the
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
@@ -46,6 +48,15 @@ while os.path.dirname(d) != d and not os.path.isdir(os.path.join(d, 'tools', 'ad
     d = os.path.dirname(d)
 sys.path.insert(0, os.path.join(d, 'tools'))
 from advkit import sprites as S
+# polish round 5: every keeper sheet drawn here is saved free of the key's own blue (advkit.sprites.no_key_blue): a prop
+# pasted into his hands (the kipper, the can) can bring a keyed edge of its own
+_save_sheet = S.save_sheet
+def _clean_keeper_sheet(cells, out, *a, **kw):
+    if os.path.basename(out).startswith('keeper_'):
+        nested = len(cells) and isinstance(cells[0], (list, tuple))
+        cells = [[S.no_key_blue(c) for c in r] for r in cells] if nested else [S.no_key_blue(c) for c in cells]
+    return _save_sheet(cells, out, *a, **kw)
+S.save_sheet = _clean_keeper_sheet
 os.chdir(SCN)
 
 def low(name):
@@ -68,6 +79,9 @@ PIX = {
     'g': (20, 49, 29), 'G': (42, 70, 48), 'E': (72, 100, 78),        # the green Instructions
     'l': (196, 186, 160), 'L': (150, 140, 116),                      # page edges, a pale cloth spine
     'v': (19, 48, 20), 'V': (31, 62, 31), 'W': (80, 114, 53), 'Z': (112, 138, 77),   # the shelf's Instructions, as painted
+    'q': (124, 116, 102),                                            # a row of print on the book's cream page
+    'F': (209, 147, 132), 'f': (184, 121, 104), 'e': (108, 49, 35),  # his hand: lit knuckles, skin, the shaded heel
+    'z': (240, 206, 110), 'X': (204, 156, 58), 'x': (126, 88, 28),   # the brass key: lit, brass, dark brass
 }
 def pix(rows):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
@@ -336,6 +350,39 @@ save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 # ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
 CASE_BOX = [117, 150, 216, 220]                 # the low oak bookcase under the window: its top board to its plinth's foot
 BOOK_BOX = [196, 158, 208, 177]                 # the green Instructions at the right end of its upper shelf
+# the gap they leave on the shelf (polish round 6, the reviewer: the painted green spine stayed on the shelf beside the
+# open book in his hands): the shelf's own dark back where the book stood, each row the back wall's pixels from the
+# empty run of shelf left of the brown books (x 166-173, so its grain and shading carry on), the shadow under the top
+# board, a darker inner corner against the case's side and the shelf's lit front edge under it. Shown only while he
+# holds the book (build_adventure.py: the book poses' `also`), so it goes back on the shelf with the pose's end.
+GAP_X0, GAP_X1, GAP_Y0, GAP_Y1 = 194, 210, 157, 178          # x 196-209, rows 157-177: the book and its outline
+GAP_IN = 196                                                   # left of it only the book's green-tinted edge pixels
+def book_gap():
+    a = np.zeros((GAP_Y1 - GAP_Y0, GAP_X1 - GAP_X0, 4), np.uint8)
+    for y in range(GAP_Y0, GAP_Y1):
+        for x in range(GAP_X0, GAP_X1):
+            if x < GAP_IN:                                    # the brown book's edge, kept but for the green's fringe
+                r, g, b = (int(v) for v in WATCH[y, x])
+                if g > r + 6 and g > b:
+                    a[y - GAP_Y0, x - GAP_X0] = (8, 3, 0, 255)
+                continue
+            if y == GAP_Y0:
+                c = (8, 3, 0)                                 # the shadow under the top board
+            elif y == GAP_Y0 + 1:
+                c = (26, 21, 19)
+            elif y == GAP_Y1 - 2:
+                c = (20, 12, 9)                               # the shadow at the back's foot
+            elif y == GAP_Y1 - 1:
+                c = (52, 43, 37)                              # the shelf board's top
+            else:
+                c = tuple(int(v) for v in WATCH[y, 166 + (x - GAP_IN) % 8])
+                if x == GAP_IN:
+                    c = tuple(int(v * 0.62) for v in c)       # the brown book's shadow on the back
+                elif x >= GAP_X1 - 2:
+                    c = tuple(int(v * 0.45) for v in c)       # the inner corner against the case's side
+            a[y - GAP_Y0, x - GAP_X0] = (*c, 255)
+    return a
+save([book_gap()], 'prop_book_gap', U((GAP_X0 + GAP_X1) / 2, GAP_Y1))
 
 # ── the keeper's room shelf's green book, recoloured to the brown of the spines beside it ──────────────────────
 bx0, by0, bx1, by1 = 300, 40, 340, 95
@@ -541,12 +588,14 @@ def book_frame(open_):
              'kGEGGGGGGGGGgk',
              'kggggggggggggk',
              'kkkkkkkkkkkkkk'] if not open_ else
+            # polish round 6 (the reviewer: grey pages with four dark dots each read as dominoes): cream leaves with
+            # thin grey rows of print and a margin, shaded only at the gutter
             ['..kkkkkkkkkkkkkkk.',
-             '.kllllllkLllllllk.',
-             'kGlLlLllkllLlLllGk',
-             'kGllllllkLllllllGk',
-             'kGlLlLllkllLlLllGk',
-             'kGllllllkLllllllGk',
+             '.kwwwwwwkwwwwwwwk.',
+             'kGwqqqqlklqqqqqwGk',
+             'kGwwwwwlklwwwwwwGk',
+             'kGwqqqwlklqqqqwwGk',
+             'kGwwwwwlklwwwwwwGk',
              'kgggggggkggggggggk',
              '.kkkkkkkkkkkkkkkk.'])
     # the watch room shelf's own seasick green (round 20, the Director: the first was a grey-green of its own), read
@@ -563,7 +612,7 @@ S.save_sheet([book_frame(False), book_frame(True)], 'sprites/keeper_book.png', s
 def book_flick():
     a = book_frame(True)
     for x in range(56, 61):                            # a leaf turning up off the right-hand page, lit edge, outline over
-        a[24, x] = (*PIX['l'], 255)
+        a[24, x] = (*PIX['w'], 255)
         a[23, x] = (*PIX['k'], 255)
     a[24, 55] = a[24, 61] = (*PIX['k'], 255)
     return a
@@ -571,22 +620,33 @@ def book_flick():
 # scissors' points in the pasted fold of the open book, the slit, then the brass key lying across the right-hand page
 # where the fold was, each its own still sheet (build_adventure.py KEY_STEPS times them to the line)
 def book_snip():
+    """Polish round 6 (the reviewer: the scissors floated over the book with both his hands under it): his far hand
+    up at the book's top right corner, its fist round the scissors' bows, the closed blades laid across the right-hand
+    page with their points in the gutter's fold."""
     a = book_frame(True)
-    rows = ['.kkkkk.kkk.',                              # the scissors, lit steel, their points in the gutter's fold
-            'kwJJJJkkJkk',                              # and their bows in his fingers past the page's right edge
-            '.kkkkkkk.k.',
-            'kJjjjjkkJkk',
-            '.kkkkk.kkk.']
-    paste(a, pix(rows), 54, 22)
+    for x in range(55, 61):                             # the blades: the upper lit, the lower shaded, to a point
+        a[26, x] = (*PIX['J'], 255)
+        if x > 55:
+            a[27, x] = (*PIX['j'], 255)
+    a[26, 55] = (*PIX['j'], 255)
+    a[26, 58] = (*PIX['w'], 255)                         # the steel's glint
+    fist = ['.kkkk.',                                   # his fist round the bows, lit on its knuckles, its heel shaded
+            'kFFfFk',
+            'kFfffk',
+            'Jffefk',
+            'keeek.',
+            '.kkk..']
+    paste(a, pix(fist), 61, 23)
     return a
 def book_key():
     a = book_frame(True)
     for x in range(55, 62):                             # the slit fold, opened: a dark line down the right page's top
         a[26, x] = (*PIX['L'], 255)
+    # polish round 6 (the reviewer: a brown and grey blob): a saturated brass (gold lit, dark gold shaded) on the cream
     rows = ['.kk......',                                # Haskell's brass key across the page: its bow, the shank,
-            'kBbkkkkk.',                                # two teeth, the glint on the bow (a dark brass, so it reads
-            'kbBBBBBbk',                                # on the pale page)
-            '.kk.kbkbk',
+            'kXxkkkkk.',                                # two teeth, the glint on the bow
+            'kxzXXXXxk',
+            '.kk.kxkxk',
             '....k.k.k']
     paste(a, pix(rows), 54, 27)
     a[28, 55] = (*PIX['g!'], 255)
@@ -739,18 +799,30 @@ def match_in(frame, tip):
 # (POUR_SPOT, FONT_FILL: build_sprites.py's, the lamp room's grid), two drops of oil at its lip
 POUR_SPOT = tuple(json.load(open('sprites/keeper.json', encoding='utf-8'))['pour_spot'])
 FONT_FILL = (248, 136)
-POUR_LEAN, POUR_EXT, POUR_DROP = 2, 3, 4      # his fists down on the can's handle
+POUR_LEAN, POUR_EXT, POUR_DROP = 2, 3, 0      # his fists down on the can's handle
+# polish round 6 (the reviewer: the can held dead level for 4.7 s with no oil running): the can tipped spout-down
+# (POUR_TILT: each column of it dropped in whole pixels as it runs toward the spout, a shear that keeps its pixels), its
+# lip POUR_FALL pixels over the filler and a thin amber stream from the lip down into it
+POUR_TILT, POUR_PIVOT, POUR_FALL = 0.3, 8, 4
+def tipped(can):
+    h, w = can.shape[:2]
+    drop = [round((x - POUR_PIVOT) * POUR_TILT) for x in range(w)]
+    lo, hi = min(drop), max(drop)
+    out = np.zeros((h + hi - lo, w, 4), np.uint8)
+    for x in range(w):
+        out[drop[x] - lo:drop[x] - lo + h, x] = can[:, x]
+    return out
 def pour_in():
     frame, tip = lean_reach(reach, POUR_LEAN, POUR_EXT, -POUR_DROP)
     fw, fh = frame.shape[1], frame.shape[0]
     left = int(np.floor((POUR_SPOT[0] - fw) / 2 + 0.5))
     foot = int(np.floor(POUR_SPOT[1] * 3 / 8 + 0.5))
     tx, ty = left + fw - 1 - FONT_FILL[0], FONT_FILL[1] - (foot - fh)   # mirrored: he faces left at the lamp
-    can = sprite_cell('prop_oil_can')[::-1].copy()                        # on its side, the handle up into his fists
+    can = tipped(sprite_cell('prop_oil_can')[::-1].copy())               # on its side, the handle up into his fists
     al = can[..., 3] > 0
     sy, sx = max(((y, x) for y, x in zip(*np.nonzero(al)) if x == al.shape[1] - 1 or not al[y, x + 1:].any()),
                  key=lambda q: q[1])                                     # the spout's lip: the can's rightmost pixel
-    x0, y0 = tx - 1 - sx, ty - 1 - sy                                    # the lip one pixel up and left of the filler
+    x0, y0 = tx - 1 - sx, ty - POUR_FALL - sy                             # the lip up and left of the filler
     hands = frame.copy()
     paste(frame, can, x0, y0)
     hy0, hy1 = tip[1] - 9, y0 + 4                                        # his fists drawn over the handle
@@ -759,7 +831,9 @@ def pour_in():
             c = hands[y, x]
             if c[3] and int(c[0]) > int(c[2]) + 30:
                 frame[y, x] = c
-    for (x, y), c in {(tx, ty): (214, 160, 64), (tx, ty + 1): (180, 120, 40)}.items():
+    stream = {(tx - 1, ty - POUR_FALL + 1 + i): ((226, 172, 72) if i % 2 == 0 else (190, 130, 46))
+              for i in range(POUR_FALL - 1)}                             # the oil running from the lip into the filler
+    for (x, y), c in {**stream, (tx, ty): (214, 160, 64), (tx, ty + 1): (180, 120, 40)}.items():
         frame[y, x] = (*c, 255)
     return frame
 VARIANTS = {
@@ -854,6 +928,28 @@ for r in range(3):
     cell = IDLE_SHEET[r * IH:(r + 1) * IH, 0:IW]
     gale_rows.append([gusted(cell, h, b if r != 2 else 0, r, t) for h, b, t in GUSTS])
 S.save_sheet(gale_rows, 'sprites/keeper_in_gale.png', scale=2.0, frame_rate=3, directions=['down', 'right', 'up'])
+# ── watching the lamp take (polish round 5, the reviewer: in the lit hold he was graded one flat cream, sat on top of
+# the glow rather than in it): his side-on idle with the lens's light on the side he faces, the front of the figure
+# (the right edge of the right-facing frame; played facing left, mirrored, it is the side toward the lens): the outline
+# kept, the four pixels inside it pulled toward the flame's amber, strongest at the edge. Whole pixels; the
+# room's lit sprite_filter goes on top as on every set ─────────────────────────────────────────────────────────────────
+LAMP_AMBER = np.array([255, 178, 92])
+def lens_lit(cell, depth=(0.62, 0.44, 0.26, 0.12)):
+    a = cell.copy()
+    al = a[..., 3] > 0
+    for y in range(a.shape[0]):
+        xs = np.nonzero(al[y])[0]
+        if not len(xs):
+            continue
+        x = int(xs.max())                                  # the outline at the front edge, left as drawn
+        for k, w in enumerate(depth, 1):
+            if x - k < 0 or not al[y, x - k]:
+                break
+            px = a[y, x - k, :3].astype(float)
+            a[y, x - k, :3] = np.round(px + (LAMP_AMBER - px) * w).clip(0, 255).astype(np.uint8)
+    return a
+S.save_sheet([lens_lit(IDLE_SHEET[IH:2 * IH, 0:IW])], 'sprites/keeper_watch_lit.png', scale=2.0, frame_rate=0,
+             directions=['right'])
 al = reach[..., 3] > 0
 hand_rows = slice(24, 41)
 xs_h = np.nonzero(al[hand_rows].any(0))[0]
