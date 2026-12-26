@@ -608,7 +608,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"reach\", \"seconds\": 8.8 }],\n      \"facing\": \"left\",\n      \"ends_with_line\": true\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour_lamp_held\", \"seconds\": 8.8 }],\n      \"facing\": \"left\",\n      \"ends_with_line\": true\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },

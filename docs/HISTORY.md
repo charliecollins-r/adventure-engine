@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: The Light at Halfmoon Ledge, polish round 8 fixes
+
+An independent Polish Lead scored Halfmoon 9.5 (bar 9.6). Fixed in the generator, the art scripts and one presentation-only engine change (the lightning). No Gemini, no ElevenLabs, no voiced line reworded.
+
+- **Lightning that lights the sky** (new: a `flash` particle's `shape: "fill"`): the flash drew a hard-edged pale disc; it now lights its whole `region` as one wash, fading in over `size` units from the region's inner edges (an edge on the frame's border stays lit), in whole game pixels with alpha in 64ths and the edge in eighths (`fillRuns()` in `engine/particles.ts`, `drawPixel`/`drawPainted` in `ParticleCanvas.tsx`, tests in `particles.test.ts`). Halfmoon's gallery lights its sky to the frame's edges (`GALLERY_SKY`), the watch room and the keeper's room the arched window's glass only (`WINDOW_GLASS`, `_arch()`), the lamp room all its glazing in one polygon with the door cut out (`LAMP_GLAZING`). No other game's flash changes (The Harvest's have no `shape`); `shape: "puff"` is now read on `drift` only, as documented (no game used it elsewhere).
+- **The reshelve** ends low: the shut book in his fists at the shelf's height, then empty as `book_gap` hides on that step (`keeper_book_low`, `keeper_book_low_empty`, `book_low()` in `build_clockwork.py`).
+- **The deadly pours**: Topped Up and its warning play the tipped can with its lip over the reading lamp's font (`keeper_pour_lamp`, `_held` for the warning), from the reading lamp's own stand spot (`LAMP_POUR_SPOT`); Flash Point holds the can tipped over the stove top's right end and pours at "runs down" (`keeper_pour_stove`, `_held`; `BLAST(pose_after=…)` splits the held pose at the voice mark, rounded to 0.1 s), the drip moved under its lip; `pour_in()` takes a spot and a fill.
+- **The wake** step-out ends facing down, so his first line after it doesn't pop to camera.
+- **The can at the tap**: "A full can" is said where he knelt, turned to us; the 135-unit step back is gone (`STEP_BACK` removed). A new tour stop, `can-filled`, checks it.
+- **Winding**: his fists on the crank's handle (`WIND_DX`, `WIND_OUT` in `crank_turn`; they sat 3-4 game pixels right of it).
+- **The lamp room's gallery door "not leaving on Move"**: not a bug. After `?view=lamp_room` the skipped opening's locked wake beat runs for about 4.5 s in the lamp room (`lock_input`), so clicks are ignored by design; arriving by the stair, a click on the door works from about 0.7 s, once the climb's fade back from black is done, and a click during the step out of the hatch is held and played.
+- Checks: `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 26), `check-docs.mjs`, `make-build-clips.mjs --check` (index refreshed), `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win, the full tour, `intro.cjs`; `tools/schema-keys.json` regenerated.
+
 ## Dec 26 2026: The Wreck of the Marguerite, polish round 5 fixes
 
 An independent Polish Lead scored the Marguerite 9.2 (bar 9.6). Fixed in the generator, the art scripts and two small presentation-only engine changes. No Gemini, no ElevenLabs, no voiced line reworded, no proof run (the owner's rule; no puzzle changed: arrivals, sprites, hoses and footsteps only).

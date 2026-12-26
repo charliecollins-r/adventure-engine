@@ -48,7 +48,7 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
-import json, re
+import json, math, re
 from advkit.adventure import *
 from advkit.adventure import after_line
 from advkit import voice as voicekit, floors, walk
@@ -155,6 +155,19 @@ for _floor, _name in ((walk_out, 'iron_grating'), (walk_up, 'iron_plate')):
     if all(have(f) for f in _steps):
         _floor['footsteps'] = {'sounds': _steps, 'volume': 0.35}
 
+# Where the lightning (`flash` particles with `shape: "fill"`) lights each painting, traced off the pictures in
+# 960x720 units: the arched glass of the keeper's room's and the watch room's windows (the two arches match), the
+# gallery's sky to the horizon right of the lantern, and the lamp room's panes either side of the lens, the door out.
+def _arch(cx, spring, rx, ry, bottom, n=12):
+    return ([[cx - rx, bottom]] + [[round(cx - rx * math.cos(math.pi * i / n)), round(spring - ry * math.sin(math.pi * i / n))]
+                                   for i in range(n + 1)] + [[cx + rx, bottom]])
+WINDOW_GLASS = _arch(296, 222, 43, 55, 379)
+GALLERY_SKY = [[330, 0], [960, 0], [960, 332], [404, 332], [404, 205], [350, 200], [348, 80]]
+LAMP_GLAZING = [[0, 40], [960, 40], [960, 392], [806, 392], [806, 204], [704, 204], [704, 392], [0, 392]]  # one wash
+# from wall to wall under the roof down to the rail, the door cut out: the lens is glass too, and two panes split at
+# its sides showed their inner edges as hard seams over it
+
+
 # ── Amos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 # sprites/keeper_*.png from build_sprites.py: 64x118 game pixels a frame at scale 2 (one sheet pixel = one game pixel).
 KEEPER = json.load(open(os.path.join(SCN, 'sprites', 'keeper.json'), encoding='utf-8'))
@@ -173,6 +186,9 @@ character = {
         'strike': S('keeper_strike'), 'pour': S('keeper_pour'), 'gale': S('keeper_gale'),
         # the fill at the lamp (polish round 4): the can on its side in his fists, its spout at the font's filler
         'pour_in': S('keeper_pour_in'),
+        # the deadly pours in the keeper's room (polish round 8): over the reading lamp's font and the stove top,
+        # tipped (`_held`) and running
+        **{f'pour_{w}{h}': S(f'keeper_pour_{w}{h}') for w in ('lamp', 'stove') for h in ('', '_held')},
         'blast': S('keeper_blast'),
         # his hands forward at chin height (the strike frame without its match, build_clockwork.py): taking the hook
         # off its post, the twine off its nail, opening the tube's door and fishing in it; `wind` turns the crank
@@ -189,6 +205,7 @@ character = {
         'book': S('keeper_book'),
         'book_shut': S('keeper_book_shut'), 'book_open': S('keeper_book_open'), 'book_flick': S('keeper_book_flick'),
         'book_snip': S('keeper_book_snip'), 'book_key': S('keeper_book_key'),
+        'book_low': S('keeper_book_low'), 'book_low_empty': S('keeper_book_low_empty'),
         # the gallery's own idle: the gale in his coat and beard (the view's character set; walks use `walk`)
         'in_gale': S('keeper_in_gale', talk='talk', walk='walk'),
         # watching the lamp take (polish round 5): his side-on idle with the lens's amber on the side he faces it
@@ -229,7 +246,6 @@ DISH_SPOT = spot(DISH_HANDS, 'low', 'left')      # right of the dish, reaching d
 TAP_SPOT = spot(TAP_HANDS, 'low', 'right')       # in front of the wick box, reaching right to the tap
 BOX_SPOT = spot(BOX_HANDS, 'high', 'right')      # left of the wick box, reaching to its lid
 CAN_SPOT = spot(CAN_HANDS, 'low', 'right')       # left of the can, reaching down to it
-STEP_BACK = (470, 676)                           # where he stands back to from the tap: clear of the box and notice
 CAT_SPOT = (496, 636)                            # where he talks to Commodore or holds a thing out to him: left of the
                                                  # wick box, clear of the cat (polish round 4, the reviewer: from
                                                  # BOX_SPOT he stood half over Commodore)
@@ -282,9 +298,6 @@ WINDOW_SPOT = (360, 616)        # polish round 5 (the reviewer's film: from (352
                                 # middle of the sash's foot. Before: right of the window, facing it (round 24: the sash
                                 # warning and death played on him; from (300, 630) under it he faced the wall), his
                                 # head left of the reading lamp
-READING_LAMP_SPOT = (486, 614)  # right of the reading lamp, on the floor's back edge: his reaching hands at its font
-                                # (keeper_reach's hands 60 units left of and 227 above his feet, facing left; the
-                                # pour's spout, 212 above, came out under the lamp's foot)
 START = (366, 672)              # where play begins: on the open boards between the window and the table, his boots
                                 # clear of Commodore's dish (round 10: he started standing on it), his head left of the
                                 # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
@@ -576,10 +589,13 @@ def THUMBING(total):
 # polish round 7 (the reviewer: as a book pose ended he snapped from holding it to profile and the spine was back on
 # the shelf in the same frame): every book pose ends shutting the book and reaching it back onto the shelf, the spine
 # back (book_gap hidden) as his empty hands are at it
+# polish round 8 (the reviewer: it ended on the chest-high `reach`, his empty hands rising as the book popped onto the
+# waist-high case below them): the shut book lowered to the shelf in his hands (`book_low`), then his hands empty at
+# the shelf as the spine is back (`book_low_empty`, book_gap hidden as it shows)
 RESHELVE_S = 1.0
 def RESHELVE():
-    return [{'sprite_set': 'book_shut', 'seconds': 0.4},
-            {'sprite_set': 'reach', 'seconds': round(RESHELVE_S - 0.4, 2), 'effects': [HIDE('book_gap')]}]
+    return [{'sprite_set': 'book_shut', 'seconds': 0.4}, {'sprite_set': 'book_low', 'seconds': 0.3},
+            {'sprite_set': 'book_low_empty', 'seconds': round(RESHELVE_S - 0.7, 2), 'effects': [HIDE('book_gap')]}]
 # polish round 6 (the reviewer: the painted green spine stayed on the shelf beside the open book in his hands): while
 # a book pose plays, the shelf shows its gap (build_clockwork.py book_gap), and the book is back on it as the pose ends
 BOOK_OUT = ['book_gap']
@@ -719,14 +735,16 @@ def TOLD(sprite_set, line, facing, lock=False):
     """A warning or a deadly try shown, not told: `sprite_set` held on him for the whole `line` (ends with it)."""
     return [POSE(sprite_set, clip_seconds(line), facing=facing, with_line=True), SAY(line, lock=lock)]
 MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))
-def BLAST(title, reason, line=None, pose=None, facing=None, fire=None, deeds=()):
+def BLAST(title, reason, line=None, pose=None, facing=None, fire=None, deeds=(), pose_after=None):
     """Kerosene going up: what he does (his `pose` held for his `line`, or a struck match for a beat), then the flash,
     the boom and the flames (`fire`: the flag the room's flames show on) as the blast throws him down (keeper_blast,
     held on its last frame under the card). `deeds`: (mark, effects) pairs, each run that far into his line's
     recording (audio/voice/marks.json): the drip, the flare the words name, shown as they are said.
     Polish round 7 (the reviewer: he held the line's pose 6.4 s, then stood calm at idle about a second before the
     blast, because the blast waited 7.3 s for the line in a later beat): the blast is the line pose's own `then`, so
-    he goes straight from the pose into it, never through his idle."""
+    he goes straight from the pose into it, never through his idle.
+    `pose_after`: (mark, sprite_set): the line's pose turns to this set that far into the recording (the can held
+    tipped, then the oil running as he says "runs down"; polish round 8)."""
     boom = POSE('blast', 1.2, sound='audio/boom.mp3' if have('audio/boom.mp3') else None,
                 effects=[CUE('flash', seconds=0.7, color=[255, 168, 72]), CUE('shake', shake=7, seconds=0.9),
                          *([SF(fire)] if fire else [])],
@@ -736,8 +754,14 @@ def BLAST(title, reason, line=None, pose=None, facing=None, fire=None, deeds=())
     said = SAY(line, lock=True)
     if not pose:
         return SEQ(BEAT(said), after_line(said, boom), in_view=False)
-    return SEQ(BEAT(POSE(pose, clip_seconds(line), facing=facing, with_line=True, then=[boom]), said),
-               *DEEDS(line, deeds), in_view=False)
+    held = POSE(pose, clip_seconds(line), facing=facing, with_line=True, then=[boom])
+    if pose_after:
+        clip = os.path.splitext(os.path.basename(VOICES[line]))[0] if line in VOICES else None
+        t = MARK(clip, pose_after[0]) if clip else None
+        if t is not None and 0 < t < clip_seconds(line):
+            held['steps'] = [{'sprite_set': pose, 'seconds': round(t, 1)},
+                             {'sprite_set': pose_after[1], 'seconds': round(clip_seconds(line) - round(t, 1), 1)}]
+    return SEQ(BEAT(held, said), *DEEDS(line, deeds), in_view=False)
 def DEEDS(line, deeds):
     """Beats that land at marks in `line`'s recording: (mark, [effects]) in order. The first is timed from the line's
     own clip (at_voice); each later one waits the gap between its mark and the one before."""
@@ -767,23 +791,31 @@ FIRE = WARNED('fire_warned', "I have the match half out of the box before I reme
                     "second. In Portland, Haskell slept on, proved right.", pose='strike', facing='right',
                     fire='butt_blaze'), item='dry_matches', pose='reach', facing='right')
 # the can over the stove (from beside the stove, where he stands the matches on it: the spout over its top)
+# polish round 8 (the reviewer: the `pour` set held the can level at the stove's front corner, the spout below the top's
+# edge): the can tipped over the top's right end in his fists (build_clockwork.py keeper_pour_stove*, drawn from this
+# spot), held for the warning, the oil running from "runs down" in the death
 STOVE_OIL = WARNED('stove_oil_warned', "I have the can over the stove top before my arm stops me. Kerosene on hot "
                    "iron. That's a bonfire with a lighthouse round it.",
                    BLAST("Flash Point", "You warmed the oil to make it burn better. It burned better. Kerosene and a hot "
                          "stove don't mix: the can goes up the stairs, cold.",
                          "I tip the can to warm the oil a little. A little runs down the side and finds the iron.",
-                         pose='pour', facing='left', fire='stove_blaze',
-                         deeds=[('runs down', [SF('stove_drip')]), ('finds the iron', [SF('stove_flare')])]),
-                   item='oil_can_full', pose='pour', facing='left')
-# his hands at the reading lamp's cap (from READING_LAMP_SPOT, right of the table's lamp: his hands at its font)
+                         pose='pour_stove_held', facing='left', fire='stove_blaze',
+                         deeds=[('runs down', [SF('stove_drip')]), ('finds the iron', [SF('stove_flare')])],
+                         pose_after=('runs down', 'pour_stove')),
+                   item='oil_can_full', pose='pour_stove_held', facing='left')
+# the can over the reading lamp's font, from LAMP_POUR_SPOT (right of the table's lamp, on the floor's back edge: the
+# reading lamp's stand spot). Polish round 8 (the reviewer: Topped Up was the empty-handed reach at (486, 614), no can
+# anywhere): the full can tipped over the font in his fists (build_clockwork.py keeper_pour_lamp*, drawn from this
+# spot), held for the warning and pouring in the death
+LAMP_POUR_SPOT = tuple(CW['lamp_pour_spot'])
 LAMP_OIL = WARNED('lamp_oil_warned', "I have the cap off before I see the flame under my hand. Filling a lit lamp: "
                   "that's how keepers' widows get their pensions.",
                   BLAST("Topped Up", "Never fill a lamp that's burning. The Board's book says so on page nine, "
                         "and you never cut page nine either. The full can is for the lamp up top.",
                         "I top up the little lamp while it burns. The kerosene finds the flame first.",
-                        pose='reach', facing='left', fire='reading_lamp_blaze',
+                        pose='pour_lamp', facing='left', fire='reading_lamp_blaze',
                         deeds=[('finds the flame', [SF('lamp_flare')])]),
-                  item='oil_can_full', pose='reach', facing='left')
+                  item='oil_can_full', pose='pour_lamp_held', facing='left')
 # the window: his hands up on the sash from WINDOW_SPOT; the sea comes in through it on the line (`sash_open`)
 SASH = SAY("I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through "
            "it, green and solid.", lock=True)
@@ -877,6 +909,7 @@ MATCHES_WONDER = "Those matches ought to be dry by now. I'd best go down and loo
 # clear of his hand as he turns to us (at x 276, and still at 292, it sat under it, a grey boot)
 LOW_DX, LOW_DY = CW['reach_low_dx'], CW['reach_low_dy']
 MATCHES_SPOT = (MATCHBOX_AT[0] + 8 + LOW_DX, MATCHBOX_AT[1] - 6 + LOW_DY)
+assert list(MATCHES_SPOT) == CW['stove_pour_spot'], (MATCHES_SPOT, CW['stove_pour_spot'])   # Flash Point's can
 SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the reading lamp (the table's top: y 148-160)
 SCISSORS_SPOT = reach_spot((SCISSORS_AT[0] + 11, SCISSORS_AT[1] - 4), 'right')
 PLATE_SPOT = reach_spot((KEEPER['plate_box'][0] * 2 + 52, KEEPER['plate_box'][1] * 8 / 3 + 22), 'right')   # the kipper
@@ -966,7 +999,7 @@ down = [
         I('hand', SAY("It's the only light down here. It stays where it is.")),
         U('dry_matches', SAY("It's lit already. The one up top isn't.")),
         *LAMP_OIL,
-    ], walk_to=(*READING_LAMP_SPOT, 'left')),
+    ], walk_to=(*LAMP_POUR_SPOT, 'left')),
     obj('ledger', 'Letter', 'An unfinished letter to the Lighthouse Board.', *U2(219, 146), 68, 32, [
         I('look', SAY("My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best "
                       "thing I've written since March."), [F('key_found')]),
@@ -1056,12 +1089,11 @@ down = [
         U('oil_can', SAY("Padlocked. The can stays as empty as the lamp."), [tap_locked]),
         U('oil_can', [REM('oil_can'), SCORE('oil', 4),
                       KNEEL('kneel_fill', 2.0, sound='audio/pour.mp3',
-                            # up and back, clear of the wick box and the notice (round 19: he stood over both),
-                            # then the line to us (polish round 4, the reviewer: it was said side-on as he walked off)
-                            then=[ADD('oil_can_full'),
-                                  # polish round 5: from_here (a one-point path is no walk: he popped there)
-                                  TRAVERSE([STEP_BACK], None, 'walk', from_here=True, then=[SET_CHAR(facing='down'),
-                                                                           SAY("A full can. Enough to burn till sunrise.")])])]),
+                            # polish round 8 (the reviewer: up from the kneel he walked about 135 units off to
+                            # STEP_BACK with nothing calling him there before he spoke, a stray walk): the line to
+                            # us as he stands up, where he stands for every use of the tap
+                            then=[ADD('oil_can_full'), SET_CHAR(facing='down'),
+                                  SAY("A full can. Enough to burn till sunrise.")])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
     ], state='locked', walk_to=(*TAP_SPOT, 'right')),
@@ -1768,8 +1800,10 @@ TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] 
 # He wakes where the line says (round 14: "Dozed off over my letter" was said standing, by a table with no chair):
 # asleep on his arms at the table as the room fades in from the opening, sitting up as he says it, then on his feet
 # and a step out from the table to his spot (a walk drawn with his walk set, from the chair's front to START).
+# Polish round 8 (the reviewer: the step out ended side-on, facing the table, then he turned back to us for his next
+# line half a second later, a twitch): the walk ends facing us, as his next line has him anyway.
 WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4)], instead_of=['chair'],
-                 then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing=START_FACING)])
+                 then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing='down')])
 # The wake's lines are pinned to the top (message `position`). Round 17: with only subtitle_avoid deciding, the first
 # line sat at the top while he was in the chair (a pose low in the frame), dropped under his boots for the fraction
 # of a second he stood at RISE (y 612, above the band's edge) and went back up at START (y 672, under it). His whole
@@ -2150,9 +2184,10 @@ adventure = {
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
         'particles': [
-            # the storm: lightning now and then, a short glow big enough to fill the window's glass
-            {'kind': 'flash', 'region': {'x': 262, 'y': 180, 'width': 64, 'height': 180}, 'first': 6,
-             'every': [10, 18], 'size': [80, 100], 'opacity': 0.2, 'period': [0.25, 0.4]},
+            # the storm: lightning now and then, lighting the window's glass and nothing else (round 8 polish: a
+            # round glow spilled past the arch onto the stones as a hard-edged disc; `shape: "fill"` lights the region)
+            {'kind': 'flash', 'shape': 'fill', 'region': WINDOW_GLASS, 'first': 6,
+             'every': [10, 18], 'size': 8, 'opacity': 0.22, 'period': [0.25, 0.4]},
             # rain on the glass
             {'kind': 'drift', 'region': {'x': 256, 'y': 172, 'width': 82, 'height': 200}, 'count': 6, 'angle': 100,
              'spread': 4, 'speed': 170, 'sway': 0, 'period': [1.0, 1.6], 'size': 1, 'opacity': 0.35,
@@ -2215,7 +2250,8 @@ adventure = {
              'when': [F('sea_in')]},
             # Flash Point (polish round 7, the reviewer: no drip and no flare on the stove until the blast): kerosene
             # running off the can's foot onto the stove top's corner from "runs down", catching on "finds the iron"
-            {'kind': 'sparks', 'region': {'x': 222, 'y': 458, 'width': 6, 'height': 4}, 'count': 3,
+            # (polish round 8: from under the tipped can's lip over the top, keeper_pour_stove's STOVE_FILL)
+            {'kind': 'sparks', 'region': {'x': 217, 'y': 446, 'width': 6, 'height': 4}, 'count': 3,
              'every': [0.18, 0.3], 'first': 0, 'angle': 95, 'spread': 6, 'speed': 30, 'gravity': 260,
              'period': [0.3, 0.45], 'size': 4, 'opacity': 1, 'color': [232, 176, 64], 'when': [F('stove_drip')]},
             {'kind': 'drift', 'region': {'x': 196, 'y': 380, 'width': 50, 'height': 92}, 'count': 30, 'angle': -90,
@@ -2240,8 +2276,9 @@ adventure = {
         'ambient_lighting': {'flicker': False, 'lights': MID_LIGHTS},
         'sprite_filter': MID_FILTER,
         'particles': [
-            {'kind': 'flash', 'region': {'x': 256, 'y': 170, 'width': 80, 'height': 200}, 'first': 5,
-             'every': [10, 18], 'size': [80, 100], 'opacity': 0.2, 'period': [0.25, 0.4]},
+            # lightning in the window's glass only (the arch traced off the painting, like the keeper's room's)
+            {'kind': 'flash', 'shape': 'fill', 'region': WINDOW_GLASS, 'first': 5,
+             'every': [10, 18], 'size': 8, 'opacity': 0.22, 'period': [0.25, 0.4]},
             {'kind': 'drift', 'region': {'x': 254, 'y': 166, 'width': 86, 'height': 214}, 'count': 7, 'angle': 100,
              'spread': 4, 'speed': 170, 'sway': 0, 'period': [1.0, 1.6], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
@@ -2265,9 +2302,9 @@ adventure = {
                               {'when': [F('flame_lit')], 'lighting': {'flicker': False, 'lights': FIXED_LIGHTS},
                                'sprite_filter': FIXED_FILTER}],
         'particles': [
-            # lightning over the whole glazing, now and then
-            {'kind': 'flash', 'region': {'x': 40, 'y': 60, 'width': 880, 'height': 300}, 'first': 4,
-             'every': [9, 16], 'size': [260, 320], 'opacity': 0.16, 'period': [0.25, 0.4]},
+            # lightning over the whole glazing, now and then, the lens with it, the door left out
+            {'kind': 'flash', 'shape': 'fill', 'region': LAMP_GLAZING, 'first': 4,
+             'every': [9, 16], 'size': 40, 'opacity': 0.16, 'period': [0.25, 0.4]},
             # rain driven across the glass on every side
             {'kind': 'drift', 'region': {'x': 0, 'y': 60, 'width': 380, 'height': 300}, 'count': 14, 'angle': 106,
              'spread': 6, 'speed': 200, 'sway': 0, 'period': [0.8, 1.4], 'size': 1, 'opacity': 0.35,
@@ -2287,9 +2324,10 @@ adventure = {
         'ambient_lighting': {'flicker': False, 'lights': OUT_LIGHTS},
         'sprite_filter': OUT_FILTER,
         'particles': [
-            # lightning over the whole sky
-            {'kind': 'flash', 'region': {'x': 380, 'y': 0, 'width': 580, 'height': 320}, 'first': 3,
-             'every': [8, 14], 'size': [300, 380], 'opacity': 0.2, 'period': [0.25, 0.4]},
+            # lightning over the whole sky: the sky lit to the frame's edges, fading out over 60 units down to the
+            # horizon and against the lantern (round 8 polish: a big round glow left a hard pale rim over the sky)
+            {'kind': 'flash', 'shape': 'fill', 'region': GALLERY_SKY, 'first': 3,
+             'every': [8, 14], 'size': 60, 'opacity': 0.2, 'period': [0.25, 0.4]},
             # rain driven across everything, in front of him too
             {'kind': 'drift', 'region': {'x': 0, 'y': 0, 'width': 960, 'height': 720}, 'count': 40, 'angle': 112,
              'spread': 6, 'speed': 260, 'sway': 0, 'period': [0.6, 1.1], 'size': 1, 'opacity': 0.4,

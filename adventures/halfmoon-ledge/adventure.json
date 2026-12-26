@@ -706,16 +706,28 @@
       "particles": [
         {
           "kind": "flash",
-          "region": {
-            "x": 262,
-            "y": 180,
-            "width": 64,
-            "height": 180
-          },
+          "shape": "fill",
+          "region": [
+            [253, 379],
+            [253, 222],
+            [254, 208],
+            [259, 194],
+            [266, 183],
+            [274, 174],
+            [285, 169],
+            [296, 167],
+            [307, 169],
+            [318, 174],
+            [326, 183],
+            [333, 194],
+            [338, 208],
+            [339, 222],
+            [339, 379]
+          ],
           "first": 6,
           "every": [10, 18],
-          "size": [80, 100],
-          "opacity": 0.2,
+          "size": 8,
+          "opacity": 0.22,
           "period": [0.25, 0.4]
         },
         {
@@ -1218,8 +1230,8 @@
         {
           "kind": "sparks",
           "region": {
-            "x": 222,
-            "y": 458,
+            "x": 217,
+            "y": 446,
             "width": 6,
             "height": 4
           },
@@ -1835,16 +1847,28 @@
       "particles": [
         {
           "kind": "flash",
-          "region": {
-            "x": 256,
-            "y": 170,
-            "width": 80,
-            "height": 200
-          },
+          "shape": "fill",
+          "region": [
+            [253, 379],
+            [253, 222],
+            [254, 208],
+            [259, 194],
+            [266, 183],
+            [274, 174],
+            [285, 169],
+            [296, 167],
+            [307, 169],
+            [318, 174],
+            [326, 183],
+            [333, 194],
+            [338, 208],
+            [339, 222],
+            [339, 379]
+          ],
           "first": 5,
           "every": [10, 18],
-          "size": [80, 100],
-          "opacity": 0.2,
+          "size": 8,
+          "opacity": 0.22,
           "period": [0.25, 0.4]
         },
         {
@@ -2705,15 +2729,20 @@
       "particles": [
         {
           "kind": "flash",
-          "region": {
-            "x": 40,
-            "y": 60,
-            "width": 880,
-            "height": 300
-          },
+          "shape": "fill",
+          "region": [
+            [0, 40],
+            [960, 40],
+            [960, 392],
+            [806, 392],
+            [806, 204],
+            [704, 204],
+            [704, 392],
+            [0, 392]
+          ],
           "first": 4,
           "every": [9, 16],
-          "size": [260, 320],
+          "size": 40,
           "opacity": 0.16,
           "period": [0.25, 0.4]
         },
@@ -3282,15 +3311,19 @@
       "particles": [
         {
           "kind": "flash",
-          "region": {
-            "x": 380,
-            "y": 0,
-            "width": 580,
-            "height": 320
-          },
+          "shape": "fill",
+          "region": [
+            [330, 0],
+            [960, 0],
+            [960, 332],
+            [404, 332],
+            [404, 205],
+            [350, 200],
+            [348, 80]
+          ],
           "first": 3,
           "every": [8, 14],
-          "size": [300, 380],
+          "size": 60,
           "opacity": 0.2,
           "period": [0.25, 0.4]
         },
@@ -4955,7 +4988,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "pour",
+                  "sprite_set": "pour_stove_held",
                   "seconds": 9.0
                 }
               ],
@@ -4989,8 +5022,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "pour",
-                          "seconds": 6.5
+                          "sprite_set": "pour_stove_held",
+                          "seconds": 3.5
+                        },
+                        {
+                          "sprite_set": "pour_stove",
+                          "seconds": 3.0
                         }
                       ],
                       "facing": "left",
@@ -5604,7 +5641,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "pour_lamp_held",
                   "seconds": 8.8
                 }
               ],
@@ -5638,7 +5675,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "reach",
+                          "sprite_set": "pour_lamp",
                           "seconds": 5.9
                         }
                       ],
@@ -5762,7 +5799,7 @@
         }
       ],
       "walk_to": {
-        "x": 486,
+        "x": 524,
         "y": 614,
         "facing": "left"
       }
@@ -7620,23 +7657,13 @@
                   "item": "oil_can_full"
                 },
                 {
-                  "type": "traverse",
-                  "path": [
-                    [470, 676]
-                  ],
-                  "sprite_set": "walk",
-                  "from_here": true,
-                  "then": [
-                    {
-                      "type": "set_character",
-                      "facing": "down"
-                    },
-                    {
-                      "type": "message",
-                      "text": "A full can. Enough to burn till sunrise.",
-                      "voice": "audio/voice/amos_177.mp3"
-                    }
-                  ]
+                  "type": "set_character",
+                  "facing": "down"
+                },
+                {
+                  "type": "message",
+                  "text": "A full can. Enough to burn till sunrise.",
+                  "voice": "audio/voice/amos_177.mp3"
                 }
               ]
             }
@@ -12422,8 +12449,12 @@
                   "seconds": 0.4
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.6,
+                  "sprite_set": "book_low",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "book_low_empty",
+                  "seconds": 0.3,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -12512,8 +12543,12 @@
                   "seconds": 0.4
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.6,
+                  "sprite_set": "book_low",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "book_low_empty",
+                  "seconds": 0.3,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -15698,6 +15733,94 @@
           ]
         }
       },
+      "pour_lamp": {
+        "file": "sprites/keeper_pour_lamp.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_lamp_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
+          ]
+        }
+      },
+      "pour_lamp_held": {
+        "file": "sprites/keeper_pour_lamp_held.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_lamp_held_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
+          ]
+        }
+      },
+      "pour_stove": {
+        "file": "sprites/keeper_pour_stove.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_stove_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
+          ]
+        }
+      },
+      "pour_stove_held": {
+        "file": "sprites/keeper_pour_stove_held.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_pour_stove_held_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 22]
+          ]
+        }
+      },
       "blast": {
         "file": "sprites/keeper_blast.png",
         "frame_width": 167,
@@ -16289,6 +16412,50 @@
           ]
         }
       },
+      "book_low": {
+        "file": "sprites/keeper_book_low.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [52, 22]
+          ]
+        }
+      },
+      "book_low_empty": {
+        "file": "sprites/keeper_book_low_empty.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_low_empty_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [52, 22]
+          ]
+        }
+      },
       "in_gale": {
         "file": "sprites/keeper_in_gale.png",
         "frame_width": 64,
@@ -16651,7 +16818,7 @@
               ],
               "seconds": 0.9,
               "sprite_set": "walk",
-              "facing": "right"
+              "facing": "down"
             }
           ]
         },
