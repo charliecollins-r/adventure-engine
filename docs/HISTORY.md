@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: ways out are easy to tap on a tablet
+
+The owner played Follow the Water on a Galaxy Tab S11 (Chrome) and needed about ten taps to leave the fig, the capuchin's room, by the path on the left. The box was fine (80x230 units at the left edge); the verb was the trouble: the default verb is Look, a finger has no hover to show a way out, so every tap on the path said "Back toward the Cub." and nothing else (reproduced in Playwright with touch emulation: twelve taps, still in the fig). Fixed for every adventure, touch only (`client/src/touchExits.ts`, `GameView`, `AdventurePlayer.tapVerb()`, `AdventureEngine.exitOpen()`/`interactionNow()`):
+
+- A **plain way out** (`plainWayOut`: open now, its holding Move leads out; no Move that can end the game, so the river, a rail or a deadly door never catch a stray tap; not a sprite; not `hover`/`reveal: false`; a `nav_` box, a box within 80 units of the left, right or bottom edge, or a thing with no item answers, so the climbable fig with items to use on it stays a thing) gets an invisible pad: reaching the edge it lies near, 60 units more along it, a 16-unit margin, at least 96 units square, cut back wherever it would overlap another clickable thing (things and people win; the first exit wins a shared corner).
+- A tap on it leaves under Look or Talk too, unless its Look does more than speak or it answers Talk itself (`touchExitVerb`). The click command carries `move`, as a mouse player's Move does, so co-op is unchanged; a double-tap reaches the quick exit through the pad.
+- A faint gold chevron at each pad's edge shows where the ways out are (hidden while input is locked, a camera push or a staged moment).
+- A mouse or pen changes nothing: pads exist only under `(hover: none) and (pointer: coarse)`, and the verb only changes after a finger's pointer-down.
+
+Checked at 1280x800 and a phone size with touch emulation: one tap leaves by every open plain way out of Follow the Water's views and a sample in the Marguerite, Halfmoon, Blackmarsh and Tilly (where a tap fails, a person, the hero or a thing drawn over the spot took it, as with a mouse); `play.cjs follow-the-water --mouse` still wins. Tests: `touchExits.test.ts`.
+
+
 ## Dec 26 2026: clip lengths read from the MP3 frames, so Blackmarsh rebuilds the same in CI
 
 CI went red on "Blackmarsh check --strict" with drift in four craft poses (7.8 s built here, 7.7 s in CI). `CRAFT()` holds the pose for its line's clip, measured by `advkit.voice.seconds()` through ffprobe, whose figure moves by a tenth of a second between ffmpeg versions (Halfmoon hit the same on Dec 24 and switched to `advkit.audio.mp3_seconds`). `voice.seconds()` now measures an MP3 from its own frame headers (`mp3_seconds`), the same on every machine, and falls back to ffprobe for other formats; `say_seconds()` and every generator using them follow. Rebuilt with it, the six other generated adventures are byte-identical. Blackmarsh's `FLOOR_SAID()` in `scripts/parts/shared.py` also rounds its line-length hold to 0.1 s (one pose had 9.552653 s, ffprobe's six decimals), so a tiny decoder difference can't show as drift. Files: `tools/advkit/voice.py`, `adventures/blackmarsh/scripts/parts/shared.py`, `adventures/blackmarsh/adventure.json`.
