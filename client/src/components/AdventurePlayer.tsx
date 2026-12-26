@@ -2912,6 +2912,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [fullscreen, itemsPinned, inventory.length]);
   // The "?" button glows after a minute with no new line and no new item: a player who is stuck may not know it's there.
   const [hintPulse, setHintPulse] = useState(false);
+  // an exit hint's label in the bottom-right corner hides the room's name meanwhile (exitHintOverName, GameView)
+  const [exitPillOverName, setExitPillOverName] = useState(false);
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
     setHintPulse(false);
@@ -3973,6 +3975,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
           hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
+          onExitHintOverName={setExitPillOverName}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
@@ -4056,7 +4059,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
             {/* and faded while the subtitle band runs into it (a two-line line at the bottom, 1920x1080), back after */}
-            {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && (
+            {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button

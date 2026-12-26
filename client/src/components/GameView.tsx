@@ -1,4 +1,4 @@
-import { exitArrow, exitHintPlace } from '../exitHint';
+import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
@@ -73,6 +73,9 @@ interface GameViewProps {
   hideVerbLabel?: boolean;
   /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
   heroBox?: FigureBox | null;
+  /** Told whether the exit hint shown now runs into the bottom-right corner, where the player writes the room's name
+   *  (it hides the name meanwhile: exitHintOverName). */
+  onExitHintOverName?: (over: boolean) => void;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -243,6 +246,7 @@ export function GameView({
   hideItemLabel = false,
   hideVerbLabel = false,
   heroBox,
+  onExitHintOverName,
   showRoomName = true,
   reveal = false,
   scriptedWalk = false,
@@ -346,6 +350,18 @@ export function GameView({
   const hoverText = hoverName(engine, hoveredObject);
   // a way out with setting.exit_hints names the room it leads to instead (the hint below)
   const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
+  const exitPill = (() => {
+    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || stagedMoment(engine, scriptedWalk)) return null;
+    const obj = objects.find((o) => o.id === hoveredObject);
+    const name = obj ? engine.exitHint(obj.id) : null;
+    if (!obj || !name) return null;
+    const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
+    const label = { w: 30 + name.length * 7, h: 22 };
+    return { name, box, label, at: exitHintPlace(box, label, heroBox ?? null) };
+  })();
+  const pillOverName = !!exitPill && exitHintOverName(exitPill.at, exitPill.label);
+  useEffect(() => { onExitHintOverName?.(pillOverName); }, [pillOverName, onExitHintOverName]);
   useEffect(() => { placeHoverLabel(); });
 
   const cursorLabel = selectedItem
@@ -784,14 +800,8 @@ export function GameView({
       )}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
-      {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && !stagedMoment(engine, scriptedWalk) && (() => {
-        const obj = objects.find((o) => o.id === hoveredObject);
-        const name = obj ? engine.exitHint(obj.id) : null;
-        if (!obj || !name) return null;
-        // the arrow toward the edge the way out lies on, the label kept off the hero (exitHint.ts)
-        const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
-        const label = { w: 30 + name.length * 7, h: 22 };
-        const at = exitHintPlace(box, label, heroBox ?? null);
+      {exitPill && (() => {
+        const { name, box, label, at } = exitPill;
         return (
           <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
             position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',

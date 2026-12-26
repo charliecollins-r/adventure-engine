@@ -807,6 +807,9 @@ const styles: Record<string, CSSProperties> = {
   narration: {
     fontFamily: 'Georgia, serif', fontSize: 'clamp(13px, 1.9vw, 22px)', lineHeight: 1.6, color: '#e2cf96',
     textShadow: '0 0 2px #000, 0 1px 2px #000, 0 2px 6px rgba(0,0,0,0.9)', maxWidth: '900px', margin: '0 auto',
+    // a two-line caption broken into even lines, never a word or two left alone on the last (Halfmoon polish round 7:
+    // "Board about it." on its own row under a full one); the words are the recording's, so only the break moves
+    textWrap: 'balance',
   },
   cardText: {
     fontFamily: 'Georgia, serif', fontSize: 'clamp(15px, 2.4vw, 28px)', lineHeight: 1.9, color: '#c9b47a',
@@ -814,7 +817,7 @@ const styles: Record<string, CSSProperties> = {
   radio: {
     fontFamily: '"Courier New", monospace', fontStyle: 'italic', fontSize: 'clamp(12px, 1.7vw, 19px)',
     lineHeight: 1.6, color: '#9fe3d6', textShadow: '0 0 6px rgba(80,220,200,0.4), 0 2px 3px #000',
-    maxWidth: '860px', margin: '0 auto',
+    maxWidth: '860px', margin: '0 auto', textWrap: 'balance',
   },
   radioTag: {
     display: 'inline-block', fontStyle: 'normal', fontSize: '0.65em', letterSpacing: '2px', padding: '1px 6px',
