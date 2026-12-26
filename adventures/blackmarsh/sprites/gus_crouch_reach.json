@@ -1,0 +1,10 @@
+{
+  "file": "sprites/gus_crouch_reach.png",
+  "frame_width": 100,
+  "frame_height": 108,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "loop": false
+}

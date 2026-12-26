@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { exitArrow, exitHintPlace } from './exitHint';
+import { exitArrow, exitHintPlace, exitHintOverName } from './exitHint';
 
 describe('exit hint', () => {
   it('points toward the edge the way out lies on', () => {
@@ -24,5 +24,11 @@ describe('exit hint', () => {
     // nowhere beside him: under the hotspot instead
     const wide = { x0: 0, x1: 1, y0: 0.3, y1: 0.6 };
     expect(exitHintPlace({ x: 400, y: 300, w: 100, h: 50 }, { w: 80, h: 20 }, wide)).toEqual({ x: 410, y: 356 });
+  });
+  it("says when the label runs into the room's name at the bottom right", () => {
+    // the keeper's room stair at the foot of the picture, its label above it in the corner (Halfmoon polish round 7)
+    expect(exitHintOverName({ x: 790, y: 478 }, { w: 150, h: 22 })).toBe(true);
+    expect(exitHintOverName({ x: 410, y: 478 }, { w: 150, h: 22 })).toBe(false);   // mid-foot: clear of the name
+    expect(exitHintOverName({ x: 790, y: 200 }, { w: 150, h: 22 })).toBe(false);   // a door up the right wall
   });
 });

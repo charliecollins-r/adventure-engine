@@ -228,7 +228,7 @@ platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
    in frame to the dissolve. *"Two years before, at the jungle school in Panama, a sergeant named Pruitt had drilled
    one rule into her."* *"If you come down in the trees, find water, and follow it. Streams find rivers. Rivers find
    people."* Dissolve (1.4 s).
-3. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
+3. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine putt-putting, sputters
    (the sheet's stopped-propeller frame flickers in), dies; a nose-down copy dives into the trees just west of the fig;
    the crash (round 20: the camera pushes in on the dive to 1.3x and lands on the impact; since round 21 it holds near
    1.06 and makes the whole push in the last 1.5 s into the flash, the intro camera's `delay`; the dive grows as it comes,

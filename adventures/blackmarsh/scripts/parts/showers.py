@@ -35,8 +35,8 @@ add(obj("shower_head", "Shower", "A push-button shower head.", 430, 80, 100, 300
     I("talk", M("I sing in the shower. \"Jailhouse Rock.\" Kroll bangs the bars. Critics.")),
 ]))
 
-# crouched beside the drain, his hands over its grate (the floor's foot keeps him a step nearer than the grate's middle)
-DRAIN_SPOT = take_spot("crouch_down", (483, 618), "right")
+# squatting beside the drain, his fingertips on its grate (build_floor.py crouch_reach, polish round 5)
+DRAIN_SPOT = take_spot("crouch_reach", (483, 626), "right")
 add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("use_item", [M("I wedge the scoop under the drain grate and step on the handle. It folds flat with a crack I feel in my teeth: stiff enough to turn a screw."),
                    REM("spork"), ADD("bent_spork")], item="spork"),
@@ -47,8 +47,10 @@ add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
     I("hand", M("A clump of a hundred men's hair. I'm not touching that without a very good reason, and I haven't got one. Yet."), [NF("reply_read")]),
     # crouched over the grate, his hands on it as it comes away (the panel's round 24: told over him standing idle)
     # polish round 3: one crouch, then 8 s of the line over him standing; now crouched for the line, then up to us
-    I("hand", TAKE_SAID("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh.",
-                        "crouch_down", "right", ADD("hair_clump"), SF("hair_taken")), [NF("hair_taken")]),
+    # polish round 5: a hands-on-knees crouch with nothing seen; now his fingers down on the grate, then the dripping
+    # clump held up at his knees for the line (build_floor.py crouch_reach), halfway up, and turned to us
+    I("hand", FLOOR_SAID("I peel the clump of hair out of the grate. It comes away in one horrible piece. I hold my breath and pocket it. Ugh. Ugh. Necessary. Ugh.",
+                         "crouch_reach", "right", ADD("hair_clump"), SF("hair_taken")), [NF("hair_taken")]),
     I("hand", M("Once was enough. Once was more than enough.")),
     I("talk", M("I am not talking to a drain. I have standards. They're low, but I have them.")),
 ], color=ITEMC, walk_to=DRAIN_SPOT))
@@ -76,7 +78,11 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
     I("talk", M("I've got nothing to say to a dish. It's got nothing to say back. We understand each other.")),
 ], walk_to=SOAP_SPOT))
 
-MIRROR_SPOT = take_spot("take_up", (730, 316), "up")   # the open hand under the mirror's foot: it drops into it
+# polish round 5: from the floor's front his open hand stopped ~25 game px under the mirror, no spork in it. Now he
+# stands at the floor's back edge under it, up on his toes with the folded spork in his fist and then a hop (the Lights
+# Out jab's sheet, reach_jab: on his toes the tip reached only the mirror's middle, filmed; the hop puts it at the
+# painted screw, about (720, 165)), twice, a quarter turn each; then take_up's open hand catches it mid-mirror
+MIRROR_SPOT = (662, 624, "up")
 add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, 159, 59, 164, [
     I("look", M("A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.")),
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
@@ -87,10 +93,13 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
     # the two turns first, then his lines about it turned to us (the independent panel's round 25: said back turned)
-    *[I("use_item", [TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
-                          times=2, sound="mirror_rattle",
-                          then=[M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
-                                M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")])], item=x)
+    *[I("use_item", [{"type": "play_pose", "facing": "up", "steps": [
+                         {"sprite_set": "reach_jab", "seconds": 1.1, "sound": "mirror_rattle"},
+                         {"sprite_set": "reach_jab", "seconds": 1.1, "sound": "mirror_rattle"},
+                         {"sprite_set": "take_up", "seconds": 1.1, "at_frame": 1,
+                          "effects": [ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)]}],
+                      "then": [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
+                                M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")]}], item=x)
       for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))
 

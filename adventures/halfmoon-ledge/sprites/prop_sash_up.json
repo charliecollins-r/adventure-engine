@@ -1,0 +1,13 @@
+{
+  "file": "sprites/prop_sash_up.png",
+  "frame_width": 44,
+  "frame_height": 29,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    296.0,
+    312.0
+  ]
+}

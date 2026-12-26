@@ -280,6 +280,7 @@ for _g, _face, _name, _look in (("kroll", "kroll_day_face", "Kroll", "Kroll's be
     ], color=PERSON, sprite=sp(f"{_g}_in_slot", 18, 53, pass_through=True), visible_with=_face,
         visible_when=[ST("tray", "full")]))
 
+FORM_SLIDE = take_spot("crouch_slide", (796, 690), "right")   # the form's front edge at the door's foot
 add(obj("door_gap", "Gap Under the Door", "A dark half-inch under the door.", 770, 580, 125, 115, [
     I("look", M("Half an inch of air under the door. Enough for a letter. Enough for a line, if you had one.")),
     I("hand", M("I slide my fingers under. Cold concrete and somebody's lost button.")),
@@ -384,7 +385,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
             "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
             "I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.",
             "I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.",
-            "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."), *fall_asleep(LIGHTS_OUT)]),
+            "I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway."), *fall_asleep(LIGHTS_OUT)]),
         # skip the night (owner, Dec 5 2026: "an option of skipping the night or waking up in the middle of the night"):
         # nothing at night is once-only, every night comes round again; but not with the mirror on him before the
         # shakedown, when the night's whispered warning is what saves him
@@ -587,8 +588,11 @@ def form_menu(done=frozenset()):
         choices.append(CH("On the front: OTHER. \"Request step-down program. Evening chow.\"", written("stepdown", [
             M("I fill it out in my best capitals and slide it under the door for the morning pickup. Good behavior required, the rule book says. Let's see if anybody reads the rule book.", sfx="slot_clank"),
             SF("chow_privilege", "pending"),
-            {"type": "traverse", "from_here": True, "path": [list(GAP_CROUCH)], "sprite_set": "walk", "facing": "right",
-             "then": one_hero_pose("gus_crouch", 2.4, [dict(FACE_US)])}]),
+            # polish round 5: a crouch with nothing in his hands; now the form under his palm slid along the floor to
+            # the door's foot, then his hand empty where it was (build_floor.py crouch_slide), and up again
+            {"type": "traverse", "from_here": True, "path": [list(FORM_SLIDE[:2])], "sprite_set": "walk", "facing": "right",
+             "then": [{"type": "play_pose", "facing": "right", "steps": [{"sprite_set": "crouch_slide", "seconds": 2.0}, dict(RISE)],
+                       "then": [dict(FACE_US)]}]}]),
             [F("chow_privilege", "false")]))
     if "letter" not in done:
         choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
@@ -757,7 +761,9 @@ PIPE_QUIET = 20   # seconds after Preacher's first pipe scene before Dunleavy's 
 # Up from a kneel at the bowl, he steps back and left of it, facing us (polish round 2: stood up where he knelt, his
 # figure overlapped the bowl, as if he sat on it)
 OFF_BOWL = (572, 664, "down")
-STEP_OFF_BOWL = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
+# up off his knees through the half-rise (polish round 5), then the step off the bowl
+OFF_BOWL_WALK = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
+STEP_OFF_BOWL = {**RISE_POSE, "then": [OFF_BOWL_WALK]}
 
 
 def stand_up(choice):
@@ -782,7 +788,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("talk", M("I say hello into the bowl. The water says \"blub\". The water is in the way."), [ST("toilet", "full")]),
     # on_the_pipe: the yard call (events, below) waits until 20 s after the scene's last line (the pose's end runs
     # after the last voice: advkit.voice.chain); the soft-lock search runs delays at once, so it is always false there
-    I("talk", one_hero_pose("gus_kneel_talk", 7, [DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
+    I("talk", one_hero_pose("gus_kneel_talk", 7, [RISE_POSE, DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
         SF("on_the_pipe"),
         M("I put my head down to the dry bowl. \"Hello? Anybody down there?\""),
         pause_before(M("\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""), 1.4),
@@ -858,7 +864,7 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
         stand_up(CH("That's all for now.", [M("\"Go with God, and go quiet.\"")], leave=True)),
     ]], return_=True)], [ST("toilet", "dry")]),
     I("use_item", held_pose("gus_kneel_bail", M("I bail the bowl with the cup, scoop by scoop, into the sink. Gross. Effective. Without the water in the way, the pipe carries every sound from next door: someone humming a hymn, and a slow cough."),
-                            now=[SS("toilet", "dry"), SCORE("bail", 1)], late=[STEP_OFF_BOWL]),
+                            now=[SS("toilet", "dry"), SCORE("bail", 1)], late=[OFF_BOWL_WALK]),   # held_pose rises first
       [ST("toilet", "full")], item="styrofoam_cup"),
     I("use_item", M("It's already dry."), item="styrofoam_cup"),
     I("use_item", M("I am not flushing my only roll of toilet paper. It has a destiny."), item="toilet_paper"),

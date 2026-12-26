@@ -172,10 +172,20 @@ _SECONDS = {}
 
 
 def seconds(path, root="."):
-    """A clip's length in seconds (ffprobe), cached. `path` is as the adventure writes it (audio/voice/x.mp3), read
+    """A clip's length in seconds, cached. `path` is as the adventure writes it (audio/voice/x.mp3), read
     under `root` (the adventure folder). For staging that must last as long as a line (a pose held while she speaks);
-    lines that follow lines use talk() instead."""
+    lines that follow lines use talk() instead. An MP3 is measured from its own frames (advkit.audio.mp3_seconds),
+    the same on every machine: ffprobe's figure moves by a tenth of a second between ffmpeg versions, which made
+    Blackmarsh's craft poses rebuild differently in CI (Dec 26 2026). Other formats still use ffprobe."""
     full = os.path.join(root, path)
+    if full not in _SECONDS and full.lower().endswith(".mp3") and os.path.exists(full):
+        try:
+            from advkit.audio import mp3_seconds
+        except ImportError:                                    # run from inside tools/advkit
+            from audio import mp3_seconds
+        secs = mp3_seconds(full)
+        if secs > 0:
+            _SECONDS[full] = secs
     if full not in _SECONDS:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", full],
                              capture_output=True, text=True).stdout.strip()

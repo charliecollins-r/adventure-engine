@@ -66,3 +66,36 @@ cell = np.asarray(img)
 anchor = [round((X0 + X1) / 2 * 2, 1), round(Y1 * 8 / 3, 1)]
 S.save_sheet([cell], 'sprites/prop_box_open.png', scale=2.0, anchor=anchor)
 print('wrote sprites/prop_box_open.png', cell.shape[1], 'x', cell.shape[0], 'at', anchor)
+
+# Polish round 7 (the reviewer: "I throw the sash up to hail her. The gale tears it out of my hands" played over a
+# window that never opened): the keeper's-room window's lower sash thrown up, shown from "tears it out" in the Nor'easter
+# death. The painting shows the opening with no frame drawn (the glass reads as clear), so only the opened state is
+# drawn: the lower sash run up over the upper one (two frames of wood one over the other across the arch's foot, their
+# glass the sea behind a value step lighter with a glint), and under them the opening bare, the sea coming in.
+WX0, WX1 = 126, 169                                  # the opening's columns (game pixels), inclusive
+WY0, WY1 = 88, 116                                   # the sashes' band: from the arch's spring line down past the horizon
+SASH_OUT, SASH_WOOD, SASH_LIT = (36, 24, 18), (88, 58, 38), (128, 90, 58)
+sash = np.zeros((WY1 - WY0 + 1, WX1 - WX0 + 1, 4), np.uint8)
+glass = room[WY0:WY1 + 1, WX0:WX1 + 1].astype(int)
+glass = np.clip(glass + (np.array([214, 232, 226]) - glass) * 0.22, 0, 255)
+sash[..., :3] = glass.astype(np.uint8)
+sash[..., 3] = 255
+def wood(x0, y0, x1, y1):
+    """A sash's frame round the box (inclusive, sheet pixels): outlined, its stiles and rails two pixels of wood."""
+    sash[y0:y1 + 1, x0:x1 + 1][[0, -1]] = (*SASH_OUT, 255)
+    sash[y0:y1 + 1, x0:x1 + 1][:, [0, -1]] = (*SASH_OUT, 255)
+    sash[y0 + 1, x0 + 1:x1] = (*SASH_LIT, 255)       # the top rail's lit edge
+    sash[y0 + 2, x0 + 1:x1] = (*SASH_WOOD, 255)
+    sash[y1 - 1, x0 + 1:x1] = (*SASH_WOOD, 255)
+    sash[y0 + 1:y1, x0 + 1] = (*SASH_WOOD, 255)
+    sash[y0 + 1:y1, x1 - 1] = (*SASH_WOOD, 255)
+    mx = (x0 + x1) // 2                              # the glazing bar down the middle
+    sash[y0 + 1:y1, mx] = (*SASH_WOOD, 255)
+    for x, y in ((x0 + 4, y1 - 3), (x0 + 5, y1 - 4), (mx + 4, y1 - 3), (mx + 5, y1 - 4)):   # a glint on each pane
+        sash[y, x] = (236, 244, 240, 255)
+H2 = (WY1 - WY0) // 2
+wood(0, 0, WX1 - WX0, H2 + 1)                        # the upper sash behind
+wood(0, H2 - 1, WX1 - WX0, WY1 - WY0)                # the lower sash thrown up in front of it, overlapping its rail
+S.save_sheet([sash], 'sprites/prop_sash_up.png', scale=2.0,
+             anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((WY1 + 1) * 8 / 3, 1)])
+print('wrote sprites/prop_sash_up.png', sash.shape[1], 'x', sash.shape[0])

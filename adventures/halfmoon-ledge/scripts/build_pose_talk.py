@@ -50,6 +50,7 @@ OWN = {
     'keeper_kneel_dish_l': (102, [(44, 23), (29, 36), (29, 36)]),    # the tap's kneel mirrored
     'keeper_kneel_dish_hold_l': (102, [(44, 23), (29, 36), (29, 36)]),
     'keeper_doze': (75, [None, (27, 20), None]),                      # asleep (no face), waking, the chair alone
+    'keeper_rail_grip': (75, [(51, 22)]),                             # his fists on the rail (build_rail.py, polish round 7)
 }
 
 def find_head(frame):

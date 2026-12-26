@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log).",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log). Dec 25 2026 batch 10 (b10_*, the owner's ask): the four lines Gus said the British way re-recorded in US English ('math', 'aluminum' twice, 'jewelry'), the rest of each line word for word; 4 takes, one each, Eleven v4 through the API with the environment's key, 224 credits (audio/voice/source/b10_credits.log). The old takes stay in audio/voice/source/.",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -5291,16 +5291,14 @@
         }
       ]
     },
-    "h3_129": {
-      "text": "A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
-      "file": "audio/voice/h3_129.mp3",
+    "b10_pie_tins": {
+      "text": "A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
+      "file": "audio/voice/b10_pie_tins.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "b3_10_chow_hall",
-          "prompt": "[low, thinking] A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
-          "start": 44.043,
-          "end": 50.886
+          "take": "b10_pie_tins",
+          "prompt": "[low, thinking] A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought."
         }
       ]
     },
@@ -5356,16 +5354,14 @@
         }
       ]
     },
-    "h3_134": {
-      "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery.",
-      "file": "audio/voice/h3_134.mp3",
+    "b10_left_table": {
+      "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewelry.",
+      "file": "audio/voice/b10_left_table.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "b3_11_chow_hall",
-          "prompt": "[low, interested] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery.",
-          "start": 4.633,
-          "end": 16.43
+          "take": "b10_left_table",
+          "prompt": "[low, interested] A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewelry."
         }
       ]
     },
@@ -6675,15 +6671,14 @@
         }
       ]
     },
-    "i3_pie_tin": {
-      "text": "An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
-      "file": "audio/voice/i3_pie_tin.mp3",
+    "b10_pie_tin": {
+      "text": "An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
+      "file": "audio/voice/b10_pie_tin.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "b3_22_items",
-          "prompt": "[low, wary] An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
-          "start": 36.047
+          "take": "b10_pie_tin",
+          "prompt": "[low, wary] An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal."
         }
       ]
     },
@@ -7927,16 +7922,14 @@
         }
       ]
     },
-    "b4_bunk_r4": {
-      "text": "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.",
-      "file": "audio/voice/b4_bunk_r4.mp3",
+    "b10_bunk_math": {
+      "text": "I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway.",
+      "file": "audio/voice/b10_bunk_math.mp3",
       "parts": [
         {
           "voice": "gus",
-          "take": "b4_gus_bunk",
-          "prompt": "[tired, flat] I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.",
-          "start": 21.5,
-          "end": 27.55
+          "take": "b10_bunk_math",
+          "prompt": "[tired, flat] I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway."
         }
       ]
     },

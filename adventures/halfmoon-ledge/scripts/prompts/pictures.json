@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 1.911,
+  "total_usd_est": 1.978,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -310,6 +310,18 @@
       "aspect": "16:9",
       "usd_est": 0.134,
       "use": "the whole watch room redrawn with the built room as the example, only its bookcase rebuilt: one piece on a full-width plinth with a contact shadow, ending under the window arch's right edge (owner, Dec 22 2026: the bottom of the spliced case didn't look good). Two calls: the first drew the case across the weight tube, the prompt was narrowed to the arch's edge"
+    },
+    {
+      "out": "sprites/raw/keeper_rail.png",
+      "prompt": "scripts/prompts/keeper_rail.txt",
+      "refs": [
+        "sprites/raw/keeper_model.png",
+        "sprites/raw/keeper_poses.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "usd_est": 0.067,
+      "use": "polish round 7 (Dec 26 2026): Over the Rail staged, his fists on the rail, leaning out waving, the cap gone, toppling over, and the cap alone (build_rail.py); first try, drawn on a 3x3 grid rather than the 3x2 asked, every frame usable"
     }
   ]
 }

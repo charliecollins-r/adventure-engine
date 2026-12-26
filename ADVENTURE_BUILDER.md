@@ -16,6 +16,8 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 
 ## Table of Contents
 
+Before the reference: [The Guides](#the-guides) · [What the Engine Can Do](#what-the-engine-can-do) · [Playing: Controls and URL Parameters](#playing-controls-and-url-parameters)
+
 1. [Package Structure](#package-structure)
 2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the shipped adventures to learn from)
 3. [The Four Verbs](#the-four-verbs)
@@ -41,6 +43,54 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 23. [Art Direction](#art-direction)
 24. [Voiceover Narration](#voiceover-narration)
 25. [Full Schema Reference](#full-schema-reference)
+
+---
+
+## The Guides
+
+Every guide below can also be read inside the app with `?docs=builder`, `schema`, `art`, `hotspots`, `agent` or `tools`.
+
+| Guide | For | What it covers |
+|---|---|---|
+| [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) | Builders | Start here: a first adventure step by step, then every feature with examples, packaging, and building a big adventure from scripts |
+| [docs/ADVENTURE_SCHEMA.md](docs/ADVENTURE_SCHEMA.md) | Builders and agents | The JSON reference: every field, condition and effect, and 30 puzzle design patterns |
+| [docs/ART_GUIDE.md](docs/ART_GUIDE.md) | Builders and agents | Art that matches: prompt templates, blue-screen keying, sizing and placing sprites, editing a painting with masks, floor masks, pixel-art games |
+| [docs/HOTSPOT_POSITIONING_GUIDE.md](docs/HOTSPOT_POSITIONING_GUIDE.md) | Builders | Image pixels to hotspot coordinates, with worked numbers |
+| [docs/WALKABLE_AREAS.md](docs/WALKABLE_AREAS.md) | Anyone curious | The original click-to-walk design and its reasoning (historical: [ADVENTURE_SCHEMA → Walkable Areas](docs/ADVENTURE_SCHEMA.md#walkable-areas-click-to-walk) is the reference) |
+| [Agent guide](.claude/skills/adventure-builder/SKILL.md) | AI agents | How an agent builds an adventure, from a one-room game to a showcase, and proves it. A small reference game ships with it: [`snowbound-observatory`](.claude/skills/adventure-builder/examples/snowbound-observatory/) |
+| [tools/README.md](tools/README.md) | Builders and agents | Every tool and its usual command |
+| [TECHNICAL_DEEP_DIVE.md](TECHNICAL_DEEP_DIVE.md) | Engine contributors | The engine's internals: `AdventureEngine`, the components, rendering |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Engine contributors | A one-page map of the system |
+| [docs/STEAM.md](docs/STEAM.md) | Anyone | Steam: the desktop app, Workshop, four-player co-op and the Supporter Pack, what's built and what's left |
+| [CLAUDE.md](CLAUDE.md) | AI agents working on the engine | The project's rules, current state and hard-won gotchas |
+| [docs/HISTORY.md](docs/HISTORY.md) | Anyone curious | The build log, newest first |
+
+---
+
+## What the Engine Can Do
+
+Each item is a schema feature a builder switches on in JSON: 42 working effects and 24 working conditions (the in-app Build page counts them from the code). [What isn't built](#not-built-yet) is listed below.
+
+- **Rooms and walking.** Click-to-walk on floors traced from masks, with exact shortest paths around furniture; perspective scaling; the hero arrives by the door he came through; walk cycles with footsteps per floor type; a Look at a small detail walks him close first; a double-click on a way out leaves at once. Close-ups, live camera feeds and monitors, a painted foreground that passes in front of him, pulsing and flickering light, particles (dust, sparks, shooting stars), a camera that pushes in.
+- **Characters and voices.** Sprite sheets for everyone, with shadows, idle loops, poses and hiding poses, and small creatures that walk in as you arrive and run off when you reach for them. Any line can carry a voice clip, and its caption stays up as long as the voice does; the hero's mouth moves while he speaks, and so does everyone else's on their own lines; speakers get a talking-head portrait beside their line; radio and telepathic lines look different; talk can be skipped line by line; a journal keeps every line.
+- **Story.** Branching dialogue with conditional choices, mid-game cutscenes, a playable prologue, an intro cinematic, beats that wait for each other's voices (`sequence`), events on conditions or on the game clock, scores, and end cards whose parts depend on what the player did.
+- **Puzzles.** Items, combinations, object states and flags; keypads with text, glyph or colour keys; a rhythm puzzle; hints that get more specific each time you ask; a one-click mode for gentler games.
+- **Danger.** Patrols on a game clock that you hear coming and hide from, pursuers behind the walls, meters such as breath, cycles such as a camera's sweep, deaths with **Undo**, and checkpoints.
+- **Passwords and secrets.** Console-style password codes for each milestone (`setting.passwords`), and secrets for replay (`setting.secrets`): found when their conditions hold, counted on the win card, never needed to win.
+- **Size and perspective.** A hero drawn at many sizes grows and shrinks smoothly as he walks toward or away from you, and the floor can say how big he is where he stands, for forced-perspective puzzles (As Big as It Looks).
+- **Pixel art.** `setting.pixel_art` keeps hard pixels at any window size.
+- **Playing together.** Co-op for up to four on every adventure, with no extra JSON: driver mode or everyone clicks, chat, and each player's cursor showing their verb or item.
+- **Saves.** Autosave, five slots, Continue and Play again on the card.
+- **Hover names.** With a mouse, anything clickable lights the cursor and shows its name (on by default; off for a whole game or one deliberate secret).
+- **Packages.** One `.zip` that plays from the repository, a web server or a file dropped on the page.
+
+### Not Built Yet
+
+- More puzzle widgets: dial, combination lock, toggle panel, sequence (specified in the schema, not drawn).
+- The "killer AI" antagonist: specified, and its `killer_is` condition always returns false. Patrols and pursuers cover the danger the games need so far.
+- `trigger_event` does nothing; condition-triggered events run on their own.
+- On Steam: the game's own Steam ID and store page, the Workshop's first run against Steam's servers, a Workshop browser inside the app, a Publish button on the Build page, cloud saves and achievements.
+- A tooling server (validation as a service, an editor API, save sync).
 
 ---
 
@@ -349,6 +399,54 @@ Create `adventures/my-first-escape/adventure.json`:
 
 ---
 
+## Playing: Controls and URL Parameters
+
+How a player plays every adventure (the ☰ menu's **Controls** entry lists the same keys in the game), and the URL parameters builders use to test.
+
+| Input | Does |
+|---|---|
+| Left-click | On a thing: act with the current verb (look, take, talk, go through). On open floor: walk there, whichever verb is up |
+| Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which); with an item in hand it only puts the item away |
+| Touch | A tap is a left-click; a tap on the verb chip (it always shows on a touch screen, Auto included) or a long press on the picture is the right-click |
+| **1**-**4**, the mouse wheel, or a click on the verb chip | Pick a verb another way: 1 Look, 2 Move, 3 Hand, 4 Talk; the wheel steps both ways |
+| Double-click a way out | Leave at once, without the walk to it |
+| An item, then a thing | Use the item on it, or on another item to combine them |
+| The **?** button | A hint: a nudge first, the answer if you ask again |
+| Move the mouse over a thing | The cursor lights up and the thing's name shows |
+| Hold **Tab** or Space | Show everything you can click |
+| **I** | Keep the item strip open |
+| **J** | The journal: every line shown, key lines pinned |
+| **F** | Full screen |
+| Click, Esc, Space or Enter | Skip the line being said |
+| **Skip intro** | Skip the opening, and the hero's first words in the room it lands in |
+| ☰ | Score, tips, the journal, **Controls** (this list), **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu**; Esc or a click outside closes it, and the game waits while it is open |
+| After a death | **Undo** the last move, **Restore** a save, restart from the last checkpoint, or start again |
+| **T** (playing together) | Chat with the other players |
+
+Games save themselves as you go (an autosave on every room change, plus five slots of your own), so a card says **Continue**; once you've won it says **Play again** and keeps your best score.
+
+The longer games show you a password at each milestone. Type it under **Code** on the game's card, or **Enter a code** in the ☰ menu, to start a fresh game from there. Four of the games also hide a few secrets, small curious deeds nobody needs to win; the win card says how many you found and leaves the rest as `???`.
+
+### URL Parameters
+
+| Parameter | Does |
+|---|---|
+| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `halfmoon-ledge`, `blackmarsh`, `tilly-and-the-attic-door`, `as-big-as-it-looks`, `moon-in-the-millpond`, `wren-and-the-frozen-flame`) |
+| `?view=<view-id>` | With `?play`, start in that view |
+| `?skipIntro` | Skip the intro cinematic |
+| `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
+| `?devSkip=<N>` | With `?play`, start from `setting.dev_skip` N's state, past the opening (route `start` steps use it) |
+| `?dev` | Framed layout with the developer panel: jump to any view, inspect objects and sprites, run `setting.dev_skip` shortcuts |
+| `?framed` | The framed layout without the panel (no full screen) |
+| `?noPatrols` | Turn patrols off (used by the browser test suites) |
+| `?debug` | Outline every hotspot without the developer panel |
+| `?menu` | Open the menu without the splash |
+| `?lobby=host` / `?lobby=join&room=<name>` | A co-op lobby between browser tabs on one machine (open the second tab with `join` and the same `room`) |
+| `?docs=<guide>` | Read a guide in the app: `builder`, `schema`, `art`, `hotspots`, `agent`, `tools` |
+| `/editor.html` | The visual editor (a separate page, not a parameter) |
+
+---
+
 ## The Four Verbs
 
 Players interact with the world through four verbs, as in the classic painted adventures of the early 90s:
@@ -360,7 +458,7 @@ Players interact with the world through four verbs, as in the classic painted ad
 | **Hand** | hand | Physical manipulation — push, pull, open, take, touch. | "You can't do anything useful with {name} right now." |
 | **Talk** | speech bubble | Speak, listen, read aloud. | "Talking to {name} doesn't accomplish anything." |
 
-There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The same choice has three more ways in, for trackpads and habits: the keys **1**-**4** (look, move, hand, talk; with `simple_verbs` 1 is the smart click and 2-5 the four), the **mouse wheel** (down is the next verb, up the one before; full-screen play), and a click on the verb chip. On a touch screen (a tablet, a phone) a tap is the click, the verb chip always shows (Auto included) so a tap on it changes the verb, and a long press on the picture is the right-click. A right-click with an item in hand only puts the item away: the verb stays as it was. **A click on open floor walks him there whichever verb is up** (verbs are for things; a click off the floor still gets the verb's `empty` line; `setting.floor_click: "verb"` brings back the older rule where only Move walks). **A double-click on a way out leaves at once** (`setting.quick_exit`, on by default; `quick_exit: false` on a view keeps the walk where it is the tension): only the walk to the exit is skipped, so a gated exit still refuses and a staged walk out still plays. Rooms fade up in 0.9 s unless a view sets `enter_fade`. A pose the player has already watched once plays twice as fast the next time (`setting.pose_replay_speed`; `replay_speed: 1` on a `play_pose` keeps one at full length every time): nothing it does is skipped. Skip intro also skips the first room's `lock_input` lines (words only: every effect still lands), so keep nothing a player must know only in those lines. The fail messages above are one of several random variants per verb.
+There are no verb buttons. The player **right-clicks** the game view to cycle look → move → hand → talk (the default is look), and the cursor changes to show the active verb. The same choice has three more ways in, for trackpads and habits: the keys **1**-**4** (look, move, hand, talk; with `simple_verbs` 1 is the smart click and 2-5 the four), the **mouse wheel** (down is the next verb, up the one before; full-screen play), and a click on the verb chip. On a touch screen (a tablet, a phone) a tap is the click, the verb chip always shows (Auto included) so a tap on it changes the verb, and a long press on the picture is the right-click. **Ways out get a bigger touch area automatically**: on a touch screen a plain way out (one that can't kill, near the left, right or bottom edge, a `nav_` box, or a doorway with no item answers) reaches to its edge and is at least 96 units square, kept off every other clickable thing, shows a faint chevron, and one tap leaves by it under Look or Talk too while it is open (a Look that does more than speak, such as setting a flag, is kept). Keep exits near the edges of the picture ([ADVENTURE_SCHEMA → Verb Descriptions](docs/ADVENTURE_SCHEMA.md#verb-descriptions)). A right-click with an item in hand only puts the item away: the verb stays as it was. **A click on open floor walks him there whichever verb is up** (verbs are for things; a click off the floor still gets the verb's `empty` line; `setting.floor_click: "verb"` brings back the older rule where only Move walks). **A double-click on a way out leaves at once** (`setting.quick_exit`, on by default; `quick_exit: false` on a view keeps the walk where it is the tension): only the walk to the exit is skipped, so a gated exit still refuses and a staged walk out still plays. Rooms fade up in 0.9 s unless a view sets `enter_fade`. A pose the player has already watched once plays twice as fast the next time (`setting.pose_replay_speed`; `replay_speed: 1` on a `play_pose` keeps one at full length every time): nothing it does is skipped. Skip intro also skips the first room's `lock_input` lines (words only: every effect still lands), so keep nothing a player must know only in those lines. The fail messages above are one of several random variants per verb.
 
 The verb in use also shows as a gold chip in the top-right corner that pulses when it changes (a click on it steps the verb). With a mouse, the cursor lights up over anything clickable and the thing's `name` shows beside it (`setting.hover_names`, on by default; an object's `hover: false` keeps one quiet, and `reveal: false` implies it), so give every object a name a player may read. The ☰ menu's **Controls** entry lists every key for the player; the menu closes on Esc or a click outside it (that click does nothing in the room), and a single player's game clock waits while it is open. Holding **Tab** (or Space) marks everything clickable in the room (gold dots; blue arrows on exits), and the ☰ menu has the same; it is on by default (`setting.hotspot_reveal: false` turns it off, an object's `reveal: false` keeps one secret).
 
@@ -830,7 +928,7 @@ Effects change the game world. They execute in order within a `then` array.
 | `move_object` | `object`, `path`, `seconds` or `speed`, `facing`?, `hide_at_end`?, `fade_out`?, `size`?, `then`? | Run a sprite object (a cat, a guard; not the hero) along a path of feet points (960x720, from where it stands; off the canvas is fine), facing `left` or `right`, gone at the end with `hide_at_end`, `size` `[start, end]` to grow or shrink it on the way (through its drawn `sizes`: a boat coming near), `then` when it arrives: a pet running off instead of vanishing. The state jumps to the end at once; the player draws the run. Give a figure that runs into the distance `sprite.scale_with_depth: true` so it shrinks with the floor's depth like the hero. |
 | `add_noise` | `amount` | Increase noise level (clamped 0-100) |
 | `set_noise` | `amount` | Set noise to exact value |
-| `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`?, `epilogue`? | End the game. `epilogue` (`[{when?, text, voice?}]`) adds parts after `reason` where their conditions hold: an ending that remembers what the player did (Danny's letter, Shoes's radio) in one effect. With no `voice` on the `game_over`, the first shown part's `voice` is the card's (a take reading the reason and that part: one per variant). Or set `voice_parts: true` and record each piece alone: the `game_over`'s `voice` reads the reason, then each shown part's `voice` its part, in turn. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. |
+| `game_over` | `result` (`"win"`/`"lose"`), `reason`, `title`?, `sound`?, `voice`?, `image`?, `image_fit`?, `celebrate`?, `epilogue`? | End the game. `epilogue` (`[{when?, text, voice?}]`) adds parts after `reason` where their conditions hold: an ending that remembers what the player did (Danny's letter, Shoes's radio) in one effect. With no `voice` on the `game_over`, the first shown part's `voice` is the card's (a take reading the reason and that part: one per variant). Or set `voice_parts: true` and record each piece alone: the `game_over`'s `voice` reads the reason, then each shown part's `voice` its part, in turn. A win shows a bright cream-and-gold card over the still-bright room, with a big score line and a burst of confetti (`celebrate: false` turns the confetti off; `true` gives a joke death one). `image` (a picture in your package, e.g. `closeups/cocoa_kitchen.webp`) is the reward: on a win it is framed at the top of the card (`image_fit: "cover"`, the default, crops it to 16:9; `"contain"` keeps its shape); on a death it fills the screen behind the text instead of the dimmed room. A lose screen offers **Undo last move** (unless `setting.allow_undo` is `false`), **Restart** and **Main menu**, so deaths can be harsh without costing the player their progress. The card comes once the last line is read: an unvoiced line's reading time, a voiced one's voice and about 0.7 s more, so end a death's staging on the hero's last frame (a hand above the mud) or right as she goes out of frame, not on an empty room. |
 | `advance_phase` | `phase` | Jump to a named game phase |
 | `start_hiding` | `object`, `at`, `steps`, `then` (optional) | Player enters hiding; `object` is a pose shown in his place until he gets up (the pose object's `exit_steps` show him getting up before a walk), `at` where he gets up; `steps` (as `play_pose`'s) show him getting in, `then` runs once he is in the pose, only if he is still hiding |
 | `stop_hiding` | — | Player leaves hiding |
@@ -1496,7 +1594,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text (Tilly: 1.3) |
-| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest); the band, its portrait and a code's banner are tested against his whole drawn figure (camera pushes included) at both edges, and slide to the side away from him when neither edge is clear (Blackmarsh's yard). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor), `"bottom"` at the foot with its portrait (a camera to watch up high: Blackmarsh's yard); while the hero hides in a pose, the pose's feet count as his |
+| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest); the band, its portrait and a code's banner are tested against his whole drawn figure (camera pushes included) at both edges, and slide to the side away from him when neither edge is clear (Blackmarsh's yard; with a portrait, the words keep at least a quarter of the picture beside it). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor), `"bottom"` at the foot with its portrait (a camera to watch up high: Blackmarsh's yard); while the hero hides in a pose, the pose's feet count as his |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
 | `sprite_grain` | off | Paper grain on the sprites (0-1, about 0.35), so flat sprite art sits in a painted room; a view's `sprite_grain` overrides it, a sprite's `grain: false` opts out |

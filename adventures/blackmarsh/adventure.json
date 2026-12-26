@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "97",
-        "label": "pictures made in Gemini (37 by an agent)"
+        "n": "99",
+        "label": "pictures made in Gemini (39 by an agent)"
       },
       {
         "n": "9",
@@ -75,6 +75,7 @@
         "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
         "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
         "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)",
+        "gus_hook_sock": "his arm raised with the sock in his fist, then lowered: the frame is wide for the sock, the figure his own height (polish round 5)",
         "gus_slot": "paid at the tray, bribe() walks him to the slot pose's own spot (PAY_SPOT, the floor point nearest (765, 622)) before it plays (Dec 24 2026)",
         "gus_kneel_grille": "kneeling at the grille, his hands on the bars: the Hand walks him to the pose's own spot (GRILLE_FEEL) before it plays; shorter by design",
         "gus_crouch": "crouched at the door's gap: the step-down form's choice walks him there (GAP_CROUCH) before it plays"
@@ -83,10 +84,6 @@
         "sprite-not-lit-like-its-room": {
           "count": 6,
           "why": "Gus lying on the bunk, up on his elbow and swinging off it (gus_lie_back, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
-        },
-        "locale": {
-          "count": 5,
-          "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"
         },
         "exits-answer-different-verbs": {
           "count": 2,
@@ -130,6 +127,7 @@
         "tank_stand_legs": "the same standing Tank's legs"
       },
       "stand_spot": {
+        "preacher_yard": "side-on at the fence (polish round 5), his open palm on the wire over Preacher's hooked hands for the Hand line; his figure's box takes in Preacher's near arm, his body stands clear to the left on film",
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
         "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
         "sink": "at the sink, his fist on the tap (take_up_fist); the cut grille hole is in the wall behind him",
@@ -10724,6 +10722,96 @@
         ],
         "loop": false
       },
+      "crouch_reach": {
+        "file": "sprites/gus_crouch_reach.png",
+        "frame_width": 100,
+        "frame_height": 108,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_crouch_reach_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [79, 35],
+            [71, 32]
+          ]
+        }
+      },
+      "crouch_slide": {
+        "file": "sprites/gus_crouch_slide.png",
+        "frame_width": 100,
+        "frame_height": 108,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_crouch_slide_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [59, 40],
+            [79, 35]
+          ]
+        }
+      },
+      "rise": {
+        "file": "sprites/gus_rise.png",
+        "frame_width": 100,
+        "frame_height": 108,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 1,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_rise_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [74, 19]
+          ]
+        }
+      },
+      "palm": {
+        "file": "sprites/gus_palm.png",
+        "frame_width": 102,
+        "frame_height": 151,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 1,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_palm_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [67, 49]
+          ]
+        }
+      },
       "work": {
         "file": "sprites/gus_work.png",
         "frame_width": 68,
@@ -12606,6 +12694,7 @@
         "hook_thread",
         "gus_mirror",
         "gus_hook",
+        "gus_hook_sock",
         "drone_flyin",
         "yard_drone",
         "yard_crow"
@@ -13970,6 +14059,7 @@
         "valve_wheel",
         "valve_turn",
         "valve_chain",
+        "valve_chain_pull",
         "left_gate",
         "gate_open",
         "right_passage",
@@ -15088,8 +15178,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An aluminium pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
-              "voice": "audio/voice/i3_pie_tin.mp3"
+              "text": "An aluminum pie tin, polished like a mirror. A signal lamp in a pinch. Also metal. Very, very metal.",
+              "voice": "audio/voice/b10_pie_tin.mp3"
             }
           ]
         }
@@ -31206,15 +31296,28 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_crouch"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "add_item",
-                      "item": "reply_kite"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_crouch"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "add_item",
+                          "item": "reply_kite"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -31282,15 +31385,28 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_crouch"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "add_item",
-                      "item": "reply_kite"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_crouch"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "add_item",
+                          "item": "reply_kite"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -31349,15 +31465,28 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_crouch"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "add_item",
-                      "item": "kite"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_crouch"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "add_item",
+                          "item": "kite"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -31416,15 +31545,28 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_crouch"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "add_item",
-                      "item": "kite"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_crouch"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "add_item",
+                          "item": "kite"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -31597,15 +31739,28 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_crouch"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "add_item",
-                      "item": "reply_kite"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_crouch"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "add_item",
+                          "item": "reply_kite"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -37297,13 +37452,13 @@
                         "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
                         "I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.",
                         "I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.",
-                        "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."
+                        "I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway."
                       ],
                       "voices": [
                         "audio/voice/b4_bunk_r1.mp3",
                         "audio/voice/b4_bunk_r2.mp3",
                         "audio/voice/b4_bunk_r3.mp3",
-                        "audio/voice/b4_bunk_r4.mp3"
+                        "audio/voice/b10_bunk_math.mp3"
                       ]
                     },
                     {
@@ -45979,13 +46134,13 @@
                         "I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.",
                         "I lie down and plan the cheeseburger. Lettuce, no lettuce. I'm still deciding when the lights go out.",
                         "I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.",
-                        "I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway."
+                        "I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway."
                       ],
                       "voices": [
                         "audio/voice/b4_bunk_r1.mp3",
                         "audio/voice/b4_bunk_r2.mp3",
                         "audio/voice/b4_bunk_r3.mp3",
-                        "audio/voice/b4_bunk_r4.mp3"
+                        "audio/voice/b10_bunk_math.mp3"
                       ]
                     },
                     {
@@ -50076,30 +50231,25 @@
                                                       "type": "traverse",
                                                       "from_here": true,
                                                       "path": [
-                                                        [765, 640]
+                                                        [718, 710]
                                                       ],
                                                       "sprite_set": "walk",
                                                       "facing": "right",
                                                       "then": [
                                                         {
-                                                          "type": "start_hiding",
-                                                          "object": "gus_crouch"
-                                                        },
-                                                        {
-                                                          "type": "show_object",
-                                                          "object": "gus_crouch"
-                                                        },
-                                                        {
-                                                          "type": "delay_then",
-                                                          "seconds": 2.4,
-                                                          "effects": [
+                                                          "type": "play_pose",
+                                                          "facing": "right",
+                                                          "steps": [
                                                             {
-                                                              "type": "hide_object",
-                                                              "object": "gus_crouch"
+                                                              "sprite_set": "crouch_slide",
+                                                              "seconds": 2.0
                                                             },
                                                             {
-                                                              "type": "stop_hiding"
-                                                            },
+                                                              "sprite_set": "rise",
+                                                              "seconds": 0.45
+                                                            }
+                                                          ],
+                                                          "then": [
                                                             {
                                                               "type": "set_character",
                                                               "facing": "down"
@@ -50323,30 +50473,25 @@
                                                                       "type": "traverse",
                                                                       "from_here": true,
                                                                       "path": [
-                                                                        [765, 640]
+                                                                        [718, 710]
                                                                       ],
                                                                       "sprite_set": "walk",
                                                                       "facing": "right",
                                                                       "then": [
                                                                         {
-                                                                          "type": "start_hiding",
-                                                                          "object": "gus_crouch"
-                                                                        },
-                                                                        {
-                                                                          "type": "show_object",
-                                                                          "object": "gus_crouch"
-                                                                        },
-                                                                        {
-                                                                          "type": "delay_then",
-                                                                          "seconds": 2.4,
-                                                                          "effects": [
+                                                                          "type": "play_pose",
+                                                                          "facing": "right",
+                                                                          "steps": [
                                                                             {
-                                                                              "type": "hide_object",
-                                                                              "object": "gus_crouch"
+                                                                              "sprite_set": "crouch_slide",
+                                                                              "seconds": 2.0
                                                                             },
                                                                             {
-                                                                              "type": "stop_hiding"
-                                                                            },
+                                                                              "sprite_set": "rise",
+                                                                              "seconds": 0.45
+                                                                            }
+                                                                          ],
+                                                                          "then": [
                                                                             {
                                                                               "type": "set_character",
                                                                               "facing": "down"
@@ -50620,30 +50765,25 @@
                               "type": "traverse",
                               "from_here": true,
                               "path": [
-                                [765, 640]
+                                [718, 710]
                               ],
                               "sprite_set": "walk",
                               "facing": "right",
                               "then": [
                                 {
-                                  "type": "start_hiding",
-                                  "object": "gus_crouch"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "gus_crouch"
-                                },
-                                {
-                                  "type": "delay_then",
-                                  "seconds": 2.4,
-                                  "effects": [
+                                  "type": "play_pose",
+                                  "facing": "right",
+                                  "steps": [
                                     {
-                                      "type": "hide_object",
-                                      "object": "gus_crouch"
+                                      "sprite_set": "crouch_slide",
+                                      "seconds": 2.0
                                     },
                                     {
-                                      "type": "stop_hiding"
-                                    },
+                                      "sprite_set": "rise",
+                                      "seconds": 0.45
+                                    }
+                                  ],
+                                  "then": [
                                     {
                                       "type": "set_character",
                                       "facing": "down"
@@ -51333,30 +51473,25 @@
                                                                       "type": "traverse",
                                                                       "from_here": true,
                                                                       "path": [
-                                                                        [765, 640]
+                                                                        [718, 710]
                                                                       ],
                                                                       "sprite_set": "walk",
                                                                       "facing": "right",
                                                                       "then": [
                                                                         {
-                                                                          "type": "start_hiding",
-                                                                          "object": "gus_crouch"
-                                                                        },
-                                                                        {
-                                                                          "type": "show_object",
-                                                                          "object": "gus_crouch"
-                                                                        },
-                                                                        {
-                                                                          "type": "delay_then",
-                                                                          "seconds": 2.4,
-                                                                          "effects": [
+                                                                          "type": "play_pose",
+                                                                          "facing": "right",
+                                                                          "steps": [
                                                                             {
-                                                                              "type": "hide_object",
-                                                                              "object": "gus_crouch"
+                                                                              "sprite_set": "crouch_slide",
+                                                                              "seconds": 2.0
                                                                             },
                                                                             {
-                                                                              "type": "stop_hiding"
-                                                                            },
+                                                                              "sprite_set": "rise",
+                                                                              "seconds": 0.45
+                                                                            }
+                                                                          ],
+                                                                          "then": [
                                                                             {
                                                                               "type": "set_character",
                                                                               "facing": "down"
@@ -51581,30 +51716,25 @@
                                               "type": "traverse",
                                               "from_here": true,
                                               "path": [
-                                                [765, 640]
+                                                [718, 710]
                                               ],
                                               "sprite_set": "walk",
                                               "facing": "right",
                                               "then": [
                                                 {
-                                                  "type": "start_hiding",
-                                                  "object": "gus_crouch"
-                                                },
-                                                {
-                                                  "type": "show_object",
-                                                  "object": "gus_crouch"
-                                                },
-                                                {
-                                                  "type": "delay_then",
-                                                  "seconds": 2.4,
-                                                  "effects": [
+                                                  "type": "play_pose",
+                                                  "facing": "right",
+                                                  "steps": [
                                                     {
-                                                      "type": "hide_object",
-                                                      "object": "gus_crouch"
+                                                      "sprite_set": "crouch_slide",
+                                                      "seconds": 2.0
                                                     },
                                                     {
-                                                      "type": "stop_hiding"
-                                                    },
+                                                      "sprite_set": "rise",
+                                                      "seconds": 0.45
+                                                    }
+                                                  ],
+                                                  "then": [
                                                     {
                                                       "type": "set_character",
                                                       "facing": "down"
@@ -52549,15 +52679,28 @@
                       "after_voice": true,
                       "effects": [
                         {
-                          "type": "hide_object",
-                          "object": "gus_kneel_grille"
-                        },
-                        {
                           "type": "stop_hiding"
                         },
                         {
-                          "type": "set_character",
-                          "facing": "down"
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "rise",
+                              "seconds": 0.45,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "gus_kneel_grille"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -54342,13 +54485,24 @@
               ],
               "then": [
                 {
-                  "type": "traverse",
-                  "from_here": true,
-                  "path": [
-                    [572, 664]
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
                   ],
-                  "sprite_set": "walk",
-                  "facing": "down"
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
                 }
               ]
             }
@@ -54391,13 +54545,24 @@
               ],
               "then": [
                 {
-                  "type": "traverse",
-                  "from_here": true,
-                  "path": [
-                    [572, 664]
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
                   ],
-                  "sprite_set": "walk",
-                  "facing": "down"
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
                 }
               ]
             }
@@ -54673,6 +54838,15 @@
                       "type": "stop_hiding"
                     },
                     {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45
+                        }
+                      ]
+                    },
+                    {
                       "type": "delay_then",
                       "seconds": 20,
                       "effects": [
@@ -54810,13 +54984,24 @@
                                                               "type": "stop_hiding"
                                                             },
                                                             {
-                                                              "type": "traverse",
-                                                              "from_here": true,
-                                                              "path": [
-                                                                [572, 664]
+                                                              "type": "play_pose",
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "rise",
+                                                                  "seconds": 0.45
+                                                                }
                                                               ],
-                                                              "sprite_set": "walk",
-                                                              "facing": "down"
+                                                              "then": [
+                                                                {
+                                                                  "type": "traverse",
+                                                                  "from_here": true,
+                                                                  "path": [
+                                                                    [572, 664]
+                                                                  ],
+                                                                  "sprite_set": "walk",
+                                                                  "facing": "down"
+                                                                }
+                                                              ]
                                                             }
                                                           ]
                                                         }
@@ -54892,13 +55077,24 @@
                                                               "type": "stop_hiding"
                                                             },
                                                             {
-                                                              "type": "traverse",
-                                                              "from_here": true,
-                                                              "path": [
-                                                                [572, 664]
+                                                              "type": "play_pose",
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "rise",
+                                                                  "seconds": 0.45
+                                                                }
                                                               ],
-                                                              "sprite_set": "walk",
-                                                              "facing": "down"
+                                                              "then": [
+                                                                {
+                                                                  "type": "traverse",
+                                                                  "from_here": true,
+                                                                  "path": [
+                                                                    [572, 664]
+                                                                  ],
+                                                                  "sprite_set": "walk",
+                                                                  "facing": "down"
+                                                                }
+                                                              ]
                                                             }
                                                           ]
                                                         }
@@ -54967,13 +55163,24 @@
                                                               "type": "stop_hiding"
                                                             },
                                                             {
-                                                              "type": "traverse",
-                                                              "from_here": true,
-                                                              "path": [
-                                                                [572, 664]
+                                                              "type": "play_pose",
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "rise",
+                                                                  "seconds": 0.45
+                                                                }
                                                               ],
-                                                              "sprite_set": "walk",
-                                                              "facing": "down"
+                                                              "then": [
+                                                                {
+                                                                  "type": "traverse",
+                                                                  "from_here": true,
+                                                                  "path": [
+                                                                    [572, 664]
+                                                                  ],
+                                                                  "sprite_set": "walk",
+                                                                  "facing": "down"
+                                                                }
+                                                              ]
                                                             }
                                                           ]
                                                         }
@@ -55111,13 +55318,24 @@
                                               "type": "stop_hiding"
                                             },
                                             {
-                                              "type": "traverse",
-                                              "from_here": true,
-                                              "path": [
-                                                [572, 664]
+                                              "type": "play_pose",
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "rise",
+                                                  "seconds": 0.45
+                                                }
                                               ],
-                                              "sprite_set": "walk",
-                                              "facing": "down"
+                                              "then": [
+                                                {
+                                                  "type": "traverse",
+                                                  "from_here": true,
+                                                  "path": [
+                                                    [572, 664]
+                                                  ],
+                                                  "sprite_set": "walk",
+                                                  "facing": "down"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -55193,13 +55411,24 @@
                                               "type": "stop_hiding"
                                             },
                                             {
-                                              "type": "traverse",
-                                              "from_here": true,
-                                              "path": [
-                                                [572, 664]
+                                              "type": "play_pose",
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "rise",
+                                                  "seconds": 0.45
+                                                }
                                               ],
-                                              "sprite_set": "walk",
-                                              "facing": "down"
+                                              "then": [
+                                                {
+                                                  "type": "traverse",
+                                                  "from_here": true,
+                                                  "path": [
+                                                    [572, 664]
+                                                  ],
+                                                  "sprite_set": "walk",
+                                                  "facing": "down"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -55268,13 +55497,24 @@
                                               "type": "stop_hiding"
                                             },
                                             {
-                                              "type": "traverse",
-                                              "from_here": true,
-                                              "path": [
-                                                [572, 664]
+                                              "type": "play_pose",
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "rise",
+                                                  "seconds": 0.45
+                                                }
                                               ],
-                                              "sprite_set": "walk",
-                                              "facing": "down"
+                                              "then": [
+                                                {
+                                                  "type": "traverse",
+                                                  "from_here": true,
+                                                  "path": [
+                                                    [572, 664]
+                                                  ],
+                                                  "sprite_set": "walk",
+                                                  "facing": "down"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -56459,13 +56699,24 @@
                               "type": "stop_hiding"
                             },
                             {
-                              "type": "traverse",
-                              "from_here": true,
-                              "path": [
-                                [572, 664]
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "rise",
+                                  "seconds": 0.45
+                                }
                               ],
-                              "sprite_set": "walk",
-                              "facing": "down"
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "from_here": true,
+                                  "path": [
+                                    [572, 664]
+                                  ],
+                                  "sprite_set": "walk",
+                                  "facing": "down"
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -56545,20 +56796,33 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "gus_kneel_bail"
-                    },
-                    {
                       "type": "stop_hiding"
                     },
                     {
-                      "type": "traverse",
-                      "from_here": true,
-                      "path": [
-                        [572, 664]
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "rise",
+                          "seconds": 0.45,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "gus_kneel_bail"
+                            }
+                          ]
+                        }
                       ],
-                      "sprite_set": "walk",
-                      "facing": "down"
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "from_here": true,
+                          "path": [
+                            [572, 664]
+                          ],
+                          "sprite_set": "walk",
+                          "facing": "down"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -58827,7 +59091,7 @@
                     {
                       "type": "message",
                       "text": "A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.",
-                      "position": "top",
+                      "position": "bottom",
                       "voice": "audio/voice/y3_044.mp3"
                     },
                     {
@@ -58840,9 +59104,9 @@
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [480, 160],
-                      "zoom": 1.45,
-                      "seconds": 1.2
+                      "focus": [480, 360],
+                      "zoom": 1,
+                      "seconds": 0.8
                     },
                     {
                       "type": "move_object",
@@ -59065,18 +59329,36 @@
                   "at_voice": 4.7,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "hook_thread"
-                    },
-                    {
                       "type": "move_object",
                       "object": "sock_on_roof",
                       "path": [
                         [491, 150],
-                        [496, 300]
+                        [497, 372]
                       ],
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "hide_at_end": true
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "hook_thread"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "gus_hook"
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_hook_sock"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_hook_sock"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -59086,7 +59368,7 @@
                   "effects": [
                     {
                       "type": "hide_object",
-                      "object": "gus_hook"
+                      "object": "gus_hook_sock"
                     },
                     {
                       "type": "stop_hiding"
@@ -59324,18 +59606,36 @@
                   "at_voice": 4.7,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "hook_thread"
-                    },
-                    {
                       "type": "move_object",
                       "object": "sock_on_roof",
                       "path": [
                         [491, 150],
-                        [496, 300]
+                        [497, 372]
                       ],
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "hide_at_end": true
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.7,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "hook_thread"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "gus_hook"
+                        },
+                        {
+                          "type": "start_hiding",
+                          "object": "gus_hook_sock"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_hook_sock"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -59345,7 +59645,7 @@
                   "effects": [
                     {
                       "type": "hide_object",
-                      "object": "gus_hook"
+                      "object": "gus_hook_sock"
                     },
                     {
                       "type": "stop_hiding"
@@ -59497,8 +59797,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 1.6
+                  "sprite_set": "palm",
+                  "seconds": 3.0
                 }
               ],
               "facing": "right"
@@ -59507,11 +59807,15 @@
               "type": "play_animation",
               "object": "preacher_yard",
               "frames": [
-                7,
-                8,
-                8,
-                8,
-                7
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
               ],
               "fps": 3
             },
@@ -60156,8 +60460,8 @@
         }
       ],
       "walk_to": {
-        "x": 805,
-        "y": 640,
+        "x": 770,
+        "y": 608,
         "facing": "right"
       },
       "sprite": {
@@ -61597,20 +61901,8 @@
               "facing": "right",
               "steps": [
                 {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1,
+                  "sprite_set": "crouch_reach",
+                  "seconds": 9.6,
                   "effects": [
                     {
                       "type": "add_item",
@@ -61625,16 +61917,8 @@
                   "at_frame": 1
                 },
                 {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
-                },
-                {
-                  "sprite_set": "crouch_down",
-                  "seconds": 1.1
+                  "sprite_set": "rise",
+                  "seconds": 0.45
                 }
               ],
               "then": [
@@ -61670,8 +61954,8 @@
         }
       ],
       "walk_to": {
-        "x": 458,
-        "y": 693,
+        "x": 391,
+        "y": 657,
         "facing": "right"
       },
       "look_range": 130
@@ -62090,12 +62374,19 @@
               "facing": "up",
               "steps": [
                 {
-                  "sprite_set": "take_up",
-                  "seconds": 1.1
+                  "sprite_set": "reach_jab",
+                  "seconds": 1.1,
+                  "sound": "mirror_rattle"
+                },
+                {
+                  "sprite_set": "reach_jab",
+                  "seconds": 1.1,
+                  "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "take_up",
                   "seconds": 1.1,
+                  "at_frame": 1,
                   "effects": [
                     {
                       "type": "add_item",
@@ -62119,9 +62410,7 @@
                       "id": "mirror",
                       "points": 2
                     }
-                  ],
-                  "at_frame": 1,
-                  "sound": "mirror_rattle"
+                  ]
                 }
               ],
               "then": [
@@ -62165,12 +62454,19 @@
               "facing": "up",
               "steps": [
                 {
-                  "sprite_set": "take_up",
-                  "seconds": 1.1
+                  "sprite_set": "reach_jab",
+                  "seconds": 1.1,
+                  "sound": "mirror_rattle"
+                },
+                {
+                  "sprite_set": "reach_jab",
+                  "seconds": 1.1,
+                  "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "take_up",
                   "seconds": 1.1,
+                  "at_frame": 1,
                   "effects": [
                     {
                       "type": "add_item",
@@ -62194,9 +62490,7 @@
                       "id": "mirror",
                       "points": 2
                     }
-                  ],
-                  "at_frame": 1,
-                  "sound": "mirror_rattle"
+                  ]
                 }
               ],
               "then": [
@@ -62232,8 +62526,8 @@
         }
       ],
       "walk_to": {
-        "x": 671,
-        "y": 708,
+        "x": 662,
+        "y": 624,
         "facing": "up"
       },
       "look_range": 150
@@ -64768,41 +65062,33 @@
               "steps": [
                 {
                   "sprite_set": "take",
-                  "seconds": 0.6,
+                  "seconds": 1.0,
                   "effects": [
                     {
                       "type": "show_object",
                       "object": "valve_turn"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "valve_chain_pull"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "valve_chain"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.5
+                  "sprite_set": "take",
+                  "seconds": 1.0
                 },
                 {
                   "sprite_set": "take",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 0.5
+                  "seconds": 1.0
                 },
                 {
                   "sprite_set": "take",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 0.5
-                },
-                {
-                  "sprite_set": "take",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 0.5,
+                  "seconds": 1.0,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -64810,6 +65096,7 @@
                       "value": "true"
                     }
                   ],
+                  "at_frame": 1,
                   "sound": "valve_roar"
                 }
               ],
@@ -64817,6 +65104,14 @@
                 {
                   "type": "hide_object",
                   "object": "valve_turn"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "valve_chain_pull"
+                },
+                {
+                  "type": "show_object",
+                  "object": "valve_chain"
                 }
               ]
             },
@@ -64884,7 +65179,7 @@
         }
       ],
       "walk_to": {
-        "x": 205,
+        "x": 198,
         "y": 659,
         "facing": "left"
       },
@@ -64928,7 +65223,7 @@
       "description": "A chain hanging from the valve wheel.",
       "position": {
         "x": 117,
-        "y": 500
+        "y": 521
       },
       "size": {
         "width": 10,
@@ -64944,10 +65239,41 @@
       "sprite": {
         "file": "sprites/valve_chain.png",
         "frame_width": 5,
-        "frame_height": 103,
+        "frame_height": 111,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "hover": false
+    },
+    {
+      "id": "valve_chain_pull",
+      "name": "Valve Chain",
+      "description": "The chain, running.",
+      "position": {
+        "x": 117,
+        "y": 521
+      },
+      "size": {
+        "width": 10,
+        "height": 275
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Valve Chain"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/valve_chain_pull.png",
+        "frame_width": 5,
+        "frame_height": 111,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true
       },
@@ -65509,7 +65835,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -65518,7 +65844,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -65546,10 +65872,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
@@ -65899,7 +66225,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -65908,7 +66234,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -65936,10 +66262,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
@@ -66289,7 +66615,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -66298,7 +66624,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -66326,10 +66652,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
@@ -67037,8 +67363,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A cart of aluminium pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
-              "voice": "audio/voice/h3_129.mp3"
+              "text": "A cart of aluminum pie tins, stacked and scrubbed so shiny you could signal a ship with one. Which is a thought.",
+              "voice": "audio/voice/b10_pie_tins.mp3"
             }
           ]
         },
@@ -67158,8 +67484,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery.",
-              "voice": "audio/voice/h3_134.mp3"
+              "text": "A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewelry.",
+              "voice": "audio/voice/b10_left_table.mp3"
             }
           ]
         },
@@ -73479,6 +73805,37 @@
       }
     },
     {
+      "id": "gus_hook_sock",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 465,
+        "y": 600
+      },
+      "size": {
+        "width": 280,
+        "height": 482
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_hook_sock.png",
+        "frame_width": 140,
+        "frame_height": 181,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "loop": false
+      }
+    },
+    {
       "id": "gus_bunk_elbow",
       "name": "Gus",
       "description": "Me.",
@@ -77633,7 +77990,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -77642,7 +77999,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -77670,10 +78027,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
@@ -78023,7 +78380,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -78032,7 +78389,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -78060,10 +78417,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
@@ -78413,7 +78770,7 @@
                                       "type": "move_object",
                                       "object": "chow_guard",
                                       "path": [
-                                        [912, 514]
+                                        [612, 526]
                                       ],
                                       "seconds": 0.9,
                                       "facing": "left"
@@ -78422,7 +78779,7 @@
                                       "type": "traverse",
                                       "path": [
                                         [690, 560],
-                                        [806, 528]
+                                        [735, 546]
                                       ],
                                       "from_here": true,
                                       "facing": "right",
@@ -78450,10 +78807,10 @@
                                                   "type": "move_object",
                                                   "object": "chow_guard",
                                                   "path": [
-                                                    [900, 518]
+                                                    [632, 536]
                                                   ],
                                                   "seconds": 0.8,
-                                                  "facing": "left"
+                                                  "facing": "right"
                                                 }
                                               ]
                                             }
