@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { restClamp, tetherPath } from './tetherPath';
+import { restClamp, roundTurn, tetherPath, trailPoints } from './tetherPath';
 
 const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
 
@@ -64,5 +64,32 @@ describe('restClamp', () => {
   it('leaves a rest point between the source and the figure, or away from the source, as laid', () => {
     expect(restClamp(410, 300, 530)).toBe(410);
     expect(restClamp(590, 300, 530)).toBe(590);
+  });
+});
+
+// sprite set `tether_trail`: on a side-on frame the line runs back over the figure before it clips on
+describe('trailPoints', () => {
+  it('lays the points toward the figure\'s back, mirrored with the frame, farthest first', () => {
+    const trail: [number, number][] = [[40, -10], [120, 30]];
+    expect(trailPoints(trail, [500, 300], -1, 1, 0.75)).toEqual([[380, 322.5], [460, 292.5]]);
+    expect(trailPoints(trail, [500, 300], 1, 1, 0.75)).toEqual([[620, 322.5], [540, 292.5]]);
+  });
+
+  it('none on a front or back frame, or with no trail', () => {
+    expect(trailPoints([[40, -10]], [500, 300], 0, 1, 1)).toEqual([]);
+    expect(trailPoints(undefined, [500, 300], -1, 1, 1)).toEqual([]);
+  });
+});
+
+// a resting line that turns back on itself on the floor rounds the corner (a U, never a V)
+describe('roundTurn', () => {
+  it('adds a point past the corner and up where the line doubles back', () => {
+    expect(roundTurn([100, 600], [300, 600], [200, 400], 20)).toEqual([[300, 600], [320, 584]]);
+    expect(roundTurn([500, 600], [300, 600], [400, 400], 20)).toEqual([[300, 600], [280, 584]]);
+  });
+
+  it('leaves a corner the line goes on through, or rises straight up from, as it is', () => {
+    expect(roundTurn([100, 600], [300, 600], [400, 400], 20)).toEqual([[300, 600]]);
+    expect(roundTurn([100, 600], [300, 600], [295, 400], 20)).toEqual([[300, 600]]);
   });
 });

@@ -4214,7 +4214,16 @@
               [261, 690],
               [653, 690],
               [653, 628]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -4733,7 +4742,16 @@
               [267, 690],
               [698, 690],
               [698, 586]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -5227,7 +5245,16 @@
               [708, 690],
               [679, 604],
               [675, 551]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -5596,7 +5623,16 @@
           "width": 3,
           "via": [
             [150, 525],
-            [330, 600]
+            {
+              "at": [330, 600],
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
           ],
           "rest": true,
           "rest_behind": 60,
@@ -5629,10 +5665,10 @@
           [276, 479],
           [276, 690],
           [688, 690],
-          [689, 542],
-          [698, 533],
-          [708, 529],
-          [770, 528],
+          [689, 572],
+          [698, 563],
+          [708, 559],
+          [773, 558],
           [745, 316]
         ],
         "motion": "smooth",
@@ -5671,7 +5707,16 @@
               [276, 690],
               [688, 690],
               [688, 631]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -6132,7 +6177,16 @@
               [519, 663],
               [513, 655],
               [513, 588]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -6583,7 +6637,16 @@
               [292, 666],
               [291, 690],
               [619, 690]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -7034,7 +7097,16 @@
               [466, 672],
               [460, 680],
               [450, 686]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -7473,7 +7545,16 @@
               [694, 678],
               [688, 670],
               [688, 616]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -7951,7 +8032,16 @@
               [268, 635],
               [255, 644],
               [242, 646]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/boot_1.mp3",
+                "audio/steps/boot_2.mp3",
+                "audio/steps/boot_3.mp3",
+                "audio/steps/boot_4.mp3"
+              ],
+              "volume": 0.35
+            }
           }
         }
       ],
@@ -9177,7 +9267,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -9187,7 +9277,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -9219,7 +9319,16 @@
           [714, 690],
           [743, 690],
           [743, 594]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_1.mp3",
+            "audio/steps/iron_2.mp3",
+            "audio/steps/iron_3.mp3",
+            "audio/steps/iron_4.mp3"
+          ],
+          "volume": 0.4
+        }
       },
       "particles": [
         {
@@ -9675,7 +9784,16 @@
           [834, 593],
           [834, 586],
           [371, 586]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_1.mp3",
+            "audio/steps/iron_2.mp3",
+            "audio/steps/iron_3.mp3",
+            "audio/steps/iron_4.mp3"
+          ],
+          "volume": 0.4
+        }
       },
       "particles": [
         {
@@ -14012,8 +14130,8 @@
         }
       ],
       "walk_to": {
-        "x": 636,
-        "y": 615,
+        "x": 648,
+        "y": 618,
         "facing": "right"
       },
       "sprite": {
@@ -15747,7 +15865,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)"
       },
       "initial_state": "default",
       "initially_visible": true
@@ -15776,7 +15895,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -16075,7 +16195,7 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 473]
+                [772, 454]
               ],
               "seconds": 2.2
             },
@@ -16124,6 +16244,20 @@
                                   "item": "clamp"
                                 }
                               ]
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.9,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "basket",
+                                  "path": [
+                                    [772, 0]
+                                  ],
+                                  "seconds": 2.6
+                                }
+                              ]
                             }
                           ],
                           "then": [
@@ -16131,14 +16265,6 @@
                               "type": "traverse",
                               "to_floor": true,
                               "facing": "right"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "basket",
-                              "path": [
-                                [772, 0]
-                              ],
-                              "seconds": 2.6
                             }
                           ]
                         }
@@ -16174,7 +16300,7 @@
               "type": "move_object",
               "object": "basket",
               "path": [
-                [772, 473]
+                [772, 454]
               ],
               "seconds": 2.2
             },
@@ -16223,6 +16349,20 @@
                                   "item": "lamp"
                                 }
                               ]
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.9,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "basket",
+                                  "path": [
+                                    [772, 0]
+                                  ],
+                                  "seconds": 2.6
+                                }
+                              ]
                             }
                           ],
                           "then": [
@@ -16230,14 +16370,6 @@
                               "type": "traverse",
                               "to_floor": true,
                               "facing": "right"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "basket",
-                              "path": [
-                                [772, 0]
-                              ],
-                              "seconds": 2.6
                             },
                             {
                               "type": "play_pose",
@@ -16325,7 +16457,7 @@
                       "type": "move_object",
                       "object": "basket",
                       "path": [
-                        [772, 473]
+                        [772, 454]
                       ],
                       "seconds": 2.2
                     },
@@ -16370,6 +16502,21 @@
                                   "object": "basket_pomme"
                                 }
                               ]
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.9,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "basket_pomme",
+                                  "path": [
+                                    [772, 0]
+                                  ],
+                                  "seconds": 2.6,
+                                  "hide_at_end": true
+                                }
+                              ]
                             }
                           ],
                           "then": [
@@ -16377,15 +16524,6 @@
                               "type": "traverse",
                               "to_floor": true,
                               "facing": "right"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "basket_pomme",
-                              "path": [
-                                [772, 0]
-                              ],
-                              "seconds": 2.6,
-                              "hide_at_end": true
                             },
                             {
                               "type": "move_object",
@@ -16411,6 +16549,10 @@
                                   "wait": 1.0,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "right"
+                                    },
                                     {
                                       "type": "message",
                                       "text": "She's here. Odile's crying. No, wait. Laughing.",
@@ -16445,7 +16587,7 @@
                                       "type": "move_object",
                                       "object": "basket",
                                       "path": [
-                                        [772, 473]
+                                        [772, 454]
                                       ],
                                       "seconds": 2.2
                                     },
@@ -16495,6 +16637,20 @@
                                                   "item": "store_key"
                                                 }
                                               ]
+                                            },
+                                            {
+                                              "sprite_set": "grab_high",
+                                              "seconds": 0.9,
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "basket",
+                                                  "path": [
+                                                    [772, 0]
+                                                  ],
+                                                  "seconds": 2.6
+                                                }
+                                              ]
                                             }
                                           ],
                                           "then": [
@@ -16502,14 +16658,6 @@
                                               "type": "traverse",
                                               "to_floor": true,
                                               "facing": "right"
-                                            },
-                                            {
-                                              "type": "move_object",
-                                              "object": "basket",
-                                              "path": [
-                                                [772, 0]
-                                              ],
-                                              "seconds": 2.6
                                             },
                                             {
                                               "type": "message",
@@ -16605,7 +16753,7 @@
       "description": "Basket.",
       "position": {
         "x": 772,
-        "y": 473
+        "y": 454
       },
       "size": {
         "width": 10,
@@ -21797,7 +21945,7 @@
       ],
       "walk_to": {
         "x": 559,
-        "y": 624,
+        "y": 643,
         "facing": "right"
       },
       "sprite": {
@@ -22848,7 +22996,7 @@
       ],
       "walk_to": {
         "x": 559,
-        "y": 624,
+        "y": 643,
         "facing": "right"
       },
       "sprite": {
@@ -23713,41 +23861,96 @@
                   "type": "conditional_effect",
                   "when": [
                     {
-                      "type": "flag_is",
+                      "type": "flag_not",
                       "flag": "afloat",
                       "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "set_view",
-                      "view": "wireless",
-                      "at": {
-                        "x": 408,
-                        "y": 424
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 408,
+                            "y": 424
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 408,
+                            "y": 640
+                          },
+                          "walk_in": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [205, 833],
+                        [380, 640]
+                      ],
+                      "seconds": 1.4
                     }
                   ],
                   "else": [
                     {
-                      "type": "set_view",
-                      "view": "wireless",
-                      "at": {
-                        "x": 408,
-                        "y": 640
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 440,
+                            "y": 424
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 440,
+                            "y": 626
+                          },
+                          "walk_in": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [205, 833],
+                        [440, 490]
+                      ],
+                      "seconds": 2.0,
+                      "facing": "right"
                     }
                   ]
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [205, 833],
-                    [380, 640]
-                  ],
-                  "seconds": 1.4
                 }
               ]
             }
@@ -23769,41 +23972,96 @@
                   "type": "conditional_effect",
                   "when": [
                     {
-                      "type": "flag_is",
+                      "type": "flag_not",
                       "flag": "afloat",
                       "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "set_view",
-                      "view": "wireless",
-                      "at": {
-                        "x": 408,
-                        "y": 424
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 408,
+                            "y": 424
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 408,
+                            "y": 640
+                          },
+                          "walk_in": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [205, 833],
+                        [380, 640]
+                      ],
+                      "seconds": 1.4
                     }
                   ],
                   "else": [
                     {
-                      "type": "set_view",
-                      "view": "wireless",
-                      "at": {
-                        "x": 408,
-                        "y": 640
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 440,
+                            "y": 424
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "wireless",
+                          "at": {
+                            "x": 440,
+                            "y": 626
+                          },
+                          "walk_in": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [205, 833],
+                        [440, 490]
+                      ],
+                      "seconds": 2.0,
+                      "facing": "right"
                     }
                   ]
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [205, 833],
-                    [380, 640]
-                  ],
-                  "seconds": 1.4
                 }
               ]
             }
@@ -25603,8 +25861,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 600,
-                    "y": 655,
+                    "x": 612,
+                    "y": 600,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -25641,8 +25899,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 600,
-                    "y": 655,
+                    "x": 612,
+                    "y": 600,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -26129,7 +26387,7 @@
           ],
           "walk_to": {
             "x": 517,
-            "y": 604,
+            "y": 623,
             "facing": "right"
           }
         }
@@ -32045,7 +32303,7 @@
           ],
           "walk_to": {
             "x": 578,
-            "y": 617,
+            "y": 616,
             "facing": "right"
           }
         }
@@ -32184,13 +32442,37 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 600,
-                "y": 655
-              },
-              "walk_in": false
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 612,
+                    "y": 600,
+                    "facing": "right"
+                  },
+                  "walk_in": false
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 600,
+                    "y": 655
+                  },
+                  "walk_in": false
+                }
+              ]
             },
             {
               "type": "set_character",
@@ -32203,13 +32485,37 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 600,
-                "y": 655
-              },
-              "walk_in": false
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 612,
+                    "y": 600,
+                    "facing": "right"
+                  },
+                  "walk_in": false
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 600,
+                    "y": 655
+                  },
+                  "walk_in": false
+                }
+              ]
             },
             {
               "type": "set_character",
@@ -32562,15 +32868,6 @@
               "seconds": 1.2,
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "staircase",
-                  "at": {
-                    "x": 485,
-                    "y": 650
-                  },
-                  "walk_in": false
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -32580,6 +32877,15 @@
                     }
                   ],
                   "then": [
+                    {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 485,
+                        "y": 650
+                      },
+                      "walk_in": false
+                    },
                     {
                       "type": "traverse",
                       "path": [
@@ -32592,13 +32898,23 @@
                   ],
                   "else": [
                     {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 500,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
                       "type": "traverse",
                       "path": [
                         [485, 200],
-                        [485, 650]
+                        [500, 500]
                       ],
                       "seconds": 2.0,
-                      "sprite_set": "float"
+                      "sprite_set": "float",
+                      "facing": "right"
                     }
                   ]
                 }
@@ -32619,15 +32935,6 @@
               "seconds": 1.2,
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "staircase",
-                  "at": {
-                    "x": 485,
-                    "y": 650
-                  },
-                  "walk_in": false
-                },
-                {
                   "type": "conditional_effect",
                   "when": [
                     {
@@ -32637,6 +32944,15 @@
                     }
                   ],
                   "then": [
+                    {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 485,
+                        "y": 650
+                      },
+                      "walk_in": false
+                    },
                     {
                       "type": "traverse",
                       "path": [
@@ -32649,13 +32965,23 @@
                   ],
                   "else": [
                     {
+                      "type": "set_view",
+                      "view": "staircase",
+                      "at": {
+                        "x": 500,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    },
+                    {
                       "type": "traverse",
                       "path": [
                         [485, 200],
-                        [485, 650]
+                        [500, 500]
                       ],
                       "seconds": 2.0,
-                      "sprite_set": "float"
+                      "sprite_set": "float",
+                      "facing": "right"
                     }
                   ]
                 }
@@ -32719,10 +33045,11 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 600,
-                    "y": 685,
+                    "x": 190,
+                    "y": 475,
                     "facing": "right"
-                  }
+                  },
+                  "walk_in": false
                 }
               ],
               "else": [
@@ -32756,10 +33083,11 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 600,
-                    "y": 685,
+                    "x": 190,
+                    "y": 475,
                     "facing": "right"
-                  }
+                  },
+                  "walk_in": false
                 }
               ],
               "else": [
@@ -32819,7 +33147,7 @@
       "description": "The loose page.",
       "position": {
         "x": 601,
-        "y": 395
+        "y": 376
       },
       "size": {
         "width": 10,
@@ -35569,7 +35897,7 @@
       ],
       "walk_to": {
         "x": 408,
-        "y": 633,
+        "y": 652,
         "facing": "left"
       },
       "look_range": false
@@ -36170,7 +36498,7 @@
           ],
           "walk_to": {
             "x": 434,
-            "y": 621,
+            "y": 640,
             "facing": "right"
           }
         },
@@ -40548,7 +40876,7 @@
               "then": [
                 {
                   "type": "play_pose",
-                  "facing": "right",
+                  "facing": "left",
                   "steps": [
                     {
                       "sprite_set": "grab_float",
@@ -41364,9 +41692,9 @@
         }
       ],
       "walk_to": {
-        "x": 628,
-        "y": 557,
-        "facing": "right"
+        "x": 754,
+        "y": 539,
+        "facing": "left"
       },
       "sprite": {
         "file": "sprites/tenant_teacup.png",
@@ -43065,7 +43393,7 @@
         }
       ],
       "walk_to": {
-        "x": 256,
+        "x": 230,
         "y": 492,
         "facing": "right"
       },
@@ -44825,7 +45153,7 @@
       "description": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg.",
       "position": {
         "x": 800,
-        "y": 500
+        "y": 512
       },
       "size": {
         "width": 1,
@@ -45660,8 +45988,8 @@
       },
       "sprite": {
         "file": "sprites/tenant_puffer.png",
-        "frame_width": 13,
-        "frame_height": 9,
+        "frame_width": 22,
+        "frame_height": 18,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
@@ -49503,7 +49831,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -49513,7 +49841,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -49762,7 +50100,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -49772,7 +50110,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -49843,7 +50191,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -49853,7 +50201,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -49924,7 +50282,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -49934,7 +50292,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50005,7 +50373,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50015,7 +50383,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50086,7 +50464,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50096,7 +50474,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50167,7 +50555,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50177,7 +50565,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50248,7 +50646,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50258,7 +50656,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50329,7 +50737,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50339,7 +50747,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50417,7 +50835,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50427,7 +50845,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50505,7 +50933,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50515,7 +50943,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50595,7 +51033,7 @@
               ]
             },
             {
-              "at": [490, 362],
+              "at": [490, 352],
               "when": [
                 {
                   "type": "flag_is",
@@ -50605,7 +51043,17 @@
               ]
             },
             {
-              "at": [491, 332],
+              "at": [496, 326],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [606, 326],
               "when": [
                 {
                   "type": "flag_is",
@@ -50852,7 +51300,10 @@
             [61, 2]
           ]
         },
-        "tether_front": true
+        "tether_trail": [
+          [40, -6],
+          [150, 20]
+        ]
       },
       "swim": {
         "file": "sprites/ida_swim.png",
@@ -50940,7 +51391,10 @@
             [61, 2]
           ]
         },
-        "tether_front": true
+        "tether_trail": [
+          [40, -6],
+          [150, 20]
+        ]
       },
       "rope": {
         "file": "sprites/ida_rope.png",
@@ -51251,7 +51705,7 @@
       },
       "glove_up": {
         "file": "sprites/ida_glove_up.png",
-        "frame_width": 82,
+        "frame_width": 48,
         "frame_height": 94,
         "columns": 1,
         "rows": 1,
@@ -51263,7 +51717,7 @@
         "anchors": {
           "hose": [
             [
-              [37, 12]
+              [23, 12]
             ]
           ]
         },
@@ -51298,12 +51752,15 @@
             ]
           ]
         },
-        "tether_front": true
+        "tether_trail": [
+          [40, -6],
+          [150, 20]
+        ]
       },
       "grab_high": {
         "file": "sprites/ida_grab_high.png",
-        "frame_width": 88,
-        "frame_height": 90,
+        "frame_width": 66,
+        "frame_height": 94,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -51315,7 +51772,7 @@
         "anchors": {
           "hose": [
             [
-              [40, 18]
+              [29, 11]
             ]
           ]
         }
@@ -51351,7 +51808,10 @@
             [87, 61]
           ]
         },
-        "tether_front": true,
+        "tether_trail": [
+          [40, -6],
+          [150, 20]
+        ],
         "shadow": {
           "width": 132,
           "height": 12,
@@ -51391,7 +51851,10 @@
             [97, 61]
           ]
         },
-        "tether_front": true,
+        "tether_trail": [
+          [40, -6],
+          [150, 20]
+        ],
         "shadow": {
           "width": 132,
           "height": 12,

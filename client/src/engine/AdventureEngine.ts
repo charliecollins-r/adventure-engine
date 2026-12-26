@@ -32,7 +32,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine, FallbackReact, Secret } from './types';
+  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine, FallbackReact, Secret, Tether } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -635,24 +635,31 @@ export class AdventureEngine {
     return this._objectMoves.filter((m) => m.view === view);
   }
 
+  /** A tether as drawn now: `via` points with `when` kept only while their conditions hold, and a `rest_floor`
+   *  `{y, when}` only while its conditions hold (presentation only). The hero's tether and a pose object's copy of it
+   *  (a pose sprite's `tether`) both go through here, so a line drawn on a pose follows the same points. */
+  resolveTether<T extends Tether>(tether: T): T {
+    let t = tether;
+    if (t.via?.some((p) => !Array.isArray(p))) {
+      const via = t.via
+        .filter((p) => Array.isArray(p) || this.evaluateConditions(p.when))
+        .map((p) => (Array.isArray(p) ? p : p.at));
+      t = { ...t, via };
+    }
+    const rf = t.rest_floor;
+    if (rf !== undefined && typeof rf !== 'number') {
+      const { rest_floor: _rf, ...rest } = t;
+      t = (this.evaluateConditions(rf.when) ? { ...rest, rest_floor: rf.y } : rest) as T;
+    }
+    return t;
+  }
+
   getCharacterPlacement(): CharacterPlacement | null {
     const view = this.getCurrentView();
     const base = view.character;
     if (!base) return null;
     const placed = { ...base, ...this._characterOverride };
-    // tether.via: a point with `when` is used only while its conditions hold (presentation only)
-    if (placed.tether?.via?.some((p) => !Array.isArray(p))) {
-      const via = placed.tether.via
-        .filter((p) => Array.isArray(p) || this.evaluateConditions(p.when))
-        .map((p) => (Array.isArray(p) ? p : p.at));
-      placed.tether = { ...placed.tether, via };
-    }
-    // tether.rest_floor `{y, when}`: the floor line only while its conditions hold (afloat)
-    const rf = placed.tether?.rest_floor;
-    if (rf !== undefined && typeof rf !== 'number') {
-      const { rest_floor: _rf, ...rest } = placed.tether!;
-      placed.tether = this.evaluateConditions(rf.when) ? { ...rest, rest_floor: rf.y } : rest;
-    }
+    if (placed.tether) placed.tether = this.resolveTether(placed.tether);
     if (this._characterPos) {
       placed.x = this._characterPos.x;
       placed.y = this._characterPos.y;
