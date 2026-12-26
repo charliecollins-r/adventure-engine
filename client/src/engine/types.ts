@@ -1555,6 +1555,11 @@ export interface ParticleEmitter {
    *  it rises: 2.6 takes a 10-unit puff to 26). A growing drift is born at its source (the region's edge it travels
    *  away from), so its size follows the distance travelled: small at the fire, big up top. Default 1 (no growth). */
   grow?: number;
+  /** drift: each particle drawn at full `opacity` for its whole life, out to its rim (a puff's outer ring included),
+   *  with no fade in or out and none at the region's edges: it is there or it isn't. Flames in whole game pixels,
+   *  stepped by stacking emitters of different colours (rim, body, core) rather than see-through puffs that blur into
+   *  each other. Default false. */
+  solid?: boolean;
   /** Only while these hold. Default: always. */
   when?: Condition[];
   /** A number that fixes this emitter's randomness (default: from the view id and the emitter's place in the list). */

@@ -1336,7 +1336,7 @@ LAUNCH_MARK = (195, 562, 'right')
 # round 19 (the panel: one kink): it snakes down the channel in five bends, each a little wider as it comes on
 LAUNCH_FROM = (452, 312)
 LAUNCH_PATH = [(478, 324), (436, 338), (486, 356), (412, 376), (428, 390), LAUNCH_AT]
-LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
+LAUNCH_IN = [SHOW('launch'),   # no motor sound (owner, Dec 26 2026: the 6 s engine grind was out of place)
              MOVE_OBJ('launch', LAUNCH_PATH, 4.6, facing='right', size=(0.21, 1.0),
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
@@ -1458,7 +1458,7 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
                   MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, LAUNCH_RUN), SHOW('launch_foam'),
                   MOVE_OBJ('launch_foam', [(x, y + FOAM_DY) for x, y in LAUNCH_WAVE_PATH], LAUNCH_RUN,
                            hide_at_end=True, fade_out=0.6),
-                  *SFX('engine'), after_voice=True, wait=0.1),
+                  after_voice=True, wait=0.1),
              # round 24 (the panel: the dip to black came back up on the same shot before the card, which read as a
              # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
              # back runs behind the card); round 25 (the panel: the room brightened behind the card about 1.5 s
