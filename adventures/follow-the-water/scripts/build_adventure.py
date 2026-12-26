@@ -136,10 +136,18 @@ def floor_steps(kind):
     return {'sounds': files, 'volume': 0.35} if all(have(f) for f in files) else None
 HANDS = NELL['hands']          # her right hand on every idle, walk and talk frame (build_sprites.py): the torch's grip
 # polish round 1: the machete in its scabbard on her left hip once she has it (build_machete.py: the pictures, and
-# a `hip` point on every frame of her idle, walk, talk and torch carry sets; a pose set has none, so it isn't drawn)
+# a `hip` point on every frame of her idle, walk, talk and torch carry sets, and (polish round 8) of her three-quarter
+# pose sets, read as facing us (`wear_facing`, HIP_POSES); a side-on pose or a chop has none, so it isn't drawn)
 MACHETE = json.load(open(os.path.join(SCN, 'scripts', 'machete_worn.json')))
 HIP = MACHETE['hip']
 IDLE = S('nell_idle', talk='talk', anchors={'hand': HANDS['nell_idle'], 'hip': HIP['idle']})
+
+
+def HIP_POSE(name, st):
+    """A pose set with the scabbard on her hip (build_machete.py POSES): its hip points, its rows read as facing us."""
+    if name not in HIP or name in ('idle', 'walk', 'talk', 'idle_torch', 'walk_torch'):
+        return st
+    return {**st, 'anchors': {**st.get('anchors', {}), 'hip': HIP[name]}, 'wear_facing': 'down'}
 # the deaths' own sets (owner, Dec 19 2026: "those little one-off animations are what give these games their charm"):
 # eating something bad, sickening, slipping, tumbling, sliding, lying where she landed, pulled under by the river or
 # the mud, the snake's strike, the torch dying in bad air, and a vulture for the second dry-out
@@ -174,11 +182,11 @@ character = {
         **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
         'sit': {**S('nell_sit'), 'talk_overlay': SIT_MOUTH},   # the opening: sitting against the Cub, getting her breath
         'getup': {**S('nell_getup'), 'talk_overlay': GETUP_MOUTH},   # ... then onto her knees and up, a hand to her head (GET_UP below)
-        'wave': S('nell_wave'),                  # the finale: her arm up, waving to the boatman (FLASH below)
+        'wave': HIP_POSE('wave', S('nell_wave')),   # the finale: her arm up, waving to the boatman (FLASH below)
         # her gestures for the deeds she describes, played on her where she stands so she isn't turned to the camera
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
-        **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
-        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch', 'drink')},
+        **{n: HIP_POSE(n, S(f'nell_{n}')) for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
+        **{n: HIP_POSE(n, S(f'nell_{n}_r', directions=['right'])) for n in ('chop_up', 'chop_down', 'mirror', 'torch', 'drink')},
         # Dec 24 2026 (the owner: the kneel and reach popped straight from standing): the in-betweens, a half crouch
         # and an arm half up (build_sprites.py, one Gemini sheet), played into and out of them by ease_poses below
         **{n: S(f'nell_{n}_r', directions=['right']) for n in ('crouch', 'reach_half')},
@@ -749,7 +757,9 @@ falls_objs = [
                       # out again"): the slow step out on "edge out", then down into her half crouch, leaning to look
                       # over, held until the slip on "goes first" (a beat 1.3 s into the take, as "edge out" ends,
                       # for 2.2 s, ending a beat before the slip at 3.6)
-                      at_voice=3.6, lead=[TRAVERSE([(476, 500)], 1.2, 'walk', facing='left')],
+                      # polish round 8: a one-point path stood her on (476, 500) at once, turned to us for her
+                      # line until the crouch; from_here walks the step out from her stand spot (521, 492), side-on
+                      at_voice=3.6, lead=[TRAVERSE([(476, 500)], 1.2, 'walk', from_here=True, facing='left')],
                       mid=(1.3, [{'type': 'play_pose', 'steps': [{'sprite_set': 'crouch', 'seconds': 2.2}],
                                   'facing': 'left'}]))),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
@@ -1326,7 +1336,7 @@ LAUNCH_MARK = (195, 562, 'right')
 # round 19 (the panel: one kink): it snakes down the channel in five bends, each a little wider as it comes on
 LAUNCH_FROM = (452, 312)
 LAUNCH_PATH = [(478, 324), (436, 338), (486, 356), (412, 376), (428, 390), LAUNCH_AT]
-LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
+LAUNCH_IN = [SHOW('launch'),   # no motor sound (owner, Dec 26 2026: the 6 s engine grind was out of place)
              MOVE_OBJ('launch', LAUNCH_PATH, 4.6, facing='right', size=(0.21, 1.0),
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
@@ -1448,7 +1458,7 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
                   MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, LAUNCH_RUN), SHOW('launch_foam'),
                   MOVE_OBJ('launch_foam', [(x, y + FOAM_DY) for x, y in LAUNCH_WAVE_PATH], LAUNCH_RUN,
                            hide_at_end=True, fade_out=0.6),
-                  *SFX('engine'), after_voice=True, wait=0.1),
+                  after_voice=True, wait=0.1),
              # round 24 (the panel: the dip to black came back up on the same shot before the card, which read as a
              # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
              # back runs behind the card); round 25 (the panel: the room brightened behind the card about 1.5 s
@@ -1865,8 +1875,13 @@ def TUMBLE():
 # rest at the stair's foot either side of where she lands, a still block there under the card (a show, not a deed:
 # the game is over, Undo puts it back). block -> (path from the tread she is on to its rest, seconds)
 # (they rest on the plaza just behind where she lies, at her head and at her knees: in front of her they covered her)
-DEATH_BLOCKS = {'stair_block_a': ([(496, 420), (486, 446), (478, 482), (450, 500), (404, 520), (354, 530)], 1.2),
-                'stair_block_b': ([(474, 404), (492, 432), (504, 470), (522, 494), (538, 516), (548, 527)], 1.35)}
+# polish round 8 (the Polish Lead: at rest they framed her like bookends): one rolls on past her head onto the plaza
+# and lies askew, the other stops on the bottom tread's foot right of her boots, a little up the flight (the slab
+# sheet's frames 5 and 4: build_sprites.py stair_slab)
+DEATH_BLOCKS = {'stair_block_a': ([(496, 420), (486, 446), (478, 482), (450, 500), (396, 524), (322, 544)], 1.2),
+                'stair_block_b': ([(474, 404), (492, 432), (504, 470), (522, 494), (548, 510), (576, 516)], 1.35)}
+BLOCK_REST = {'stair_block_a': 5, 'stair_block_b': 4}
+BLOCK_TUMBLE = [0, 1, 2, 3]      # the quarter turns (frames 4 and 5 are the slab at rest)
 
 
 def DEATH_TUMBLE():
@@ -1925,12 +1940,13 @@ ruin_objs = [
         I('look', SAY("A strangler fig has grown over the side of the mound like candle wax. Give it another "
                       "hundred years and it'll be a fig with a temple inside.")),
     ], look_range=False),
-    prop('stone_block', 'Stone block', 498, 428, S('stone_block', pass_through=True), visible=False),
+    prop('stone_block', 'Stone block', 498, 428, {**S('stone_block', pass_through=True), 'sequence': BLOCK_TUMBLE},
+         visible=False),
     *[p for b, (path, _) in DEATH_BLOCKS.items() for p in (
-        prop(b, 'Stone block', *path[0], S('stone_block', pass_through=True, **({'flip': True} if b.endswith('b') else {})),
-             visible=False),
-        # at rest: the block on its side, still (the sheet's second quarter turn held)
-        prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [1]},
+        prop(b, 'Stone block', *path[0], {**S('stone_block', pass_through=True, **({'flip': True} if b.endswith('b') else {})),
+                                          'sequence': BLOCK_TUMBLE}, visible=False),
+        # at rest: the slab still on the plaza (flat, or tipped on a corner)
+        prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [BLOCK_REST[b]]},
              visible=False))],
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
@@ -4234,7 +4250,8 @@ def _ease_class(step, objs):
     """'low' (a kneel), 'high' (a reach), 'ground' (a fall or a death: no in-between next to it) or None."""
     if 'sprite_set' in step:
         n = step['sprite_set']
-        return 'low' if n == 'kneel' else 'high' if n == 'reach' else 'ground' if n in GROUNDED else None
+        # polish round 8: the drink (the tube tipped up to her mouth) eases in and out on the arm half up too
+        return 'low' if n == 'kneel' else 'high' if n in ('reach', 'drink') else 'ground' if n in GROUNDED else None
     f = os.path.basename(objs.get(step.get('object'), {}).get('sprite', {}).get('file', ''))
     if f.startswith('nell_kneel') and 'line' not in f:
         return 'low'

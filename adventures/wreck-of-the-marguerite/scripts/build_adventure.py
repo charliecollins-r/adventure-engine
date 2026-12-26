@@ -295,7 +295,10 @@ def hero_set(name, **kw):
 
 # polish round 5: where her hose runs afloat before it clips onto the back of her helmet (960x720 units from the clip,
 # x toward her boots, y down): just over her shoulders, along over her back to past her boots, then sagging off
-PRONE_TRAIL = [[40, -6], [150, 20]]
+# polish round 6 (the -6 lifted it into a handle over her back, and a far point past her boots made it double back in
+# big U's wherever the hose's next point lay ahead): never above the clip, and the engine keeps only the points short
+# of the line's next fixed point (tetherPath.ts trailPoints `toward`), one short point when that is ahead of her
+PRONE_TRAIL = [[32, 4], [130, 66]]    # the far point at her boots' height: along her back, not over it
 character = {
     'name': 'Ida',
     'sprite_sets': {
@@ -820,7 +823,8 @@ descent_objs = [
 # foot), her glove goes out to it (grab_high) and the thing changes hands as it closes, she steps back onto the sand,
 # and the basket goes up. Pomme rides up in it (basket_pomme, the basket with her head over the rim).
 BASKET_X = 772
-LINE_STEP = (694, 596)                           # her feet at the line: the glove (GRAB_HAND) lands on the basket
+# polish round 6 (her bare hand stopped about 6 game px short of the basket's rim): 12 units nearer the line
+LINE_STEP = (706, 596)                           # her feet at the line: the glove (GRAB_HAND) lands on the basket
 BASKET_GRAB = (LINE_STEP[0] + round(GRAB_HAND['grab_high'][0]), round(LINE_STEP[1] + GRAB_HAND['grab_high'][1]))
 BASKET_HELD = (BASKET_X, BASKET_GRAB[1] + 26)    # the basket's foot, its middle at her glove
 BASKET_S = 2.2
@@ -1453,12 +1457,15 @@ stern_objs += [
 # A traverse puts her on its first point, so each path starts at the stand spot
 # she walked to (as snapped to the floor): a one-point path is a jump.
 WIRELESS_HOLE, SHAFT_TOP = (205, 833), (485, 200)
+WIRELESS_RISE = (140, 700)    # out of the hole's left half: her body (160 behind her feet point) left of the desk
 # Polish round 5 (afloat she came up out of the hole to float under the wireless desk, and down the shaft to lie on
 # the stair hall's bottom steps): afloat each rises (or sinks) on to its room's mid-water spot (build_floors.FLOAT_AT)
 UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[
     IF([BOOTED], [VIEW('wireless', at=(380, 640), walk_in=False), TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)],
        [VIEW('wireless', at=FLOAT_AT['wireless'][:2], walk_in=False),
-        TRAVERSE([WIRELESS_HOLE, FLOAT_AT['wireless'][:2]], 2.0, facing='right')])])]
+        # polish round 6: up the left wall clear of the desk's face, then over to her spot above the sets
+        TRAVERSE([WIRELESS_HOLE, WIRELESS_RISE, (WIRELESS_RISE[0], FLOAT_AT['wireless'][1]), FLOAT_AT['wireless'][:2]],
+                 3.0, facing='right')])])]
 DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
                        then=[IF([BOOTED], [VIEW('staircase', at=(485, 650), walk_in=False),
                                            TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
@@ -1783,7 +1790,11 @@ def SAFE_GRAB(deeds):
 SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
 PAGE_TAKEN = [ADD('ledger_page'), SF('page_taken'), *SFX('paper')]
 LEDGER_PAGE = (330, 392)                     # the ledger's right-hand page, the one torn out
-LEDGER_REACH = grab_at(LEDGER_PAGE, 'grab_float', 'left')
+# polish round 6 (the reach's first frame laid her helmet on the open book): 22 units higher, her glove still on the page
+LEDGER_REACH = grab_at((LEDGER_PAGE[0], LEDGER_PAGE[1] - 22), 'grab_float', 'left')
+# and she holds the reach, the page in her glove, for her line (7.2 s, ida_3ca90e7a) less the glide in: drifting back
+# at once she rested with her glove on the desk's front corner while the line still played
+LEDGER_HOLD = 6.6
 TWO_SPOTS_LEDGER_FLOAT = (482, 560)          # her afloat spot (TWO_SPOTS['ledger']; on the water's edge as traced)
 purser_objs = [
     obj('ledger', 'Ledger', "The purser's ledger, open on the desk.", 200, 344, 170, 103, [
@@ -1797,7 +1808,9 @@ purser_objs = [
         I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')],
                       [{'type': 'traverse', 'path': [list(LEDGER_REACH)], 'seconds': 0.6, 'sprite_set': 'swim',
                         'facing': 'left',
-                        'then': [{**GRAB('grab_float', PAGE_TAKEN, 'left'),
+                        'then': [{'type': 'play_pose', 'facing': 'left',
+                                  'steps': [{'sprite_set': 'grab_float', 'seconds': LEDGER_HOLD, 'at_frame': 3,
+                                             'effects': PAGE_TAKEN}],
                                   'then': [{'type': 'traverse', 'path': [list(TWO_SPOTS_LEDGER_FLOAT)],
                                             'seconds': 0.6, 'sprite_set': 'swim', 'facing': 'left'}]}]}]),
                    SAY("The page with the purser's note on it comes away in my glove, soft as felt. I fold it "
@@ -1889,6 +1902,10 @@ LOG_TAKEN = [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True),
 # afloat, booted (TWO_SPOTS). Round 18: afloat her glove goes to the book's near corner, so her helmet is left of
 # the log book and below it, not over its corner
 LOG_SPOTS = ((526, 549, 'right'), (540, 538, 'right'))
+# the engine telegraph's dial and column in the bridge painting (960x720), drawn in front of her afloat: she floats at
+# mid-height between it and the windows (in boots she walks the boards in front of its foot)
+TELEGRAPH_SHAPE = [[452, 232], [473, 222], [494, 232], [512, 262], [506, 296], [490, 314], [491, 462], [456, 462],
+                   [456, 314], [440, 296], [434, 262]]
 # the loose page in her glove on the grab's deed frame, one at each spot's hand (advkit.anchors: spot + hand offset)
 LOG_PAGE_AT = {k: (round(LOG_SPOTS[i][0] + GRAB_HAND[g][0]) + 3, round(LOG_SPOTS[i][1] + GRAB_HAND[g][1]) + 6)
                for k, i, g in (('float', 0, 'grab_float'), ('boot', 1, 'grab_high'))}
@@ -1908,6 +1925,9 @@ bridge_objs = [
         # comes away as it closes, like the purser's ledger (two spots: afloat over the table, booted at its foot)
         # Round 18 (the panel: the line came before the deed, and no page showed in her glove): the line is said on
         # the deed's frame, and the page shows in her glove (`log_page_held_*`, build_payoff.py)
+        # polish round 6 (afloat she seemed to lie on the telegraph: its column crossed her waist): afloat the
+        # telegraph's dial and column stand in front of her (TELEGRAPH_SHAPE, view.foreground), so she reaches from
+        # behind it across to the table, and floats behind it as she says her line
         I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN + [LOG_LINE], held='log_page_held_boot')],
                       [GRAB('grab_float', LOG_TAKEN + [LOG_LINE], held='log_page_held_float')])], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
@@ -2334,7 +2354,7 @@ FINALE = SEQ(
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
-IDA_SUNSET = 'sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)'
+IDA_SUNSET = 'sepia(0.45) saturate(1.55) brightness(0.84) hue-rotate(-14deg)'
 SUNSET_BAND_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_band_sunset.json')))['anchor']
 SUNSET_MOORED_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_moored_sunset.json')))['anchor']
 sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker='odile', talk_overlay=ODILE_M)),
@@ -2460,8 +2480,11 @@ HOSE_VIA = {
     # polish round 5 (an S-kink was left at the lip by her boots: the line came up to a point under the deck's edge and
     # the curve dipped below the boards to reach her): over the lip and along the deck's top to her heels, where the
     # floor corner (rest) sits behind her boots
+    # polish round 6 (it ran along the deck's front face at 326, her feet line, and sagged to the waterline before
+    # rising to her): onto the boards' top at 314, and the floor corner leaves along the rise (tetherPath liftPoint);
+    # the point at 606 went (at the tin, a step right of the ladder, the line ran on past her boots to it and back)
     'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 352], 'when': [F('on_ledge')]},
-               {'at': [496, 326], 'when': [F('on_ledge')]}, {'at': [606, 326], 'when': [F('on_ledge')]}],
+               {'at': [496, 314], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
     'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
@@ -2480,6 +2503,9 @@ HOSE_IN_VIA = {
     # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
     'dining': [(150, 525), {'at': [330, 600], 'when': [BOOTED]}],
     'music': [(110, 560), (300, 662)],         # off the doorway's foot, in front of the piano's legs
+    # polish round 6: afloat she rests high above the sets (FLOAT_AT); out of the hole the hose climbs the left wall,
+    # clear of the desk's face, and over to her back
+    'wireless': [{'at': [150, 470], 'when': [AFLOAT]}],
 }
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float')
@@ -2784,7 +2810,8 @@ views = [
          {**inside_dusk(light(0.42, 0.3, 0.2, [170, 230, 235], 0.2, 0.12, 0.14), at=(0.42, 0.3), r=0.35),
           'sprite_filter': 'brightness(0.68) saturate(0.85)'}, hose_from=HOSE_FROM["wireless"]),
     view('bridge', 'The Bridge', bridge_objs, (300, 620, 'right'),
-         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], {**inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
+         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], {**inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45), 'sprite_filter': 'brightness(0.8) saturate(0.9)',
+          'foreground': [{'polygon': TELEGRAPH_SHAPE, 'when': [AFLOAT]}]},
          hose_from=HOSE_FROM["bridge"]),
     view('hold', 'The Hold', hold_objs, (HOLD_STEP[0], HOLD_STEP[1], 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
@@ -2941,7 +2968,7 @@ EVERY_ITEM = {'sully_charge': lambda: [*SULLY_TURN, SAY(SULLY_ITEM)]}
 # A tenant with a job (round 8) also takes `jobs`: (verb, line, conditions) answered first while they hold, the
 # same reaction pointing at a clue in its room. They read state the room already has and set nothing.
 def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound='blub', flip=False, jobs=(),
-           reach=False):
+           reach=False, touch=False):
     # Dec 21 2026: a reaction of its own for each verb (a Hand and the items the big one, a Talk a gentler one), no
     # longer one reaction for all of them at the head of the idle loop (sprites/tenant_reactions.json)
     react = lambda r, line: [*REACTS(id, spr, r), *SFX(sound), SAY(line)]
@@ -2953,10 +2980,18 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
         I('look', SAY(look)),
         # polish round 4 (the teacup: "I tap the cup" with her glove at the table's foot): `reach` sends her glove out
         # afloat (grab_float, from a TWO_SPOTS spot where it lands on the thing) and the reaction plays as it arrives
+        # polish round 6 (booted, "I touch it" to the puffer with both arms at her sides): `touch` puts her arm out
+        # in boots (grab_high, from her stand spot facing it) and the reaction plays as it gets there
         I('hand', [IF([AFLOAT], [{'type': 'play_pose', 'facing': reach if isinstance(reach, str) else 'right', 'steps': [
                       {'sprite_set': 'grab_float', 'seconds': 1.6, 'at_frame': 1,
                        'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}]}],
-                      [*REACTS(id, spr, 'hand'), *SFX(sound)]), SAY(hand)] if reach else react('hand', hand)),
+                      [*REACTS(id, spr, 'hand'), *SFX(sound)]), SAY(hand)] if reach else
+                  [IF([AFLOAT], [*REACTS(id, spr, 'hand'), *SFX(sound)],
+                      [{'type': 'play_pose', 'facing': stand[2], 'steps': [
+                          {'sprite_set': 'grab_high', 'seconds': 0.4},
+                          {'sprite_set': 'grab_high', 'seconds': 1.6, 'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}],
+                        'replay_speed': 1}]),     # the touch is the point: never hurried on a second try
+                   SAY(hand)] if touch else react('hand', hand)),
         I('talk', react('talk', talk) + heard),
         U('hammer', react('item', item_line)),
         U('knife', react('item', item_line)),
@@ -3002,7 +3037,7 @@ TENANTS = [
            "taken.",
            "'Play something.' He flashes his stripes at me. A critic.",
            "He flashes black and white at it and backs off over the keys. Nothing I hold interests him.",
-           (380, 620, 'left')),
+           (380, 620, 'left'), touch=True),
     TENANT('tenant_crab', 'Red crab', 'bridge', (322, 338), 'tenant_crab',
            "A red crab has the wheel. He holds her steadier than the last man did.",
            "He throws both claws up at me. Mutiny on the bridge. I let him keep her.",
@@ -3021,14 +3056,14 @@ TENANTS = [
            "He ducks into his pipe before I'm halfway there. I'd do the same.",
            # round 14 (the `reaction hidden` lint): at (430, 650) facing up her boots-on body stood in front of his
            # pipe and he ducked out of sight behind her; beside it, facing it, his dive shows
-           (484, 650, 'left')),
+           (484, 650, 'left'), touch=True),
     TENANT('tenant_seahorse', 'Seahorse', 'cabin14', (650, 470), 'tenant_seahorse',
            "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very "
            "dignified.",
            "I reach out and it turns its back on me, slowly, like a duchess.",
            "'Was this your cabin?' It turns away, as if I'd asked its age.",
            "It turns its back on that, the way a duchess turns from a tradesman.",
-           (600, 620, 'right')),
+           (582, 623, 'right'), touch=True),     # polish round 6: her glove at its near side
     # polish round 5: the puffed frame drawn twice the calm fish's size (build_tenants.py puffed_ball), on a canvas 9
     # cells taller, both lined up on the calm fish's centre: 12 units lower keeps the calm fish where it swam
     TENANT('tenant_puffer', 'Pufferfish', 'boiler', (800, 512), 'tenant_puffer',
@@ -3037,7 +3072,7 @@ TENANTS = [
            "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back.",
            "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling.",
            "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today.",
-           (760, 650, 'right')),
+           (760, 650, 'right'), touch=True),
     TENANT('tenant_octopus', 'Octopus', 'galley', (560, 356), 'tenant_octopus',
            "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself "
            "since 1901, and arranged it the way she likes.",

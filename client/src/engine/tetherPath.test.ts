@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { restClamp, roundTurn, tetherPath, trailPoints } from './tetherPath';
+import { bendNeeded, bendPoint, liftPoint, restClamp, roundTurn, tetherPath, trailPoints } from './tetherPath';
 
 const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
 
@@ -79,6 +79,43 @@ describe('trailPoints', () => {
     expect(trailPoints([[40, -10]], [500, 300], 0, 1, 1)).toEqual([]);
     expect(trailPoints(undefined, [500, 300], -1, 1, 1)).toEqual([]);
   });
+
+  // polish round 6: a trail that ran out past the line's next point made it double back in a U or a hairpin
+  it('turns toward the next fixed point: no point past it (less a margin)', () => {
+    const trail: [number, number][] = [[30, 4], [130, 30]];
+    // facing right (her back to the left), the next point far behind: both points
+    expect(trailPoints(trail, [500, 300], -1, 1, 1, 200)).toEqual([[370, 330], [470, 304]]);
+    // the next point 100 behind: the far point (130) would overshoot it, the near one stays
+    expect(trailPoints(trail, [500, 300], -1, 1, 1, 400)).toEqual([[470, 344], [470, 304]]);
+    // 158 behind: the far point would stop 28 short of it and the line drop straight down beside it: no more than halfway
+    expect(trailPoints(trail, [480, 300], -1, 1, 1, 322)).toEqual([[450, 344], [450, 304]]);
+    // mirrored: facing left, the next point 100 to the right
+    expect(trailPoints(trail, [500, 300], 1, 1, 1, 600)).toEqual([[530, 344], [530, 304]]);
+  });
+
+  it('keeps one short point behind the clip, and turns down under it, when the next point is ahead of her', () => {
+    expect(trailPoints([[40, 4], [130, 30]], [500, 300], -1, 1, 1, 800)).toEqual([[470, 344], [470, 304]]);
+    expect(trailPoints([[20, 4]], [500, 300], -1, 2, 0.5, 800)).toEqual([[460, 322], [460, 302]]);
+  });
+
+  it('is decided by the x\'s alone (a bob keeps the same number of points)', () => {
+    const trail: [number, number][] = [[30, 4], [130, 30]];
+    expect(trailPoints(trail, [500, 300], -1, 1, 1, 400).length).toBe(trailPoints(trail, [500, 296], -1, 1, 1, 400).length);
+  });
+});
+
+// a line laid down a wall to the floor that must climb back up turns through a U
+describe('bendNeeded / bendPoint', () => {
+  it('a line that comes down and leaves back up almost the way it came needs a bend', () => {
+    expect(bendNeeded([332, 520], [322, 652], [450, 280])).toBe(true);
+    expect(bendPoint([322, 652], [450, 280], 25)).toEqual([347, 644.5]);
+    expect(bendPoint([322, 652], [200, 280], 25)).toEqual([297, 644.5]);
+  });
+
+  it('a line that goes on through the point, or turns at a right angle, needs none', () => {
+    expect(bendNeeded([0, 668], [240, 676], [400, 400])).toBe(false);
+    expect(bendNeeded([0, 600], [200, 600], [400, 600])).toBe(false);
+  });
 });
 
 // a resting line that turns back on itself on the floor rounds the corner (a U, never a V)
@@ -91,5 +128,17 @@ describe('roundTurn', () => {
   it('leaves a corner the line goes on through, or rises straight up from, as it is', () => {
     expect(roundTurn([100, 600], [300, 600], [400, 400], 20)).toEqual([[300, 600]]);
     expect(roundTurn([100, 600], [300, 600], [295, 400], 20)).toEqual([[300, 600]]);
+  });
+});
+
+// the floor corner of a resting line: the curve leaves it along the rise, not sagging under the floor first
+describe('liftPoint', () => {
+  it('a point r on from the corner toward the clip', () => {
+    expect(liftPoint([600, 300], [600, 100], 20)).toEqual([600, 280]);
+    const [x, y] = liftPoint([600, 300], [900, -100], 25);
+    expect(Math.round(x)).toBe(615); expect(Math.round(y)).toBe(280);
+  });
+  it('straight up, no more than halfway, when the clip is close', () => {
+    expect(liftPoint([600, 300], [610, 280], 22)).toEqual([600, 300 - Math.hypot(10, 20) / 2]);
   });
 });

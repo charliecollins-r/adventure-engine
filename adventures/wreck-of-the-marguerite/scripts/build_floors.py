@@ -133,10 +133,14 @@ FLOAT_CAP = {'dining': 400, 'music': 430, 'bridge': 420, 'galley': 420, 'purser'
 # from about 250 to 120 units above it and from 160 behind it to 50 in front), clear of every piece of furniture.
 # build_adventure.py's arrivals and the tour's afloat stops (make.py) both read it.
 FLOAT_AT = {
-    'wireless': (440, 490, 'right'),     # up out of the shaft's hole: above the desk top, in front of the sets
+    # polish round 6 (at 490 her body lay across the top of both sets): high in the water above them, her lowest
+    # pixel about 15 units over the receiver cabinet's top (y 277)
+    'wireless': (440, 385, 'right'),     # up out of the shaft's hole by the left wall, over to above the sets
     'bridge': (190, 475, 'right'),       # in from the wireless room: the open water left of the wheel, at the sills
     'staircase': (500, 500, 'right'),    # down the ceiling shaft: in front of the stair's head, above the newels
-    'music': (612, 600, 'right'),        # in front of the gramophone's table, clear of the piano's case and the floor
+    # polish round 6 (at 600 her helmet was just under the table's top, her body between its legs): low over the open
+    # boards in front of the table's feet (y 510), between the fallen horn and the stool, inside the float floor (x < 619)
+    'music': (610, 686, 'right'),
     'galley': (368, 414, 'right'),       # by the arch, at the pans' height
     'dining': (288, 394, 'right'),
     'cabin14': (272, 424, 'right'),

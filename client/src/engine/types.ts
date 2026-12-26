@@ -1952,6 +1952,11 @@ export interface SpriteSet {
   /** Named points on the body, per frame (frame pixels): `{ "head": [[ [x, y] per column ] per row] }`. A wearable
    *  with `anchor: "head"` is drawn on this frame's point, and a tether with `anchor: "head"` clips on there. One row
    *  is enough for a set whose rows share points. */
+  /** The facing a worn thing (`wearable`) reads this set's rows as, whatever the facing they are drawn for: a pose
+   *  drawn three-quarter on to us in a side-on set (Follow the Water's drink, eat and hand-out) gives `"down"`, so
+   *  the front picture is drawn on its `anchors` point and the scabbard stays on her hip through the pose instead of
+   *  the empty side-on picture. Presentation only. */
+  wear_facing?: 'down' | 'right' | 'up';
   anchors?: Record<string, [number, number][][]>;
   /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every

@@ -61,11 +61,48 @@ export function sideBehind(drawn: string, flipped: boolean): -1 | 0 | 1 {
  *  960x720 units (x toward the figure's back, y down), as screen px around the clip `end`, farthest first (the order
  *  the line runs from its fixed end). A front or back frame (`behind` 0) or no trail: none. A prone swimmer's hose
  *  rose ruler-straight from the deck to the crown of her helmet across her body (the Marguerite, polish round 5): the
- *  trail lays it back over her shoulders and off behind her feet before it drops. */
+ *  trail lays it back over her shoulders and off behind her feet before it drops.
+ *  With `toward` (screen x of the line's next fixed point: its last `via`, or `from`), the trail turns toward it: a
+ *  point is kept only while it lies no more than halfway to that x (and `TRAIL_MARGIN` units short of it), so the line
+ *  never runs out past the point it is going to, or drops straight down beside it, and doubles back in a U or a hairpin (the Marguerite, polish round 6: past her boots and
+ *  back, over the life ring, the steel door, the stair hall's porthole glass and the safe's dial). When none is left
+ *  (the next point is ahead of her, or just behind) one short point stays, `TRAIL_SHORT` units behind the clip. A trail
+ *  cut short turns down at once through a point `TRAIL_DROP` units under its last point (rising steeply straight to
+ *  it, the curve overshot it in a hook over her helmet). Decided by the x's alone, so a bobbing figure's
+ *  two paths keep the same number of points. */
+export const TRAIL_MARGIN = 24;
+export const TRAIL_SHORT = 30;
+export const TRAIL_DROP = 40;
 export function trailPoints(trail: [number, number][] | undefined, end: Pt, behind: -1 | 0 | 1,
-  scaleX: number, scaleY: number): Pt[] {
+  scaleX: number, scaleY: number, toward?: number): Pt[] {
   if (!trail?.length || behind === 0) return [];
-  return trail.map(([dx, dy]) => [end[0] + behind * dx * scaleX, end[1] + dy * scaleY] as Pt).reverse();
+  let kept = trail;
+  if (toward !== undefined) {
+    const room = (behind * (toward - end[0])) / scaleX;    // units the next point lies behind the clip
+    kept = trail.filter(([dx]) => dx <= Math.min(room - TRAIL_MARGIN, room / 2));
+    const cut = kept.length < trail.length;
+    if (!kept.length) kept = [[Math.min(trail[0][0], TRAIL_SHORT), trail[0][1]]];
+    if (cut) {     // cut short: down from the last point kept
+      const [lx, ly] = kept[kept.length - 1];
+      kept = [...kept, [lx, ly + TRAIL_DROP]];
+    }
+  }
+  return kept.map(([dx, dy]) => [end[0] + behind * dx * scaleX, end[1] + dy * scaleY] as Pt).reverse();
+}
+
+/** A line that comes to a fixed point (`corner`, from `prev`) and leaves it almost the way it came (for `next`: an
+ *  angle sharper than about 105 degrees), as a hose laid down a wall to the floor and back up to a swimmer above it
+ *  does: a second point `r` px on toward `next` along the floor and a little up, so the line turns through a U, never a
+ *  V or a cusp (the Marguerite's stair hall, polish round 6). Else the corner alone. Call it with the figure at rest
+ *  (not each bob frame), so its two paths keep the same number of points. */
+export function bendNeeded(prev: Pt, corner: Pt, next: Pt): boolean {
+  const ax = corner[0] - prev[0], ay = corner[1] - prev[1], bx = next[0] - corner[0], by = next[1] - corner[1];
+  const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  if (!la || !lb) return false;
+  return (ax * bx + ay * by) / (la * lb) < -0.25;
+}
+export function bendPoint(corner: Pt, next: Pt, r: number): Pt {
+  return [corner[0] + (next[0] >= corner[0] ? 1 : -1) * r, corner[1] - r * 0.3];
 }
 
 /** The resting line's floor point `corner`, rounded where the line turns back on itself there (it comes along the floor
@@ -76,4 +113,15 @@ export function roundTurn(prev: Pt, corner: Pt, next: Pt, r: number): Pt[] {
   const inDx = corner[0] - prev[0], outDx = next[0] - corner[0];
   if (Math.abs(inDx) < r || Math.abs(outDx) < r || Math.sign(inDx) === Math.sign(outDx)) return [corner];
   return [corner, [corner[0] + Math.sign(inDx) * r, corner[1] - r * 0.8]];
+}
+
+/** A point `r` px on from the resting line's floor corner toward where it goes next (the clip, or a trail point): the
+ *  curve leaves the floor along the rise instead of dipping under the corner first. Through the corner alone the
+ *  curve's tangent there ran from the point before it straight at the clip far above, so the line sagged 10-15 units
+ *  below the floor line (the Marguerite's boiler ledge, polish round 6: under the deck's lip to the waterline). */
+export function liftPoint(corner: Pt, next: Pt, r: number): Pt {
+  const dx = next[0] - corner[0], dy = next[1] - corner[1];
+  const l = Math.hypot(dx, dy);
+  if (l <= r * 2) return [corner[0], corner[1] - Math.min(r, l / 2)];
+  return [corner[0] + (dx / l) * r, corner[1] + (dy / l) * r];
 }
