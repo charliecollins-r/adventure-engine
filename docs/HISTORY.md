@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: the README says the panel is AI, and builders own what they make
+
+The owner's asks. The README's How it was made step 2 now reads "A panel of AI reviewers plays it" (six AI agents, each briefed as a reviewer), and the adventures page says the same; "independent reviewer personas" read as people. The first table dropped its bare Panel column, which a stranger would take for human scores; the adventures page and the chart keep the scores. `tools/check-docs.mjs` `readmeDrift` now accepts a table with no scores column (a file with any score row still needs them all; test in `check-docs.test.mjs`). The License section gives builders one permission: clone the repository and use its engine, tools and guides to make and publish their own adventures, which they own; the engine, tools, app and the shipped adventures' art, voices, music and writing stay all rights reserved.
+
+---
+
 ## Dec 26 2026: The Wreck of the Marguerite, polish round 6 fixes
 
 The Polish Lead's round 6 (9.3 against a 9.6 bar) found two afloat rest spots round 5 had put in the wrong place, the prone hose making U-turns, and six smaller things. Fixed, each filmed with real clicks and read at 200%:
