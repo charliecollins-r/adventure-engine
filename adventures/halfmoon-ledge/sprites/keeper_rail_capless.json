@@ -1,0 +1,12 @@
+{
+  "file": "sprites/keeper_rail_capless.png",
+  "frame_width": 85,
+  "frame_height": 98,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}

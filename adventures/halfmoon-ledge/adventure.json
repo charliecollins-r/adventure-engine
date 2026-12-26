@@ -24,8 +24,8 @@
           "target": [519, 452.0],
           "within": 12
         },
-        "grip": {
-          "target": [687, 435.3],
+        "rail_grip": {
+          "target": [666, 428.3],
           "within": 4
         }
       },
@@ -34,8 +34,17 @@
       "early_hint": true,
       "pose_outlasts_line": true,
       "told_deed": true,
-      "pose_mouth": true,
       "climax_hold": true,
+      "pose_mouth": {
+        "allow": [
+          "rail_wave",
+          "rail_capless",
+          "rail_topple"
+        ]
+      },
+      "stage_sprites": {
+        "g_schooner_light_3+cap_blown": "the cap's flight crosses the far lantern for a second"
+      },
       "pose_short_of_line": {
         "allow": [
           "stove",
@@ -605,6 +614,7 @@
         "kneel_fill",
         "kneel_box",
         "kneel_reach",
+        "sash_up",
         "wick_box_open",
         "chair",
         "doze_asleep",
@@ -1106,6 +1116,236 @@
             {
               "type": "flag_is",
               "flag": "sash_open",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 256,
+            "y": 318,
+            "width": 80,
+            "height": 56
+          },
+          "count": 22,
+          "every": [0.15, 0.35],
+          "first": 0,
+          "angle": 20,
+          "spread": 40,
+          "speed": 260,
+          "gravity": 380,
+          "period": [0.5, 0.9],
+          "size": [4, 7],
+          "opacity": 0.95,
+          "color": [
+            222,
+            240,
+            236
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sash_open",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 250,
+            "y": 330,
+            "width": 110,
+            "height": 300
+          },
+          "count": 40,
+          "angle": 70,
+          "spread": 18,
+          "speed": 260,
+          "sway": 0,
+          "period": [0.4, 0.8],
+          "size": [10, 18],
+          "shape": "puff",
+          "opacity": 0.9,
+          "color": [
+            92,
+            168,
+            150
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sea_in",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 256,
+            "y": 340,
+            "width": 90,
+            "height": 40
+          },
+          "count": 30,
+          "every": [0.1, 0.25],
+          "first": 0,
+          "angle": 30,
+          "spread": 50,
+          "speed": 320,
+          "gravity": 420,
+          "period": [0.5, 0.9],
+          "size": [5, 9],
+          "opacity": 1,
+          "color": [
+            236,
+            248,
+            244
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "sea_in",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 222,
+            "y": 458,
+            "width": 6,
+            "height": 4
+          },
+          "count": 3,
+          "every": [0.18, 0.3],
+          "first": 0,
+          "angle": 95,
+          "spread": 6,
+          "speed": 30,
+          "gravity": 260,
+          "period": [0.3, 0.45],
+          "size": 4,
+          "opacity": 1,
+          "color": [
+            232,
+            176,
+            64
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_drip",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 196,
+            "y": 380,
+            "width": 50,
+            "height": 92
+          },
+          "count": 30,
+          "angle": -90,
+          "spread": 14,
+          "speed": 50,
+          "sway": 3,
+          "period": [0.4, 0.7],
+          "size": [9, 15],
+          "shape": "puff",
+          "opacity": 0.95,
+          "color": [
+            255,
+            150,
+            40
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 198,
+            "y": 446,
+            "width": 30,
+            "height": 10
+          },
+          "count": 6,
+          "every": [0.2, 0.4],
+          "first": 0,
+          "speed": 140,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 392,
+            "y": 230,
+            "width": 64,
+            "height": 180
+          },
+          "count": 30,
+          "angle": -90,
+          "spread": 12,
+          "speed": 80,
+          "sway": 2,
+          "period": [0.35, 0.6],
+          "size": [10, 16],
+          "shape": "puff",
+          "opacity": 1,
+          "color": [
+            255,
+            214,
+            110
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 404,
+            "y": 290,
+            "width": 40,
+            "height": 30
+          },
+          "count": 8,
+          "every": [0.15, 0.35],
+          "first": 0,
+          "speed": 170,
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_flare",
               "value": "true"
             }
           ]
@@ -2060,7 +2300,7 @@
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 452,
+        "x": 584,
         "y": 700,
         "facing": "down",
         "sprite_set": "idle"
@@ -2981,6 +3221,7 @@
         "ledge",
         "g_sea",
         "rail",
+        "cap_blown",
         "g_sky",
         "g_schooner_light",
         "g_schooner_light_1",
@@ -4156,6 +4397,38 @@
                         }
                       ],
                       "facing": "left",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "blast",
+                              "seconds": 1.2,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.9,
+                                  "color": [
+                                    200,
+                                    230,
+                                    240
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Nor'easter",
+                              "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
+                              "voice": "audio/voice/death_noreaster.mp3"
+                            }
+                          ]
+                        }
+                      ],
                       "ends_with_line": true
                     },
                     {
@@ -4163,7 +4436,12 @@
                       "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.",
                       "lock_input": true,
                       "voice": "audio/voice/amos_062.mp3"
-                    },
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 2.8,
+                  "effects": [
                     {
                       "type": "set_flag",
                       "flag": "sash_open",
@@ -4182,37 +4460,18 @@
                   ]
                 },
                 {
-                  "wait": 10.1,
+                  "wait": 1.6,
                   "effects": [
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "blast",
-                          "seconds": 1.2,
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "flash",
-                              "seconds": 0.9,
-                              "color": [
-                                200,
-                                230,
-                                240
-                              ]
-                            }
-                          ]
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Nor'easter",
-                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
-                          "voice": "audio/voice/death_noreaster.mp3"
-                        }
-                      ]
+                      "type": "set_flag",
+                      "flag": "sea_in",
+                      "value": "true"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 6,
+                      "seconds": 0.8
                     }
                   ]
                 }
@@ -4735,6 +4994,50 @@
                         }
                       ],
                       "facing": "left",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "blast",
+                              "seconds": 1.2,
+                              "sound": "audio/boom.mp3",
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.7,
+                                  "color": [
+                                    255,
+                                    168,
+                                    72
+                                  ]
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 7,
+                                  "seconds": 0.9
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "stove_blaze",
+                                  "value": "true"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Flash Point",
+                              "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
+                              "voice": "audio/voice/death_flash_point.mp3"
+                            }
+                          ]
+                        }
+                      ],
                       "ends_with_line": true
                     },
                     {
@@ -4746,49 +5049,22 @@
                   ]
                 },
                 {
-                  "wait": 7.7,
+                  "at_voice": 3.5,
                   "effects": [
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "blast",
-                          "seconds": 1.2,
-                          "sound": "audio/boom.mp3",
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "flash",
-                              "seconds": 0.7,
-                              "color": [
-                                255,
-                                168,
-                                72
-                              ]
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "shake": 7,
-                              "seconds": 0.9
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "stove_blaze",
-                              "value": "true"
-                            }
-                          ]
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Flash Point",
-                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
-                          "voice": "audio/voice/death_flash_point.mp3"
-                        }
-                      ]
+                      "type": "set_flag",
+                      "flag": "stove_drip",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.1,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "stove_flare",
+                      "value": "true"
                     }
                   ]
                 }
@@ -5050,9 +5326,10 @@
                       "type": "move_object",
                       "object": "cat_leap",
                       "path": [
-                        [532, 267],
-                        [432, 237],
-                        [352, 277],
+                        [590, 388],
+                        [528, 350],
+                        [468, 392],
+                        [404, 470],
                         [334, 571]
                       ],
                       "seconds": 1.0,
@@ -5366,6 +5643,50 @@
                         }
                       ],
                       "facing": "left",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "blast",
+                              "seconds": 1.2,
+                              "sound": "audio/boom.mp3",
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "seconds": 0.7,
+                                  "color": [
+                                    255,
+                                    168,
+                                    72
+                                  ]
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 7,
+                                  "seconds": 0.9
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "reading_lamp_blaze",
+                                  "value": "true"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Topped Up",
+                              "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
+                              "voice": "audio/voice/death_topped_up.mp3"
+                            }
+                          ]
+                        }
+                      ],
                       "ends_with_line": true
                     },
                     {
@@ -5377,49 +5698,12 @@
                   ]
                 },
                 {
-                  "wait": 6.9,
+                  "at_voice": 3.3,
                   "effects": [
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "blast",
-                          "seconds": 1.2,
-                          "sound": "audio/boom.mp3",
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "flash",
-                              "seconds": 0.7,
-                              "color": [
-                                255,
-                                168,
-                                72
-                              ]
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake",
-                              "shake": 7,
-                              "seconds": 0.9
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "reading_lamp_blaze",
-                              "value": "true"
-                            }
-                          ]
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Topped Up",
-                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
-                          "voice": "audio/voice/death_topped_up.mp3"
-                        }
-                      ]
+                      "type": "set_flag",
+                      "flag": "lamp_flare",
+                      "value": "true"
                     }
                   ]
                 }
@@ -8667,6 +8951,43 @@
       "initially_visible": false
     },
     {
+      "id": "sash_up",
+      "name": "The window, open",
+      "description": "The window, open.",
+      "position": {
+        "x": 296,
+        "y": 312
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_sash_up.png",
+        "frame_width": 44,
+        "frame_height": 29,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "sash_open",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "wick_box_open",
       "name": "The wick box, open",
       "description": "The wick box, open.",
@@ -11722,9 +12043,9 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [452, 700]
+                        [584, 700]
                       ],
-                      "seconds": 0.9,
+                      "seconds": 1.4,
                       "sprite_set": "walk",
                       "from_here": true,
                       "facing": "right",
@@ -12094,11 +12415,21 @@
                 },
                 {
                   "sprite_set": "book_flick",
+                  "seconds": 0.1
+                },
+                {
+                  "sprite_set": "book_shut",
                   "seconds": 0.4
                 },
                 {
-                  "sprite_set": "book_open",
-                  "seconds": 0.7
+                  "sprite_set": "reach",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "book_gap"
+                    }
+                  ]
                 }
               ],
               "also": [
@@ -12174,7 +12505,21 @@
                 },
                 {
                   "sprite_set": "book_open",
-                  "seconds": 2.1
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "book_shut",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "book_gap"
+                    }
+                  ]
                 }
               ]
             },
@@ -13045,7 +13390,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "grip",
+                  "sprite_set": "rail_grip",
                   "seconds": 11.4
                 }
               ],
@@ -13078,7 +13423,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "grip",
+                  "sprite_set": "rail_grip",
                   "seconds": 11.4
                 }
               ],
@@ -13109,47 +13454,49 @@
                   "effects": [
                     {
                       "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "grip",
-                          "seconds": 6.4
-                        }
-                      ],
                       "facing": "right",
-                      "ends_with_line": true
-                    },
-                    {
-                      "type": "message",
-                      "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
-                      "lock_input": true,
-                      "voice": "audio/voice/amos_276.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/intro_thunder.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.3,
-                  "effects": [
-                    {
-                      "type": "play_pose",
+                      "ends_with_line": true,
                       "steps": [
                         {
-                          "sprite_set": "gale",
-                          "seconds": 1.4,
+                          "sprite_set": "rail_wave",
+                          "seconds": 3.2
+                        },
+                        {
+                          "sprite_set": "rail_capless",
+                          "seconds": 1.05,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "cap_blown"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "cap_blown",
+                              "path": [
+                                [580, 358],
+                                [510, 268],
+                                [390, 188],
+                                [250, 148]
+                              ],
+                              "seconds": 1.3,
+                              "hide_at_end": true,
+                              "fade_out": 0.2
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "rail_topple",
+                          "seconds": 1.2,
                           "effects": [
                             {
                               "type": "visual_cue",
                               "cue": "shake",
                               "shake": 8,
-                              "seconds": 1.2
+                              "seconds": 1.0
                             }
                           ]
                         }
                       ],
-                      "facing": "right",
                       "then": [
                         {
                           "type": "visual_cue",
@@ -13169,6 +13516,16 @@
                           "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_276.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/intro_thunder.mp3"
                     }
                   ]
                 }
@@ -13194,47 +13551,49 @@
                   "effects": [
                     {
                       "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "grip",
-                          "seconds": 6.4
-                        }
-                      ],
                       "facing": "right",
-                      "ends_with_line": true
-                    },
-                    {
-                      "type": "message",
-                      "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
-                      "lock_input": true,
-                      "voice": "audio/voice/amos_276.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/intro_thunder.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 7.3,
-                  "effects": [
-                    {
-                      "type": "play_pose",
+                      "ends_with_line": true,
                       "steps": [
                         {
-                          "sprite_set": "gale",
-                          "seconds": 1.4,
+                          "sprite_set": "rail_wave",
+                          "seconds": 3.2
+                        },
+                        {
+                          "sprite_set": "rail_capless",
+                          "seconds": 1.05,
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "cap_blown"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "cap_blown",
+                              "path": [
+                                [580, 358],
+                                [510, 268],
+                                [390, 188],
+                                [250, 148]
+                              ],
+                              "seconds": 1.3,
+                              "hide_at_end": true,
+                              "fade_out": 0.2
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "rail_topple",
+                          "seconds": 1.2,
                           "effects": [
                             {
                               "type": "visual_cue",
                               "cue": "shake",
                               "shake": 8,
-                              "seconds": 1.2
+                              "seconds": 1.0
                             }
                           ]
                         }
                       ],
-                      "facing": "right",
                       "then": [
                         {
                           "type": "visual_cue",
@@ -13254,6 +13613,16 @@
                           "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_276.mp3"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/intro_thunder.mp3"
                     }
                   ]
                 }
@@ -13264,11 +13633,42 @@
         }
       ],
       "walk_to": {
-        "x": 630,
-        "y": 650,
+        "x": 600,
+        "y": 578,
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "cap_blown",
+      "name": "Cap",
+      "description": "Cap.",
+      "position": {
+        "x": 580,
+        "y": 358
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_cap_blown.png",
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "g_sky",
@@ -15916,6 +16316,72 @@
         "directions": [
           "right"
         ]
+      },
+      "rail_grip": {
+        "file": "sprites/keeper_rail_grip.png",
+        "frame_width": 75,
+        "frame_height": 94,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hands": [
+            [
+              [70, 38]
+            ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/keeper_rail_grip_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [50, 22]
+          ]
+        }
+      },
+      "rail_wave": {
+        "file": "sprites/keeper_rail_wave.png",
+        "frame_width": 102,
+        "frame_height": 99,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "rail_capless": {
+        "file": "sprites/keeper_rail_capless.png",
+        "frame_width": 85,
+        "frame_height": 98,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "rail_topple": {
+        "file": "sprites/keeper_rail_topple.png",
+        "frame_width": 117,
+        "frame_height": 83,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false
       }
     },
     "frame_width": 64,

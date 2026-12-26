@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Halfmoon Ledge, polish round 7 fixes
+
+The Polish Lead's round 7 (9.3 against a 9.6 bar) and what was done about each finding:
+- **No idle pop before a death.** Flash Point, Topped Up, the Nor'easter and Over the Rail each ran the line's pose beside a `delay_then` of the same length, so he stood idle a frame before the card; the boom, flash and `game_over` now hang off the pose's `then` (`BLAST`, `WINDOW_GALE`, `_gallery_death` in `build_adventure.py`).
+- **The deeds the words say are on screen, on the words** (`audio/voice/marks.json`, measured from each take's pauses; a `DEEDS()` helper fires each at its mark): the Nor'easter's sash thrown up (`sprites/prop_sash_up.png`, `build_deeds.py`) and the sea coming in as spray (particles on `sash_open`, `sea_in`); Flash Point's amber drip down the stove and the flare off its iron (`stove_drip`, `stove_flare`); Topped Up's flare at the reading lamp (`lamp_flare`).
+- **Over the Rail staged** on his own new sets (`build_rail.py`, one Gemini sheet, $0.067, first try, `sprites/raw/keeper_rail.png`): leaning out over the rail waving, the cap blown off on "takes my cap" (`cap_blown`, `move_object` up and away), his hand after it, then toppling head first over the rail, held under the card; the rail warning grips the bar with both fists at his belt (`rail_grip`, its mouth from `build_pose_talk.py`). The line is the recorded one, unchanged.
+- **The lamp room's arrival** off the pedestal: `HATCH_FRONT` (452, 700) → (584, 700), measured on screen (at 514 the clockwork box still met his cap), the walk 1.4 s; the clockwork's Look is said from the winding spot already (look range 40 from `CLOCK_SPOT`).
+- **Commodore's leap** flattened: the arc peaks just over the table's top instead of a metre above it.
+- **The exit pill hides the room name** under it (shared player, `exitHintOverName` + test; TECHNICAL_DEEP_DIVE → Exit hints).
+- **The green book goes back on the shelf**: every book pose ends shut and reached back up (`RESHELVE`), the shelf's gap hidden on the reach.
+- **The opening's captions balanced** (`IntroCinematic` `textWrap: 'balance'`): "Board about it." no longer sits alone on the second row; words unchanged.
+- Not done: the lit lamp room's dip into the payoff cutscene (the engine cuts from a room to a cutscene; a dissolve there is new engine work, left as minor).
+
+Checks: `make.py check --strict`, validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, route-check (53 steps, 26 points), `check-docs.mjs`, `make-build-clips.mjs --check`, tsc, vitest (1,012), tools tests (338), `play.cjs --mouse` to a win, the full tour. No logic changed, so no new proof. Spend: Gemini $0.067 (one picture; Halfmoon's total $1.978), ElevenLabs none.
+
 ## Dec 26 2026: Blackmarsh, polish round 5 fixes and Gus's US spellings
 
 The independent Polish Lead's round 5 (9.0, bar 9.6), every finding filmed with real clicks on the dev server before and after (findings not fixed are listed at the end):

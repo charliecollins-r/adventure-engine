@@ -545,5 +545,18 @@
         20
       ]
     ]
+  },
+  "keeper_rail_grip": {
+    "file": "sprites/keeper_rail_grip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        50,
+        22
+      ]
+    ]
   }
 }
