@@ -109,7 +109,9 @@ FLOATS = {
                [[0, 480, 250, 240], [715, 575, 245, 145]]),
     'galley': ([(160, 300), (900, 300), (920, 560), (880, 706), (170, 706), (150, 560)],
                [[540, 500, 220, 145], [150, 520, 230, 200], [780, 520, 180, 200], [700, 640, 260, 80]]),   # the hatch and its lid; pot, plates, mugs; the crate; the rolling pin
-    'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[645, 500, 315, 220]]),
+    # polish round 7: the water in front of the keyboard's treble end opened (was (400, 562)), so afloat she can float
+    # up level with the keys to the cuttlefish on them (build_adventure.py CUTTLE_GLOVE), in front of the piano's case
+    'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (340, 536)], [[645, 500, 315, 220]]),
     # round 13 (the builder): the desk cut out top to foot, so afloat she swims round it (below its front), never
     # across its top and the ledger
     'purser': ([(150, 330), (860, 330), (880, 706), (160, 706)],
