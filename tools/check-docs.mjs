@@ -396,7 +396,8 @@ export function readmeDrift({ root = ROOT, readme, file = 'README.md' } = {}) {
     const avg = scores.get(id);
     if (avg && !line.includes(`**${avg}**`)) out.push(`${file}:${i + 1}: the scores table doesn't give \`${id}\`'s newest panel average, **${avg}** (reviews/${id}/latest.json)`);
   });
-  for (const id of scores.keys()) if (!scored.has(id)) out.push(`${file}: the scores table has no row for \`${id}\` (link its newest round: [N](reviews/${id}/round-N.json))`);
+  // A file with no scores column (the README since Dec 26 2026: adventures/README.md keeps the scores) needs no score rows.
+  if (scored.size) for (const id of scores.keys()) if (!scored.has(id)) out.push(`${file}: the scores table has no row for \`${id}\` (link its newest round: [N](reviews/${id}/round-N.json))`);
   const current = new Set(scores.values());
   lines.forEach((line, i) => {
     const m = line.match(/readme-panel\.svg[^>]*\(now ([^)]+)\)/);

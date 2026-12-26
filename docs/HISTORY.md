@@ -22,6 +22,27 @@ The independent Polish Lead scored Follow the Water 9.5 (bar 9.6). Every finding
 - **The tour's `fig-nest-cut`** no longer races the crumbs' run (its expect checks the cut nest only).
 - Checks: see the commit; `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs`, `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win, the full tour and `intro.cjs` on the dev server.
 
+## Dec 26 2026: the README says the panel is AI, and builders own what they make
+
+The owner's asks. The README's How it was made step 2 now reads "A panel of AI reviewers plays it" (six AI agents, each briefed as a reviewer), and the adventures page says the same; "independent reviewer personas" read as people. The first table dropped its bare Panel column, which a stranger would take for human scores; the adventures page and the chart keep the scores. `tools/check-docs.mjs` `readmeDrift` now accepts a table with no scores column (a file with any score row still needs them all; test in `check-docs.test.mjs`). The License section gives builders one permission: clone the repository and use its engine, tools and guides to make and publish their own adventures, which they own; the engine, tools, app and the shipped adventures' art, voices, music and writing stay all rights reserved.
+
+---
+
+## Dec 26 2026: The Wreck of the Marguerite, polish round 6 fixes
+
+The Polish Lead's round 6 (9.3 against a 9.6 bar) found two afloat rest spots round 5 had put in the wrong place, the prone hose making U-turns, and six smaller things. Fixed, each filmed with real clicks and read at 200%:
+
+- **Rest spots** (`build_floors.FLOAT_AT`): the wireless room's at (440, 385), over the receiving sets instead of lying across their tops, reached by a rise up the left wall from the shaft (`WIRELESS_RISE`, the hose climbing with her, `HOSE_IN_VIA['wireless']`); the music salon's at (610, 686), low over the boards in front of the gramophone table's feet. Every other spot drawn with her whole prone figure and left.
+- **The prone hose** (shared engine, presentation only): `trailPoints()` in `engine/tetherPath.ts` takes the next fixed point's x and keeps only the trail points short of it (half the way there and 24 units short), turning the line down under the last one kept; `bendNeeded()`/`bendPoint()` swing the line out round a bend when the trail leads away from a fixed point on her front side; the floor corner's turn is 25 units (was 18) and an L leaves the corner along the rise (`liftPoint()`). The Marguerite's `PRONE_TRAIL` is `[[32, 4], [130, 66]]` (was `[[40, -6], [150, 20]]`, which lifted the hose over her and past her boots). Tested in `tetherPath.test.ts`; only the Marguerite uses `tether_trail`, so no other game's line changes (Follow the Water's gully line has no trail or `rest`).
+- **The bridge log**: afloat, the telegraph's dial and column are drawn in front of her (`TELEGRAPH_SHAPE`, a `view.foreground` under `afloat`), so the reach no longer lays her over the column.
+- **Booted touches**: "I touch it" on the eel, the seahorse, the puffer and the cuttlefish plays her glove out to it (`TENANT(touch=True)`: `grab_high`, the reaction as the glove lands, `replay_speed: 1`); the seahorse's stand spot moved to its near side.
+- **The boiler ledge**: the hose's ledge via point sits on the boards' top (y 314), the far one dropped, so it no longer runs along the deck's front face and dips under the lip; the floor corner leaves along the rise.
+- **The ledger**: the reach starts 22 units higher (her helmet clears the open book) and holds through her 7.2 s line (`LEDGER_HOLD` 6.6 s), so her glove no longer rests on the desk's corner while she speaks.
+- **The sunset**: `IDA_SUNSET` `sepia(0.45) saturate(1.55) brightness(0.84) hue-rotate(-14deg)`, warmer and a shade darker, measured live beside Teo and Odile.
+- **The basket**: `LINE_STEP` 12 units nearer the line, so her glove closes on the basket's rim.
+
+No paid generation; no voiced line reworded.
+
 ## Dec 26 2026: The Light at Halfmoon Ledge, polish round 8 fixes
 
 An independent Polish Lead scored Halfmoon 9.5 (bar 9.6). Fixed in the generator, the art scripts and one presentation-only engine change (the lightning). No Gemini, no ElevenLabs, no voiced line reworded.
