@@ -9,7 +9,7 @@
   "poses": {
     "kneel": {
       "frame_width": 64,
-      "frame_height": 61
+      "frame_height": 47
     },
     "chop_up": {
       "frame_width": 73,
@@ -114,16 +114,16 @@
     "swept": {
       "frame_width": 68,
       "frame_height": 66,
-      "frames": 7
+      "frames": 5
     },
     "mired": {
       "frame_width": 68,
       "frame_height": 66,
-      "frames": 7
+      "frames": 5
     },
     "bitten": {
       "frame_width": 192,
-      "frame_height": 62,
+      "frame_height": 51,
       "frames": 8,
       "snake": [
         26.0,

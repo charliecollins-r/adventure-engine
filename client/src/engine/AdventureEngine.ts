@@ -1401,6 +1401,10 @@ export class AdventureEngine {
     if (now !== 'up' && !mute) return;
     const facing = how === 'camera' ? 'down' : this._characterPos.x < 480 ? 'right' : 'left';
     this._characterPos = { ...this._characterPos, facing };
+    // said as he walks in through a door (character.walk_in, not yet drawn): the walk ends facing the way the line
+    // turned him. The player ends a walk-in on its route's own facing, so a line begun at the door used to leave him
+    // side-on for the rest of it, mouth still (Follow the Water polish round 5: 8 s at the Old Reservoir)
+    if (this._walkIn) this._walkIn = { ...this._walkIn, end: { ...this._walkIn.end, facing } };
   }
 
   /** Is a pose of his own showing (a pose object in his place: hide_player not false)? */
