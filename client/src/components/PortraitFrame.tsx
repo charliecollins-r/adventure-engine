@@ -9,6 +9,36 @@ interface PortraitFrameProps {
   height: number;
   /** Pixel-art adventure (setting.pixel_art): hard pixels, and the picture drawn at a whole multiple of its own size. */
   pixelArt?: boolean;
+  /** The tallest the picture may be drawn, in CSS px (full screen: PORTRAIT_MAX_H of the picture). */
+  maxHeight?: number;
+}
+
+/** The tallest a full-screen portrait is drawn, as a fraction of the picture's height (Follow the Water's polish
+ *  round 8: on a phone, 844x390, Don Tito's 198 px face was drawn at its own size, one picture pixel a screen pixel,
+ *  60% of the picture over Nell and Tito both). A 2x pixel-art face at 1080p (396 px) still fits. */
+export const PORTRAIT_MAX_H = 0.37;
+
+/** How a portrait picture `natural` is drawn to about `height` px: pixel art at a whole multiple of its size, the
+ *  largest that fits `maxHeight`; a picture taller than `maxHeight` at its own size is drawn smaller to `height`
+ *  (smoothly: hard pixels at under one to one drop rows). */
+export function portraitDraw(natural: { w: number; h: number }, height: number, pixelArt = false, maxHeight = Infinity): { w: number; h: number; smooth: boolean } {
+  const cap = Math.max(1, maxHeight);
+  if (pixelArt) {
+    let k = Math.max(1, Math.round(height / natural.h));
+    while (k > 1 && natural.h * k > cap) k--;
+    if (natural.h * k <= cap) return { w: natural.w * k, h: natural.h * k, smooth: false };
+  }
+  const k = Math.min(height, cap) / natural.h;
+  return { w: natural.w * k, h: natural.h * k, smooth: pixelArt };
+}
+
+/** The whole frame's height in CSS px as PortraitFrame draws it (picture, name, padding and border), so the subtitle
+ *  band can test the face where it really is. A picture not fetched yet counts as `height` tall. */
+export function portraitFrameHeight(adventureId: string, portrait: Portrait, height: number, pixelArt = false, maxHeight = Infinity): number {
+  const natural = loaded.get(resolveAsset(adventureId, portrait.image));
+  const h = natural ? portraitDraw(natural, height, pixelArt, maxHeight).h : Math.min(height, maxHeight);
+  const name = portrait.name ? Math.max(11, Math.round(height * 0.055)) * 1.25 + 3 : 0;
+  return h + name + 12;
 }
 
 /** The portraits fetched ahead (by URL). */
@@ -55,7 +85,7 @@ export function preloadPortraits(adventureId: string, images: string[]) {
  * A Sierra-style talking head: the speaker's picture in a dark bevelled frame, beside a subtitle or a dialogue box
  * (message.portrait, show_dialogue.portrait).
  */
-export function PortraitFrame({ portrait, adventureId, height, pixelArt }: PortraitFrameProps) {
+export function PortraitFrame({ portrait, adventureId, height, pixelArt, maxHeight }: PortraitFrameProps) {
   const src = resolveAsset(adventureId, portrait.image);
   // never an empty frame: the frame appears with its picture (preloadPortraits fetched it ahead, so that is at once)
   const [seen, setSeen] = useState<{ src: string; w: number; h: number } | null>(null);
@@ -66,16 +96,12 @@ export function PortraitFrame({ portrait, adventureId, height, pixelArt }: Portr
     if (el && el.complete && el.naturalWidth > 0 && seen?.src !== src) setSeen({ src, w: el.naturalWidth, h: el.naturalHeight });
   });
   const natural = seen?.src === src ? seen : null;
-  let h = height;
+  let h = Math.min(height, maxHeight ?? Infinity);
   let w: number | undefined;
-  if (natural) {
-    // pixel art: a whole number of screen pixels per picture pixel, so every pixel is the same size
-    const k = pixelArt ? Math.max(1, Math.round(height / natural.h)) : height / natural.h;
-    h = natural.h * k;
-    w = natural.w * k;
-  }
+  let smooth = false;
+  if (natural) ({ h, w, smooth } = portraitDraw(natural, height, pixelArt, maxHeight));
   const img: CSSProperties = {
-    display: 'block', height: h, width: w, imageRendering: pixelArt ? 'pixelated' : 'auto',
+    display: 'block', height: h, width: w, imageRendering: pixelArt && !smooth ? 'pixelated' : 'auto',
     visibility: natural ? 'visible' : 'hidden',
   };
   return (

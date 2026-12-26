@@ -48,6 +48,8 @@
 //   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted),
+//   expect "clear_of": {"hero" | object id: share} (the line's words and portrait cover at most that share of the
+//   figure's box), "viewport": "844x390" (the stop shot in a window that size: a phone),
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
@@ -206,6 +208,8 @@ async function main(argv) {
     }
     // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
     // unless the stop asks for them ("tips": true)
+    // "viewport": "844x390": this stop is shot in a window that size (a phone held sideways), the rest in the tour's
+    await page.setViewportSize(stop.viewport ? (() => { const [w, h] = String(stop.viewport).split('x').map(Number); return { width: w, height: h }; })() : viewport);
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
@@ -311,6 +315,11 @@ async function main(argv) {
       let clickBefore = '';
       for (const [k, st] of stop.steps.entries()) {
         if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
+        // a choice waits for its conversation to be on screen (a Talk walks him over and says hello first)
+        if (st.do === 'choose') {
+          const why = await waitDrawn(page, 'dialogue', 15000, stepped);
+          if (why) r.bad.push(`choose "${st.label}": the conversation ${why}`);
+        }
         clickBefore = await page.evaluate(() => {
           const e = window.__engine; e.dismissMessages();
           return JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget(), e.getCharacterPlacement()?.sprite_set ?? null, !!(e.getCutscene && e.getCutscene())]);
@@ -439,6 +448,23 @@ async function main(argv) {
       for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
         const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
         if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+      }
+      // clear_of: {"hero" or object id: largest share}: the line's words and portrait cover at most that share of the
+      // figure's drawn box (Follow the Water's polish round 8: on a phone Don Tito's answer and face hid Nell and him)
+      for (const [who, most] of Object.entries(ex.clear_of || {})) {
+        const got = await page.evaluate(([w]) => {
+          // an object id also matches the props that stand in for it (tito_sprite__react_tito_nod while he answers)
+          const fig = w === 'hero' ? document.querySelector('[data-character]')
+            : [...document.querySelectorAll(`[data-frame][data-object-id^="${w}"], [data-sprite-object^="${w}"]`)].find((n) => { const r = n.getBoundingClientRect(); return r.width > 1 && getComputedStyle(n).visibility !== 'hidden' && Number(getComputedStyle(n).opacity) > 0.05; });
+          if (!fig) return null;
+          const f = fig.getBoundingClientRect();
+          const parts = [...document.querySelectorAll('[data-subtitle-style], [data-lines] [data-portrait]')].map((n) => n.getBoundingClientRect());
+          let hid = 0;
+          for (const r of parts) hid += Math.max(0, Math.min(f.right, r.right) - Math.max(f.left, r.left)) * Math.max(0, Math.min(f.bottom, r.bottom) - Math.max(f.top, r.top));
+          return hid / Math.max(1, f.width * f.height);
+        }, [who]);
+        if (got === null) miss.push(`expect: clear_of: ${who} is not drawn`);
+        else if (got > most) miss.push(`expect: clear_of: the line covers ${(got * 100).toFixed(0)}% of ${who} (at most ${(most * 100).toFixed(0)}%)`);
       }
       // frames: {object: frame or [frames]}: the sheet column the sprite shows at the shot (a reaction played by
       // play_animation `frames`: the crab's claws up, Sully pointing), read off the drawn element's data-frame

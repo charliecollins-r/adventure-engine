@@ -175,17 +175,47 @@ export function bandBoxes(bandH: number, w = 0.6, portraitH = 0, topAt = 0.09): 
  * Which edge the line goes to, so it doesn't hide the hero (the panel: a standing Gus under a top box while Shoes
  * speaks, his feet under the yard's bottom box, his torso in the drone's camera zoom). `wantTop` is the edge chosen
  * so far (a pose under the band, a portrait, the room's or the line's own position); if that edge's box hides his
- * figure and the other edge's doesn't (and is allowed), the line goes there. Both or neither: the edge stays.
+ * figure and the other edge's doesn't (and is allowed), the line goes there; both hide him, to the edge that hides
+ * less (`others`: the speaker's own sprite, counted at half weight). Neither: the edge stays. An edge may be given as
+ * its parts (portraitBandBoxes: the words and the face).
  */
 export function chooseEdge(
-  hero: FigureBox | null, boxes: { bottom: FigureBox; top: FigureBox }, wantTop: boolean,
-  allow: { top: boolean; bottom: boolean } = { top: true, bottom: true },
+  hero: FigureBox | null, boxes: { bottom: FigureBox | FigureBox[]; top: FigureBox | FigureBox[] }, wantTop: boolean,
+  allow: { top: boolean; bottom: boolean } = { top: true, bottom: true }, others: FigureBox[] = [],
 ): boolean {
   if (!hero) return wantTop;
-  const hides = (b: FigureBox) => coverage(hero, b) > HIDES_HERO;
-  if (wantTop && hides(boxes.top) && allow.bottom && !hides(boxes.bottom)) return false;
-  if (!wantTop && hides(boxes.bottom) && allow.top && !hides(boxes.top)) return true;
+  const hides = (b: FigureBox | FigureBox[]) => covers(hero, b) > HIDES_HERO;
+  // both edges hide him: the edge that hides less of him (and of whoever else is on screen, at half weight) wins, so
+  // a tall line on a phone sits over his boots rather than over his head and chest (Follow the Water's polish round 8:
+  // Don Tito's five-line answer at 844x390 went up over Nell and Tito both)
+  const score = (b: FigureBox | FigureBox[]) => covers(hero, b) + 0.5 * others.reduce((n, o) => n + covers(o, b), 0);
+  const want = wantTop ? boxes.top : boxes.bottom, other = wantTop ? boxes.bottom : boxes.top;
+  if (!hides(want) || !(wantTop ? allow.bottom : allow.top)) return wantTop;
+  if (!hides(other) || score(other) < score(want) - 0.02) return !wantTop;
   return wantTop;
+}
+
+/** How much of `fig` one box, or a line's parts together (the words and the portrait beside them), hide. */
+export function covers(fig: FigureBox, b: FigureBox | FigureBox[]): number {
+  return Math.min(1, (Array.isArray(b) ? b : [b]).reduce((n, p) => n + coverage(fig, p), 0));
+}
+
+/**
+ * Where the top band goes (fractions of the picture): `topAt` (9%) down across `x0`..`x1`, unless a HUD panel there
+ * (`hud`: the meters, top left) meets it. On a laptop the meters sit left of the band; on a phone they are about a
+ * third of the picture wide and a caption at 9% went over "19/20" (Follow the Water's polish round 8). Then the band
+ * moves right of the panel, as wide as fits short of the right side's HUD (`right`: the items tray; else 10% in) if
+ * that leaves it `minW`; else it starts just under the panel. The band's final place is what is tested against the
+ * hero, so a push down that lands on him sends the line to the bottom (chooseEdge).
+ */
+export function topBandAt(
+  hud: FigureBox | null, x0: number, x1: number, topAt = 0.09, right: FigureBox | null = null, minW = Infinity, gap = 0.015,
+): { top: number; x0: number; x1: number } {
+  if (!hud || hud.x1 <= x0 || hud.x0 >= x1 || hud.y1 <= topAt) return { top: topAt, x0, x1 };
+  const nx0 = hud.x1 + 0.02;
+  const nx1 = Math.min(right && right.y0 < topAt + 0.45 ? right.x0 - 0.01 : 0.9, x1 + (nx0 - x0));
+  if (nx1 - nx0 >= minW) return { top: topAt, x0: nx0, x1: nx1 };
+  return { top: Math.min(0.6, hud.y1 + gap), x0, x1 };
 }
 
 /**
