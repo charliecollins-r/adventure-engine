@@ -648,7 +648,13 @@ def nest_cut():
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     nest = (r > g + 6) & (g >= b - 4) & (r - b > 20)
     nest = ndimage.binary_fill_holes(ndimage.binary_closing(nest, iterations=1))
-    ring = ndimage.binary_dilation(nest) & ~nest       # the painted outline counts as the nest's own edge
+    # polish round 6 (the Polish Lead: the bite's rim ran past the nest onto the pale fig roots): the nest is its one
+    # big blob, and only the painted ink outline round it (near-black) counts as its edge, never the roots beside it
+    lab, n = ndimage.label(nest)
+    if n > 1:
+        nest = lab == (1 + int(np.argmax(ndimage.sum(nest, lab, range(1, n + 1)))))
+    ink = c.sum(axis=2) < 60
+    ring = ndimage.binary_dilation(nest) & ~nest & ink  # the painted outline counts as the nest's own edge
     body = nest | ring
     out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
     rng = np.random.default_rng(23)

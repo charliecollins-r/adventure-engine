@@ -129,14 +129,17 @@
           "driftwood use_item torch": "she reaches for the heap's right-hand end, the snake behind it",
           "driftwood use_item tinder": "she reaches for the heap's right-hand end, the snake behind it",
           "driftwood use_item lighter": "she reaches for the heap's right-hand end, the snake behind it",
-          "driftwood use_item green_leaves": "she reaches for the heap's right-hand end, the snake behind it"
+          "driftwood use_item green_leaves": "she reaches for the heap's right-hand end, the snake behind it",
+          "creek_water": "she faces the white water by the big stone, right of her"
         }
       },
       "deed_facing": {
-        "driftwood": "she faces the snake, left of the heap"
+        "driftwood": "she faces the snake, left of the heap",
+        "creek_water": "she fills the tube in the white water by the big stone, right of her"
       },
       "traverse_floor": [
-        "waterfall"
+        "waterfall",
+        "stair"
       ],
       "pose_mouth": {
         "allow": [
@@ -646,7 +649,7 @@
           {
             "file": "audio/intro_flight.mp3",
             "delay": 0,
-            "volume": 0.5
+            "volume": 0.6
           },
           {
             "file": "audio/intro_crash.mp3",
@@ -4082,6 +4085,7 @@
         "croc",
         "maya_wall",
         "pebbles",
+        "thrown_pebble",
         "lilies",
         "sky_gap",
         "hill_steps",
@@ -7214,8 +7218,8 @@
         }
       ],
       "walk_to": {
-        "x": 336,
-        "y": 564,
+        "x": 556,
+        "y": 549,
         "facing": "right"
       }
     },
@@ -7771,8 +7775,8 @@
       "name": "Bamboo",
       "description": "Bamboo.",
       "position": {
-        "x": 390,
-        "y": 564
+        "x": 610,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -8863,7 +8867,6 @@
               "seconds": 2.6,
               "sprite_set": "climb",
               "route_facing": "right",
-              "hide_at_end": true,
               "then": [
                 {
                   "type": "delay_then",
@@ -8940,7 +8943,6 @@
               "seconds": 2.6,
               "sprite_set": "climb",
               "route_facing": "right",
-              "hide_at_end": true,
               "then": [
                 {
                   "type": "delay_then",
@@ -10587,7 +10589,7 @@
       "description": "Termite nest.",
       "position": {
         "x": 587,
-        "y": 264
+        "y": 248
       },
       "size": {
         "width": 10,
@@ -10600,7 +10602,7 @@
       "sprite": {
         "file": "sprites/nest_cut.png",
         "frame_width": 13,
-        "frame_height": 18,
+        "frame_height": 12,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -14698,7 +14700,7 @@
                   ]
                 },
                 {
-                  "at_voice": 3.82,
+                  "at_voice": 4.92,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -14719,7 +14721,7 @@
                           "steps": [
                             {
                               "sprite_set": "mired",
-                              "seconds": 2.27
+                              "seconds": 1.87
                             }
                           ],
                           "then": [
@@ -14836,7 +14838,7 @@
                   ]
                 },
                 {
-                  "at_voice": 3.82,
+                  "at_voice": 4.92,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -14857,7 +14859,7 @@
                           "steps": [
                             {
                               "sprite_set": "mired",
-                              "seconds": 2.27
+                              "seconds": 1.87
                             }
                           ],
                           "then": [
@@ -22250,7 +22252,7 @@
                   ]
                 },
                 {
-                  "at_voice": 4.54,
+                  "at_voice": 5.64,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -22262,7 +22264,7 @@
                       "steps": [
                         {
                           "sprite_set": "swept",
-                          "seconds": 2.27
+                          "seconds": 1.87
                         }
                       ],
                       "then": [
@@ -22355,7 +22357,7 @@
                   ]
                 },
                 {
-                  "at_voice": 4.54,
+                  "at_voice": 5.64,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -22367,7 +22369,7 @@
                       "steps": [
                         {
                           "sprite_set": "swept",
-                          "seconds": 2.27
+                          "seconds": 1.87
                         }
                       ],
                       "then": [
@@ -27001,13 +27003,15 @@
             {
               "type": "traverse",
               "path": [
-                [480, 500],
-                [488, 474],
-                [494, 450]
+                [470, 535],
+                [466, 506],
+                [466, 482],
+                [471, 465],
+                [476, 448],
+                [481, 430]
               ],
-              "seconds": 1.1,
+              "seconds": 1.4,
               "sprite_set": "walk",
-              "from_here": true,
               "facing": "up",
               "then": [
                 {
@@ -27025,10 +27029,11 @@
                           "type": "move_object",
                           "object": "stone_block",
                           "path": [
-                            [512, 498],
-                            [522, 490],
-                            [540, 532],
-                            [552, 526],
+                            [506, 452],
+                            [516, 446],
+                            [526, 492],
+                            [540, 484],
+                            [560, 530],
                             [578, 566]
                           ],
                           "seconds": 1.2,
@@ -27066,6 +27071,11 @@
                         {
                           "type": "traverse",
                           "path": [
+                            [481, 430],
+                            [476, 448],
+                            [471, 465],
+                            [466, 482],
+                            [466, 506],
                             [470, 535]
                           ],
                           "seconds": 1.8,
@@ -27110,13 +27120,16 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 500],
-                        [488, 474],
-                        [494, 450]
+                        [470, 535],
+                        [466, 506],
+                        [466, 482],
+                        [471, 465],
+                        [476, 448],
+                        [481, 430],
+                        [484, 413]
                       ],
-                      "seconds": 0.9,
+                      "seconds": 1.6,
                       "sprite_set": "walk",
-                      "from_here": true,
                       "facing": "up",
                       "then": [
                         {
@@ -27127,10 +27140,11 @@
                           "type": "move_object",
                           "object": "stone_block",
                           "path": [
-                            [512, 498],
-                            [522, 490],
-                            [540, 532],
-                            [552, 526],
+                            [506, 452],
+                            [516, 446],
+                            [526, 492],
+                            [540, 484],
+                            [560, 530],
                             [578, 566]
                           ],
                           "seconds": 1.2,
@@ -27149,9 +27163,13 @@
                         {
                           "type": "traverse",
                           "path": [
+                            [484, 413],
+                            [474, 450],
+                            [466, 482],
+                            [464, 510],
                             [470, 535]
                           ],
-                          "seconds": 0.6,
+                          "seconds": 1.1,
                           "sprite_set": "tumbling",
                           "facing": "left",
                           "then": [
@@ -27203,13 +27221,15 @@
             {
               "type": "traverse",
               "path": [
-                [480, 500],
-                [488, 474],
-                [494, 450]
+                [470, 535],
+                [466, 506],
+                [466, 482],
+                [471, 465],
+                [476, 448],
+                [481, 430]
               ],
-              "seconds": 1.1,
+              "seconds": 1.4,
               "sprite_set": "walk",
-              "from_here": true,
               "facing": "up",
               "then": [
                 {
@@ -27227,10 +27247,11 @@
                           "type": "move_object",
                           "object": "stone_block",
                           "path": [
-                            [512, 498],
-                            [522, 490],
-                            [540, 532],
-                            [552, 526],
+                            [506, 452],
+                            [516, 446],
+                            [526, 492],
+                            [540, 484],
+                            [560, 530],
                             [578, 566]
                           ],
                           "seconds": 1.2,
@@ -27268,6 +27289,11 @@
                         {
                           "type": "traverse",
                           "path": [
+                            [481, 430],
+                            [476, 448],
+                            [471, 465],
+                            [466, 482],
+                            [466, 506],
                             [470, 535]
                           ],
                           "seconds": 1.8,
@@ -27312,13 +27338,16 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [480, 500],
-                        [488, 474],
-                        [494, 450]
+                        [470, 535],
+                        [466, 506],
+                        [466, 482],
+                        [471, 465],
+                        [476, 448],
+                        [481, 430],
+                        [484, 413]
                       ],
-                      "seconds": 0.9,
+                      "seconds": 1.6,
                       "sprite_set": "walk",
-                      "from_here": true,
                       "facing": "up",
                       "then": [
                         {
@@ -27329,10 +27358,11 @@
                           "type": "move_object",
                           "object": "stone_block",
                           "path": [
-                            [512, 498],
-                            [522, 490],
-                            [540, 532],
-                            [552, 526],
+                            [506, 452],
+                            [516, 446],
+                            [526, 492],
+                            [540, 484],
+                            [560, 530],
                             [578, 566]
                           ],
                           "seconds": 1.2,
@@ -27351,9 +27381,13 @@
                         {
                           "type": "traverse",
                           "path": [
+                            [484, 413],
+                            [474, 450],
+                            [466, 482],
+                            [464, 510],
                             [470, 535]
                           ],
-                          "seconds": 0.6,
+                          "seconds": 1.1,
                           "sprite_set": "tumbling",
                           "facing": "left",
                           "then": [
@@ -27611,8 +27645,8 @@
       "name": "Stone block",
       "description": "Stone block.",
       "position": {
-        "x": 494,
-        "y": 450
+        "x": 498,
+        "y": 428
       },
       "size": {
         "width": 10,
@@ -29307,26 +29341,63 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "croc_lured",
+              "value": "true"
+            },
+            {
               "type": "message",
               "text": "I pitch a stone high over the lilies to the far west end. Plop. The two knobs turn, and sink, and a V of ripples heads off after the splash.",
               "voice": "audio/voice/nell_ecc2c582.mp3"
             },
             {
-              "type": "play_sound",
-              "sound": "audio/splash.mp3"
-            },
-            {
-              "type": "move_object",
-              "object": "croc",
-              "path": [
-                [250, 466]
-              ],
-              "seconds": 3.0
-            },
-            {
-              "type": "set_flag",
-              "flag": "croc_lured",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "crouch",
+                  "seconds": 0.5
+                },
+                {
+                  "sprite_set": "reach_half",
+                  "seconds": 0.35
+                },
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "thrown_pebble"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "thrown_pebble",
+                      "path": [
+                        [296, 400],
+                        [270, 410],
+                        [250, 464]
+                      ],
+                      "seconds": 0.7,
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/splash.mp3"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "croc",
+                          "path": [
+                            [250, 466]
+                          ],
+                          "seconds": 3.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -29337,6 +29408,37 @@
         "facing": "up"
       },
       "look_range": false
+    },
+    {
+      "id": "thrown_pebble",
+      "name": "Stone",
+      "description": "Stone.",
+      "position": {
+        "x": 318,
+        "y": 451
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/thrown_pebble.png",
+        "frame_width": 5,
+        "frame_height": 4,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "lilies",
@@ -30834,8 +30936,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 336,
-        "y": 564
+        "x": 556,
+        "y": 549
       },
       "size": {
         "width": 10,
@@ -34090,8 +34192,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 336,
-        "y": 564
+        "x": 556,
+        "y": 549
       },
       "size": {
         "width": 10,
