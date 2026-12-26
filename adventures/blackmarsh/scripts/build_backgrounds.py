@@ -13,6 +13,7 @@ from PIL import Image
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, period, same_grid, sample
+from advkit import sprites as S
 
 LOW = (480, 270)      # one game pixel = 4 screen pixels at 1920x1080
 OUT = (1920, 1080)
@@ -22,6 +23,86 @@ OUT = (1920, 1080)
 DARK = 0.115         # chase_dark.webp: how much light is left in the unlit tunnel
 ERASE = {'yard': [(272, 37, 317, 65)],
          'cell_day': [(412, 136, 419, 147)]}   # a keyhole the Dec 19 2026 redraw put on the closed food slot (it has none)
+# Painted things moved down the wall: (x0, y0, x1, y1) game px round the thing, dy game px. Polish round 6 (Dec 26
+# 2026): the showers' mirror hung so high that his raised spork only met its screw when the whole figure was lifted off
+# the floor (a hop held for two seconds: he floated up the tiles). It hangs MIRROR_DROP lower, where the spork in his
+# fist meets the screw with him up on his toes (gus_reach_up's second frame from MIRROR_SPOT, parts/showers.py). The
+# box is re-tiled first from the same column's tiles below it (each column's own tile period, found by matching), then
+# only the mirror's own pixels (its frame, glass, nail, ring and shadow: what differs from the clean tiles) are drawn
+# MIRROR_DROP lower; mirror_gone (build_state_sprites.py) and the mirror's hotspot move with it.
+MIRROR_DROP = 14
+MOVES = {'showers': [((350, 54, 383, 123), MIRROR_DROP)]}
+MOVED_AFTER = {'showers': 'mirror_gone'}   # the sprite of the wall once the moved thing is taken (move_down)
+
+
+def _tile_periods(a, box, foot=228):
+    """The wall's tile period in each column of the box, as a fraction (the side wall is in perspective: about 18 to
+    23.6 game pixels across the mirror's box): each column's own repeat below the box (the lag that best maps its
+    brightness onto itself), then one straight line fitted through them, leaving out the vertical joints (all grout,
+    whose repeat reads short)."""
+    x0, y0, x1, y1 = box
+    xs, ps = [], []
+    for x in range(x0, x1):
+        c = a[y1:foot, x].astype(float).sum(1)
+        c -= c.mean()
+        t = np.arange(len(c))
+        n = len(c) - 30
+        lag = min(np.arange(14, 28, 0.1), key=lambda L: np.mean((c[:n] - np.interp(t[:n] + L, t, c)) ** 2))
+        xs.append(x); ps.append(lag)
+    xs, ps = np.array(xs), np.array(ps)
+    keep = ps > np.median(ps) - 2.5
+    k, m = np.polyfit(xs[keep], ps[keep], 1)
+    return {x: k * x + m for x in range(x0, x1)}
+
+
+def move_down(a, box, dy):
+    """a (game pixels) with the painted thing in box redrawn dy rows lower on a re-tiled wall (MOVES)."""
+    x0, y0, x1, y1 = box
+    orig = a.copy()
+    clean = orig.copy()
+    period = _tile_periods(orig, box)
+    for x in range(x0, x1):
+        p = period[x]
+        for y in range(y0, y1):
+            k = int(np.ceil((y1 - y) / p))             # whole periods down to below the box: the same tile's row
+            clean[y, x] = orig[y + int(round(k * p)), x]
+    diff = np.abs(orig[y0:y1, x0:x1].astype(int) - clean[y0:y1, x0:x1].astype(int)).sum(2) > 60
+    from scipy import ndimage
+    thing = ndimage.binary_dilation(diff, iterations=1)
+    a[y0:y1, x0:x1] = clean[y0:y1, x0:x1]
+    ys, xs = np.nonzero(thing)
+    a[ys + y0 + dy, xs + x0] = orig[ys + y0, xs + x0]
+    # the wall once the thing is taken (mirror_gone): the moved box re-tiled the same way, the thing's footprint a
+    # shade paler (the tile it kept clean of grime: "a pale square of tile") with a dark hole at each corner of the
+    # glass ("four screw holes"), drawn only over the thing's own pixels
+    moved = (x0, y0 + dy, x1, y1 + dy)
+    after = a.copy()
+    period = _tile_periods(after, moved)
+    for x in range(x0, x1):
+        for y in range(y0 + dy, y1 + dy):
+            k = int(np.ceil((y1 + dy - y) / period[x]))
+            after[y, x] = a[y + int(round(k * period[x])), x]
+    patch = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    patch[..., :3] = after[y0 + dy:y1 + dy, x0:x1]
+    glass = ndimage.binary_fill_holes(diff) & ~_shadow(orig[y0:y1, x0:x1])
+    patch[glass, :3] = np.minimum(255, patch[glass, :3].astype(int) * 1.08 + 6).astype(np.uint8)
+    gy, gx = np.nonzero(glass)
+    for cy, cx in ((gy.min() + 3, gx.min() + 2), (gy.min() + 3, gx.max() - 2), (gy.max() - 3, gx.min() + 2), (gy.max() - 3, gx.max() - 2)):
+        while not glass[cy, cx]:                       # the glass is hung crooked: the nearest corner pixel on it
+            cy += 1 if cy < glass.shape[0] // 2 else -1
+        patch[cy, cx, :3] = (48, 60, 58)
+    patch[thing, 3] = 255
+    AFTER[id(a)] = (patch, moved)
+    return a
+
+
+def _shadow(rgb):
+    """The thing's cast shadow: the bluish shade on the tiles beside it (blue over red), not the thing itself."""
+    r, g, b = (rgb[..., i].astype(int) for i in range(3))
+    return (b > r + 25) & (b > 90)
+
+
+AFTER = {}
 # Every picture must be painted at the rooms' pixel size (advkit.pixgrid.same_grid against REFERENCE, 3%): one that
 # isn't is refused with a re-prompt, never given a grid override. A picture installed before this gate could be listed
 # as a known re-prompt (a warning, so the build doesn't break) with its own grid: none is left (the marsh ending, once
@@ -76,6 +157,13 @@ def pixelate(rgb, room=None):
         for x0, y0, x1, y1 in ERASE[room]:
             a[y0:y1, x0:x1] = a[y0:y1, x0 - 1:x0]
         img = Image.fromarray(a)
+    for box, dy in MOVES.get(room, []):
+        a = move_down(a, box, dy)
+        img = Image.fromarray(a)
+        patch, moved = AFTER.pop(id(a))
+        S.save_sheet([patch], f'sprites/{MOVED_AFTER[room]}.png', frame_rate=0, scale=2.0)
+        print(f'sprites/{MOVED_AFTER[room]}.png: {patch.shape[1]}x{patch.shape[0]}, bottom centre game px '
+              f'({(moved[0] + moved[2]) / 2}, {moved[3]})')
     return img.resize(OUT, Image.NEAREST)
 
 # Mask edits that change a room for good: (original, edit, box in raw 1376x768 pixels). Only the box is taken

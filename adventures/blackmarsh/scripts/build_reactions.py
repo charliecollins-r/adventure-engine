@@ -490,6 +490,8 @@ REACH_CUT = 20         # take_up's forearm row (frame pixels) where the arm is s
 # fingers tingle before I even touch it").
 SPORK_ROOM = 14        # rows over the reach for the spork
 REACH_HOP = 24         # the jab: how far his sandals leave the floor (round 31: 20 before the fist closed)
+JAB_DIP = 3            # polish round 6: the spring before the hop, rows his body drops with the knees bent
+JAB_KNEE = 38          # rows from the frame's foot to his knees (gus_reach_jab's frame)
 # Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
 # cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
 # knuckles to us and the spork's handle going down into it, in the arm's own skin inks; the hop is 4 rows higher, so
@@ -582,8 +584,39 @@ def gus_reach_up():
     j2 = np.zeros_like(j1)
     j2[:-REACH_HOP] = j1[REACH_HOP:]
     assert not j2[0].any(), "gus_reach_jab: the spork leaves the frame"
-    S.save_sheet([j0, j1, j2], "sprites/gus_reach_jab.png", frame_rate=3, scale=2.0)
+    # Polish round 6 (the independent panel: the hop read as floating up the wall): the toes frame before the hop is a
+    # dip, knees bent to spring (everything above his knees JAB_DIP rows lower, the shins as they were), so the hop
+    # reads as a jump: arm up, dip, in the air with the tines in the cage, then down
+    jh = j0.shape[0]
+    knee = jh - JAB_KNEE
+    dip = np.zeros_like(j0)
+    dip[JAB_DIP:knee] = j0[:knee - JAB_DIP]
+    dip[knee:] = j0[knee:]
+    S.save_sheet([j0, dip, j2], "sprites/gus_reach_jab.png", frame_rate=3, scale=2.0)
+    cage_spark()
     return f0.shape, j2.shape
+
+
+# the spark at the cage as the tines go in (polish round 6: the flash lit the room, but nothing landed on the fitting):
+# three frames of a starburst drawn on the game grid, white core, yellow and blue-white arms, one shorter each frame
+SPARK = (11, 11)
+
+
+def cage_spark():
+    w, h = SPARK
+    cx, cy = w // 2, h // 2
+    inks = {"c": (255, 255, 255), "y": (255, 236, 120), "b": (180, 220, 255)}
+    frames = []
+    for reach in (5, 3, 2):
+        f = np.zeros((h, w, 4), np.uint8)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            arm = reach if dx == 0 or dy == 0 else reach - 2
+            for t in range(1, arm + 1):
+                f[cy + dy * t, cx + dx * t] = (*(inks["y"] if t < arm else inks["b"]), 255)
+        f[cy - 1:cy + 2, cx - 1:cx + 2] = (*inks["y"], 255)
+        f[cy, cx] = (*inks["c"], 255)
+        frames.append(f)
+    S.save_sheet(frames, "sprites/cage_spark.png", frame_rate=8, scale=2.0, loop=False)
 
 
 # Round 31 (the independent panel's round 30: in the near miss's dark grade his grey hair read near black): the crouch

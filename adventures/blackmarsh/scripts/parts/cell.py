@@ -904,13 +904,19 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Round 31 (the independent panel's round 30: the tines short of the cage on an open hand, the hop's frame too quick
 # for a film to catch): the spork in a closed fist and the hop a little higher (build_reactions.py), and the hit frame
 # held about 0.6 s with the flash and shake on it (the step 1.3 s at the sheet's 3 fps; was 0.95, about 0.3 s up).
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
-                    STEP_(1.1, CUE("flicker"), set_="collapse"),
+# Polish round 6 (the independent panel: the spork poked the wall a head below the light, and no spark landed on the
+# fitting): the toes frame before the hop is a dip to spring (build_reactions.py JAB_DIP), so the hop reads as a jump,
+# and a spark (cage_spark, drawn in code) bursts at the cage's foot where the tines go in, with the flash
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
+                    STEP_(1.1, CUE("flicker"), HIDE("cage_spark"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
     return [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk", "facing": "up",
              "then": [CAUGHT(die, *LIGHTS_OUT_STEPS, facing="up")]}]
+# the spark where the jab's tines meet the cage's foot (the hop frame's spork tip, about (480, 57); bottom centre), shown for the hit
+add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
+        sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
@@ -952,7 +958,7 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach", "gus_kneel_grille",
              "gus_lie_back", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
-             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
+             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "cage_spark", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # The fishing line's two parts drawn where the Hands find them (build_idle_life.py), so the first pickups are things on
 # screen, not lines hidden in a big painted thing: the white pawn at the front of the board and the loose thread off

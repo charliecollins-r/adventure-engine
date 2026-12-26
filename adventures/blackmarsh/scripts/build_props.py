@@ -528,6 +528,11 @@ def tank():
     sb = crown(sb)
     save(sb, 'chow_tank_stand')
     print(f'chow_tank_stand: frame {sb.shape[1]}x{sb.shape[0]}, position ({sbx * UX}, {TANK_EDGE * UY:.1f}), scale 2.0 (crown row {stop})')
+    # Polish round 6 (the independent panel: seated to standing between two frames): halfway up, the standing bust
+    # drawn half the climb lower (its bottom rows go under the table's edge), shown for a beat between the two
+    rise = sb[:sb.shape[0] - (sb.shape[0] - busts[0].shape[0]) // 2]
+    save(rise, 'chow_tank_rise')
+    print(f'chow_tank_rise: frame {rise.shape[1]}x{rise.shape[0]}, position as chow_tank_stand, scale 2.0')
     sl_, slx = legs_of(*stand)
     save(sl_, 'chow_tank_stand_legs')
     print(f'chow_tank_stand_legs: frame {sl_.shape[1]}x{sl_.shape[0]}, position ({slx * UX}, {sole_row * UY:.1f}), scale 2.0')
