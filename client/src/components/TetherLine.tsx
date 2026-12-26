@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { restX, tetherPath } from '../engine/tetherPath';
+import { restClamp, restX, tetherPath } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -37,12 +37,16 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   // has already dropped points whose `when` fails, so only plain points reach here.
   const via = (tether.via ?? []).flatMap((p) => (Array.isArray(p) ? [[p[0] * scaleX, p[1] * scaleY] as [number, number]] : []));
   const feetY = frameTop + frameH;
+  // rest_floor: a figure floating high trails the line down to the floor line, not to its feet in mid-water
+  // (getCharacterPlacement has already resolved a `{y, when}` to a number, or dropped it)
+  const floorY = typeof tether.rest_floor === 'number' ? tether.rest_floor * scaleY : -Infinity;
   // the side the line comes from (its last fixed point): where `rest_side` lays it on a front or back frame
   const lastFixed = via.length ? via[via.length - 1][0] : x1;
   const toward: -1 | 1 = lastFixed < x2 ? -1 : 1;
   const d = (y: number) => {
     const pts: [number, number][] = [...via];
-    if (tether.rest) pts.push([restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward), Math.max(feetY, y)]);
+    if (tether.rest) pts.push([restClamp(restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward), lastFixed, x2),
+      Math.max(feetY, y, floorY)]);
     return tetherPath([x1, y1], sag, pts, [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];

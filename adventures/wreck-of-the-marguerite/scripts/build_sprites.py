@@ -211,6 +211,21 @@ def hose_back(cell):
     return [int(round(hx - 0.25 * w)), int(ys.min() + 2)]
 
 
+def hose_drop(cell):
+    """Where the hose clips on a prone frame drawn with the line in front of her (the float, the swim and their reaches,
+    sprite set `tether_front`): the back edge of the helmet at its middle, on the fitting's collar. Polish round 4: from
+    the top of the helmet (hose_back) a line drawn in front, hanging to the floor, ran down across the helmet's side
+    port; from its back edge it hangs over her shoulder, a hose dropping off the back of the helmet."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    keep = np.isin(lab, 1 + np.nonzero(ndimage.sum(copper, lab, range(1, n + 1)) >= 30)[0])
+    ys, xs = np.nonzero(keep)
+    y = int(ys.min() + HELMET_PX * 0.55)
+    return [int(xs[ys == y].min()) - 1, y]      # on the fitting's dark collar, just off the copper
+
+
 def hose_front(cell):
     """Where the hose meets a prone frame (side-on facing right) while she swims toward where it comes from: her
     underside at the waist, 42% of the figure's length in from her boots, two pixels up from its lowest drawn pixel
@@ -224,10 +239,12 @@ def hose_front(cell):
     return [col, int(rows.max()) - 2]
 
 
-def hoses_prone(rows, upright=0, front=False):
-    """hoses() for prone rows: the back of the helmet (hose_back), the first `upright` frames of each row by hose()."""
+def hoses_prone(rows, upright=0, front=False, drop=False):
+    """hoses() for prone rows: the back of the helmet (hose_back; `drop`: its back edge, hose_drop, for a line drawn
+    in front of her), the first `upright` frames of each row by hose()."""
     rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
-    d = {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
+    back = hose_drop if drop else hose_back
+    d = {'hose': [[hose(c) if i < upright else back(c) for i, c in enumerate(r)] for r in rows]}
     if front:       # the swim and the float: the underside point for a line in front of her (hose_front)
         d['hose_front'] = [[hose_front(c) for c in r] for r in rows]
     return d
@@ -476,16 +493,16 @@ FLOAT = [[S1, S1]]
 SWIM = [[S1, S1, S1, S2, S3, S4]]
 SWIM_FPS = 5
 fb, sb = body_box(FLOAT[0]), body_box(SWIM[0])
-save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT, front=True), hitbox=fb,
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT, front=True, drop=True), hitbox=fb,
      shadow=body_shadow(fb))
-save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM, front=True), hitbox=sb,
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM, front=True, drop=True), hitbox=sb,
      shadow=body_shadow(sb))
 # the prone moments afloat, each from the glide: the leak clamp (hands to the coupling, held) and her two deaths
 # afloat (fouled in the net, yanked ahead), in one cell padded round the float's so the net's cords fit
 PW_F, PH_F = FW + 60, FH + 20
 GLIDE_P = on_hose(S1, PW_F, PH_F)
 save([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]], 'ida_reach_float', frame_rate=0, directions=['right'], loop=False,
-     anchors=hoses_prone([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]]))
+     anchors=hoses_prone([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]], drop=True))
 for name, f in (('net', NET_F), ('yank', YANK_F)):
     row = [GLIDE_P, on_hose(f, PW_F, PH_F), on_hose(f, PW_F, PH_F)]
     save([row], f'ida_die_{name}_float', frame_rate=2, directions=['right'], loop=False, anchors=hoses_prone([row]))
@@ -614,6 +631,32 @@ print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall 
 for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
     save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
 
+
+# polish round 4 (Sully at the stern: "I lift my glove" played her reach, both arms over the helmet, read as a
+# surrender): one glove raised toward him, the half-way strike with its hammer taken out of her hand. Everything above
+# the fist's top row, ahead of the helmet, is the hammer; the haft's stub left in the fist's top row is outlined.
+def glove_up(cell):
+    c = cell.copy()
+    a = c[..., 3] > 0
+    r, g, b = (c[..., i].astype(int) for i in range(3))
+    skin = a & (r > 190) & (g > 130) & (b > 110) & (r - b > 40)
+    cop = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(cop)
+    helm = lab == 1 + int(np.argmax(ndimage.sum(cop, lab, range(1, n + 1))))     # the helmet: the biggest copper
+    front = int(np.nonzero(helm.any(0))[0].max()) + 2          # ahead of the helmet's front
+    ys, xs = np.nonzero(skin[:, front:])
+    top = int(ys.min())
+    fx0, fx1 = front + int(xs.min()), front + int(xs.max())
+    c[:top, front:] = 0
+    row = c[top, fx0 - 1:fx1 + 2]
+    row[(row[..., 3] > 0) & ~skin[top, fx0 - 1:fx1 + 2]] = (*OUTLINE, 255)
+    assert top > 8, top
+    return c
+
+
+GLOVE_UP = glove_up(STRIKE_C[1])
+save([[GLOVE_UP]], 'ida_glove_up', frame_rate=0, directions=['right'], anchors=hoses([GLOVE_UP]))
+
 # polish round 2 (the MARCHAND strikes swung side-on at the water in front of the hull: the floor stops a sponge bed
 # short of her plating, so a side-on blow never meets iron): the same blow seen from behind, her face to the hull and
 # the hammer up against the plating over her helmet. ida_strike_back.png (prompts/ida_strike_back.txt, no layout
@@ -645,15 +688,27 @@ GR_RGB, GRP = figures('sprites/raw/ida_grab.png', 1200, row_height=None, pure=Tr
 assert len(GRP) == 3, len(GRP)
 GRP = sorted(GRP, key=lambda p: p[0][1].start)
 k_gr = GRID * float(np.median([S.crop_to_content(read(GR_RGB, p, GRID)).shape[0] for p in GRP[:2]])) / idle_side.shape[0]
-GRAB_LOW, GRAB_HIGH = by_helmet([S.crop_to_content(read(GR_RGB, p, k_gr)) for p in GRP[:2]])
+# polish round 4: read as tall as the side idle, the shoulder-height reach came out with its helmet a quarter wider than
+# the idle's (the drawing's head is bigger for its body), so she swelled for the second her glove was out at the bow's
+# basket; read with its helmet as wide as the idle's, she came out 12% shorter (her helmet dropped 11 game pixels as
+# the glove went out). It is read at the step between the two that leaves helmet width and height least off the
+# idle's (each a few pixels, neither a jump at a glance; the grid read quantizes, so the steps are tried in turn).
+def _grab_fit(k):
+    c = S.crop_to_content(read(GR_RGB, GRP[1], k))
+    return max(abs(copper_w(c) / copper_w(idle_side) - 1), abs(c.shape[0] / idle_side.shape[0] - 1))
+
+
+_k_helm = GRID * copper_w(read(GR_RGB, GRP[1], GRID)) / copper_w(idle_side)
+k_gh = min(np.arange(k_gr, _k_helm + 0.001, 0.05), key=_grab_fit)
+GRAB_LOW, GRAB_HIGH = by_helmet([S.crop_to_content(read(GR_RGB, p, k)) for p, k in zip(GRP[:2], (k_gr, k_gh))])
 k_grf = GRID * copper_w(read(GR_RGB, GRP[2], GRID)) / copper_w(S1)
 GRAB_F = read(GR_RGB, GRP[2], k_grf)
-print(f'  ida_grab: read at {k_gr:.2f} standing, {k_grf:.2f} afloat; {GRAB_LOW.shape[0]}, {GRAB_HIGH.shape[0]} tall')
+print(f'  ida_grab: read at {k_gr:.2f} standing ({k_gh:.2f} the shoulder reach, helmet {copper_w(GRAB_HIGH)} wide, idle {copper_w(idle_side)}), {k_grf:.2f} afloat; {GRAB_LOW.shape[0]}, {GRAB_HIGH.shape[0]} tall')
 # the belt-height reach is not used yet (every standing pickup is at her shoulder): it stays on the sheet, unsaved
 save([[GRAB_HIGH]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=False, anchors=hoses([GRAB_HIGH]))
 # afloat: from the glide she was in to the reach, once (2.5 fps: the hand is out 0.4 s in), held
 GRF = [[on_hose(S1, PW_F, PH_F + 40), on_hose(GRAB_F, PW_F, PH_F + 40)]]
-save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF))
+save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF, drop=True))
 
 # polish round 2 (the net cut: "an open palm beside the net, no knife, nothing sawn"): the reach frame with the
 # knife in her glove, two strokes (the blade tipped up, then down) for a saw at 4 fps. The glove is the reach's
@@ -679,7 +734,7 @@ def with_knife(cell, tip):
     return c
 _reach = GRF[0][1]
 SAWF = [[with_knife(_reach, -3), with_knife(_reach, 2)]]
-save(SAWF, 'ida_saw_float', frame_rate=4, directions=['right'], anchors=hoses_prone(SAWF))
+save(SAWF, 'ida_saw_float', frame_rate=4, directions=['right'], anchors=hoses_prone(SAWF, drop=True))
 
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
@@ -1076,6 +1131,22 @@ assert len(FS) == 5, len(FS)
 BARE_H = HERO_H - 9                               # her bare head stands lower than the helmet's dome
 k_bare = step_for(FS[0:2], BARE_H)
 bare = [read(F_RGB, FS[i], k_bare) for i in (0, 1)]
+
+
+def auburn(cell):
+    """Polish round 4 (her bare hair read black on the win card, auburn through the faceplate): the hair's near-black
+    fill and its dim purple lights, in the head's rows only (the outline kept), turned the faceplate face's auburn."""
+    head = cell[:BARE_H // 3]
+    rgb = head[..., :3].astype(int)
+    on = head[..., 3] > 0
+    fill = on & (np.abs(rgb - (28, 27, 28)).sum(-1) <= 6)
+    light = on & (rgb.max(-1) < 80) & (rgb.max(-1) >= 44) & (rgb[..., 0] >= rgb[..., 1]) & (rgb[..., 2] >= rgb[..., 1])
+    head[fill, :3] = (92, 46, 32)
+    head[light, :3] = (138, 72, 44)
+    return cell
+
+
+bare = [auburn(c) for c in bare]
 bc, _, _ = S.cells(bare, anchor='feet', pad=1)
 save([bc[0]], 'ida_bare', frame_rate=0)
 save([bc[1]], 'ida_bare_hand', frame_rate=0)

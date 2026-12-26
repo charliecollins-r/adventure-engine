@@ -6697,7 +6697,7 @@
     "clicks": true,
     "wait": 900,
     "expect": {
-      "sprite_set": "reach"
+      "sprite_set": "glove_up"
     }
   },
   {
