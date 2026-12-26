@@ -895,7 +895,7 @@ S.save_sheet([crank_turn(kx, ky, *KNOB_AXIS) for kx, ky in WIND_K], 'sprites/kee
 # game pixels to his belt with the shut book in them over the shelf's slot (`keeper_book_low`), then the same frame
 # empty as the book is back on the shelf (`keeper_book_low_empty`: build_adventure.py RESHELVE hides book_gap on it).
 # The near hand's heel lowered with the arms leaves a dark speck at the collar: filled from the coat beside it.
-BOOK_DROP, BOOK_LEAN = 16, 3
+BOOK_DROP, BOOK_LEAN = 22, 3
 def book_low(held):
     a, tip = lean_reach(reach, BOOK_LEAN, 0, -BOOK_DROP)
     for y in range(28, 40):                            # the heel's dark cells past the coat's edge at his chest:
