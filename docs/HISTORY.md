@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water, polish round 8 fixes
+
+The independent Polish Lead scored Follow the Water 9.5 (bar 9.6). Every finding fixed and filmed on the dev server with real clicks, at 1920x1080 and on a phone held sideways (844x390). No Gemini, no ElevenLabs ($0), no voiced line reworded; Nell's dotted outline left as the owner chose.
+
+- **A phone regression from round 7's subtitle code** (shared player code): Don Tito's long answers put the box and his portrait mid-picture, the portrait about 60% of the screen tall. The cause: a pixel-art portrait is drawn at whole multiples and never under 1x, so his 198-pixel portrait was 198 px on a 390 px stage. `PortraitFrame` now takes `maxHeight` (`portraitDraw()`: whole multiples while they fit, else scaled to fit, smooth); a line's portrait is capped at `PORTRAIT_MAX_H` (37%) of the picture, a conversation's at 42%. The band is scored where it ends up: `topBandAt()` puts a top band under the meters' measured panel, or beside it up to the items tray when the words fit; `chooseEdge()` weighs the speaker's own sprite (an object whose `sprite.speaker` speaks the line) and, when both edges hide the hero, keeps the one that hides less, so the five-line answer stays at the foot. Tested in `subtitleBand.test.ts` ("a phone, 844x390"); new tour stops `phone-tito-river` and `phone-crash-look-cub`, with the tour's per-stop `viewport` and `clear_of` expect (`tools/playthrough/tour.cjs`), and `overlaps()` now knows the meters and the line's portrait. Checked: the Marguerite's Teo and Blackmarsh's Preacher lines at 844x390, 1280x720 and 1920x1080.
+- **A top caption on the meters** (Look at the Cub, phone): the band moves right of the meters' panel, clear of the items tray (`slideAside()` keeps clear of the tray too).
+- **The conversation screen on a phone**: nine choices ran off the foot and the meters lay over the prompt; the panel scrolls inside 88% of the screen and the meters hide while a conversation is open.
+- **The stair death's blocks read as dice**: redrawn in code in the stair's own colours (`build_sprites.py` `stair_slab()`, `STAIR_C`), 22 cells square, about twice the old size, tumbling through four turns and resting one flat by her head and one askew off to the right (`BLOCK_REST`, `DEATH_BLOCKS`), not bookending her.
+- **The scabbard vanished in poses**: the three-quarter poses (drink, eat, hand-out, reach, mirror, torch, wave) have hip points per frame (`build_machete.py` `POSES`) and the engine's new sprite-set `wear_facing` (`"down"`: worn things read the set's rows as facing us; `CharacterSprite.tsx`, the `wearable anchor` lint reads it too). The side-on kneel, chop and clap keep it on her far hip, unseen, as her side-on walk does.
+- **The falls death** faced us through its first beat: its lead walk was a one-point `traverse` (a jump to the spot, then her line turned to camera); it walks the step out side-on now (`from_here`).
+- **The drink** eases in and out through `reach_half`, like the reach.
+- **The tour's `fig-nest-cut`** no longer races the crumbs' run (its expect checks the cut nest only).
+- Checks: see the commit; `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs`, `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win, the full tour and `intro.cjs` on the dev server.
+
 ## Dec 26 2026: The Light at Halfmoon Ledge, polish round 8 fixes
 
 An independent Polish Lead scored Halfmoon 9.5 (bar 9.6). Fixed in the generator, the art scripts and one presentation-only engine change (the lightning). No Gemini, no ElevenLabs, no voiced line reworded.

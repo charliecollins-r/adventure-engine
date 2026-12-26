@@ -4960,6 +4960,10 @@
               "type": "play_pose",
               "steps": [
                 {
+                  "sprite_set": "reach_half",
+                  "seconds": 0.15
+                },
+                {
                   "sprite_set": "drink",
                   "seconds": 0.7
                 },
@@ -4986,6 +4990,10 @@
                       "value": "max"
                     }
                   ]
+                },
+                {
+                  "sprite_set": "reach_half",
+                  "seconds": 0.15
                 }
               ],
               "then": [
@@ -5006,6 +5014,10 @@
             {
               "type": "play_pose",
               "steps": [
+                {
+                  "sprite_set": "reach_half",
+                  "seconds": 0.15
+                },
                 {
                   "sprite_set": "drink",
                   "seconds": 0.7
@@ -5028,6 +5040,10 @@
                       "value": "max"
                     }
                   ]
+                },
+                {
+                  "sprite_set": "reach_half",
+                  "seconds": 0.15
                 }
               ],
               "then": [
@@ -8162,6 +8178,7 @@
                       ],
                       "seconds": 1.2,
                       "sprite_set": "walk",
+                      "from_here": true,
                       "facing": "left"
                     }
                   ]
@@ -27208,8 +27225,8 @@
                             [486, 446],
                             [478, 482],
                             [450, 500],
-                            [404, 520],
-                            [354, 530]
+                            [396, 524],
+                            [322, 544]
                           ],
                           "seconds": 1.2,
                           "hide_at_end": true,
@@ -27232,8 +27249,8 @@
                             [492, 432],
                             [504, 470],
                             [522, 494],
-                            [538, 516],
-                            [548, 527]
+                            [548, 510],
+                            [576, 516]
                           ],
                           "seconds": 1.35,
                           "hide_at_end": true,
@@ -27474,8 +27491,8 @@
                             [486, 446],
                             [478, 482],
                             [450, 500],
-                            [404, 520],
-                            [354, 530]
+                            [396, 524],
+                            [322, 544]
                           ],
                           "seconds": 1.2,
                           "hide_at_end": true,
@@ -27498,8 +27515,8 @@
                             [492, 432],
                             [504, 470],
                             [522, 494],
-                            [538, 516],
-                            [548, 527]
+                            [548, 510],
+                            [576, 516]
                           ],
                           "seconds": 1.35,
                           "hide_at_end": true,
@@ -27795,13 +27812,19 @@
       },
       "sprite": {
         "file": "sprites/stone_block.png",
-        "frame_width": 12,
-        "frame_height": 12,
-        "columns": 4,
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -27824,13 +27847,19 @@
       },
       "sprite": {
         "file": "sprites/stone_block.png",
-        "frame_width": 12,
-        "frame_height": 12,
-        "columns": 4,
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -27840,8 +27869,8 @@
       "name": "Stone block",
       "description": "Stone block.",
       "position": {
-        "x": 354,
-        "y": 530
+        "x": 322,
+        "y": 544
       },
       "size": {
         "width": 10,
@@ -27853,15 +27882,15 @@
       },
       "sprite": {
         "file": "sprites/stone_block.png",
-        "frame_width": 12,
-        "frame_height": 12,
-        "columns": 4,
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
         "pass_through": true,
         "sequence": [
-          1
+          5
         ]
       },
       "initial_state": "default",
@@ -27885,14 +27914,20 @@
       },
       "sprite": {
         "file": "sprites/stone_block.png",
-        "frame_width": 12,
-        "frame_height": 12,
-        "columns": 4,
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
         "pass_through": true,
-        "flip": true
+        "flip": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -27902,8 +27937,8 @@
       "name": "Stone block",
       "description": "Stone block.",
       "position": {
-        "x": 548,
-        "y": 527
+        "x": 576,
+        "y": 516
       },
       "size": {
         "width": 10,
@@ -27915,15 +27950,15 @@
       },
       "sprite": {
         "file": "sprites/stone_block.png",
-        "frame_width": 12,
-        "frame_height": 12,
-        "columns": 4,
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
         "pass_through": true,
         "sequence": [
-          1
+          4
         ]
       },
       "initial_state": "default",
@@ -35372,6 +35407,22 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0],
+              [34.5, 47.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_wave_mouth.png",
           "frame_width": 2,
@@ -35403,6 +35454,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [31.5, 47.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_reach_mouth.png",
           "frame_width": 2,
@@ -35426,6 +35485,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [41.5, 43.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_hand_out_mouth.png",
           "frame_width": 2,
@@ -35472,6 +35539,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [41.5, 41.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_eat_mouth.png",
           "frame_width": 2,
@@ -35601,6 +35676,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [41.5, 41.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_mirror_r_mouth.png",
           "frame_width": 2,
@@ -35623,6 +35706,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [41.5, 43.0]
+            ]
+          ]
+        },
+        "wear_facing": "down",
         "talk_overlay": {
           "file": "sprites/nell_torch_r_mouth.png",
           "frame_width": 2,
@@ -35644,7 +35735,15 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "anchors": {
+          "hip": [
+            [
+              [22.5, 43.0]
+            ]
+          ]
+        },
+        "wear_facing": "down"
       },
       "crouch": {
         "file": "sprites/nell_crouch_r.png",

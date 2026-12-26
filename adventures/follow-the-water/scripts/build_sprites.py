@@ -65,7 +65,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_croc_attack.png               the crocodile bursting out beside her, a hero sprite set (Gemini's
                                                sprites/raw/croc_attack.png composed with her own frames)
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
-    sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
+    sprites/stone_block.png                    a carved slab tumbling down the ruin's stair in the treads' own colours (four quarter turns, then flat and askew at rest), drawn here
     sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
     sprites/pit_tinder.png                     the termite crumbs and splinters laid in the fire ring (not lit), drawn here
     sprites/boil_pot.png                       the green bamboo standing in the coals, steaming (the boil), drawn here
@@ -2386,22 +2386,58 @@ save([pile(15, 9, [('stem', 4, 8, 1, 4, STEM_C), ('stem', 10, 8, 1, 3, STEM_C), 
                    ('c', 10, 5, 3.6, 3, CAP_C), ('stem', 13, 8, 0.5, 2, STEM_C), ('c', 13, 6, 2, 2, CAP_C)])],
      'poison_mushrooms')
 
-# ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
-# stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────
-BLOCK_PIX = {'k': OUTLINE, 'h': (168, 164, 124), 'G': (124, 122, 98), 'g': (84, 84, 68), 'm': (96, 122, 56)}
-BLOCK = ['..kkkkkkkk..',
-         '.kmmmhhhhhk.',
-         'kmmhhhhhhhGk',
-         'kmhGGGGGGGgk',
-         'khGGgGGGgGgk',
-         'khGGGGGGGGgk',
-         'khGgGGGgGGgk',
-         'khGGGGGGGGgk',
-         'khGGGgGGGggk',
-         'kGgggggggggk',
-         '.kgggggggggk',
-         '..kkkkkkkk..']
-save([np.rot90(pix(BLOCK, BLOCK_PIX), -i).copy() for i in range(4)], 'stone_block', frame_rate=10)
+# ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown) ─────
+# polish round 8 (the Polish Lead: the old 12-pixel cool grey cube with four dark pits read as dice beside the painted
+# tan-green treads): a slab the treads' own shape and colours, read off backgrounds/ruin.webp's stair (STAIR_C: the
+# lit top face, the front face, its shade, the moss), 18x9 game pixels (a tread is about 20 wide), no holes in its
+# face, just a crack. Frames 0-3: a quarter turn at a time, centred, for the tumble (sequence [0, 1, 2, 3]); frame 4
+# lies flat and frame 5 lies askew (tipped about 15 degrees on a corner), both on the frame's foot, for the blocks left
+# at rest at the stair's foot in the death.
+STAIR_C = {'top': (173, 171, 138), 'face': (127, 127, 92), 'shade': (102, 101, 72), 'dark': (76, 78, 61),
+           'moss': (79, 96, 52), 'moss_lit': (112, 132, 58)}
+
+
+def stair_slab(angle=0.0, n=22, w=18, h=9, foot=False):
+    """The slab turned `angle` degrees in an n x n frame (centred, or `foot`: resting on the frame's bottom row),
+    sampled pixel by pixel from its face pattern and outlined after, so every edge is one whole pixel of ink."""
+    import math
+    t = math.radians(angle)
+    ct, st = math.cos(t), math.sin(t)
+    # the slab's corners turned, to find how low it reaches (for `foot`)
+    cs = [((x - w / 2) * ct - (y - h / 2) * st, (x - w / 2) * st + (y - h / 2) * ct) for x in (0, w) for y in (0, h)]
+    cy = n - 1.5 - max(c[1] for c in cs) if foot else n / 2
+    cx = n / 2
+    out = np.zeros((n + 2, n + 2, 4), np.uint8)
+    for py in range(n):
+        for px in range(n):
+            dx, dy = px + 0.5 - cx, py + 0.5 - cy
+            u, v = dx * ct + dy * st + w / 2, -dx * st + dy * ct + h / 2     # back into the slab's own pixels
+            if not (0 <= u < w and 0 <= v < h):
+                continue
+            x, y = int(u), int(v)
+            c = (STAIR_C['top'] if y < 2 else STAIR_C['dark'] if y == h - 1 else
+                 STAIR_C['shade'] if x >= w - 3 or y == h - 2 else STAIR_C['face'])
+            if y >= 2 and x in (6, 7) and 3 <= y <= 5 and (x == 6) == (y < 5):
+                c = STAIR_C['dark']                                           # one crack down the face
+            if (x + y < 6 and y < 3) or (x < 2 and y < 4):
+                c = STAIR_C['moss_lit'] if (x + y) % 3 else STAIR_C['moss']  # moss on the top's back corner
+            if x > w - 5 and y == 0:
+                c = STAIR_C['moss']
+            out[py + 1, px + 1] = (*c, 255)
+    solid = out[..., 3] > 0
+    # a turned edge leaves lone corner pixels (one solid neighbour or none): dropped, so the ink runs clean
+    nb = np.zeros(solid.shape, int)
+    nb[1:-1, 1:-1] = (solid[:-2, 1:-1].astype(int) + solid[2:, 1:-1] + solid[1:-1, :-2] + solid[1:-1, 2:])
+    out[solid & (nb <= 1)] = 0
+    solid = out[..., 3] > 0
+    ring = np.zeros_like(solid)
+    ring[1:-1, 1:-1] = ~solid[1:-1, 1:-1] & (solid[:-2, 1:-1] | solid[2:, 1:-1] | solid[1:-1, :-2] | solid[1:-1, 2:])
+    out[ring] = (*OUTLINE, 255)
+    return out[1:-1, 1:-1].copy()
+
+
+save([stair_slab(a) for a in (0, 90, 180, 270)] + [stair_slab(0, foot=True), stair_slab(-15, foot=True)],
+     'stone_block', frame_rate=10)
 
 # ── the crocodile's attack (owner, Dec 19 2026: "as soon as they get anywhere close to it, have a crocodile actually
 # pop out as a sprite. And death."): a hero sprite set (`croc_attack`) played where she stands on the reservoir's bank

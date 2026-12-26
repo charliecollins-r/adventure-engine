@@ -2,8 +2,9 @@
 """The machete in its scabbard on her left hip once she has buckled it on (polish round 1: "I pick up the machete,
 scabbard and all, and buckle it on" showed nothing on any of her sets, and the blade came from nowhere in each chop).
 Drawn by code in whole game pixels (no new pictures): a leather scabbard with the machete's own brown grip standing
-out of it, worn as a wearable (`slot: "hip"`, `anchor: "hip"`) on her idle, walk and talk sets and the torch carry
-sets; a pose set (a chop, a kneel) has no hip point, so the blade in her hand there is the only machete on screen.
+out of it, worn as a wearable (`slot: "hip"`, `anchor: "hip"`) on her idle, walk and talk sets, the torch carry sets and the
+three-quarter pose sets (POSES, read as facing us: `wear_facing`); a side-on pose (a kneel) or a chop has no hip point,
+so the blade in her hand there is the only machete on screen.
 
 sprites/machete_worn.png        facing us: on her left hip's edge (our right), angled out along the thigh, the grip above the belt
 sprites/machete_worn_back.png   from behind: the same on our left
@@ -101,6 +102,13 @@ Image.fromarray(side).save('sprites/machete_worn_side.png')
 SETS = {'idle': ('nell_idle', ['down', 'right', 'up']), 'walk': ('nell_walk', ['right', 'down', 'up']),
         'talk': ('nell_talk', ['down']), 'idle_torch': ('nell_idle_torch', ['right']),
         'walk_torch': ('nell_walk_torch', ['right'])}
+# polish round 8 (the Polish Lead: the scabbard blinked out for every gesture): her pose sets drawn three-quarter on to
+# us (a side-on set's one row, but her left hip shows at the trousers' far edge as it does facing us) get a hip point
+# too, read as facing us (sprite set `wear_facing: "down"`, so the front picture is drawn). The side-on poses (kneel,
+# crouch, the half reach, flinch, recoil, the clap) keep none, as side-on idle draws none; the chops have the blade in her hand.
+POSES = {'drink': ('nell_drink_r', 37, 88), 'eat': ('nell_eat', 73, 84), 'hand_out': ('nell_hand_out', 74, 87),
+         'reach': ('nell_reach', 45, 92), 'mirror': ('nell_mirror_r', 73, 84), 'torch': ('nell_torch_r', 74, 87),
+         'wave': ('nell_wave', 51, 92)}
 out = {'wearable': {'slot': 'hip', 'sprite_file': 'sprites/machete_worn.png', 'frame_width': front.shape[1],
                     'frame_height': front.shape[0], 'anchor': 'hip', 'pivot': front_p,
                     'side': {'sprite_file': 'sprites/machete_worn_side.png', 'frame_width': side.shape[1],
@@ -108,7 +116,8 @@ out = {'wearable': {'slot': 'hip', 'sprite_file': 'sprites/machete_worn.png', 'f
                     'back': {'sprite_file': 'sprites/machete_worn_back.png', 'frame_width': back.shape[1],
                              'frame_height': back.shape[0], 'pivot': back_p},
                     'auto_equip': True},
-       'hip': {k: points(n, 45, 89, d) for k, (n, d) in SETS.items()}}
+       'hip': {**{k: points(n, 45, 89, d) for k, (n, d) in SETS.items()},
+               **{k: points(n, fw, fh, ['down']) for k, (n, fw, fh) in POSES.items()}}}
 with open('scripts/machete_worn.json', 'w') as f:
     json.dump(out, f, indent=1)
     f.write('\n')
