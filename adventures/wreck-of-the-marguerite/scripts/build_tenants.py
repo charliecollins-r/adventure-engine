@@ -217,9 +217,65 @@ fr = [put(canvas(sh.shape[1], H), S.mirror(sh), 0, 1), put(canvas(sh.shape[1], H
 save('tenant_seahorse', fr, rest_loop([1, 1, 1, 1, 2, 2, 2, 2]))
 react('tenant_seahorse', [0] * 12, [0, 0, 0, 0, 1, 0, 0])   # Hand: a long, slow back; Talk: a turn and a glance
 
-# the pufferfish under the boiler room's silver: puffed, then calm
+# the pufferfish under the boiler room's silver: puffed, then calm. Polish round 5 (the lines say "a prickly ball
+# twice its size", and the sheet's puffed frame was the calm fish's own 13x9 box, a rounder blob with no spines): the
+# puffed frame is drawn here cell by cell, a ball about twice the calm fish's size with spines all round its rim, in
+# the calm fish's own colours; both frames on one canvas, lined up on the calm fish's centre
+PUFF_INK = {'O': (33, 25, 14), 'B': (176, 137, 82), 'H': (201, 165, 107), 'D': (109, 94, 53), 'P': (226, 212, 168),
+            'p': (190, 186, 150), 'E': (12, 20, 31), 'W': (236, 232, 214), 'S': (99, 85, 50), 'F': (144, 123, 80)}
+
+
+def puffed_ball(w=22, h=18):
+    """A puffed pufferfish facing right: an outlined ball (tan back with dark spots, a pale belly, an eye, a tail fin
+    behind it) ringed with spines, one cell out from the outline every few cells round the rim."""
+    grid = [['.'] * w for _ in range(h)]
+    cx, cy, rx, ry = w / 2 + 0.5, h / 2, w / 2 - 3.5, h / 2 - 2.5
+    for y in range(h):
+        for x in range(w):
+            d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+            if d <= 1:
+                grid[y][x] = 'P' if y + 0.5 > cy + ry * 0.15 else ('H' if y + 0.5 < cy - ry * 0.55 else 'B')
+                if 'P' == grid[y][x] and y + 0.5 > cy + ry * 0.7:
+                    grid[y][x] = 'p'
+    for y in range(h):          # the outline: every ball cell next to an empty one
+        for x in range(w):
+            if grid[y][x] != '.' and any(not (0 <= x + dx < w and 0 <= y + dy < h) or grid[y + dy][x + dx] == '.'
+                                         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                grid[y][x] = 'O'
+    import math
+    for k in range(20):         # the spines round the rim, every 18 degrees, every other one two cells long
+        a = 2 * math.pi * (k + 0.5) / 20
+        if abs(math.cos(a)) > 0.9 and math.cos(a) < 0:
+            continue            # not through the tail
+        n = 2 if k % 2 else 1
+        for t in np.arange(1.0, 1.8, 0.04):
+            x, y = int(cx + math.cos(a) * rx * t), int(cy + math.sin(a) * ry * t)
+            if 0 <= x < w and 0 <= y < h and grid[y][x] == '.':
+                grid[y][x] = 'S' if n == 2 else 'O'
+                n -= 1
+                if not n:
+                    break
+    for x, y in ((8, 6), (11, 5), (6, 8), (10, 8), (13, 7)):     # dark spots on the back
+        if grid[y][x] in 'BH':
+            grid[y][x] = 'D'
+    ex, ey = int(cx + rx * 0.55), int(cy - ry * 0.3)              # the eye, near the front
+    grid[ey][ex], grid[ey][ex - 1] = 'E', 'W'
+    ty = int(cy)                                                  # the tail fin against the back of the ball
+    back = min(x for x in range(w) if grid[ty][x] != '.')
+    for dy in (-1, 0, 1):
+        for x, c in ((back - 1, 'F'), (back - 2, 'O')):
+            if x >= 0 and grid[ty + dy][x] == '.':
+                grid[ty + dy][x] = c
+    out = canvas(w, h)
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] != '.':
+                out[y, x] = (*PUFF_INK[grid[y][x]], 255)
+    return out
+
+
 st = step_for(pieces[PUFFER], 14)
-save('tenant_puffer', frames_on([read(pieces[PUFFED], st), read(pieces[PUFFER], st)], align='centre'), rest_loop([1]))
+save('tenant_puffer', frames_on([puffed_ball(), read(pieces[PUFFER], st)], align='centre'), rest_loop([1]))
 react('tenant_puffer', [0] * 12, [0, 0, 0, 0, 1, 0, 1])   # Talk: a puff, let out, a hiccup of one more
 
 # the galley's octopus, drawn here cell by cell (the old 13x9 blob read as a red smear on the range): a mantle with

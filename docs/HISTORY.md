@@ -30,6 +30,80 @@ The independent Polish Lead's round 6 (9.1, bar 9.6), every finding filmed on th
 
 Not changed: the soft-lock proof is now stale (Tank's flags and the knock from the bunk change the logic); no proof was run in this round, by the brief. Gemini: 2 calls, $0.134 ($3.05 for Blackmarsh in all, `scripts/prompts/pictures.json`). ElevenLabs: none.
 
+## Dec 26 2026: Follow the Water polish round 7, the Polish Lead's fixes
+
+An independent Polish Lead scored 9.5 against a 9.6 bar. Every finding was fixed in code, with no paid generation ($0):
+
+- **The boiled-water drink plays.** She tips the green bamboo tube to her mouth: `build_sprites.py` saves `nell_drink_r.png`, the drink pose with its own green cup, and `build_adventure.py` `DRINK_POSE` plays two `drink` steps. The tube's swap, the Water refill and `water_solved` land on the drinking step, and the line follows in `then`.
+- **A lighter crash.** In `_plane_scene()` the shake is 5 px for 0.3 s and the flash is 0.2 over 0.25 s. The orange sparks are gone; the leaves, the green sparks, the smoke and the egrets stay.
+- **One engine across the dissolve.** `make_intro_audio.py` opens the flight on the cruise drone's last 1.6 s (cos² out, matched by RMS) under putts pitched down to meet it. Only `intro_flight.mp3` changed.
+- **The stair's ten blocks come down.** Two stone blocks drawn in code (`stair_block_a`/`_b`, the `stone_block` sheet) tumble down the stair with her (`DEATH_TUMBLE`, `move_object` with `hide_at_end`) and rest either side of her (`*_rest`). The voiced line is unchanged.
+- **The bamboo chop is on the bank.** The strike spot moved to (456, 435), on the brown earth, not the stream.
+- **The falls' edge-out starts on its words.** It is a 1.2 s step. The half crouch begins in a beat 1.3 s into the take (`DEATH(mid=…)`) and is held to the slip at 3.6 s, so she no longer stands for 2.5 s.
+- **The launch has a waterline.** `build_sprites.py` `waterline()` recolours the hull's lowest three rows in the river's browns with a broken ripple past its ends. It applies at every size and is carried into the win card.
+- **Portrait lines (shared player, `subtitleBand.ts`).**
+  - A speaker's portrait keeps its side for the scene (`stickyPortraitSide`).
+  - The band with a portrait is 72% wide (`PORTRAIT_BAND_W`, was 60%).
+  - Whether the line hides the hero is tested on its two parts, the words and the face (`portraitBandBoxes`/`portraitBandHides`), not on one box as tall as the portrait.
+  - `slideAsidePortrait` keeps a third of the picture for the words. Where a third doesn't fit, the line stays where it is instead of dropping to a narrow column.
+  - Don Tito's ocote line is two lines at 1920x1080 and four on an 844x390 phone, and his portrait stays on the right. Teo's lines on the Marguerite's launch are unchanged.
+- **The HUD under a full black (shared player).** While a `fade_to_black` shows, the meters, the hint corner and the prominent actions fade with it (`data-hud-blackout`, `kq-hud-black-<seq>` keyframes from `fadeStops`). The fig climb's black is now clean.
+
+Checked:
+- Validator `--showcase --strict`: 0 warnings.
+- `check-pixel-art.py` and `route-check` passed (89 steps, a win).
+- `make.py check --strict` passed (tour run separately on the dev server).
+- `play.cjs --mouse` played to a win.
+- `intro.cjs`: all passed, 38.4 s.
+- tsc and vitest: 1,038 tests passed.
+- `node --test tools/test`: 338 passed.
+- The build clips' index was refreshed.
+
+The soft-lock proof was not re-run in this round. The drink's structure changed (now a pose), so `make.py prove` may read it as stale.
+## Dec 26 2026: The Wreck of the Marguerite, polish round 5 fixes
+
+An independent Polish Lead scored the Marguerite 9.2 (bar 9.6). Fixed in the generator, the art scripts and two small presentation-only engine changes. No Gemini, no ElevenLabs, no voiced line reworded, no proof run (the owner's rule; no puzzle changed: arrivals, sprites, hoses and footsteps only).
+
+- **Afloat arrivals in open water**: each interior has a mid-water rest spot (`FLOAT_AT` in `build_floors.py`): out of the wireless room's hole she rises above the desk top (440, 490), not under it at its leg; on the bridge she floats in the open water left of the wheel at the sills (190, 475), not flat on the boards under the chart table; down the shaft into the stair hall she stops in front of the stair's head above the newels (500, 500), not on the bottom steps; in the music salon she rests in front of the table's apron (612, 600), not at floor height. `make.py`'s tour puts a state-jumped afloat stop at the same spot (the panel's under-desk shot was the tour's floor spot, not a player's).
+- **The hose afloat**: the prone sets (float, swim, reach, grab, saw) lay it back over her shoulders and past her boots behind her (`tether_trail` `[[40, -6], [150, 20]]`, new: `trailPoints()` in `engine/tetherPath.ts`), not ruler-straight in front of her from the crown (`tether_front`); a floor corner turns through a rounded step, never a V (`roundTurn()`); in the dining saloon booted it rounds the table's end (a booted-only via). In the boiler room it lies over the lip and along the ledge's top to her heels (no S-kink), and a pose object's copy of the tether resolves its conditional points like the hero's (`engine.resolveTether()`, used by `GameView`): during the air-pocket pose it had cut straight across the water.
+- **The basket reach**: `ida_grab_high` is her own side idle with the drawing's outstretched arm laid on at the shoulder (`side_reach()` in `build_sprites.py`), so she no longer cuts to a three-quarter body and back; the reach holds a third step while the basket leaves her glove (`basket_take(release=)`); after "I sit Pomme in the basket…" she turns back to the line and stays in profile through Teo's lines.
+- **The raised glove** (`ida_glove_up`, "I lift my glove" to Sully) is the side idle with the strike's raised arm laid on the same way: her idle legs, not the strike's stride.
+- **The bridge crab**: her afloat spot 26 units back (230, 492), so her glove stops short of his raised claws. **The teacup**: reached from the table's right end facing left (`TEACUP_RIM` (708, 316), `TENANT(reach='left')`), her body over the cloth's corner clear of the chairs (the dining float mask's bottles cut starts 30 lower).
+- **The pufferfish**: its puffed frame drawn in code (`puffed_ball()` in `build_tenants.py`), a 22x18 spined ball about twice the calm fish's 13x9, in the calm fish's colours; placed 12 units lower so the calm fish keeps its place.
+- **Footsteps**: booted inside, the carpet and wood rooms play the boot set at 0.35, and only the four deep rooms (hold, engine room, boiler room, stokehold) play iron at 0.4 (they fell back to iron at 0.5, louder than the plates).
+- **The sunset**: her bare-headed finale sprites wear a warm sepia filter (`IDA_SUNSET`), not the cool suit on the live sunset deck.
+- **The air-pocket breath**: filmed at 1 s steps, she faces us for the whole voiced line (breathe, faceplate cracked, breathe): the round 4 fix holds; the panel's "back" reading wasn't reproduced.
+- Checks: `make.py check --strict` (40 floors proved), the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 37), `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b` and the tether tests, `tools/schema-keys.json` regenerated.
+
+## Dec 26 2026: ways out are easy to tap on a tablet
+
+The owner played Follow the Water on a Galaxy Tab S11 (Chrome) and needed about ten taps to leave the fig, the capuchin's room, by the path on the left. The box was fine (80x230 units at the left edge); the verb was the trouble: the default verb is Look, a finger has no hover to show a way out, so every tap on the path said "Back toward the Cub." and nothing else (reproduced in Playwright with touch emulation: twelve taps, still in the fig). Fixed for every adventure, touch only (`client/src/touchExits.ts`, `GameView`, `AdventurePlayer.tapVerb()`, `AdventureEngine.exitOpen()`/`interactionNow()`):
+
+- A **plain way out** (`plainWayOut`: open now, its holding Move leads out; no Move that can end the game, so the river, a rail or a deadly door never catch a stray tap; not a sprite; not `hover`/`reveal: false`; a `nav_` box, a box within 80 units of the left, right or bottom edge, or a thing with no item answers, so the climbable fig with items to use on it stays a thing) gets an invisible pad: reaching the edge it lies near, 60 units more along it, a 16-unit margin, at least 96 units square, cut back wherever it would overlap another clickable thing (things and people win; the first exit wins a shared corner).
+- A tap on it leaves under Look or Talk too, unless its Look does more than speak or it answers Talk itself (`touchExitVerb`). The click command carries `move`, as a mouse player's Move does, so co-op is unchanged; a double-tap reaches the quick exit through the pad.
+- A faint gold chevron at each pad's edge shows where the ways out are (hidden while input is locked, a camera push or a staged moment).
+- A mouse or pen changes nothing: pads exist only under `(hover: none) and (pointer: coarse)`, and the verb only changes after a finger's pointer-down.
+
+Checked at 1280x800 and a phone size with touch emulation: one tap leaves by every open plain way out of Follow the Water's views and a sample in the Marguerite, Halfmoon, Blackmarsh and Tilly (where a tap fails, a person, the hero or a thing drawn over the spot took it, as with a mouse); `play.cjs follow-the-water --mouse` still wins. Tests: `touchExits.test.ts`.
+
+## Dec 26 2026: the README says who made it
+
+The owner's words lead the README's "How it was made": "Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-click adventures. I direct the AI agents, make the design calls, and play everything before it ships." They replace the anonymous "One person's project" line; the 80 hours and "not typed into a prompt and shipped" stay, in the first person. Files: `README.md`.
+
+## Dec 26 2026: Halfmoon Ledge, polish round 7 fixes
+
+The Polish Lead's round 7 (9.3 against a 9.6 bar) and what was done about each finding:
+- **No idle pop before a death.** Flash Point, Topped Up, the Nor'easter and Over the Rail each ran the line's pose beside a `delay_then` of the same length, so he stood idle a frame before the card; the boom, flash and `game_over` now hang off the pose's `then` (`BLAST`, `WINDOW_GALE`, `_gallery_death` in `build_adventure.py`).
+- **The deeds the words say are on screen, on the words** (`audio/voice/marks.json`, measured from each take's pauses; a `DEEDS()` helper fires each at its mark): the Nor'easter's sash thrown up (`sprites/prop_sash_up.png`, `build_deeds.py`) and the sea coming in as spray (particles on `sash_open`, `sea_in`); Flash Point's amber drip down the stove and the flare off its iron (`stove_drip`, `stove_flare`); Topped Up's flare at the reading lamp (`lamp_flare`).
+- **Over the Rail staged** on his own new sets (`build_rail.py`, one Gemini sheet, $0.067, first try, `sprites/raw/keeper_rail.png`): leaning out over the rail waving, the cap blown off on "takes my cap" (`cap_blown`, `move_object` up and away), his hand after it, then toppling head first over the rail, held under the card; the rail warning grips the bar with both fists at his belt (`rail_grip`, its mouth from `build_pose_talk.py`). The line is the recorded one, unchanged.
+- **The lamp room's arrival** off the pedestal: `HATCH_FRONT` (452, 700) → (584, 700), measured on screen (at 514 the clockwork box still met his cap), the walk 1.4 s; the clockwork's Look is said from the winding spot already (look range 40 from `CLOCK_SPOT`).
+- **Commodore's leap** flattened: the arc peaks just over the table's top instead of a metre above it.
+- **The exit pill hides the room name** under it (shared player, `exitHintOverName` + test; TECHNICAL_DEEP_DIVE → Exit hints).
+- **The green book goes back on the shelf**: every book pose ends shut and reached back up (`RESHELVE`), the shelf's gap hidden on the reach.
+- **The opening's captions balanced** (`IntroCinematic` `textWrap: 'balance'`): "Board about it." no longer sits alone on the second row; words unchanged.
+- Not done: the lit lamp room's dip into the payoff cutscene (the engine cuts from a room to a cutscene; a dissolve there is new engine work, left as minor).
+
+Checks: `make.py check --strict`, validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, route-check (53 steps, 26 points), `check-docs.mjs`, `make-build-clips.mjs --check`, tsc, vitest (1,012), tools tests (338), `play.cjs --mouse` to a win, the full tour. No logic changed, so no new proof. Spend: Gemini $0.067 (one picture; Halfmoon's total $1.978), ElevenLabs none.
 ## Dec 26 2026: the README cut to about 1,000 words
 
 The owner: the README was "such a scroll with buried play buttons" (about 6,800 words); cut it to about 1,000 without losing its quality, keep the trailers and the big-impact parts (playing together), and give the method (the agent's foundation, the panel reviews, the human rounds) its own section. The new README is the pitch, ▶ Play in your browser and the desktop app's status in the first screen, the main trailer and the hero collage, one table of the eight adventures (tagline, play time, the panel's newest average linked to its round), Play together, How it was made (three steps and the panel chart), Build your own (the builder trailer, the folder, one JSON interaction, the agent and by-hand ways, the guides), Run it, a footer of links and the license: about 1,090 words of prose, license and table included.

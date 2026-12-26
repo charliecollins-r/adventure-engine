@@ -1,4 +1,4 @@
-import { exitArrow, exitHintPlace } from '../exitHint';
+import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
@@ -23,6 +23,7 @@ import { useItemCursor } from '../itemCursor';
 import { roomFadeSeconds } from '../quickExit';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
+import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
  *  the verb (with a mouse, the auto verb has no chip: a right-click changes it). */
@@ -73,6 +74,9 @@ interface GameViewProps {
   hideVerbLabel?: boolean;
   /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
   heroBox?: FigureBox | null;
+  /** Told whether the exit hint shown now runs into the bottom-right corner, where the player writes the room's name
+   *  (it hides the name meanwhile: exitHintOverName). */
+  onExitHintOverName?: (over: boolean) => void;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -205,6 +209,10 @@ const ANIMATION_KEYFRAMES = `
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+@keyframes ae-touch-exit {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.95; }
+}
 @keyframes wt-arrow-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -243,6 +251,7 @@ export function GameView({
   hideItemLabel = false,
   hideVerbLabel = false,
   heroBox,
+  onExitHintOverName,
   showRoomName = true,
   reveal = false,
   scriptedWalk = false,
@@ -300,6 +309,29 @@ export function GameView({
     seenRef.current = { view: currentViewId, objs: new Map(objects.filter((o) => o.sprite).map((o) => [o.id, o])) };
   }
   const fading = [...fadingRef.current.values()];
+  // A touch screen: every plain way out (open to Move now, never deadly, not kept secret: touchExits.ts plainWayOut)
+  // gets a bigger tap area, kept off every other clickable thing, and a faint marker at its edge. Nothing of this with
+  // a mouse.
+  const touchExits = (() => {
+    if (!TOUCH_SCREEN) return [];
+    const exits: { id: string; box: Rect }[] = [];
+    const things: Rect[] = [];
+    for (const o of objects) {
+      if (!o.interactions?.length || running.has(o.id)) continue;
+      if (o.sprite) {
+        if (o.sprite.pass_through) continue;
+        const w = o.sprite.frame_width * o.sprite.scale / SCALE_X, h = o.sprite.frame_height * o.sprite.scale / SCALE_Y;
+        const pw = Math.max(w, o.sprite.hit_min ?? 0), ph = Math.max(h, o.sprite.hit_min ?? 0);
+        things.push({ x: o.position.x - pw / 2, y: o.position.y - h / 2 - ph / 2, w: pw, h: ph });
+        continue;
+      }
+      if (o.size.width < 4 || o.size.height < 4) continue;   // a placeholder (the hero's own object) takes no taps
+      const box = { x: o.position.x, y: o.position.y, w: o.size.width, h: o.size.height };
+      if (plainWayOut(o, engine.exitOpen(o.id))) exits.push({ id: o.id, box });
+      else things.push(box);
+    }
+    return touchExitBoxes(exits, things);
+  })();
   const nextFadeEnd = fading.length ? Math.min(...fading.map((f) => f.until)) : 0;
   useEffect(() => {
     if (!nextFadeEnd) return;
@@ -346,6 +378,18 @@ export function GameView({
   const hoverText = hoverName(engine, hoveredObject);
   // a way out with setting.exit_hints names the room it leads to instead (the hint below)
   const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
+  const exitPill = (() => {
+    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || stagedMoment(engine, scriptedWalk)) return null;
+    const obj = objects.find((o) => o.id === hoveredObject);
+    const name = obj ? engine.exitHint(obj.id) : null;
+    if (!obj || !name) return null;
+    const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
+    const label = { w: 30 + name.length * 7, h: 22 };
+    return { name, box, label, at: exitHintPlace(box, label, heroBox ?? null) };
+  })();
+  const pillOverName = !!exitPill && exitHintOverName(exitPill.at, exitPill.label);
+  useEffect(() => { onExitHintOverName?.(pillOverName); }, [pillOverName, onExitHintOverName]);
   useEffect(() => { placeHoverLabel(); });
 
   const cursorLabel = selectedItem
@@ -355,6 +399,7 @@ export function GameView({
   // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
   // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
   const viewRef = useRef<HTMLDivElement>(null);
+  const tapRef = useRef<{ x: number; y: number } | null>(null);   // the last click's point (960x720)
   const heroLightRef = useRef<{ x: number; y: number } | null>(null);
   const pointerRef = useRef(onPointerWorld);
   pointerRef.current = onPointerWorld;
@@ -409,6 +454,14 @@ export function GameView({
   const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
+  // a finger's tap on the hero where he stands in a way out's touch pad (he arrives on the doorway) is a tap on the way
+  // out: he is never what a player taps on a doorway for (touchExits.ts). A mouse click on him is his own, as ever.
+  const heroClick = (id: string) => {
+    const at = tapRef.current;
+    const pad = TOUCH_SCREEN && lastPointerWasTouch() && at
+      ? touchExits.find(({ box }) => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h) : undefined;
+    onObjectClick(pad ? pad.id : id);
+  };
   // view.sprite_filter (or the lighting variant's that holds now): the hero and every sprite lit like the room
   const roomFilter = engine.getSpriteFilter();
   // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
@@ -422,7 +475,7 @@ export function GameView({
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
       cursor={cursor}
-      onObjectClick={charClickable ? onObjectClick : undefined}
+      onObjectClick={charClickable ? heroClick : undefined}
       equippedOverlays={engine.getEquippedOverlays()}
       layerZ={layered ? (charConfig?.draw_order === 'front' ? CHAR_FRONT_Z : depthZ(placement.y)) : undefined}
       shadowZ={layered && charConfig?.draw_order === 'front' ? CHAR_FRONT_Z - 1 : undefined}
@@ -459,7 +512,10 @@ export function GameView({
   // a pose seen before plays faster (setting.pose_replay_speed): its frames keep step with its shorter steps
   const paced = (obj: (typeof objects)[number], sp: NonNullable<(typeof objects)[number]['sprite']>) => {
     const fast = engine.getPoseSpeed(obj.id);
-    return fast > 1 ? { ...sp, frame_rate: sp.frame_rate * fast } : sp;
+    // a pose's copy of the hero's tether follows the same conditional points as his (polish round 5: at the boiler
+    // room's air pocket the line cut straight across the water, its ledge points dropped)
+    const t = sp.tether ? { ...sp, tether: engine.resolveTether(sp.tether) } : sp;
+    return fast > 1 ? { ...t, frame_rate: t.frame_rate * fast } : t;
   };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number; size?: number }) => (
     <SpriteObject
@@ -542,6 +598,7 @@ export function GameView({
     if (onCycleVerb) onCycleVerb();
   };
   const onPressDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    notePointer(e.pointerType);   // a tap on a way out with a finger leaves by it (touchExits.ts)
     clearPress();
     if (!onCycleVerb || !pressStart(press.current, e.pointerType, e.clientX, e.clientY, performance.now())) return;
     pressTimer.current = setTimeout(() => { pressTimer.current = null; if (pressFire(press.current, performance.now())) onCycleVerb(); }, LONG_PRESS_MS + 10);
@@ -558,14 +615,14 @@ export function GameView({
         cursor,
       }}
       onClick={handleViewportClick}
-      onClickCapture={(e) => { if (swallow(press.current, performance.now())) { e.stopPropagation(); e.preventDefault(); return; } onClickPoint?.(toWorld(e)); }}
+      onClickCapture={(e) => { if (swallow(press.current, performance.now())) { e.stopPropagation(); e.preventDefault(); return; } tapRef.current = toWorld(e); onClickPoint?.(tapRef.current); }}
       onContextMenu={handleContextMenu}
       onPointerDown={onPressDown}
       onPointerUp={clearPress}
       onPointerCancel={clearPress}
       onDoubleClick={onObjectDoubleClick ? (e) => {
-        const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
-        const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad');
+        const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad], [data-touch-exit]');
+        const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? el?.getAttribute('data-touch-exit');
         if (id) onObjectDoubleClick(id);
       } : undefined}
       onPointerMove={(e) => { pressMove(press.current, e.clientX, e.clientY); overThing(e); }}
@@ -684,6 +741,28 @@ export function GameView({
 
       {/* The back bar (a view's back_label) is drawn by the player outside the camera moves: BackBar below */}
 
+      {/* A touch screen: each way out's bigger tap area (first, so the things drawn after it at its depth win), and a
+          faint chevron at its edge, since a finger has no hover to find it by (touchExits.ts) */}
+      {touchExits.map(({ id, box }) => (
+        <div key={`touch-exit:${id}`} data-object-hotspot data-touch-exit={id} onClick={() => onObjectClick(id)}
+          style={{ position: 'absolute', left: `${box.x * SCALE_X}px`, top: `${box.y * SCALE_Y}px`, width: `${box.w * SCALE_X}px`,
+            height: `${box.h * SCALE_Y}px`, zIndex: 1, background: debugMode ? 'rgba(80,160,255,0.12)' : 'transparent',
+            outline: debugMode ? '1px dashed rgba(80,160,255,0.7)' : undefined }} />
+      ))}
+      {!hideVerbLabel && !stagedMoment(engine, scriptedWalk) && touchExits.map(({ id, box }) => {
+        const m = touchExitMarker(box);
+        const glyph = m.dir === 'left' ? '\u2039' : m.dir === 'right' ? '\u203A' : m.dir === 'up' ? '\u02C4' : m.dir === 'down' ? '\u02C5' : '\u2022';
+        return (
+          <div key={`touch-exit-mark:${id}`} data-touch-exit-marker={id} data-touch-exit-dir={m.dir ?? 'none'} aria-hidden style={{
+            position: 'absolute', left: `${m.x * SCALE_X}px`, top: `${m.y * SCALE_Y}px`, transform: 'translate(-50%, -50%)',
+            width: 26, height: 26, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(13,13,10,0.5)', border: '1px solid rgba(240,210,122,0.6)', color: '#f0d27a',
+            fontFamily: 'Georgia, serif', fontSize: '22px', lineHeight: 1, paddingBottom: 2, boxSizing: 'border-box',
+            pointerEvents: 'none', zIndex: 15, animation: 'ae-touch-exit 3.2s ease-in-out infinite', textShadow: '0 1px 2px #000',
+          }}>{glyph}</div>
+        );
+      })}
+
       {/* Object hotspots */}
       {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
       {!layered && runnerEls}
@@ -784,14 +863,8 @@ export function GameView({
       )}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
-      {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && !stagedMoment(engine, scriptedWalk) && (() => {
-        const obj = objects.find((o) => o.id === hoveredObject);
-        const name = obj ? engine.exitHint(obj.id) : null;
-        if (!obj || !name) return null;
-        // the arrow toward the edge the way out lies on, the label kept off the hero (exitHint.ts)
-        const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
-        const label = { w: 30 + name.length * 7, h: 22 };
-        const at = exitHintPlace(box, label, heroBox ?? null);
+      {exitPill && (() => {
+        const { name, box, label, at } = exitPill;
         return (
           <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
             position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',

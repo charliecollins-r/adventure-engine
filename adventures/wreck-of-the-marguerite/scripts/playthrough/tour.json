@@ -9649,12 +9649,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "ballroom"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom",
+        "at": {
+          "x": 300,
+          "y": 464,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -9785,12 +9791,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "ballroom"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom",
+        "at": {
+          "x": 300,
+          "y": 464,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -10795,12 +10807,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -11045,12 +11063,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -11233,12 +11257,18 @@
         "item": "pomme"
       },
       {
-        "type": "set_view",
-        "view": "galley"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "galley",
+        "at": {
+          "x": 368,
+          "y": 414,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -11412,10 +11442,6 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "staircase"
-      },
-      {
         "type": "set_flag",
         "flag": "afloat",
         "value": "true"
@@ -11423,6 +11449,16 @@
       {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "staircase",
+        "at": {
+          "x": 500,
+          "y": 500,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -11539,12 +11575,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "staircase"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "staircase",
+        "at": {
+          "x": 500,
+          "y": 500,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -11668,12 +11710,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "ballroom"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom",
+        "at": {
+          "x": 300,
+          "y": 464,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -11997,12 +12045,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "cabin14"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14",
+        "at": {
+          "x": 272,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -12164,12 +12218,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "cabin14"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14",
+        "at": {
+          "x": 272,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -12348,12 +12408,18 @@
         "item": "pomme"
       },
       {
-        "type": "set_view",
-        "view": "cabin14"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "cabin14",
+        "at": {
+          "x": 272,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -12528,12 +12594,18 @@
         "item": "pomme"
       },
       {
-        "type": "set_view",
-        "view": "dining"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "dining",
+        "at": {
+          "x": 288,
+          "y": 394,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -12705,12 +12777,18 @@
         "item": "pomme"
       },
       {
-        "type": "set_view",
-        "view": "dining"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "dining",
+        "at": {
+          "x": 288,
+          "y": 394,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -12890,12 +12968,18 @@
         "item": "pomme"
       },
       {
-        "type": "set_view",
-        "view": "galley"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "galley",
+        "at": {
+          "x": 368,
+          "y": 414,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -13133,12 +13217,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "music"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "music",
+        "at": {
+          "x": 612,
+          "y": 600,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -13376,12 +13466,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "music"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "music",
+        "at": {
+          "x": 612,
+          "y": 600,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -13626,12 +13722,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "purser"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "purser",
+        "at": {
+          "x": 483,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -13869,12 +13971,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "purser"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "purser",
+        "at": {
+          "x": 483,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -14120,12 +14228,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "purser"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "purser",
+        "at": {
+          "x": 483,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -14386,12 +14500,18 @@
         "item": "ledger_page"
       },
       {
-        "type": "set_view",
-        "view": "purser"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "purser",
+        "at": {
+          "x": 483,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -14670,12 +14790,18 @@
         "item": "oilskin"
       },
       {
-        "type": "set_view",
-        "view": "purser"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "purser",
+        "at": {
+          "x": 483,
+          "y": 424,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -14898,12 +15024,18 @@
         "item": "lamp"
       },
       {
-        "type": "set_view",
-        "view": "wireless"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "wireless",
+        "at": {
+          "x": 440,
+          "y": 490,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -15136,12 +15268,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "wireless"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "wireless",
+        "at": {
+          "x": 440,
+          "y": 490,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -15377,12 +15515,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "wait": 1500,
@@ -15615,12 +15759,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -15860,12 +16010,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -16106,12 +16262,18 @@
         "item": "morse_card"
       },
       {
-        "type": "set_view",
-        "view": "bridge"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "bridge",
+        "at": {
+          "x": 190,
+          "y": 475,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -21948,12 +22110,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "staircase"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "staircase",
+        "at": {
+          "x": 500,
+          "y": 500,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [
@@ -22086,12 +22254,18 @@
         "item": "photograph"
       },
       {
-        "type": "set_view",
-        "view": "ballroom"
-      },
-      {
         "type": "set_character",
         "sprite_set": "float"
+      },
+      {
+        "type": "set_view",
+        "view": "ballroom",
+        "at": {
+          "x": 300,
+          "y": 464,
+          "facing": "right"
+        },
+        "walk_in": false
       }
     ],
     "steps": [

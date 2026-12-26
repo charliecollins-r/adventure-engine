@@ -1962,6 +1962,15 @@ export interface SpriteSet {
    *  `anchor` point (never `front_anchor`). A prone swimmer's hose rising from the floor to the back of her helmet
    *  ran behind her body and seemed to clip on at her belt (the Marguerite, polish round 4). Default false (behind). */
   tether_front?: boolean;
+  /** Where his tether runs on this set's side-on frames before it clips on: points relative to the clip point, in
+   *  960x720 units, `[dx, dy]` with dx toward his back (mirrored with the frame) and dy down, nearest first; drawn
+   *  just behind him. With the tether's `rest`, the line comes down to the floor under the farthest point (not
+   *  `rest_behind`), unless the last fixed point (its last `via`, or `from`) is itself behind him: then it runs
+   *  straight from there to the trail, with no floor corner. A prone swimmer's hose rose ruler-straight from the deck
+   *  to the crown of her helmet, in front of her body; the Marguerite's float sets lay it back over her shoulders and
+   *  off past her boots (`[[40, -6], [150, 20]]`). Also: the clip is always `anchor` (never `front_anchor`). Front and
+   *  back frames ignore it. */
+  tether_trail?: [number, number][];
 }
 
 /** A click box in a sprite set's frame pixels: top-left `x`, `y` (default 0) and its size. */

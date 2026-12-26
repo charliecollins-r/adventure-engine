@@ -178,7 +178,7 @@ character = {
         # her gestures for the deeds she describes, played on her where she stands so she isn't turned to the camera
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
         **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
-        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch')},
+        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch', 'drink')},
         # Dec 24 2026 (the owner: the kneel and reach popped straight from standing): the in-betweens, a half crouch
         # and an arm half up (build_sprites.py, one Gemini sheet), played into and out of them by ease_poses below
         **{n: S(f'nell_{n}_r', directions=['right']) for n in ('crouch', 'reach_half')},
@@ -242,7 +242,7 @@ def FALL(seconds, sprite_set='collapse', then=(), **step):
 
 
 def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None, facing=None, go=None,
-          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=(), quick=False):
+          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=(), quick=False, mid=None):
     """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river).
     fall=True: she crumples where she stands as she says it, and stays down under the card.
     sets=[(set, seconds or None), ...]: her own death moment (owner, Dec 19 2026), played where she stands, each set
@@ -250,6 +250,8 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
     go=[...]: she walks there first (from wherever she is); via=(path, seconds, set): then she is carried along a path
     drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set): after the sets she is
     carried along a path drawn with that set and gone (over the falls). after: effects as the card comes.
+    mid=(seconds, effects): with at_voice, effects played that far into her voiced line, before the moment (the falls'
+    half crouch on "edge out", held to the slip).
     quick=True: the last set plays its own length, not stretched to the line's reading time, and starts late enough in
     her voiced line that she goes under as it ends: a moment that ends with her gone, where the wait for the line's end
     was an empty bank (polish round 5)"""
@@ -290,7 +292,10 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
             pose = TRAVERSE(go, None, 'walk', from_here=True,
                             **({'facing': facing} if facing else {}), then=[pose])
         if at_voice is not None:
-            return SEQ(BEAT(SAY(line, lock=True), *lead), BEAT(CUE(cue, seconds=1.2), pose, at_voice=at_voice), in_view=False)
+            beats = [BEAT(SAY(line, lock=True), *lead)]
+            if mid:
+                beats.append(BEAT(*mid[1], at_voice=mid[0]))
+            return SEQ(*beats, BEAT(CUE(cue, seconds=1.2), pose, at_voice=at_voice), in_view=False)
         return SEQ(BEAT(SAY(line, lock=True), CUE(cue, seconds=1.2), pose), in_view=False)
     if fall:
         return SEQ(BEAT(SAY(line, lock=True), CUE(cue, seconds=1.2), FALL(wait, then=card)), in_view=False)
@@ -447,11 +452,23 @@ def pose_prop(id, name, at, set_name, side='r'):
 WATER_SOLVED = [SF('water_solved'), FULL('water')]
 DRINK_NUDGE = "I'm thirsty. I should drink before I walk."   # recorded; the hint's nudge and the first boil's end
 EAT_NUDGE = "I'm worn out. I need to eat something."         # recorded; the hint's nudge and the energy_low event
-DRINK_FIRST = [REM('tube_boiled'), ADD('bamboo_tube'), *WATER_SOLVED,
-               SAY("Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water "
-                   "now, wherever I am. That's one thing I can stop worrying about.")]
-DRINK = [REM('tube_boiled'), ADD('bamboo_tube'), FULL('water'),
-         SAY("Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.")]
+
+
+def DRINK_POSE(deeds, words):
+    """Polish round 7 (the Polish Lead: the first boiled drink, the moment the Water meter leaves the screen, was told
+    at idle): the tube tipped up to her mouth where she stands (her `drink` set, the pose sheet's own green cup), the
+    water gone and the meter full as she swallows (the held second half), then her line once the tube is down."""
+    return [{'type': 'play_pose', 'steps': [{'sprite_set': 'drink', 'seconds': 0.7},
+                                            {'sprite_set': 'drink', 'seconds': 0.9, 'effects': deeds}],
+             'then': words}]
+
+
+DRINK_FIRST = DRINK_POSE([REM('tube_boiled'), ADD('bamboo_tube'), *WATER_SOLVED],
+                         [SAY("Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make "
+                              "safe water now, wherever I am. That's one thing I can stop worrying about.")])
+DRINK = DRINK_POSE([REM('tube_boiled'), ADD('bamboo_tube'), FULL('water')],
+                   [SAY("Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for "
+                        "another.")])
 nell = obj('nell', 'Nell', 'Me.', 0, 0, 1, 1, [
     I('look', SAY("Scraped, sunburned, all my fingers and toes. The Cub came off worse.")),
     I('hand', SAY("Nothing broken. I checked twice.")),
@@ -728,7 +745,13 @@ falls_objs = [
                       then_go=([(470, 498), (432, 520), (404, 620), (396, 760)], 1.6, 'tumbling'),
                       # polish round 1: she slips on "goes first" (3.6 s into the take; its pauses end at 2.5 and
                       # 4.7 s) and is over the lip as the line ends, the card straight after
-                      at_voice=3.6, lead=[TRAVERSE([(476, 500)], 2.2, 'walk', facing='left')])),
+                      # polish round 7 (the Polish Lead: she stood at idle on the lip for about 2.5 s through "I edge
+                      # out again"): the slow step out on "edge out", then down into her half crouch, leaning to look
+                      # over, held until the slip on "goes first" (a beat 1.3 s into the take, as "edge out" ends,
+                      # for 2.2 s, ending a beat before the slip at 3.6)
+                      at_voice=3.6, lead=[TRAVERSE([(476, 500)], 1.2, 'walk', facing='left')],
+                      mid=(1.3, [{'type': 'play_pose', 'steps': [{'sprite_set': 'crouch', 'seconds': 2.2}],
+                                  'facing': 'left'}]))),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
         U('liana', SAY("One liana won't reach the bottom. And I'd be swinging in the spray.")),
         U('bamboo_tube', SAY("I'll fill it at the creek, where I don't have to lean over a drop.")),
@@ -1837,6 +1860,20 @@ def TUMBLE():
             *SFX('stone_tumble')]
 
 
+# polish round 7 (the Polish Lead: "the next ten come down with me" and only the warning's one block bounced off): in
+# the death two more blocks off the treads tumble with her (the same code-drawn stone, turning), and each comes to
+# rest at the stair's foot either side of where she lands, a still block there under the card (a show, not a deed:
+# the game is over, Undo puts it back). block -> (path from the tread she is on to its rest, seconds)
+# (they rest on the plaza just behind where she lies, at her head and at her knees: in front of her they covered her)
+DEATH_BLOCKS = {'stair_block_a': ([(496, 420), (486, 446), (478, 482), (450, 500), (404, 520), (354, 530)], 1.2),
+                'stair_block_b': ([(474, 404), (492, 432), (504, 470), (522, 494), (538, 516), (548, 527)], 1.35)}
+
+
+def DEATH_TUMBLE():
+    return [*TUMBLE(), *[e for b, (path, secs) in DEATH_BLOCKS.items()
+                         for e in (SHOW(b), MOVE_OBJ(b, path, secs, hide_at_end=True, then=[SHOW(f'{b}_rest')]))]]
+
+
 # Dec 21 2026 (the owner: "anytime she's describing it like that, it doesn't make sense for her to be facing us
 # talking"): the fumble plays on her while she says it. Up three steps, the block rocks out under her boot (her `slip`
 # set on the stair, the block bouncing down past her, the shake) and the line starts on that step, so it is said over
@@ -1853,7 +1890,7 @@ STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block u
                            # polish round 5 (the Polish Lead: the 0.6 s `slip` beat read as her standing upright,
                            # front-on, mid-climb): the stair goes and she tumbles from the step she is on, the whole
                            # flight in 1.1 s (round 6: 0.6 s from the foot barely read)
-                           *TUMBLE(), CUE('shake', seconds=1.2),
+                           *DEATH_TUMBLE(), CUE('shake', seconds=1.2),
                            TRAVERSE([STAIR_UP4[-1], (474, 450), (466, 482), (464, 510), STAIR_FOOT], 1.1, 'tumbling', facing='left', then=[
                                FALL(5.2, 'landed', then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
                                    "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])])),
@@ -1889,6 +1926,12 @@ ruin_objs = [
                       "hundred years and it'll be a fig with a temple inside.")),
     ], look_range=False),
     prop('stone_block', 'Stone block', 498, 428, S('stone_block', pass_through=True), visible=False),
+    *[p for b, (path, _) in DEATH_BLOCKS.items() for p in (
+        prop(b, 'Stone block', *path[0], S('stone_block', pass_through=True, **({'flip': True} if b.endswith('b') else {})),
+             visible=False),
+        # at rest: the block on its side, still (the sheet's second quarter turn held)
+        prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [1]},
+             visible=False))],
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
     exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
@@ -2768,11 +2811,11 @@ def _plane_scene():
                    {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
                    {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
         'effects': [
-            # the impact reads on screen (round 3, Film Director: the crash beat was small): a harder shake, a burst of
-            # flame-coloured sparks with the leaves, and darker smoke climbing out of the trees
-            {'type': 'shake', 'amount': 16, 'delay': crash_at, 'until': crash_at + 0.7},
-            # round 20: a white flash on the hit, gone in a third of a second (a full-frame shade)
-            {'type': 'shade', 'color': [255, 246, 220], 'from': 0.7, 'to': 0, 'seconds': 0.35, 'direction': 'none',
+            # polish round 7 (the Polish Lead: a 16-unit shake for 0.7 s, a 70% cream flash and orange fire sparks read
+            # as a violent crash under the owner's light, comic landing sound): a small bump for 0.3 s and a faint
+            # flash, no fire, so the picture lands as softly as the thunk; the leaves and the birds carry the hit
+            {'type': 'shake', 'amount': 5, 'delay': crash_at, 'until': crash_at + 0.3},
+            {'type': 'shade', 'color': [255, 246, 220], 'from': 0.2, 'to': 0, 'seconds': 0.25, 'direction': 'none',
              'delay': crash_at},
             # and a burst of torn leaves (pale lime against the canopy's greens) and splintered wood (pale) thrown up out of the canopy where she went in, falling back
             {'type': 'particles', 'kind': 'sparks', 'region': {'x': b_to[0] - 14, 'y': b_to[1] - 10, 'width': 28, 'height': 10},
@@ -2783,8 +2826,6 @@ def _plane_scene():
              'count': 24, 'every': [99, 99], 'first': 0, 'angle': -90, 'spread': 55, 'speed': 260, 'gravity': 320,
              'size': [3, 6], 'period': [1.0, 1.7], 'color': [222, 196, 140], 'opacity': 1, 'layer': 'front',
              'delay': crash_at + 0.04},
-            {'type': 'sparks', 'at': list(b_to), 'color': [255, 176, 72], 'every': 18, 'delay': crash_at,
-             'until': crash_at + 0.4},
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
              'until': crash_at + 0.5},
             # the smoke: one dense, narrow column of overlapping puffs that widens as it climbs (round 10: 40 puffs
@@ -3640,7 +3681,10 @@ POSE_FILTER = {}   # round 20: the lane's chop is struck from the clearing's flo
 # a thing whose foot is across water from her floor is struck from there: she balances out over the stepping stones
 # (her `ford` set, arms out) to the far bank's ledge at its foot, strikes, and comes back the same way to her spot;
 # the line is held to the end so a click can't leave her standing in the creek. object -> (spot, via, seconds)
-STRIKE_FROM = {'bamboo': ((432, 452), [(408, 504)], 1.3)}
+# polish round 7 (the Polish Lead: at (432, 452) her boots stood on the moving water at the clump's edge): the spot is
+# up on the painted bank's brown earth at the bamboo's foot (y 432-441 there, measured on creek.webp and on screen),
+# clear of the water and its white rim
+STRIKE_FROM = {'bamboo': ((456, 435), [(408, 504)], 1.3)}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
 

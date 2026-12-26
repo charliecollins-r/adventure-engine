@@ -1,6 +1,6 @@
 {
   "file": "sprites/ida_glove_up.png",
-  "frame_width": 82,
+  "frame_width": 48,
   "frame_height": 94,
   "columns": 1,
   "rows": 1,
@@ -13,7 +13,7 @@
     "hose": [
       [
         [
-          37,
+          23,
           12
         ]
       ]

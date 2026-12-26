@@ -5,7 +5,9 @@
 
 Writes, each mastered for the intro player (one-shots play at 0.9, loops at 0.7; no room volume in between):
     audio/intro_flight.mp3   7 s: light and a bit comic (owner, Dec 26 2026): a putt-putt engine, the putts spacing
-                             out, a small pop as it dies, a soft slide whistle down to the trees (the third scene)
+                             out, a small pop as it dies, a soft slide whistle down to the trees (the third scene);
+                             its first 1.6 s carry the mountains' recorded drone (intro_cruise.mp3) fading out under
+                             low putts, so the plane sounds the same across the dissolve (polish round 7)
     audio/intro_crash.mp3    1.3 s: a leafy rustle and one soft cartoon thunk (no crunch)
     audio/intro_birds.mp3    2.4 s: a flock flushed out of the canopy: wings and alarm calls
     audio/intro_tick.mp3     3 s: the hot engine ticking as it cools, under the jungle bed (the last scene)
@@ -81,7 +83,10 @@ def flight(secs=6.95, sputter=3.4, pop=5.0, dive=5.3):
     while p < pop - 0.12:
         gap = 0.085 if p < sputter else 0.085 + 0.42 * ((p - sputter) / (pop - sputter)) ** 1.3
         lvl = min(1.0, 0.25 + p / 1.6) * (1 - 0.35 * max(0.0, p - sputter) / (pop - sputter))
-        x = putt(150 + 20 * g.random() - 18 * max(0.0, p - sputter))
+        # polish round 7: the first putts low and drone-like (down near the cruise's note), rising to the putt-putt's
+        # own pitch over HANDOFF, so the mountains' engine and this one read as the same plane
+        low = max(0.0, 1 - p / HANDOFF)
+        x = putt(150 + 20 * g.random() - 18 * max(0.0, p - sputter) - 45 * low)
         i = int(p * SR)
         out[i:i + len(x)] += x * lvl * (0.8 + 0.3 * g.random())
         p += gap * (0.9 + 0.2 * g.random())
@@ -95,7 +100,29 @@ def flight(secs=6.95, sputter=3.4, pop=5.0, dive=5.3):
     fq = 1500 * (500 / 1500) ** np.clip((t - d) / (secs - d), 0, 1) * (1 + 0.02 * np.sin(2 * np.pi * 6 * t))
     out += np.sin(2 * np.pi * np.cumsum(fq) / SR) * w * (0.16 - 0.08 * np.clip((t - d) / (secs - d), 0, 1))
     out += sfx.noise(secs, 500, 2000) * w * 0.06                          # a breath of air past the wings
+    # polish round 7 (the Polish Lead: the recorded drone over the mountains jumped to cartoon putts at the dissolve,
+    # a different plane): the cruise's own steady drone carries on under the first HANDOFF seconds and fades out as
+    # the putts fade in (no random draws, so the sounds made after this one are unchanged)
+    dr = drone_tail(HANDOFF)
+    if dr is not None:
+        k = tt(HANDOFF)
+        fade = np.cos(0.5 * np.pi * k / HANDOFF) ** 2
+        putts = np.sqrt(np.mean(out[int(0.8 * SR):int(2.5 * SR)] ** 2)) + 1e-9
+        out[:len(k)] += dr / (np.sqrt(np.mean(dr ** 2)) + 1e-9) * putts * 1.1 * fade
     return sfx.norm(out)
+
+
+HANDOFF = 1.6
+
+
+def drone_tail(secs):
+    """A steady stretch of the mountains' recorded engine (audio/intro_cruise.mp3, its middle), or None."""
+    path = os.path.join(A, 'intro_cruise.mp3')
+    if not os.path.exists(path):
+        return None
+    x = sfx.load(path, 9.0, 9.0 + secs)
+    n = int(secs * SR)
+    return np.pad(x, (0, max(0, n - len(x))))[:n]
 
 
 def crash(secs=1.3):

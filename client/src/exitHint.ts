@@ -41,3 +41,11 @@ export function exitHintPlace(box: Box, label: { w: number; h: number }, hero: F
   const other = box.y < 40 ? above : under;
   return hits(other) ? first : { ...other, y: Math.min(other.y, stageH - label.h - 2) };
 }
+
+/** Does the label (stage px, as exitHintPlace gives it) run into the bottom-right corner where the player writes the
+ *  room's name beside the hint button? Halfmoon polish round 7: the keeper's room stair's "↑ The Watch Room" sat right
+ *  over "The Keeper's Room". The name hides while the label is there, and is back once the label goes. */
+export function exitHintOverName(at: { x: number; y: number }, label: { w: number; h: number },
+  stageW = 960, stageH = 540, xFrom = 0.6, yFrom = 0.86): boolean {
+  return at.x + label.w > stageW * xFrom && at.y + label.h > stageH * yFrom;
+}
