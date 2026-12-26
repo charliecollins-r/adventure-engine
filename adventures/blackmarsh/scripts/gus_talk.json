@@ -557,6 +557,31 @@
       ]
     ]
   },
+  "gus_king": {
+    "file": "sprites/gus_king_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 4,
+    "anchor": [
+      [
+        39,
+        56
+      ],
+      [
+        39,
+        56
+      ],
+      [
+        39,
+        56
+      ],
+      [
+        39,
+        56
+      ]
+    ]
+  },
   "take": {
     "file": "sprites/gus_take_mouth.png",
     "frame_width": 2,
@@ -609,15 +634,41 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 2,
+    "columns": 1,
     "anchor": [
       [
-        38,
-        22
+        32,
+        24
       ],
       [
-        38,
-        22
+        32,
+        25
+      ]
+    ]
+  },
+  "read": {
+    "file": "sprites/gus_read_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        34,
+        26
+      ]
+    ]
+  },
+  "pencil": {
+    "file": "sprites/gus_pencil_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        30,
+        24
       ]
     ]
   },

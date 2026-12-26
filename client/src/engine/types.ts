@@ -1546,8 +1546,11 @@ export interface ParticleEmitter {
    *  view.foreground (dust near the camera). */
   layer?: 'back' | 'front';
   /** drift: "puff" draws each particle as a round puff, solid in the middle and thinning to its edge (smoke, steam,
-   *  spray), on the game grid in a pixel-art game; default "dot" (dust, motes, embers). */
-  shape?: 'dot' | 'puff';
+   *  spray), on the game grid in a pixel-art game; default "dot" (dust, motes, embers).
+   *  flash: "fill" lights the whole `region` (a sky, a window's glass) instead of a round glow: lightning. `size` is
+   *  then how far its light fades in from the region's edges inside the frame (an edge on the frame's border stays lit
+   *  to it); whole game pixels, stepped, in a pixel-art game. */
+  shape?: 'dot' | 'puff' | 'fill';
   /** drift: how big a particle grows by the end of its life, as a multiple of its starting size (smoke spreading as
    *  it rises: 2.6 takes a 10-unit puff to 26). A growing drift is born at its source (the region's edge it travels
    *  away from), so its size follows the distance travelled: small at the fire, big up top. Default 1 (no growth). */

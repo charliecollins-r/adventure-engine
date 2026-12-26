@@ -39,7 +39,11 @@ SHARED = {'keeper_reach': 67, 'keeper_wind': 71, 'keeper_fish': 67, 'keeper_fish
           'keeper_reach_up': 91,             # the hands up at the sash (polish round 4)
           'keeper_reach_in_match': 99,       # the lean in with the lit match (polish round 3), 4 wider each side
           **{f'keeper_reach_{v}': 67 for v in ('kipper', 'scissors', 'hook', 'twine')},
-          **{f'keeper_book_{v}': 67 for v in ('shut', 'open', 'flick', 'snip', 'key')}}
+          **{f'keeper_book_{v}': 67 for v in ('shut', 'open', 'flick', 'snip', 'key')},
+          # the book lowered back onto the watch room's case (polish round 8), the lean's 12 each side
+          'keeper_book_low': 91, 'keeper_book_low_empty': 91,
+          # the deadly pours in the keeper's room (polish round 8)
+          **{f'keeper_pour_{w}{h}': 91 for w in ('lamp', 'stove') for h in ('', '_held')}}
 # heads of their own (frame w, [point per column or None]); profile and three-quarter heads take a mouth 2 wide
 OWN = {
     'keeper_pour': (99, [(55, 23)]),                                  # the can tipped, head turned to the font

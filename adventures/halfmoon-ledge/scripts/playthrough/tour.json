@@ -1174,6 +1174,163 @@
     "clicks": true
   },
   {
+    "name": "can-filled",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "oil_can_spot",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "stairwell",
+        "verb": "move"
+      },
+      {
+        "do": "interact",
+        "obj": "oil_tap",
+        "verb": "use_item",
+        "item": "oil_can"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "line": "A full can"
+    },
+    "clicks": true,
+    "note": "polish round 8 (the reviewer: he walked about 135 units before \"A full can\"): the line comes as the can fills, where he knelt at the tap, turned to us"
+  },
+  {
     "name": "tube-open",
     "effects": [
       {
@@ -5159,10 +5316,10 @@
     "wait": 1200,
     "expect": {
       "line": "stove top",
-      "sprite_set": "pour"
+      "sprite_set": "pour_stove_held"
     },
     "clicks": true,
-    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only)"
+    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only); polish round 8: the can tipped over the stove top (pour_stove_held)"
   },
   {
     "name": "death-flash-point",
@@ -5498,10 +5655,10 @@
     "wait": 1200,
     "expect": {
       "line": "cap off",
-      "sprite_set": "reach"
+      "sprite_set": "pour_lamp_held"
     },
     "clicks": true,
-    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only)"
+    "note": "round 24: the warning shown on him where he stands, facing the thing, for its whole line (it was words only); polish round 8: the full can tipped over the font (pour_lamp_held)"
   },
   {
     "name": "death-topped-up",

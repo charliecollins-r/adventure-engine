@@ -3247,11 +3247,12 @@
   "capture": "on_expect",
   "wait": 1200,
   "expect": {
-   "frames": {
-    "preacher_yard": [
-     0
-    ]
-   },
+   "visible": [
+    "preacher_palm"
+   ],
+   "hidden": [
+    "preacher_yard"
+   ],
    "sprite_set": "palm"
   },
   "clicks": true

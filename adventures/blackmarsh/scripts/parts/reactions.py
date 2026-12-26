@@ -26,11 +26,16 @@ def A(obj_id, frames, fps=4):
     return kit.PLAY_ANIM(obj_id, frames=frames, fps=fps)
 
 
-def GUS(set_name, seconds, facing=None):
-    """His own beat where he stands, a sprite set of his (build_reactions.py); the line is said over it."""
+def GUS(set_name, seconds, facing=None, also=(), instead_of=()):
+    """His own beat where he stands, a sprite set of his (build_reactions.py); the line is said over it. `also`: objects
+    shown for the beat, `instead_of`: the ones they stand in for (Preacher's palm in place of Preacher)."""
     d = {"type": "play_pose", "steps": [{"sprite_set": set_name, "seconds": seconds}]}
     if facing:
         d["facing"] = facing
+    if also:
+        d["also"] = list(also)
+    if instead_of:
+        d["instead_of"] = list(instead_of)
     return d
 
 
@@ -51,7 +56,7 @@ CO_WAND = [4, 5, 4, 5, 4]                   # the wand up and tapped
 CO_MOUTH = [9, 10, 10, 9]                   # a hand to his mouth: a cough, a look away
 PREACHER_BEARD = [7, 8, 8, 8, 7]            # a hand to his beard, looking Gus over
 PREACHER_AWAY = [3, 3, 3, 3]
-PREACHER_HOLD = [0] * 9                    # both hands hooked in the wire, held still (his idle drifts)                # his head turned off toward the camera's pole
+                # his head turned off toward the camera's pole
 KROLL_FOLD = [5, 6, 7, 7, 7, 6, 5]          # the baton across his chest
 KROLL_TURN = [12, 13, 13, 12]               # his head round to Gus, the glasses catching the light
 DUNLEAVY_PHONE = [10, 11, 12, 13, 14, 15]   # the phone up, looked at, and down
@@ -63,7 +68,9 @@ TWITCH = [1, 0, 1, 0, 1, 0]                 # a creature's own second frame, fas
 IDLE = {
     "chow_tank_r": [0, 1, 0, 1, 2, 3, 4, 3, 2, 0, 1, 5, 6, 5, 6],
     "chow_ruiz_r": [0, 0, 0, 3, 0, 3, 0, 0, 0, 3],
-    "chow_shoes": [0, 1, 2, 5, 6, 9, 10],
+    # the ladle waved like a conductor's baton between servings, as the serving line's Look says (polish round 6: it
+    # showed only on his reaction frames)
+    "chow_shoes": [0, 3, 4, 3, 4, 1, 2, 5, 3, 4, 3, 6, 9, 10],
     "chow_guard": [0, 1, 2, 3, 6, 7, 8, 11, 12, 13, 14],
     "preacher": [0, 1, 2, 4, 5, 6, 9, 10, 11, 12],
     "shower_kroll": [0, 1, 2, 3, 4, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19],
@@ -91,7 +98,8 @@ REACT = {
     **{(c, "use_item", "stamp_book"): [A("chow_guard", CO_MOUTH)] for c in ("chow_guard", "metal_detector")},
     # his palm held on the wire while Preacher's hands stay hooked in it on the other side (polish round 5: Gus's
     # waist-high reach was over before Preacher's hand came up, and that hand went to his beard, off the fence)
-    ("preacher_yard", "hand"): [GUS("palm", 3.0, "right"), A("preacher_yard", PREACHER_HOLD, 3)],
+    # his palm to the wire and Preacher's lifted to meet it (build_hands.py: polish round 6)
+    ("preacher_yard", "hand"): [GUS("palm", 3.0, "right", also=["preacher_palm"], instead_of=["preacher_yard"])],
     ("preacher_yard", "use_item", "steel_mirror"): [A("preacher_yard", PREACHER_AWAY, 3)],
     **{("preacher_yard", "use_item", x): [A("preacher_yard", PREACHER_AWAY, 3)] for x in ("hacksaw_blade", "penlight", "wrapped_blade")},
     **{("preacher_yard", "use_item", x): [A("preacher_yard", PREACHER_BEARD, 3)]
@@ -180,7 +188,7 @@ def react_pass(adventure, voices):
     sets = adventure["character"]["sprite_sets"]
     for name, dirs, extra in (("scratch", ["down"], {"loop": False}), ("reach", ["right"], {}),
                               # the oatmeal eaten at the slot, the spork to his lips (build_reactions.py: polish round 4)
-                              ("eat", ["down"], {}),
+                              ("eat", ["down"], {}), ("read", ["down"], {}), ("pencil", ["down"], {"loop": False}),
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
                               # hands up, held under the card where he is caught standing (build_caught.py: polish round 4)
                               ("surrender", ["down"], {"loop": False}),
@@ -188,8 +196,6 @@ def react_pass(adventure, voices):
                               # the spork bent on an edge, in his hand (build_deeds.py: polish round 4)
                               ("take_spork", ["right"], {"loop": False}),
                               ("take_up", ["up"], {"loop": False}),
-                              # his left fist up on the wall he shares with D-13 (build_knock.py: polish round 3)
-                              ("knock_left", ["up"], {"loop": False}),
                               # the Lights Out warning: up on his toes under the cage, the hand up (build_reactions.py)
                               ("reach_up", ["up"], {"loop": False}),
                               # the Lights Out death: the same reach, then a hop that puts the spork in the cage (round 30)

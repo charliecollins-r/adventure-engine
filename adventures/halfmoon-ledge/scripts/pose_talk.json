@@ -386,6 +386,84 @@
       ]
     ]
   },
+  "keeper_book_low": {
+    "file": "sprites/keeper_book_low_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        52,
+        22
+      ]
+    ]
+  },
+  "keeper_book_low_empty": {
+    "file": "sprites/keeper_book_low_empty_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        52,
+        22
+      ]
+    ]
+  },
+  "keeper_pour_lamp": {
+    "file": "sprites/keeper_pour_lamp_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
+  "keeper_pour_lamp_held": {
+    "file": "sprites/keeper_pour_lamp_held_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
+  "keeper_pour_stove": {
+    "file": "sprites/keeper_pour_stove_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
+  "keeper_pour_stove_held": {
+    "file": "sprites/keeper_pour_stove_held_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        22
+      ]
+    ]
+  },
   "keeper_pour": {
     "file": "sprites/keeper_pour_mouth.png",
     "frame_width": 2,

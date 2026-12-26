@@ -8,11 +8,12 @@ Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit her
      (sprites/intro_bus.png) to the wall, where a gate clangs shut far off. So the ending rhymes with the opening:
      he arrives on that causeway at night and leaves past the same tower at dawn. The camera pushes in from the
      whole marsh to about 1.6x on the causeway's end (`camera`), so the bus grows into the frame as the light finds it.
-  2. The cell door's window from inside, at night: the door slams (a shake), a guard walks away down the tier.
+  2. The cell door's window from inside, at night: the door slams (a shake), a guard walks away down the tier, and
+     the line on why he's here.
   3. The cell as the game starts, Gus lying on the bunk where the opening finds him, then a cut into play.
 
 The platform narrator (owner, Dec 19 2026: 20-30 s, a few lines of back story so nobody goes in cold) reads five dry
-lines over it: the place over the marsh, who is on the bus as the door slams, why he's there and Danny's letters
+lines over it: the place over the marsh, who is on the bus, why he's there over the shut door and Danny's letters
 over the cell (round 21, Dec 20 2026: cut from about 35 s to 30 by the gaps between the takes, not the takes). Each is a caption wired to its clip
 (audio/voice/intro_narr_0N.mp3, or a take by exact text in voices.json) until the narrator records them. The marsh
 cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell.
@@ -55,6 +56,7 @@ PUSH_X = round(min(BUS_TO - 480, 480 * (1 - 1 / PUSH)), 1)
 PUSH_Y = round(ROAD_Y - 360 - 20, 1)  # a little above the road: the wall and the tower over the bus
 DOOR_HOLD = 1.2                      # the shut door's beat, between the bus's last line and the cell (keeps the opening near 30 s)
 GAP = 0.1                            # silence between two takes (the player adds 0.3 s after each clip)
+SLAM_BEAT = 0.6                      # the slam heard alone before the door's line
 
 
 def NARR(clip, text, **kw):
@@ -107,7 +109,7 @@ def scenes(landing_sprites=(), landing_lights=()):
                    "seconds": round(BUS_STOP + 2.5, 1)},
         # the place as the bus comes on and reaches the wall, then who is on it (the independent panel's round 25: "On
         # the bus" was said over the door window, a shot later), over the held push on the bus at the gate
-        "lines": [{**NL[0], "pause": 0.2}, {**NL[1], "pause": GAP}, {**NL[2], "pause": GAP}],
+        "lines": [{**NL[0], "pause": GAP}, {**NL[1], "pause": GAP}, {**NL[2], "pause": GAP}],
         "hold": round(BUS_STOP + 1.4, 1), "tail": 0.1, "transition": "cut",   # a hard cut on the slam
     }
     door = {
@@ -124,7 +126,10 @@ def scenes(landing_sprites=(), landing_lights=()):
             {"x": 0.507, "y": 0.155, "radius": 0.07, "color": [255, 214, 140], "alpha": 0.35, "pulse_speed": 0.9,
              "pulse_amount": 0.3},
         ]},
-        # no line: the slam and the guard's steps going off down the tier, a beat on the shut door (round 25)
+        # the slam and the guard's steps going off down the tier, then why he's here over the shut door (polish round 6:
+        # the opening ran 33.1 s against the 30 s bar; the line moved here from the cell, after a beat for the slam,
+        # instead of waiting out the door's hold in silence: no word cut, no take changed)
+        "lines": [{**NL[3], "pause": SLAM_BEAT}],
         "hold": DOOR_HOLD,
         "fade_in": 0.05, "tail": 0.1,
         # the door's wired window dissolves into the cell it opens off
@@ -134,9 +139,9 @@ def scenes(landing_sprites=(), landing_lights=()):
         "background": "backgrounds/cell_day.webp",
         "sprites": list(landing_sprites),
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
-        # why he's here, and Danny's letters, over the bunk the game opens on
-        "lines": [{**NL[3], "pause": 0.05}, {**NL[4], "pause": GAP}],
-        "fade_in": 0.3, "tail": 0.15, "transition": "cut",
+        # Danny's letters, over the bunk the game opens on
+        "lines": [{**NL[4], "pause": 0.05}],
+        "fade_in": 0.1, "tail": 0.15, "transition": "cut",
     }
     return [marsh, door, cell]
 
