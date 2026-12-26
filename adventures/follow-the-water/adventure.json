@@ -21828,10 +21828,6 @@
                       "object": "launch"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "audio/engine.mp3"
-                    },
-                    {
                       "type": "move_object",
                       "object": "launch",
                       "path": [
@@ -22925,10 +22921,6 @@
                       "seconds": 3.6,
                       "hide_at_end": true,
                       "fade_out": 0.6
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/engine.mp3"
                     }
                   ]
                 },

@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water's launch comes in without its motor sound
+
+The owner heard a five-second engine grind and asked for it gone ("the intro part is fine"). It was `audio/engine.mp3`, the boat's 5.9 s motor, played as the launch runs in at the finale (`LAUNCH_IN`) and again under the boatman's call. Both sounds are removed from `build_adventure.py`, the file is deleted and `make_audio.py` no longer makes it; the launch's bow wave, wake and the boatman's line are unchanged. The opening's sounds are untouched.
+
+---
+
 ## Dec 26 2026: Follow the Water, polish round 8 fixes
 
 The independent Polish Lead scored Follow the Water 9.5 (bar 9.6). Every finding fixed and filmed on the dev server with real clicks, at 1920x1080 and on a phone held sideways (844x390). No Gemini, no ElevenLabs ($0), no voiced line reworded; Nell's dotted outline left as the owner chose.

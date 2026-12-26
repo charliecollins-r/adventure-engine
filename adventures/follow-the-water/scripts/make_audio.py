@@ -179,7 +179,7 @@ def howler(secs, at=12.0):
 
 # the effects, each where it happens
 for name, x, lufs in [('chop', chop(), -19), ('fire_catch', catch(), -20), ('boil', boil(), -21), ('splash', splash(), -21),
-                      ('monkey', chatter(), -20), ('engine', engine(), -21), ('horn', horn(), -18),
+                      ('monkey', chatter(), -20), ('horn', horn(), -18),
                       ('smoke_hiss', smoke_hiss(), -21)]:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
 
