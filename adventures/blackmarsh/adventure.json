@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "99",
-        "label": "pictures made in Gemini (39 by an agent)"
+        "n": "101",
+        "label": "pictures made in Gemini (41 by an agent)"
       },
       {
         "n": "9",
@@ -47,7 +47,7 @@
       },
       {
         "n": "657",
-        "label": "of 830 different lines voiced (1,727 of 1,982 counting repeats)"
+        "label": "of 830 different lines voiced (1,729 of 1,984 counting repeats)"
       },
       {
         "n": "11",
@@ -68,6 +68,7 @@
       "pose_fit": {
         "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
         "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
+        "gus_bunk_knock": "lying on the bunk knocking on the wall above it (polish round 6): shorter by design, anchored on the bunk like gus_lie_back",
         "gus_saw": "kneeling at the grille with the blade: shorter by design",
         "gus_kneel_talk": "kneeling at the bowl: shorter by design",
         "gus_kneel_bail": "kneeling at the bowl: shorter by design",
@@ -82,8 +83,8 @@
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
-          "count": 6,
-          "why": "Gus lying on the bunk, up on his elbow and swinging off it (gus_lie_back, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
+          "count": 7,
+          "why": "Gus lying on the bunk, knocking on the wall from it, up on his elbow and swinging off it (gus_lie_back, gus_bunk_knock, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
         },
         "exits-answer-different-verbs": {
           "count": 2,
@@ -10028,7 +10029,7 @@
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 0.2
+            "pause": 0.1
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
@@ -10103,6 +10104,13 @@
             }
           ]
         },
+        "lines": [
+          {
+            "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+            "voice": "audio/voice/intro_narr_04.mp3",
+            "pause": 0.6
+          }
+        ],
         "hold": 1.2,
         "fade_in": 0.05,
         "tail": 0.1,
@@ -10314,17 +10322,12 @@
         },
         "lines": [
           {
-            "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
-            "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.05
-          },
-          {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
             "voice": "audio/voice/intro_narr_05.mp3",
-            "pause": 0.1
+            "pause": 0.05
           }
         ],
-        "fade_in": 0.3,
+        "fade_in": 0.1,
         "tail": 0.15,
         "transition": "cut"
       }
@@ -10549,10 +10552,53 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 2,
+          "columns": 1,
           "anchor": [
-            [38, 22],
-            [38, 22]
+            [32, 24],
+            [32, 25]
+          ]
+        }
+      },
+      "read": {
+        "file": "sprites/gus_read.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_read_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [34, 26]
+          ]
+        }
+      },
+      "pencil": {
+        "file": "sprites/gus_pencil.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_pencil_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [30, 24]
           ]
         }
       },
@@ -10651,18 +10697,6 @@
       },
       "take_up": {
         "file": "sprites/gus_take_up.png",
-        "frame_width": 81,
-        "frame_height": 151,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 2,
-        "directions": [
-          "up"
-        ],
-        "loop": false
-      },
-      "knock_left": {
-        "file": "sprites/gus_knock_left.png",
         "frame_width": 81,
         "frame_height": 151,
         "columns": 2,
@@ -11104,6 +11138,7 @@
         "gus_bunk_swing",
         "gus_bunk_push",
         "gus_bunk_rise",
+        "gus_bunk_knock",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -12259,6 +12294,7 @@
         "gus_bunk_swing",
         "gus_bunk_push",
         "gus_bunk_rise",
+        "gus_bunk_knock",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -12697,6 +12733,7 @@
         "treeline",
         "yard_camera",
         "preacher_yard",
+        "preacher_palm",
         "yard_drain",
         "dandelion",
         "basketball",
@@ -12861,6 +12898,40 @@
           ],
           "seconds": 0,
           "facing": "right"
+        }
+      ],
+      "particles": [
+        {
+          "kind": "drift",
+          "region": [
+            [66, 360],
+            [78, 360],
+            [122, 220],
+            [22, 220]
+          ],
+          "count": 8,
+          "angle": -100,
+          "spread": 12,
+          "speed": 16,
+          "sway": 5,
+          "period": [3, 5],
+          "size": [4, 6],
+          "grow": 2.2,
+          "opacity": 0.75,
+          "shape": "puff",
+          "layer": "front",
+          "color": [
+            214,
+            214,
+            218
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bribed",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -30836,10 +30907,6 @@
                                   "type": "set_state",
                                   "object": "tray",
                                   "state": "eaten"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "tray"
                                 }
                               ],
                               "at_frame": 1
@@ -30852,7 +30919,13 @@
                               "steps": [
                                 {
                                   "sprite_set": "eat",
-                                  "seconds": 1.0
+                                  "seconds": 1.0,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "tray"
+                                    }
+                                  ]
                                 },
                                 {
                                   "sprite_set": "eat",
@@ -30935,10 +31008,6 @@
                                   "type": "set_state",
                                   "object": "tray",
                                   "state": "eaten"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "tray"
                                 }
                               ],
                               "at_frame": 1
@@ -30951,7 +31020,13 @@
                               "steps": [
                                 {
                                   "sprite_set": "eat",
-                                  "seconds": 1.0
+                                  "seconds": 1.0,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "tray"
+                                    }
+                                  ]
                                 },
                                 {
                                   "sprite_set": "eat",
@@ -50329,6 +50404,17 @@
                                                                   "after_voice": true,
                                                                   "effects": [
                                                                     {
+                                                                      "type": "play_pose",
+                                                                      "facing": "down",
+                                                                      "ends_with_line": true,
+                                                                      "steps": [
+                                                                        {
+                                                                          "sprite_set": "read",
+                                                                          "seconds": 5.1
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
                                                                       "type": "message",
                                                                       "text": "I read it twice. Three lines. Two years and one night.",
                                                                       "voice": "audio/voice/r11_14.mp3"
@@ -50363,6 +50449,17 @@
                                                                         {
                                                                           "label": "Nothing more.",
                                                                           "then": [
+                                                                            {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
                                                                             {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
@@ -50412,6 +50509,17 @@
                                                         {
                                                           "label": "Nothing more.",
                                                           "then": [
+                                                            {
+                                                              "type": "play_pose",
+                                                              "facing": "down",
+                                                              "ends_with_line": true,
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "pencil",
+                                                                  "seconds": 2.4
+                                                                }
+                                                              ]
+                                                            },
                                                             {
                                                               "type": "message",
                                                               "text": "I tuck the pencil behind my ear.",
@@ -50464,6 +50572,17 @@
                                                   "wait": 0.4,
                                                   "after_voice": true,
                                                   "effects": [
+                                                    {
+                                                      "type": "play_pose",
+                                                      "facing": "down",
+                                                      "ends_with_line": true,
+                                                      "steps": [
+                                                        {
+                                                          "sprite_set": "read",
+                                                          "seconds": 5.1
+                                                        }
+                                                      ]
+                                                    },
                                                     {
                                                       "type": "message",
                                                       "text": "I read it twice. Three lines. Two years and one night.",
@@ -50563,6 +50682,17 @@
                                                                           "label": "Nothing more.",
                                                                           "then": [
                                                                             {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
+                                                                            {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
                                                                               "voice": "audio/voice/r11_13.mp3"
@@ -50606,6 +50736,17 @@
                                                         {
                                                           "label": "Nothing more.",
                                                           "then": [
+                                                            {
+                                                              "type": "play_pose",
+                                                              "facing": "down",
+                                                              "ends_with_line": true,
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "pencil",
+                                                                  "seconds": 2.4
+                                                                }
+                                                              ]
+                                                            },
                                                             {
                                                               "type": "message",
                                                               "text": "I tuck the pencil behind my ear.",
@@ -50655,6 +50796,17 @@
                                         {
                                           "label": "Nothing more.",
                                           "then": [
+                                            {
+                                              "type": "play_pose",
+                                              "facing": "down",
+                                              "ends_with_line": true,
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "pencil",
+                                                  "seconds": 2.4
+                                                }
+                                              ]
+                                            },
                                             {
                                               "type": "message",
                                               "text": "I tuck the pencil behind my ear.",
@@ -50897,6 +51049,17 @@
                                                                   "after_voice": true,
                                                                   "effects": [
                                                                     {
+                                                                      "type": "play_pose",
+                                                                      "facing": "down",
+                                                                      "ends_with_line": true,
+                                                                      "steps": [
+                                                                        {
+                                                                          "sprite_set": "read",
+                                                                          "seconds": 5.1
+                                                                        }
+                                                                      ]
+                                                                    },
+                                                                    {
                                                                       "type": "message",
                                                                       "text": "I read it twice. Three lines. Two years and one night.",
                                                                       "voice": "audio/voice/r11_14.mp3"
@@ -50931,6 +51094,17 @@
                                                                         {
                                                                           "label": "Nothing more.",
                                                                           "then": [
+                                                                            {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
                                                                             {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
@@ -50980,6 +51154,17 @@
                                                         {
                                                           "label": "Nothing more.",
                                                           "then": [
+                                                            {
+                                                              "type": "play_pose",
+                                                              "facing": "down",
+                                                              "ends_with_line": true,
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "pencil",
+                                                                  "seconds": 2.4
+                                                                }
+                                                              ]
+                                                            },
                                                             {
                                                               "type": "message",
                                                               "text": "I tuck the pencil behind my ear.",
@@ -51125,6 +51310,17 @@
                                           "after_voice": true,
                                           "effects": [
                                             {
+                                              "type": "play_pose",
+                                              "facing": "down",
+                                              "ends_with_line": true,
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "read",
+                                                  "seconds": 5.1
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "type": "message",
                                               "text": "I read it twice. Three lines. Two years and one night.",
                                               "voice": "audio/voice/r11_14.mp3"
@@ -51193,6 +51389,17 @@
                                                                         {
                                                                           "label": "Nothing more.",
                                                                           "then": [
+                                                                            {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
                                                                             {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
@@ -51330,6 +51537,17 @@
                                                   "label": "Nothing more.",
                                                   "then": [
                                                     {
+                                                      "type": "play_pose",
+                                                      "facing": "down",
+                                                      "ends_with_line": true,
+                                                      "steps": [
+                                                        {
+                                                          "sprite_set": "pencil",
+                                                          "seconds": 2.4
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
                                                       "type": "message",
                                                       "text": "I tuck the pencil behind my ear.",
                                                       "voice": "audio/voice/r11_13.mp3"
@@ -51378,6 +51596,17 @@
                                 {
                                   "label": "Nothing more.",
                                   "then": [
+                                    {
+                                      "type": "play_pose",
+                                      "facing": "down",
+                                      "ends_with_line": true,
+                                      "steps": [
+                                        {
+                                          "sprite_set": "pencil",
+                                          "seconds": 2.4
+                                        }
+                                      ]
+                                    },
                                     {
                                       "type": "message",
                                       "text": "I tuck the pencil behind my ear.",
@@ -51430,6 +51659,17 @@
                           "wait": 0.4,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_pose",
+                              "facing": "down",
+                              "ends_with_line": true,
+                              "steps": [
+                                {
+                                  "sprite_set": "read",
+                                  "seconds": 5.1
+                                }
+                              ]
+                            },
                             {
                               "type": "message",
                               "text": "I read it twice. Three lines. Two years and one night.",
@@ -51563,6 +51803,17 @@
                                                                           "label": "Nothing more.",
                                                                           "then": [
                                                                             {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
+                                                                            {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
                                                                               "voice": "audio/voice/r11_13.mp3"
@@ -51606,6 +51857,17 @@
                                                         {
                                                           "label": "Nothing more.",
                                                           "then": [
+                                                            {
+                                                              "type": "play_pose",
+                                                              "facing": "down",
+                                                              "ends_with_line": true,
+                                                              "steps": [
+                                                                {
+                                                                  "sprite_set": "pencil",
+                                                                  "seconds": 2.4
+                                                                }
+                                                              ]
+                                                            },
                                                             {
                                                               "type": "message",
                                                               "text": "I tuck the pencil behind my ear.",
@@ -51840,6 +52102,17 @@
                                                                           "label": "Nothing more.",
                                                                           "then": [
                                                                             {
+                                                                              "type": "play_pose",
+                                                                              "facing": "down",
+                                                                              "ends_with_line": true,
+                                                                              "steps": [
+                                                                                {
+                                                                                  "sprite_set": "pencil",
+                                                                                  "seconds": 2.4
+                                                                                }
+                                                                              ]
+                                                                            },
+                                                                            {
                                                                               "type": "message",
                                                                               "text": "I tuck the pencil behind my ear.",
                                                                               "voice": "audio/voice/r11_13.mp3"
@@ -51976,6 +52249,17 @@
                                                   "label": "Nothing more.",
                                                   "then": [
                                                     {
+                                                      "type": "play_pose",
+                                                      "facing": "down",
+                                                      "ends_with_line": true,
+                                                      "steps": [
+                                                        {
+                                                          "sprite_set": "pencil",
+                                                          "seconds": 2.4
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
                                                       "type": "message",
                                                       "text": "I tuck the pencil behind my ear.",
                                                       "voice": "audio/voice/r11_13.mp3"
@@ -52019,6 +52303,17 @@
                                 {
                                   "label": "Nothing more.",
                                   "then": [
+                                    {
+                                      "type": "play_pose",
+                                      "facing": "down",
+                                      "ends_with_line": true,
+                                      "steps": [
+                                        {
+                                          "sprite_set": "pencil",
+                                          "seconds": 2.4
+                                        }
+                                      ]
+                                    },
                                     {
                                       "type": "message",
                                       "text": "I tuck the pencil behind my ear.",
@@ -57602,6 +57897,10 @@
           "verb": "hand",
           "when": [
             {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            },
+            {
               "type": "flag_is",
               "flag": "met_preacher",
               "value": "true"
@@ -57609,35 +57908,160 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "facing": "up",
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
               "steps": [
                 {
-                  "sprite_set": "knock_left",
-                  "seconds": 0.5
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
                 },
                 {
-                  "sprite_set": "knock_left",
+                  "object": "gus_bunk_knock",
                   "seconds": 0.35,
-                  "sound": "pipe_knock",
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "knocked",
-                      "value": "true"
-                    }
-                  ]
+                  "sound": "pipe_knock"
                 },
                 {
-                  "sprite_set": "knock_left",
-                  "seconds": 0.45,
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
                   "sound": "pipe_knock"
                 }
               ],
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
+                  "voice": "audio/voice/c_left_wall_1.mp3"
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            }
+          ],
+          "then": [
+            {
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
+              "steps": [
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.35,
+                  "sound": "pipe_knock"
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
+                  "sound": "pipe_knock"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Use the phone, son. Bail your bowl.\"",
+                      "speaker": "Preacher",
+                      "voice": "audio/voice/wall_knock.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
+              "steps": [
+                {
+                  "object": "gus_bunk_rise",
+                  "seconds": 0.35
+                },
+                {
+                  "object": "gus_bunk_push",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_sit_edge",
+                  "seconds": 1.2
+                },
+                {
+                  "object": "gus_bunk_swing",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_bunk_elbow",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.35,
+                  "sound": "pipe_knock"
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
+                  "sound": "pipe_knock"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
                 },
                 {
                   "type": "message",
@@ -57653,47 +58077,66 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "facing": "up",
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
               "steps": [
                 {
-                  "sprite_set": "knock_left",
-                  "seconds": 0.5
+                  "object": "gus_bunk_rise",
+                  "seconds": 0.35
                 },
                 {
-                  "sprite_set": "knock_left",
+                  "object": "gus_bunk_push",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_sit_edge",
+                  "seconds": 1.2
+                },
+                {
+                  "object": "gus_bunk_swing",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_bunk_elbow",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
                   "seconds": 0.35,
-                  "sound": "pipe_knock",
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "knocked",
-                      "value": "true"
-                    }
-                  ]
+                  "sound": "pipe_knock"
                 },
                 {
-                  "sprite_set": "knock_left",
-                  "seconds": 0.45,
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
                   "sound": "pipe_knock"
                 }
               ],
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
-                }
-              ]
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.6,
-              "effects": [
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
+                },
                 {
-                  "type": "message",
-                  "text": "\"Use the phone, son. Bail your bowl.\"",
-                  "speaker": "Preacher",
-                  "voice": "audio/voice/wall_knock.mp3"
+                  "type": "delay_then",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Use the phone, son. Bail your bowl.\"",
+                      "speaker": "Preacher",
+                      "voice": "audio/voice/wall_knock.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -57734,9 +58177,9 @@
         }
       ],
       "walk_to": {
-        "x": 408,
-        "y": 556,
-        "facing": "up"
+        "x": 350,
+        "y": 660,
+        "facing": "down"
       },
       "fallbacks": {
         "use_item": [
@@ -59415,12 +59858,12 @@
                         [491, 150],
                         [497, 372]
                       ],
-                      "seconds": 0.7,
+                      "seconds": 1.2,
                       "hide_at_end": true
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 0.7,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "hide_object",
@@ -59692,12 +60135,12 @@
                         [491, 150],
                         [497, 372]
                       ],
-                      "seconds": 0.7,
+                      "seconds": 1.2,
                       "hide_at_end": true
                     },
                     {
                       "type": "delay_then",
-                      "seconds": 0.7,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "hide_object",
@@ -59881,23 +60324,13 @@
                   "seconds": 3.0
                 }
               ],
-              "facing": "right"
-            },
-            {
-              "type": "play_animation",
-              "object": "preacher_yard",
-              "frames": [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
+              "facing": "right",
+              "also": [
+                "preacher_palm"
               ],
-              "fps": 3
+              "instead_of": [
+                "preacher_yard"
+              ]
             },
             {
               "type": "message",
@@ -60540,7 +60973,7 @@
         }
       ],
       "walk_to": {
-        "x": 770,
+        "x": 732,
         "y": 608,
         "facing": "right"
       },
@@ -60612,6 +61045,36 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "preacher_palm",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 851,
+        "y": 586.7
+      },
+      "size": {
+        "width": 82,
+        "height": 288
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/preacher_palm.png",
+        "frame_width": 41,
+        "frame_height": 108,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
       }
     },
     {
@@ -63568,6 +64031,11 @@
                                               "after_voice": true,
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
                                                   "lock_input": true,
@@ -63595,6 +64063,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -63721,6 +64194,11 @@
                                               "after_voice": true,
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
                                                   "lock_input": true,
@@ -63744,6 +64222,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -63850,6 +64333,11 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
                                                   "lock_input": true,
@@ -63873,6 +64361,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -63967,6 +64460,11 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
                                                   "lock_input": true,
@@ -63990,6 +64488,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64271,6 +64774,11 @@
                                               "after_voice": true,
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
                                                   "lock_input": true,
@@ -64298,6 +64806,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64424,6 +64937,11 @@
                                               "after_voice": true,
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
                                                   "lock_input": true,
@@ -64447,6 +64965,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64553,6 +65076,11 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
                                                   "lock_input": true,
@@ -64576,6 +65104,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64670,6 +65203,11 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "true"
+                                                },
+                                                {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
                                                   "lock_input": true,
@@ -64693,6 +65231,11 @@
                                               "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "marsh_turned",
+                                                  "value": "false"
+                                                },
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -68473,7 +69016,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "edge_ok": [
+          "left",
+          "right"
+        ]
       },
       "visible_when": [
         {
@@ -70577,8 +71124,8 @@
         }
       ],
       "walk_to": {
-        "x": 640,
-        "y": 660,
+        "x": 690,
+        "y": 596,
         "facing": "right"
       },
       "sprite": {
@@ -73224,8 +73771,8 @@
         }
       ],
       "walk_to": {
-        "x": 640,
-        "y": 660,
+        "x": 690,
+        "y": 596,
         "facing": "right"
       },
       "sprite": {
@@ -73454,12 +74001,35 @@
         "file": "sprites/gus_king.png",
         "frame_width": 82,
         "frame_height": 125,
-        "columns": 3,
+        "columns": 4,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/gus_king_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [39, 56],
+            [39, 56],
+            [39, 56],
+            [39, 56]
+          ]
+        },
         "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "marsh_turned",
+                "value": "true"
+              }
+            ],
+            "frame": 3
+          },
           {
             "when": [
               {
@@ -74211,6 +74781,36 @@
         "file": "sprites/gus_bunk_rise.png",
         "frame_width": 58,
         "frame_height": 119,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_bunk_knock",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 241.0,
+        "y": 538.7
+      },
+      "size": {
+        "width": 218,
+        "height": 176
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_bunk_knock.png",
+        "frame_width": 109,
+        "frame_height": 66,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -78077,9 +78677,16 @@
         },
         "sequence": [
           0,
+          3,
+          4,
+          3,
+          4,
           1,
           2,
           5,
+          3,
+          4,
+          3,
           6,
           9,
           10
@@ -78114,8 +78721,8 @@
         "y": 512
       },
       "size": {
-        "width": 138,
-        "height": 280
+        "width": 152,
+        "height": 308
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -79391,8 +79998,8 @@
       ],
       "sprite": {
         "file": "sprites/chow_guard.png",
-        "frame_width": 78,
-        "frame_height": 105,
+        "frame_width": 86,
+        "frame_height": 116,
         "columns": 15,
         "rows": 1,
         "frame_rate": 1.5,
@@ -79405,21 +80012,21 @@
           "shapes": 3,
           "columns": 15,
           "anchor": [
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [31, 19],
-            [31, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19],
-            [41, 19]
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [33, 21],
+            [33, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21],
+            [44, 21]
           ]
         },
         "sequence": [
@@ -79437,7 +80044,7 @@
         ]
       },
       "shadow": {
-        "width": 44,
+        "width": 48,
         "height": 9,
         "opacity": 0.45,
         "offset_y": -2

@@ -76,7 +76,7 @@ HOOK_LINE = M("I thread the hook up through the mesh, snag the knot, and work it
 _HOOK_CLIP = os.path.splitext(os.path.basename(VOICES.get(HOOK_LINE["text"], "")))[0]
 _FLOPS_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_HOOK_CLIP, "flops") if _HOOK_CLIP else None
 SOCK_TO_HAND = [(491, 150), (497, 372)]   # through the mesh's gap, down the line, to his raised fist (the thread's foot)
-SOCK_FALL = 0.7
+SOCK_FALL = 1.2   # polish round 6: at 0.7 s it read as a jump from the roof to his hand; slow enough to see it come down the line
 
 
 def hook_the_sock():
@@ -137,6 +137,7 @@ def yard_preacher_dlg(prompt):
         CH("Nice day.", [M("\"Every day's a nice day you're still breathing, son.\"", speaker="Preacher")]),
     ])
 # 30 units left of where he stood (panel polish round 1: the item strip's tiles sat on his shoulder and arm)
+PALM_SPOT = (732, 608, "right")   # his palm's flat face one wire's width from Preacher's (polish round 6; was (770, 608))
 add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 851, 586.7, 150, 400, [
     I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
     I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),
@@ -154,7 +155,13 @@ add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 851, 586.7,
     I("use_item", M("\"Birdie drew that from the county records. Left. Always left.\"", speaker="Preacher"), item="tunnel_map"),
     I("use_item", M("\"Those are for a scared man. I'm past scared.\"", speaker="Preacher"), item="stamp_book"),
 ], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5, **mouth("preacher", "Preacher")),
-   walk_to=(770, 608, "right")))   # at the right fence, side-on to him, his open palm at Preacher's hooked hands (polish round 5; was (805, 640), his reach past Preacher's waist, his body over Preacher's)
+   walk_to=PALM_SPOT))
+# Polish round 6 (his reach still lay over Preacher's body, the hand curled, and Preacher's fingers stayed hooked): at
+# the corner post, side-on, his flat palm on the wire at the height of Preacher's hands, a hand's width clear of him,
+# and Preacher's own palm lifted onto the wire to meet it (build_hands.py preacher_palm), shown in his place for the
+# beat (parts/reactions.py: the palm pose's `also` and `instead_of`)
+add(obj("preacher_palm", "", "", 851, 586.7, 82, 288, [], visible=False, color=PERSON,
+        sprite=sp("preacher_palm", 41, 108, 1, 0, 2.0, pass_through=True)))
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
     I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),
@@ -195,8 +202,16 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)", walk_to=(int(BALL_SPOT[0]), int(BALL_SPOT[1]), "right")))   # where the crouch puts his hands on it: one walk there (panel polish round 1: a walk to BALL_BACK, then a 70-unit sidestep, the tray's shuffle again); he steps back to BALL_BACK after
 
+# Dunleavy's smoke once he is paid to look away (polish round 6: "smoking slow" with no smoke): a thin wisp of small
+# grey puffs rising off the cigarette at his lips (build_props.py draws its ember)
+# (in front of him: it rises off the lit end, left of his face, and drifts up past his brow; the cigarette's tip is
+# about (72, 352) at his lips. The region is the wisp's whole path, a wedge from the tip widening upward: a drift fades
+# out at its region's edges, so a box round the tip alone shows nothing)
+DUN_SMOKE = {"kind": "drift", "region": [[66, 360], [78, 360], [122, 220], [22, 220]], "count": 8, "angle": -100, "spread": 12,
+             "speed": 16, "sway": 5, "period": [3, 5], "size": [4, 6], "grow": 2.2, "opacity": 0.75, "shape": "puff",
+             "layer": "front", "color": [214, 214, 218], "when": [F("bribed")]}
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
-    ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
+    ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "preacher_palm", "yard_drain",
      "dandelion", "basketball", "yard_ball_floor", "yard_ball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "gus_hook_sock", "drone_flyin", "yard_drone"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [SOUND("padlock_snap"), DELAY(0.6, [SOUND("lighter")]), DELAY(1.6, [M("\"Twenty minutes. I smoke slow.\"", speaker="Dunleavy")])],
                  [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")]),
@@ -207,6 +222,7 @@ V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
                   SHOW("yard_drone"), MOVE_OBJ("yard_drone", DRONE_GLIMPSE, 6.5, facing="left", hide_at_end=True, fade_out=0.8),
                   M("A buzz past the wire, like a wasp the size of a dinner plate. Gone behind the pines before the tower turns.", sfx="drone_buzz"),
                   M("\"Hear that? Patient boy.\"", speaker="Preacher")])])])],
+    particles=[DUN_SMOKE],
     hints=[
     H("Fresh air. Preacher's in the next cage; talk to him. And watch that camera."),
     H("No one outside knows to look for you yet. Get word to Preacher first.", [NF("order_sent")], nudge="Your signal has no one to see it yet."),

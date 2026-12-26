@@ -230,6 +230,7 @@ FIST = ["..kkkkkkk..",
         ".kssssssdk.",
         "..kssssdk.."]                            # the back of his closed right fist, knuckles up (11 x 7)
 FIST_INK = {"k": (40, 34, 40), "H": (222, 166, 132), "s": (201, 140, 107), "d": (160, 108, 82)}   # the arm's own skin
+FRONT = 3            # gus_king's frame facing us (his spoken lines; the mouth: build_gus_talk.py POSES)
 HAND_ROWS = 17       # the open hand on the take sheet's raised arm: its top rows, cleared for the fist
 WRIST_X = 58         # the wrist's middle column there
 
@@ -240,7 +241,8 @@ def draw(cell, pattern, ink, x0, y0):
                 cell[y0 + y, x0 + x] = (*ink[ch], 255)
 
 def king_frames():
-    """Gus from behind in the water: arms down, the king at his head in his fist, the king held high. Returns the cells
+    """Gus from behind in the water: arms down, the king at his head in his fist, the king held high; then facing us,
+    arms down (FRONT, for his spoken lines). Returns the cells
     (all one size, his body's middle on the cell's middle column, the surface LINE + 1 rows above the bottom)."""
     model = v2(V2.format('model'))[4]
     take = v2(V2.format('take'))
@@ -261,7 +263,15 @@ def king_frames():
     draw(c, KING, KING_INK, fx - kw // 2, fy + lifted - kh + KING_FOOT + 1)
     B.paste(c, at_head, 0, lifted)
     at_head = c
-    figs = [model, at_head, high]
+    # facing us for his spoken lines after the drone's (polish round 6: Ground Rule 27, the hero talks on screen; the
+    # owner's back-turned close stays: the card and the drone line keep his back): his own standing frame facing us
+    # (sprites/gus_idle.png, the first frame of the row facing down), cut at the knee like the rest
+    idle = np.asarray(Image.open('sprites/gus_idle.png').convert('RGBA'))
+    ifh = idle.shape[0] // 3
+    front = idle[:ifh, :68]                           # frames 68 wide (build_gus.py)
+    ys, xs = np.nonzero(front[..., 3])
+    front = front[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    figs = [model, at_head, high, front]
     # line them up on his head (its left edge, the rows of his crown: the raised arm is right of it)
     lefts = []
     for f in figs:
@@ -368,7 +378,7 @@ if __name__ == '__main__':
     Image.fromarray(np.concatenate(wade, axis=1), 'RGBA').save('sprites/gus_wade_in.png')
     print(f'gus_wade_in: frame {fw}x{fh}, {len(wade)} columns, from {wpos(SHORE)} to {wpos(WADE_TO)}')
     king = king_frames()
-    for f in king:
+    for f in king[:FRONT]:      # the number patch is on his back: not on the frame facing us
         stencil(f, 60)
     KW, KH = king[0].shape[1], king[0].shape[0]
     Image.fromarray(np.concatenate(king, axis=1), 'RGBA').save('sprites/gus_king.png')
@@ -388,7 +398,7 @@ if __name__ == '__main__':
     # two cards (the panel's round 12): arms down for a player who left the king behind, the king held high (as the
     # ending leaves him) for one who carried it out; since Dec 24 2026 his back to us, as the ending stages him;
     # layered as the game draws them (round 30): the light behind him, then Gus and the drone graded as the marsh grades them
-    for frame, name in ((king[0], 'ending_marsh_card'), (king[-1], 'ending_marsh_card_king')):
+    for frame, name in ((king[0], 'ending_marsh_card'), (king[2], 'ending_marsh_card_king')):
         card = marsh.copy()
         big = np.repeat(np.repeat(cone, 4, 0), 4, 1)
         blend(card, big, int(round(cone_at[0] * 2 - big.shape[1] / 2)), int(round(cone_at[1] * 1.5)) - big.shape[0])

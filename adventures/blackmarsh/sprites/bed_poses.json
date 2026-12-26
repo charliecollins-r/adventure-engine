@@ -58,5 +58,15 @@
       656.0
     ],
     "columns": 1
+  },
+  "gus_bunk_knock": {
+    "file": "sprites/gus_bunk_knock.png",
+    "frame_width": 109,
+    "frame_height": 66,
+    "anchor": [
+      241.0,
+      538.7
+    ],
+    "columns": 1
   }
 }

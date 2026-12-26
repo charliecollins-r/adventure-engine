@@ -8,6 +8,28 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Blackmarsh, polish round 6 fixes
+
+The independent Polish Lead's round 6 (9.1, bar 9.6), every finding filmed on the dev server after the fix, with real clicks where the moment is a click (`tools/playthrough/tour.cjs` `clicks`):
+
+- **The shower mirror**: Gus no longer floats 104 px up the tiles for the reach. The painted mirror moved 14 game rows down the wall (`build_backgrounds.py` `MOVES`, the tiles behind it re-tiled from each column's own period; `sprites/mirror_gone.png` the wall without it, from the same script), so he reaches it on his foot row, and the hop (`build_reactions.py` `JAB_DIP`) keeps his toes near the floor.
+- **Tank stands through a half-rise** (`chow_tank_rise.png`, `build_props.py`; `tank_rising`/`tank_standing` in `parts/chow_hall.py`), and his seated shins hide while he stands, his standing legs showing instead.
+- **The fence**: one flat palm on the wire at Preacher's palm height (`gus_palm.png`, the take with the new sheet's flat palm on its wrist), Preacher's own hand drawn up flat on his side (`preacher_palm.png`, played with the pose's `also`/`instead_of`), and Gus a step back at (732, 608) so the two figures don't overlap.
+- **The knock** lands on the wall the words name: he lies down on the bunk and knocks on the left wall shared with D-13 above the mattress, a fist from the first frame (`gus_bunk_knock.png`, one Gemini edit of the lying picture, `scripts/prompts/gus_v2_bunk_knock.txt`, first try; the old painting's wall cells the moved arm left uncovered taken off by `build_bed_poses.py` `drop_wall()`); `build_knock.py` and its mirrored take-up are gone. The voiced line is unchanged.
+- **One frame for each deed** (one Gemini sheet, six figures facing us, `scripts/prompts/gus_v2_deeds6.txt`, first try; new `build_hands.py`): eating (the bowl and the spork at his lips, then the bite), reading the letter twice (paper in both hands) and the pencil behind his ear, each held as long as its line (`HELD()` in `parts/cell.py`, rounded to 0.1 s).
+- **The tray** leaves with the first bite, not while his arms are still out at the slot.
+- **Lights Out**: the spork reaches the light's cage and a spark flies at the touch (`cage_spark.png`, drawn in code).
+- **Dunleavy smokes**: a one-pixel ember on the cigarette (`build_props.py` `ember()`) and a thin wisp of grey puffs in front of him while he's paid to look away (`parts/yard.py` `DUN_SMOKE`; a drift fades at its region's edges, so the region is the wisp's whole path).
+- **Shoes waves the ladle** in his idle loop, as the serving line's Look says (`parts/reactions.py` `IDLE["chow_shoes"]`).
+- **The detector CO** is read 10% larger (116 game px against Gus's 126; `build_props.py` `STAFF`, his mouth points re-measured).
+- **Ruiz** is talked to from the near end of his table, (690, 596), not mid-hall (`AT_RUIZ`).
+- **The marsh**: Gus keeps his back to us for the drone line, the king held up to its camera, then turns to us for his own last lines with his mouth moving (`gus_king.png` frame 3, his standing frame cut at the knee, `build_marsh.py` `FRONT`; `marsh_turned` in `parts/chase.py` `in_turn`), and the card's picture keeps the owner's close: his back to us, the king high.
+- **The opening** runs 31.2 s (was 33.1; the bar is 30 plus 2 for the page): the line on why he's here is said over the shut door after the slam, instead of a silent hold there and the line over the cell (`parts/intro.py`). No word cut, no take changed. It still lands on the day cell, as play does.
+- **The sock** comes down the line over 1.2 s (was 0.7, which read as a jump; `SOCK_FALL`).
+- **Tools**: `build_backgrounds.py` `pixelate()` applies a room's `MOVES` (and writes their after sprite) only for the room's own painting (`moves=True`); `build_floors.py` reads the showers' layout picture through it, and the move run on that picture stalled `make.py check` for over half an hour (now about 6 s).
+
+Not changed: the soft-lock proof is now stale (Tank's flags and the knock from the bunk change the logic); no proof was run in this round, by the brief. Gemini: 2 calls, $0.134 ($3.05 for Blackmarsh in all, `scripts/prompts/pictures.json`). ElevenLabs: none.
+
 ## Dec 26 2026: the README cut to about 1,000 words
 
 The owner: the README was "such a scroll with buried play buttons" (about 6,800 words); cut it to about 1,000 without losing its quality, keep the trailers and the big-impact parts (playing together), and give the method (the agent's foundation, the panel reviews, the human rounds) its own section. The new README is the pitch, ▶ Play in your browser and the desktop app's status in the first screen, the main trailer and the hero collage, one table of the eight adventures (tagline, play time, the panel's newest average linked to its round), Play together, How it was made (three steps and the panel chart), Build your own (the builder trailer, the folder, one JSON interaction, the agent and by-hand ways, the guides), Run it, a footer of links and the license: about 1,090 words of prose, license and table included.

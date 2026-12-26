@@ -17,8 +17,6 @@ resampled), only what no sheet has (and Ruiz's look up, from one picture):
   Food Fight's card (the independent panel's round 25: the card came with no blow shown), drawn on a frame PAD_R wider;
 - `sprites/gus_scratch.png`: Gus's own chin scratch (the idle sheet's front frames 10-11) as a sprite set, for a beat of
   hesitation ("I am not touching Tank");
-- `sprites/gus_eat.png`: the chin frame with the spork's white bowl at his lips, then lowered (polish round 4), the
-  styrofoam bowl in his other hand (round 5), for the oatmeal eaten at the slot;
 - `sprites/gus_reach.png`: Gus side-on with a hand out (the food-slot pose's frame, the slot's latch taken out of his
   hand), a sprite set for a hand to the yard fence or held out to someone,.
 
@@ -643,54 +641,6 @@ def gus_crouch_dark():
     return int(grey.sum())
 
 
-# the oatmeal eaten (polish round 4: he ate it standing idle): the chin frame's hand with the spork's white bowl at his
-# lips, then lowered to his fist under his chin (a bite, a scoop), outlined in his own outline where it meets the air
-EAT_UP = [(40, 23, "w"), (41, 23, "w"), (42, 23, "w"), (41, 24, "d"), (42, 25, "w"), (43, 26, "w")]
-EAT_DOWN = [(41, 29, "w"), (42, 29, "w"), (43, 29, "w"), (42, 30, "d"), (44, 30, "w"), (45, 31, "w")]
-
-
-# ...and the styrofoam bowl in his other hand (polish round 5: he ate with nothing to eat from): a squat white bowl
-# with the oatmeal's beige top, held in the hand hanging at his side, his fingers under it
-BOWL = ["  ooooooooooo  ",
-        " obbbbbbbbbbbo ",
-        " oobbbbbbbbboo ",
-        " owwwwwwwwwwso ",
-        "  owwwwwwwwso  ",
-        "  owwwwwwwwso  ",
-        "   owwwwwwso   ",
-        "    oooooooo   "]
-BOWL_AT = (51, 72)          # the bowl's top-left on the chin frame (his free hand at x 55-59, rows 70-80: the fingers under it)
-BOWL_INK = {"b": (196, 170, 120), "w": (236, 234, 226), "s": (186, 184, 176)}
-
-
-def bowl_in_hand(frame):
-    f = frame.copy()
-    al = f[..., 3] > 0
-    ink = f[al][np.argsort(f[al][:, :3].astype(int).sum(1))[0]].copy()
-    x0, y0 = BOWL_AT
-    for dy, row in enumerate(BOWL):
-        for dx, c in enumerate(row):
-            if c == " ":
-                continue
-            f[y0 + dy, x0 + dx] = ink if c == "o" else (*BOWL_INK[c], 255)
-    return f
-
-
-def spork_at(frame, pts):
-    f = frame.copy()
-    al = f[..., 3] > 0
-    ink = f[al][np.argsort(f[al][:, :3].astype(int).sum(1))[0]].copy()
-    m = np.zeros(al.shape, bool)
-    for x, y, c in pts:
-        f[y, x] = (236, 234, 226, 255) if c == "w" else (170, 168, 160, 255)
-        m[y, x] = True
-    ring = np.zeros_like(m)
-    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        ring |= np.roll(np.roll(m, dy, 0), dx, 1)
-    f[ring & ~m & ~al] = ink
-    return f
-
-
 def gus_sets():
     idle = np.array(Image.open("sprites/gus_idle.png").convert("RGBA"))
     meta = json.load(open("sprites/gus_idle.json")) if os.path.exists("sprites/gus_idle.json") else {}
@@ -701,8 +651,6 @@ def gus_sets():
     chin = max(cols, key=lambda c: int(((c[..., 3] > 0) != (cols[0][..., 3] > 0)).sum()))   # the hand at his chin
     front = [cols[0], chin]
     S.save_sheet(front, "sprites/gus_scratch.png", frame_rate=2, scale=2.0, loop=False)
-    S.save_sheet([bowl_in_hand(spork_at(chin, EAT_UP)), bowl_in_hand(spork_at(chin, EAT_DOWN))], "sprites/gus_eat.png",
-                 frame_rate=2, scale=2.0)
     slot = np.array(Image.open("sprites/gus_slot.png").convert("RGBA"))
     S.save_sheet([open_hand(slot)], "sprites/gus_reach.png", frame_rate=0, scale=2.0)
 

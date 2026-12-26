@@ -137,7 +137,9 @@ def check_grid(rgb, room, ref):
         f'match the rooms\' pixels. Re-prompt it with the room attached: "{LOW[0]} x {LOW[1]} game pixels, each a clean '
         f'square block; match the attached room\'s pixel size exactly". Never resample it or add a grid override.')
 
-def pixelate(rgb, room=None):
+def pixelate(rgb, room=None, moves=False):
+    """moves: apply the room's MOVES and write their after sprite (the room's own painting only: build_floors.py and
+    build_props.py read layout pictures through this, which must not move or overwrite anything)."""
     if room in PERIOD:   # square cells: the period read down the picture (across, the wide flat wall misleads it)
         step = period(rgb.astype(float).mean(2), 0, *PERIOD[room])
         sx, sy, ox, oy = grid_of(rgb, step=step)
@@ -157,7 +159,7 @@ def pixelate(rgb, room=None):
         for x0, y0, x1, y1 in ERASE[room]:
             a[y0:y1, x0:x1] = a[y0:y1, x0 - 1:x0]
         img = Image.fromarray(a)
-    for box, dy in MOVES.get(room, []):
+    for box, dy in (MOVES.get(room, []) if moves else []):
         a = move_down(a, box, dy)
         img = Image.fromarray(a)
         patch, moved = AFTER.pop(id(a))
@@ -187,7 +189,7 @@ if __name__ == '__main__':
     for raw in sorted(glob.glob('backgrounds/raw/*_raw.webp')):
         name = os.path.basename(raw)[:-len('_raw.webp')]
         check_grid(np.asarray(Image.open(raw).convert('RGB')), name, ref)
-        pixelate(np.asarray(Image.open(raw).convert('RGB')), name).save(f'backgrounds/{name}.webp', lossless=True)
+        pixelate(np.asarray(Image.open(raw).convert('RGB')), name, moves=True).save(f'backgrounds/{name}.webp', lossless=True)
         print('wrote', f'backgrounds/{name}.webp')
     # the pipe chase before the penlight: the lit tunnel at about a ninth of its light (same grid, same pixels)
     lit = np.asarray(Image.open('backgrounds/chase.webp').convert('RGB')).astype(float)

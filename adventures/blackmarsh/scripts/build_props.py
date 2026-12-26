@@ -147,6 +147,26 @@ def dunleavy_frames():
         frames.append((f[ys.min():ys.max() + 1, xs.min():xs.max() + 1], (sl[0].start + ys.min(), sl[1].start + xs.min())))
     return a, frames
 
+# the lit end of his cigarette (polish round 6: "smoking slow" with no ember or smoke): one orange game pixel at the
+# tip of the cigarette's white (the leftmost near-white cell by his mouth or hand) on the smoking frames; the smoke
+# itself is the yard's particles (parts/yard.py DUN_SMOKE)
+EMBER = (232, 112, 44, 255)
+EMBER_BOX = (8, 64, 21, 81)      # (x0, y0, x1, y1) in his frame: the cigarette's cells at his lips or in his hand
+
+
+def ember(cell):
+    c = cell.copy()
+    x0, y0, x1, y1 = EMBER_BOX
+    box = c[y0:y1, x0:x1]
+    white = (box[..., 3] > 0) & (box[..., :3].min(-1) > 190)
+    ys, xs = np.nonzero(white)
+    if len(xs):
+        k = xs.argmin()
+        x, y = x0 + xs[k], y0 + ys[k]
+        c[y, x - 1 if c[y, x - 1, 3] == 0 else x] = EMBER
+    return c
+
+
 def dunleavy():
     a, raw = dunleavy_frames()
     frames = [np.ascontiguousarray(shrink(f, a, 1 / DUN_STEP, at)[:, ::-1]) for f, at in raw]   # face away from the yard
@@ -168,7 +188,7 @@ def dunleavy():
         cell[him & lattice & ~front, :3] = mesh                # the chain-link in front of him
         cell[him & front, :3] = bg[gy0:gy1, gx0:gx1][him & front]   # the gate's frame and rails in front of him
         sheet.append(cell)
-    save(np.concatenate([sheet[i] for i in DUN_LOOP], axis=1), 'dunleavy_smoke')
+    save(np.concatenate([ember(sheet[i]) if i < 3 else sheet[i] for i in DUN_LOOP], axis=1), 'dunleavy_smoke')
     print(f'dunleavy_smoke: frame {W}x{H}, {len(DUN_LOOP)} columns, position ({(gx0 + gx1) / 2 * UX}, {gy1 * UY:.1f}), scale 2.0')
 
 # ── Step 27: the yard camera ──
@@ -562,7 +582,9 @@ STAFF = {   # name: (row, full height in game px, feet bottom-centre in game px,
     # the food pans' back edge (game row 134) hides his legs: everything from the pans down is in front of him, and the
     # sneeze guard's top rail crosses his chest (view.foreground in build_adventure.py), so he stands behind the counter
     'shoes': (0, 100, (300, 188), 134, [0, 0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 3]),
-    'guard': (1, 105, (382, 192), None, [0, 0, 0, 0, 1, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]),
+    # the CO read 10% larger (polish round 6: at 105 he stood a head under Gus on the same foot row in Beep Beep and
+    # read as a smaller-scale sprite, not a shorter man; 116 is a man a little shorter than Gus's 126)
+    'guard': (1, 116, (382, 192), None, [0, 0, 0, 0, 1, 1, 0, 0, 0, 2, 2, 0, 0, 3, 3]),
 }
 def staff_frames():
     a, mask = keyed('sprites/raw/chow_staff_raw.webp')

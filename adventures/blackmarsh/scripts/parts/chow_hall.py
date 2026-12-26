@@ -217,8 +217,10 @@ def ruiz_choices():
         CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
     ]
 
-# in front of his table, side-on to him, clear of the CO at the detector (the floor nearest Ruiz put Gus over him)
-AT_RUIZ = (640, 660, "right")   # his figure spans x 583-697, left of the CO (705-823)
+# at the near end of his table, side-on to him, on the floor's right edge (the floor nearest Ruiz put Gus over him;
+# polish round 6: from (640, 660) he held the conversation from mid-hall, about 250 units off): a row in front of
+# the CO at the detector, who stands behind him, and clear of the table's stools
+AT_RUIZ = (690, 596, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
@@ -289,8 +291,8 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff": he
     # edges out of the pipe's mouth on his knees (gus_emerge: the dark inside the pipe swallowing what is still in it),
     # gets up, walks along the mud flat (gus_marsh_walk) and wades in to the knee (gus_wade_in), then stands with his
-    # back to us looking out at the drone and the tower for his closing lines (gus_king), and raises the king. His back
-    # is turned, so no mouth moves (the owner's word over Ground Rule 27 for this scene: metadata.lint in setting.py).
+    # back to us looking out at the drone and the tower (gus_king), and raises the king to its camera. He turns to us for
+    # his own lines after it, his mouth moving (polish round 6, Ground Rule 27: chase.py in_turn), and back before the card.
     add(obj("gus_emerge", "Gus", "Me, crawling out of the pipe.", *marsh_at(((MARSH_ART.EMERGE_BOX[0] + MARSH_ART.EMERGE_BOX[2]) / 2, MARSH_ART.EMERGE_BOX[3])), 228, 368, [], color=PERSON,
             sprite=sp("gus_emerge", 114, 138, 8, EMERGE_FPS, loop=False, pass_through=True, sequence=EMERGE_SEQ)))
     add(obj("gus_marsh_walk", "Gus", "Me, out of the pipe.", *marsh_at(MARSH_ART.WALK_FROM), 136, 344, [], color=PERSON, visible=False,
@@ -300,8 +302,9 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # his back to us, knee-deep: arms down, the king in his fist at his head (king_up, on "hold it up"), the king held
     # high against the sky (king_high, a beat later); build_marsh.py king_frames
     add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", *marsh_at(MARSH_ART.WADE_TO), 164, 333, [], color=PERSON, visible=False,
-            sprite=sp("gus_king", 82, 125, 3, 0, pass_through=True,
-                      frame_when=[{"when": [F("king_high")], "frame": 2}, {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
+            sprite=sp("gus_king", 82, 125, 4, 0, pass_through=True, **gus_talk("gus_king"),
+                      frame_when=[{"when": [F("marsh_turned")], "frame": 3}, {"when": [F("king_high")], "frame": 2},
+                                  {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
     add(obj("marsh_drone", "Drone", "The drone.", *MARSH_ART.DRONE_AT, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to
