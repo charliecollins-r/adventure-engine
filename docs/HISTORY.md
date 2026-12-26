@@ -21,6 +21,50 @@ The independent Polish Lead scored Follow the Water 9.55 (bar 9.6). Every findin
 
 ---
 
+## Dec 26 2026: Blackmarsh, polish round 7 fixes
+
+The Polish Lead's round 7 (9.3 against a 9.6 bar) found eight things. Each fix was filmed with real clicks in the dev server and read at 200%. No new pictures and no new takes: $0 spent (Blackmarsh's total stays $3.054). No voiced line was reworded.
+
+- **The marsh's turn to camera holds the king up** (`build_marsh.py`). The frame where he turned to us had his arms down and no king. `gus_king` is now seven frames: the back three as before, then front and front-with-king, then three-quarter and three-quarter-with-king. `raise_near_arm()` pastes the back view's raised fist, mirrored, onto his own front and three-quarter drawings, and `with_king()` puts the bread king in it. The turn plays through the three-quarter frame each way (`parts/chase.py` `TURN`/`TURN_BACK`, 0.2 s), and he turns back before the card. Frames 0-3 and both card pictures are byte-identical.
+- **Lights Out is a hop, not a float** (`build_reactions.py`). `gus_reach_jab` is five frames at 4 fps: up on his toes, a deeper crouch (`JAB_DIP` 5), two frames in the air with his shins tucked up behind him (`JAB_TUCK`), then the crouch again as he lands. The spark still lands on the third frame.
+- **Ruiz's talk spot** (`parts/chow_hall.py`, `parts/setting.py`). (770, 600) is on the first stool, which the floor cuts out (rule 16), so he stands on the floor's edge beside it at (698, 600). The talk stopped about 150 units short because of the 60-unit `talk_range`; Ruiz and his legs now take `talk_range` 12, so a Talk walks him all the way. His hotspot was never off-canvas: it is a sprite object with bottom-centre position, and its box spans 826-954.
+- **The shower mirror lands in his hand** (`parts/showers.py`, `build_deeds.py`). The line starts with the reach. The turns are timed from marks in the take (`audio/voice/marks.json`: "A quarter turn", "another", "drops", measured from its silences). On "drops" his fist comes down with the mirror in it (`gus_take_mirror`, take_up's two frames with the steel plate in the lowered fist). The words are unchanged.
+- **Dunleavy's cigarette** (`build_props.py`). The ember sits at the tip of a 3-pixel white stick out from his lips or fingers (`STICK`, `STICK_LEN`).
+- **The palms meet at the fence** (`build_hands.py`, `parts/yard.py`). Preacher's hand is an open palm with the fingers spread, in lighter skin inks, level with the middle of Gus's palm (`PALM_AT` (0, 37)). Gus stands 4 units nearer (`PALM_SPOT` 736), so the two touch on the wire.
+- **Writing the letter** (`build_hands.py`, `parts/cell.py`). "Danny. You were nineteen…" is said over `gus_write`: the pencil stub on the sheet, his lines growing. The letter becomes his as the line ends, and he reads it over with his writing on it (`gus_read_letter`). Both have his talking mouth (`build_gus_talk.py`).
+- **The chase music on a small speaker** (`make_audio.py`). The take is lifted harder before the loop is cut: `low_shelf` 400 Hz -24 dB and `bell` 1.5 kHz +10 dB. It now reads 5.5 dB under through the 200 Hz high-pass (was 9). No new recording.
+- **The opening's lit day cell after "Four in the morning"** is left as it is. The cell scene is the game's first room exactly as play starts (`landing_sprites`/`landing_lights`, so the cut into play changes nothing), and the game starts in the morning. A night version would change at the cut into play, the jump the hand-off exists to avoid. The door window before it is already night.
+- **The tour's `win-marsh` stop** runs on the running clock (`wait_for` `sprite:gus_king`), not `capture: "on_expect"`. The stepped clock raced the closing lines, which wait on the real audio.
+
+---
+## Dec 26 2026: The Wreck of the Marguerite, polish round 7 fixes
+
+The independent Polish Lead scored the Marguerite 9.4 (bar 9.6). Every finding fixed and filmed on the dev server with real clicks (no `on_expect` for a touch, a reach or an arrival). No Gemini, no ElevenLabs ($0), no voiced line reworded.
+
+- **The seahorse touch afloat** (cabin 14): she lay in the lower bunk with the blanket's painted hem over her chest and her legs across the post. Afloat she now glides to an afloat stand spot over the mattress's edge, her glove at the seahorse's side (`float_at()`, `FLOAT_HAND`, `SEAHORSE_GLOVE`: `advkit.anchors.reach_spot` from the float set's measured hand, as `grab_at` does on her feet); booted she keeps her old spot (`TWO_SPOTS`). The seahorse sits a little higher on the post (652, 452).
+- **The cuttlefish reach afloat** (music salon): she ended tucked under the keyboard, her glove about 170 px short of him. She now floats level with the keys, glove at his side (`CUTTLE_GLOVE`); the salon's float polygon reaches in front of the keyboard's treble end (`build_floors.py`, (400, 562) → (340, 536)), re-proved.
+- **The wireless room's hose**: on both arrivals it came out over the open lid's top edge, and from the bridge it hung as a taut diagonal. Its afloat via is now low at the hatch's near lip, (196, 678), and the line rests along the boards (`HOSE_IN_VIA['wireless']`).
+- **The purser's office arrival**: the hose arced across the ledger. Three low afloat vias carry it round under the desk (`HOSE_IN_VIA['purser']`).
+- **The stair hall's doubled loop** (afloat at the porthole): the line went from the rim to the floor and back up beside itself. Shared tether code (`engine/tetherPath.ts` `directIndex`, used by `TetherLine.tsx`): a resting line whose fixed point lies within 120 units of her clip, with the rest dipping at least 60 below both only to climb back, is drawn as one short sag from that point. The boiler ledge's ladder line, which goes on up to her, keeps its points (tested).
+- **The bow's J at the sand bend**: two shared fixes. A resting corner no longer runs past the point the line rises to (`restPastTarget`). No Catmull-Rom handle is longer than half its stretch, so a short lift stretch beside a long one can't loop (`tetherPath`'s `handle()`).
+- **The music salon's hook over her back**: the last stretch's Bézier handles never rise above the higher of its two ends.
+- **The conger touch** (engine room, booted): a kneel at the pipe's mouth on the floor (`TENANT(touch='kneel')`, `KNEEL_TOUCH`, `kneel_touch_props()`: a `tenant_eel_kneel` prop on the `ida_kneel` sheet, `kneel_to()` generalized).
+- **The ledger's glide back**: the reach holds through her line (`LEDGER_HOLD` 7.6 s, filmed; 7.1 let her drift back as the caption faded), with `replay_speed: 1`.
+- **The stair hall from the dining saloon**: she arrives facing left, the way she swims in (`at.facing`), with no flip.
+- Six new tour stops, played by clicks and filmed: `cabin14-seahorse-afloat-film`, `music-cuttlefish-afloat-film`, `engine-eel-kneel-film`, `wireless-from-bridge`, `purser-arrival`, `stair-from-dining-film`.
+
+## Dec 26 2026: The Light at Halfmoon Ledge, polish round 9 leftovers
+
+The Polish Lead's round 9 scored Halfmoon 9.6, ready at the 9.6 bar, with five small leftovers. All five done in the generator (`scripts/build_adventure.py`), plus one presentation-only engine option for the flames; no new picture, no Gemini, no ElevenLabs, no voiced line reworded, no puzzle changed (no new proof).
+
+- **The lamp room's lightning** lights the glass only: `LAMP_GLAZING` is now built from `LAMP_PANES`, each column of glass between the mullions (traced off the painting: x 32-50, 154-168, 284-294, 664-674, 790-804, 906-926) from the roof's beam to the rail, as one comb-shaped polygon whose panes hang from a spine with no width, so one emitter lights them together. The lens, its lantern and open lantern door, the brass lamp, the mullions and the door stay dark; the fade at the panes' edges is 12 units (was 40 over the one band). Seen in a forced flash: the difference image lights the panes alone.
+- **The gallery's flash** runs down to the horizon (`GALLERY_SKY`'s foot y 332 → 362, x 404-960).
+- **The wake**: a 0.3 s rise between doze_woken and the walk out, his stoop off the seat (`doze_rise`: `keeper_kneel_fill_r` frame 0, hands on his knees, at `RISE`), the chair shown again behind him on that step (it was hidden for the whole pose and came back with him already upright).
+- **"A full can"** is said with the can held level in his fists toward the tap (`TOLD('pour_stove_held', ...)`, held for the line, his mouth on it); it was said with empty hands.
+- **Flames** in stepped solid colours (`FLAME`): three puff emitters, a deep orange rim, an orange body and a pale yellow core, for the three blazes, Flash Point's flare and Topped Up's; they were one or two translucent colours whose overlapping puffs read as bokeh at 200%. Opacity 1 alone didn't do it (a drift fades over its life, at its region's edges and at a puff's rim), so a drift emitter takes a new `solid: true` (engine `particles.ts`, `ParticleCanvas.tsx`; types.ts, ADVENTURE_SCHEMA, `tools/schema-keys.json`, a Vitest case): full opacity out to its rim through the middle of its life, no fades.
+- Docs: `scripts/README.md`, ADVENTURE_SCHEMA (the `solid` row; the `shape: "fill"` row described the lamp room as two seeded emitters), TECHNICAL_DEEP_DIVE, CLAUDE.md, the agent guide's First-Try Checklist.
+- Checks: `make.py check --strict`, the validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, `route-check.mjs` (wins, 26), `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win (53 steps, 0 errors), the full tour, `intro.cjs`.
+
 ## Dec 26 2026: Follow the Water's launch comes in without its motor sound
 
 The owner heard a five-second engine grind and asked for it gone ("the intro part is fine"). It was `audio/engine.mp3`, the boat's 5.9 s motor, played as the launch runs in at the finale (`LAUNCH_IN`) and again under the boatman's call. Both sounds are removed from `build_adventure.py`, the file is deleted and `make_audio.py` no longer makes it; the launch's bow wave, wake and the boatman's line are unchanged. The opening's sounds are untouched.

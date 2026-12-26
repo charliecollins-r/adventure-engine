@@ -483,6 +483,18 @@ def _hand(name, frame=0):
 GRAB_HAND = {'grab_high': _hand('ida_grab_high'), 'grab_float': _hand('ida_grab_float', 1)}
 
 
+# the float set's outstretched glove from her feet's point (facing right), as GRAB_HAND's: a tenant touched afloat
+# (TENANT touch=True) plays its reaction where she floats, so her spot puts this glove beside it
+FLOAT_HAND = _hand('ida_float')
+SEAHORSE_GLOVE = (628, 430)     # beside the seahorse (tenant_seahorse at 652,452: its tail on the mattress edge)
+CUTTLE_GLOVE = (306, 368)       # at the cuttlefish's right (tenant_cuttlefish on the keys at 270,380)
+
+
+def float_at(glove, facing='right'):
+    from advkit import anchors
+    return anchors.reach_spot(glove, FLOAT_HAND, facing)
+
+
 def grab_at(grab, sset, facing='right'):
     """Where she stands (or floats) so the grab set's hand lands on `grab` (960x720), facing `facing`."""
     from advkit import anchors
@@ -1686,7 +1698,9 @@ dining_objs = [
     exit_obj('dining_to_galley', 'Galley door', 'A heavy door, open on the galley.', (780, 110, 165, 400),
              (750, 560, 'right'), [VIEW('galley', at=(280, 500))], "The galley door, hanging open."),
     exit_obj('dining_to_staircase', 'Stair hall', 'Back to the stair hall.', (10, 70, 95, 410),
-             (210, 520, 'left'), [VIEW('staircase', at=(780, 650))], "Back to the stair hall."),
+             # polish round 7 (she walked in from the right facing left, then flipped to the room's default right
+             # with no turn): she arrives facing the way she walked in
+             (210, 520, 'left'), [VIEW('staircase', at={'x': 780, 'y': 650, 'facing': 'left'})], "Back to the stair hall."),
 ]
 
 # ── the galley: the lard, the biscuit tins, the hatch down ──────────────────────────────────────────────────────
@@ -1794,7 +1808,11 @@ LEDGER_PAGE = (330, 392)                     # the ledger's right-hand page, the
 LEDGER_REACH = grab_at((LEDGER_PAGE[0], LEDGER_PAGE[1] - 22), 'grab_float', 'left')
 # and she holds the reach, the page in her glove, for her line (7.2 s, ida_3ca90e7a) less the glide in: drifting back
 # at once she rested with her glove on the desk's front corner while the line still played
-LEDGER_HOLD = 6.6
+# polish round 7 (after the glide back her outstretched swim arm still rested at the desk's edge with the line on
+# screen: a caption stays half a second past its voice, and a replayed pose ran at twice the speed): held to the
+# caption's end (7.2 - 0.6 + 0.5, and half a second spare: filmed, 7.1 let her drift back as it faded), and never
+# hurried on a second try
+LEDGER_HOLD = 7.6
 TWO_SPOTS_LEDGER_FLOAT = (482, 560)          # her afloat spot (TWO_SPOTS['ledger']; on the water's edge as traced)
 purser_objs = [
     obj('ledger', 'Ledger', "The purser's ledger, open on the desk.", 200, 344, 170, 103, [
@@ -1808,7 +1826,7 @@ purser_objs = [
         I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')],
                       [{'type': 'traverse', 'path': [list(LEDGER_REACH)], 'seconds': 0.6, 'sprite_set': 'swim',
                         'facing': 'left',
-                        'then': [{'type': 'play_pose', 'facing': 'left',
+                        'then': [{'type': 'play_pose', 'facing': 'left', 'replay_speed': 1,
                                   'steps': [{'sprite_set': 'grab_float', 'seconds': LEDGER_HOLD, 'at_frame': 3,
                                              'effects': PAGE_TAKEN}],
                                   'then': [{'type': 'traverse', 'path': [list(TWO_SPOTS_LEDGER_FLOAT)],
@@ -2505,7 +2523,14 @@ HOSE_IN_VIA = {
     'music': [(110, 560), (300, 662)],         # off the doorway's foot, in front of the piano's legs
     # polish round 6: afloat she rests high above the sets (FLOAT_AT); out of the hole the hose climbs the left wall,
     # clear of the desk's face, and over to her back
-    'wireless': [{'at': [150, 470], 'when': [AFLOAT]}],
+    # polish round 7 (that point was the open lid's top edge: on both arrivals the hose came out over the lid and, from
+    # the bridge, ran taut through the water to the floor): out over the hole's near lip at its left corner, low on
+    # the floor by the lid's foot, then along the boards (rest) until it rises to her
+    'wireless': [{'at': [196, 678], 'when': [AFLOAT]}],
+    # polish round 7 (afloat arriving, the hose arced from her back down across the ledger's open pages): from the
+    # arch's foot behind the waste basket, along the boards in front of the desk's leg and the inkwell, and up past
+    # the desk's right-hand pedestal, clear of the book
+    'purser': [{'at': p, 'when': [AFLOAT]} for p in ([180, 622], [345, 632], [446, 602])],
 }
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float')
@@ -2987,6 +3012,13 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
                        'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}]}],
                       [*REACTS(id, spr, 'hand'), *SFX(sound)]), SAY(hand)] if reach else
                   [IF([AFLOAT], [*REACTS(id, spr, 'hand'), *SFX(sound)],
+                      # polish round 7 (the conger peeks from a pipe at floor level and her glove went out at
+                      # shoulder height over it): touch='kneel' kneels, the kneel's hand held out at the pipe's mouth
+                      # (KNEEL_TOUCH: her kneel sheet as a pose prop, placed by kneel_touch_props)
+                      [{'type': 'play_pose', 'steps': [
+                          {'object': f'{id}_kneel', 'seconds': 0.6},
+                          {'object': f'{id}_kneel', 'seconds': 1.6, 'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}],
+                        'replay_speed': 1}] if touch == 'kneel' else
                       [{'type': 'play_pose', 'facing': stand[2], 'steps': [
                           {'sprite_set': 'grab_high', 'seconds': 0.4},
                           {'sprite_set': 'grab_high', 'seconds': 1.6, 'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}],
@@ -3056,8 +3088,10 @@ TENANTS = [
            "He ducks into his pipe before I'm halfway there. I'd do the same.",
            # round 14 (the `reaction hidden` lint): at (430, 650) facing up her boots-on body stood in front of his
            # pipe and he ducked out of sight behind her; beside it, facing it, his dive shows
-           (484, 650, 'left'), touch=True),
-    TENANT('tenant_seahorse', 'Seahorse', 'cabin14', (650, 470), 'tenant_seahorse',
+           (484, 650, 'left'), touch='kneel'),
+    # polish round 7: up on the mattress's front edge (it hung from the bunk's side board, where afloat she could only
+    # reach it low across the blanket's hem)
+    TENANT('tenant_seahorse', 'Seahorse', 'cabin14', (652, 452), 'tenant_seahorse',
            "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very "
            "dignified.",
            "I reach out and it turns its back on me, slowly, like a duchess.",
@@ -3707,6 +3741,7 @@ adventure = {
                                'tenant_cuttlefish': "the cuttlefish sits on the piano lid, over her head: the line is "
                                                     "the start of a reach it answers before her glove gets there"},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
+                              'tenant_eel_kneel': 'a kneel to the conger at floor level, cropped to the figure',
                               'watch_kneel': 'a kneel, cropped to the figure',
                               'cap_badge_obj_kneel': 'a kneel, cropped to the figure',
                               'brass_button_obj_kneel': 'a kneel, cropped to the figure',
@@ -3916,6 +3951,14 @@ TWO_SPOTS = {
     # polish round 4 (her glove tapped the table's foot, 200 units under the cup): afloat she comes up beside the
     # table, her reach landing on the cup's near rim (TEACUP_RIM); booted she stays on the boards in front of it
     'tenant_teacup': ((*grab_at(TEACUP_RIM, 'grab_float', 'left'), 'left'), (640, 570, 'up')),
+    # polish round 7 (afloat the seahorse's touch left her at its booted spot, low across the lower bunk: the bunk's
+    # ragged blanket hem hung under her thin prone body as if drawn over her chest, and her boots crossed the bunk's
+    # post): afloat she floats over the mattress's front edge, her body above the hem and clear of the post, her
+    # outstretched glove at the seahorse's side (SEAHORSE_GLOVE; the float set's hand, FLOAT_HAND)
+    'tenant_seahorse': ((*float_at(SEAHORSE_GLOVE, 'right'), 'right'), (582, 623, 'right')),
+    # polish round 7 (afloat "I reach for him" left her at the booted spot, tucked under the piano's keyboard, her
+    # glove 170 px from him): afloat she floats up level with the keys, in front of the piano, her glove at his right
+    'tenant_cuttlefish': ((*float_at(CUTTLE_GLOVE, 'left'), 'left'), (380, 620, 'left')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 
@@ -4018,8 +4061,8 @@ def _inside(poly, x, y):
     return c
 
 
-def kneel_to(adventure, oid, room):
-    """Put a pickup's walk_to where the kneel's hand lands on it (the side with floor; facing it)."""
+def kneel_to(adventure, oid, room, target=None, sides=('right', 'left')):
+    """Put a pickup's walk_to where the kneel's hand lands on it (the side with floor; facing it), or on `target`."""
     global KNEEL_HAND
     if KNEEL_HAND is None:
         from advkit import anchors
@@ -4029,8 +4072,8 @@ def kneel_to(adventure, oid, room):
     polys = [v['walk_area']['floor']] + [w['walk_area']['floor'] for w in v.get('walk_area_variants', [])
                                           if F('rising') not in w['when']]
     dx, dy = KNEEL_HAND
-    tx, ty = o['position']['x'], o['position']['y'] - 4
-    for facing, sx in (('right', tx - dx), ('left', tx + dx)):
+    tx, ty = target or (o['position']['x'], o['position']['y'] - 4)
+    for facing, sx in [(f, tx - dx if f == 'right' else tx + dx) for f in sides]:
         for lift in range(0, 24, 2):     # a few units back up the floor if its edge is under the thing
             sy = round(ty - dy - lift)
             if all(_inside(pl, sx, sy) for pl in polys):
@@ -4087,6 +4130,29 @@ def pose_props(adventure):
             it_['then'] = [play_pose(steps=steps), *words]
 
 
+# polish round 7: tenants touched from a kneel (TENANT touch='kneel'): where the kneel's hand is held out, facing it
+# (the conger's pipe mouth is at the floor: from its right, just clear of his head so his dive shows)
+KNEEL_TOUCH = {'tenant_eel': ((446, 590), ('left',))}
+
+
+def kneel_touch_props(adventure):
+    views_of = {oid: v for v in adventure['views'] for oid in v['objects']}
+    for oid, (target, sides) in KNEEL_TOUCH.items():
+        kneel_to(adventure, oid, views_of[oid]['id'], target, sides)
+        o = next(x for x in adventure['objects'] if x['id'] == oid)
+        spr = {**S('ida_kneel', pass_through=True), **POSE_TALK('ida_kneel')}
+        if o['walk_to']['facing'] == 'left':
+            spr['flip'] = True
+        hx, hy = spr.pop('anchors')['hose'][0][0]
+        teth = (views_of[oid].get('character') or {}).get('tether')
+        if teth:
+            spr['tether'] = {**{k: v for k, v in teth.items() if k not in ('anchor', 'attach')},
+                             'attach': [round(hx / spr['frame_width'], 4), round(hy / spr['frame_height'], 4)]}
+        adventure['objects'].append(prop(f'{oid}_kneel', 'Ida', o['walk_to']['x'], o['walk_to']['y'], spr,
+                                         visible=False))
+        views_of[oid]['objects'].append(f'{oid}_kneel')
+
+
 def payoff_props(adventure):
     """The boiler room's payoff poses (TIN_CUT, TIN_FOLD, AIR_POSE): one hidden prop a frame, standing in for her and
     carrying her hose, as pose_props' do."""
@@ -4113,6 +4179,7 @@ if __name__ == '__main__':
     two_spots(adventure)
     snap_to_floors(adventure)
     pose_props(adventure)
+    kneel_touch_props(adventure)
     payoff_props(adventure)
     check_score(adventure)
     seen = {}

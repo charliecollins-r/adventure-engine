@@ -127,6 +127,7 @@
       },
       "pose_fit": {
         "motor_car_kneel": "a kneel, cropped to the figure",
+        "tenant_eel_kneel": "a kneel to the conger at floor level, cropped to the figure",
         "watch_kneel": "a kneel, cropped to the figure",
         "cap_badge_obj_kneel": "a kneel, cropped to the figure",
         "brass_button_obj_kneel": "a kneel, cropped to the figure",
@@ -6589,10 +6590,9 @@
           [647, 483],
           [882, 483],
           [875, 346],
-          [492, 346],
-          [425, 566],
-          [407, 578],
-          [277, 610]
+          [488, 346],
+          [366, 540],
+          [277, 605]
         ],
         "motion": "smooth",
         "footsteps": false,
@@ -6609,10 +6609,10 @@
           ],
           "walk_area": {
             "floor": [
-              [438, 428],
+              [390, 428],
               [891, 428],
               [876, 346],
-              [488, 346]
+              [484, 346]
             ]
           }
         },
@@ -7016,6 +7016,38 @@
             34
           ],
           "width": 3,
+          "via": [
+            {
+              "at": [180, 622],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [345, 632],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [446, 602],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -7476,7 +7508,7 @@
           "width": 3,
           "via": [
             {
-              "at": [150, 470],
+              "at": [196, 678],
               "when": [
                 {
                   "type": "flag_is",
@@ -8874,7 +8906,8 @@
         "ida",
         "boiler_hatch_spanner",
         "boiler_hatch_kneel",
-        "store_reach"
+        "store_reach",
+        "tenant_eel_kneel"
       ],
       "character": {
         "x": 264,
@@ -28844,7 +28877,8 @@
               "view": "staircase",
               "at": {
                 "x": 640,
-                "y": 650
+                "y": 650,
+                "facing": "left"
               }
             }
           ]
@@ -28858,7 +28892,8 @@
               "view": "staircase",
               "at": {
                 "x": 640,
-                "y": 650
+                "y": 650,
+                "facing": "left"
               }
             }
           ]
@@ -29959,10 +29994,11 @@
                     {
                       "type": "play_pose",
                       "facing": "left",
+                      "replay_speed": 1,
                       "steps": [
                         {
                           "sprite_set": "grab_float",
-                          "seconds": 6.6,
+                          "seconds": 7.6,
                           "at_frame": 3,
                           "effects": [
                             {
@@ -42600,8 +42636,8 @@
         }
       ],
       "walk_to": {
-        "x": 392,
-        "y": 656,
+        "x": 360,
+        "y": 555,
         "facing": "left"
       },
       "sprite": {
@@ -42664,7 +42700,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 392,
+            "y": 656,
+            "facing": "left"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_crab",
@@ -43622,14 +43674,13 @@
               "else": [
                 {
                   "type": "play_pose",
-                  "facing": "left",
                   "steps": [
                     {
-                      "sprite_set": "grab_high",
-                      "seconds": 0.4
+                      "object": "tenant_eel_kneel",
+                      "seconds": 0.6
                     },
                     {
-                      "sprite_set": "grab_high",
+                      "object": "tenant_eel_kneel",
                       "seconds": 1.6,
                       "effects": [
                         {
@@ -44349,8 +44400,8 @@
         }
       ],
       "walk_to": {
-        "x": 484,
-        "y": 654,
+        "x": 498,
+        "y": 646,
         "facing": "left"
       },
       "sprite": {
@@ -44381,8 +44432,8 @@
       "name": "Seahorse",
       "description": "A seahorse, holding on to the coral by its tail as if the cabin might still roll.",
       "position": {
-        "x": 650,
-        "y": 470
+        "x": 652,
+        "y": 452
       },
       "size": {
         "width": 1,
@@ -45265,8 +45316,8 @@
         }
       ],
       "walk_to": {
-        "x": 582,
-        "y": 623,
+        "x": 578,
+        "y": 609,
         "facing": "right"
       },
       "sprite": {
@@ -45329,7 +45380,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 582,
+            "y": 623,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_puffer",
@@ -50270,6 +50337,74 @@
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
+          "attach": [0.8103, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tenant_eel_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 498,
+        "y": 646
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 58,
+        "frame_height": 71,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/ida_kneel_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 0]
+          ]
+        },
+        "flip": true,
+        "tether": {
+          "from": [100, 545],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [245, 662]
+          ],
+          "rest": true,
+          "rest_behind": 60,
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          },
           "attach": [0.8103, 0.1268]
         }
       },

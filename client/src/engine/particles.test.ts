@@ -66,6 +66,19 @@ describe('ParticleSystem', () => {
     expect(sys.particles('back').every((p) => p.puff)).toBe(true);
     expect(sys.particles('front').some((p) => p.puff)).toBe(false);
   });
+  it('a solid drift is drawn at its full opacity or not at all, never half faded; only drift takes it', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'drift', region: box, shape: 'puff', solid: true, opacity: 1, count: 30, period: [0.5, 0.9] },
+      { kind: 'drift', region: box, opacity: 1, count: 30, period: [0.5, 0.9], layer: 'front' }]));
+    let solids = 0, faded = 0;
+    for (let i = 0; i < 120; i++) {
+      sys.step(1 / 60);
+      for (const p of sys.particles('back')) { solids++; expect(p.alpha).toBe(1); expect(p.solid).toBe(true); }
+      for (const p of sys.particles('front')) { if (p.alpha < 0.99) faded++; expect(p.solid).toBeUndefined(); }
+    }
+    expect(solids).toBeGreaterThan(100);
+    expect(faded).toBeGreaterThan(0);
+    expect(resolveEmitter({ kind: 'sparks', solid: true }, 1)!.solid).toBe(false);
+  });
   it('a shooting star starts and ends inside a polygon region, head and tail', () => {
     const tri: [number, number][] = [[0, 0], [600, 0], [0, 400]];
     const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', region: tri, every: [0.5, 0.5], first: 0, length: 60 }]));

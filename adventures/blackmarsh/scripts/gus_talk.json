@@ -562,8 +562,20 @@
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 4,
+    "columns": 7,
     "anchor": [
+      [
+        39,
+        56
+      ],
+      [
+        39,
+        56
+      ],
+      [
+        39,
+        56
+      ],
       [
         39,
         56
@@ -648,6 +660,36 @@
   },
   "read": {
     "file": "sprites/gus_read_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        34,
+        26
+      ]
+    ]
+  },
+  "write": {
+    "file": "sprites/gus_write_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        34,
+        26
+      ],
+      [
+        34,
+        26
+      ]
+    ]
+  },
+  "read_letter": {
+    "file": "sprites/gus_read_letter_mouth.png",
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,

@@ -142,3 +142,67 @@ describe('liftPoint', () => {
     expect(liftPoint([600, 300], [610, 280], 22)).toEqual([600, 300 - Math.hypot(10, 20) / 2]);
   });
 });
+
+describe('a fixed point right beside her (polish round 7)', () => {
+  it('goes straight from a porthole beside her instead of down to the floor and back up', async () => {
+    const { directIndex } = await import('./tetherPath');
+    // the stair hall: the porthole's rim, down the wainscot to the boards; she floats with her helmet just above the rim
+    const chain: [number, number][] = [[334, 436], [332, 520], [322, 652]];
+    expect(directIndex(chain, [314, 331], 1, 1, 664)).toBe(0);
+    // across the room from it, the line still lies along the floor
+    expect(directIndex(chain, [640, 331], 1, 1, 664)).toBe(-1);
+  });
+
+  it('keeps a line that goes on up to her (a ladder head, a ledge)', async () => {
+    const { directIndex } = await import('./tetherPath');
+    // the boiler room's ledge: up the ladder, over the lip onto the boards behind her boots
+    const chain: [number, number][] = [[100, 512], [255, 668], [490, 604], [490, 352], [496, 314]];
+    expect(directIndex(chain, [520, 120], 1, 1, 326)).toBe(-1);
+    expect(directIndex(chain, [500, 330], 1, 1, 340)).toBe(-1);
+  });
+
+  it('measures in 960x720 units at any screen scale', async () => {
+    const { directIndex } = await import('./tetherPath');
+    const s = 2;
+    expect(directIndex([[334 * s, 436 * s * 0.75]], [314 * s, 331 * s * 0.75], s, s * 0.75, 664 * s * 0.75)).toBe(0);
+  });
+});
+
+describe('the last stretch to the figure (polish round 7)', () => {
+  it('never bulges above the higher of its two ends (no hook over her back)', () => {
+    // coming up steeply from a trail point below and behind the clip
+    const d = tetherPath([0, 300], 6, [[100, 300], [300, 260], [380, 204]], [412, 200]);
+    const n = nums(d);
+    const [c1y, c2y] = [n[n.length - 5], n[n.length - 3]];
+    expect(c1y).toBeGreaterThanOrEqual(200);
+    expect(c2y).toBeGreaterThanOrEqual(200);
+  });
+});
+
+describe('a resting line never runs past the point it rises to (polish round 7)', () => {
+  it('comes down under the clip when the figure faces the line\'s source', async () => {
+    const { restPastTarget } = await import('./tetherPath');
+    // from the left (330), laid 60 behind a figure facing left (corner 510), rising to her front at 422: no J
+    expect(restPastTarget(510, 330, 422)).toBe(422);
+    expect(restPastTarget(100, 600, 420)).toBe(420);
+  });
+  it('leaves a corner short of the target alone', async () => {
+    const { restPastTarget } = await import('./tetherPath');
+    expect(restPastTarget(390, 330, 440)).toBe(390);
+    expect(restPastTarget(500, 600, 440)).toBe(500);
+  });
+});
+
+describe('no loop where a short stretch meets a long one (polish round 7)', () => {
+  it('keeps each handle within half its stretch', () => {
+    // along the sand to a corner, a lift point 22 on, then 200 up to her back: no J at the corner
+    const d = tetherPath([0, 676], 6, [[330, 676], [622, 666], [624, 644]], [642, 450]);
+    const n = nums(d);
+    // the corner -> lift stretch is the second C: its handles stay within 11 of their ends
+    const cs = d.split(' C ').slice(1).map((c) => c.trim().split(/\s+/).map(Number));
+    const [c1x, c1y, c2x, c2y, ex, ey] = cs[1];
+    expect(Math.hypot(c1x - 622, c1y - 666)).toBeLessThanOrEqual(11.1);
+    expect(Math.hypot(c2x - ex, c2y - ey)).toBeLessThanOrEqual(11.1);
+    expect(n.length).toBeGreaterThan(0);
+  });
+});

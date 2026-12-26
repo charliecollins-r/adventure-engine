@@ -476,6 +476,24 @@ TOUR = [
     # "He spoke it here")
     dict(name='boiler-tin-cut-film', clicks=True, at=('after', 'grating', 'use_item', 'crowbar'),
          steps=[I('tin_obj', 'use_item', 'knife')], film={'every': 1.0, 'max': 16}, wait=500),
+    # polish round 7, each played by real clicks and filmed: afloat, her glove at the seahorse's side over the lower
+    # bunk (never lying in it under the blanket's hem) and level with the piano's keys beside the cuttlefish (never
+    # tucked under the keyboard); booted, a kneel to the conger at the pipe's mouth on the floor
+    dict(name='cabin14-seahorse-afloat-film', clicks=True, at=('after', 'to_cabin14', 'move'),
+         steps=[I('tenant_seahorse', 'hand')], film={'every': 0.75, 'max': 6}, wait=300),
+    dict(name='music-cuttlefish-afloat-film', clicks=True, at=('after', 'to_music', 'move'),
+         steps=[I('tenant_cuttlefish', 'hand')], film={'every': 0.75, 'max': 6}, wait=300),
+    dict(name='engine-eel-kneel-film', clicks=True, at=('after', 'hold_to_engine', 'move'),
+         steps=[I('tenant_eel', 'hand')], film={'every': 0.4, 'max': 8}, wait=300),
+    # polish round 7, the hose on arrival: into the wireless room from the bridge, it comes up out of the hatch over
+    # its near lip and lies along the boards (no taut diagonal from the lid's top); into the purser's office it runs
+    # round under the desk, never across the ledger; into the stair hall from the dining saloon she turns, facing left
+    dict(name='wireless-from-bridge', clicks=True, at=('after', 'to_bridge', 'move'),
+         steps=[I('bridge_to_wireless', 'move')], wait=6000),
+    dict(name='purser-arrival', clicks=True, at=('after', 'to_music', 'move'), steps=[I('music_to_purser', 'move')],
+         wait=6000),
+    dict(name='stair-from-dining-film', clicks=True, at=('after', 'porthole', 'hand'),
+         steps=[I('to_dining', 'move'), I('dining_to_staircase', 'move')], film={'every': 0.25, 'max': 16}, wait=300),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
     # (the first time is a warning)
     dict(name='caught-hauled-up', kind='death', at=('after', 'motor_car', 'hand'), go='stern',
