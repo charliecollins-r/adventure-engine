@@ -7474,6 +7474,18 @@
             34
           ],
           "width": 3,
+          "via": [
+            {
+              "at": [150, 470],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -8372,6 +8384,30 @@
         }
       ],
       "sprite_filter": "brightness(0.8) saturate(0.9)",
+      "foreground": [
+        {
+          "polygon": [
+            [452, 232],
+            [473, 222],
+            [494, 232],
+            [512, 262],
+            [506, 296],
+            [490, 314],
+            [491, 462],
+            [456, 462],
+            [456, 314],
+            [440, 296],
+            [434, 262]
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ]
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -9277,17 +9313,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -15866,7 +15892,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)"
+        "filter": "sepia(0.45) saturate(1.55) brightness(0.84) hue-rotate(-14deg)"
       },
       "initial_state": "default",
       "initially_visible": true
@@ -15896,7 +15922,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)"
+        "filter": "sepia(0.45) saturate(1.55) brightness(0.84) hue-rotate(-14deg)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -16223,7 +16249,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [694, 596]
+                        [706, 596]
                       ],
                       "facing": "right",
                       "then": [
@@ -16328,7 +16354,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [694, 596]
+                        [706, 596]
                       ],
                       "facing": "right",
                       "then": [
@@ -16473,7 +16499,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [694, 596]
+                        [706, 596]
                       ],
                       "facing": "right",
                       "then": [
@@ -16616,7 +16642,7 @@
                                     {
                                       "type": "traverse",
                                       "path": [
-                                        [694, 596]
+                                        [706, 596]
                                       ],
                                       "facing": "right",
                                       "then": [
@@ -23935,7 +23961,7 @@
                           "view": "wireless",
                           "at": {
                             "x": 440,
-                            "y": 626
+                            "y": 629
                           },
                           "walk_in": false
                         }
@@ -23945,9 +23971,11 @@
                       "type": "traverse",
                       "path": [
                         [205, 833],
-                        [440, 490]
+                        [140, 700],
+                        [140, 385],
+                        [440, 385]
                       ],
-                      "seconds": 2.0,
+                      "seconds": 3.0,
                       "facing": "right"
                     }
                   ]
@@ -24046,7 +24074,7 @@
                           "view": "wireless",
                           "at": {
                             "x": 440,
-                            "y": 626
+                            "y": 629
                           },
                           "walk_in": false
                         }
@@ -24056,9 +24084,11 @@
                       "type": "traverse",
                       "path": [
                         [205, 833],
-                        [440, 490]
+                        [140, 700],
+                        [140, 385],
+                        [440, 385]
                       ],
-                      "seconds": 2.0,
+                      "seconds": 3.0,
                       "facing": "right"
                     }
                   ]
@@ -25861,8 +25891,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 612,
-                    "y": 600,
+                    "x": 610,
+                    "y": 686,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -25899,8 +25929,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 612,
-                    "y": 600,
+                    "x": 610,
+                    "y": 686,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -29920,7 +29950,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [376, 615]
+                    [376, 593]
                   ],
                   "seconds": 0.6,
                   "sprite_set": "swim",
@@ -29932,7 +29962,7 @@
                       "steps": [
                         {
                           "sprite_set": "grab_float",
-                          "seconds": 1.9,
+                          "seconds": 6.6,
                           "at_frame": 3,
                           "effects": [
                             {
@@ -32455,8 +32485,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 612,
-                    "y": 600,
+                    "x": 610,
+                    "y": 686,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -32498,8 +32528,8 @@
                   "type": "set_view",
                   "view": "music",
                   "at": {
-                    "x": 612,
-                    "y": 600,
+                    "x": 610,
+                    "y": 686,
                     "facing": "right"
                   },
                   "walk_in": false
@@ -41809,23 +41839,73 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "tenant_cuttlefish",
-              "frames": [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/blub.mp3"
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "tenant_cuttlefish",
+                  "frames": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "fps": 4
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/blub.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.4
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_cuttlefish",
+                          "frames": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/blub.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "replay_speed": 1
+                }
+              ]
             },
             {
               "type": "message",
@@ -43510,23 +43590,73 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "tenant_eel",
-              "frames": [
-                1,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                1
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/blub.mp3"
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "tenant_eel",
+                  "frames": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1
+                  ],
+                  "fps": 4
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/blub.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.4
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_eel",
+                          "frames": [
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/blub.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "replay_speed": 1
+                }
+              ]
             },
             {
               "type": "message",
@@ -44281,27 +44411,81 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "tenant_seahorse",
-              "frames": [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/blub.mp3"
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "tenant_seahorse",
+                  "frames": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "fps": 4
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/blub.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.4
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_seahorse",
+                          "frames": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/blub.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "replay_speed": 1
+                }
+              ]
             },
             {
               "type": "message",
@@ -45081,8 +45265,8 @@
         }
       ],
       "walk_to": {
-        "x": 600,
-        "y": 620,
+        "x": 582,
+        "y": 623,
         "facing": "right"
       },
       "sprite": {
@@ -45182,27 +45366,81 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "tenant_puffer",
-              "frames": [
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/blub.mp3"
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "tenant_puffer",
+                  "frames": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "fps": 4
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/blub.mp3"
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.4
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_puffer",
+                          "frames": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/blub.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "replay_speed": 1
+                }
+              ]
             },
             {
               "type": "message",
@@ -49841,17 +50079,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50110,17 +50338,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50201,17 +50419,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50292,17 +50500,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50383,17 +50581,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50474,17 +50662,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50565,17 +50743,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50656,17 +50824,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50747,17 +50905,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50845,17 +50993,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -50943,17 +51081,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -51043,17 +51171,7 @@
               ]
             },
             {
-              "at": [496, 326],
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "on_ledge",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "at": [606, 326],
+              "at": [496, 314],
               "when": [
                 {
                   "type": "flag_is",
@@ -51301,8 +51419,8 @@
           ]
         },
         "tether_trail": [
-          [40, -6],
-          [150, 20]
+          [32, 4],
+          [130, 66]
         ]
       },
       "swim": {
@@ -51392,8 +51510,8 @@
           ]
         },
         "tether_trail": [
-          [40, -6],
-          [150, 20]
+          [32, 4],
+          [130, 66]
         ]
       },
       "rope": {
@@ -51753,8 +51871,8 @@
           ]
         },
         "tether_trail": [
-          [40, -6],
-          [150, 20]
+          [32, 4],
+          [130, 66]
         ]
       },
       "grab_high": {
@@ -51809,8 +51927,8 @@
           ]
         },
         "tether_trail": [
-          [40, -6],
-          [150, 20]
+          [32, 4],
+          [130, 66]
         ],
         "shadow": {
           "width": 132,
@@ -51852,8 +51970,8 @@
           ]
         },
         "tether_trail": [
-          [40, -6],
-          [150, 20]
+          [32, 4],
+          [130, 66]
         ],
         "shadow": {
           "width": 132,

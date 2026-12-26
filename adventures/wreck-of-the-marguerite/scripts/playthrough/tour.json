@@ -13224,8 +13224,8 @@
         "type": "set_view",
         "view": "music",
         "at": {
-          "x": 612,
-          "y": 600,
+          "x": 610,
+          "y": 686,
           "facing": "right"
         },
         "walk_in": false
@@ -13473,8 +13473,8 @@
         "type": "set_view",
         "view": "music",
         "at": {
-          "x": 612,
-          "y": 600,
+          "x": 610,
+          "y": 686,
           "facing": "right"
         },
         "walk_in": false
@@ -15032,7 +15032,7 @@
         "view": "wireless",
         "at": {
           "x": 440,
-          "y": 490,
+          "y": 385,
           "facing": "right"
         },
         "walk_in": false
@@ -15276,7 +15276,7 @@
         "view": "wireless",
         "at": {
           "x": 440,
-          "y": 490,
+          "y": 385,
           "facing": "right"
         },
         "walk_in": false
