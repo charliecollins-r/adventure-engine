@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water, polish round 6 fixes
+
+An independent Polish Lead scored Follow the Water 9.3 (bar 9.6). Fixed in the generator, the art scripts and two small shared-player changes, every fix filmed with real clicks. No Gemini, no ElevenLabs, no voiced line reworded:
+
+- **The ruin stair**: both tries walked her only to the stair's foot (`from_here` takes the floor's path to the route's last point). Now the stair's `walk_to` brings her to the foot and a plain traverse carries her up the painted treads (`STAIR_TREADS`, measured on the painting, about 17 units a tread): three up for the warning, where she slips, then a walk back down the same treads (its own route; the one-point route had snapped her from the slip to the foot); four up for the death, which tumbles the whole flight in 1.1 s (was 0.6 s from the foot). The falling block starts beside her up there. `metadata.lint.traverse_floor` accepts `stair`.
+- **The card after a death that leaves the frame** (shared player): the end card waited the last line's whole reading time even when its voice was playing, so the falls sat about 4 s on an empty ledge. `captionTime.ts` `endCardDue` (tested): an unvoiced line keeps its reading time; a voiced one, heard to its end or still sounding, gets its voice plus 0.7 s. The falls card now comes 1.1 s after she goes over. The quick deaths (mud, river) end their moment 0.3 s before the voice (was 1.0) and hold her last frame (the hand above the water) for the set's length plus 0.2 s, about 1.5 s to the card. Other games: only a voiced last line still playing at the game over is affected, and it is still heard to its end.
+- **The termite nest's bite**: its rim was drawn on the ring round the nest, which lay on the fig's pale roots. `nest_cut()` takes the nest's largest blob and only its ink outline as its edge (`nest_cut.png` 13x12, was 13x18).
+- **Don Tito's portrait line** (shared player): slid aside with a portrait, the words could get a fifth of the picture (seven short lines). `subtitleBand.ts` `slideAsidePortrait` (tested) keeps at least a quarter of the picture for the words beside `PORTRAIT_W`, nearer the sides, else the plain slide.
+- **The creek fill**: the tube stood on the dry stones below the water. The floor's west end has a band of dry stones between bank and water, so she kneels at the floor's top edge by the big stone (`CREEK_KNEEL` (556, 549)), where the white water reaches the bank; the hand point lands in the foam. The move-near and deed-facing lints accept `creek_water` (the hotspot spans the room).
+- **The pebble throw**: she stoops, winds up and throws left (`crouch`, `reach_half`, `hand_out`, `PEBBLE_THROW`); a grey pebble (`thrown_pebble.png`, `build_reactions.py`) leaves her hand on the throw and arcs to the lilies, and the splash and the croc's turn come as it lands.
+- **Carried**: the fig climb keeps her last frame into the dip (no `hide_at_end`; filmed: dark around her, then black, then the treetop). The win card's picture is drawn `pixelated` (the player's global `PIXEL_ART_CSS` covers every `img`; checked in the browser: `image-rendering: pixelated`, hard pixels). The ceiba toss re-filmed: half reach, then the arm out with the coil flying down the bank.
+
 ## Dec 25 2026: Follow the Water, polish round 5 fixes
 
 An independent Polish Lead scored Follow the Water 9.3 (bar 9.6) and filmed what was left at 200%. Fixed in the generator, the art scripts and one small engine change. No Gemini, no ElevenLabs, no voiced line reworded:
