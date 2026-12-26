@@ -52,6 +52,8 @@
 //   figure's box; the key "items" turns it round: the items column covers at most that share of the line, the
 //   portrait and an open conversation panel, and passes when the column isn't drawn), "viewport": "844x390" (the stop shot in a window that size: a phone),
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
+//   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
+//   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -434,6 +436,13 @@ async function main(argv) {
         const at = e.getCharacterPosition ? e.getCharacterPosition() : null;
         if (!at) miss.push('no hero position');
         else if (Math.hypot(at.x - hx, at.y - hy) > within) miss.push(`the hero stands at (${Math.round(at.x)}, ${Math.round(at.y)}), expected within ${within} of (${hx}, ${hy})`);
+      }
+      // in_view: CSS selectors each of which must match an element drawn wholly inside the window (Follow the Water's
+      // polish round 10: a phone's long question list, its way out and its scroll cue: "[data-choice-leave]")
+      for (const sel of x.in_view || []) {
+        const n = document.querySelector(sel); const r = n && n.getBoundingClientRect();
+        if (!r || !r.width || !r.height) miss.push(`${sel} not drawn`);
+        else if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) miss.push(`${sel} not wholly in the window`);
       }
       if (x.heroes !== undefined) {
         const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;

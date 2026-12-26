@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { DialogueChoice, Portrait } from '../engine/types';
 import { PortraitFrame } from './PortraitFrame';
 
@@ -38,6 +38,25 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = useRef(false);
+  // A long list on a short screen scrolls (a phone held sideways shows seven of Don Tito's nine questions): the
+  // returning conversation's way out stays pinned under the scroll area (when it is the last choice), and while more
+  // choices lie below, the list's bottom edge fades and a ▾ shows, gone once scrolled to the end (Follow the Water's
+  // polish round 10: the list didn't show that it scrolled, and "Thank you, Don Tito." was one of the hidden two).
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const [more, setMore] = useState(false);
+  const exitAt = choices.length > 1 && choices[choices.length - 1].leave ? choices.length - 1 : -1;
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const check = () => setMore(choicesBelow(el));
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    window.addEventListener('resize', check);
+    return () => { el.removeEventListener('scroll', check); ro?.disconnect(); window.removeEventListener('resize', check); };
+  }, [choices.length, scale]);
 
   // Keyboard: 1-9 pick a choice at once; arrows move the highlight; Enter or Space picks it.
   useEffect(() => {
@@ -79,13 +98,34 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
     <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
       <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
       {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} maxHeight={Math.round(540 * scale * 0.42)} pixelArt={pixelArt} />}
-      <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
+      <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; } @keyframes ae-dialogue-more { 0%,100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, 3px) } } @media (prefers-reduced-motion: reduce) { [data-dialogue-more-cue] { animation: none !important } }'}</style>
       {/* never taller than the screen (the backdrop's 6vh padding each side): on a phone held sideways (844x390) nine
           choices ran off the bottom with the portrait under them (Follow the Water's polish round 8); it scrolls */}
-      <div data-dialogue-panel style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px`, maxHeight: '88vh', overflowY: 'auto' }}>
-        <div style={{ ...styles.prompt, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>
+      <div data-dialogue-panel style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px`, maxHeight: '88vh', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ ...styles.prompt, flexShrink: 0, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>
+        <div style={{ minHeight: 0, flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ position: 'relative', minHeight: 0, flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
+        <div ref={scroller} data-dialogue-scroll data-dialogue-more={more ? 'yes' : 'no'}
+          style={{ minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain',
+            ...(more ? { WebkitMaskImage: fade(font), maskImage: fade(font) } : {}) }}>
         <div style={styles.choices}>
-          {choices.map((choice, i) => {
+          {choices.map((choice, i) => i === exitAt ? null : renderChoice(choice, i))}
+        </div>
+        </div>
+        {more && (
+          <button type="button" data-dialogue-more-cue aria-label="More choices below" tabIndex={-1}
+            onClick={() => scroller.current?.scrollBy({ top: scroller.current.clientHeight * 0.8, behavior: 'smooth' })}
+            style={{ ...styles.moreCue, fontSize: `${Math.round(font * 0.9)}px` }}>▾</button>
+        )}
+        </div>
+        {exitAt >= 0 && <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column' }}>{renderChoice(choices[exitAt], exitAt)}</div>}
+        </div>
+      </div>
+      </div>
+    </div>
+  );
+
+  function renderChoice(choice: (DialogueChoice & { leave?: boolean }), i: number) {
             const on = active === i;
             return (
               <button
@@ -116,13 +156,15 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
                 ))}
               </button>
             );
-          })}
-        </div>
-      </div>
-      </div>
-    </div>
-  );
+  }
 }
+
+/** True while choices lie below the scroll area's bottom edge (a pixel of slack for fractional scroll positions). */
+export function choicesBelow(el: { scrollHeight: number; scrollTop: number; clientHeight: number }): boolean {
+  return el.scrollHeight - el.scrollTop - el.clientHeight > 2;
+}
+
+const fade = (font: number) => `linear-gradient(to bottom, #000 calc(100% - ${Math.round(font * 2.2)}px), transparent)`;
 
 /** Which way the box goes to keep clear of the hero: away from his side when he stands off-centre, else centred. */
 export function sideOf(at: { x: number; y: number }): 'left' | 'right' | 'centre' {
@@ -202,5 +244,10 @@ const styles: Record<string, CSSProperties> = {
   },
   choiceMarker: {
     flexShrink: 0,
+  },
+  moreCue: {
+    position: 'absolute', left: '50%', bottom: 2, transform: 'translateX(-50%)', margin: 0, padding: '0 0.6em', lineHeight: 1.1,
+    color: '#f0c850', background: 'rgba(16, 12, 6, 0.85)', border: '1px solid rgba(192, 160, 48, 0.5)', borderRadius: 10,
+    cursor: 'pointer', textShadow: '0 1px 2px #000', animation: 'ae-dialogue-more 1.4s ease-in-out infinite',
   },
 };
