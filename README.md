@@ -45,7 +45,7 @@ The host's game makes every decision; the others replay it and check a fingerpri
 One person's project, built with AI coding agents and more than 80 hours of that person's own time; not typed into a prompt and shipped. Every adventure went through the same loop:
 
 1. **An agent lays the foundation.** Following the [agent guide](.claude/skills/adventure-builder/SKILL.md), an AI agent writes the story, rooms, puzzles and JSON, and a first version that can be won. The [validator](tools/README.md) checks every reference, and the soft-lock search plays every reachable state to prove the game can always still be finished.
-2. **A panel plays it.** Independent reviewer personas (Critic, Player, Designer, Director, Polish Lead and Builder; the polish lead folded into the director in late December) play the real game with a real mouse, start to finish, score it out of 10 and list what would raise it. Another agent fixes what they find, and a fresh panel plays it again. A game is ready when every reviewer scores 9 or more.
+2. **A panel plays it.** Independent reviewer personas (Critic, Player, Designer, Director, Polish Lead and Builder) play the real game with a real mouse, start to finish, score it out of 10 and list what would raise it. Another agent fixes what they find, and a fresh panel plays it again. A game is ready when every reviewer scores 9 or more.
 3. **People make it lovable.** Between rounds a person plays every build, judges the art and staging, chooses the voices and music, and sends back what feels wrong: a hero standing on the furniture, a joke that lands flat, a death with no warning. The panel finds problems; taste makes a game worth playing.
 
 <p align="center">
