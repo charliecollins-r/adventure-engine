@@ -1,3 +1,20 @@
 {
-  "amos_175": {"drops open": 2.6}
+  "amos_175": {
+    "drops open": 2.6
+  },
+  "amos_079": {
+    "runs down": 3.5,
+    "finds the iron": 4.6
+  },
+  "amos_105": {
+    "finds the flame": 3.3
+  },
+  "amos_062": {
+    "tears it out": 2.8,
+    "the next sea": 4.4
+  },
+  "amos_276": {
+    "takes my cap": 3.2,
+    "then my footing": 4.25
+  }
 }

@@ -1023,6 +1023,8 @@ Every interaction on an object (or item examination) has this structure:
 
 Verbs are for things. A click on open floor walks him there under every verb (`setting.floor_click`, default `"walk"`), so a player never has to switch to Move just to cross the room; Move is for exits, and for walking to a spot that isn't floor (the click is snapped onto it).
 
+**On a touch screen, ways out are easy to tap.** A finger has no hover to show a way out, and the default verb is Look, so on a tablet or phone a *plain way out* (open now: the first Move whose `when` holds leads out; no Move of it can end the game; not a sprite, not `hover`/`reveal: false`, and a `nav_` box, a box within 80 units of the left, right or bottom edge, or a thing with no `use_item` answers) gets a bigger tap area (it reaches to the edge it lies near and grows 60 units along it, is at least 96 units square, and is cut back wherever it would overlap another clickable thing), a faint gold chevron at its edge, and a tap on it leaves under Look or Talk too (Look unless the Look it would run does more than speak, such as setting a flag; Talk unless it answers Talk itself). A shut way out (its Move only says why not) keeps its own box and verb. Nothing changes with a mouse. Builders: keep ways out near the edges of the picture, and put anything a player must learn from a way out's Look in an effect (a flag, a close-up), not only in words (`client/src/touchExits.ts`).
+
 **`look`** — Examine visually. The player's eyes. Safe, quiet, informational.
 - "You see a heavy wooden chest with a brass lock."
 - "The painting is crooked. There's a gap behind the frame."

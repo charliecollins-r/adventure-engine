@@ -801,6 +801,28 @@ export class AdventureEngine {
   }
 
   /**
+   * A way out that is open now: `isExit`, and the first Move interaction whose `when` holds leads out (changes the view or
+   * ends the game; a shut door whose Move only says why not is not open). A touch screen grows an open way out's tap
+   * area and lets a tap under Look or Talk leave by it (client/src/touchExits.ts); a shut one keeps the tapped verb, so
+   * its Look still explains.
+   */
+  exitOpen(objectId: string): boolean {
+    if (!this.isExit(objectId)) return false;
+    const obj = this.objectIndex.get(objectId);
+    const mv = (obj?.interactions ?? []).find((i) => i.verb === 'move' && this.conditionsHold(i.when));
+    const leads = (effects: Effect[] | undefined): boolean =>
+      (effects ?? []).some((e) => e.type === 'set_view' || e.type === 'game_over' || leads(e.then) || leads(e.else) || leads(e.effects)
+        || (e.beats ?? []).some((b) => leads(b.effects)));
+    return !!mv && leads(mv.then);
+  }
+
+  /** The interaction a verb (no item) on this object runs now: the first whose `when` holds (`take` stands in for Hand). */
+  interactionNow(objectId: string, verb: string): Interaction | null {
+    const ins = this.objectIndex.get(objectId)?.interactions ?? [];
+    return ins.find((i) => (i.verb === verb || (verb === 'hand' && i.verb === 'take')) && !i.item && this.conditionsHold(i.when)) ?? null;
+  }
+
+  /**
    * A Move that carries him along a route inside the room (a `traverse` among the effects of the first Move whose
    * `when` holds now: up a ladder onto a ledge, down a rope). The player runs it like a way out instead of walking to
    * the clicked spot, so the walk cursor climbs the ladder as Hand does.

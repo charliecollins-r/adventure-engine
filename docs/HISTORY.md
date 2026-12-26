@@ -8,6 +8,35 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: ways out are easy to tap on a tablet
+
+The owner played Follow the Water on a Galaxy Tab S11 (Chrome) and needed about ten taps to leave the fig, the capuchin's room, by the path on the left. The box was fine (80x230 units at the left edge); the verb was the trouble: the default verb is Look, a finger has no hover to show a way out, so every tap on the path said "Back toward the Cub." and nothing else (reproduced in Playwright with touch emulation: twelve taps, still in the fig). Fixed for every adventure, touch only (`client/src/touchExits.ts`, `GameView`, `AdventurePlayer.tapVerb()`, `AdventureEngine.exitOpen()`/`interactionNow()`):
+
+- A **plain way out** (`plainWayOut`: open now, its holding Move leads out; no Move that can end the game, so the river, a rail or a deadly door never catch a stray tap; not a sprite; not `hover`/`reveal: false`; a `nav_` box, a box within 80 units of the left, right or bottom edge, or a thing with no item answers, so the climbable fig with items to use on it stays a thing) gets an invisible pad: reaching the edge it lies near, 60 units more along it, a 16-unit margin, at least 96 units square, cut back wherever it would overlap another clickable thing (things and people win; the first exit wins a shared corner).
+- A tap on it leaves under Look or Talk too, unless its Look does more than speak or it answers Talk itself (`touchExitVerb`). The click command carries `move`, as a mouse player's Move does, so co-op is unchanged; a double-tap reaches the quick exit through the pad.
+- A faint gold chevron at each pad's edge shows where the ways out are (hidden while input is locked, a camera push or a staged moment).
+- A mouse or pen changes nothing: pads exist only under `(hover: none) and (pointer: coarse)`, and the verb only changes after a finger's pointer-down.
+
+Checked at 1280x800 and a phone size with touch emulation: one tap leaves by every open plain way out of Follow the Water's views and a sample in the Marguerite, Halfmoon, Blackmarsh and Tilly (where a tap fails, a person, the hero or a thing drawn over the spot took it, as with a mouse); `play.cjs follow-the-water --mouse` still wins. Tests: `touchExits.test.ts`.
+
+## Dec 26 2026: the README says who made it
+
+The owner's words lead the README's "How it was made": "Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-click adventures. I direct the AI agents, make the design calls, and play everything before it ships." They replace the anonymous "One person's project" line; the 80 hours and "not typed into a prompt and shipped" stay, in the first person. Files: `README.md`.
+
+## Dec 26 2026: Halfmoon Ledge, polish round 7 fixes
+
+The Polish Lead's round 7 (9.3 against a 9.6 bar) and what was done about each finding:
+- **No idle pop before a death.** Flash Point, Topped Up, the Nor'easter and Over the Rail each ran the line's pose beside a `delay_then` of the same length, so he stood idle a frame before the card; the boom, flash and `game_over` now hang off the pose's `then` (`BLAST`, `WINDOW_GALE`, `_gallery_death` in `build_adventure.py`).
+- **The deeds the words say are on screen, on the words** (`audio/voice/marks.json`, measured from each take's pauses; a `DEEDS()` helper fires each at its mark): the Nor'easter's sash thrown up (`sprites/prop_sash_up.png`, `build_deeds.py`) and the sea coming in as spray (particles on `sash_open`, `sea_in`); Flash Point's amber drip down the stove and the flare off its iron (`stove_drip`, `stove_flare`); Topped Up's flare at the reading lamp (`lamp_flare`).
+- **Over the Rail staged** on his own new sets (`build_rail.py`, one Gemini sheet, $0.067, first try, `sprites/raw/keeper_rail.png`): leaning out over the rail waving, the cap blown off on "takes my cap" (`cap_blown`, `move_object` up and away), his hand after it, then toppling head first over the rail, held under the card; the rail warning grips the bar with both fists at his belt (`rail_grip`, its mouth from `build_pose_talk.py`). The line is the recorded one, unchanged.
+- **The lamp room's arrival** off the pedestal: `HATCH_FRONT` (452, 700) → (584, 700), measured on screen (at 514 the clockwork box still met his cap), the walk 1.4 s; the clockwork's Look is said from the winding spot already (look range 40 from `CLOCK_SPOT`).
+- **Commodore's leap** flattened: the arc peaks just over the table's top instead of a metre above it.
+- **The exit pill hides the room name** under it (shared player, `exitHintOverName` + test; TECHNICAL_DEEP_DIVE → Exit hints).
+- **The green book goes back on the shelf**: every book pose ends shut and reached back up (`RESHELVE`), the shelf's gap hidden on the reach.
+- **The opening's captions balanced** (`IntroCinematic` `textWrap: 'balance'`): "Board about it." no longer sits alone on the second row; words unchanged.
+- Not done: the lit lamp room's dip into the payoff cutscene (the engine cuts from a room to a cutscene; a dissolve there is new engine work, left as minor).
+
+Checks: `make.py check --strict`, validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, route-check (53 steps, 26 points), `check-docs.mjs`, `make-build-clips.mjs --check`, tsc, vitest (1,012), tools tests (338), `play.cjs --mouse` to a win, the full tour. No logic changed, so no new proof. Spend: Gemini $0.067 (one picture; Halfmoon's total $1.978), ElevenLabs none.
 ## Dec 26 2026: the README cut to about 1,000 words
 
 The owner: the README was "such a scroll with buried play buttons" (about 6,800 words); cut it to about 1,000 without losing its quality, keep the trailers and the big-impact parts (playing together), and give the method (the agent's foundation, the panel reviews, the human rounds) its own section. The new README is the pitch, ▶ Play in your browser and the desktop app's status in the first screen, the main trailer and the hero collage, one table of the eight adventures (tagline, play time, the panel's newest average linked to its round), Play together, How it was made (three steps and the panel chart), Build your own (the builder trailer, the folder, one JSON interaction, the agent and by-hand ways, the guides), Run it, a footer of links and the license: about 1,090 words of prose, license and table included.
