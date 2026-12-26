@@ -29,7 +29,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
                 CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
                     STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="right"), sound="cuffs", set_="surrender"), facing="right")])])],
-            [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), 
+            [SF("tank_standing", "false"), SF("tank_rising", "false"), ARRIVE("cell", IN_CELL, **DOOR), 
              # the sock's line after the bell's (both voiced since batch 7: one hand-built sequence, as chain_all can't
              # move the sock's deeds ahead of a line that reads its flags)
              SEQ(BEAT_(M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam")),
@@ -128,6 +128,8 @@ TANK_SWING_X = TANK_STAND_X + (125 - 67) - 2 * 1
 TANK_STEP = 84
 TANK_AT_GUS = (TANK_SWING_X + TANK_STEP, TANK_EDGE_Y)
 TANK_PUNCH_X = TANK_STAND_X + (125 - 67) - 2 * 5 + TANK_STEP
+TANK_LEGS_AT = (129, 669.3)   # his legs under the table (tank_legs, tank_stand_legs), and where the swing carries them
+TANK_LEGS_AT_GUS = (TANK_LEGS_AT[0] + TANK_STEP, TANK_LEGS_AT[1])
 
 def tank_talk():
     return DLG("\"That your cornbread?\"", [
@@ -144,7 +146,10 @@ def tank_talk():
         # in (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
         # the blow lands (the independent panel's round 26: a fist thrown from a table-width away): Tank up (0.6 s),
         # his fist cocked, along the table to the end where Gus stands (TANK_COMES), then the punch as Gus buckles
-        CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_standing"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.6), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
+        # polish round 6 (the independent panel: seated to standing in one pop, his seated shins under a standing man):
+        # halfway up for a beat (tank_rise), then up, his standing legs under the table from the rise on and carried
+        # along the table with the swing (tank_stand_legs)
+        CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_rising"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.35), STEP_(0.5, SF("tank_standing")), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45), MOVE_OBJ("tank_stand_legs", [TANK_LEGS_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
@@ -161,7 +166,10 @@ add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank_r", 60, 58, 15, 1.5, **mouth("chow_tank_r", "Tank")), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
+], color=PERSON, sprite=sp("chow_tank_r", 60, 58, 15, 1.5, **mouth("chow_tank_r", "Tank")), visible_when=[NF("tank_rising")], walk_to=AT_TANK))
+# halfway up, a beat before he stands (build_props.py chow_tank_rise: the standing bust half the climb lower)
+add(obj("tank_rise", "Tank", "A very large man, getting up.", 127, 509.3, 138, 184, [],
+        color=PERSON, sprite=sp("chow_tank_rise", 67, 69, pass_through=True), visible_when=[F("tank_rising"), NF("tank_standing")]))
 # Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
 # his seat's place, the same table edge under him, as the Food Fight card comes up
 add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
@@ -209,8 +217,10 @@ def ruiz_choices():
         CH("\"Never mind.\"", [M("\"Mm.\"", speaker="Ruiz")]),
     ]
 
-# in front of his table, side-on to him, clear of the CO at the detector (the floor nearest Ruiz put Gus over him)
-AT_RUIZ = (640, 660, "right")   # his figure spans x 583-697, left of the CO (705-823)
+# at the near end of his table, side-on to him, on the floor's right edge (the floor nearest Ruiz put Gus over him;
+# polish round 6: from (640, 660) he held the conversation from mid-hall, about 250 units off): a row in front of
+# the CO at the detector, who stands behind him, and clear of the table's stools
+AT_RUIZ = (690, 596, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
@@ -231,10 +241,13 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
 # own orange (round 21 Polish: at saturate 0.85 they read browner than the man above the table; their jumpsuit is
 # drawn deeper, HSV saturation 0.90 against the busts' 0.71-0.77, and 0.75 brings it level at the shadow's brightness)
 UNDER_TABLE = "brightness(0.55) saturate(0.75)"
-for _who, _x, _y, _w, _h in (("tank", 129, 669.3, 57, 36), ("tank_stand", 129, 669.3, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
+# Polish round 6: Tank's legs by his own flags, not by the bust (the seated pair through the rise, the standing pair
+# from when he is up through the swing and the punch, which have no legs of their own)
+_LEGS_WHEN = {"tank": dict(visible_when=[NF("tank_standing")]), "tank_stand": dict(visible_when=[F("tank_standing")])}
+for _who, _x, _y, _w, _h in (("tank", *TANK_LEGS_AT, 57, 36), ("tank_stand", *TANK_LEGS_AT, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
     add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, _w * 2, round(_h * 2 / 0.75),
             copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True, filter=UNDER_TABLE),
-            visible_with=_who, walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
+            **_LEGS_WHEN.get(_who, dict(visible_with=_who)), walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
     I("look", M("A wall clock in a cage. Twenty minutes per meal. The minute hand moves like it's on step-down too.")),
@@ -264,7 +277,7 @@ def _first_meal():
 FIRST_MEAL = [IF([F("chow_left", "2")], [_first_meal()])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_tray_empty", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_rise", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "cornbread_tray_empty", "cornbread_stack", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
@@ -278,8 +291,8 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff": he
     # edges out of the pipe's mouth on his knees (gus_emerge: the dark inside the pipe swallowing what is still in it),
     # gets up, walks along the mud flat (gus_marsh_walk) and wades in to the knee (gus_wade_in), then stands with his
-    # back to us looking out at the drone and the tower for his closing lines (gus_king), and raises the king. His back
-    # is turned, so no mouth moves (the owner's word over Ground Rule 27 for this scene: metadata.lint in setting.py).
+    # back to us looking out at the drone and the tower (gus_king), and raises the king to its camera. He turns to us for
+    # his own lines after it, his mouth moving (polish round 6, Ground Rule 27: chase.py in_turn), and back before the card.
     add(obj("gus_emerge", "Gus", "Me, crawling out of the pipe.", *marsh_at(((MARSH_ART.EMERGE_BOX[0] + MARSH_ART.EMERGE_BOX[2]) / 2, MARSH_ART.EMERGE_BOX[3])), 228, 368, [], color=PERSON,
             sprite=sp("gus_emerge", 114, 138, 8, EMERGE_FPS, loop=False, pass_through=True, sequence=EMERGE_SEQ)))
     add(obj("gus_marsh_walk", "Gus", "Me, out of the pipe.", *marsh_at(MARSH_ART.WALK_FROM), 136, 344, [], color=PERSON, visible=False,
@@ -289,8 +302,9 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # his back to us, knee-deep: arms down, the king in his fist at his head (king_up, on "hold it up"), the king held
     # high against the sky (king_high, a beat later); build_marsh.py king_frames
     add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", *marsh_at(MARSH_ART.WADE_TO), 164, 333, [], color=PERSON, visible=False,
-            sprite=sp("gus_king", 82, 125, 3, 0, pass_through=True,
-                      frame_when=[{"when": [F("king_high")], "frame": 2}, {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
+            sprite=sp("gus_king", 82, 125, 4, 0, pass_through=True, **gus_talk("gus_king"),
+                      frame_when=[{"when": [F("marsh_turned")], "frame": 3}, {"when": [F("king_high")], "frame": 2},
+                                  {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
     add(obj("marsh_drone", "Drone", "The drone.", *MARSH_ART.DRONE_AT, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to

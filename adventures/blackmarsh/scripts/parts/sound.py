@@ -252,6 +252,7 @@ adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the dete
 adventure["metadata"]["lint"]["pose_fit"] = {
     "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
     "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
+    "gus_bunk_knock": "lying on the bunk knocking on the wall above it (polish round 6): shorter by design, anchored on the bunk like gus_lie_back",
     "gus_saw": "kneeling at the grille with the blade: shorter by design",
     "gus_kneel_talk": "kneeling at the bowl: shorter by design",
     "gus_kneel_bail": "kneeling at the bowl: shorter by design",
@@ -264,7 +265,7 @@ adventure["metadata"]["lint"]["pose_fit"] = {
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk, up on his elbow and swinging off it (gus_lie_back, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
+    "sprite-not-lit-like-its-room": {"count": 7, "why": "Gus lying on the bunk, knocking on the wall from it, up on his elbow and swinging off it (gus_lie_back, gus_bunk_knock, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
     "exits-answer-different-verbs": {"count": 2, "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"},
 }
 # the day faces at the door window (and Kroll's at the night slot) are read at two sheet pixels a game pixel (art.py face_sp, round 21)

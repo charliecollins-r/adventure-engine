@@ -2966,7 +2966,7 @@
         "line": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"water_solved\", \"value\": \"true\" }],\n  \"then\": [\n    … 3 before,\n    { \"type\": \"meter_set\", \"meter\": \"water\", \"value\": \"max\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"water_solved\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        … 1 before,\n        { \"sprite_set\": \"drink\", \"seconds\": 0.9, \"effects\": […] }\n      ],\n      \"then\": [\n        {\n          \"type\": \"message\",\n          \"text\": \"Boiled, cooled, and the best water I've ever had. Creek, fire,…\",\n          \"voice\": \"audio/voice/nell_5b323231.mp3\"\n        }\n  …",
         "note": false,
         "from": "Follow the Water · The Crash"
       }

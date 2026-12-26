@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProp
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -410,6 +410,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the subtitle band's side, kept for as long as one line is up (subtitleBand.stickySide)
   const lineSideRef = useRef<{ key: string; top: boolean } | null>(null);
   const lineAsideRef = useRef<{ key: string; aside: { x0: number; x1: number } | null } | null>(null);
+  const portraitSideRef = useRef<{ who: string; view: string; side: 'left' | 'right' } | null>(null);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -4064,7 +4065,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
             <div />
-            <div style={styles.hintCorner}>
+            <div data-hud-blackout style={styles.hintCorner}>
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
@@ -4189,7 +4190,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
   const portraitPlaced = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
-  const portraitAt = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
+  const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
+  // one side per speaker for the whole scene, so the face never jumps across between his lines (stickyPortraitSide)
+  const portraitKept = portraitLow && linePortrait
+    ? stickyPortraitSide(portraitSideRef.current, shownLines.map((m) => engine.getSpeaker(m)).find(Boolean) ?? linePortrait.image, engine.getCurrentView().id, portraitLow.side)
+    : null;
+  if (portraitKept) portraitSideRef.current = portraitKept;
+  const portraitAt = portraitLow && portraitKept ? { ...portraitLow, side: portraitKept.side } : portraitLow;
   // chosen once per line: a pose ending or the hero moving mid-line never sends the box to the other edge
   // setting.subtitle_avoid: the edge chosen so far is tested against his figure as drawn (heroBox, through the
   // camera_zoom's push), the top box as much as the bottom one, portrait included: if it hides him and the other edge
@@ -4214,7 +4221,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const linesTop = lineSide.top;
   // chosen once per line too: the hero walking mid-line never sends the panel back and forth
   // with a portrait the words keep at least a quarter of the picture's width beside it (slideAsidePortrait)
-  const asideNow = lineBoxes && heroSeen ? (linePortrait ? slideAsidePortrait : slideAside)(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
+  // with a portrait, the words and the face are tested as the two boxes they are (portraitBandBoxes): only if one of
+  // them hides him does the panel slide aside
+  const portraitClear = !!(lineBoxes && heroSeen && linePortrait && portraitAt) && !portraitBandHides(heroSeen, portraitBandBoxes(
+    1 - bandTopFraction(wrappedLineCount(shownLines, 960 * stageScale * (PORTRAIT_BAND_W - 0.21) - 1.6 * fsLine, fsLine) + (boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0), fsLine, 540 * stageScale),
+    0.34, portraitAt!.side, linesTop));
+  const asideNow = lineBoxes && heroSeen && !portraitClear ? (linePortrait ? slideAsidePortrait : slideAside)(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
   const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
   lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
   // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps
@@ -4280,6 +4292,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return (
       <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}
         onClickCapture={closeMenuOnOutside} onContextMenuCapture={closeMenuOnOutside}>
+        {/* while a visual_cue fade_to_black runs, the HUD (top row, meters, items, the hint corner) goes down to black
+            and back with it, so nothing hangs over the black (Follow the Water's polish round 7: the fig climb's fade);
+            presentation only, no fill: the HUD's own idle and dim rules apply again once it ends */}
+        {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
+          const { total, a, b } = fadeStops(screenCue.fade);
+          return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] [data-hud-fade], [data-fullscreen] [data-hud-dim], [data-fullscreen] [data-hud-blackout] { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`}</style>;
+        })()}
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
@@ -4306,14 +4325,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           </div>
           {/* the meters: a panel of their own under the top row that never fades with the HUD (owner, Dec 19 2026: hidden to the eye) */}
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && engine.getMeters().length > 0 && (
-            <div style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
+            <div data-hud-blackout style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
               <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
             </div>
           )}
           {/* the game's main action (setting.actions prominent): a big button bottom left that never fades with the HUD
               (owner, Dec 19 2026: the Marguerite's boots were tucked up in the top corner) */}
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !engine.isGameOver() && engine.getActions().some((a) => a.prominent) && (
-            <div data-prominent-actions style={{ position: 'absolute', left: 12, bottom: 14, zIndex: 71, display: 'flex', gap: 10 }}>
+            <div data-prominent-actions data-hud-blackout style={{ position: 'absolute', left: 12, bottom: 14, zIndex: 71, display: 'flex', gap: 10 }}>
               {/* a narrow stage (a phone) gets a smaller button, so it stays clear of the subtitle box's left edge */}
               {engine.getActions().filter((a) => a.prominent).map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label}
@@ -4432,6 +4451,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-aside={!activeWidget && lineAside ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
               style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+                // a line with a portrait gets the wider band (PORTRAIT_BAND_W), so the face doesn't squeeze the words
+                ...(!activeWidget && !lineAside && linePortrait ? { left: `${((1 - PORTRAIT_BAND_W) * 50).toFixed(1)}%`, right: `${((1 - PORTRAIT_BAND_W) * 50).toFixed(1)}%` } : null),
                 ...(!activeWidget && lineAside ? { left: `${(lineAside.x0 * 100).toFixed(1)}%`, right: `${((1 - lineAside.x1) * 100).toFixed(1)}%` } : null),
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}

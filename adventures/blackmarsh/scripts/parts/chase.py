@@ -53,17 +53,24 @@ LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack
 BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.", lock_input=True)
 SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
                sfx="siren_distant", lock_input=True)   # make_audio.py: a distant two-tone wail with a long tail
-def in_turn(lines, last, marks=()):
+# He turns to us for his own spoken lines (polish round 6: Ground Rule 27, the hero talks on screen; he said them with
+# his back to us): gus_king's frame facing us, with his mouth (build_marsh.py FRONT, build_gus_talk.py), while
+# `marsh_turned` holds. The drone line keeps his back (he is holding the king up to its camera), and he turns back to
+# the drone and the tower before the card (the owner's close: his back to us, the king high on the card's picture).
+TURN, TURN_BACK = SF("marsh_turned"), SF("marsh_turned", "false")
+def in_turn(lines, last, marks=(), turn_from=0):
     """The closing lines one after another, then `last` (the win) once the final line is said: each beat waits for
     the line before it (after_voice: its clip, or its reading time while it has none; the marsh's voices are an owner
-    ask), so nothing here is timed by hand. marks=[(effects, seconds), ...]: beats inside the first line (at_voice)."""
-    beats = [BEAT_(*([lines[0]] if isinstance(lines[0], dict) else lines[0]))]
+    ask), so nothing here is timed by hand. marks=[(effects, seconds), ...]: beats inside the first line (at_voice).
+    turn_from: the first line he says facing us (TURN); the card's beat turns him back."""
+    first = [lines[0]] if isinstance(lines[0], dict) else list(lines[0])
+    beats = [BEAT_(*([TURN] if turn_from == 0 else []), *first)]
     for effects, at in marks:
         beats.append(BEAT_(*effects, at_voice=at))
-    beats += [BEAT_(m, after_voice=True, wait=0.4) for m in lines[1:]]
+    beats += [BEAT_(*([TURN] if i == turn_from else []), m, after_voice=True, wait=0.4) for i, m in enumerate(lines[1:], 1)]
     # the card a second after his last word (owner, Dec 24 2026: "such a long pause after gus stops speaking at the
     # end"; the player shows it at once now that the voice has been heard, AdventurePlayer END_AFTER_VOICE_MS)
-    beats.append(BEAT_(*last, after_voice=True, wait=CARD_AFTER_S))
+    beats.append(BEAT_(TURN_BACK, *last, after_voice=True, wait=CARD_AFTER_S))
     return SEQ(*beats, in_view=False)
 CARD_AFTER_S = 0.8
 # The king goes up on "hold it up" (the independent panel's round 24: it went up as he began the line, before it was
@@ -76,8 +83,8 @@ KING_MARKS = [([SF("king_up")], _KING_AT), ([SF("king_high")], round(_KING_AT + 
 WIN_END = [win_card()]
 WIN_END_KING = [win_card(king=True)]   # the card's picture as the ending leaves him: the king held high (build_marsh.py)
 LINES_AFTER = [IF([HAS("white_king")],
-                  [IF([F("letter_sent")], [in_turn([[KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS)],
-                                          [in_turn([[KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS)])],
+                  [IF([F("letter_sent")], [in_turn([[KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS, turn_from=1)],
+                                          [in_turn([[KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS, turn_from=1)])],
                   [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
                                           [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low

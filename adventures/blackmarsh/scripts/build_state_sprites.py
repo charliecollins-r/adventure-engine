@@ -23,7 +23,8 @@ RAW = (1376, 768)
 EDITS = {
     'grille_open': ('cell_night', 'grille_open_edit', (590, 440, 905, 640)),
     'dummy_in_bunk': ('cell_night', 'dummy_edit', (75, 400, 525, 625)),
-    'mirror_gone': ('showers', 'mirror_gone_edit', (990, 150, 1110, 400)),
+    # mirror_gone: since polish round 6 the mirror hangs lower (build_backgrounds.py MOVES), and the wall it leaves is
+    # drawn there by build_backgrounds.py move_down (backgrounds/edits/mirror_gone_edit.webp is kept for the record)
     'food_slot_open_empty': ('cell_day', 'slot_open_edit', (1035, 335, 1250, 495)),
     'gate_open': ('chase', 'gate_open_edit', (300, 120, 680, 700)),
     'spoon_on_table': ('chow_hall', 'chow_spoon_before', (300, 548, 390, 592)),   # the room with the spoon on the table (spoon_before())
