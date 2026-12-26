@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: the README says who made it
+
+The owner's words lead the README's "How it was made": "Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-click adventures. I direct the AI agents, make the design calls, and play everything before it ships." They replace the anonymous "One person's project" line; the 80 hours and "not typed into a prompt and shipped" stay, in the first person. Files: `README.md`.
+
 ## Dec 26 2026: Halfmoon Ledge, polish round 7 fixes
 
 The Polish Lead's round 7 (9.3 against a 9.6 bar) and what was done about each finding:

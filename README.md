@@ -42,7 +42,7 @@ The host's game makes every decision; the others replay it and check a fingerpri
 
 ## How it was made
 
-One person's project, built with AI coding agents and more than 80 hours of that person's own time; not typed into a prompt and shipped. Every adventure went through the same loop:
+Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-click adventures. I direct the AI agents, make the design calls, and play everything before it ships. It took more than 80 hours of my own time; nothing here was typed into a prompt and shipped. Every adventure went through the same loop:
 
 1. **An agent lays the foundation.** Following the [agent guide](.claude/skills/adventure-builder/SKILL.md), an AI agent writes the story, rooms, puzzles and JSON, and a first version that can be won. The [validator](tools/README.md) checks every reference, and the soft-lock search plays every reachable state to prove the game can always still be finished.
 2. **A panel plays it.** Independent reviewer personas (Critic, Player, Designer, Director, Polish Lead and Builder) play the real game with a real mouse, start to finish, score it out of 10 and list what would raise it. Another agent fixes what they find, and a fresh panel plays it again. A game is ready when every reviewer scores 9 or more.
