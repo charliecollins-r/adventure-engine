@@ -649,7 +649,7 @@
           {
             "file": "audio/intro_flight.mp3",
             "delay": 0,
-            "volume": 0.5
+            "volume": 0.6
           },
           {
             "file": "audio/intro_crash.mp3",

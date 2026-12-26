@@ -2761,9 +2761,10 @@ def _plane_scene():
               for i, (dx, dy, tx, ty, d) in enumerate([(-10, 0, -170, -230, 0.10), (12, -6, 190, -220, 0.18),
                                                         (-24, 8, -110, -280, 0.28), (26, 4, 120, -300, 0.36)])),
         ],
-        # the flight and the crash at half gain: at the intro mixer's 0.9 they were heard at -21 and -19 LUFS, over the
-        # effect range (advkit/audio.py --check reads the intro at its own gains)
-        'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.5},
+        # the flight and the landing are light and a bit comic since Dec 26 2026 (the owner: the grinding engine and
+        # the metal crunch were overdone): a putt-putt, a pop, a slide whistle, a leafy thunk (make_intro_audio.py),
+        # quieter than the old ones (heard about -27 and -29 LUFS at these gains; advkit/audio.py --check)
+        'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.6},
                    {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
                    {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
         'effects': [
