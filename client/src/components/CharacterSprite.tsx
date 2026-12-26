@@ -255,7 +255,8 @@ export function CharacterSprite({
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
     // the picture for the row actually drawn (a facing the set doesn't draw shows its first row: idle facing left on a
     // down/right/up set is the front row mirrored, so the front picture mirrored, not the side one over her middle)
-    const drawn = directions[row] ?? facing;
+    // a set's `wear_facing` (a three-quarter pose in a side-on set) says which picture its rows take
+    const drawn = spriteSet?.wear_facing ?? directions[row] ?? facing;
     const box = placeWearable(overlay, spriteSet, { row, column: frame, facing: drawn, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
     const overlayStyle: CSSProperties = {

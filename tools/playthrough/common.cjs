@@ -105,7 +105,7 @@ function overlaps(page) {
       ['subtitle', '[data-subtitle-style]'], ['password banner', '[data-code-reveal]'], ['keypad', '[data-keypad-look]'],
       ['items tab', '[data-items-tab]'], ['items', '[data-items-tray][data-items-open]'], ['hint button', '[data-hint-button]'],
       ['menu button', '[data-hud-menu]'], ['score', '[data-score]'], ['status line', '[data-status-line]'], ['room name', '[data-room-name]'],
-      ['verb label', '[data-verb-label]'],
+      ['verb label', '[data-verb-label]'], ['meters', '[data-meters]'], ['line portrait', '[data-lines] [data-portrait]'],
     ];
     const seen = (el) => {
       for (let e = el; e && e !== document.body; e = e.parentElement) {
@@ -123,7 +123,7 @@ function overlaps(page) {
       }
     }
     // the verb label lives in the picture (GameView), not the HUD's layout: it is checked against the HUD too
-    const hud = (n) => !['subtitle', 'password banner', 'keypad', 'verb label'].includes(n);
+    const hud = (n) => !['subtitle', 'password banner', 'keypad', 'verb label', 'line portrait'].includes(n);
     const out = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];

@@ -179,6 +179,12 @@ export function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
       }
       continue;
     }
+    if (p.puff && p.solid) {
+      // a solid puff (a flame's cell): one hard disc
+      ctx.fillStyle = rgba(p.color, p.alpha);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
     if (p.puff) {
       // a soft round puff: solid in the middle, thinning to nothing at its edge
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -208,14 +214,14 @@ export function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
 /** A drift puff in a pixel-art game: its centre and radius snapped to whole game pixels (so a growing puff steps up a
  *  pixel at a time instead of shimmering between half cells), solid inside 0.6 of its radius, a step thinner out to its
  *  ragged edge. Shared by view.particles and the intro's particles effects. */
-export function drawPuffCells(ctx: CanvasRenderingContext2D, p: { x: number; y: number; size: number; color: [number, number, number] },
+export function drawPuffCells(ctx: CanvasRenderingContext2D, p: { x: number; y: number; size: number; color: [number, number, number]; solid?: boolean },
   unit: number, a: number, step: (a: number) => number) {
   const R = Math.max(1, Math.round((p.size * unit) / 2));
   const ox = Math.round(p.x * unit), oy = Math.round(p.y * 0.75 * unit);
   for (let dy = -R; dy < R; dy++) for (let dx = -R; dx < R; dx++) {
     const d = Math.hypot(dx + 0.5, dy + 0.5) / R;
     if (d > 1) continue;
-    const ca = step(a * (d < 0.6 ? 1 : 0.5));
+    const ca = step(a * (d < 0.6 || p.solid ? 1 : 0.5));
     if (ca <= 0) continue;
     ctx.fillStyle = rgba(p.color, ca);
     ctx.fillRect(ox + dx, oy + dy, 1, 1);

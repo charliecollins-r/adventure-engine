@@ -33,13 +33,15 @@ export interface ResolvedEmitter {
   shape: 'dot' | 'puff' | 'fill';
   /** drift: the size multiple a particle reaches at the end of its life (1 = no growth). */
   grow: number;
+  /** drift: full opacity for its whole life and to its rim, no fades (flames). */
+  solid: boolean;
   seed: number;
   anchor: 'bright' | null;
   threshold: number;
 }
 
 /** What each kind does when a field is left out. */
-export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'shape' | 'grow' | 'seed' | 'anchor' | 'threshold'>> = {
+export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'shape' | 'grow' | 'solid' | 'seed' | 'anchor' | 'threshold'>> = {
   shooting_star: { count: 1, every: [6, 12], angle: 155, spread: 12, speed: 620, length: 110, size: [2, 2], color: [255, 250, 235], opacity: 0.9, period: [0, 0], sway: 0, gravity: 0 },
   twinkle: { count: 12, every: [0, 0], angle: 0, spread: 0, speed: 0, length: 0, size: [1.2, 2.4], color: [235, 240, 255], opacity: 0.85, period: [2.5, 6], sway: 0, gravity: 0 },
   drift: { count: 20, every: [0, 0], angle: 90, spread: 25, speed: 14, length: 0, size: [1, 2.5], color: [235, 235, 230], opacity: 0.35, period: [7, 13], sway: 5, gravity: 0 },
@@ -143,6 +145,7 @@ export function resolveEmitter(e: ParticleEmitter, fallbackSeed: number): Resolv
     layer: e.layer === 'front' ? 'front' : 'back',
     shape: e.shape === 'puff' && e.kind === 'drift' ? 'puff' : e.shape === 'fill' && e.kind === 'flash' ? 'fill' : 'dot',
     grow: clamp(num(e.grow, 1), 0.1, 10),
+    solid: e.solid === true && e.kind === 'drift',
     seed: (typeof e.seed === 'number' && Number.isFinite(e.seed) ? e.seed : fallbackSeed) >>> 0,
     anchor: e.anchor === 'bright' && (e.kind === 'twinkle' || e.kind === 'flash') ? 'bright' : null,
     threshold: clamp(num(e.threshold, 150), 0, 255),
@@ -191,6 +194,8 @@ export interface DrawParticle {
   kind: ParticleKind;
   /** A drift particle drawn as a round puff (emitter `shape: "puff"`). */
   puff?: boolean;
+  /** A solid drift particle (emitter `solid`): drawn at its alpha out to its rim. */
+  solid?: boolean;
   /** A flash with `shape: "fill"`: light this whole region (960x720 polygon), fading over `size` units at its edges
    *  inside the frame (an edge along the frame's border stays lit to the border). */
   fill?: Pt[];
@@ -448,6 +453,17 @@ export class ParticleSystem {
           let a = e.opacity;
           let x = l.x;
           const size = this.reduced ? l.size : l.size * (1 + (e.grow - 1) * clamp(l.age / l.life, 0, 1));
+          if (e.solid) {
+            // there or not: shown through the middle of its life, never while half faded in, out or off the region
+            const f = l.age / l.life;
+            x += this.reduced ? 0 : Math.sin(l.sx + l.age * l.sy * 2 * Math.PI) * e.sway;
+            const b = e.bbox;
+            const inside = Math.min(x - b.x, b.x + b.width - x, l.y - b.y, b.y + b.height - l.y) >= 6;
+            if (inside && (this.reduced || (f > 0.08 && f < 0.92))) {
+              out.push({ kind: e.kind, x, y: l.y, size, alpha: e.opacity, color: e.color, solid: true, ...(e.shape === 'puff' ? { puff: true } : {}) });
+            }
+            continue;
+          }
           if (!this.reduced) {
             const f = l.age / l.life;
             a *= Math.min(1, f / 0.25, (1 - f) / 0.25);

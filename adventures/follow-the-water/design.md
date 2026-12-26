@@ -355,7 +355,7 @@ Fires, smoke, flames, drips, glints, the butterflies, the frog and the mouth are
 
 Stand-ins by code (`tools/chiptune.py`, `tools/sfx.py`): a jungle theme (marimba-like pluck and bell over bass, 90 bpm),
 a cave variant, a river finale; beds: jungle (insects, synthesised bird calls), creek, falls, cave drips, river; effects
-for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch engine, mirror flash).
+for every deed (chop, fire catch, boil, splash, monkey chatter, horn, mirror flash; the launch comes in with no motor sound since Dec 26 2026).
 
 The music is recorded now (ElevenLabs Music, `scripts/make_music.py`, `audio/CREDITS.md`). The jungle theme that plays from the crash on was re-recorded hushed on Dec 21 2026 (the owner: too upbeat for a woman who just crashed): sparse marimba and a far ocarina over a low pad, no beat or swell, warm but unresolved.
 

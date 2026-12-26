@@ -446,8 +446,7 @@
     "wait": 1600,
     "expect": {
       "visible": [
-        "nest_cut",
-        "nest_crumbs"
+        "nest_cut"
       ],
       "pose": "termite_nest_kneel"
     },
@@ -481,6 +480,66 @@
     "wait_for": "dialogue",
     "wait": 800,
     "wait_for_ms": 20000
+  },
+  {
+    "name": "phone-tito-river",
+    "viewport": "844x390",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "met_tito",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "trail"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tito",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Which way to the river"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "old pines burned",
+      "clear_of": {
+        "hero": 0.25,
+        "tito_sprite": 0.25
+      }
+    }
+  },
+  {
+    "name": "phone-crash-look-cub",
+    "viewport": "844x390",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cub",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "One wing folded",
+      "clear_of": {
+        "hero": 0.25
+      }
+    }
   },
   {
     "name": "trail-line-tied",

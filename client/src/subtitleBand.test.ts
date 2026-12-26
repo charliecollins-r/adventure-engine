@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, topBandAt, covers } from './subtitleBand';
+import { portraitDraw, PORTRAIT_MAX_H } from './components/PortraitFrame';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -163,5 +164,34 @@ describe('portraitBandBoxes', () => {
     expect(portraitBandHides(nell, parts)).toBe(false);          // the words start at 0.83, the face is at the right
     expect(portraitBandHides({ ...nell, x0: 0.2, x1: 0.26 }, portraitBandBoxes(0.17, 0.34, 'left', false))).toBe(true);   // the face over her
     expect(parts[1].x1).toBeCloseTo(0.5 + PORTRAIT_BAND_W / 2);
+  });
+});
+
+describe('a phone, 844x390 (Follow the Water polish round 8)', () => {
+  // the stage is 693x390: lines at the 16 px floor wrap deep, and the meters are a third of the picture wide
+  const nell = { x0: 0.36, x1: 0.43, y0: 0.33, y1: 0.65 };
+  const tito = { x0: 0.22, x1: 0.3, y0: 0.42, y1: 0.65 };
+  const meters = { x0: 0.017, x1: 0.35, y0: 0.115, y1: 0.28 };
+  it('draws a big pixel-art face smaller, never at its own size over the picture', () => {
+    const h = 390, d = portraitDraw({ w: 177, h: 198 }, Math.round(h * 0.3), true, Math.round(h * PORTRAIT_MAX_H));
+    expect(d.h / h).toBeLessThanOrEqual(0.35);
+    expect(d.smooth).toBe(true);
+    // 1080p keeps the whole 2x, 720p the 1x
+    expect(portraitDraw({ w: 177, h: 198 }, 324, true, Math.round(1080 * PORTRAIT_MAX_H))).toEqual({ w: 354, h: 396, smooth: false });
+    expect(portraitDraw({ w: 177, h: 198 }, 216, true, Math.round(720 * PORTRAIT_MAX_H)).h).toBe(198);
+  });
+  it("keeps Don Tito's five-line answer at the bottom: over her boots, not her head and chest", () => {
+    const top = topBandAt(meters, 0.5 - PORTRAIT_BAND_W / 2, 0.5 + PORTRAIT_BAND_W / 2).top;
+    expect(top).toBeGreaterThan(0.28);   // the final top place is under the meters
+    const parts = { bottom: portraitBandBoxes(0.38, 0.37, 'right', false), top: portraitBandBoxes(0.38, 0.37, 'right', true, top) };
+    expect(chooseEdge(nell, parts, true, undefined, [tito])).toBe(false);
+    expect(covers(nell, parts.bottom)).toBeLessThan(covers(nell, parts.top));
+  });
+  it('moves a top caption right of the meters when it still has room there, else under them', () => {
+    const tray = { x0: 0.86, x1: 0.99, y0: 0.18, y1: 0.5 };
+    expect(topBandAt(meters, 0.2, 0.8, 0.09, tray, 0.45)).toEqual({ top: 0.09, x0: 0.37, x1: 0.85 });   // Look at the Cub
+    expect(topBandAt(meters, 0.2, 0.8, 0.09, tray, 0.6).top).toBeCloseTo(0.295, 3);                    // too narrow: under them
+    expect(topBandAt({ ...meters, x1: 0.13 }, 0.2, 0.8)).toEqual({ top: 0.09, x0: 0.2, x1: 0.8 });     // a laptop
+    expect(topBandAt(null, 0.2, 0.8).top).toBe(0.09);
   });
 });

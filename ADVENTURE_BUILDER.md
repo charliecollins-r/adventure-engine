@@ -1294,7 +1294,7 @@ Shooting stars, twinkling stars, drifting dust, snow or embers, sparks and a fli
 ]
 ```
 
-Every field, kind and default: ADVENTURE_SCHEMA → Particles. Pixel-art games get hard-edged particles on their own pixel grid; players who prefer reduced motion get them still.
+Fire is drift puffs with `solid: true` (no see-through fades), two or three emitters stacked rim, body, core, in stepped flame colours. Every field, kind and default: ADVENTURE_SCHEMA → Particles. Pixel-art games get hard-edged particles on their own pixel grid; players who prefer reduced motion get them still.
 
 ---
 

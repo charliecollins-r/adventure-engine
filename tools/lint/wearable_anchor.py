@@ -22,7 +22,8 @@ reads every frame and reports, per set:
     held picture, away from its grip (over 3 pixels from the pivot), lies over the figure (side-on the near arm is in
     front of the body, so what it holds may cross it) (Follow the Water's round 18: the torch
     stood straight up from her fist over her forearm, "superimposed onto her wrist"). The picture is the one the
-    engine draws for the row: `back` facing up, `side` facing left or right, else the front one.
+    engine draws for the row: `back` facing up, `side` facing left or right, else the front one (a set's
+    `wear_facing` stands for every row's facing, as in the engine).
 Needs Pillow and NumPy. Exit 0 always (warnings only).
 """
 import json
@@ -121,7 +122,7 @@ def check(adv_path):
             back, rear = [], []
             for w in front.get(name, []):
                 for r in range(rows):
-                    facing = dirs[r] if r < len(dirs) else 'down'
+                    facing = st.get('wear_facing') or (dirs[r] if r < len(dirs) else 'down')
                     if facing == 'up' and pts[r] and not w.get('back'):
                         back.append(f'row {r}')
                     if facing not in ('left', 'right'):
@@ -145,7 +146,7 @@ def check(adv_path):
             over = []
             for w in held.get(name, []):
                 for r in range(rows):
-                    facing = dirs[r] if r < len(dirs) else 'down'
+                    facing = st.get('wear_facing') or (dirs[r] if r < len(dirs) else 'down')
                     if facing not in ('down', 'up'):
                         continue    # side-on the near arm is in front of the body: what it holds may cross it
                     pic, pivot = pic_of(w, facing)
