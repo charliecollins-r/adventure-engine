@@ -1,7 +1,7 @@
 // The guides carry no retired facts (tools/check-docs.mjs): a fact someone retired must not come back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift, featuresDrift, publicNames, readmeDrift, panelAverage } from '../check-docs.mjs';
+import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift, featuresDrift, publicNames, readmeDrift, panelAverage, README_FACT_FILES } from '../check-docs.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -147,8 +147,8 @@ test('card words may not open with "Made by an AI agent"', async () => {
     assert.ok(!AI_BOAST_OPENING.test(s), s);
 });
 
-test("the README's adventures, play times, rounds and panel averages are the data's", () => {
-  assert.deepEqual(readmeDrift(), []);
+test("the README's and the adventures page's adventures, play times, rounds and panel averages are the data's", () => {
+  for (const file of README_FACT_FILES) assert.deepEqual(readmeDrift({ file }), [], file);
 });
 
 test('a stale README score, round, play time or order is caught', () => {
@@ -175,6 +175,16 @@ test('a stale README score, round, play time or order is caught', () => {
   has(good.replace('| [**River**](adventures/river/) | Wet. | 40-60 min |\n', ''), /no row in the adventures table for `river`/);
   const swapped = good.split('\n'); [swapped[2], swapped[3]] = [swapped[3], swapped[2]];
   has(swapped.join('\n'), /adventures table is in the order tower, river, cellar/);
+  // the README's one table: the average linked to its round, in the same row as the play time
+  const merged = ['| [**River**](adventures/river/) | Wet. | 40-60 min | [**9.41**](reviews/river/round-4.json) |',
+    '| [**Tower**](adventures/tower/) | Tall. | 15-25 min | [**8.50**](reviews/tower/round-2.json) |', '| [**Cellar**](adventures/cellar/) | Dark. | 1-2 hours | none yet |'].join('\n');
+  assert.deepEqual(readmeDrift({ root, readme: merged }), []);
+  has(merged.replace('[**9.41**](reviews/river/round-4.json)', '[**9.41**](reviews/river/round-3.json)'), /`river`'s round 3/);
+  // the adventures page, linking from inside adventures/, names itself in what it reports
+  const page = good.replace(/\(adventures\//g, '(').replace(/\(reviews\//g, '(../reviews/');
+  assert.deepEqual(readmeDrift({ root, readme: page, file: 'adventures/README.md' }), []);
+  const stale = readmeDrift({ root, readme: page.replace('**8.50**', '**8.40**'), file: 'adventures/README.md' });
+  assert.ok(stale.some((l) => /^adventures\/README\.md:\d+: the scores table doesn't give `tower`'s newest panel average/.test(l)), stale.join('\n'));
   assert.equal(panelAverage({ personas: [] }), null);
   assert.deepEqual(readmeDrift({ root, readme: 'No blurbs here.' }), []);
 });

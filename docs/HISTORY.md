@@ -8,6 +8,14 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: the README cut to about 1,000 words
+
+The owner: the README was "such a scroll with buried play buttons" (about 6,800 words); cut it to about 1,000 without losing its quality, keep the trailers and the big-impact parts (playing together), and give the method (the agent's foundation, the panel reviews, the human rounds) its own section. The new README is the pitch, ▶ Play in your browser and the desktop app's status in the first screen, the main trailer and the hero collage, one table of the eight adventures (tagline, play time, the panel's newest average linked to its round), Play together, How it was made (three steps and the panel chart), Build your own (the builder trailer, the folder, one JSON interaction, the agent and by-hand ways, the guides), Run it, a footer of links and the license: about 1,090 words of prose, license and table included.
+
+Nothing was dropped; each part moved to the doc that already covers its subject: the controls and URL parameters (`## Playing: Controls and URL Parameters`), the guides table (`## The Guides`) and what the engine can do with what isn't built (`## What the Engine Can Do`) to ADVENTURE_BUILDER.md; the clone notes, the setup prompt for a coding agent, the menu screenshots, the repository layout and the roadmap to CONTRIBUTING.md (with the desktop tests in its CI list); the co-op details and the lobby and four-screen shots (`### What's built, for players`; the README keeps the in-game shot of the crash site with each friend's named cursor and verb, the owner's ask that Play together show the cursors) and the Steam and Supporter Pack summary (`## Where it stands, in short`) to docs/STEAM.md; the tools at a glance and the editor shot to tools/README.md; `marked` to TECHNICAL_DEEP_DIVE's tech stack; the attribution whole, with the line on how the pictures, voices and music were made (now five games with recorded music, Blackmarsh included), to a new ATTRIBUTION.md; the in-game shots, the hooks table with styles, the range paragraph and every game's scores by round to a new adventures/README.md. `tools/check-docs.mjs` `readmeDrift` now checks both README.md and adventures/README.md (`README_FACT_FILES`; links from inside adventures/ and a round linked from the average in the README's one table), with tests for both shapes. CLAUDE.md, tools/README.md and the review-dashboard skill say where the scores live now.
+
+---
+
 ## Dec 26 2026: Follow the Water, polish round 6 fixes
 
 An independent Polish Lead scored Follow the Water 9.3 (bar 9.6). Fixed in the generator, the art scripts and two small shared-player changes, every fix filmed with real clicks. No Gemini, no ElevenLabs, no voiced line reworded:

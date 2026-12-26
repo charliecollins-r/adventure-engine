@@ -1113,6 +1113,7 @@ Every effect type in [ADVENTURE_SCHEMA → Effect Types](docs/ADVENTURE_SCHEMA.m
 | Engine | TypeScript `AdventureEngine` | — | Pure state machine, about 3,900 lines; Vitest suites |
 | Rendering | React components + CSS | — | Objects as positioned divs and CSS sprite sheets on painted backgrounds |
 | Packages | fflate | 0.8.2 | Unzips adventure packages in the browser |
+| In-app guides | marked | — | Renders the guides in `DocsViewer` |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
 | Pictures and voices | Google Gemini (incl. Nano Banana edits); ElevenLabs (Eleven v4) | — | Made from the agent's runbook prompts; see docs/ART_GUIDE.md and the agent guide's Sound and Voices |
 
