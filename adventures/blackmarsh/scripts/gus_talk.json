@@ -655,6 +655,66 @@
       ]
     ]
   },
+  "crouch_reach": {
+    "file": "sprites/gus_crouch_reach_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        79,
+        35
+      ],
+      [
+        71,
+        32
+      ]
+    ]
+  },
+  "crouch_slide": {
+    "file": "sprites/gus_crouch_slide_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        59,
+        40
+      ],
+      [
+        79,
+        35
+      ]
+    ]
+  },
+  "rise": {
+    "file": "sprites/gus_rise_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        74,
+        19
+      ]
+    ]
+  },
+  "palm": {
+    "file": "sprites/gus_palm_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        67,
+        49
+      ]
+    ]
+  },
   "work": {
     "file": "sprites/gus_work_mouth.png",
     "frame_width": 3,

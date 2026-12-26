@@ -50,7 +50,8 @@ SHOES_GRIN = [11, 12, 12, 11]
 CO_WAND = [4, 5, 4, 5, 4]                   # the wand up and tapped
 CO_MOUTH = [9, 10, 10, 9]                   # a hand to his mouth: a cough, a look away
 PREACHER_BEARD = [7, 8, 8, 8, 7]            # a hand to his beard, looking Gus over
-PREACHER_AWAY = [3, 3, 3, 3]                # his head turned off toward the camera's pole
+PREACHER_AWAY = [3, 3, 3, 3]
+PREACHER_HOLD = [0] * 9                    # both hands hooked in the wire, held still (his idle drifts)                # his head turned off toward the camera's pole
 KROLL_FOLD = [5, 6, 7, 7, 7, 6, 5]          # the baton across his chest
 KROLL_TURN = [12, 13, 13, 12]               # his head round to Gus, the glasses catching the light
 DUNLEAVY_PHONE = [10, 11, 12, 13, 14, 15]   # the phone up, looked at, and down
@@ -88,7 +89,9 @@ REACT = {
     **{(s, "use_item", "fixed_radio"): [A("chow_shoes", SHOES_GRIN + SHOES_LADLE)] for s in ("serving_line", "chow_shoes")},
     **{(c, "use_item", x): [A("chow_guard", CO_WAND)] for c in ("chow_guard", "metal_detector") for x in ("pie_tin", "steel_spoon")},
     **{(c, "use_item", "stamp_book"): [A("chow_guard", CO_MOUTH)] for c in ("chow_guard", "metal_detector")},
-    ("preacher_yard", "hand"): [GUS("reach", 1.6, "right"), A("preacher_yard", PREACHER_BEARD, 3)],
+    # his palm held on the wire while Preacher's hands stay hooked in it on the other side (polish round 5: Gus's
+    # waist-high reach was over before Preacher's hand came up, and that hand went to his beard, off the fence)
+    ("preacher_yard", "hand"): [GUS("palm", 3.0, "right"), A("preacher_yard", PREACHER_HOLD, 3)],
     ("preacher_yard", "use_item", "steel_mirror"): [A("preacher_yard", PREACHER_AWAY, 3)],
     **{("preacher_yard", "use_item", x): [A("preacher_yard", PREACHER_AWAY, 3)] for x in ("hacksaw_blade", "penlight", "wrapped_blade")},
     **{("preacher_yard", "use_item", x): [A("preacher_yard", PREACHER_BEARD, 3)]
@@ -193,6 +196,9 @@ def react_pass(adventure, voices):
                               ("reach_jab", ["up"], {"loop": False}),
                               # the hair out of the drain and the padlock sawn standing (build_deeds.py)
                               ("crouch_down", ["right"], {"loop": False}), ("saw_up", ["up"], {"loop": False}),
+                              # at floor level, a thing in his hand, and halfway up again (build_floor.py: polish round 5)
+                              ("crouch_reach", ["right"], {"loop": False}), ("crouch_slide", ["right"], {"loop": False}),
+                              ("rise", ["right"], {"loop": False}), ("palm", ["right"], {"loop": False}),
                               # a craft worked in his hands, facing us (build_work.py: polish round 2)
                               ("work", ["down"], {}),
                               # the same with the thing each craft makes in his fists (build_work.py PROPS, polish round 3)

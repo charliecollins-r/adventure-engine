@@ -221,8 +221,11 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
 ], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))
 
 # the valve wheel painted on the left-hand pipes: the tunnel's racket, the cover the padlock needs
-CHAIN_AT = (117, 500)                                  # the chain's foot (bottom-centre), under the wheel's right rim
-CHAIN_SPOT = take_spot("take", (117, 492), "left")      # his open hand on the chain's last links
+CHAIN_AT = (117, 521)                                  # the chain's foot (bottom-centre), under the wheel's right rim
+# polish round 5: placed from take's open hand (frame 0), its closed fist (frame 1, 12 units back toward him) and the
+# old `reach` frame (27 back) closed on the bricks right of the chain. Now between the two: the open hand a hair past
+# the chain's left side, the fist on its right, both on the links (take: open hand 88, fist 76 in front of his middle)
+CHAIN_SPOT = (198, 659, "left")
 VALVE_OPEN = "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel."
 add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pipes.", 60, 165, 110, 100, [
     I("look", M("A valve wheel, rusted stiff, on a pipe stenciled BOILER RETURN. Open that and this tunnel would scream like a kettle."), [NF("chase_cover")]),
@@ -234,13 +237,14 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     # polish round 3: one `take` held four times read as a single push forward; each haul is now the reach up to the
     # chain and the grab (take, its fist on frame 1), then the fist hauled low with his weight behind it (reach), so
     # the hand comes down the chain four times, the roar on the last pull
+    # polish round 5: the `reach` frames (an older, smaller drawing) are gone: each haul is take's open hand up on the
+    # links, then the fist closed on them, and the chain itself runs through his hands while he hauls (build_deeds.py
+    # valve_chain_pull) as the wheel turns
     I("hand", [{"type": "play_pose", "facing": "left", "steps": [
-                    {"sprite_set": "take", "seconds": 0.6, "effects": [SHOW("valve_turn")]}, {"sprite_set": "reach", "seconds": 0.5},
-                    {"sprite_set": "take", "seconds": 0.6}, {"sprite_set": "reach", "seconds": 0.5},
-                    {"sprite_set": "take", "seconds": 0.6}, {"sprite_set": "reach", "seconds": 0.5},
-                    {"sprite_set": "take", "seconds": 0.6},
-                    {"sprite_set": "reach", "seconds": 0.5, "effects": [SF("chase_cover")], "sound": "valve_roar"}],
-                "then": [HIDE("valve_turn")]}, M(VALVE_OPEN)], [NF("chase_cover")]),
+                    {"sprite_set": "take", "seconds": 1.0, "effects": [SHOW("valve_turn"), SHOW("valve_chain_pull"), HIDE("valve_chain")]},
+                    {"sprite_set": "take", "seconds": 1.0}, {"sprite_set": "take", "seconds": 1.0},
+                    {"sprite_set": "take", "seconds": 1.0, "effects": [SF("chase_cover")], "at_frame": 1, "sound": "valve_roar"}],
+                "then": [HIDE("valve_turn"), HIDE("valve_chain_pull"), SHOW("valve_chain")]}, M(VALVE_OPEN)], [NF("chase_cover")]),
     I("hand", M("It's open as far as it goes, and roaring. Any more and I'd be the one with the steam bath.")),
     I("talk", M("\"Sing, you old kettle.\" It does.", sfx="valve_roar"), [F("chase_cover")]),
     I("talk", M("\"Got any noise in you?\" The pipe ticks, which is a yes.")),
@@ -253,7 +257,10 @@ add(obj("valve_turn", "Valve Wheel", "The valve wheel, turning.", 108, 88 * 720 
 
 # the wheel's chain (build_deeds.py): hanging from the painted wheel's rim to his hand, behind him
 add(obj("valve_chain", "Valve Chain", "A chain hanging from the valve wheel.", CHAIN_AT[0], CHAIN_AT[1], 10, 275, [], color=NAV,
-        sprite=sp("valve_chain", 5, 103, pass_through=True), hover=False))
+        sprite=sp("valve_chain", 5, 111, pass_through=True), hover=False))
+# the same chain hauled, its links running (build_deeds.py valve_chain_pull: polish round 5), shown while he hauls
+add(obj("valve_chain_pull", "Valve Chain", "The chain, running.", CHAIN_AT[0], CHAIN_AT[1], 10, 275, [], visible=False, color=NAV,
+        sprite=sp("valve_chain_pull", 5, 111, 4, 8, pass_through=True), hover=False))
 
 # The right-hand valve wheel and the pressure gauge painted by the hot passage (round 20 Veteran: the most obvious wheel
 # in the tunnel did nothing, and a click on it got the empty-floor line). Both point back at the left-hand wheel and the
@@ -307,7 +314,7 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "valve_turn", "valve_chain", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "valve_turn", "valve_chain", "valve_chain_pull", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],

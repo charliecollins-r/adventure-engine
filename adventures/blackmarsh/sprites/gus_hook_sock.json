@@ -1,0 +1,10 @@
+{
+  "file": "sprites/gus_hook_sock.png",
+  "frame_width": 140,
+  "frame_height": 181,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1,
+  "scale": 2.0,
+  "loop": false
+}
