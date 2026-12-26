@@ -70,6 +70,12 @@ POSES = [
      "pose": "leaning forward over his knees, pushing up off the mattress"},
     {"name": "gus_bunk_rise", "raw": "sprites/raw/gus_v2_bunk_rise_raw.png", "keep": (80, 280, 640, 768),
      "pose": "nearly standing, knees still bent"},
+    # polish round 6 (the knock on the wall he shares with D-13 landed on the back wall under the window, an open palm
+    # going up): lying, his far arm raised and his fist on the left wall just above the mattress (an edit of the lying
+    # picture, first try); parts/cell.py WALL_KNOCK plays it from the bunk
+    {"name": "gus_bunk_knock", "raw": "sprites/raw/gus_v2_bunk_knock_raw.png", "keep": (40, 120, 640, 700),
+     "pose": "on his back along the bunk, his far fist knocking on the left wall above the mattress", "fix": "head",
+     "wall": (0, 0, 0.55, 0.55)},
 ]
 
 LIE = ('sprites/gus_lie_back.png', 113, 70)      # the lying pose's frame 0 (eyes open), for `test`
@@ -269,6 +275,29 @@ def extract(raw, edit, keep):
     return cut(raw, line_up(raw, edit), keep)
 
 
+def drop_wall(f, box):
+    """The cells in `box` (fractions of the cut: x0, y0, x1, y1) that are the wall, not him: grey or green (no red
+    lead, not dark, not white), then the dark cells left touching none of him (the wall's own crack lines)."""
+    f = f.copy()
+    h, w = f.shape[:2]
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    rgb = f[..., :3].astype(int)
+    al = f[..., 3] > 0
+    inside = np.zeros(al.shape, bool)
+    inside[y0:y1, x0:x1] = True
+    s = rgb.sum(-1)
+    wall = inside & al & (rgb[..., 0] <= rgb[..., 1] + 6) & (s > 150) & (s < 560)
+    f[wall, 3] = 0
+    for _ in range(3):
+        al = f[..., 3] > 0
+        body = al & (f[..., :3].astype(int).sum(-1) > 150)
+        near = np.zeros_like(body)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near |= np.roll(np.roll(body, dy, 0), dx, 1)
+        f[inside & al & ~body & ~near, 3] = 0
+    return f
+
+
 def build(poses=POSES, out_dir='sprites', index=INDEX):
     raw = np.asarray(Image.open(RAW).convert('RGB'))
     found = {}
@@ -302,6 +331,8 @@ def build(poses=POSES, out_dir='sprites', index=INDEX):
         h, w = spr.shape[:2]
         L, T = l + fix[0] - fx, t + fix[1] - fy
         anchor = (round((L + w / 2) * 2, 1), round((T + h) * 720 / 270, 1))
+        if p.get('wall'):           # the old painting's wall the raised arm uncovered, cut as if it were him
+            frames = [drop_wall(f, p['wall']) for f in frames]
         sheet = np.concatenate(frames, axis=1)
         Image.fromarray(sheet).save(out)
         found[p['name']] = {"file": out, "frame_width": w, "frame_height": h, "anchor": list(anchor),

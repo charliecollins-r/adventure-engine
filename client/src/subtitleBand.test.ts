@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -127,17 +127,41 @@ describe('the band keeps off the hero as drawn (subtitle_avoid)', () => {
 
 describe('slideAsidePortrait', () => {
   const box = bandBoxes(0.2, 0.6, 0.34).bottom;
-  it('leaves the words at least a quarter of the picture beside a portrait (Don Tito, polish round 6)', () => {
-    const tito = slideAsidePortrait({ x0: 0.38, x1: 0.45, y0: 0.3, y1: 0.68 }, box)!;
-    expect(tito.x0).toBeCloseTo(0.47);
-    expect(tito.x1 - tito.x0 - PORTRAIT_W).toBeGreaterThanOrEqual(0.25);
+  it('leaves the words about a third of the picture beside a portrait (Don Tito, polish rounds 6-7)', () => {
+    const tito = slideAsidePortrait({ x0: 0.3, x1: 0.37, y0: 0.3, y1: 0.68 }, box)!;
+    expect(tito.x0).toBeCloseTo(0.39);
+    expect(tito.x1 - tito.x0 - PORTRAIT_W).toBeGreaterThanOrEqual(0.32);
     // the plain slide gave the words about a fifth of the picture
     const plain = slideAside({ x0: 0.38, x1: 0.45, y0: 0.3, y1: 0.68 }, box)!;
     expect(plain.x1 - plain.x0 - PORTRAIT_W).toBeLessThan(0.25);
   });
-  it('falls back to the plain slide when neither side has room, and is null when the box is clear', () => {
+  it('stays put when neither side has room (no narrow column), and is null when the box is clear', () => {
     const mid = { x0: 0.3, x1: 0.62, y0: 0.3, y1: 0.95 };
-    expect(slideAsidePortrait(mid, box)).toEqual(slideAside(mid, box));
+    expect(slideAsidePortrait(mid, box)).toBeNull();
+    expect(slideAsidePortrait({ x0: 0.42, x1: 0.5, y0: 0.3, y1: 0.95 }, box)).toBeNull();   // a phone's Nell by Tito
     expect(slideAsidePortrait({ x0: 0, x1: 0.1, y0: 0, y1: 0.1 }, box)).toBeNull();
+  });
+});
+
+describe('stickyPortraitSide', () => {
+  it("keeps a speaker's portrait on one side for the scene (Don Tito, polish round 7)", () => {
+    const first = stickyPortraitSide(null, 'tito', 'trail', 'right');
+    expect(stickyPortraitSide(first, 'tito', 'trail', 'left').side).toBe('right');
+    expect(stickyPortraitSide(first, 'tito', 'river', 'left').side).toBe('left');
+    expect(stickyPortraitSide(first, 'boatman', 'trail', 'left').side).toBe('left');
+  });
+  it('gives the words a wider band beside a portrait', () => {
+    const b = bandBoxes(0.2, 0.6, 0.34).bottom;
+    expect(b.x1 - b.x0).toBeCloseTo(PORTRAIT_BAND_W);
+  });
+});
+
+describe('portraitBandBoxes', () => {
+  it('tests the words and the face as two boxes, so low boots clear a short line beside a tall portrait', () => {
+    const nell = { x0: 0.4, x1: 0.46, y0: 0.38, y1: 0.7 };
+    const parts = portraitBandBoxes(0.17, 0.34, 'right', false);
+    expect(portraitBandHides(nell, parts)).toBe(false);          // the words start at 0.83, the face is at the right
+    expect(portraitBandHides({ ...nell, x0: 0.2, x1: 0.26 }, portraitBandBoxes(0.17, 0.34, 'left', false))).toBe(true);   // the face over her
+    expect(parts[1].x1).toBeCloseTo(0.5 + PORTRAIT_BAND_W / 2);
   });
 });

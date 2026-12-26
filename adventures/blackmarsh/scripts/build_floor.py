@@ -11,8 +11,6 @@ build_gus.py SLOT_SCALE), never resampled:
   it was, the form gone (under the cell door);
 - sprites/gus_rise.png          halfway up from a squat or a kneel, hands pushing on the front knee (the in-between
   played after every kneel and crouch, so he never pops from the floor to standing: Follow the Water's ease poses);
-- sprites/gus_palm.png          gus_take.png's first frame alone, the open hand held out at chest height (his palm on
-  the yard fence to Preacher's: the take set closes the hand into a fist half a second in).
 
 Each with a sidecar (advkit.sprites.save_sheet), feet on the bottom row, the middle of his feet on the frame's centre
 (where his idle frames stand), one frame size for the three sheets. The generator places the reach from each frame's
@@ -62,9 +60,6 @@ def main():
     S.save_sheet([reach, hair], "sprites/gus_crouch_reach.png", frame_rate=2, scale=2.0, loop=False)
     S.save_sheet([slide, reach], "sprites/gus_crouch_slide.png", frame_rate=1, scale=2.0, loop=False)
     S.save_sheet([rise], "sprites/gus_rise.png", frame_rate=1, scale=2.0, loop=False)
-    from PIL import Image
-    take = np.asarray(Image.open("sprites/gus_take.png").convert("RGBA"))
-    S.save_sheet([take[:, :take.shape[1] // 2]], "sprites/gus_palm.png", frame_rate=1, scale=2.0, loop=False)
     print(f"gus_crouch_reach/slide 2 x {W}x{H}, gus_rise 1 x {W}x{H}; heights {[f.shape[0] for f in read]}")
 
 

@@ -82,8 +82,12 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
 # stands at the floor's back edge under it, up on his toes with the folded spork in his fist and then a hop (the Lights
 # Out jab's sheet, reach_jab: on his toes the tip reached only the mirror's middle, filmed; the hop puts it at the
 # painted screw, about (720, 165)), twice, a quarter turn each; then take_up's open hand catches it mid-mirror
+# Polish round 6 (the independent panel: the hop held for two turns floated him 104 px up the tiles): the mirror hangs
+# build_backgrounds.py MIRROR_DROP game px lower (MOVES), so from here, up on his toes (reach_up's second frame), the
+# spork in his fist meets its screw with his sandals on the floor; no hop
 MIRROR_SPOT = (662, 624, "up")
-add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, 159, 59, 164, [
+MIRROR_DROP_Y = 14 * 720 / 270          # build_backgrounds.py MIRROR_DROP, in 960x720 units
+add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, round(159 + MIRROR_DROP_Y, 1), 59, 164, [
     I("look", M("A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.")),
     I("hand", M("One screw holds it. My fingernails won't turn it. I need something flat and stiff.")),
     I("talk", M("\"Mirror, mirror, on the wall...\" It wobbles. That's as far as it gets.", sfx="mirror_rattle")),
@@ -94,8 +98,8 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
     # the two turns first, then his lines about it turned to us (the independent panel's round 25: said back turned)
     *[I("use_item", [{"type": "play_pose", "facing": "up", "steps": [
-                         {"sprite_set": "reach_jab", "seconds": 1.1, "sound": "mirror_rattle"},
-                         {"sprite_set": "reach_jab", "seconds": 1.1, "sound": "mirror_rattle"},
+                         {"sprite_set": "reach_up", "seconds": 1.1, "sound": "mirror_rattle"},
+                         {"sprite_set": "reach_up", "seconds": 1.1, "sound": "mirror_rattle"},
                          {"sprite_set": "take_up", "seconds": 1.1, "at_frame": 1,
                           "effects": [ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)]}],
                       "then": [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
@@ -103,11 +107,12 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
       for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))
 
-add(obj("mirror_gone", "Screw Holes", "Where the mirror used to hang.", 731, 376, 85, 177, [
+# the wall it leaves, drawn where it hung by build_backgrounds.py move_down (bottom centre of its box)
+add(obj("mirror_gone", "Screw Holes", "Where the mirror used to hang.", 733, round((123 + 14) * 720 / 270, 1), 66, 138, [
     I("look", M("A pale square of tile and four screw holes where the mirror used to hang. Guards watch men in a shower, not walls. I'm counting on it.")),
     I("hand", M("Nothing left to unscrew.")),
     I("talk", M("\"You won't be missed.\" The tiles agree.")),
-], visible=False, sprite=sp("mirror_gone", 172, 356, scale=0.5, filter="none")))
+], visible=False, sprite=sp("mirror_gone", 33, 69, filter="none")))
 
 add(obj("mop_cart", "Mop Bucket", "Shoes's mop bucket on wheels.", 150, 262, 153, 399, [
     I("look", M("Shoes's mop bucket, with a mop that has seen things. The water's gray and has seen things too.")),

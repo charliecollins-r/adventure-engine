@@ -34,5 +34,13 @@
     220
   ],
   "reach_low_dx": 84,
-  "reach_low_dy": 219
+  "reach_low_dy": 219,
+  "lamp_pour_spot": [
+    524,
+    614
+  ],
+  "stove_pour_spot": [
+    304,
+    669
+  ]
 }

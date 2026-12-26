@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { restClamp, restX, tetherPath } from '../engine/tetherPath';
+import { bendNeeded, bendPoint, liftPoint, restClamp, restX, roundTurn, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -9,7 +9,7 @@ import { lockSvgBob } from '../bobClock';
  * as he moves. With `bob`, the figure's end rises and falls with the same period as the figure's own bob, so the line
  * stays clipped on while he floats.
  */
-export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1, behind = 0 }: {
+export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1, behind = 0, trail }: {
   tether: Tether;
   /** Where it clips on this frame (fractions; engine/wearables.ts tetherAttach: `tether.anchor`'s point), else `attach`. */
   attach?: [number, number];
@@ -24,6 +24,8 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   depth?: number;
   /** Which way is behind the figure on screen (-1 left, 1 right, 0 front or back on): where `rest_behind` lays the line. */
   behind?: -1 | 0 | 1;
+  /** The drawn sprite set's `tether_trail`: points relative to the clip the line runs through last (side-on frames). */
+  trail?: [number, number][];
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   // the end's bob on the same clock as the figure's (bobClock.ts), every render, so it never drifts off him
@@ -43,10 +45,35 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   // the side the line comes from (its last fixed point): where `rest_side` lays it on a front or back frame
   const lastFixed = via.length ? via[via.length - 1][0] : x1;
   const toward: -1 | 1 = lastFixed < x2 ? -1 : 1;
+  // a sprite set's trail (a prone swimmer: back over her shoulders, off past her feet), farthest point first, turned
+  // toward the line's last fixed point (never past it); the same points at every bob height
+  const trailAt = (y: number) => trailPoints(trail, [x2, y], behind, scaleX, scaleY, lastFixed);
+  const tr0 = trailAt(y2);
+  // with a trail, a line whose last fixed point lies behind the figure runs straight on to the trail (laid down to
+  // the floor under the trail and up again, it doubled back on itself in a hairpin); from in front of him it
+  // passes under him to below the trail
+  const fromBehind = tr0.length > 0 && Math.sign(lastFixed - x2) === behind;
+  // running straight on, a line laid down a wall to the floor that must climb back up to her turns through a U
+  // (decided once, at rest, so the bob's two paths keep the same points)
+  const lastPt: [number, number] | null = via.length ? via[via.length - 1] : null;
+  const prevPt: [number, number] = via.length > 1 ? via[via.length - 2] : [x1, y1];
+  const bend = fromBehind && lastPt !== null && bendNeeded(prevPt, lastPt, tr0[0]);
   const d = (y: number) => {
     const pts: [number, number][] = [...via];
-    if (tether.rest) pts.push([restClamp(restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward), lastFixed, x2),
-      Math.max(feetY, y, floorY)]);
+    const tr = trailAt(y);
+    if (tether.rest && !fromBehind) {
+      // with a trail the line comes down under its farthest point; without, behind or beside the clip
+      const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward);
+      const corner: [number, number] = [restClamp(rx, lastFixed, x2), Math.max(feetY, y, floorY)];
+      // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
+      const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, tr[0] ?? [x2, y], 25 * scaleX);
+      pts.push(...turn);
+      // an L (along the floor, then up) leaves the corner along the rise, never sagging under the floor line first
+      if (turn.length === 1) pts.push(liftPoint(corner, tr[0] ?? [x2, y], 22 * scaleX));
+    } else if (bend && lastPt) {
+      pts.push(bendPoint(lastPt, tr0[0], 40 * scaleX));
+    }
+    pts.push(...tr);
     return tetherPath([x1, y1], sag, pts, [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];

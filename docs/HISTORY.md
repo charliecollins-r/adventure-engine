@@ -8,6 +8,101 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: The Wreck of the Marguerite, polish round 6 fixes
+
+The Polish Lead's round 6 (9.3 against a 9.6 bar) found two afloat rest spots round 5 had put in the wrong place, the prone hose making U-turns, and six smaller things. Fixed, each filmed with real clicks and read at 200%:
+
+- **Rest spots** (`build_floors.FLOAT_AT`): the wireless room's at (440, 385), over the receiving sets instead of lying across their tops, reached by a rise up the left wall from the shaft (`WIRELESS_RISE`, the hose climbing with her, `HOSE_IN_VIA['wireless']`); the music salon's at (610, 686), low over the boards in front of the gramophone table's feet. Every other spot drawn with her whole prone figure and left.
+- **The prone hose** (shared engine, presentation only): `trailPoints()` in `engine/tetherPath.ts` takes the next fixed point's x and keeps only the trail points short of it (half the way there and 24 units short), turning the line down under the last one kept; `bendNeeded()`/`bendPoint()` swing the line out round a bend when the trail leads away from a fixed point on her front side; the floor corner's turn is 25 units (was 18) and an L leaves the corner along the rise (`liftPoint()`). The Marguerite's `PRONE_TRAIL` is `[[32, 4], [130, 66]]` (was `[[40, -6], [150, 20]]`, which lifted the hose over her and past her boots). Tested in `tetherPath.test.ts`; only the Marguerite uses `tether_trail`, so no other game's line changes (Follow the Water's gully line has no trail or `rest`).
+- **The bridge log**: afloat, the telegraph's dial and column are drawn in front of her (`TELEGRAPH_SHAPE`, a `view.foreground` under `afloat`), so the reach no longer lays her over the column.
+- **Booted touches**: "I touch it" on the eel, the seahorse, the puffer and the cuttlefish plays her glove out to it (`TENANT(touch=True)`: `grab_high`, the reaction as the glove lands, `replay_speed: 1`); the seahorse's stand spot moved to its near side.
+- **The boiler ledge**: the hose's ledge via point sits on the boards' top (y 314), the far one dropped, so it no longer runs along the deck's front face and dips under the lip; the floor corner leaves along the rise.
+- **The ledger**: the reach starts 22 units higher (her helmet clears the open book) and holds through her 7.2 s line (`LEDGER_HOLD` 6.6 s), so her glove no longer rests on the desk's corner while she speaks.
+- **The sunset**: `IDA_SUNSET` `sepia(0.45) saturate(1.55) brightness(0.84) hue-rotate(-14deg)`, warmer and a shade darker, measured live beside Teo and Odile.
+- **The basket**: `LINE_STEP` 12 units nearer the line, so her glove closes on the basket's rim.
+
+No paid generation; no voiced line reworded.
+
+## Dec 26 2026: The Light at Halfmoon Ledge, polish round 8 fixes
+
+An independent Polish Lead scored Halfmoon 9.5 (bar 9.6). Fixed in the generator, the art scripts and one presentation-only engine change (the lightning). No Gemini, no ElevenLabs, no voiced line reworded.
+
+- **Lightning that lights the sky** (new: a `flash` particle's `shape: "fill"`): the flash drew a hard-edged pale disc; it now lights its whole `region` as one wash, fading in over `size` units from the region's inner edges (an edge on the frame's border stays lit), in whole game pixels with alpha in 64ths and the edge in eighths (`fillRuns()` in `engine/particles.ts`, `drawPixel`/`drawPainted` in `ParticleCanvas.tsx`, tests in `particles.test.ts`). Halfmoon's gallery lights its sky to the frame's edges (`GALLERY_SKY`), the watch room and the keeper's room the arched window's glass only (`WINDOW_GLASS`, `_arch()`), the lamp room all its glazing in one polygon with the door cut out (`LAMP_GLAZING`). No other game's flash changes (The Harvest's have no `shape`); `shape: "puff"` is now read on `drift` only, as documented (no game used it elsewhere).
+- **The reshelve** ends low: the shut book in his fists at the shelf's height, then empty as `book_gap` hides on that step (`keeper_book_low`, `keeper_book_low_empty`, `book_low()` in `build_clockwork.py`).
+- **The deadly pours**: Topped Up and its warning play the tipped can with its lip over the reading lamp's font (`keeper_pour_lamp`, `_held` for the warning), from the reading lamp's own stand spot (`LAMP_POUR_SPOT`); Flash Point holds the can tipped over the stove top's right end and pours at "runs down" (`keeper_pour_stove`, `_held`; `BLAST(pose_after=…)` splits the held pose at the voice mark, rounded to 0.1 s), the drip moved under its lip; `pour_in()` takes a spot and a fill.
+- **The wake** step-out ends facing down, so his first line after it doesn't pop to camera.
+- **The can at the tap**: "A full can" is said where he knelt, turned to us; the 135-unit step back is gone (`STEP_BACK` removed). A new tour stop, `can-filled`, checks it.
+- **Winding**: his fists on the crank's handle (`WIND_DX`, `WIND_OUT` in `crank_turn`; they sat 3-4 game pixels right of it).
+- **The lamp room's gallery door "not leaving on Move"**: not a bug. After `?view=lamp_room` the skipped opening's locked wake beat runs for about 4.5 s in the lamp room (`lock_input`), so clicks are ignored by design; arriving by the stair, a click on the door works from about 0.7 s, once the climb's fade back from black is done, and a click during the step out of the hatch is held and played.
+- Checks: `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 26), `check-docs.mjs`, `make-build-clips.mjs --check` (index refreshed), `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win, the full tour, `intro.cjs`; `tools/schema-keys.json` regenerated.
+
+## Dec 26 2026: Blackmarsh, polish round 6 fixes
+
+The independent Polish Lead's round 6 (9.1, bar 9.6), every finding filmed on the dev server after the fix, with real clicks where the moment is a click (`tools/playthrough/tour.cjs` `clicks`):
+
+- **The shower mirror**: Gus no longer floats 104 px up the tiles for the reach. The painted mirror moved 14 game rows down the wall (`build_backgrounds.py` `MOVES`, the tiles behind it re-tiled from each column's own period; `sprites/mirror_gone.png` the wall without it, from the same script), so he reaches it on his foot row, and the hop (`build_reactions.py` `JAB_DIP`) keeps his toes near the floor.
+- **Tank stands through a half-rise** (`chow_tank_rise.png`, `build_props.py`; `tank_rising`/`tank_standing` in `parts/chow_hall.py`), and his seated shins hide while he stands, his standing legs showing instead.
+- **The fence**: one flat palm on the wire at Preacher's palm height (`gus_palm.png`, the take with the new sheet's flat palm on its wrist), Preacher's own hand drawn up flat on his side (`preacher_palm.png`, played with the pose's `also`/`instead_of`), and Gus a step back at (732, 608) so the two figures don't overlap.
+- **The knock** lands on the wall the words name: he lies down on the bunk and knocks on the left wall shared with D-13 above the mattress, a fist from the first frame (`gus_bunk_knock.png`, one Gemini edit of the lying picture, `scripts/prompts/gus_v2_bunk_knock.txt`, first try; the old painting's wall cells the moved arm left uncovered taken off by `build_bed_poses.py` `drop_wall()`); `build_knock.py` and its mirrored take-up are gone. The voiced line is unchanged.
+- **One frame for each deed** (one Gemini sheet, six figures facing us, `scripts/prompts/gus_v2_deeds6.txt`, first try; new `build_hands.py`): eating (the bowl and the spork at his lips, then the bite), reading the letter twice (paper in both hands) and the pencil behind his ear, each held as long as its line (`HELD()` in `parts/cell.py`, rounded to 0.1 s).
+- **The tray** leaves with the first bite, not while his arms are still out at the slot.
+- **Lights Out**: the spork reaches the light's cage and a spark flies at the touch (`cage_spark.png`, drawn in code).
+- **Dunleavy smokes**: a one-pixel ember on the cigarette (`build_props.py` `ember()`) and a thin wisp of grey puffs in front of him while he's paid to look away (`parts/yard.py` `DUN_SMOKE`; a drift fades at its region's edges, so the region is the wisp's whole path).
+- **Shoes waves the ladle** in his idle loop, as the serving line's Look says (`parts/reactions.py` `IDLE["chow_shoes"]`).
+- **The detector CO** is read 10% larger (116 game px against Gus's 126; `build_props.py` `STAFF`, his mouth points re-measured).
+- **Ruiz** is talked to from the near end of his table, (690, 596), not mid-hall (`AT_RUIZ`).
+- **The marsh**: Gus keeps his back to us for the drone line, the king held up to its camera, then turns to us for his own last lines with his mouth moving (`gus_king.png` frame 3, his standing frame cut at the knee, `build_marsh.py` `FRONT`; `marsh_turned` in `parts/chase.py` `in_turn`), and the card's picture keeps the owner's close: his back to us, the king high.
+- **The opening** runs 31.2 s (was 33.1; the bar is 30 plus 2 for the page): the line on why he's here is said over the shut door after the slam, instead of a silent hold there and the line over the cell (`parts/intro.py`). No word cut, no take changed. It still lands on the day cell, as play does.
+- **The sock** comes down the line over 1.2 s (was 0.7, which read as a jump; `SOCK_FALL`).
+- **Tools**: `build_backgrounds.py` `pixelate()` applies a room's `MOVES` (and writes their after sprite) only for the room's own painting (`moves=True`); `build_floors.py` reads the showers' layout picture through it, and the move run on that picture stalled `make.py check` for over half an hour (now about 6 s).
+
+Not changed: the soft-lock proof is now stale (Tank's flags and the knock from the bunk change the logic); no proof was run in this round, by the brief. Gemini: 2 calls, $0.134 ($3.05 for Blackmarsh in all, `scripts/prompts/pictures.json`). ElevenLabs: none.
+
+## Dec 26 2026: Follow the Water polish round 7, the Polish Lead's fixes
+
+An independent Polish Lead scored 9.5 against a 9.6 bar. Every finding was fixed in code, with no paid generation ($0):
+
+- **The boiled-water drink plays.** She tips the green bamboo tube to her mouth: `build_sprites.py` saves `nell_drink_r.png`, the drink pose with its own green cup, and `build_adventure.py` `DRINK_POSE` plays two `drink` steps. The tube's swap, the Water refill and `water_solved` land on the drinking step, and the line follows in `then`.
+- **A lighter crash.** In `_plane_scene()` the shake is 5 px for 0.3 s and the flash is 0.2 over 0.25 s. The orange sparks are gone; the leaves, the green sparks, the smoke and the egrets stay.
+- **One engine across the dissolve.** `make_intro_audio.py` opens the flight on the cruise drone's last 1.6 s (cos² out, matched by RMS) under putts pitched down to meet it. Only `intro_flight.mp3` changed.
+- **The stair's ten blocks come down.** Two stone blocks drawn in code (`stair_block_a`/`_b`, the `stone_block` sheet) tumble down the stair with her (`DEATH_TUMBLE`, `move_object` with `hide_at_end`) and rest either side of her (`*_rest`). The voiced line is unchanged.
+- **The bamboo chop is on the bank.** The strike spot moved to (456, 435), on the brown earth, not the stream.
+- **The falls' edge-out starts on its words.** It is a 1.2 s step. The half crouch begins in a beat 1.3 s into the take (`DEATH(mid=…)`) and is held to the slip at 3.6 s, so she no longer stands for 2.5 s.
+- **The launch has a waterline.** `build_sprites.py` `waterline()` recolours the hull's lowest three rows in the river's browns with a broken ripple past its ends. It applies at every size and is carried into the win card.
+- **Portrait lines (shared player, `subtitleBand.ts`).**
+  - A speaker's portrait keeps its side for the scene (`stickyPortraitSide`).
+  - The band with a portrait is 72% wide (`PORTRAIT_BAND_W`, was 60%).
+  - Whether the line hides the hero is tested on its two parts, the words and the face (`portraitBandBoxes`/`portraitBandHides`), not on one box as tall as the portrait.
+  - `slideAsidePortrait` keeps a third of the picture for the words. Where a third doesn't fit, the line stays where it is instead of dropping to a narrow column.
+  - Don Tito's ocote line is two lines at 1920x1080 and four on an 844x390 phone, and his portrait stays on the right. Teo's lines on the Marguerite's launch are unchanged.
+- **The HUD under a full black (shared player).** While a `fade_to_black` shows, the meters, the hint corner and the prominent actions fade with it (`data-hud-blackout`, `kq-hud-black-<seq>` keyframes from `fadeStops`). The fig climb's black is now clean.
+
+Checked:
+- Validator `--showcase --strict`: 0 warnings.
+- `check-pixel-art.py` and `route-check` passed (89 steps, a win).
+- `make.py check --strict` passed (tour run separately on the dev server).
+- `play.cjs --mouse` played to a win.
+- `intro.cjs`: all passed, 38.4 s.
+- tsc and vitest: 1,038 tests passed.
+- `node --test tools/test`: 338 passed.
+- The build clips' index was refreshed.
+
+The soft-lock proof was not re-run in this round. The drink's structure changed (now a pose), so `make.py prove` may read it as stale.
+## Dec 26 2026: The Wreck of the Marguerite, polish round 5 fixes
+
+An independent Polish Lead scored the Marguerite 9.2 (bar 9.6). Fixed in the generator, the art scripts and two small presentation-only engine changes. No Gemini, no ElevenLabs, no voiced line reworded, no proof run (the owner's rule; no puzzle changed: arrivals, sprites, hoses and footsteps only).
+
+- **Afloat arrivals in open water**: each interior has a mid-water rest spot (`FLOAT_AT` in `build_floors.py`): out of the wireless room's hole she rises above the desk top (440, 490), not under it at its leg; on the bridge she floats in the open water left of the wheel at the sills (190, 475), not flat on the boards under the chart table; down the shaft into the stair hall she stops in front of the stair's head above the newels (500, 500), not on the bottom steps; in the music salon she rests in front of the table's apron (612, 600), not at floor height. `make.py`'s tour puts a state-jumped afloat stop at the same spot (the panel's under-desk shot was the tour's floor spot, not a player's).
+- **The hose afloat**: the prone sets (float, swim, reach, grab, saw) lay it back over her shoulders and past her boots behind her (`tether_trail` `[[40, -6], [150, 20]]`, new: `trailPoints()` in `engine/tetherPath.ts`), not ruler-straight in front of her from the crown (`tether_front`); a floor corner turns through a rounded step, never a V (`roundTurn()`); in the dining saloon booted it rounds the table's end (a booted-only via). In the boiler room it lies over the lip and along the ledge's top to her heels (no S-kink), and a pose object's copy of the tether resolves its conditional points like the hero's (`engine.resolveTether()`, used by `GameView`): during the air-pocket pose it had cut straight across the water.
+- **The basket reach**: `ida_grab_high` is her own side idle with the drawing's outstretched arm laid on at the shoulder (`side_reach()` in `build_sprites.py`), so she no longer cuts to a three-quarter body and back; the reach holds a third step while the basket leaves her glove (`basket_take(release=)`); after "I sit Pomme in the basket…" she turns back to the line and stays in profile through Teo's lines.
+- **The raised glove** (`ida_glove_up`, "I lift my glove" to Sully) is the side idle with the strike's raised arm laid on the same way: her idle legs, not the strike's stride.
+- **The bridge crab**: her afloat spot 26 units back (230, 492), so her glove stops short of his raised claws. **The teacup**: reached from the table's right end facing left (`TEACUP_RIM` (708, 316), `TENANT(reach='left')`), her body over the cloth's corner clear of the chairs (the dining float mask's bottles cut starts 30 lower).
+- **The pufferfish**: its puffed frame drawn in code (`puffed_ball()` in `build_tenants.py`), a 22x18 spined ball about twice the calm fish's 13x9, in the calm fish's colours; placed 12 units lower so the calm fish keeps its place.
+- **Footsteps**: booted inside, the carpet and wood rooms play the boot set at 0.35, and only the four deep rooms (hold, engine room, boiler room, stokehold) play iron at 0.4 (they fell back to iron at 0.5, louder than the plates).
+- **The sunset**: her bare-headed finale sprites wear a warm sepia filter (`IDA_SUNSET`), not the cool suit on the live sunset deck.
+- **The air-pocket breath**: filmed at 1 s steps, she faces us for the whole voiced line (breathe, faceplate cracked, breathe): the round 4 fix holds; the panel's "back" reading wasn't reproduced.
+- Checks: `make.py check --strict` (40 floors proved), the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 37), `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b` and the tether tests, `tools/schema-keys.json` regenerated.
+
 ## Dec 26 2026: ways out are easy to tap on a tablet
 
 The owner played Follow the Water on a Galaxy Tab S11 (Chrome) and needed about ten taps to leave the fig, the capuchin's room, by the path on the left. The box was fine (80x230 units at the left edge); the verb was the trouble: the default verb is Look, a finger has no hover to show a way out, so every tap on the path said "Back toward the Cub." and nothing else (reproduced in Playwright with touch emulation: twelve taps, still in the fig). Fixed for every adventure, touch only (`client/src/touchExits.ts`, `GameView`, `AdventurePlayer.tapVerb()`, `AdventureEngine.exitOpen()`/`interactionNow()`):

@@ -212,8 +212,8 @@ def hose_back(cell):
 
 
 def hose_drop(cell):
-    """Where the hose clips on a prone frame drawn with the line in front of her (the float, the swim and their reaches,
-    sprite set `tether_front`): the back edge of the helmet at its middle, on the fitting's collar. Polish round 4: from
+    """Where the hose clips on a prone frame drawn with the line in front of her (the float, the swim and their reaches;
+    sprite set `tether_trail` since polish round 5, drawn behind her): the back edge of the helmet at its middle, on the fitting's collar. Polish round 4: from
     the top of the helmet (hose_back) a line drawn in front, hanging to the floor, ran down across the helmet's side
     port; from its back edge it hangs over her shoulder, a hose dropping off the back of the helmet."""
     a = cell[..., 3] > 0
@@ -654,8 +654,6 @@ def glove_up(cell):
     return c
 
 
-GLOVE_UP = glove_up(STRIKE_C[1])
-save([[GLOVE_UP]], 'ida_glove_up', frame_rate=0, directions=['right'], anchors=hoses([GLOVE_UP]))
 
 # polish round 2 (the MARCHAND strikes swung side-on at the water in front of the hull: the floor stops a sponge bed
 # short of her plating, so a side-on blow never meets iron): the same blow seen from behind, her face to the hull and
@@ -705,7 +703,38 @@ k_grf = GRID * copper_w(read(GR_RGB, GRP[2], GRID)) / copper_w(S1)
 GRAB_F = read(GR_RGB, GRP[2], k_grf)
 print(f'  ida_grab: read at {k_gr:.2f} standing ({k_gh:.2f} the shoulder reach, helmet {copper_w(GRAB_HIGH)} wide, idle {copper_w(idle_side)}), {k_grf:.2f} afloat; {GRAB_LOW.shape[0]}, {GRAB_HIGH.shape[0]} tall')
 # the belt-height reach is not used yet (every standing pickup is at her shoulder): it stays on the sheet, unsaved
-save([[GRAB_HIGH]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=False, anchors=hoses([GRAB_HIGH]))
+
+
+def side_reach(side, grab, rows=(31, 41), cut=47, join=None):
+    """Polish round 5 (the panel: at the bow's basket she cut from her side-on idle to the drawing's three-quarter
+    body with the arm out, and back): her own side idle, feet and helmet unmoved, with the drawing's outstretched arm
+    laid on at the shoulder. The arm is the shoulder-height reach's pixels from column `cut` on, rows `rows` (on its
+    saved cell); it goes on the idle as far below her helmet's top as it sits below the reach's (scaled by the two
+    figures' heights), its cut two pixels inside her chest's front edge at row `join` of the arm (where it meets the
+    chest; its first row by default); the frame is widened on both sides alike so her feet stay on its middle
+    column."""
+    on_s, on_g = np.nonzero(side[..., 3] > 40), np.nonzero(grab[..., 3] > 40)
+    ts, tg = on_s[0].min(), on_g[0].min()
+    k = (on_s[0].max() - ts) / (on_g[0].max() - tg)
+    y = int(ts + round((rows[0] - tg) * k))
+    yj = y + (join if join is not None else rows[0]) - rows[0]
+    x = int(np.nonzero(side[yj + 2, :, 3] > 40)[0].max()) - 2
+    arm = grab[rows[0]:rows[1], cut:]
+    arm = arm[:, :int(np.nonzero(arm[..., 3].any(0))[0].max()) + 1]
+    pad = max(0, x + arm.shape[1] - side.shape[1]) + 2
+    out = np.zeros((side.shape[0], side.shape[1] + 2 * pad, 4), np.uint8)
+    out[:, pad:pad + side.shape[1]] = side
+    S.paste(out, arm, pad + x, y)
+    return out
+
+
+GRAB_SIDE = side_reach(by_helmet([idle_side])[0], GRAB_HIGH)
+# polish round 5 (the raised glove stood on the strike's stride, legs wide apart, beside her side idle): the raised
+# arm (glove_up above: the half-way strike, its hammer taken out) laid on her own side idle the same way, from the
+# fist down to where it meets her chest
+GLOVE_UP = side_reach(by_helmet([idle_side])[0], glove_up(STRIKE_C[1]), rows=(17, 35), cut=44, join=30)
+save([[GLOVE_UP]], 'ida_glove_up', frame_rate=0, directions=['right'], anchors=hoses([GLOVE_UP]))
+save([[GRAB_SIDE]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=False, anchors=hoses([GRAB_SIDE]))
 # afloat: from the glide she was in to the reach, once (2.5 fps: the hand is out 0.4 s in), held
 GRF = [[on_hose(S1, PW_F, PH_F + 40), on_hose(GRAB_F, PW_F, PH_F + 40)]]
 save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF, drop=True))

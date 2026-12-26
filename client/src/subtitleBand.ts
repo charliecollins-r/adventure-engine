@@ -96,6 +96,35 @@ export function portraitPlace(
   return { side: away, top: linesTop || hero.y1 > 0.55 };   // covered either way: the side away, up when he is low
 }
 
+/** The two parts of a line with a portrait, as boxes (picture fractions): the words, `bandH` tall across the
+ *  portrait band less the portrait's column, and the portrait itself, `portraitH` tall at its side. Whether the line
+ *  hides the hero is read from these (portraitBandHides), not from one box as tall as the portrait across the whole
+ *  band: Don Tito's four lines at the foot kept clear of Nell's boots, but the full-height box met them and slid the
+ *  words into a narrow column beside her (Follow the Water's polish round 7). */
+export function portraitBandBoxes(bandH: number, portraitH: number, side: 'left' | 'right', top: boolean, topAt = 0.09): FigureBox[] {
+  const x0 = 0.5 - PORTRAIT_BAND_W / 2, x1 = 0.5 + PORTRAIT_BAND_W / 2;
+  const yb = (h: number) => (top ? { y0: topAt, y1: Math.min(1, topAt + h) } : { y0: Math.max(0, 1 - h), y1: 1 });
+  const face = side === 'left' ? { x0, x1: x0 + PORTRAIT_W } : { x0: x1 - PORTRAIT_W, x1 };
+  const words = side === 'left' ? { x0: x0 + PORTRAIT_W, x1 } : { x0, x1: x1 - PORTRAIT_W };
+  return [{ ...words, ...yb(bandH) }, { ...face, ...yb(portraitH) }];
+}
+
+/** Whether a line with a portrait hides the hero (either of its two parts covers more than HIDES_HERO of him). */
+export function portraitBandHides(hero: FigureBox | null, parts: FigureBox[]): boolean {
+  return !!hero && parts.some((b) => coverage(hero, b) > HIDES_HERO);
+}
+
+/** A speaker's portrait side, kept for the whole scene (Follow the Water's polish round 7: Don Tito's portrait sat
+ *  right of his ocote line and left of his tortilla line in one visit, as the hero stood a little to one side or the
+ *  other). The first line a speaker says in a room picks the side (portraitPlace); later lines by the same speaker in
+ *  the same room keep it. A new room or another speaker chooses afresh. */
+export function stickyPortraitSide(
+  prev: { who: string; view: string; side: 'left' | 'right' } | null, who: string, view: string, side: 'left' | 'right',
+): { who: string; view: string; side: 'left' | 'right' } {
+  if (prev && prev.who === who && prev.view === view) return prev;
+  return { who, view, side };
+}
+
 /** The band's side, chosen once per line (round 11 at the Marguerite's funnel: the talk box jumped from the top to the
  *  bottom in the middle of one line as the pose that sent it up ended). `prev` is the last choice; while the same
  *  line (`key`, the shown lines) is up, its side stays, and a new line takes the side worked out for it now. An
@@ -130,8 +159,13 @@ export const HIDES_HERO = 0.03;
  * at the top `topAt` down (fsLinesTop, 9%). A portrait beside the line (`portraitH`, about 0.34 with its name) makes
  * the row the whole panel wide and at least that tall.
  */
+/** The band's width with a portrait beside the words (Follow the Water's polish round 7: in the plain 60% band the
+ *  portrait left Don Tito's long lines a third of the picture, five lines deep); 14% in from each side, clear of the
+ *  room name and the hint button in the bottom-right corner. */
+export const PORTRAIT_BAND_W = 0.72;
+
 export function bandBoxes(bandH: number, w = 0.6, portraitH = 0, topAt = 0.09): { bottom: FigureBox; top: FigureBox } {
-  const width = portraitH > 0 ? 0.6 : Math.min(0.6, w);
+  const width = portraitH > 0 ? PORTRAIT_BAND_W : Math.min(0.6, w);
   const x0 = 0.5 - width / 2, x1 = 0.5 + width / 2;
   const h = Math.max(bandH, portraitH);
   return { bottom: { x0, x1, y0: Math.max(0, 1 - h), y1: 1 }, top: { x0, x1, y0: topAt, y1: Math.min(1, topAt + h) } };
@@ -173,16 +207,18 @@ export const PORTRAIT_W = 0.21;
 
 /**
  * slideAside for a line with a speaker's portrait beside it: the portrait takes about a fifth of the box, so the box
- * must leave the words at least `textMinW` (a quarter of the picture: about four lines of a long line; Follow the
- * Water's polish round 6: Don Tito's ocote line squeezed into a seven-line column beside his face). It may come
+ * must leave the words at least `textMinW` (about a third of the picture, raised from a quarter in polish round 7:
+ * three or four lines of a long line; Follow the Water's polish round 6: Don Tito's ocote line squeezed into a
+ * seven-line column beside his face). It may come
  * nearer the picture's sides (3.5% in: the portrait covers the room name, never the hint button). When neither side
- * has room, the plain slide is used.
+ * has room, the line stays where it is (null): over him for a few seconds is better than the plain slide's narrow
+ * column beside a portrait (polish round 7: Don Tito's ocote line ten words deep on a phone, 844x390).
  */
-export function slideAsidePortrait(hero: FigureBox | null, box: FigureBox, textMinW = 0.25): { x0: number; x1: number } | null {
+export function slideAsidePortrait(hero: FigureBox | null, box: FigureBox, textMinW = 0.32): { x0: number; x1: number } | null {
   if (!hero || coverage(hero, box) <= HIDES_HERO) return null;
   const minW = textMinW + PORTRAIT_W;
   const left = () => { const x1 = hero.x0 - 0.02, x0 = Math.max(0.035, x1 - 0.8); return x1 - x0 >= minW ? { x0, x1 } : null; };
   const right = () => { const x0 = hero.x1 + 0.02, x1 = Math.min(0.965, x0 + 0.8); return x1 - x0 >= minW ? { x0, x1 } : null; };
   const wide = (hero.x0 + hero.x1) / 2 >= 0.5 ? left() ?? right() : right() ?? left();
-  return wide ?? slideAside(hero, box);
+  return wide;
 }

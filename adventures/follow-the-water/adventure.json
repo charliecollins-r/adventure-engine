@@ -664,9 +664,9 @@
         "effects": [
           {
             "type": "shake",
-            "amount": 16,
+            "amount": 5,
             "delay": 6.95,
-            "until": 7.65
+            "until": 7.25
           },
           {
             "type": "shade",
@@ -675,9 +675,9 @@
               246,
               220
             ],
-            "from": 0.7,
+            "from": 0.2,
             "to": 0,
-            "seconds": 0.35,
+            "seconds": 0.25,
             "direction": "none",
             "delay": 6.95
           },
@@ -734,18 +734,6 @@
             "opacity": 1,
             "layer": "front",
             "delay": 6.99
-          },
-          {
-            "type": "sparks",
-            "at": [445, 445],
-            "color": [
-              255,
-              176,
-              72
-            ],
-            "every": 18,
-            "delay": 6.95,
-            "until": 7.3500000000000005
           },
           {
             "type": "sparks",
@@ -3903,6 +3891,10 @@
         "fallen_blocks",
         "ruin_roots",
         "stone_block",
+        "stair_block_a",
+        "stair_block_a_rest",
+        "stair_block_b",
+        "stair_block_b_rest",
         "ruin_to_fig",
         "ruin_to_aguada",
         "ramon",
@@ -4965,27 +4957,44 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "tube_boiled"
-            },
-            {
-              "type": "add_item",
-              "item": "bamboo_tube"
-            },
-            {
-              "type": "set_flag",
-              "flag": "water_solved",
-              "value": "true"
-            },
-            {
-              "type": "meter_set",
-              "meter": "water",
-              "value": "max"
-            },
-            {
-              "type": "message",
-              "text": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about.",
-              "voice": "audio/voice/nell_5b323231.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "drink",
+                  "seconds": 0.7
+                },
+                {
+                  "sprite_set": "drink",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "tube_boiled"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bamboo_tube"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "water_solved",
+                      "value": "true"
+                    },
+                    {
+                      "type": "meter_set",
+                      "meter": "water",
+                      "value": "max"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about.",
+                  "voice": "audio/voice/nell_5b323231.mp3"
+                }
+              ]
             }
           ]
         },
@@ -4995,22 +5004,39 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "tube_boiled"
-            },
-            {
-              "type": "add_item",
-              "item": "bamboo_tube"
-            },
-            {
-              "type": "meter_set",
-              "meter": "water",
-              "value": "max"
-            },
-            {
-              "type": "message",
-              "text": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.",
-              "voice": "audio/voice/nell_3e5d39cd.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "drink",
+                  "seconds": 0.7
+                },
+                {
+                  "sprite_set": "drink",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "tube_boiled"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "bamboo_tube"
+                    },
+                    {
+                      "type": "meter_set",
+                      "meter": "water",
+                      "value": "max"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another.",
+                  "voice": "audio/voice/nell_3e5d39cd.mp3"
+                }
+              ]
             }
           ]
         },
@@ -7303,7 +7329,7 @@
               "type": "traverse",
               "path": [
                 [408, 504],
-                [432, 452]
+                [456, 435]
               ],
               "seconds": 1.3,
               "sprite_set": "ford",
@@ -8134,8 +8160,23 @@
                       "path": [
                         [476, 500]
                       ],
-                      "seconds": 2.2,
+                      "seconds": 1.2,
                       "sprite_set": "walk",
+                      "facing": "left"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 1.3,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "crouch",
+                          "seconds": 2.2
+                        }
+                      ],
                       "facing": "left"
                     }
                   ]
@@ -27156,6 +27197,54 @@
                           "sound": "audio/stone_tumble.mp3"
                         },
                         {
+                          "type": "show_object",
+                          "object": "stair_block_a"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_a",
+                          "path": [
+                            [496, 420],
+                            [486, 446],
+                            [478, 482],
+                            [450, 500],
+                            [404, 520],
+                            [354, 530]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_a_rest"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "stair_block_b"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_b",
+                          "path": [
+                            [474, 404],
+                            [492, 432],
+                            [504, 470],
+                            [522, 494],
+                            [538, 516],
+                            [548, 527]
+                          ],
+                          "seconds": 1.35,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_b_rest"
+                            }
+                          ]
+                        },
+                        {
                           "type": "visual_cue",
                           "cue": "shake",
                           "seconds": 1.2
@@ -27372,6 +27461,54 @@
                         {
                           "type": "play_sound",
                           "sound": "audio/stone_tumble.mp3"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "stair_block_a"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_a",
+                          "path": [
+                            [496, 420],
+                            [486, 446],
+                            [478, 482],
+                            [450, 500],
+                            [404, 520],
+                            [354, 530]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_a_rest"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "stair_block_b"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_b",
+                          "path": [
+                            [474, 404],
+                            [492, 432],
+                            [504, 470],
+                            [522, 494],
+                            [538, 516],
+                            [548, 527]
+                          ],
+                          "seconds": 1.35,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_b_rest"
+                            }
+                          ]
                         },
                         {
                           "type": "visual_cue",
@@ -27665,6 +27802,129 @@
         "frame_rate": 10,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_a",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 496,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 12,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_a_rest",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 354,
+        "y": 530
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 12,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_b",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 474,
+        "y": 404
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 12,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_b_rest",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 548,
+        "y": 527
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 12,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30975,8 +31235,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 432,
-        "y": 452
+        "x": 456,
+        "y": 435
       },
       "size": {
         "width": 10,
@@ -31014,8 +31274,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 432,
-        "y": 452
+        "x": 456,
+        "y": 435
       },
       "size": {
         "width": 10,
@@ -35373,6 +35633,18 @@
             [36, 18]
           ]
         }
+      },
+      "drink": {
+        "file": "sprites/nell_drink_r.png",
+        "frame_width": 37,
+        "frame_height": 88,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
       },
       "crouch": {
         "file": "sprites/nell_crouch_r.png",

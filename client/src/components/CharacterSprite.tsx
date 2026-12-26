@@ -286,11 +286,11 @@ export function CharacterSprite({
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
-          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, !spriteSet.tether_front && tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, !spriteSet.tether_front && !spriteSet.tether_trail && tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
           zIndex={spriteSet.tether_front ? (layerZ ?? 5) + 1 : Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale}
-          behind={sideBehind(directions[row] ?? facing, flipH || mirrorFacing)} />
+          behind={sideBehind(directions[row] ?? facing, flipH || mirrorFacing)} trail={spriteSet.tether_trail} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
       <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={hitbox ? undefined : handleClick}>

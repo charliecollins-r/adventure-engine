@@ -1,0 +1,12 @@
+{
+  "file": "sprites/keeper_pour_lamp_held.png",
+  "frame_width": 91,
+  "frame_height": 117,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}

@@ -230,8 +230,8 @@ ROOM_EMPTY = {
 for _v, _pools in ROOM_EMPTY.items():
     V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
-add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_as("metal_detector"), color=PERSON,
-        sprite=sp("chow_guard", 78, 105, 15, 1.5, **mouth("chow_guard", "CO"))))
+add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 152, 308, answers_as("metal_detector"), color=PERSON,
+        sprite=sp("chow_guard", 86, 116, 15, 1.5, **mouth("chow_guard", "CO"))))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("look", M("A black quadcopter, buzzing like a wasp. Birdie's bird.")),
@@ -255,7 +255,7 @@ add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 892, 704, 64, 355, 
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)
-for oid, w in (("preacher_yard", 46), ("chow_guard", 44)):
+for oid, w in (("preacher_yard", 46), ("chow_guard", 48)):
     next(o for o in objects if o["id"] == oid)["shadow"] = {"width": w, "height": 9, "opacity": 0.45, "offset_y": -2}
 
 # ── room light: sprites drawn for a room get its light (sprites cut from the paintings carry it already: filter "none") ──

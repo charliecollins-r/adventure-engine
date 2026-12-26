@@ -242,19 +242,31 @@ add(obj("tray_slot", "Food Slot", "The food slot, open.", 796, 464, 152, 115, []
 TRAY_SPOT = take_spot("take", (830, 450), "right")
 TRAY_KEEP = "I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."
 TRAY_AGAIN = "Oatmeal again. I eat it. The tray goes back through the slot."
-def eat_for(line):
-    """The spork to his lips and down again, facing us, for the rest of `line` after the reach (build_reactions.py eat)."""
-    return {"type": "play_pose", "facing": "down", "steps": [{"sprite_set": "eat", "seconds": 1.0} for _ in range(max(1, reaches_for(line) - 1))]}
+def eat_for(line, *first):
+    """The bowl at his chest and the spork to his lips, a bite a second, facing us, for the rest of `line` after the
+    reach (build_hands.py eat); `first`: deeds as he turns to eat (the tray off the slot: polish round 6, it vanished
+    while his hands were still out at the slot)."""
+    steps = [{"sprite_set": "eat", "seconds": 1.0} for _ in range(max(1, reaches_for(line) - 1))]
+    if first:
+        steps[0]["effects"] = list(first)
+    return {"type": "play_pose", "facing": "down", "steps": steps}
+
+
+def HELD(set_, line, facing="down"):
+    """One of his sets held while `line` is said (its clip, else its reading time, and half a second, rounded to 0.1 s;
+    a skip ends it): the paper read, the pencil tucked behind his ear (build_hands.py, polish round 6)."""
+    secs = round(voicekit.say_seconds(line, VOICES, ADV_ROOT) + 0.5, 1)
+    return {"type": "play_pose", "facing": facing, "ends_with_line": True, "steps": [{"sprite_set": set_, "seconds": secs}]}
 add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 384, 140, 64, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
     # he eats at the slot side-on, facing it, then turns to face us as he talks (owner: never his back to us)
     # the tray taken off the slot in his hands (the panel's round 24: told over him standing idle), then the line
     # then eaten where he stands, the spork to his lips for the rest of the line (polish round 4: he ate it idle)
     I("hand", [SEQ(BEAT_([M(TRAY_KEEP),
-                          REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray"),
-                                then=[eat_for(TRAY_KEEP)])]),
+                          REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"),
+                                then=[eat_for(TRAY_KEEP, HIDE("tray"))])]),
                    BEAT_(FACE_US, wait=1.0))], [NF("tray_kept")]),
-    I("hand", [SEQ(BEAT_([M(TRAY_AGAIN, sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), HIDE("tray"), then=[eat_for(TRAY_AGAIN)])]),
+    I("hand", [SEQ(BEAT_([M(TRAY_AGAIN, sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), then=[eat_for(TRAY_AGAIN, HIDE("tray"))])]),
                    BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
 # walk_to is the reach spot itself (Dec 24 2026, the owner: he walked to the door spot, then up and left to reach it,
@@ -566,6 +578,8 @@ def order_choice(written=lambda now: now):
         CH("\"A cheeseburger.\"", [M("Tempting. So tempting. I rub it out. Escape first, cheeseburger second.")]),
     ]
 
+READ_TWICE = "I read it twice. Three lines. Two years and one night."
+PENCIL_EAR = "I tuck the pencil behind my ear."
 LETTER_TEXT = "\"Danny. You were nineteen and I was the one with nothing to lose. We're even. Don't come looking. I'll find you.\" I fold it twice."
 def form_menu(done=frozenset()):
     """The pencil on the form: what to write. After each thing written (the order, the step-down request, the letter)
@@ -575,8 +589,9 @@ def form_menu(done=frozenset()):
     def written(key, now, *between):
         """`now` (the deed and its line, the first beat), any lines `between`, each after the one before, then the
         menu again with `key` written."""
-        said = [e["text"] for e in now if e.get("type") == "message"][-1:] + [m["text"] for m in between]
-        return [SEQ(BEAT_(*now), *[after_said(prev, m) for prev, m in zip(said, between)],
+        lines = [b if isinstance(b, list) else [b] for b in between]   # a line, or [a pose held over it, the line]
+        said = [e["text"] for e in now if e.get("type") == "message"][-1:] + [b[-1]["text"] for b in lines]
+        return [SEQ(BEAT_(*now), *[after_said(prev, *b) for prev, b in zip(said, lines)],
                     after_said(said[-1], form_menu(done | {key}), gap=0.3))]
     choices = []
     if "order" not in done:
@@ -596,10 +611,10 @@ def form_menu(done=frozenset()):
             [F("chow_privilege", "false")]))
     if "letter" not in done:
         choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
-                          M("I read it twice. Three lines. Two years and one night.")), [F("sock_got"), NF("letter_written")]))
+                          [HELD("read", READ_TWICE), M(READ_TWICE)]), [F("sock_got"), NF("letter_written")]))
     choices.append(CH("A letter to Danny.", [M("I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.")], [NF("sock_got")]))
     if done:
-        return DLG("The pencil's still sharp. Anything else?", choices + [CH("Nothing more.", [M("I tuck the pencil behind my ear.")])])
+        return DLG("The pencil's still sharp. Anything else?", choices + [CH("Nothing more.", [HELD("pencil", PENCIL_EAR), M(PENCIL_EAR)])])
     return DLG("I lick the pencil and pull a form off the pad. What do I write?",
                choices + [CH("Nothing. Not yet.", [M("I put the pencil down. Blank paper is a promise. I'll keep it for now.")])])
 
@@ -904,13 +919,19 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Round 31 (the independent panel's round 30: the tines short of the cage on an open hand, the hop's frame too quick
 # for a film to catch): the spork in a closed fist and the hop a little higher (build_reactions.py), and the hit frame
 # held about 0.6 s with the flash and shake on it (the step 1.3 s at the sheet's 3 fps; was 0.95, about 0.3 s up).
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake")], "at_frame": 2},
-                    STEP_(1.1, CUE("flicker"), set_="collapse"),
+# Polish round 6 (the independent panel: the spork poked the wall a head below the light, and no spark landed on the
+# fitting): the toes frame before the hop is a dip to spring (build_reactions.py JAB_DIP), so the hop reads as a jump,
+# and a spark (cage_spark, drawn in code) bursts at the cage's foot where the tines go in, with the flash
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
+                    STEP_(1.1, CUE("flicker"), HIDE("cage_spark"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
     return [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk", "facing": "up",
              "then": [CAUGHT(die, *LIGHTS_OUT_STEPS, facing="up")]}]
+# the spark where the jab's tines meet the cage's foot (the hop frame's spork tip, about (480, 57); bottom centre), shown for the hit
+add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
+        sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
@@ -921,38 +942,35 @@ add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 6
     I("use_item", lights_out(DIE("Lights Out, Permanently", "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.")), item="spork"),
 ]))
 
-WALL_KNOCK_SPOT = (408, 556, "up")
+# The knock on the wall he shares with D-13 (polish round 6: from the floor's corner, facing up, his fist met the back
+# wall under the window, and its first frame was an open palm going up that read as a wave): from his bunk, which runs
+# along that wall, lying on his back with his far fist on the bricks just above the mattress (gus_bunk_knock,
+# build_bed_poses.py: an edit of the lying picture), a fist from the first frame, a rap on each of the last two steps.
+# Standing, he lies down first (BED_DOWN); lying, he knocks where he lies (in_place). He stays lying after it: a click
+# to walk gets him up (the bunk poses' exit_steps). The deed and his line come once the knock is done (`then`).
+KNOCK_STEPS = [("gus_bunk_knock", 0.45, None), ("gus_bunk_knock", 0.35, "pipe_knock"), ("gus_bunk_knock", 0.5, "pipe_knock")]
 
 
-def WALL_KNOCK(*deed, then=()):
-    """Two raps of his raised left fist on the wall to D-13 (knock_left: the open hand going up, then the fist held),
-    the knock's sound on each rap and the deed on the first; `then` after it (his back is to us while it plays)."""
-    steps = [{"sprite_set": "knock_left", "seconds": 0.5},
-             {"sprite_set": "knock_left", "seconds": 0.35, "sound": "pipe_knock", "effects": list(deed)},
-             {"sprite_set": "knock_left", "seconds": 0.45, "sound": "pipe_knock"}]
-    pose = {"type": "play_pose", "facing": "up", "steps": steps}
-    if then:
-        pose["then"] = list(then)
-    return pose
+def WALL_KNOCK(then, lying=False):
+    return bunk_moves(KNOCK_STEPS if lying else BED_DOWN + KNOCK_STEPS, "gus_lie_back", then)
 
 
+KNOCK_BACK = "I knock twice. Two knocks come back. Preacher's still there. So am I."
+KNOCK_PHONE = [SF("knocked"), DELAY(1.2, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
-    # his left fist up on the bricks above the bunk's head (round 24: the knock was told over him standing still;
-    # polish round 3: the hip-height side reach landed on the pillow, so it read as patting it)
-    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US, M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
-    I("hand", [WALL_KNOCK(SF("knocked"), then=[FACE_US]), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
+    I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)], lying=True)], [LYING, F("met_preacher")], in_place=True),
+    I("hand", [WALL_KNOCK(KNOCK_PHONE, lying=True)], [LYING], in_place=True),
+    I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])], [F("met_preacher")]),
+    I("hand", [WALL_KNOCK(KNOCK_PHONE)]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
-# at the corner of the left and back walls on the floor's back edge, his back to us, so his raised left fist
-# (knock_left) meets the left wall's bricks above the bunk's head (panel polish round 1: facing up with his right hand,
-# he knocked the back wall; polish rounds 2-3: side-on at (410, 551) his knuckles landed on the pillow)
-], color=NAV, walk_to=WALL_KNOCK_SPOT))
+], color=NAV, walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach", "gus_kneel_grille",
              "gus_lie_back", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
-             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]
+             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "cage_spark", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # The fishing line's two parts drawn where the Hands find them (build_idle_life.py), so the first pickups are things on
 # screen, not lines hidden in a big painted thing: the white pawn at the front of the board and the loose thread off

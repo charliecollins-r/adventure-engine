@@ -55,6 +55,9 @@ POSES = {
     # crouched low at the door's gap, and pressed into the dark beside the bowl as Kroll's torch goes by (round 29: the
     # near miss's line was said over a lit kneel; art.py gus_crouch_dark wears this overlay under its darker filter)
     'gus_crouch': (91, 128, [(67, 55)], 2),
+    # knee-deep in the marsh: three frames from behind (no mouth), then facing us for his last spoken lines
+    # (build_marsh.py FRONT: his standing frame, so the standing point moved by its cut)
+    'gus_king': (82, 125, [None, None, None, (40, 56)], 3),
 }
 # his own sprite sets that face us or side-on, said over (the take, the reach, the chin scratch, the crouch at a drain:
 # parts/reactions.py wires each set's talk_overlay); the sets drawn from behind (take_up, saw_up, the grille's lift)
@@ -63,7 +66,9 @@ SETS = {
     'take': (102, 151, [(68, 49), (68, 49)], 2),         # side-on to a door, a bunk or a table (one head, two arms)
     'take_spork': (102, 151, [(68, 49), (68, 49)], 2),   # the same with the spork in his hand (build_deeds.py)
     'reach': (91, 128, [(58, 34)], 2),
-    'eat': (68, 129, [(39, 22), (39, 22)], 3),             # the oatmeal: the chin frame with the spork (build_reactions.py)                   # a hand held out, side-on
+    'eat': (68, 129, [(33, 24), (33, 25)], 3),           # the oatmeal: the spork at his lips, then the bite (build_hands.py)
+    'read': (68, 129, [(35, 26)], 3),                    # a sheet of paper in both hands, his head bowed (build_hands.py)
+    'pencil': (68, 129, [(31, 24)], 3),                  # the pencil tucked behind his ear (build_hands.py)
     'scratch': (68, 129, [(33, 22), (39, 22)], 3),       # facing us, then three-quarter with a hand to his chin (as idle's)
     'crouch_down': (91, 128, [(67, 55), (67, 56)], 2),   # crouched over a drain, side-on; the second frame a pixel lower
     # at floor level (build_floor.py, polish round 5): the hand down at the floor, then up with the drain's hair (his
@@ -71,7 +76,7 @@ SETS = {
     'crouch_reach': (100, 108, [(80, 35), (72, 32)], 2),
     'crouch_slide': (100, 108, [(60, 40), (80, 35)], 2),
     'rise': (100, 108, [(75, 19)], 2),
-    'palm': (102, 151, [(68, 49)], 2),                     # the take set's open hand alone (build_floor.py)
+    'palm': (102, 151, [(68, 49)], 2),                     # the take set's arm with a flat palm on the wire (build_hands.py)
     'work': (68, 129, [(33, 25)] * 2, 3),                # facing us, a craft in his hands (build_work.py): his head bent to them
     # the same pose with the thing each craft makes between his hands (build_work.py PROPS; drawn, polish round 4)
     **{f'work_{p}': (68, 129, [(33, 25)] * 2, 3) for p in ('line', 'hook', 'radio', 'foil', 'head', 'hair', 'blade')},

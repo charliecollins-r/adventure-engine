@@ -49,6 +49,17 @@ describe('tether.via', () => {
     expect(e.getCharacterPlacement()!.tether!.via).toEqual([[100, 650], [300, 300]]);
   });
 
+  it('resolves a pose sprite\'s copy of the tether the same way (resolveTether)', async () => {
+    const { AdventureEngine } = await import('./AdventureEngine');
+    const e = new AdventureEngine(room([]));
+    const t = { from: [0, 500], via: [[100, 650], { at: [300, 300], when: [{ type: 'flag_is', flag: 'up' }] }],
+      rest_floor: { y: 640, when: [{ type: 'flag_is', flag: 'up' }] } } as unknown as import('./types').Tether;
+    expect(e.resolveTether(t)).toMatchObject({ via: [[100, 650]] });
+    expect(e.resolveTether(t).rest_floor).toBeUndefined();
+    e.runEffects([{ type: 'set_flag', flag: 'up', value: 'true' }]);
+    expect(e.resolveTether(t)).toMatchObject({ via: [[100, 650], [300, 300]], rest_floor: 640 });
+  });
+
   it('leaves a tether of plain points as declared', async () => {
     const { AdventureEngine } = await import('./AdventureEngine');
     const e = new AdventureEngine(room([[100, 650]]));

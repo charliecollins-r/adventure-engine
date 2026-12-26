@@ -1,7 +1,7 @@
 {
   "file": "sprites/ida_grab_high.png",
-  "frame_width": 88,
-  "frame_height": 90,
+  "frame_width": 66,
+  "frame_height": 94,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
@@ -14,8 +14,8 @@
     "hose": [
       [
         [
-          40,
-          18
+          29,
+          11
         ]
       ]
     ]
