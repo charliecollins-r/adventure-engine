@@ -162,10 +162,27 @@ def _arch(cx, spring, rx, ry, bottom, n=12):
     return ([[cx - rx, bottom]] + [[round(cx - rx * math.cos(math.pi * i / n)), round(spring - ry * math.sin(math.pi * i / n))]
                                    for i in range(n + 1)] + [[cx + rx, bottom]])
 WINDOW_GLASS = _arch(296, 222, 43, 55, 379)
-GALLERY_SKY = [[330, 0], [960, 0], [960, 332], [404, 332], [404, 205], [350, 200], [348, 80]]
-LAMP_GLAZING = [[0, 40], [960, 40], [960, 392], [806, 392], [806, 204], [704, 204], [704, 392], [0, 392]]  # one wash
-# from wall to wall under the roof down to the rail, the door cut out: the lens is glass too, and two panes split at
-# its sides showed their inner edges as hard seams over it
+GALLERY_SKY = [[330, 0], [960, 0], [960, 362], [404, 362], [404, 205], [350, 200], [348, 80]]
+# The lamp room's glazing as its panes, each column of glass between the iron mullions from the roof's beam down to the
+# rail, the lens and its lantern (with the open lantern door) and the door out cut away (polish round 9: one wash over
+# the whole band laid the same grey veil over the lens, the brass lamp inside it and every mullion). One polygon, a
+# comb: the panes hang from a spine along y 392 that has no width (the closing edge runs back over it), so the gaps
+# between them (the mullions, the lens) are outside and the panes light together, one flash. Traced off the painting:
+# mullions at x 32-50, 154-168, 284-294, 664-674, 790-804 and 906-926; the beam's foot sloping from y 4 at the walls
+# to y 111 over the lens; the lens's cone from (432, 111) out to (398, 206) and down its side, its open door to x 604.
+LAMP_PANES = [
+    [[0, 4], [30, 20]],                                           # left of the first mullion
+    [[52, 30], [152, 71]],
+    [[170, 77], [282, 98]],
+    [[296, 101], [430, 111], [416, 150], [398, 206]],              # its right side the lens's cone
+    [[604, 212], [554, 212], [552, 198], [534, 150], [518, 111], [662, 101]],   # its left the lantern door and lens
+    [[676, 99], [788, 76], [788, 202], [704, 202]],                # the door out below y 202 left out
+    [[806, 72], [904, 32]],
+    [[928, 18], [960, 5]],
+]
+GLAZING_FOOT = 392
+LAMP_GLAZING = [pt for pane in LAMP_PANES
+                for pt in [[pane[0][0], GLAZING_FOOT], *pane, [pane[-1][0], GLAZING_FOOT]]]
 
 
 # ── Amos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -731,6 +748,18 @@ def CAT_SEEN(react, hero=None, hero_seconds=None):
 # half a second after the try with no strike; the warnings were words only): every warning and every death is played
 # on him where he stands, facing the thing, for its whole line (his own sets: the reach, the can tipped, the match
 # struck, his fists on the rail), with the fire or the sea the words name (view.particles on a flag the death sets).
+# Flames in whole game pixels (polish round 9: one translucent colour of overlapping puffs read as soft bokeh):
+# three solid puff emitters (`solid`: full opacity, no fades) drawn in turn, a deep orange rim over the whole `outer` region, an orange body and a
+# pale yellow core over the `inner` one, each smaller than the last, so every flame is stepped rim, body, core.
+FLAME_COLOURS = ([214, 74, 20], [255, 146, 36], [255, 230, 140])
+def FLAME(outer, inner, flag, small=False, speed=48):
+    big = [[9, 15], [7, 11], [4, 7]] if small else [[12, 20], [9, 14], [5, 8]]
+    counts = [26, 20, 14] if small else [40, 28, 18]
+    regions = [outer, inner, inner]
+    return [{'kind': 'drift', 'region': dict(r), 'count': n, 'angle': -90, 'spread': 14 - 4 * i,
+             'speed': speed - 6 * i, 'sway': 4 - i, 'period': [0.5 - 0.05 * i, 0.9 - 0.1 * i], 'size': sz,
+             'shape': 'puff', 'solid': True, 'opacity': 1, 'color': list(c), 'layer': 'front', 'when': [F(flag)]}
+            for i, (r, n, sz, c) in enumerate(zip(regions, counts, big, FLAME_COLOURS))]
 def TOLD(sprite_set, line, facing, lock=False):
     """A warning or a deadly try shown, not told: `sprite_set` held on him for the whole `line` (ends with it)."""
     return [POSE(sprite_set, clip_seconds(line), facing=facing, with_line=True), SAY(line, lock=lock)]
@@ -1092,8 +1121,10 @@ down = [
                             # polish round 8 (the reviewer: up from the kneel he walked about 135 units off to
                             # STEP_BACK with nothing calling him there before he spoke, a stray walk): the line to
                             # us as he stands up, where he stands for every use of the tap
-                            then=[ADD('oil_can_full'), SET_CHAR(facing='down'),
-                                  SAY("A full can. Enough to burn till sunrise.")])]),
+                            # polish round 9 (the reviewer: "A full can" said with empty hands): the full can
+                            # held level in his fists for the line (keeper_pour_stove_held), toward the tap
+                            then=[ADD('oil_can_full'),
+                                  *TOLD('pour_stove_held', "A full can. Enough to burn till sunrise.", 'right')])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
     ], state='locked', walk_to=(*TAP_SPOT, 'right')),
@@ -1142,6 +1173,11 @@ down = [
     prop('doze_asleep', 'Amos asleep at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[0]),
          visible=False),
     prop('doze_woken', 'Amos waking at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[1]),
+         visible=False),
+    # polish round 9 (the reviewer: from doze_woken he popped up standing in one frame): up off the chair on the
+    # stoop that opens every kneel (keeper_kneel_fill_r's frame 0, his hands on his knees), at RISE in front of the
+    # seat, the empty chair shown behind him, before the walk out
+    prop('doze_rise', 'Amos getting up', *RISE, S('keeper_kneel_fill_r', pass_through=True, sequence=[0]),
          visible=False),
     obj('coat_hook', 'Coat Hook', 'An iron nail in the wall: my coat hook.', *U2(82, 92), 36, 44, [
         I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
@@ -1802,7 +1838,10 @@ TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] 
 # and a step out from the table to his spot (a walk drawn with his walk set, from the chair's front to START).
 # Polish round 8 (the reviewer: the step out ended side-on, facing the table, then he turned back to us for his next
 # line half a second later, a twitch): the walk ends facing us, as his next line has him anyway.
-WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4)], instead_of=['chair'],
+# Polish round 9: a 0.3 s rise between the seat and the walk, the chair back under him as he stands (it was hidden
+# for the whole pose, then came back with him already upright).
+WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4), pose_step('doze_rise', 0.3, effects=[SHOW('chair')])],
+                 instead_of=['chair'],
                  then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing='down')])
 # The wake's lines are pinned to the top (message `position`). Round 17: with only subtitle_avoid deciding, the first
 # line sat at the top while he was in the chair (a pose low in the frame), dropped under his boots for the fraction
@@ -2220,14 +2259,10 @@ adventure = {
                 # flames: a tall region (a drift fades within 20 units of its edges), big puffs, no growth (a growing
                 # drift is born at the region's foot, where it is faded out) and no `first` (full at once): the first
                 # try read as a few sparks
-                {'kind': 'drift', 'region': {'x': x - 10, 'y': y - 70, 'width': w + 20, 'height': h + 110}, 'count': 44,
-                 'angle': -90, 'spread': 16, 'speed': 48, 'sway': 4, 'period': [0.6, 1.1], 'size': [12, 20],
-                 'shape': 'puff', 'opacity': 0.95, 'color': [255, 140, 36], 'layer': 'front',
-                 'when': [F(flag)]},
-                {'kind': 'drift', 'region': {'x': x + w // 6, 'y': y - 30, 'width': w * 2 // 3, 'height': h + 60},
-                 'count': 24, 'angle': -90, 'spread': 10, 'speed': 40, 'sway': 2, 'period': [0.4, 0.8],
-                 'size': [8, 13], 'shape': 'puff', 'opacity': 1, 'color': [255, 232, 140],
-                 'layer': 'front', 'when': [F(flag)]},
+                # polish round 9 (the reviewer: overlapping see-through puffs read as soft bokeh at 200%): three
+                # opaque flame colours stacked rim, body, core (FLAME), each its own emitter drawn over the last
+                *FLAME({'x': x - 10, 'y': y - 70, 'width': w + 20, 'height': h + 110},
+                       {'x': x + w // 6, 'y': y - 30, 'width': w * 2 // 3, 'height': h + 60}, flag),
                 {'kind': 'sparks', 'region': {'x': x, 'y': y, 'width': w, 'height': h // 2}, 'count': 14,
                  'every': [0.3, 0.7], 'first': 0, 'speed': 190, 'layer': 'front', 'when': [F(flag)]}]],
             # the sash thrown up: the sea comes in through the window, green-white, across the floor
@@ -2254,15 +2289,13 @@ adventure = {
             {'kind': 'sparks', 'region': {'x': 217, 'y': 446, 'width': 6, 'height': 4}, 'count': 3,
              'every': [0.18, 0.3], 'first': 0, 'angle': 95, 'spread': 6, 'speed': 30, 'gravity': 260,
              'period': [0.3, 0.45], 'size': 4, 'opacity': 1, 'color': [232, 176, 64], 'when': [F('stove_drip')]},
-            {'kind': 'drift', 'region': {'x': 196, 'y': 380, 'width': 50, 'height': 92}, 'count': 30, 'angle': -90,
-             'spread': 14, 'speed': 50, 'sway': 3, 'period': [0.4, 0.7], 'size': [9, 15], 'shape': 'puff',
-             'opacity': 0.95, 'color': [255, 150, 40], 'layer': 'front', 'when': [F('stove_flare')]},
+            *FLAME({'x': 196, 'y': 380, 'width': 50, 'height': 92}, {'x': 204, 'y': 400, 'width': 34, 'height': 72},
+                   'stove_flare', small=True),
             {'kind': 'sparks', 'region': {'x': 198, 'y': 446, 'width': 30, 'height': 10}, 'count': 6,
              'every': [0.2, 0.4], 'first': 0, 'speed': 140, 'layer': 'front', 'when': [F('stove_flare')]},
             # Topped Up: the flame jumping up the reading lamp's chimney on "finds the flame"
-            {'kind': 'drift', 'region': {'x': 392, 'y': 230, 'width': 64, 'height': 180}, 'count': 30, 'angle': -90,
-             'spread': 12, 'speed': 80, 'sway': 2, 'period': [0.35, 0.6], 'size': [10, 16], 'shape': 'puff',
-             'opacity': 1, 'color': [255, 214, 110], 'layer': 'front', 'when': [F('lamp_flare')]},
+            *FLAME({'x': 392, 'y': 230, 'width': 64, 'height': 180}, {'x': 402, 'y': 250, 'width': 44, 'height': 160},
+                   'lamp_flare', small=True, speed=80),
             {'kind': 'sparks', 'region': {'x': 404, 'y': 290, 'width': 40, 'height': 30}, 'count': 8,
              'every': [0.15, 0.35], 'first': 0, 'speed': 170, 'layer': 'front', 'when': [F('lamp_flare')]},
         ],
@@ -2302,9 +2335,10 @@ adventure = {
                               {'when': [F('flame_lit')], 'lighting': {'flicker': False, 'lights': FIXED_LIGHTS},
                                'sprite_filter': FIXED_FILTER}],
         'particles': [
-            # lightning over the whole glazing, now and then, the lens with it, the door left out
+            # lightning over the glazing's panes, now and then; the lens, the lantern, the mullions and the door stay
+            # dark. Each pane fades in over 12 units from its edges (40 left a pane of 100 mostly unlit)
             {'kind': 'flash', 'shape': 'fill', 'region': LAMP_GLAZING, 'first': 4,
-             'every': [9, 16], 'size': 40, 'opacity': 0.16, 'period': [0.25, 0.4]},
+             'every': [9, 16], 'size': 12, 'opacity': 0.16, 'period': [0.25, 0.4]},
             # rain driven across the glass on every side
             {'kind': 'drift', 'region': {'x': 0, 'y': 60, 'width': 380, 'height': 300}, 'count': 14, 'angle': 106,
              'spread': 6, 'speed': 200, 'sway': 0, 'period': [0.8, 1.4], 'size': 1, 'opacity': 0.35,
@@ -2326,6 +2360,7 @@ adventure = {
         'particles': [
             # lightning over the whole sky: the sky lit to the frame's edges, fading out over 60 units down to the
             # horizon and against the lantern (round 8 polish: a big round glow left a hard pale rim over the sky)
+            # (polish round 9: its foot moved from y 332 down to the horizon, 362, so no dark band is left over the sea)
             {'kind': 'flash', 'shape': 'fill', 'region': GALLERY_SKY, 'first': 3,
              'every': [8, 14], 'size': 60, 'opacity': 0.2, 'period': [0.25, 0.4]},
             # rain driven across everything, in front of him too

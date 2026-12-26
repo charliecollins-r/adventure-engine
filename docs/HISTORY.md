@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: The Light at Halfmoon Ledge, polish round 9 leftovers
+
+The Polish Lead's round 9 scored Halfmoon 9.6, ready at the 9.6 bar, with five small leftovers. All five done in the generator (`scripts/build_adventure.py`), plus one presentation-only engine option for the flames; no new picture, no Gemini, no ElevenLabs, no voiced line reworded, no puzzle changed (no new proof).
+
+- **The lamp room's lightning** lights the glass only: `LAMP_GLAZING` is now built from `LAMP_PANES`, each column of glass between the mullions (traced off the painting: x 32-50, 154-168, 284-294, 664-674, 790-804, 906-926) from the roof's beam to the rail, as one comb-shaped polygon whose panes hang from a spine with no width, so one emitter lights them together. The lens, its lantern and open lantern door, the brass lamp, the mullions and the door stay dark; the fade at the panes' edges is 12 units (was 40 over the one band). Seen in a forced flash: the difference image lights the panes alone.
+- **The gallery's flash** runs down to the horizon (`GALLERY_SKY`'s foot y 332 → 362, x 404-960).
+- **The wake**: a 0.3 s rise between doze_woken and the walk out, his stoop off the seat (`doze_rise`: `keeper_kneel_fill_r` frame 0, hands on his knees, at `RISE`), the chair shown again behind him on that step (it was hidden for the whole pose and came back with him already upright).
+- **"A full can"** is said with the can held level in his fists toward the tap (`TOLD('pour_stove_held', ...)`, held for the line, his mouth on it); it was said with empty hands.
+- **Flames** in stepped solid colours (`FLAME`): three puff emitters, a deep orange rim, an orange body and a pale yellow core, for the three blazes, Flash Point's flare and Topped Up's; they were one or two translucent colours whose overlapping puffs read as bokeh at 200%. Opacity 1 alone didn't do it (a drift fades over its life, at its region's edges and at a puff's rim), so a drift emitter takes a new `solid: true` (engine `particles.ts`, `ParticleCanvas.tsx`; types.ts, ADVENTURE_SCHEMA, `tools/schema-keys.json`, a Vitest case): full opacity out to its rim through the middle of its life, no fades.
+- Docs: `scripts/README.md`, ADVENTURE_SCHEMA (the `solid` row; the `shape: "fill"` row described the lamp room as two seeded emitters), TECHNICAL_DEEP_DIVE, CLAUDE.md, the agent guide's First-Try Checklist.
+- Checks: `make.py check --strict`, the validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, `route-check.mjs` (wins, 26), `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b`, Vitest, `node --test tools/test/*.test.mjs`, `play.cjs --mouse` to a win (53 steps, 0 errors), the full tour, `intro.cjs`.
+
 ## Dec 26 2026: The Light at Halfmoon Ledge, polish round 8 fixes
 
 An independent Polish Lead scored Halfmoon 9.5 (bar 9.6). Fixed in the generator, the art scripts and one presentation-only engine change (the lightning). No Gemini, no ElevenLabs, no voiced line reworded.
