@@ -9,6 +9,12 @@ export type Pt = [number, number];
 
 const f = (n: number) => Math.round(n * 100) / 100;
 
+function handle(p: Pt, v: Pt, max: number): Pt {
+  const l = Math.hypot(v[0], v[1]);
+  const k = l > max && l > 0 ? max / l : 1;
+  return [p[0] + v[0] * k, p[1] + v[1] * k];
+}
+
 export function tetherPath(from: Pt, sag: number, points: Pt[], end: Pt): string {
   const [x1, y1] = from;
   if (!points.length) return `M ${x1} ${y1} Q ${(x1 + end[0]) / 2} ${Math.max(y1, end[1]) + sag} ${end[0]} ${end[1]}`;
@@ -21,8 +27,20 @@ export function tetherPath(from: Pt, sag: number, points: Pt[], end: Pt): string
     // before the first point stands the sag's control point, so the curve leaves it the way the sag came in
     const p0: Pt = i === 0 ? q : chain[i - 1];
     const p3: Pt = chain[i + 2] ?? p2;
-    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    // each handle no longer than half its stretch: beside a long stretch, a short one (a floor corner's lift point,
+    // 22 units on) took a handle longer than itself and the curve looped back in a J where the line left the sand
+    // (the Marguerite's bow, polish round 7)
+    const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const c1 = handle(p1, [(p2[0] - p0[0]) / 6, (p2[1] - p0[1]) / 6], chord / 2);
+    const c2 = handle(p2, [-(p3[0] - p1[0]) / 6, -(p3[1] - p1[1]) / 6], chord / 2);
+    // the last stretch, to the figure, never bulges above the higher of its two ends: coming up steeply from a point
+    // below and behind the clip, the curve overshot it in a small hook over her back (the Marguerite's music salon,
+    // polish round 7)
+    if (i === chain.length - 2) {
+      const top = Math.min(p1[1], p2[1]);
+      c1[1] = Math.max(c1[1], top);
+      c2[1] = Math.max(c2[1], top);
+    }
     path += ` C ${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${p2[0]} ${p2[1]}`;
   }
   return path;
@@ -45,6 +63,16 @@ export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefi
 export function restClamp(rx: number, lastFixed: number, x: number): number {
   if (lastFixed <= x && rx < lastFixed) return (lastFixed + x) / 2;
   if (lastFixed >= x && rx > lastFixed) return (lastFixed + x) / 2;
+  return rx;
+}
+
+/** A resting line never runs on along the floor past the point it rises to (`target`: its first trail point or the
+ *  clip, screen x) on the far side from where it comes (`lastFixed`): laid behind a figure that faces the line's
+ *  source, it ran under her boots past the bend and hooked back up to her front (a J on the sand at the Marguerite's
+ *  bow, polish round 7). Then it comes down right under the target and rises straight to it. */
+export function restPastTarget(rx: number, lastFixed: number, target: number): number {
+  if (lastFixed <= target && rx > target) return target;
+  if (lastFixed >= target && rx < target) return target;
   return rx;
 }
 
@@ -124,4 +152,23 @@ export function liftPoint(corner: Pt, next: Pt, r: number): Pt {
   const l = Math.hypot(dx, dy);
   if (l <= r * 2) return [corner[0], corner[1] - Math.min(r, l / 2)];
   return [corner[0] + (dx / l) * r, corner[1] + (dy / l) * r];
+}
+
+/** A line whose fixed point is close to the figure goes straight to it. The first of the line's fixed points, in
+ *  order from its fixed end (`chain`: `from`, then each `via`, screen px), within `within` units (960x720) of the clip
+ *  `end`, from which the rest of the line would dip at least `DIRECT_DIP` units below both it and the clip (down to
+ *  `floorY`, where a resting line lies, or a lower `via`) only to climb back: from there the line is drawn as one
+ *  short sag to the figure, never down to the floor and back up beside itself (a resting line laid down the wall from
+ *  a porthole right beside her hung as a doubled loop under her: the Marguerite's stair hall, polish round 7). A line
+ *  that goes on up to her (a ladder's head, a ledge) keeps its points. -1 when there is none. Decide it with the
+ *  figure at rest, so a bob keeps its points. */
+export const DIRECT_WITHIN = 120;
+export const DIRECT_DIP = 60;
+export function directIndex(chain: Pt[], end: Pt, scaleX: number, scaleY: number, floorY: number,
+  within = DIRECT_WITHIN): number {
+  return chain.findIndex(([x, y], i) => {
+    if (Math.hypot((x - end[0]) / scaleX, (y - end[1]) / scaleY) > within) return false;
+    const low = Math.max(floorY, ...chain.slice(i + 1).map((p) => p[1]));
+    return low - Math.max(y, end[1]) >= DIRECT_DIP * scaleY;
+  });
 }
