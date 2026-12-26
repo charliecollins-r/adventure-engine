@@ -4006,7 +4006,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           labelRight={fullscreen ? 16 : 8}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          hideVerbLabel={inputLocked || engine.isGameOver() || engine.isDeathStaged() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
@@ -4473,8 +4473,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests. It starts under
-              the verb chip: on a short stage (a tablet held upright) 14% of it lay over the chip, so a tap on the chip opened Items */}
-          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !cinematicUp && !wakeBlack && (
+              the verb chip: on a short stage (a tablet held upright) 14% of it lay over the chip, so a tap on the chip opened Items.
+              Not while a conversation is open, as the meters aren't: no choice takes an item, and on a phone the column lay over
+              the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
+              before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
+          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !engine.isDeathStaged() && !cinematicUp && !wakeBlack && !dialogue && (
             <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">

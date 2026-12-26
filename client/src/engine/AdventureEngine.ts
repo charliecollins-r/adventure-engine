@@ -678,6 +678,25 @@ export class AdventureEngine {
   /** A play_pose is playing now (a step object in his place, or one of his own sets on him): the hover name keeps out
    *  of the way while he does the deed (the independent panel's round 24: "Toilet Paper" sat over his reach). */
   isPosing(): boolean { return this._posing.size > 0 || this._heroPose !== null; }
+  /** A death is being staged before its card: a play_pose or traverse whose `then` ends the game (anywhere in it) is
+   *  playing, or its `then` is waiting its turn. The player keeps the verb chip and hover names off the hold, so the
+   *  HUD doesn't come back while she lies still before the card (Follow the Water's polish round 9: the Look chip
+   *  returned for about 1.5 s after the death line ended). Presentation only; a room change or a load drops it. */
+  isDeathStaged(): boolean {
+    const d = this._deathStaged;
+    return !!d && d.epoch === this.epoch && d.view === this._currentViewId && !this._gameOver;
+  }
+  private _deathStaged: { epoch: number; view: string } | null = null;
+  /** Mark a death staged by this pose or walk if its `then` ends the game; returns the mark to clear when `then` has
+   *  run without ending it (a conditional card that didn't come), or null. A load, an undo or another room drops it. */
+  private stageDeath(then: Effect[] | undefined): { epoch: number; view: string } | null {
+    if (!then?.length || !JSON.stringify(then).includes('"game_over"')) return null;
+    this._deathStaged = { epoch: this.epoch, view: this._currentViewId };
+    return this._deathStaged;
+  }
+  private unstageDeath(mark: { epoch: number; view: string } | null): void {
+    if (mark && this._deathStaged === mark && !this._gameOver) this._deathStaged = null;
+  }
   /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
    *  a pose object stands in for him). */
   getPosingObjects(): string[] { return [...this._posing]; }
@@ -2478,6 +2497,7 @@ export class AdventureEngine {
     const holdEpoch = this.epoch;
     const releaseMoment = () => { if (holdsMoment && this.lockedPoses.epoch === holdEpoch) this.lockedPoses.n = Math.max(0, this.lockedPoses.n - 1); };
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
+    const death = this.stageDeath(run.then);
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
@@ -2566,6 +2586,7 @@ export class AdventureEngine {
         const msgs = this.applyEffects(run.then);
         // `then` ended the game in the same room: the death card shows him on the set's last frame
         if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
+        this.unstageDeath(death);
         return msgs;
       }));
       releaseMoment();
@@ -3590,11 +3611,12 @@ export class AdventureEngine {
             }
             if (e.hide_at_end || e.then?.length) {
               const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
+              const death = this.stageDeath(then);
               this.later(secs, () => {
                 // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
                 // the hiding mechanic, and not at all if the room has already changed under the route
                 if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
-                this.asTimed(null, () => this.applyEffects(then));
+                this.asTimed(null, () => { const msgs = this.applyEffects(then); this.unstageDeath(death); return msgs; });
               });
             }
           }

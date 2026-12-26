@@ -1735,6 +1735,11 @@ export interface WearableOverlay {
    *  each carry set has the same columns and timing as the set it stands in for, its own `anchors`, and is used only
    *  for the facings in its `directions` (left read as right), so it may hold the side row alone. */
   sprite_sets?: Record<string, string>;
+  /** Pictures for poses no facing's picture fits, by name (`{"kneel": {sprite_file, frame_width, frame_height,
+   *  pivot?, scale?}}`): a sprite set whose `wear_pose` names one draws it on its `anchors` point, drawn for facing
+   *  right and mirrored for left (Follow the Water's scabbard on her side-on kneel and half crouch, where the side-on
+   *  picture is empty: polish round 9). A set naming a pose this wearable has no picture for falls back as usual. */
+  poses?: Record<string, { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number }>;
 }
 
 export interface Item {
@@ -1952,6 +1957,10 @@ export interface SpriteSet {
    *  the front picture is drawn on its `anchors` point and the scabbard stays on her hip through the pose instead of
    *  the empty side-on picture. Presentation only. */
   wear_facing?: 'down' | 'right' | 'up';
+  /** The pose picture a worn thing draws on this set (its `poses` entry of that name) instead of a facing's picture:
+   *  a side-on kneel where the side-on picture is empty but the thing still shows (Follow the Water's scabbard,
+   *  `"kneel"`). Presentation only. */
+  wear_pose?: string;
   anchors?: Record<string, [number, number][][]>;
   /** The same frames drawn at other sizes, for a hero who grows and shrinks (depth_scale, walk_area.scale): the
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every

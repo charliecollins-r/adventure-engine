@@ -49,7 +49,8 @@
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted),
 //   expect "clear_of": {"hero" | object id: share} (the line's words and portrait cover at most that share of the
-//   figure's box), "viewport": "844x390" (the stop shot in a window that size: a phone),
+//   figure's box; the key "items" turns it round: the items column covers at most that share of the line, the
+//   portrait and an open conversation panel, and passes when the column isn't drawn), "viewport": "844x390" (the stop shot in a window that size: a phone),
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
@@ -453,6 +454,21 @@ async function main(argv) {
       // figure's drawn box (Follow the Water's polish round 8: on a phone Don Tito's answer and face hid Nell and him)
       for (const [who, most] of Object.entries(ex.clear_of || {})) {
         const got = await page.evaluate(([w]) => {
+          // "items": the items column must keep off the words, the portrait and an open conversation panel (Follow the
+          // Water's polish round 9: on a phone 'Items ›' and the Lighter lay over Don Tito's questions)
+          if (w === 'items') {
+            const tray = document.querySelector('[data-items-tray]');
+            const t = tray && tray.getBoundingClientRect();
+            if (!t || t.width < 1) return 0;
+            let worst = 0;
+            for (const n of document.querySelectorAll('[data-subtitle-style], [data-lines] [data-portrait], [data-dialogue-panel], [data-dialogue] [data-portrait]')) {
+              const r = n.getBoundingClientRect();
+              if (r.width < 1) continue;
+              const hid = Math.max(0, Math.min(t.right, r.right) - Math.max(t.left, r.left)) * Math.max(0, Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top));
+              worst = Math.max(worst, hid / Math.max(1, Math.min(t.width * t.height, r.width * r.height)));
+            }
+            return worst;
+          }
           // an object id also matches the props that stand in for it (tito_sprite__react_tito_nod while he answers)
           const fig = w === 'hero' ? document.querySelector('[data-character]')
             : [...document.querySelectorAll(`[data-frame][data-object-id^="${w}"], [data-sprite-object^="${w}"]`)].find((n) => { const r = n.getBoundingClientRect(); return r.width > 1 && getComputedStyle(n).visibility !== 'hidden' && Number(getComputedStyle(n).opacity) > 0.05; });
@@ -464,6 +480,7 @@ async function main(argv) {
           return hid / Math.max(1, f.width * f.height);
         }, [who]);
         if (got === null) miss.push(`expect: clear_of: ${who} is not drawn`);
+        else if (got > most && who === 'items') miss.push(`expect: clear_of: the items column covers ${(got * 100).toFixed(0)}% of the line or the conversation panel (at most ${(most * 100).toFixed(0)}%)`);
         else if (got > most) miss.push(`expect: clear_of: the line covers ${(got * 100).toFixed(0)}% of ${who} (at most ${(most * 100).toFixed(0)}%)`);
       }
       // frames: {object: frame or [frames]}: the sheet column the sprite shows at the shot (a reaction played by

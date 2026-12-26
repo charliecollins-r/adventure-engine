@@ -482,6 +482,37 @@
     "wait_for_ms": 20000
   },
   {
+    "name": "phone-tito-questions",
+    "viewport": "844x390",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "met_tito",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "trail"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tito",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "dialogue",
+    "wait": 800,
+    "wait_for_ms": 20000,
+    "expect": {
+      "clear_of": {
+        "items": 0
+      }
+    }
+  },
+  {
     "name": "phone-tito-river",
     "viewport": "844x390",
     "effects": [

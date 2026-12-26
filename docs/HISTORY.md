@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water, polish round 9 fixes
+
+The independent Polish Lead scored Follow the Water 9.55 (bar 9.6). Every finding fixed and checked on the dev server with real clicks; no Gemini, no ElevenLabs ($0), no voiced line reworded, Nell's dotted outline left as the owner chose, and the launch's motor sound stays removed.
+
+- **The items column over Don Tito's questions on a phone** (shared player code): the column is hidden while a conversation is open, as the meters are (no choice takes an item). `DialogueOverlay`'s panel carries `data-dialogue-panel`; `tour.cjs`'s `clear_of` takes `"items"` (the column measured against the line and the panel), and a new tour stop, `phone-tito-questions` at 844x390, proves it.
+- **The scabbard gone on a side-on kneel**: the wearable takes a picture per pose (`wearable.poses`, a sprite set's `wear_pose`; `engine/wearables.ts`, tested in `wearables.pose.test.ts`); her kneel and half crouch wear it at the back of the belt (`build_machete.py` `KNEEL_SETS`, `machete_worn_kneel.png`), and the kneel pose props are drawn with it baked in (`KNEEL_PROPS` → `sprites/*_worn.png`, `build_adventure.py` `kneel_props_worn()`; the plain sheets stay as sources, accepted as unused files).
+- **The falls death over the ferns and into the band**: the tumble goes over leftward above the white water, ending above the captions (`(376, 576)`), and the ledge's fern and flowers are in front of her (`FALLS_FRONT`, the view's `foreground`).
+- **The stair death's "next ten"**: four blocks now (two more slabs and a small one, `DEATH_BLOCKS`, `BLOCK_REST`), a dust puff in the treads' colours off the stair's foot as she lands (`stair_dust`, `build_sprites.py` `stair_dust()`), and her resting frame with eyes shut and a flat mouth (`landed_dazed()`).
+- **The HUD back during a death's hold** (confirmed with a real click and no mouse move: the verb chip came back about 1.5 s before the card at the falls): the engine says when a death is staged (`isDeathStaged()`: a `play_pose` or `traverse` whose `then` holds a `game_over`, until the card, a room change or a load), and the player hides the verb chip and the items column through it (all games; tested in `AdventureEngine.heropose.test.ts`).
+- Checks: see the commit.
+
+---
+
 ## Dec 26 2026: Follow the Water's launch comes in without its motor sound
 
 The owner heard a five-second engine grind and asked for it gone ("the intro part is fine"). It was `audio/engine.mp3`, the boat's 5.9 s motor, played as the launch runs in at the finale (`LAUNCH_IN`) and again under the boatman's call. Both sounds are removed from `build_adventure.py`, the file is deleted and `make_audio.py` no longer makes it; the launch's bow wave, wake and the boatman's line are unchanged. The opening's sounds are untouched.

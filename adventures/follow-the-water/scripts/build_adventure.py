@@ -143,10 +143,15 @@ HIP = MACHETE['hip']
 IDLE = S('nell_idle', talk='talk', anchors={'hand': HANDS['nell_idle'], 'hip': HIP['idle']})
 
 
+KNEEL_WORN = ('kneel', 'crouch')    # build_machete.py KNEEL_SETS: the wearable's own `poses.kneel` picture
+
+
 def HIP_POSE(name, st):
     """A pose set with the scabbard on her hip (build_machete.py POSES): its hip points, its rows read as facing us."""
     if name not in HIP or name in ('idle', 'walk', 'talk', 'idle_torch', 'walk_torch'):
         return st
+    if name in KNEEL_WORN:     # polish round 9: side-on kneeling or half crouched, the scabbard at her belt's back
+        return {**st, 'anchors': {**st.get('anchors', {}), 'hip': HIP[name]}, 'wear_pose': 'kneel'}
     return {**st, 'anchors': {**st.get('anchors', {}), 'hip': HIP[name]}, 'wear_facing': 'down'}
 # the deaths' own sets (owner, Dec 19 2026: "those little one-off animations are what give these games their charm"):
 # eating something bad, sickening, slipping, tumbling, sliding, lying where she landed, pulled under by the river or
@@ -189,7 +194,7 @@ character = {
         **{n: HIP_POSE(n, S(f'nell_{n}_r', directions=['right'])) for n in ('chop_up', 'chop_down', 'mirror', 'torch', 'drink')},
         # Dec 24 2026 (the owner: the kneel and reach popped straight from standing): the in-betweens, a half crouch
         # and an arm half up (build_sprites.py, one Gemini sheet), played into and out of them by ease_poses below
-        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('crouch', 'reach_half')},
+        **{n: HIP_POSE(n, S(f'nell_{n}_r', directions=['right'])) for n in ('crouch', 'reach_half')},
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -256,8 +261,8 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
     sets=[(set, seconds or None), ...]: her own death moment (owner, Dec 19 2026), played where she stands, each set
     at least as long as it takes to play; the card comes in its `then`, so she stays on the last frame under it.
     go=[...]: she walks there first (from wherever she is); via=(path, seconds, set): then she is carried along a path
-    drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set): after the sets she is
-    carried along a path drawn with that set and gone (over the falls). after: effects as the card comes.
+    drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set[, fade_out]): after the
+    sets she is carried along a path drawn with that set and gone (over the falls), fading over its last fade_out s. after: effects as the card comes.
     mid=(seconds, effects): with at_voice, effects played that far into her voiced line, before the moment (the falls'
     half crouch on "edge out", held to the slip).
     quick=True: the last set plays its own length, not stretched to the line's reading time, and starts late enough in
@@ -278,8 +283,8 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
                 st['effects'] = [CUE('fade_to_black', seconds=fade[1], hold=fade[2], fade_back=fade[3])]
             steps.append(st)
         if then_go:
-            path, secs, sset = then_go
-            card = [TRAVERSE(path, secs, sset, hide_at_end=True, then=card)]
+            path, secs, sset, *fo = then_go
+            card = [TRAVERSE(path, secs, sset, hide_at_end=True, **({'fade_out': fo[0]} if fo else {}), then=card)]
         pose = {'type': 'play_pose', 'steps': steps, 'then': card, **({'facing': facing} if facing else {}),
                 **({'instead_of': list(instead)} if instead else {})}
         if via:
@@ -750,7 +755,11 @@ falls_objs = [
                 DEATH("I edge out again for a better look. This time the moss goes first, and I go after it.",
                       "Downhill the Fast Way", "You followed it, all right. Pruitt meant downhill the slow way. The way down "
                       "is over the ridge, not over the falls.", cue='shake', facing='left', sets=[('slip', 0.7)],
-                      then_go=([(470, 498), (432, 520), (404, 620), (396, 760)], 1.6, 'tumbling'),
+                      # polish round 9 (the Polish Lead: she dropped over the ledge's ferns and red flowers, head
+                      # first into the subtitle band): she goes over where the creek does, 30-40 units left of the
+                      # old line, down into the white water behind the lip's fern and flowers (FALLS_FRONT, the
+                      # view's foreground), and is gone there, well above the band
+                      then_go=([(470, 498), (432, 506), (398, 538), (376, 576)], 1.2, 'tumbling'),
                       # polish round 1: she slips on "goes first" (3.6 s into the take; its pauses end at 2.5 and
                       # 4.7 s) and is over the lip as the line ends, the card straight after
                       # polish round 7 (the Polish Lead: she stood at idle on the lip for about 2.5 s through "I edge
@@ -1879,8 +1888,18 @@ def TUMBLE():
 # and lies askew, the other stops on the bottom tread's foot right of her boots, a little up the flight (the slab
 # sheet's frames 5 and 4: build_sprites.py stair_slab)
 DEATH_BLOCKS = {'stair_block_a': ([(496, 420), (486, 446), (478, 482), (450, 500), (396, 524), (322, 544)], 1.2),
-                'stair_block_b': ([(474, 404), (492, 432), (504, 470), (522, 494), (548, 510), (576, 516)], 1.35)}
-BLOCK_REST = {'stair_block_a': 5, 'stair_block_b': 4}
+                'stair_block_b': ([(474, 404), (492, 432), (504, 470), (522, 494), (548, 510), (576, 516)], 1.35),
+                # polish round 9 (the Polish Lead: "the next ten come down with me", and she lay by two blocks): two
+                # more, one stopped on the bottom tread just behind her shoulders (its top over her), the smaller
+                # block (the sheet's frame 7) bounced on past her head and the first block, out onto the plaza
+                'stair_block_c': ([(482, 438), (470, 470), (458, 492), (446, 500), (440, 503)], 1.3),
+                'stair_block_d': ([(478, 414), (468, 448), (458, 486), (420, 506), (360, 530), (300, 556), (262, 566)], 1.45)}
+BLOCK_REST = {'stair_block_a': 5, 'stair_block_b': 4, 'stair_block_c': 4, 'stair_block_d': 7}
+# ... and the dust they and she throw up at the stair's foot as she lands, lifting and thinning out (build_sprites.py
+# stair_dust, the treads' own colours)
+STAIR_DUST_AT = (470, 548)
+STAIR_DUST = [SHOW('stair_dust'), MOVE_OBJ('stair_dust', [STAIR_DUST_AT, (STAIR_DUST_AT[0] - 4, STAIR_DUST_AT[1] - 14)], 1.1,
+                                          hide_at_end=True, fade_out=0.7)]
 BLOCK_TUMBLE = [0, 1, 2, 3]      # the quarter turns (frames 4 and 5 are the slab at rest)
 
 
@@ -1907,6 +1926,7 @@ STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block u
                            # flight in 1.1 s (round 6: 0.6 s from the foot barely read)
                            *DEATH_TUMBLE(), CUE('shake', seconds=1.2),
                            TRAVERSE([STAIR_UP4[-1], (474, 450), (466, 482), (464, 510), STAIR_FOOT], 1.1, 'tumbling', facing='left', then=[
+                               *STAIR_DUST,
                                FALL(5.2, 'landed', then=[DIE("Ancient History", "The stair stood for a thousand years and was tired of it. Nothing at the top "
                                    "was worth a broken neck: the way out is downhill, not up.", **DEATH_SOUND)])])])),
                   in_view=False)
@@ -1948,6 +1968,7 @@ ruin_objs = [
         # at rest: the slab still on the plaza (flat, or tipped on a corner)
         prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [BLOCK_REST[b]]},
              visible=False))],
+    prop('stair_dust', 'Dust', *STAIR_DUST_AT, S('stair_dust', pass_through=True), visible=False),
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
     exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
@@ -3168,6 +3189,13 @@ TRAIL_FRONT = [{'polygon': [[700, 402], [700, 300], [745, 286], [792, 290], [822
                 'baseline': 402},
                {'polygon': [[866, 402], [862, 334], [884, 302], [925, 290], [960, 278], [960, 402]], 'baseline': 402},
                {'polygon': [[594, 540], [632, 540], [636, 553], [592, 553]], 'baseline': 553}]
+# polish round 9: the fern hanging off the falls' lip and the two clumps of red flowers on the ledge face, drawn in front
+# of her (view.foreground, no baseline): she never stands there (the floor's left tip is above them), and the falls
+# death drops her behind them into the white water instead of over them
+FALLS_FRONT = [{'polygon': [[340, 470], [352, 452], [372, 448], [392, 452], [402, 462], [402, 500], [398, 540], [388, 562],
+                            [366, 566], [346, 552]]},
+               {'polygon': [[402, 496], [420, 490], [452, 494], [456, 512], [440, 522], [404, 520]]},
+               {'polygon': [[486, 512], [500, 507], [520, 511], [524, 540], [512, 562], [488, 556]]}]
 views = [
     view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4), CRASH_SMOKE],
          {'ambient_lighting': CRASH_LIGHT,
@@ -3187,7 +3215,8 @@ views = [
          [{'kind': 'drift', 'region': {'x': 320, 'y': 420, 'width': 120, 'height': 300}, 'count': 14, 'angle': -80,
            'spread': 30, 'speed': 18, 'sway': 6, 'period': [2, 4], 'size': [1, 2], 'opacity': 0.5,
            'color': [235, 245, 250]}],
-         {'ambient_lighting': {'flicker': False, 'lights': [light(0.36, 0.12, 0.3, [255, 240, 180], 0.16, 0.12, 0.12)]}}),
+         {'ambient_lighting': {'flicker': False, 'lights': [light(0.36, 0.12, 0.3, [255, 240, 180], 0.16, 0.12, 0.12)]},
+          'foreground': FALLS_FRONT}),
     view('fig', 'The Strangler Fig', fig_objs, (286, 562, 'right'), [motes([[330, 0], [470, 0], [420, 330], [300, 330]], 8)],
          {'sprite_filter': 'brightness(0.8)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.15, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
@@ -3327,7 +3356,11 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'locale': 'en-US', 'told_deed': True, 'pickups': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
+        'lint': {'accept': {'unused-files': {'count': 5, 'why': (
+                     "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it) are the sources "
+                     "build_reactions.py and build_machete.py draw from; the game plays their _worn copies, the "
+                     "scabbard baked in, and the pack leaves the plain ones out")}},
+                 'locale': 'en-US', 'told_deed': True, 'pickups': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
                  # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
                  # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
                  'picture_facts': {
@@ -4361,6 +4394,24 @@ def pose_mouths(adventure):
     assert n >= 40, n
 
 
+def kneel_props_worn(adventure):
+    """Polish round 9 (the Polish Lead: the scabbard blinked out on every kneel): the pose props that stand in for her
+    kneeling or half crouched are drawn from their sheets with the scabbard baked in at her belt's back
+    (build_machete.py KNEEL_PROPS, `<sheet>_worn.png`). Every one is played only after she has the machete: each is a
+    deed done with something the machete cut (the tinder, the bamboo, the liana, the ocote, the leaves) or the
+    machete's own stroke. After pose_mouths: the mouth overlays are read off the plain sheet, the same pixels."""
+    n = 0
+    for o in adventure['objects']:
+        sp = o.get('sprite') or {}
+        base, ext = os.path.splitext(sp.get('file', ''))
+        if os.path.basename(base) in ('nell_kneel_r', 'nell_kneel_torch_r', 'nell_kneel_leaves_r', 'nell_kneel_ocote_r',
+                                      'nell_kneel_ocote_lit_r', 'nell_crouch_r') and have(f'{base}_worn{ext}'):
+            assert o['id'].startswith(('fire_pit_', 'creek_water_', 'lianas_', 'termite_nest_', 'driftwood_')), o['id']
+            sp['file'] = f'{base}_worn{ext}'
+            n += 1
+    return n
+
+
 if __name__ == '__main__':
     # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
     # undid a stand-spot fix; panel round 2, Builder)
@@ -4374,6 +4425,7 @@ if __name__ == '__main__':
     snake_warn_stage(adventure)
     ease_poses(adventure)
     pose_mouths(adventure)
+    kneel_props_worn(adventure)
     food_flags(adventure)
     named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)

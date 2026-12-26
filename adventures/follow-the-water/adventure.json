@@ -28,6 +28,12 @@
     ],
     "version": "1.0",
     "lint": {
+      "accept": {
+        "unused-files": {
+          "count": 5,
+          "why": "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it) are the sources build_reactions.py and build_machete.py draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the plain ones out"
+        }
+      },
       "locale": "en-US",
       "told_deed": true,
       "pickups": true,
@@ -1916,6 +1922,42 @@
           }
         ]
       },
+      "foreground": [
+        {
+          "polygon": [
+            [340, 470],
+            [352, 452],
+            [372, 448],
+            [392, 452],
+            [402, 462],
+            [402, 500],
+            [398, 540],
+            [388, 562],
+            [366, 566],
+            [346, 552]
+          ]
+        },
+        {
+          "polygon": [
+            [402, 496],
+            [420, 490],
+            [452, 494],
+            [456, 512],
+            [440, 522],
+            [404, 520]
+          ]
+        },
+        {
+          "polygon": [
+            [486, 512],
+            [500, 507],
+            [520, 511],
+            [524, 540],
+            [512, 562],
+            [488, 556]
+          ]
+        }
+      ],
       "ambient_audio": "audio/ambient_falls.mp3"
     },
     {
@@ -3895,6 +3937,11 @@
         "stair_block_a_rest",
         "stair_block_b",
         "stair_block_b_rest",
+        "stair_block_c",
+        "stair_block_c_rest",
+        "stair_block_d",
+        "stair_block_d_rest",
+        "stair_dust",
         "ruin_to_fig",
         "ruin_to_aguada",
         "ramon",
@@ -4469,6 +4516,14 @@
           "frame_width": 6,
           "frame_height": 20,
           "pivot": [4.0, 5.5]
+        },
+        "poses": {
+          "kneel": {
+            "sprite_file": "sprites/machete_worn_kneel.png",
+            "frame_width": 9,
+            "frame_height": 16,
+            "pivot": [7.0, 4.5]
+          }
         },
         "auto_equip": true
       },
@@ -8219,11 +8274,11 @@
                           "type": "traverse",
                           "path": [
                             [470, 498],
-                            [432, 520],
-                            [404, 620],
-                            [396, 760]
+                            [432, 506],
+                            [398, 538],
+                            [376, 576]
                           ],
-                          "seconds": 1.6,
+                          "seconds": 1.2,
                           "sprite_set": "tumbling",
                           "hide_at_end": true,
                           "then": [
@@ -27254,6 +27309,54 @@
                           ]
                         },
                         {
+                          "type": "show_object",
+                          "object": "stair_block_c"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_c",
+                          "path": [
+                            [482, 438],
+                            [470, 470],
+                            [458, 492],
+                            [446, 500],
+                            [440, 503]
+                          ],
+                          "seconds": 1.3,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_c_rest"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "stair_block_d"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_d",
+                          "path": [
+                            [478, 414],
+                            [468, 448],
+                            [458, 486],
+                            [420, 506],
+                            [360, 530],
+                            [300, 556],
+                            [262, 566]
+                          ],
+                          "seconds": 1.45,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_d_rest"
+                            }
+                          ]
+                        },
+                        {
                           "type": "visual_cue",
                           "cue": "shake",
                           "seconds": 1.2
@@ -27271,6 +27374,21 @@
                           "sprite_set": "tumbling",
                           "facing": "left",
                           "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_dust"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "stair_dust",
+                              "path": [
+                                [470, 548],
+                                [466, 534]
+                              ],
+                              "seconds": 1.1,
+                              "hide_at_end": true,
+                              "fade_out": 0.7
+                            },
                             {
                               "type": "play_pose",
                               "steps": [
@@ -27520,6 +27638,54 @@
                           ]
                         },
                         {
+                          "type": "show_object",
+                          "object": "stair_block_c"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_c",
+                          "path": [
+                            [482, 438],
+                            [470, 470],
+                            [458, 492],
+                            [446, 500],
+                            [440, 503]
+                          ],
+                          "seconds": 1.3,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_c_rest"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "stair_block_d"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stair_block_d",
+                          "path": [
+                            [478, 414],
+                            [468, 448],
+                            [458, 486],
+                            [420, 506],
+                            [360, 530],
+                            [300, 556],
+                            [262, 566]
+                          ],
+                          "seconds": 1.45,
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_block_d_rest"
+                            }
+                          ]
+                        },
+                        {
                           "type": "visual_cue",
                           "cue": "shake",
                           "seconds": 1.2
@@ -27537,6 +27703,21 @@
                           "sprite_set": "tumbling",
                           "facing": "left",
                           "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stair_dust"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "stair_dust",
+                              "path": [
+                                [470, 548],
+                                [466, 534]
+                              ],
+                              "seconds": 1.1,
+                              "hide_at_end": true,
+                              "fade_out": 0.7
+                            },
                             {
                               "type": "play_pose",
                               "steps": [
@@ -27806,7 +27987,7 @@
         "file": "sprites/stone_block.png",
         "frame_width": 22,
         "frame_height": 22,
-        "columns": 6,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
@@ -27841,7 +28022,7 @@
         "file": "sprites/stone_block.png",
         "frame_width": 22,
         "frame_height": 22,
-        "columns": 6,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
@@ -27876,7 +28057,7 @@
         "file": "sprites/stone_block.png",
         "frame_width": 22,
         "frame_height": 22,
-        "columns": 6,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
@@ -27908,7 +28089,7 @@
         "file": "sprites/stone_block.png",
         "frame_width": 22,
         "frame_height": 22,
-        "columns": 6,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
@@ -27944,7 +28125,7 @@
         "file": "sprites/stone_block.png",
         "frame_width": 22,
         "frame_height": 22,
-        "columns": 6,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 10,
         "scale": 2.0,
@@ -27952,6 +28133,170 @@
         "sequence": [
           4
         ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_c",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 482,
+        "y": 438
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_c_rest",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 440,
+        "y": 503
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          4
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_d",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 478,
+        "y": 414
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_block_d_rest",
+      "name": "Stone block",
+      "description": "Stone block.",
+      "position": {
+        "x": 262,
+        "y": 566
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stone_block.png",
+        "frame_width": 22,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          7
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stair_dust",
+      "name": "Dust",
+      "description": "Dust.",
+      "position": {
+        "x": 470,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stair_dust.png",
+        "frame_width": 44,
+        "frame_height": 16,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -31118,7 +31463,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_r.png",
+        "file": "sprites/nell_kneel_r_worn.png",
         "frame_width": 64,
         "frame_height": 47,
         "columns": 1,
@@ -31157,7 +31502,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_ocote_r.png",
+        "file": "sprites/nell_kneel_ocote_r_worn.png",
         "frame_width": 104,
         "frame_height": 47,
         "columns": 1,
@@ -31196,7 +31541,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_ocote_lit_r.png",
+        "file": "sprites/nell_kneel_ocote_lit_r_worn.png",
         "frame_width": 104,
         "frame_height": 47,
         "columns": 1,
@@ -31235,7 +31580,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_r.png",
+        "file": "sprites/nell_kneel_r_worn.png",
         "frame_width": 64,
         "frame_height": 47,
         "columns": 1,
@@ -31508,7 +31853,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_r.png",
+        "file": "sprites/nell_kneel_r_worn.png",
         "frame_width": 64,
         "frame_height": 47,
         "columns": 1,
@@ -31665,7 +32010,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_r.png",
+        "file": "sprites/nell_kneel_r_worn.png",
         "frame_width": 64,
         "frame_height": 47,
         "columns": 1,
@@ -32046,7 +32391,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_r.png",
+        "file": "sprites/nell_kneel_r_worn.png",
         "frame_width": 64,
         "frame_height": 47,
         "columns": 1,
@@ -32085,7 +32430,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_leaves_r.png",
+        "file": "sprites/nell_kneel_leaves_r_worn.png",
         "frame_width": 96,
         "frame_height": 47,
         "columns": 1,
@@ -32124,7 +32469,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_kneel_torch_r.png",
+        "file": "sprites/nell_kneel_torch_r_worn.png",
         "frame_width": 76,
         "frame_height": 47,
         "columns": 1,
@@ -34374,7 +34719,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34413,7 +34758,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34452,7 +34797,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34491,7 +34836,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34530,7 +34875,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34570,7 +34915,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34689,7 +35034,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34728,7 +35073,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -34767,7 +35112,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_crouch_r.png",
+        "file": "sprites/nell_crouch_r_worn.png",
         "frame_width": 35,
         "frame_height": 70,
         "columns": 1,
@@ -35508,6 +35853,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [28.5, 24.0]
+            ]
+          ]
+        },
+        "wear_pose": "kneel",
         "talk_overlay": {
           "file": "sprites/nell_kneel_mouth.png",
           "frame_width": 2,
@@ -35748,6 +36101,14 @@
         "directions": [
           "right"
         ],
+        "anchors": {
+          "hip": [
+            [
+              [11.5, 27.0]
+            ]
+          ]
+        },
+        "wear_pose": "kneel",
         "talk_overlay": {
           "file": "sprites/nell_crouch_r_mouth.png",
           "frame_width": 2,

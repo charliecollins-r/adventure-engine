@@ -3,8 +3,12 @@
 scabbard and all, and buckle it on" showed nothing on any of her sets, and the blade came from nowhere in each chop).
 Drawn by code in whole game pixels (no new pictures): a leather scabbard with the machete's own brown grip standing
 out of it, worn as a wearable (`slot: "hip"`, `anchor: "hip"`) on her idle, walk and talk sets, the torch carry sets and the
-three-quarter pose sets (POSES, read as facing us: `wear_facing`); a side-on pose (a kneel) or a chop has no hip point,
-so the blade in her hand there is the only machete on screen.
+three-quarter pose sets (POSES, read as facing us: `wear_facing`) and (polish round 9) her side-on kneel and half
+crouch (a picture of their own, `wear_pose`); a chop has no hip point, so the blade in her hand there is the only
+machete on screen.
+
+sprites/machete_worn_kneel.png  kneeling or half crouched, side-on: at the back of her belt, angled down over her seat
+sprites/<kneel prop>_worn.png   the pose props' kneel and crouch sheets with it baked in (KNEEL_PROPS; + .json)
 
 sprites/machete_worn.png        facing us: on her left hip's edge (our right), angled out along the thigh, the grip above the belt
 sprites/machete_worn_back.png   from behind: the same on our left
@@ -109,15 +113,54 @@ SETS = {'idle': ('nell_idle', ['down', 'right', 'up']), 'walk': ('nell_walk', ['
 POSES = {'drink': ('nell_drink_r', 37, 88), 'eat': ('nell_eat', 73, 84), 'hand_out': ('nell_hand_out', 74, 87),
          'reach': ('nell_reach', 45, 92), 'mirror': ('nell_mirror_r', 73, 84), 'torch': ('nell_torch_r', 74, 87),
          'wave': ('nell_wave', 51, 92)}
+# polish round 9 (the Polish Lead: "the side-on kneels drop the scabbard she was just wearing"): side-on her left hip
+# is the far one, but kneeling or half crouched her seat is turned to us and the sheath shows at the back of her belt,
+# its grip up over the belt and the sheath angled down and back over her seat. A picture of its own (the wearable's
+# `poses.kneel`, drawn facing right and mirrored for left) on a `hip` point at the belt's back edge, for her kneel and
+# half crouch sets (`wear_pose: "kneel"`), and baked into the pose props' sheets that stand in for her kneeling
+# (KNEEL_PROPS: `<sheet>_worn.png`; every one of them is played only after she has the machete)
+kneel_pic, kneel_p = scabbard(length=11, grip=4, slant=2)
+kneel_pic = kneel_pic[:, ::-1].copy()
+kneel_p = [kneel_pic.shape[1] - kneel_p[0], kneel_p[1]]
+Image.fromarray(kneel_pic).save('sprites/machete_worn_kneel.png')
+
+
+def kneel_hip(f):
+    """The back of her belt on a side-on kneel or crouch facing right: the first row with trousers across it, three
+    pixels in from her back edge."""
+    tr, a = trousers(f), f[..., 3] > 0
+    y = next(y for y in range(f.shape[0]) if tr[y].sum() >= 4)
+    return [float(np.nonzero(a[y])[0].min()) + 2.5, float(y)]
+
+
+KNEEL_SETS = {'kneel': ('nell_kneel', 64), 'crouch': ('nell_crouch_r', 35)}
+KNEEL_PROPS = ('nell_kneel_r', 'nell_kneel_torch_r', 'nell_kneel_leaves_r', 'nell_kneel_ocote_r', 'nell_kneel_ocote_lit_r',
+               'nell_crouch_r')
+for name in KNEEL_PROPS:
+    meta = json.load(open(f'sprites/{name}.json'))
+    sheet = np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))
+    fw = meta['frame_width']
+    im = Image.fromarray(sheet)
+    for c in range(sheet.shape[1] // fw):
+        x, y = kneel_hip(sheet[:, c * fw:(c + 1) * fw])
+        im.alpha_composite(Image.fromarray(kneel_pic), (int(round(c * fw + x - kneel_p[0])), int(round(y - kneel_p[1]))))
+    im.save(f'sprites/{name}_worn.png')
+    with open(f'sprites/{name}_worn.json', 'w') as f:
+        json.dump({**meta, 'file': f'sprites/{name}_worn.png'}, f, indent=2)
+        f.write('\n')
 out = {'wearable': {'slot': 'hip', 'sprite_file': 'sprites/machete_worn.png', 'frame_width': front.shape[1],
                     'frame_height': front.shape[0], 'anchor': 'hip', 'pivot': front_p,
                     'side': {'sprite_file': 'sprites/machete_worn_side.png', 'frame_width': side.shape[1],
                              'frame_height': side.shape[0], 'pivot': side_p},
                     'back': {'sprite_file': 'sprites/machete_worn_back.png', 'frame_width': back.shape[1],
                              'frame_height': back.shape[0], 'pivot': back_p},
+                    'poses': {'kneel': {'sprite_file': 'sprites/machete_worn_kneel.png', 'frame_width': kneel_pic.shape[1],
+                                        'frame_height': kneel_pic.shape[0], 'pivot': kneel_p}},
                     'auto_equip': True},
        'hip': {**{k: points(n, 45, 89, d) for k, (n, d) in SETS.items()},
-               **{k: points(n, fw, fh, ['down']) for k, (n, fw, fh) in POSES.items()}}}
+               **{k: points(n, fw, fh, ['down']) for k, (n, fw, fh) in POSES.items()},
+               **{k: [[kneel_hip(np.asarray(Image.open(f'sprites/{n}.png').convert('RGBA'))[:, :fw])]]
+                  for k, (n, fw) in KNEEL_SETS.items()}}}
 with open('scripts/machete_worn.json', 'w') as f:
     json.dump(out, f, indent=1)
     f.write('\n')

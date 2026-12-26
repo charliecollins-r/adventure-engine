@@ -27,6 +27,17 @@
     5.5
    ]
   },
+  "poses": {
+   "kneel": {
+    "sprite_file": "sprites/machete_worn_kneel.png",
+    "frame_width": 9,
+    "frame_height": 16,
+    "pivot": [
+     7.0,
+     4.5
+    ]
+   }
+  },
   "auto_equip": true
  },
  "hip": {
@@ -251,6 +262,22 @@
     [
      34.5,
      47.0
+    ]
+   ]
+  ],
+  "kneel": [
+   [
+    [
+     28.5,
+     24.0
+    ]
+   ]
+  ],
+  "crouch": [
+   [
+    [
+     11.5,
+     27.0
     ]
    ]
   ]
