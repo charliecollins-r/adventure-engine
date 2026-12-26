@@ -137,7 +137,7 @@ def FLOOR_SAID(line, set_, facing, *deed, spot=None, seconds=None, sound=None):
     hands-on-knees crouch with nothing seen): `set_` (crouch_reach: the hand down, then up with the thing; crouch_slide:
     the form slid, then the empty hand) held for the line, the deed on its second frame, then halfway up (RISE) and
     turned to us. `spot`: take_spot's, walked to first."""
-    st = {"sprite_set": set_, "seconds": seconds or max(1.6, voicekit.say_seconds(line, VOICES, ADV_ROOT) - 0.4)}
+    st = {"sprite_set": set_, "seconds": seconds or round(max(1.6, voicekit.say_seconds(line, VOICES, ADV_ROOT) - 0.4), 1)}
     if deed:
         st.update(effects=list(deed), at_frame=1)
     if sound:

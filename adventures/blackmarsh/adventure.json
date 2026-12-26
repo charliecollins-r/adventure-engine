@@ -61902,7 +61902,7 @@
               "steps": [
                 {
                   "sprite_set": "crouch_reach",
-                  "seconds": 9.552653,
+                  "seconds": 9.6,
                   "effects": [
                     {
                       "type": "add_item",

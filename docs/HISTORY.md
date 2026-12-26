@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: clip lengths read from the MP3 frames, so Blackmarsh rebuilds the same in CI
+
+CI went red on "Blackmarsh check --strict" with drift in four craft poses (7.8 s built here, 7.7 s in CI). `CRAFT()` holds the pose for its line's clip, measured by `advkit.voice.seconds()` through ffprobe, whose figure moves by a tenth of a second between ffmpeg versions (Halfmoon hit the same on Dec 24 and switched to `advkit.audio.mp3_seconds`). `voice.seconds()` now measures an MP3 from its own frame headers (`mp3_seconds`), the same on every machine, and falls back to ffprobe for other formats; `say_seconds()` and every generator using them follow. Rebuilt with it, the six other generated adventures are byte-identical. Blackmarsh's `FLOOR_SAID()` in `scripts/parts/shared.py` also rounds its line-length hold to 0.1 s (one pose had 9.552653 s, ffprobe's six decimals), so a tiny decoder difference can't show as drift. Files: `tools/advkit/voice.py`, `adventures/blackmarsh/scripts/parts/shared.py`, `adventures/blackmarsh/adventure.json`.
+
 ## Dec 26 2026: Blackmarsh, polish round 5 fixes and Gus's US spellings
 
 The independent Polish Lead's round 5 (9.0, bar 9.6), every finding filmed with real clicks on the dev server before and after (findings not fixed are listed at the end):
