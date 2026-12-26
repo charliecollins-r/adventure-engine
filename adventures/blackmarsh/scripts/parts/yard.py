@@ -62,8 +62,10 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
               zoom_on((520, 245), 1.7, 1.4), SF("signal_sent"), SCORE("signal", 3), SF("drone_dropped")),
         BEAT_(HIDE("gus_mirror"), dict(STOP_HIDING), after_voice=True, wait=0.2),
         BEAT_(M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz",
-                position="top"),   # polish round 4: at the bottom, under the push in, the box covered his torso (the sock shows after the line)
-              SHOW("drone_flyin"), zoom_on((480, 160), 1.45, 1.2),
+                position="bottom"),   # polish round 5: the drone hovers at the frame's top edge, over the cage roof, so
+              # the camera eases back out to the whole yard for it (pushed in, the drone was cut off at the top and under a
+              # top caption); at full width the box at the foot only crosses his boots
+              SHOW("drone_flyin"), zoom_on((480, 360), 1, 0.8),
               MOVE_OBJ("yard_crow", [(780, 260), (900, 150), (1010, 80)], 1.1, facing="right"), wait=0.6),   # the drone puts the crow up
         BEAT_(HIDE("drone_flyin"), SHOW("sock_on_roof"), wait=4.2),
         BEAT_(zoom_on((480, 360), 1, 1.4), wait=1.2), in_view=False)], item="steel_mirror"),
@@ -73,18 +75,21 @@ HOOK_LINE = M("I thread the hook up through the mesh, snag the knot, and work it
 # "flops", measured from the take (audio/voice/marks.json): the sock drops through the mesh into his raised hand
 _HOOK_CLIP = os.path.splitext(os.path.basename(VOICES.get(HOOK_LINE["text"], "")))[0]
 _FLOPS_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_HOOK_CLIP, "flops") if _HOOK_CLIP else None
-SOCK_TO_HAND = [(491, 150), (496, 300)]   # through the mesh's gap, down the line, into his raised fist (the thread's foot)
+SOCK_TO_HAND = [(491, 150), (497, 372)]   # through the mesh's gap, down the line, to his raised fist (the thread's foot)
+SOCK_FALL = 0.7
 
 
 def hook_the_sock():
     """The line runs from his raised hand up to the sock's knot while he works it (the thread baked into gus_hook.png
     stops short of the roof; the panel's round 16); on "flops" the sock drops through the mesh down the line into his
-    hand (polish round 2: it stayed on the roof while he said it flopped into his hands), and the haul is his once
-    the line is said and he lowers his arms."""
-    drop = [HIDE("hook_thread"), MOVE_OBJ("sock_on_roof", SOCK_TO_HAND, 0.6, hide_at_end=True)]
+    hand (polish round 2: it stayed on the roof while he said it flopped into his hands). Polish round 5 ("the line
+    vanishes mid-drag and the sock never comes down"): the line stays up until the sock is in his fist, then the sock
+    is in his raised hand (gus_hook_sock, build_deeds.py) and he brings it down; the haul is his once the line is said."""
+    drop = [MOVE_OBJ("sock_on_roof", SOCK_TO_HAND, SOCK_FALL, hide_at_end=True),
+            DELAY(SOCK_FALL, [HIDE("hook_thread"), HIDE("gus_hook"), *kit.hero_pose("gus_hook_sock")])]
     beats = [BEAT_(HOOK_LINE, SF("sock_got"), SCORE("sock", 3)),
              (BEAT_(*drop, at_voice=_FLOPS_AT) if _FLOPS_AT is not None else BEAT_(*drop, after_voice=True, wait=0.1)),
-             BEAT_(HIDE("gus_hook"), dict(STOP_HIDING), ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"),
+             BEAT_(HIDE("gus_hook_sock"), dict(STOP_HIDING), ADD("hacksaw_blade"), ADD("penlight"), ADD("tunnel_map"),
                    after_voice=True, wait=0.2)]
     return [SHOW("hook_thread")] + kit.hero_pose("gus_hook") + [SEQ(*beats, in_view=False)]
 
@@ -149,7 +154,7 @@ add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 851, 586.7,
     I("use_item", M("\"Birdie drew that from the county records. Left. Always left.\"", speaker="Preacher"), item="tunnel_map"),
     I("use_item", M("\"Those are for a scared man. I'm past scared.\"", speaker="Preacher"), item="stamp_book"),
 ], color=PERSON, sprite=sp("preacher", 41, 108, 13, 1.5, **mouth("preacher", "Preacher")),
-   walk_to=(805, 640, "right")))   # at the right fence, side-on to him (was the floor's edge, facing up)
+   walk_to=(770, 608, "right")))   # at the right fence, side-on to him, his open palm at Preacher's hooked hands (polish round 5; was (805, 640), his reach past Preacher's waist, his body over Preacher's)
 
 add(obj("yard_drain", "Drain Grate", "A small iron drain in the cage floor.", 440, 606, 87, 52, [
     I("look", M("A drain. Four-inch holes. Don't think it. I'm not that thin, and neither is anyone.")),
@@ -192,7 +197,7 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
-     "dandelion", "basketball", "yard_ball_floor", "yard_ball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "drone_flyin", "yard_drone"],
+     "dandelion", "basketball", "yard_ball_floor", "yard_ball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "gus_hook_sock", "drone_flyin", "yard_drone"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [SOUND("padlock_snap"), DELAY(0.6, [SOUND("lighter")]), DELAY(1.6, [M("\"Twenty minutes. I smoke slow.\"", speaker="Dunleavy")])],
                  [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")]),
               # the first visit, about 20 s in: Birdie's drone crosses far over the treeline (foreshadowing the drop)

@@ -709,6 +709,14 @@ test('stand spot: every sprite that can show, a run\'s end, and (opt-in) a watch
   );
   sc.views[0].objects.push('shelf', 'lantern');
   assert.ok(visibleSprites(sc, sc.views[0]).some((o) => o.id === 'hen@end'));
+  // a run staged on the way into a death (beside the fatal walk, or inside the fatal pose) ends under the card: no <id>@end
+  const lose = [{ type: 'game_over', result: 'lose', reason: 'Caught.' }];
+  const doomed = clone(sc);
+  doomed.objects.find((o) => o.id === 'hen').interactions = [hand([
+    { type: 'move_object', object: 'hen', path: [{ x: 700, y: 650 }] },
+    { type: 'traverse', path: [[300, 680]], then: [{ type: 'play_pose', steps: [{ sprite_set: 'idle', seconds: 1,
+      effects: [{ type: 'move_object', object: 'hen', path: [{ x: 600, y: 600 }] }] }], then: lose }] }])];
+  assert.ok(!visibleSprites(doomed, doomed.views[0]).some((o) => o.id === 'hen@end'));
   let ws = check(sc);
   assert.ok(has(ws, /on top of a sprite.*dish \(400,600\) on cat_eating/), ws.join('\n'));
   assert.ok(has(ws, /on top of a sprite.*shelf \(700,650\) on hen@end/), ws.join('\n'));

@@ -66,6 +66,12 @@ SETS = {
     'eat': (68, 129, [(39, 22), (39, 22)], 3),             # the oatmeal: the chin frame with the spork (build_reactions.py)                   # a hand held out, side-on
     'scratch': (68, 129, [(33, 22), (39, 22)], 3),       # facing us, then three-quarter with a hand to his chin (as idle's)
     'crouch_down': (91, 128, [(67, 55), (67, 56)], 2),   # crouched over a drain, side-on; the second frame a pixel lower
+    # at floor level (build_floor.py, polish round 5): the hand down at the floor, then up with the drain's hair (his
+    # teeth bared); the form slid along the floor, then the empty hand; halfway up from a squat or a kneel
+    'crouch_reach': (100, 108, [(80, 35), (72, 32)], 2),
+    'crouch_slide': (100, 108, [(60, 40), (80, 35)], 2),
+    'rise': (100, 108, [(75, 19)], 2),
+    'palm': (102, 151, [(68, 49)], 2),                     # the take set's open hand alone (build_floor.py)
     'work': (68, 129, [(33, 25)] * 2, 3),                # facing us, a craft in his hands (build_work.py): his head bent to them
     # the same pose with the thing each craft makes between his hands (build_work.py PROPS; drawn, polish round 4)
     **{f'work_{p}': (68, 129, [(33, 25)] * 2, 3) for p in ('line', 'hook', 'radio', 'foil', 'head', 'hair', 'blade')},

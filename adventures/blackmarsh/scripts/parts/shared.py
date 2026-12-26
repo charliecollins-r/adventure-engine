@@ -58,6 +58,13 @@ CROUCH_HAND = (58.0, 100.0)
 TAKE_OFFSET["crouch_down"] = _anchors.grab_offset(CROUCH_HAND, *_frame("gus_crouch_down"))
 # the padlock sawn with his back to us (build_deeds.py gus_saw_up): take_up's closed fist, the blade across it
 TAKE_OFFSET["saw_up"] = TAKE_OFFSET["take_up_fist"]
+# at floor level (build_floor.py, polish round 5): the open hand's fingertips on the floor (crouch_reach frame 0: the
+# drain's grate), the form's front edge under the palm (crouch_slide frame 0: the door's foot)
+for _set in ("crouch_reach", "crouch_slide"):
+    _fw, _fh = _frame(f"gus_{_set}")
+    TAKE_OFFSET[_set] = _anchors.grab_offset(_anchors.hand_point(os.path.join(_SPRITES, f"gus_{_set}.png"), _fw, _fh,
+                                                                 frame=(0, 0), toward="right", low=True), _fw, _fh)
+RISE = RISE_POSE["steps"][0]   # halfway up from a squat or a kneel (build_floor.py): never a pop to standing
 
 
 def take_spot(set_, grab, facing):
@@ -119,6 +126,23 @@ def TAKE_SAID(line, set_, facing, *deed, sound=None, spot=None):
     if sound:
         mid["sound"] = sound
     work = [M(line), {"type": "play_pose", "facing": facing, "steps": steps, "then": [dict(FACE_US)]}]
+    if spot:
+        return [{"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk",
+                 "facing": spot[2], "then": work}]
+    return work
+
+
+def FLOOR_SAID(line, set_, facing, *deed, spot=None, seconds=None, sound=None):
+    """His line said while he squats at the floor (polish round 5: the drain's hair and the form under the door were a
+    hands-on-knees crouch with nothing seen): `set_` (crouch_reach: the hand down, then up with the thing; crouch_slide:
+    the form slid, then the empty hand) held for the line, the deed on its second frame, then halfway up (RISE) and
+    turned to us. `spot`: take_spot's, walked to first."""
+    st = {"sprite_set": set_, "seconds": seconds or max(1.6, voicekit.say_seconds(line, VOICES, ADV_ROOT) - 0.4)}
+    if deed:
+        st.update(effects=list(deed), at_frame=1)
+    if sound:
+        st["sound"] = sound
+    work = [M(line), {"type": "play_pose", "facing": facing, "steps": [st, dict(RISE)], "then": [dict(FACE_US)]}]
     if spot:
         return [{"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk",
                  "facing": spot[2], "then": work}]

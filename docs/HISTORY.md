@@ -8,6 +8,27 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Blackmarsh, polish round 5 fixes and Gus's US spellings
+
+The independent Polish Lead's round 5 (9.0, bar 9.6), every finding filmed with real clicks on the dev server before and after (findings not fixed are listed at the end):
+
+- **Beep Beep**: the CO steps aside onto the floor by the arch and in from there (`parts/chow_hall.py` `CO_STEPS_ASIDE`/`CO_STEPS_IN`), never onto Ruiz's table, and Gus walks the floor to the arch (`ARCH_WALK`).
+- **The shower mirror**: a hop with the bent spork at the screw (`reach_jab` twice, `mirror_rattle`), then the mirror taken on `take_up`'s closing frame; `MIRROR_SPOT` (662, 624).
+- **The valve**: his fist on the chain (the chain runs down to his hand, 111 game pixels, `CHAIN_SPOT` (198, 659)), its links running (`valve_chain_pull`, `build_deeds.py`) while the wheel turns.
+- **The drain's hair and the form under the door**: one Gemini sheet of Gus side-on at the floor (`scripts/prompts/gus_v2_floor.txt`, $0.067, first try; `build_floor.py`): a squat with the hand to the floor, then the dripping clump in it (`crouch_reach`, `FLOOR_SAID` in `parts/shared.py`); the form slid along the floor to the door's foot under his palm (`crouch_slide`, `FORM_SLIDE` in `parts/cell.py`).
+- **Every kneel and crouch gets up through a half-rise** (`gus_rise.png`, `RISE_POSE` in `parts/_kit.py`): `held_pose` for the kneels and crouches (what comes to his hands after it), `STEP_OFF_BOWL`, the pipe talk at the bowl.
+- **The sock**: the line stays on the sock until it slides down into his raised fist, then he brings it down in his hand (`gus_hook_sock`, `build_deeds.py` `hook_sock()`; `parts/yard.py` `hook_the_sock()`).
+- **The open gate**: one masked Gemini edit of the old open-gate edit ($0.067, first try; `scripts/prompts/gate_open_fix.txt`, the masked input `sprites/raw/ref_gate_fix_masked.png`) repainted the arch above the swung leaf (the closed bars had ghosted there) and the arch's right inner side (a pale streaked smear) as stone; only those two areas merged (`advkit.edits.merge`, no feather) and read on the room's grid (`build_state_sprites.py` `gate_open_fixed()`).
+- **Preacher's hand and Gus's meet**: Gus stands side-on at the fence (770, 608) and holds his open palm on the wire over Preacher's hooked hands for 3 s (`gus_palm`, the take's open frame alone, `build_floor.py`), Preacher holding still (`PREACHER_HOLD`; his old reaction took his hand off the fence to his beard).
+- **The drone drop**: the camera eases back to the whole yard as the drone comes (it hovers at the frame's top edge over the roof; pushed in, it was cut off) and the caption sits at the foot for that beat.
+- **Breakfast**: the styrofoam bowl in his other hand on the eating frames (`build_reactions.py` `bowl_in_hand()`).
+- **Tools**: the stand-spot lint no longer counts a `move_object` staged on the way into a death (inside a pose whose `then` loses, or beside a pose or walk that does) as a sprite left standing (`tools/lint/stand-spot.mjs`, test in `tools/test/lint.test.mjs`); `metadata.lint.stand_spot` accepts Preacher's fence spot (the palm over his hands is the point).
+- **Not fixed**: the wall knock (the Left Wall behind the bunk is about 170 units from the nearest floor; a side reach lands on the pillow and an upward reach on the back wall, both tried in earlier rounds: it needs a knock drawn from the bunk, or the knock moved to a wall he can reach) and Tank's sit-to-stand in-between (needs a drawn frame of Tank).
+
+**Gus's US spellings re-recorded (the owner's ask)**: the four lines Gus said the British way now say "math", "aluminum" (twice) and "jewelry", the rest word for word (`parts/cell.py`, `parts/chow_hall.py`, `parts/items.py`); the locale lint found no other en-GB spelling in the game. Recorded in his cast voice (Jerry B.), one take each, Eleven v4 through the API with the environment's key: batch 10, `b10_*`, 224 credits (`audio/voice/source/b10_credits.log`), installed by `install_voice.py` at -16 LUFS. `audio/voice/voices.json` was rebuilt from the file before the install with only those four entries swapped (the installer drops the keys it has no take for); the four old clips are removed (their raw takes stay in `audio/voice/source/`), and the `locale` accept is gone. Each new clip was heard playing on its line in the game.
+
+Gemini: 2 calls, $0.134 ($2.92 for Blackmarsh in all, `scripts/prompts/pictures.json`). ElevenLabs: 224 credits.
+
 ## Dec 25 2026: Halfmoon Ledge, polish round 5 fixes
 
 The independent Polish Lead (9.3 at 5330885, bar 9.6) found round 4's cheats mostly gone and filmed new ones at 200%. Fixed in the generator and the art scripts (no Gemini, no ElevenLabs, no voiced line reworded):

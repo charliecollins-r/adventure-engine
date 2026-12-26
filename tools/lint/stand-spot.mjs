@@ -48,7 +48,7 @@ import { createRequire } from 'module';
 import { dirname, join } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
-import { deep, list } from './util.mjs';
+import { children, deep, list } from './util.mjs';
 import { depthScaleAt } from './pose-fit.mjs';
 
 /** How much of his idle frame's width his figure fills: the opaque columns of the sheet's first frame (read with
@@ -242,15 +242,33 @@ function backToUs(es, heroName) {
 /** The sprite objects in a view that can be on screen with him: shown from the start, by a show_object, or by derived
  *  visibility (visible_when / visible_with: a sprite that appears later, the cat eating once it is fed); a hidden
  *  pass_through prop that only flashes up for a moment, like a pose or a run, is not. Each sprite a move_object runs
- *  and leaves standing (no hide_at_end) is also there where its run ends, as `<id>@end`. */
+ *  and leaves standing (no hide_at_end) is also there where its run ends, as `<id>@end`; not a run staged inside a
+ *  `play_pose` whose `then` ends the game in a loss, or beside a pose or walk that does (a guard stepping in over a
+ *  death: the card comes up over it). */
 const shownCache = new WeakMap();
 function shownAndRuns(s) {
   let r = shownCache.get(s);
   if (r) return r;
   const shown = new Set(), ends = new Map();
-  const scan = (es) => { for (const e of deep(es)) {
+  const scan = (es) => {
+    const all = deep(es);
+    // the runs staged on the way into a death: inside a pose whose `then` loses, or beside a pose or walk that does
+    const fatal = new Set();
+    const dies = (e) => ['play_pose', 'traverse'].includes(e?.type) && deep(e.then).some((f) => f.type === 'game_over' && f.result !== 'win');
+    const walk = (l) => {
+      if (!Array.isArray(l)) return;
+      const doomed = l.some(dies);
+      for (const e of l) {
+        if (!e || typeof e !== 'object') continue;
+        if (doomed && e.type === 'move_object') fatal.add(e);
+        if (dies(e)) for (const st of e.steps || []) for (const f of deep(st?.effects)) fatal.add(f);
+        for (const c of children(e)) walk(c);
+      }
+    };
+    walk(es);
+    for (const e of all) {
     if (e.type === 'show_object') shown.add(e.object);
-    if (e.type === 'move_object' && e.object && Array.isArray(e.path) && e.path.length && !e.hide_at_end && !e.fade_out) {
+    if (e.type === 'move_object' && !fatal.has(e) && e.object && Array.isArray(e.path) && e.path.length && !e.hide_at_end && !e.fade_out) {
       const end = e.path[e.path.length - 1];
       const p = Array.isArray(end) ? { x: end[0], y: end[1] } : end;
       if (Number.isFinite(p?.x) && Number.isFinite(p?.y)) {
