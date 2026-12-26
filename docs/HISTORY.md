@@ -8,6 +8,37 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water polish round 7, the Polish Lead's fixes
+
+An independent Polish Lead scored 9.5 against a 9.6 bar. Every finding was fixed in code, with no paid generation ($0):
+
+- **The boiled-water drink plays.** She tips the green bamboo tube to her mouth: `build_sprites.py` saves `nell_drink_r.png`, the drink pose with its own green cup, and `build_adventure.py` `DRINK_POSE` plays two `drink` steps. The tube's swap, the Water refill and `water_solved` land on the drinking step, and the line follows in `then`.
+- **A lighter crash.** In `_plane_scene()` the shake is 5 px for 0.3 s and the flash is 0.2 over 0.25 s. The orange sparks are gone; the leaves, the green sparks, the smoke and the egrets stay.
+- **One engine across the dissolve.** `make_intro_audio.py` opens the flight on the cruise drone's last 1.6 s (cos² out, matched by RMS) under putts pitched down to meet it. Only `intro_flight.mp3` changed.
+- **The stair's ten blocks come down.** Two stone blocks drawn in code (`stair_block_a`/`_b`, the `stone_block` sheet) tumble down the stair with her (`DEATH_TUMBLE`, `move_object` with `hide_at_end`) and rest either side of her (`*_rest`). The voiced line is unchanged.
+- **The bamboo chop is on the bank.** The strike spot moved to (456, 435), on the brown earth, not the stream.
+- **The falls' edge-out starts on its words.** It is a 1.2 s step. The half crouch begins in a beat 1.3 s into the take (`DEATH(mid=…)`) and is held to the slip at 3.6 s, so she no longer stands for 2.5 s.
+- **The launch has a waterline.** `build_sprites.py` `waterline()` recolours the hull's lowest three rows in the river's browns with a broken ripple past its ends. It applies at every size and is carried into the win card.
+- **Portrait lines (shared player, `subtitleBand.ts`).**
+  - A speaker's portrait keeps its side for the scene (`stickyPortraitSide`).
+  - The band with a portrait is 72% wide (`PORTRAIT_BAND_W`, was 60%).
+  - Whether the line hides the hero is tested on its two parts, the words and the face (`portraitBandBoxes`/`portraitBandHides`), not on one box as tall as the portrait.
+  - `slideAsidePortrait` keeps a third of the picture for the words. Where a third doesn't fit, the line stays where it is instead of dropping to a narrow column.
+  - Don Tito's ocote line is two lines at 1920x1080 and four on an 844x390 phone, and his portrait stays on the right. Teo's lines on the Marguerite's launch are unchanged.
+- **The HUD under a full black (shared player).** While a `fade_to_black` shows, the meters, the hint corner and the prominent actions fade with it (`data-hud-blackout`, `kq-hud-black-<seq>` keyframes from `fadeStops`). The fig climb's black is now clean.
+
+Checked:
+- Validator `--showcase --strict`: 0 warnings.
+- `check-pixel-art.py` and `route-check` passed (89 steps, a win).
+- `make.py check --strict` passed (tour run separately on the dev server).
+- `play.cjs --mouse` played to a win.
+- `intro.cjs`: all passed, 38.4 s.
+- tsc and vitest: 1,038 tests passed.
+- `node --test tools/test`: 338 passed.
+- The build clips' index was refreshed.
+
+The soft-lock proof was not re-run in this round. The drink's structure changed (now a pose), so `make.py prove` may read it as stale.
+
 ## Dec 26 2026: ways out are easy to tap on a tablet
 
 The owner played Follow the Water on a Galaxy Tab S11 (Chrome) and needed about ten taps to leave the fig, the capuchin's room, by the path on the left. The box was fine (80x230 units at the left edge); the verb was the trouble: the default verb is Look, a finger has no hover to show a way out, so every tap on the path said "Back toward the Cub." and nothing else (reproduced in Playwright with touch emulation: twelve taps, still in the fig). Fixed for every adventure, touch only (`client/src/touchExits.ts`, `GameView`, `AdventurePlayer.tapVerb()`, `AdventureEngine.exitOpen()`/`interactionNow()`):

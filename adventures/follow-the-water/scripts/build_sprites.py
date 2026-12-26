@@ -498,6 +498,10 @@ for name, piece in zip(POSE_NAMES, ps):
             save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
         if name == 'drink':
             save([vine_cup(S.mirror(cr))], 'nell_drink_l', frame_rate=0)
+            # polish round 7 (the Polish Lead: the first boiled drink, the water milestone, was told standing at
+            # idle): the sheet's own green cup is the bamboo tube, so the unchanged cell is her drinking the boiled
+            # water from it, played on her where she stands (build_adventure.py DRINK_POSE)
+            save([cr], 'nell_drink_r', frame_rate=0)
     if name == 'reach_high':                  # the capuchin trade (round 10): a banana held up to him, then empty-handed
         for c, nm in ((cell, 'reach_high'), (with_banana(cell), 'offer')):
             (cc,), _, _ = S.cells([c], anchor='feet', pad=1)
@@ -1303,6 +1307,36 @@ assert len(ln) == 3, len(ln)
 LAUNCH_W = 96
 lc = [read(ln_rgb, p, (p[0][1].stop - p[0][1].start) / LAUNCH_W) for p in ln]
 lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
+# polish round 7 (the Polish Lead: the hull ended in a flat dark edge on the brown river, pasted on as it idled): the
+# hull sits IN the water, its two lowest rows the river's own browns (sampled from river.webp beside the hull) under a
+# broken pale ripple, on one level line across the hull (the bow and stern curve up out of it). Whole game pixels.
+RIVER_WATER = ((139, 110, 65), (120, 94, 55))
+RIVER_RIPPLE = (184, 154, 104)
+
+
+def waterline(cell, rows=3, reach=3):
+    """The hull's lowest `rows` rows in the river's browns, the top one a broken pale ripple that runs `reach` pixels
+    past the hull at either end (into the frame's clear margin)."""
+    out = np.array(cell, copy=True)
+    op = out[..., 3] > 0
+    bottom = int(np.nonzero(op.any(1))[0].max())
+    y0 = bottom - rows + 1
+    for y in range(y0, bottom + 1):
+        xs = np.nonzero(op[y])[0]
+        if y == y0:
+            xs = np.arange(max(0, xs.min() - reach), min(out.shape[1], xs.max() + reach + 1))
+        for x in xs:
+            if y == y0:
+                if (x // 2) % 3 == 0 or not op[y, x]:
+                    out[y, x] = (*RIVER_RIPPLE, 255) if (x // 2) % 3 == 0 else out[y, x]
+                    continue
+                out[y, x, :3] = RIVER_WATER[0]
+            else:
+                out[y, x, :3] = RIVER_WATER[(x + y) % 2]
+    return out
+
+
+lcc = [waterline(c) for c in lcc]
 save([lcc[0]], 'launch', frame_rate=0)
 # round 18 (the owner: "come in from the middle where the river goes into the back, snake through and get larger as he
 # approaches us"): the launch under way at smaller drawn sizes, each a fresh read of the raw sheet at its own step
