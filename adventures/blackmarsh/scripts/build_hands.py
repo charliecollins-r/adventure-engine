@@ -48,17 +48,19 @@ TAKE_WRIST = (81, 80)
 OLD_HAND = (1, 38, 10, 48)
 SUIT_BELOW = 12             # rows down to his jumpsuit under the hand, copied up where the hand was
 FACE = (14, 8, 27, 22)      # his face's box: the palm's skin inks
-PALM_AT = (1, 32)
-PREACHER_PALM = [".oooo..",
-        "oLoLo..",
-        "oLoLoo.",
-        "oLLLLo.",
-        "oLMMLo.",
-        "oMMMMo.",
-        "oMMDMo.",
-        ".oMMDo.",
-        ".oMDDoo",
-        "..oDDMo"]
+# Polish round 7 (the independent panel: "Preacher's hand reads small and dark, more fist than palm"): a bigger open
+# hand, four fingers apart and the thumb out, in his lighter skin inks, a column further out onto the wire
+PALM_AT = (0, 37)   # polish round 7: level with the middle of his palm on film (was 31, six game px high)
+PREACHER_PALM = ["..o.o.o..",
+                 ".oLoLoLo.",
+                 ".oLoLoLo.",
+                 "ooLoLoLo.",
+                 "oLoLLLLo.",
+                 "oLLLLLMo.",
+                 ".oLLLMMo.",
+                 "..oLMMDo.",
+                 "..oMMDDoo",
+                 "..oMDDDMo"]
 
 
 def cell(f):
@@ -102,8 +104,10 @@ def preacher_palm():
     fp = face[face[..., 3] > 0][:, :3].astype(int)
     skin = fp[(fp[:, 0] > fp[:, 1]) & (fp[:, 1] > fp[:, 2]) & (fp[:, 0] < 175) & (fp.sum(1) > 110) & (fp.sum(1) < 330)]
     skin = skin[np.argsort(skin.sum(1))]
-    ink = {"o": tuple(px[np.argsort(lum)[0]]), "L": tuple(skin[int(len(skin) * 0.9)]), "M": tuple(skin[len(skin) // 2]),
-           "D": tuple(skin[int(len(skin) * 0.15)])}
+    # the palm's inside is lighter than the back of a hand (polish round 7: in his face's inks it read as a dark fist)
+    lit = tuple(int(min(255, v * 1.35)) for v in skin[int(len(skin) * 0.9)])
+    ink = {"o": tuple(px[np.argsort(lum)[0]]), "L": lit, "M": tuple(skin[int(len(skin) * 0.9)]),
+           "D": tuple(skin[len(skin) // 2])}
     x0, y0, x1, y1 = OLD_HAND
     body = f[..., 3] > 0
     src = f.copy()
@@ -122,17 +126,57 @@ def preacher_palm():
     return f
 
 
+# Polish round 7 (the independent panel: "Danny..." and "I fold it twice" were written standing idle, the read frame
+# right after showing the sheet): writing it, the read frame with the pencil stub in his right hand (the viewer's
+# right) on the sheet, its tip moving along a line of his writing, two frames; the lines grow as he writes
+WRITE_INK = {"o": (58, 46, 40), "y": (214, 170, 64), "w": (226, 196, 150), "g": (70, 70, 74)}
+WRITE_LINE = (96, 100, 112)
+WRITE_ROWS = (38, 40, 42)          # the sheet's ruled lines of writing (read frame px), from x WRITE_X
+WRITE_X = 25
+
+
+def pencil(f, tip):
+    """The stub from his right hand up and left to `tip` (x, y) on the sheet: graphite tip, bare wood, yellow, outlined."""
+    x, y = tip
+    for k, ch in enumerate("gwyyyyy"):
+        px, py = x + k, y + k
+        if k >= 2:                                      # two pixels thick, outlined above and below
+            f[py - 1, px] = (*WRITE_INK["o"], 255)
+            f[py + 1, px + 1] = (*WRITE_INK["o"], 255)
+            f[py, px + 1] = (*WRITE_INK["y"], 255)
+        f[py, px] = (*WRITE_INK[ch], 255)
+    return f
+
+
+def writing(read, end):
+    """The read frame's sheet with his three lines on it, the last one written as far as column `end`."""
+    f = read.copy()
+    for r, row in enumerate(WRITE_ROWS):
+        stop = end if r == len(WRITE_ROWS) - 1 else WRITE_X + 12
+        for x in range(WRITE_X, stop):
+            if (x + r) % 4 != 3:                      # word gaps
+                f[row, x] = (*WRITE_LINE, 255)
+    return f
+
+
+def write_frames(read):
+    """gus_write: the letter written, two frames (the pencil a column along each time), the writing on the sheet."""
+    return [pencil(writing(read, end), (end, WRITE_ROWS[-1] - 1)) for end in (33, 35)]
+
+
 def main():
     figs = v2(RAW)
     assert len(figs) == 6, f"{RAW}: {len(figs)} figures, expected 6"
     eat = cell(figs[EAT])
     S.save_sheet([eat, bite(eat)], "sprites/gus_eat.png", frame_rate=2, scale=2.0)
     S.save_sheet([cell(figs[READ])], "sprites/gus_read.png", frame_rate=0, scale=2.0)
+    S.save_sheet(write_frames(cell(figs[READ])), "sprites/gus_write.png", frame_rate=3, scale=2.0)
+    S.save_sheet([writing(cell(figs[READ]), WRITE_X + 12)], "sprites/gus_read_letter.png", frame_rate=0, scale=2.0)   # read over, written
     S.save_sheet([cell(figs[PENCIL])], "sprites/gus_pencil.png", frame_rate=0, scale=2.0, loop=False)
     S.save_sheet([palm(figs[PALM])], "sprites/gus_palm.png", frame_rate=1, scale=2.0, loop=False)
     pp = preacher_palm()
     S.save_sheet([pp], "sprites/preacher_palm.png", frame_rate=0, scale=2.0)
-    print("gus_eat 2, gus_read, gus_pencil, gus_palm, preacher_palm; heights",
+    print("gus_eat 2, gus_read, gus_write 2, gus_read_letter, gus_pencil, gus_palm, preacher_palm; heights",
           [int((f[..., 3] > 0).any(1).sum()) for f in figs[:4]])
 
 

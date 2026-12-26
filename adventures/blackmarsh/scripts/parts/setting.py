@@ -58,6 +58,10 @@ TALK_RANGE = 60
 for _oid in ("shoes_face", "dunleavy_waiting", "chow_shoes", "chow_guard", "tank", "tank_stand", "tank_legs", "ruiz", "ruiz_legs",
              "dunleavy_smoke", "preacher_yard", "shower_dunleavy", "shower_kroll"):
     the(_oid)["talk_range"] = TALK_RANGE
+# Ruiz sits at the far end of his table, past the floor's edge: a Talk from 60 units out stopped Gus mid-aisle, about
+# 150 units off (polish round 7), so a Talk walks him all the way to his stand spot beside the first stool
+for _oid in ("ruiz", "ruiz_legs"):
+    the(_oid)["talk_range"] = 12
 
 # Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
 # frame's top, left or right edge): patches cut from a room's painting, busts and props a frame edge crops on purpose

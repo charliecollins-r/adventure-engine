@@ -137,7 +137,7 @@ def yard_preacher_dlg(prompt):
         CH("Nice day.", [M("\"Every day's a nice day you're still breathing, son.\"", speaker="Preacher")]),
     ])
 # 30 units left of where he stood (panel polish round 1: the item strip's tiles sat on his shoulder and arm)
-PALM_SPOT = (732, 608, "right")   # his palm's flat face one wire's width from Preacher's (polish round 6; was (770, 608))
+PALM_SPOT = (736, 608, "right")   # his palm flat on the wire against Preacher's (polish round 7, filmed: 732 left two game px between them; round 6: 770)
 add(obj("preacher_yard", "Preacher", "An old man in the next cage.", 851, 586.7, 150, 400, [
     I("look", M("Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war."), [F("met_preacher")]),
     I("look", M("An old man in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.")),

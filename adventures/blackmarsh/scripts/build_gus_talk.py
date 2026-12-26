@@ -55,9 +55,10 @@ POSES = {
     # crouched low at the door's gap, and pressed into the dark beside the bowl as Kroll's torch goes by (round 29: the
     # near miss's line was said over a lit kneel; art.py gus_crouch_dark wears this overlay under its darker filter)
     'gus_crouch': (91, 128, [(67, 55)], 2),
-    # knee-deep in the marsh: three frames from behind (no mouth), then facing us for his last spoken lines
-    # (build_marsh.py FRONT: his standing frame, so the standing point moved by its cut)
-    'gus_king': (82, 125, [None, None, None, (40, 56)], 3),
+    # knee-deep in the marsh: three frames from behind (no mouth), then facing us for his last spoken lines, arms down
+    # or the king in his raised fist (build_marsh.py FRONT: his standing frame, so the standing point moved by its cut;
+    # the raised twin's head is the same), and the three-quarter turn each way (no line is said on it)
+    'gus_king': (82, 125, [None, None, None, (40, 56), (40, 56), None, None], 3),
 }
 # his own sprite sets that face us or side-on, said over (the take, the reach, the chin scratch, the crouch at a drain:
 # parts/reactions.py wires each set's talk_overlay); the sets drawn from behind (take_up, saw_up, the grille's lift)
@@ -68,6 +69,8 @@ SETS = {
     'reach': (91, 128, [(58, 34)], 2),
     'eat': (68, 129, [(33, 24), (33, 25)], 3),           # the oatmeal: the spork at his lips, then the bite (build_hands.py)
     'read': (68, 129, [(35, 26)], 3),                    # a sheet of paper in both hands, his head bowed (build_hands.py)
+    'write': (68, 129, [(35, 26), (35, 26)], 3),         # the same with the pencil on it, writing (build_hands.py, polish round 7)
+    'read_letter': (68, 129, [(35, 26)], 3),             # the letter he has just written, read over (build_hands.py, polish round 7)
     'pencil': (68, 129, [(31, 24)], 3),                  # the pencil tucked behind his ear (build_hands.py)
     'scratch': (68, 129, [(33, 22), (39, 22)], 3),       # facing us, then three-quarter with a hand to his chin (as idle's)
     'crouch_down': (91, 128, [(67, 55), (67, 56)], 2),   # crouched over a drain, side-on; the second frame a pixel lower

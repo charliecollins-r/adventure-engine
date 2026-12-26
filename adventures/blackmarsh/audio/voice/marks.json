@@ -1,4 +1,18 @@
 {
-  "t3_170": {"hold it up": 1.75},
-  "r_cage_roof_1": {"flops": 4.7}
+  "t3_170": {
+    "hold it up": 1.75
+  },
+  "r_cage_roof_1": {
+    "flops": 4.7
+  },
+  "r_shower_mirror_2": {
+    "A quarter turn": 2.71,
+    "another": 4.62,
+    "drops": 5.95
+  },
+  "r_mirror_spork_line": {
+    "A quarter turn": 3.47,
+    "another": 5.41,
+    "drops": 6.65
+  }
 }

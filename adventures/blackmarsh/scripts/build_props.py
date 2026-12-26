@@ -150,20 +150,20 @@ def dunleavy_frames():
 # the lit end of his cigarette (polish round 6: "smoking slow" with no ember or smoke): one orange game pixel at the
 # tip of the cigarette's white (the leftmost near-white cell by his mouth or hand) on the smoking frames; the smoke
 # itself is the yard's particles (parts/yard.py DUN_SMOKE)
+# Polish round 7 (the independent panel: a one-pixel ember with no stick, floating a pixel off his lip on some
+# frames): a cigarette drawn whole on each smoking drawing, STICK white game pixels from his lips or fingers out to
+# the ember at its tip, one row: between his fingers at his mouth, in his lips, down in his hand (the drag)
 EMBER = (232, 112, 44, 255)
-EMBER_BOX = (8, 64, 21, 81)      # (x0, y0, x1, y1) in his frame: the cigarette's cells at his lips or in his hand
+PAPER = (232, 228, 218, 255)
+STICK = {0: (15, 70), 1: (15, 70), 2: (13, 77)}   # his drawing: the ember's cell (x, y) in his frame, the stick right of it
+STICK_LEN = 3
 
 
-def ember(cell):
+def ember(cell, drawing):
     c = cell.copy()
-    x0, y0, x1, y1 = EMBER_BOX
-    box = c[y0:y1, x0:x1]
-    white = (box[..., 3] > 0) & (box[..., :3].min(-1) > 190)
-    ys, xs = np.nonzero(white)
-    if len(xs):
-        k = xs.argmin()
-        x, y = x0 + xs[k], y0 + ys[k]
-        c[y, x - 1 if c[y, x - 1, 3] == 0 else x] = EMBER
+    x, y = STICK[drawing]
+    c[y, x] = EMBER
+    c[y, x + 1:x + 1 + STICK_LEN] = PAPER
     return c
 
 
@@ -188,7 +188,7 @@ def dunleavy():
         cell[him & lattice & ~front, :3] = mesh                # the chain-link in front of him
         cell[him & front, :3] = bg[gy0:gy1, gx0:gx1][him & front]   # the gate's frame and rails in front of him
         sheet.append(cell)
-    save(np.concatenate([ember(sheet[i]) if i < 3 else sheet[i] for i in DUN_LOOP], axis=1), 'dunleavy_smoke')
+    save(np.concatenate([ember(sheet[i], i) if i in STICK else sheet[i] for i in DUN_LOOP], axis=1), 'dunleavy_smoke')
     print(f'dunleavy_smoke: frame {W}x{H}, {len(DUN_LOOP)} columns, position ({(gx0 + gx1) / 2 * UX}, {gy1 * UY:.1f}), scale 2.0')
 
 # ── Step 27: the yard camera ──

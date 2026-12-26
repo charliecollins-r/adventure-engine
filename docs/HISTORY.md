@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Blackmarsh, polish round 7 fixes
+
+The Polish Lead's round 7 (9.3 against a 9.6 bar) found eight things. Each fix was filmed with real clicks in the dev server and read at 200%. No new pictures and no new takes: $0 spent (Blackmarsh's total stays $3.054). No voiced line was reworded.
+
+- **The marsh's turn to camera holds the king up** (`build_marsh.py`). The frame where he turned to us had his arms down and no king. `gus_king` is now seven frames: the back three as before, then front and front-with-king, then three-quarter and three-quarter-with-king. `raise_near_arm()` pastes the back view's raised fist, mirrored, onto his own front and three-quarter drawings, and `with_king()` puts the bread king in it. The turn plays through the three-quarter frame each way (`parts/chase.py` `TURN`/`TURN_BACK`, 0.2 s), and he turns back before the card. Frames 0-3 and both card pictures are byte-identical.
+- **Lights Out is a hop, not a float** (`build_reactions.py`). `gus_reach_jab` is five frames at 4 fps: up on his toes, a deeper crouch (`JAB_DIP` 5), two frames in the air with his shins tucked up behind him (`JAB_TUCK`), then the crouch again as he lands. The spark still lands on the third frame.
+- **Ruiz's talk spot** (`parts/chow_hall.py`, `parts/setting.py`). (770, 600) is on the first stool, which the floor cuts out (rule 16), so he stands on the floor's edge beside it at (698, 600). The talk stopped about 150 units short because of the 60-unit `talk_range`; Ruiz and his legs now take `talk_range` 12, so a Talk walks him all the way. His hotspot was never off-canvas: it is a sprite object with bottom-centre position, and its box spans 826-954.
+- **The shower mirror lands in his hand** (`parts/showers.py`, `build_deeds.py`). The line starts with the reach. The turns are timed from marks in the take (`audio/voice/marks.json`: "A quarter turn", "another", "drops", measured from its silences). On "drops" his fist comes down with the mirror in it (`gus_take_mirror`, take_up's two frames with the steel plate in the lowered fist). The words are unchanged.
+- **Dunleavy's cigarette** (`build_props.py`). The ember sits at the tip of a 3-pixel white stick out from his lips or fingers (`STICK`, `STICK_LEN`).
+- **The palms meet at the fence** (`build_hands.py`, `parts/yard.py`). Preacher's hand is an open palm with the fingers spread, in lighter skin inks, level with the middle of Gus's palm (`PALM_AT` (0, 37)). Gus stands 4 units nearer (`PALM_SPOT` 736), so the two touch on the wire.
+- **Writing the letter** (`build_hands.py`, `parts/cell.py`). "Danny. You were nineteen…" is said over `gus_write`: the pencil stub on the sheet, his lines growing. The letter becomes his as the line ends, and he reads it over with his writing on it (`gus_read_letter`). Both have his talking mouth (`build_gus_talk.py`).
+- **The chase music on a small speaker** (`make_audio.py`). The take is lifted harder before the loop is cut: `low_shelf` 400 Hz -24 dB and `bell` 1.5 kHz +10 dB. It now reads 5.5 dB under through the 200 Hz high-pass (was 9). No new recording.
+- **The opening's lit day cell after "Four in the morning"** is left as it is. The cell scene is the game's first room exactly as play starts (`landing_sprites`/`landing_lights`, so the cut into play changes nothing), and the game starts in the morning. A night version would change at the cut into play, the jump the hand-off exists to avoid. The door window before it is already night.
+- **The tour's `win-marsh` stop** runs on the running clock (`wait_for` `sprite:gus_king`), not `capture: "on_expect"`. The stepped clock raced the closing lines, which wait on the real audio.
+
+---
+
 ## Dec 26 2026: the README says the panel is AI, and builders own what they make
 
 The owner's asks. The README's How it was made step 2 now reads "A panel of AI reviewers plays it" (six AI agents, each briefed as a reviewer), and the adventures page says the same; "independent reviewer personas" read as people. The first table dropped its bare Panel column, which a stranger would take for human scores; the adventures page and the chart keep the scores. `tools/check-docs.mjs` `readmeDrift` now accepts a table with no scores column (a file with any score row still needs them all; test in `check-docs.test.mjs`). The License section gives builders one permission: clone the repository and use its engine, tools and guides to make and publish their own adventures, which they own; the engine, tools, app and the shipped adventures' art, voices, music and writing stay all rights reserved.

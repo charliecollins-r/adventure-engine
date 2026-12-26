@@ -2065,7 +2065,7 @@
     "verb": "move"
    }
   ],
-  "wait": 60000,
+  "wait": 3500,
   "expect": {
    "line": "I find the bread king",
    "visible": [
@@ -2075,7 +2075,9 @@
     "gus_emerge"
    ]
   },
-  "capture": "on_expect"
+  "wait_for": "sprite:gus_king",
+  "wait_for_ms": 30000,
+  "why": "polish round 7: on the running clock (capture on_expect stepped the clock while the closing lines wait on the real audio's end, so it was flaky)"
  },
  {
   "name": "win-marsh-film",

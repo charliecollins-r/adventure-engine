@@ -188,7 +188,7 @@ def react_pass(adventure, voices):
     sets = adventure["character"]["sprite_sets"]
     for name, dirs, extra in (("scratch", ["down"], {"loop": False}), ("reach", ["right"], {}),
                               # the oatmeal eaten at the slot, the spork to his lips (build_reactions.py: polish round 4)
-                              ("eat", ["down"], {}), ("read", ["down"], {}), ("pencil", ["down"], {"loop": False}),
+                              ("eat", ["down"], {}), ("read", ["down"], {}), ("write", ["down"], {}), ("read_letter", ["down"], {}), ("pencil", ["down"], {"loop": False}),
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
                               # hands up, held under the card where he is caught standing (build_caught.py: polish round 4)
                               ("surrender", ["down"], {"loop": False}),
@@ -196,6 +196,8 @@ def react_pass(adventure, voices):
                               # the spork bent on an edge, in his hand (build_deeds.py: polish round 4)
                               ("take_spork", ["right"], {"loop": False}),
                               ("take_up", ["up"], {"loop": False}),
+                              # the shower mirror caught: the open hand at it, the fist down with it (build_deeds.py, polish round 7)
+                              ("take_mirror", ["up"], {"loop": False}),
                               # the Lights Out warning: up on his toes under the cage, the hand up (build_reactions.py)
                               ("reach_up", ["up"], {"loop": False}),
                               # the Lights Out death: the same reach, then a hop that puts the spork in the cage (round 30)

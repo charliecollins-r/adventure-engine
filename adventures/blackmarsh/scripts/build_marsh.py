@@ -240,6 +240,48 @@ def draw(cell, pattern, ink, x0, y0):
             if ch != "." and 0 <= y0 + y < cell.shape[0] and 0 <= x0 + x < cell.shape[1]:
                 cell[y0 + y, x0 + x] = (*ink[ch], 255)
 
+FRONT_EDGE = 15      # the front figure's torso edge on his near side (sprites/gus_idle.png's first frame)
+THREE_Q_EDGE = 14    # the same on the model sheet's three-quarter figure
+TAKE_EDGE = 14       # the mirrored raised-fist figure (take[1]): its shoulder's edge, the arm left of it
+ARM_TOP = 40         # rows of the figure kept above the cut: the shoulder; the hanging arm below it is cleared
+OUTLINE = (40, 30, 38, 255)
+TURN_FRAMES = {"front": 3, "front_king": 4, "turn": 5, "turn_king": 6}   # parts/chow_hall.py frame_when
+
+
+def raise_near_arm(fig, edge, take):
+    """A figure facing us (or three-quarter) with its near arm (his right, the viewer's left) raised, the fist at his
+    head: everything left of `edge` below ARM_TOP cleared (the hanging forearm and hand) and outlined where it met the
+    body, then the raised-fist arm of `take` (his back figure's right arm, mirrored to the near side) pasted on with its
+    shoulder edge on `edge`. Returns (figure, the fist's top row, the fist's middle column)."""
+    t = take[:, ::-1]
+    arm = t[:ARM_TOP, :TAKE_EDGE]
+    f = fig.copy()
+    cut = f[ARM_TOP:, :edge, 3] > 0
+    f[ARM_TOP:, :edge] = 0
+    for y in range(ARM_TOP, f.shape[0]):
+        if cut[y - ARM_TOP].any():
+            xs = np.nonzero(f[y, :, 3])[0]
+            if len(xs):
+                f[y, xs[0]] = OUTLINE
+    x0 = edge - TAKE_EDGE
+    B.paste(f, arm, x0, 0)
+    fy = int(np.nonzero(arm[..., 3].any(1))[0].min())
+    fx = x0 + int(round(np.nonzero(arm[fy + 2, :, 3])[0].mean()))
+    return f, fy, fx
+
+
+def with_king(fig, edge, take):
+    """raise_near_arm with the white king standing in the raised fist (drawn first, the fist closing over its foot),
+    headroom added on top for the king; bottom rows unchanged, so it lines up with `fig`."""
+    f, fy, fx = raise_near_arm(fig, edge, take)
+    kh, kw = len(KING), len(KING[0])
+    lifted = kh - KING_FOOT
+    c = np.zeros((f.shape[0] + lifted, f.shape[1], 4), np.uint8)
+    draw(c, KING, KING_INK, fx - kw // 2, fy + lifted - kh + KING_FOOT + 1)
+    B.paste(c, f, 0, lifted)
+    return c
+
+
 def king_frames():
     """Gus from behind in the water: arms down, the king at his head in his fist, the king held high; then facing us,
     arms down (FRONT, for his spoken lines). Returns the cells
@@ -271,12 +313,21 @@ def king_frames():
     front = idle[:ifh, :68]                           # frames 68 wide (build_gus.py)
     ys, xs = np.nonzero(front[..., 3])
     front = front[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
-    figs = [model, at_head, high, front]
-    # line them up on his head (its left edge, the rows of his crown: the raised arm is right of it)
-    lefts = []
-    for f in figs:
+    # polish round 7: the king stays in his hand as he turns to us (the front frame had his arms down, so the king he
+    # had just held up vanished, and he popped from back to front with no turn). The three-quarter figure of his model
+    # sheet turns him each way (TURN_FRAMES), and the front and three-quarter frames each have a twin with his near arm
+    # raised, the king in its fist at his head: take[1]'s raised arm, mirrored to his near side (raise_near_arm)
+    three_q = v2(V2.format('model'))[2]
+    figs = [model, at_head, high, front, *(with_king(f, e, take[1]) for f, e in ((front, FRONT_EDGE), (three_q, THREE_Q_EDGE))), three_q]
+    figs = [figs[i] for i in (0, 1, 2, 3, 4, 6, 5)]   # frames: back, at head, high, front, front+king, 3/4, 3/4+king
+    # line them up on his head (its left edge, the rows of his crown: a raised arm is beside it, so a raised twin is
+    # lined up by the figure it was drawn from)
+    def head_left(f):
         top = f.shape[0] - 126
-        lefts.append(int(np.nonzero((f[top:top + 10, :, 3] > 0).any(0))[0].min()))
+        return int(np.nonzero((f[top:top + 10, :, 3] > 0).any(0))[0].min())
+    lefts = [head_left(f) for f in (model, at_head, high, front)]
+    lefts += [head_left(front) + figs[4].shape[1] - front.shape[1], head_left(three_q),
+              head_left(three_q) + figs[6].shape[1] - three_q.shape[1]]
     L = max(lefts)
     Hh = max(f.shape[0] for f in figs)
     W = max(L - l + f.shape[1] for f, l in zip(figs, lefts))

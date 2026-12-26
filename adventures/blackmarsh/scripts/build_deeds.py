@@ -388,6 +388,48 @@ def hook_sock():
     return W, H
 
 
+# Polish round 7 (the independent panel: the shower mirror vanished from the wall while his fist was still up, never
+# seen in his hand): take_up's two frames, the open hand at the mirror and then the fist brought down with the steel
+# mirror in it, a paperback-sized plate of polished steel drawn in code, seen edge-on to us at a slant, gripped at its
+# foot. The generator hides the wall's mirror on frame 1, as it shows in his fist.
+HELD_MIRROR = ["oooooooo.",
+               "oWHHMMMoo",
+               "oHHMMMMDo",
+               "oHMMMMDDo",
+               "oMMMMDDDo",
+               "oMMMDDDMo",
+               "oMMDDDMMo",
+               "oMDDDMMMo",
+               "oDDDMMMMo",
+               "oDDMMMMHo",
+               "oDMMMMHHo",
+               "ooMMMHHWo",
+               ".oooooooo"]          # 9 x 13: a steel plate, a highlight running across it, the outline dark
+HELD_MIRROR_INK = {"o": (46, 50, 58), "W": (238, 242, 244), "H": (196, 204, 210), "M": (150, 158, 166), "D": (112, 118, 128)}
+HELD_GRIP = 3            # its bottom rows inside his fist
+
+
+def take_mirror():
+    """gus_take_mirror.png: take_up's two frames with the steel mirror in the lowered fist on frame 1 (the fist drawn
+    again over its foot), the same frame size as take_up, so the step plays it where take_up stood."""
+    up, down = frames("gus_take_up", 2)
+    fx, fy = _up_fist(down)
+    a = down[..., 3] > 40
+    top = next(y for y in range(a.shape[0]) if a[y, fx - 4:fx + 5].any())    # the fist's top row, over its point
+    h, w = len(HELD_MIRROR), len(HELD_MIRROR[0])
+    x0, y0 = fx - w // 2 - 2, top - h + HELD_GRIP        # _up_fist gives its point near the knuckles' right end
+    out = down.copy()
+    for y, row in enumerate(HELD_MIRROR):
+        for x, ch in enumerate(row):
+            if ch in HELD_MIRROR_INK and 0 <= y0 + y and 0 <= x0 + x < out.shape[1]:
+                out[y0 + y, x0 + x] = (*HELD_MIRROR_INK[ch], 255)
+    fist = down[top:top + HELD_GRIP + 1]                  # his knuckles over the plate's foot
+    m = fist[..., 3] > 0
+    out[top:top + HELD_GRIP + 1][m] = fist[m]
+    assert y0 >= 0, "gus_take_mirror: no room over the fist"
+    S.save_sheet([up, out], "sprites/gus_take_mirror.png", frame_rate=2, scale=2.0, loop=False)
+
+
 def main():
     print("gus_hook_sock %d x %d" % hook_sock())
     (push, pull, bare), anchor = grille_saw()
@@ -401,7 +443,8 @@ def main():
     valve_turn()
     take_spork()
     grille_parts()
-    print("gus_take_spork, gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
+    take_mirror()
+    print("gus_take_mirror, gus_take_spork, gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
 
 
 if __name__ == "__main__":
