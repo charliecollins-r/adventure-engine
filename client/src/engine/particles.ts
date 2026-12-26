@@ -30,7 +30,7 @@ export interface ResolvedEmitter {
   gravity: number;
   layer: 'back' | 'front';
   /** drift: 'puff' draws each particle as a round puff (smoke, steam), not a dot. */
-  shape: 'dot' | 'puff';
+  shape: 'dot' | 'puff' | 'fill';
   /** drift: the size multiple a particle reaches at the end of its life (1 = no growth). */
   grow: number;
   seed: number;
@@ -141,7 +141,7 @@ export function resolveEmitter(e: ParticleEmitter, fallbackSeed: number): Resolv
     sway: Math.max(0, num(e.sway, d.sway)),
     gravity: num(e.gravity, d.gravity),
     layer: e.layer === 'front' ? 'front' : 'back',
-    shape: e.shape === 'puff' ? 'puff' : 'dot',
+    shape: e.shape === 'puff' && e.kind === 'drift' ? 'puff' : e.shape === 'fill' && e.kind === 'flash' ? 'fill' : 'dot',
     grow: clamp(num(e.grow, 1), 0.1, 10),
     seed: (typeof e.seed === 'number' && Number.isFinite(e.seed) ? e.seed : fallbackSeed) >>> 0,
     anchor: e.anchor === 'bright' && (e.kind === 'twinkle' || e.kind === 'flash') ? 'bright' : null,
@@ -191,6 +191,9 @@ export interface DrawParticle {
   kind: ParticleKind;
   /** A drift particle drawn as a round puff (emitter `shape: "puff"`). */
   puff?: boolean;
+  /** A flash with `shape: "fill"`: light this whole region (960x720 polygon), fading over `size` units at its edges
+   *  inside the frame (an edge along the frame's border stays lit to the border). */
+  fill?: Pt[];
 }
 
 interface Live {
@@ -460,7 +463,7 @@ export class ParticleSystem {
           const f = l.age / l.life;
           const pulse = (c: number, w: number) => Math.max(0, 1 - Math.abs(f - c) / w);
           const a = e.opacity * Math.max(pulse(0.18, 0.18), 0.6 * pulse(0.62, 0.3 + 0.1 * l.phase));
-          if (a > 0.003) out.push({ kind: e.kind, x: l.x, y: l.y, size: l.size, alpha: a, color: e.color });
+          if (a > 0.003) out.push({ kind: e.kind, x: l.x, y: l.y, size: l.size, alpha: a, color: e.color, ...(e.shape === 'fill' ? { fill: e.poly } : {}) });
         } else {
           const f = l.age / l.life;
           const sp = Math.hypot(l.vx, l.vy) || 1;
@@ -472,4 +475,55 @@ export class ParticleSystem {
     }
     return out;
   }
+}
+
+/** A run of canvas cells `[x, y, width]` lit at `factor` of a fill flash's alpha. */
+export interface FillRun { x: number; y: number; w: number; factor: number }
+
+const fillCache = new WeakMap<Pt[], Map<string, FillRun[]>>();
+
+/**
+ * flash `shape: "fill"`: the cells of a canvas `unit` canvas pixels per 960 unit wide (rows at 0.75 of that, the 960x540
+ * picture) that a region polygon covers, merged into runs along each row. A cell's factor is 1 deeper than `edge`
+ * units from the polygon's edge, else stepped down in eighths towards it, so the light fades in whole cells, never an
+ * anti-aliased rim. Edges lying on the frame's border (x 0 or 960, y 0 or 720) don't count: the light runs to the
+ * frame. Cached per polygon (the emitter's own array) and grid.
+ */
+export function fillRuns(poly: Pt[], edge: number, unit: number): FillRun[] {
+  const key = `${unit}:${edge}`;
+  let byKey = fillCache.get(poly);
+  const hit = byKey?.get(key);
+  if (hit) return hit;
+  const onBorder = (a: Pt, b: Pt) => (a[0] <= 0 && b[0] <= 0) || (a[0] >= 960 && b[0] >= 960) || (a[1] <= 0 && b[1] <= 0) || (a[1] >= 720 && b[1] >= 720);
+  const segs: [Pt, Pt][] = [];
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (!onBorder(poly[j], poly[i])) segs.push([poly[j], poly[i]]);
+  const segDist = (x: number, y: number, [a, b]: [Pt, Pt]) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(x - (a[0] + t * dx), y - (a[1] + t * dy));
+  };
+  const b = bboxOf(poly);
+  const uy = unit * 0.75;
+  const runs: FillRun[] = [];
+  const x0 = Math.floor(b.x * unit), x1 = Math.ceil((b.x + b.width) * unit);
+  const y0 = Math.floor(b.y * uy), y1 = Math.ceil((b.y + b.height) * uy);
+  for (let cy = y0; cy < y1; cy++) {
+    let run: FillRun | null = null;
+    for (let cx = x0; cx < x1; cx++) {
+      const X = (cx + 0.5) / unit, Y = (cy + 0.5) / uy;
+      let f = 0;
+      if (inPolygon(poly, X, Y)) {
+        let d = Infinity;
+        for (const s of segs) d = Math.min(d, segDist(X, Y, s));
+        f = edge > 0 && d < edge ? Math.ceil((d / edge) * 8) / 8 : 1;
+      }
+      if (run && run.factor === f && f > 0) { run.w++; continue; }
+      if (run) runs.push(run);
+      run = f > 0 ? { x: cx, y: cy, w: 1, factor: f } : null;
+    }
+    if (run) runs.push(run);
+  }
+  if (!byKey) { byKey = new Map(); fillCache.set(poly, byKey); }
+  byKey.set(key, runs);
+  return runs;
 }

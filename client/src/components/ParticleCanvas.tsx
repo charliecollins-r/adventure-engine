@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { ParticleEmitter } from '../engine/types';
-import { ParticleSystem, brightPoints, resolveEmitters, type DrawParticle } from '../engine/particles';
+import { ParticleSystem, brightPoints, fillRuns, resolveEmitters, type DrawParticle } from '../engine/particles';
 
 /**
  * view.particles, drawn: one canvas per layer that has emitters ("back" over the painting and behind sprites, "front"
@@ -128,6 +128,19 @@ export function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
   for (const p of ps) {
     if (p.alpha <= 0.003) continue;
     const x = p.x * k, y = p.y * ky, r = (p.size * k) / 2;
+    if (p.kind === 'flash' && p.fill) {
+      // the whole region lit, its inner edges blurred over `size` (the frame's own edges pushed out past it)
+      const out = (v: number, max: number) => (v <= 0 ? -p.size * 2 : v >= max ? max + p.size * 2 : v);
+      ctx.save();
+      ctx.filter = `blur(${((p.size * k) / 2).toFixed(1)}px)`;
+      ctx.fillStyle = rgba(p.color, p.alpha);
+      ctx.beginPath();
+      p.fill.forEach(([fx, fy], i) => { const px = out(fx, 960) * k, py = out(fy, 720) * ky; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
     if (p.kind === 'flash') {
       const R = p.size * k;
       const g = ctx.createRadialGradient(x, y, 0, x, y, R);
@@ -215,9 +228,22 @@ export function drawPixel(ctx: CanvasRenderingContext2D, ps: DrawParticle[], uni
   const cell = (x: number, y: number): [number, number] => [Math.floor(x * unit), Math.floor(y * 0.75 * unit)];
   for (const p of ps) {
     const a = step(p.alpha);
-    if (a <= 0) continue;
+    if (a <= 0 && !p.fill) continue;
     const s = Math.max(1, Math.round(p.size * unit));
     const [cx, cy] = cell(p.x, p.y);
+    if (p.kind === 'flash' && p.fill) {
+      // the whole region lit in whole cells, stepped down in eighths over its inner edges, its alpha in 64ths (a faint
+      // wash: coarser steps rounded the stepped edge to one hard step): lightning lighting a sky or a window's glass
+      const fine = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 64) / 64;
+      let last = -1;
+      for (const r of fillRuns(p.fill, p.size, unit)) {
+        const ca = fine(p.alpha * r.factor);
+        if (ca <= 0) continue;
+        if (ca !== last) { ctx.fillStyle = rgba(p.color, ca); last = ca; }
+        ctx.fillRect(r.x, r.y, r.w, 1);
+      }
+      continue;
+    }
     if (p.kind === 'flash') {
       const R = Math.max(1, Math.round(p.size * unit));
       for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
