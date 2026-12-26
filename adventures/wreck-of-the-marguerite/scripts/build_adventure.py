@@ -32,7 +32,7 @@ from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
 import morse
-from build_floors import FLOAT_CAP, SOLID
+from build_floors import FLOAT_AT, FLOAT_CAP, SOLID
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
@@ -282,7 +282,6 @@ def STEP_SET(kind):
 
 STEPS = STEP_SET('iron') or [f'audio/steps/boot_{i}.mp3' for i in range(1, 5)]
 STEP_VOLUME = 0.5 if STEP_SET('iron') else 0.4
-PLATE_FLOORS = ('hold', 'engine')     # the deep rooms' iron deck plates, under weighted boots
 CHEST = IDA['chest']
 
 
@@ -294,6 +293,9 @@ def hero_set(name, **kw):
     return s
 
 
+# polish round 5: where her hose runs afloat before it clips onto the back of her helmet (960x720 units from the clip,
+# x toward her boots, y down): just over her shoulders, along over her back to past her boots, then sagging off
+PRONE_TRAIL = [[40, -6], [150, 20]]
 character = {
     'name': 'Ida',
     'sprite_sets': {
@@ -308,13 +310,15 @@ character = {
         # prone swim, side-on (owner, Dec 20 2026): one row each, and the sidecars carry the click box and the
         # shadow build_sprites.py measured on the body (`hitbox`, `shadow`), so a click just under her body reaches
         # what is there instead of her, and her shadow lies under her, not a body length below
-        # polish round 4: afloat the hose is drawn in front of her (`tether_front`), clipped on at the back of the
-        # helmet: drawn behind her, a hose rising from the floor vanished behind her body and seemed to clip on at
-        # her belt
+        # polish round 4: afloat the hose was drawn in front of her (`tether_front`): drawn behind her, a hose rising
+        # from the floor vanished behind her body and seemed to clip on at her belt. Polish round 5: in front it
+        # dropped ruler-straight from the crown of her helmet across her torso and arm. Now it is drawn behind her
+        # and leaves the back of the helmet over her shoulders and her back, off past her boots, and only then
+        # sags to the boards (`tether_trail`, PRONE_TRAIL)
         'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}, **TALK('ida_float_voice'),
-                  'tether_front': True},
+                  'tether_trail': PRONE_TRAIL},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice'),
-                 'tether_front': True},
+                 'tether_trail': PRONE_TRAIL},
         'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
@@ -335,16 +339,16 @@ character = {
         # polish round 4: one glove raised toward Sully (the half-way strike with the hammer taken out of her hand,
         # build_sprites.py glove_up); her mouth from the strike's own overlay (the same frame)
         'glove_up': {**S('ida_glove_up'), **POSE_TALK('ida_strike_mid')},
-        'reach_float': {**S('ida_reach_float'), 'tether_front': True},   # afloat: the same reach, lying prone in the water
+        'reach_float': {**S('ida_reach_float'), 'tether_trail': PRONE_TRAIL},   # afloat: the same reach, lying prone in the water
         # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
         # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
         # polish round 1 (afloat in Cabin 14 the reach dropped a standing shadow on the boards under her): the prone
         # reach casts the float's own shadow (its cell is the float's, padded above, so the body sits the same)
         'grab_high': S('ida_grab_high'),
-        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), 'tether_front': True, **({'shadow': hero_set('ida_float')['shadow']}
+        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), 'tether_trail': PRONE_TRAIL, **({'shadow': hero_set('ida_float')['shadow']}
                                                   if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         # polish round 2: the reach with the knife in her glove, sawing (two strokes at 4 fps)
-        'saw_float': {**S('ida_saw_float'), **POSE_TALK('ida_saw_float'), 'tether_front': True, **({'shadow': hero_set('ida_float')['shadow']}
+        'saw_float': {**S('ida_saw_float'), **POSE_TALK('ida_saw_float'), 'tether_trail': PRONE_TRAIL, **({'shadow': hero_set('ida_float')['shadow']}
                                               if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
@@ -826,11 +830,14 @@ STEP_UP = TRAVERSE([LINE_STEP], facing='right')
 STEP_BACK = {'type': 'traverse', 'to_floor': True, 'facing': 'right'}
 
 
-def basket_take(deeds, then):
+def basket_take(deeds, then, release=1):
     """At the line: she steps up, her glove goes out to the basket and `deeds` land as it closes, she steps back onto
-    the floor, then `then`."""
+    the floor, then `then`. Polish round 5 (the panel: her arm dropped while the basket still hung at her hand, and it
+    rose with nothing seen taken): the first `release` effects of `then` (the basket sent back up) start on a third
+    step of the reach, so the basket leaves her outstretched glove before she lowers it and steps back."""
     pose = GRAB('grab_high', list(deeds))
-    pose['then'] = [STEP_BACK, *then]
+    pose['steps'].append({'sprite_set': 'grab_high', 'seconds': 0.9, 'effects': list(then[:release])})
+    pose['then'] = [STEP_BACK, *then[release:]]
     return {**STEP_UP, 'then': [pose]}
 
 
@@ -863,11 +870,15 @@ bow_objs = [
         # place), the tug, up it goes with her in it; the empty basket comes back down with the key, taken the same way
         U('pomme', [SF('pomme_home'), SCORE('pomme', 3),
                     SEQ(BEAT(SHOW('basket'), BASKET_DOWN, *SFX('basket')),
+                        # polish round 5: the basket with Pomme in it rises from her glove (release=1), and she turns
+                        # back to the line after her own line, in profile through Teo's (talk_facing turns her to us
+                        # only for her own words)
                         BEAT(basket_take([REM('pomme'), HIDE('basket'), SHOW('basket_pomme')], [
                             MOVE_OBJ('basket_pomme', [(BASKET_X, 0)], 2.6, hide_at_end=True),
                             MOVE_OBJ('basket', [(BASKET_X, 0)], 0.1),      # hidden: back at the top for the key
                             SEQ(BEAT(SAY("I sit Pomme in the basket and tug twice. Up she goes, into the light.")),
-                                BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=1.0),
+                                BEAT({'type': 'set_character', 'facing': 'right'},
+                                     TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=1.0),
                                 BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of "
                                          "the dark. She's opening the seam."), after_voice=True, wait=0.4),
                                 BEAT(SHOW('basket'), BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
@@ -1442,12 +1453,17 @@ stern_objs += [
 # A traverse puts her on its first point, so each path starts at the stand spot
 # she walked to (as snapped to the floor): a one-point path is a jump.
 WIRELESS_HOLE, SHAFT_TOP = (205, 833), (485, 200)
-UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[VIEW('wireless', at=(380, 640), walk_in=False),
-                                              TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)])]
+# Polish round 5 (afloat she came up out of the hole to float under the wireless desk, and down the shaft to lie on
+# the stair hall's bottom steps): afloat each rises (or sinks) on to its room's mid-water spot (build_floors.FLOAT_AT)
+UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[
+    IF([BOOTED], [VIEW('wireless', at=(380, 640), walk_in=False), TRAVERSE([WIRELESS_HOLE, (380, 640)], 1.4)],
+       [VIEW('wireless', at=FLOAT_AT['wireless'][:2], walk_in=False),
+        TRAVERSE([WIRELESS_HOLE, FLOAT_AT['wireless'][:2]], 2.0, facing='right')])])]
 DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
-                       then=[VIEW('staircase', at=(485, 650), walk_in=False),
-                             IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
-                                [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
+                       then=[IF([BOOTED], [VIEW('staircase', at=(485, 650), walk_in=False),
+                                           TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
+                                [VIEW('staircase', at=FLOAT_AT['staircase'][:2], walk_in=False),
+                                 TRAVERSE([SHAFT_TOP, FLOAT_AT['staircase'][:2]], 2.0, 'float', facing='right')])])]
 MORSE_STOP = '/'.join(morse.CODE[c] for c in 'STOP')     # ...-/---/.--. as the keypad takes it
 RAIL_AT = tuple(json.load(open(os.path.join(SCN, 'sprites', 'rail_fall.json')))['anchor'])
 RAIL_FALLS = [SHOW('rail_gap'), SHOW('rail_fall'),
@@ -2318,6 +2334,7 @@ FINALE = SEQ(
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
+IDA_SUNSET = 'sepia(0.55) saturate(1.25) brightness(0.95) hue-rotate(-8deg)'
 SUNSET_BAND_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_band_sunset.json')))['anchor']
 SUNSET_MOORED_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_moored_sunset.json')))['anchor']
 sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker='odile', talk_overlay=ODILE_M)),
@@ -2326,8 +2343,10 @@ sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker=
                     visible=False),
                prop('odile_untie_tied', 'Odile', *FS.ODILE, SUNSET('odile_untie', frame_rate=1, sequence=[0]), visible=False),
                prop('odile_untie_open', 'Odile', *FS.ODILE, SUNSET('odile_untie', frame_rate=1, sequence=[1]), visible=False),
-               prop('ida_sunset', 'Ida', *FS.IDA, SUNSET('ida_bare')),               # bareheaded, her helmet on the bench
-               prop('ida_sunset_hand', 'Ida', *FS.IDA, SUNSET('ida_bare_hand'), visible=False),
+               # polish round 5 (her tan suit read cool grey-green against the orange light, where the win card's
+               # still is graded warm): a warmer grade of her own than the room's sprite_filter
+               prop('ida_sunset', 'Ida', *FS.IDA, SUNSET('ida_bare', filter=IDA_SUNSET)),   # bareheaded, her helmet on the bench
+               prop('ida_sunset_hand', 'Ida', *FS.IDA, SUNSET('ida_bare_hand', filter=IDA_SUNSET), visible=False),
                prop('teo_sunset', 'Teo', *FS.TEO,   # at the Edison, his hands on the machine (round 7)
                     {**SUNSET('teo', flip=True, speaker='teo', talk_overlay=TEO_M), 'sequence': [0]}),
                # Anton's cylinder turning on the Edison while his voice plays (`cylinder_playing`, the FINALE's beats)
@@ -2438,8 +2457,11 @@ HOSE_VIA = {
     # polish round 3 (up on the ledge the line shot up past the lip and doubled back in an S: the smooth curve through
     # a long climb then a sharp turn onto the deck overshoots): a point just under the lip as well as the lip, so the
     # turn from the ladder onto the deck is short and the line goes on to the boards behind her (rest)
-    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 362], 'when': [F('on_ledge')]},
-               {'at': [491, 332], 'when': [F('on_ledge')]}],
+    # polish round 5 (an S-kink was left at the lip by her boots: the line came up to a point under the deck's edge and
+    # the curve dipped below the boards to reach her): over the lip and along the deck's top to her heels, where the
+    # floor corner (rest) sits behind her boots
+    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 352], 'when': [F('on_ledge')]},
+               {'at': [496, 326], 'when': [F('on_ledge')]}, {'at': [606, 326], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
     'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
@@ -2454,7 +2476,9 @@ HOSE_REST_FLOOR = {'staircase': 664, 'ballroom': 650, 'cabin14': 630, 'dining': 
                    'purser': 650, 'wireless': 660, 'bridge': 620, 'hold': 640, 'engine': 668}
 HOSE_IN_VIA = {
     'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
-    'dining': [(150, 525), (330, 600)],        # off the doorway's foot behind the plate rack, in front of the tables
+    # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
+    # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
+    'dining': [(150, 525), {'at': [330, 600], 'when': [BOOTED]}],
     'music': [(110, 560), (300, 662)],         # off the doorway's foot, in front of the piano's legs
 }
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
@@ -2491,10 +2515,16 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
             v['walk_area']['footsteps'] = {'sounds': floor, 'volume': STEP_VOLUME}
-        elif id in PLATE_FLOORS and STEP_SET('iron'):
+        elif id in DEEP and STEP_SET('iron'):
             # polish round 4 (the booted floor read silent: it had no footsteps of its own and fell back to the
-            # character's): the hold's and engine room's plates say their own steps, iron a little muffled
+            # character's): the hold's and engine room's plates say their own steps, iron a little muffled; polish
+            # round 5: the boiler room's and stokehold's plates the same (they fell back to her iron at 0.5)
             v['walk_area']['footsteps'] = {'sounds': STEP_SET('iron'), 'volume': 0.4}
+        elif id in INSIDE and STEP_SET('boot'):
+            # polish round 5 (in boots the stair hall's carpet and the saloons' boards fell back to her iron set at
+            # 0.5, louder than the deep rooms' plates at 0.4): the lead boots on carpet and boards, the deck boot set
+            # (the launch's wood) at 0.35, the quietest surface in the ship
+            v['walk_area']['footsteps'] = {'sounds': STEP_SET('boot'), 'volume': 0.35}
         if float_area and have(f'backgrounds/floor_masks/{id}_float.png'):
             # Afloat she has the whole water column; in boots only the floor. The column (which holds the floor) is
             # the view's own walk_area, so every spot a check reads, floor or high, is on it; the boots get the floor
@@ -2515,7 +2545,7 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                 teth = v['character'].get('tether')
                 if teth and id in HOSE_REST_FLOOR:
                     if id in HOSE_IN_VIA:
-                        teth['via'] = [list(p) for p in HOSE_IN_VIA[id]] + teth.get('via', [])
+                        teth['via'] = [list(p) if isinstance(p, tuple) else p for p in HOSE_IN_VIA[id]] + teth.get('via', [])
                     teth['sag'] = 6         # it lies on the boards from the opening; a deep sag dipped off the floor
                     teth.update({'rest': True, 'rest_behind': teth.get('rest_behind', 60),
                                  'rest_side': teth.get('rest_side', 120),
@@ -2923,7 +2953,7 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
         I('look', SAY(look)),
         # polish round 4 (the teacup: "I tap the cup" with her glove at the table's foot): `reach` sends her glove out
         # afloat (grab_float, from a TWO_SPOTS spot where it lands on the thing) and the reaction plays as it arrives
-        I('hand', [IF([AFLOAT], [{'type': 'play_pose', 'facing': 'right', 'steps': [
+        I('hand', [IF([AFLOAT], [{'type': 'play_pose', 'facing': reach if isinstance(reach, str) else 'right', 'steps': [
                       {'sprite_set': 'grab_float', 'seconds': 1.6, 'at_frame': 1,
                        'effects': [*REACTS(id, spr, 'hand'), *SFX(sound)]}]}],
                       [*REACTS(id, spr, 'hand'), *SFX(sound)]), SAY(hand)] if reach else react('hand', hand)),
@@ -2936,7 +2966,11 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
     return view_id, o
 
 
-TEACUP_RIM = (674, 334)      # the teacup's near rim on the dining table (tenant_teacup: 32 units wide, its foot at 690,345)
+# the teacup's near rim on the dining table (tenant_teacup: 32 units wide, 35 tall, its foot at 690,345). Polish round
+# 5 (afloat her torso lay across the tablecloth's edge and the upturned chair's legs): her glove at the cup's upper
+# rim, from the table's right end facing left (from the left her body lay over the cloth's whole near end): her body
+# floats out over the cloth's corner and in front of the steel door, clear of the chairs
+TEACUP_RIM = (708, 316)
 KEEPSAKES = KEEP_ITEMS
 # Round 15 (the designer): "A breath from 1901" was on the route (every first play found it), "Played fetch" was the
 # only way to the watch (a counted keepsake) and "A full net bag" repeated the keepsake count. Now every secret is an
@@ -2960,7 +2994,7 @@ TENANTS = [
            "'Good morning.' He tucks himself away in the cup. Then one claw comes out again, which I take as a "
            "welcome.",
            "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it.",
-           (640, 570, 'up'), sound='skitter', reach=True),
+           (640, 570, 'up'), sound='skitter', reach='left'),     # polish round 5: reached from the table's right end
     TENANT('tenant_cuttlefish', 'Cuttlefish', 'music', (270, 380), 'tenant_cuttlefish',
            "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers. Odile would have "
            "liked him.",
@@ -2995,7 +3029,9 @@ TENANTS = [
            "'Was this your cabin?' It turns away, as if I'd asked its age.",
            "It turns its back on that, the way a duchess turns from a tradesman.",
            (600, 620, 'right')),
-    TENANT('tenant_puffer', 'Pufferfish', 'boiler', (800, 500), 'tenant_puffer',
+    # polish round 5: the puffed frame drawn twice the calm fish's size (build_tenants.py puffed_ball), on a canvas 9
+    # cells taller, both lined up on the calm fish's centre: 12 units lower keeps the calm fish where it swam
+    TENANT('tenant_puffer', 'Pufferfish', 'boiler', (800, 512), 'tenant_puffer',
            "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right "
            "through.",
            "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back.",
@@ -3829,7 +3865,9 @@ TWO_SPOTS = {
     # reaches through the spokes to his claws on the hub; her helmet at the rim, her body over the doorway
     # Round 18 (the designer: her glove covered him, so "Up go both claws" showed nothing): 18 units back, the glove's
     # tip at the hub's edge and his claws clear of it
-    'tenant_crab': ((256, 492, 'right'), (320, 610, 'up')),
+    # Polish round 5 (her glove still landed on him, about 12 px over the claws-up frame): 26 units further back, so
+    # the glove stops short of his raised claws and her helmet stays outside the rim
+    'tenant_crab': ((230, 492, 'right'), (320, 610, 'up')),
     # the log's loose page (round 16): afloat her glove at the page over the table; booted at the table's foot, her
     # glove up at its edge where the page hangs out
     # Round 18 (the panel: afloat her helmet lay on the book): 8 left and 14 lower, her helmet under the book's
@@ -3842,7 +3880,7 @@ TWO_SPOTS = {
     'music_to_purser': ((850, 470, 'right'), (630, 560, 'right')),
     # polish round 4 (her glove tapped the table's foot, 200 units under the cup): afloat she comes up beside the
     # table, her reach landing on the cup's near rim (TEACUP_RIM); booted she stays on the boards in front of it
-    'tenant_teacup': ((*grab_at(TEACUP_RIM, 'grab_float'), 'right'), (640, 570, 'up')),
+    'tenant_teacup': ((*grab_at(TEACUP_RIM, 'grab_float', 'left'), 'left'), (640, 570, 'up')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 
@@ -4095,17 +4133,24 @@ if __name__ == '__main__':
         at = n.get('at')
         # the bridge (round 11): at its rest height, or anywhere near the door, she lay across the wheel's spokes;
         # afloat she comes in low over the open boards, right of the wheel's stand and under the telegraph's foot
+        # polish round 5 (there she lay belly-down on the boards under the chart table): afloat she comes in at the
+        # open water left of the wheel, at the windows' sills (build_floors.FLOAT_AT), and stays there
         if n.get('type') == 'set_view' and n.get('view') == 'bridge' and isinstance(at, dict):
-            return IF([AFLOAT], [{**n, 'at': {**at, 'x': 600, 'y': 685, 'facing': 'right'}}], [n])
+            fx, fy, ff = FLOAT_AT['bridge']
+            return IF([AFLOAT], [{**n, 'at': {**at, 'x': fx, 'y': fy, 'facing': ff}, 'walk_in': False}], [n])
         # the music salon (round 12, the director: at its rest height she lay across the gramophone's table; polish
         # round 3: from the stair hall her legs sank into the piano's case): afloat she comes in low over the open
         # boards in front of the table and the fallen palm, her legs (158 units behind her feet's point) clear of the
         # piano's case, and stays there: no walk-in, which swam her on toward the middle of the afloat floor and up
         # across the table
+        # polish round 5 (at 655 she was at floor height): in front of the table's apron instead (FLOAT_AT), her
+        # legs still clear of the piano's case
         if n.get('type') == 'set_view' and n.get('view') == 'music' and isinstance(at, dict):
-            if (at.get('x'), at.get('y')) == (600, 655):
-                return {**n, 'walk_in': False}
-            return IF([AFLOAT], [{**n, 'at': {**at, 'x': 600, 'y': 655, 'facing': 'right'}, 'walk_in': False}], [n])
+            fx, fy, ff = FLOAT_AT['music']
+            if (at.get('x'), at.get('y')) == (600, 655):     # from the purser's office, as she is (afloat or booted)
+                return IF([AFLOAT], [{**n, 'at': {**at, 'x': fx, 'y': fy, 'facing': ff}, 'walk_in': False}],
+                          [{**n, 'walk_in': False}])
+            return IF([AFLOAT], [{**n, 'at': {**at, 'x': fx, 'y': fy, 'facing': ff}, 'walk_in': False}], [n])
         if n.get('type') == 'set_view' and n.get('view') in FLOAT_CAP and isinstance(at, dict) \
                 and at.get('y', 0) > FLOAT_CAP[n['view']]:
             y = FLOAT_CAP[n['view']] - 6     # inside the rest band (its foot is a unit or two above the cap)

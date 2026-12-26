@@ -23,6 +23,8 @@ Steps run in this order whatever order you name them in. Run from anywhere. PLAY
 harness) points play and tour at a dev server on another port.
 """
 import difflib, json, os, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_floors import FLOAT_AT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
@@ -577,6 +579,14 @@ def _drawn(eff, steps):
         if not any(st.get('obj') in BOOT_STEPS or st.get('verb') == 'move' or st.get('do') == 'walk' for st in steps):
             expect['sprite_set'] = 'float'
     view = next((e['view'] for e in reversed(eff) if e['type'] == 'set_view'), None)
+    # polish round 5: a state jump puts her at the room's own spot, on the floor; afloat she is shown where she comes
+    # to rest afloat in that room (build_floors.FLOAT_AT: the panel saw her under the wireless desk and flat on the
+    # bridge's boards in the tour's afloat stops)
+    if flags.get('afloat') == 'true' and view in FLOAT_AT and not any(
+            e['type'] == 'set_view' and e.get('at') for e in eff):
+        x, y, f = FLOAT_AT[view]
+        eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': view,
+                                                              'at': {'x': x, 'y': y, 'facing': f}, 'walk_in': False}]
     if flags.get('on_ledge') == 'true' and view == 'boiler':
         eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': 'boiler', 'at': LEDGE_AT}]
     return eff, expect

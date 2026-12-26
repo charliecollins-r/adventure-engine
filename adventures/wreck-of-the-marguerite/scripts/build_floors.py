@@ -103,8 +103,10 @@ FLOATS = {
     'staircase': ([(150, 250), (800, 250), (805, 706), (165, 706)], [[110, 590, 105, 130], [690, 555, 270, 165]]),
     'ballroom': ([(250, 330), (920, 330), (940, 706), (240, 706)], []),
     'cabin14': ([(150, 330), (720, 330), (760, 560), (740, 706), (170, 706), (140, 600)], [[120, 580, 115, 140]]),
+    # polish round 5: the bottles' cut starts 30 lower, so afloat she can hang off the right table's end (the
+    # teacup's reach from its right, build_adventure.py TEACUP_RIM): her body is 120 units and more above her feet
     'dining': ([(180, 300), (770, 300), (800, 560), (760, 706), (200, 706), (180, 600)],
-               [[0, 480, 250, 240], [715, 545, 245, 175]]),
+               [[0, 480, 250, 240], [715, 575, 245, 145]]),
     'galley': ([(160, 300), (900, 300), (920, 560), (880, 706), (170, 706), (150, 560)],
                [[540, 500, 220, 145], [150, 520, 230, 200], [780, 520, 180, 200], [700, 640, 260, 80]]),   # the hatch and its lid; pot, plates, mugs; the crate; the rolling pin
     'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[645, 500, 315, 220]]),
@@ -125,6 +127,22 @@ FLOATS = {
 # outside are left as they were: their reaches are low (the spanner, the hold's car) or their floor is clear.
 FLOAT_CAP = {'dining': 400, 'music': 430, 'bridge': 420, 'galley': 420, 'purser': 430, 'cabin14': 430,
              'ballroom': 470, 'wireless': 430}
+# Polish round 5 (afloat she arrived under the wireless desk over its leg, belly-down on the bridge's boards under the
+# chart table, on the stair hall's bottom steps between the newels, and at floor height in the music salon): where she
+# comes to rest afloat in mid-water as she comes into these rooms (her feet's point, 960x720; the prone body is drawn
+# from about 250 to 120 units above it and from 160 behind it to 50 in front), clear of every piece of furniture.
+# build_adventure.py's arrivals and the tour's afloat stops (make.py) both read it.
+FLOAT_AT = {
+    'wireless': (440, 490, 'right'),     # up out of the shaft's hole: above the desk top, in front of the sets
+    'bridge': (190, 475, 'right'),       # in from the wireless room: the open water left of the wheel, at the sills
+    'staircase': (500, 500, 'right'),    # down the ceiling shaft: in front of the stair's head, above the newels
+    'music': (612, 600, 'right'),        # in front of the gramophone's table, clear of the piano's case and the floor
+    'galley': (368, 414, 'right'),       # by the arch, at the pans' height
+    'dining': (288, 394, 'right'),
+    'cabin14': (272, 424, 'right'),
+    'purser': (483, 424, 'right'),
+    'ballroom': (300, 464, 'right'),
+}
 
 
 def mask_of(poly, exclude):

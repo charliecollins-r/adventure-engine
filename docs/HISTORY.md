@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: The Wreck of the Marguerite, polish round 5 fixes
+
+An independent Polish Lead scored the Marguerite 9.2 (bar 9.6). Fixed in the generator, the art scripts and two small presentation-only engine changes. No Gemini, no ElevenLabs, no voiced line reworded, no proof run (the owner's rule; no puzzle changed: arrivals, sprites, hoses and footsteps only).
+
+- **Afloat arrivals in open water**: each interior has a mid-water rest spot (`FLOAT_AT` in `build_floors.py`): out of the wireless room's hole she rises above the desk top (440, 490), not under it at its leg; on the bridge she floats in the open water left of the wheel at the sills (190, 475), not flat on the boards under the chart table; down the shaft into the stair hall she stops in front of the stair's head above the newels (500, 500), not on the bottom steps; in the music salon she rests in front of the table's apron (612, 600), not at floor height. `make.py`'s tour puts a state-jumped afloat stop at the same spot (the panel's under-desk shot was the tour's floor spot, not a player's).
+- **The hose afloat**: the prone sets (float, swim, reach, grab, saw) lay it back over her shoulders and past her boots behind her (`tether_trail` `[[40, -6], [150, 20]]`, new: `trailPoints()` in `engine/tetherPath.ts`), not ruler-straight in front of her from the crown (`tether_front`); a floor corner turns through a rounded step, never a V (`roundTurn()`); in the dining saloon booted it rounds the table's end (a booted-only via). In the boiler room it lies over the lip and along the ledge's top to her heels (no S-kink), and a pose object's copy of the tether resolves its conditional points like the hero's (`engine.resolveTether()`, used by `GameView`): during the air-pocket pose it had cut straight across the water.
+- **The basket reach**: `ida_grab_high` is her own side idle with the drawing's outstretched arm laid on at the shoulder (`side_reach()` in `build_sprites.py`), so she no longer cuts to a three-quarter body and back; the reach holds a third step while the basket leaves her glove (`basket_take(release=)`); after "I sit Pomme in the basket…" she turns back to the line and stays in profile through Teo's lines.
+- **The raised glove** (`ida_glove_up`, "I lift my glove" to Sully) is the side idle with the strike's raised arm laid on the same way: her idle legs, not the strike's stride.
+- **The bridge crab**: her afloat spot 26 units back (230, 492), so her glove stops short of his raised claws. **The teacup**: reached from the table's right end facing left (`TEACUP_RIM` (708, 316), `TENANT(reach='left')`), her body over the cloth's corner clear of the chairs (the dining float mask's bottles cut starts 30 lower).
+- **The pufferfish**: its puffed frame drawn in code (`puffed_ball()` in `build_tenants.py`), a 22x18 spined ball about twice the calm fish's 13x9, in the calm fish's colours; placed 12 units lower so the calm fish keeps its place.
+- **Footsteps**: booted inside, the carpet and wood rooms play the boot set at 0.35, and only the four deep rooms (hold, engine room, boiler room, stokehold) play iron at 0.4 (they fell back to iron at 0.5, louder than the plates).
+- **The sunset**: her bare-headed finale sprites wear a warm sepia filter (`IDA_SUNSET`), not the cool suit on the live sunset deck.
+- **The air-pocket breath**: filmed at 1 s steps, she faces us for the whole voiced line (breathe, faceplate cracked, breathe): the round 4 fix holds; the panel's "back" reading wasn't reproduced.
+- Checks: `make.py check --strict` (40 floors proved), the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 37), `check-docs.mjs`, `make-build-clips.mjs --check`, `tsc -b` and the tether tests, `tools/schema-keys.json` regenerated.
+
 ## Dec 25 2026: Follow the Water, polish round 5 fixes
 
 An independent Polish Lead scored Follow the Water 9.3 (bar 9.6) and filmed what was left at 200%. Fixed in the generator, the art scripts and one small engine change. No Gemini, no ElevenLabs, no voiced line reworded:
