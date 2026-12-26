@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { bendNeeded, bendPoint, liftPoint, restClamp, restX, roundTurn, tetherPath, trailPoints } from '../engine/tetherPath';
+import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, roundTurn, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -58,13 +58,18 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const lastPt: [number, number] | null = via.length ? via[via.length - 1] : null;
   const prevPt: [number, number] = via.length > 1 ? via[via.length - 2] : [x1, y1];
   const bend = fromBehind && lastPt !== null && bendNeeded(prevPt, lastPt, tr0[0]);
+  // a resting line whose fixed point (`from` or a `via`) is right beside her goes to her in one short sag from it,
+  // never down to the floor and back up beside itself (engine/tetherPath.ts directIndex)
+  const direct = tether.rest ? directIndex([[x1, y1], ...via], [x2, y2], scaleX, scaleY, Math.max(feetY, y2, floorY)) : -1;
   const d = (y: number) => {
+    if (direct >= 0) return tetherPath([x1, y1], sag, via.slice(0, direct), [x2, y]);
     const pts: [number, number][] = [...via];
     const tr = trailAt(y);
     if (tether.rest && !fromBehind) {
       // with a trail the line comes down under its farthest point; without, behind or beside the clip
       const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward);
-      const corner: [number, number] = [restClamp(rx, lastFixed, x2), Math.max(feetY, y, floorY)];
+      const corner: [number, number] = [restPastTarget(restClamp(rx, lastFixed, x2), lastFixed, (tr[0] ?? [x2])[0]),
+        Math.max(feetY, y, floorY)];
       // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
       const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, tr[0] ?? [x2, y], 25 * scaleX);
       pts.push(...turn);
