@@ -22,7 +22,7 @@ __all__ = [
     # effects
     "M", "SAY", "RANDOM", "SF", "SS", "ADD", "REM", "SHOW", "HIDE", "VIEW", "SCORE", "DELAY", "IF", "DIE", "WIN",
     "DLG", "CH", "SOUND", "ANIM", "START_HIDING", "STOP_HIDING", "pose", "hero_pose", "bare_poses", "play_pose", "pose_step", "lie_down", "steps_seconds",
-    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
+    "SEQ", "BEAT", "ZOOM", "TRAVERSE", "TRAVERSE_ALONG", "CHAIN", "MOVE_OBJ", "PLAY_ANIM", "CUE", "CLOSEUP", "SET_CHAR", "WIDGET", "CUTSCENE", "CHECKPOINT", "FADE",
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
@@ -177,6 +177,29 @@ def TRAVERSE(path, seconds=None, sprite_set=None, **kw):
         d["sprite_set"] = sprite_set
     d.update(kw)
     return d
+
+def CHAIN(*steps, then=None):
+    """Staged moves played one after another: each step (a play_pose or traverse effect) starts once the one before
+    it has played to its end, because it is written into that step's `then`; `then` (a list of effects) runs after the
+    last. A climb over a ship's side, written flat:
+
+        CHAIN(play_pose(...grab...), TRAVERSE([deck, rail], 0.6, 'rope'), play_pose(...leg over...),
+              TRAVERSE([rail, below], 1.0, 'rope'), then=FADE([VIEW('reef')]))
+
+    gives the same JSON as nesting each in the last one's `then` by hand. A step must not have a `then` of its own."""
+    if not steps:
+        raise ValueError("CHAIN: give at least one step")
+    out = list(then) if then is not None else None
+    for step in reversed(steps):
+        if step.get("type") not in ("play_pose", "traverse"):
+            raise ValueError(f"CHAIN: {step.get('type')!r} has no `then` to wait on (play_pose or traverse only)")
+        if "then" in step:
+            raise ValueError("CHAIN: a step already has a `then`; pass it as the next step or as then=")
+        step = dict(step)
+        if out is not None:
+            step["then"] = out
+        out = [step]
+    return out[0]
 
 def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=None, get_off=None, **kw):
     """traverse along a line object (its `line`): from the line's end nearer the hero to the other, sinking under him;
