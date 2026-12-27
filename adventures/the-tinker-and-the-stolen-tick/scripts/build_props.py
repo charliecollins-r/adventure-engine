@@ -140,7 +140,8 @@ def lettered(x, y, w, h, t):
     return d
 dx0, dy0, dx1, dy1 = 354, 112, 395, 193; op = patch('garden', dx0, dy0, dx1, dy1); door = op.copy(); purple = (op[..., 0].astype(int) > op[..., 1].astype(int) + 26) & (op[..., 2].astype(int) > op[..., 1].astype(int) + 14)
 purple = ndimage.binary_fill_holes(ndimage.binary_closing(purple, iterations=2)); lab, n = ndimage.label(purple); sz = ndimage.sum(purple, lab, range(1, n + 1)); purple = lab == int(np.argmax(sz)) + 1
-R = low('parlour'); inside = R[118:118 + (dy1 - dy0), 150:150 + (dx1 - dx0)].astype(float); inside = np.clip(inside * [.9, .74, .7], 0, 255).astype(np.uint8)
+R = low('parlour'); inside = R[142:142 + (dy1 - dy0), 336:336 + (dx1 - dx0)].astype(float); inside = np.clip(inside * [.92, .72, .66] + np.array([26, 11, 0]) * np.linspace(.4, 1.4, dy1 - dy0)[:, None, None], 0, 255)   # her empty chair in the firelight
+inside = inside.astype(np.uint8)
 xs = np.nonzero(purple.any(0))[0]; a, b = xs.min(), xs.max(); lw = max(8, (b - a) // 4)
 for y in range(op.shape[0]):
     for x in range(op.shape[1]):

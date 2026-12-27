@@ -326,7 +326,12 @@ def tr_(i, dy=None): return shift(tr[i], (14, 30), dy=dy) if dy else tr[i]
 order, opened = [0, 1, 3, 3, 4, 6, 5], [2, 1, 3, 3, 4, 5, 5]      # ache, wince, chew, chew, numb, calm, bliss
 tf = boxed([tr_(i, 1 if k == 3 else None) for k, i in enumerate(order)] + [tr_(i) for i in opened], [TA[i] for i in order + opened]); n = len(order)
 S.save_sheet(tf[:n], 'sprites/troll.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack(tf[:n]), np.hstack(tf[n:]), np.hstack(tf[n:])]), 'sprites/troll_talk.png')
-fist = grab('troll', (1126, 415, 1295, 738), 310 / 46); other('troll_hand', [fist], at=[fist.shape[1] / 2])
+arm = grab('troll_arm', (70, 30, 950, 896), 7.7)
+for k_ in range(34):                                                        # its foot sinks into the arch's dark, in dithered steps
+    y_ = arm.shape[0] - 1 - k_; t_ = 1 - k_ / 34
+    for x_ in range(arm.shape[1]):
+        if arm[y_, x_, 3] and [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y_ % 4][x_ % 4] / 16 < t_ * 1.25: arm[y_, x_, :3] = (16, 14, 42)
+other('troll_hand', [arm], at=[arm.shape[1] / 2])   # cut above the drawn end: it comes out of the arch's dark
 KG = 380 / 84
 wo = lambda *b, fix=None: M(grab('wolf', b, KG, fix=fix))
 sit, talk, prick = wo(22, 40, 246, 338), wo(258, 40, 508, 338), wo(510, 34, 712, 338); r1, r2 = grab('wolf', (728, 112, 1050, 334), KG), grab('wolf', (1050, 82, 1366, 334), KG)

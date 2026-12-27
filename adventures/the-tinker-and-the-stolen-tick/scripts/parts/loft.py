@@ -15,7 +15,7 @@ FALL = SEQ(
 
 GLINT_ASK = DLG('"Chack. Well? Has it got anything? Has it got anything GOOD?"', [
     CH('"That\'s the winding key you\'ve got there."', [BY(MAGPIE, "Mine. Found it. It was in a clock, and the clock wasn't using it. Finders, chack, keepers.")], words="That's the winding key you've got there."),
-    CH('"I\'ll swap you a brass button."', [BY(MAGPIE, "Brass! It offers me brass! I've a nest full of brass. I sit on brass. Gold. Only gold. I have standards.")], words="I'll swap you a brass button."),
+    CH('"I\'ll swap you a brass button."', [BY(MAGPIE, "Brass! It offers me brass! I've a nest full of brass. I sit on brass.")], words="I'll swap you a brass button."),
     CH('"Why don\'t I come over and fetch it?"', [BY(MAGPIE, "On that beam? In those boots? No, no. I come to you. You do not come to me. It's quicker than you coming down again.")], words="Why don't I come over and fetch it?"),
     CH('"Where would a tinker get gold?"', [BY(MAGPIE, "There's a big green mouth under the bridge with one good tooth in it. I've looked. He closed it.")], words="Where would a tinker get gold?"),
 ], return_=True, speaker=MAGPIE, leave_label='"I\'ll see what I can find."')
@@ -24,7 +24,7 @@ TRADE = SEQ(
     BEAT(POSE(STEP('offer', 2.6), facing='right', holds=True), BY(MAGPIE, "Is that... is it... bite it. Bite it! Chack! GOLD!")),
     BEAT(HIDE('glint'), SHOW('glint_key'), MOVE_OBJ('glint_key', [G(380, 150), G(310, 166), G(286, 208)], 1.3, facing='left', then=[
         POSE(STEP('offer', 0.5), STEP('offer', 0.8, REM('gold_tooth'), ADD('winding_key'), HIDE('glint_key'), SHOW('glint_near'), sound='key_in'), facing='right', then=[
-            FACE_US, TALK(BY(MAGPIE, "There. Take it. Nasty heavy brassy thing. I never liked it."), SAY("The winding key. And a very satisfied magpie. I've had worse customers with fewer feathers."))])]), *SFX('wings'), after_voice=True),
+            FACE_US, TALK(BY(MAGPIE, "There. Take it. Nasty heavy brassy thing. I never liked it."), SAY("The winding key. And a very satisfied magpie."))])]), *SFX('wings'), after_voice=True),
     locked=True)
 
 loft = [
@@ -35,7 +35,7 @@ loft = [
     obj('louvres', 'Louvres', "Slats, with the sunset cut into slices.", *BOX(20, 18, 74, 176), [
         I('look', SAY("The whole evening, in slices. I can hear a goose down there, putting somebody right.")), I('hand', SAY("They don't open. They just let the bells out.")), I('talk', SAY("Halloo down there! ...They'd wave if they could."))], walk_to=G(176, 232, 'left'), look_range=False),
     obj('glass', 'Clock Face', "The back of the Great Clock's glass face, with the sunset through it.", *BOX(168, 28, 312, 174), [
-        I('look', [SF('saw_view'), SAY("The big hand, one hair short of the top. And past it, all of Brindlemarch with its mouth open. Way off on the fen there's one thread of green smoke, and it's the only thing out there that's moving.")]),
+        I('look', [SF('saw_view'), SAY("The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving.")]),
         I('hand', SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.")), I('talk', SAY("It's right twice a day, a stopped clock. It's just picked one, and sticks to it."))], walk_to=G(214, 214, 'up'), look_range=False),
     obj('great_bell', 'Great Bell', "The great bell, green at the edges.", *BOX(334, 54, 428, 144), [
         I('look', SAY("The seven o'clock bell. Two tons of bronze, holding its breath.")), I('hand', SAY("Out of reach, over a very great deal of nothing.")), I('talk', SAY("Dong? No. Suit yourself."))], walk_to=G(240, 226, 'right'), look_range=False),
@@ -43,13 +43,13 @@ loft = [
         I('look', SAY("A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you.")), I('hand', SAY("Not for all the tea in the tin."), in_place=True), I('talk', [SAY("Coo. It says \"coo\" back, and I feel I've let myself down."), *SFX('pigeon')])],
         size=(30, 30), sprite_kw={'hit_min': 36}, walk_to=False, look_range=False),
     obj('beam', 'Rotten Beam', "A grey old beam out across the shaft.", *BOX(268, 200, 404, 226), [
-        I('look', SAY("A beam out over the drop to that nest, and more worm in it than wood. I can see daylight through it, and it isn't day.")),
+        I('look', SAY("A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down.")),
         *WARNED('beam_warned', [WARN], [FALL], verb='move'), *WARNED('beam_warned', [WARN], [FALL], verb='hand'),
         I('talk', [SAY("How long have you been up here? It creaks. I didn't touch it."), *SFX('beam_creak')]), I('use_item', SAY("You could stop up every hole in it with wax. Then you'd have a beam made of wax."), item='wax')], walk_to=G(240, 220, 'right'), look_range=False),
     obj('nest', 'Nest', "A nest stuck all over with spoons and buttons.", *BOX(412, 172, 472, 210), [
         I('look', SAY("Spoons, buttons, a thimble, somebody's best buckle. It's my cart, with an egg in it.")), I('hand', SAY("It's at the wrong end of a very bad beam.")), I('talk', SAY("Nice place."))], walk_to=G(240, 226, 'right'), look_range=False),
     who('glint', 'Magpie', "A magpie with a very bright eye.", (430, 178), 'magpie', [
-        I('look', SAY("A magpie on a nest of other people's cutlery. And there, stuck in the side of it: brass, as long as my hand, with a clover on the end.")),
+        I('look', SAY("A magpie on a nest of other people's cutlery. She's sitting on something brass, as long as my hand, with a clover on the end.")),
         I('hand', SAY("She's over there, and I'm over here, and between us there's a hole with a bell in it.")),
         I('talk', GLINT_ASK, [F('met_glint')]), I('talk', [SF('met_glint'), TALK(BY(MAGPIE, "Chack! Who's that? What's that? Is it shiny?"), SAY("It's Jory Kettle. Parts of me are shiny."), BY(MAGPIE, "Pots. Tin. Common. I'm Glint, and I've a key, and it's mine, and you can't have it. Unless. Have you any gold? Only gold. I have standards."))]),
         I('use_item', [SCORE('key', 4), SF('met_glint'), TRADE], item='gold_tooth'),

@@ -34,12 +34,8 @@
  },
  {
   "do": "interact",
-  "obj": "tock_new",
+  "obj": "tock",
   "verb": "talk"
- },
- {
-  "do": "choose",
-  "label": "\"Who are you?\""
  },
  {
   "do": "choose",

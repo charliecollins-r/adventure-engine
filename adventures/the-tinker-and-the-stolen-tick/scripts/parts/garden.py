@@ -10,7 +10,7 @@ RING = [POSE(STEP('pluck', 0.5), STEP('pluck', 0.9, HIDE('bell_still'), SHOW('be
 def OUT_SHE_COMES(lines_first):
     """She comes to the door and down the path; he is behind the woodpile by then."""
     return [
-        BEAT(*RING), BEAT({**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(172, 222)[0], 'y': G(172, 222)[1], 'facing': 'left'}}, *SFX('rustle'), wait=1.5),
+        BEAT(*RING), BEAT({**START_HIDING, 'object': 'hide_pose', 'at': {'x': G(146, 226)[0], 'y': G(146, 226)[1], 'facing': 'left'}}, *SFX('rustle'), wait=1.5),
         BEAT(HIDE('bell_swing'), SHOW('bell_still'), SHOW('door_open'), *SFX('door'), *RUN('witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right'), wait=0.7), BEAT(lines_first, wait=2.4)]
 LURE = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.")),
@@ -18,7 +18,7 @@ LURE = SEQ(
     BEAT(HIDE('witch_peer'), SHOW('witch_count'), SF('witch_counting'), SCORE('lure', 3), BY(WITCH, "One. Two. Three. Four, and don't you dare blow. Five."), after_voice=True, wait=0.3),
     BEAT(dict(STOP_HIDING), FACE_US, SAY("She'll not take another step till she's counted the lot. And she's left the door open."), after_voice=True, wait=0.4), locked=True)
 EMPTY = SEQ(
-    *OUT_SHE_COMES(BY(WITCH, "Who's there? Sootkin, is that you? Stand still, whoever you are. It'll save time.")),
+    *OUT_SHE_COMES(BY(WITCH, "Who's there? Stand still, whoever you are. It'll save time.")),
     BEAT(HIDE('witch_walk'), SHOW('witch_peer'), after_voice=True, wait=0.1), BEAT(BY(WITCH, "Hm. Boys. I shall turn round, and it had better not ring again."), wait=1.4),
     BEAT(HIDE('witch_peer'), *RUN('witch_walk', (246, 232), [(330, 222), DOOR], 2.8, facing='left', hide_at_end=True, then=[HIDE('door_open'), *SFX('door')]), after_voice=True, wait=0.2),
     BEAT(dict(STOP_HIDING), FACE_US, SAY("She came out, she looked, she went in. She wants something to keep her."), wait=3.0), locked=True)
@@ -54,13 +54,13 @@ CLIMAX = SEQ(
     BEAT(HIDE('witch_cast'), SHOW('witch_horror'), BY(WITCH, "Oh. Oh, I've let myself go."), wait=0.6),
     BEAT(HIDE('witch_horror'), SHOW('witch_puff'), *SFX('poof'), CUE('shake', shake=4), SF('standoff', 'false'), SF('witch_gone'), SF('witch_counting', 'false'), SCORE('curse', 2), after_voice=True, wait=0.3),
     BEAT(HIDE('witch_puff'), *RUN('cuckoo', (206, 200), [(220, 120), (150, 70), (-40, 40)], 3.0, facing='right', hide_at_end=True), *SFX('cuckoo'), wait=1.0), BEAT(BY(WITCH, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=0.6),
-    BEAT(FACE_US, SAY("Gran always said that pan would save my life. She meant from the damp."), after_voice=True, wait=0.6), locked=True)
+    BEAT(FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts."), after_voice=True, wait=0.6), locked=True)
 
 SHE = dict(speaker=WITCH)
 counting = ADVANCE('count', BY(WITCH, "Four thousand and six, shoo, four thousand and seven."), BY(WITCH, "If you make me lose my place, I'll start with your fingers. Five thousand and twelve."), BY(WITCH, "Not now, dear. Five thousand, nine hundred and... was that one a crumb?"))
 garden = [
     obj('fen', 'Nettle Fen', "The fen: grey water, dead willows, mist.", *BOX(40, 60, 316, 128), [
-        I('look', SAY("Nettle Fen. Flat, wet, and the mist's stopped with its hand on your shoulder.")), I('hand', SAY("I'll keep my boots.")), I('talk', SAY("Anybody about? The fen says nothing, very close by."))], walk_to=False, look_range=False),
+        I('look', SAY("Nettle Fen. Flat, wet, and no two bits of it the same depth.")), I('hand', SAY("I'll keep my boots.")), I('talk', SAY("Anybody about? The fen says nothing, very close by."))], walk_to=False, look_range=False),
     way_out('garden_west', 'Path to the Bridge', "Planks across the marsh, back to the troll's bridge.", (0, 128, 74, 214), (34, 212, 'left'), [(34, 212), (18, 204), (-20, 200)], 'bridge', (56, 186), arrow='left', talk="I'd run, if it were wider.", view_kw={'walk_in': False},
             extra=[TRAVERSE([G(476, 116), G(430, 90), G(172, 90), G(150, 98), G(118, 126), G(82, 158), G(56, 180)], 5.2, 'walk', facing='left')], shut=stand('move', 'hand')),
     obj('gate', 'Garden Gate', "A white picket gate, standing open.", *BOX(76, 122, 126, 222), [
@@ -87,13 +87,13 @@ garden = [
         I('use_item', SAY("I've enough for one cat."), [HAS('catmint')], item='snips'), I('use_item', SAY("He's had his. Look at him."), [F('cat_happy')], item='snips'),
         I('use_item', [POSE(STEP('snip', 0.6, sound='snip'), STEP('snip', 0.8, ADD('catmint'), SCORE('catmint', 1), sound='snip'), facing='left', then=[FACE_US, SAY("One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.")])], item='snips')], walk_to=G(318, 214, 'left'), look_range=220),
     who('gnomes', 'Garden Gnomes', "A row of garden gnomes under the window.", (436, 203), 'gnomes', [
-        I('look', [SF('saw_gnomes'), SAY("Three garden gnomes, in a row. That one's got a pipe. That one's got a tax collector's face. And they all look so very surprised.")]), I('hand', SAY("Glazed, and cold. And the paint's still a little bit tacky on the last one.")), I('talk', SAY("Evening, gentlemen. ...I'm sorry for your trouble.")),
+        I('look', [SF('saw_gnomes'), SAY("Three garden gnomes, in a row. The red one's got a piper's cheeks. The green one looks like a tax collector. They all look very surprised.")]), I('hand', SAY("Glazed, and cold. And the paint's still a little bit tacky on the last one.")), I('talk', SAY("Evening, gentlemen. ...I'm sorry for your trouble.")),
         I('use_item', SAY("I hold the pan up to them. They look even more surprised. It's not helping."), item='skillet_bright')], size=(70, 70), sprite_kw={'filter': 'brightness(0.7)'}, walk_to=G(392, 216, 'right'), look_range=260),
     obj('cottage', 'Cottage', "The witch's crooked cottage.", *BOX(320, 6, 480, 130), [
-        I('look', SAY("Crooked as a dog's hind leg, and swept to within an inch of its life. There's green smoke coming out of the chimney, and it's going up. Nothing's told that smoke to stop.")), I('hand', SAY("I'd sooner knock than lean. I'd sooner go home than knock.")), I('talk', SAY("Nice thatch. I say it to be polite, and in case."))], walk_to=G(330, 220, 'right'), look_range=False),
+        I('look', SAY("Crooked as a dog's hind leg, and not a cobweb on it. There's green smoke going up from the chimney. Nothing's told that to stop.")), I('hand', SAY("I'd sooner knock than lean. I'd sooner go home than knock.")), I('talk', SAY("Nice thatch. I say it to be polite, and in case."))], walk_to=G(330, 220, 'right'), look_range=False),
     obj('window', 'Lit Window', "A round window, glowing gold.", *BOX(438, 126, 470, 162), [
-        I('look', SAY("The fire, and an empty chair, and a cat with nothing on his mind."), [F('witch_gone')]), I('look', SAY("Her chair's empty, and the fire's in, and the glass jar's going like a hailstorm."), [F('witch_counting')]),
-        I('look', [SF('saw_witch'), SAY("There she is, bolt upright by the fire, knitting something with too many sleeves. And there he is, behind her, in a glass jar, going like a hailstorm. She'd have to come out. And stay out.")]),
+        I('look', SAY("The fire, and an empty chair, and a cat with nothing on his mind."), [F('witch_gone')]), I('look', SAY("Her chair's empty, the fire's in, and that jar's rattling the shelf."), [F('witch_counting')]),
+        I('look', [SF('saw_witch'), SAY("There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like hail. She'd have to come out. And stay out.")]),
         I('hand', SAY("I'd leave a nose print, and a nose is evidence.")), I('talk', SAY("I don't think I'll tap."))], walk_to=G(392, 216, 'right'), look_range=300),
     still('door_open', 'Open Door', 'door_open', visible=False, layer='floor'),
     obj('door', 'Cottage Door', "A round-topped purple door.", *BOX(350, 106, 396, 204), [
@@ -101,22 +101,22 @@ garden = [
         *stand('move', 'hand'),
         *[I(v, [TRAVERSE([G(372, 212), G(373, 202)], 0.6, 'walk', facing='up', fade_out=0.35, hide_at_end=True, then=[VIEW('parlour', at=G(56, 218)[:2])])], [SHOWN('door_open')]) for v in ('move', 'hand')],
         *[I(v, SAY("Not while she's in there with her needles. I need that chair empty, and I need it to stay empty.")) for v in ('move', 'hand')], I('talk', SAY("Tinker! Pots mended! ...I say it so quietly that not even the door hears.")),
-        I('use_item', SAY("Iron let her spell slide off me when she wasn't aiming. This time, she'll aim. I don't want it sliding off. I want it going home."), [NF('witch_gone')], item='skillet'),
+        I('use_item', SAY("Iron let her spell slide off me when she wasn't aiming. This time, she'll aim. I don't want it sliding off. I want it going home."), [NF('witch_gone'), F('lore_mirror')], item='skillet'), I('use_item', SAY("That's no way to knock."), item='skillet'),
         I('use_item', SAY("She'd sit and count in the doorway, and I'd be no further in. Out by the gate."), [NF('witch_counting'), NF('witch_gone')], item='jar_seeds')], color=NAV_COLOR, walk_to=G(372, 212, 'up'), look_range=False, exit_arrow='up', exit_known=True),
     obj('path', 'Garden Path', "The path between the gate and the door.", *BOX(132, 210, 246, 246), [
-        I('look', SAY("A thousand seeds if there's one, right across the path."), [F('seeds_down'), NF('witch_counting')]), I('look', SAY("The path from her door to her gate, swept in lines. Anybody coming to that bell would walk right down the middle of it.")),
+        I('look', SAY("Ten thousand seeds, right across the path."), [F('seeds_down'), NF('witch_counting')]), I('look', SAY("The path from her door to her gate, swept in lines. Anybody coming to that bell would walk right down the middle of it.")),
         I('hand', SAY("I'll leave them where they fell."), [F('seeds_down')]), I('hand', SAY("Not a speck on it. A speck would be noticed.")), I('talk', SAY("Mind your step, I tell it.")),
         *[I('use_item', NOT_NOW, [F('standoff')], item=i) for i in ('jar_seeds', 'sand')], I('use_item', SAY("She's got all the counting she can manage."), [F('witch_counting')], item='jar_seeds'), I('use_item', SAY("There's nobody left to count them."), [F('witch_gone')], item='jar_seeds'),
         I('use_item', [POSE(STEP('scatter', 0.7), STEP('scatter', 1.2, SHOW('seeds_spilled'), {'type': 'transform_item', 'item': 'jar_seeds', 'into': 'jar'}, SF('seeds_down'), SCORE('spill', 2), sound='scatter'), facing='left', then=[FACE_US, SAY("There. A whole clock of seed, right where she'll put her foot. And one empty jar, which is what I came with.")])], [NF('seeds_down')], item='jar_seeds'),
         I('use_item', SAY("Not seed. She'd have a broom to that."), item='sand')], walk_to=G(262, 238, 'left'), look_range=False),
     still('seeds_spilled', 'Spilled Seeds', 'seeds_spilled', visible=False, layer='floor'),
     obj('heap', 'Rubbish Heap', "A rubbish heap: bones, bottles, and a hand mirror face down.", *BOX(372, 196, 480, 268), [
-        I('look', [SF('saw_mirror'), SAY("Bones, bottles, a cracked plate. And a hand mirror, thrown away face down, with some force. Now who throws out a silver-backed mirror?")]), I('hand', SAY("More crack than mirror. I'd want one that's all in one piece. And a decent size.")), I('talk', SAY("You've seen better days. Then she broke you.")),
+        I('look', [SF('saw_mirror'), SAY("Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?")]), I('hand', SAY("More crack than mirror. I'd want one that's all in one piece. And a decent size.")), I('talk', SAY("You've seen better days. Then she broke you.")),
         I('use_item', SAY("I could pull the nails and have two halves of no use."), item='pliers')], walk_to=G(352, 236, 'right'), look_range=260),
     # ── her ──
     still('witch_walk', 'Mother Nettlebone', 'witch_walk_l', at=DOOR, visible=False, **SHE), still('witch_peer', 'Mother Nettlebone', 'witch_peer_l', at=(246, 232), visible=False, **SHE),
     who('witch_count', 'Mother Nettlebone', "The witch, sitting in the path, counting seeds.", COUNT_AT, 'witch_count_l', [
-        I('look', SAY("Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop. I nearly feel sorry for her. Nearly.")), I('hand', SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed.")), I('talk', counting),
+        I('look', SAY("Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop.")), I('hand', SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed.")), I('talk', counting),
         I('use_item', SAY("She'd have to look up. And there's no curse in it to send home yet."), item='skillet_bright'), I('use_item', BY(WITCH, "Put that filthy thing away, I'm counting. Four thousand and thirty."), item='skillet'), I('use_item', BY(WITCH, "MORE? You wicked, wicked boy!"), item='jar_seeds'), I('use_item', BY(WITCH, "Sand. I'll have a broom to that. After. Four thousand and fifty."), item='sand'), I('use_item', BY(WITCH, "That's MY catmint. Four thousand and seventy. I'll remember that."), item='catmint')],
         size=(100, 120), visible=False, sprite_kw={**SHE, 'sequence': [0, 1, 0, 0, 2, 3, 2, 0], 'frame_rate': 1.6}, walk_to=G(262, 240, 'left'), talk_range=170, look_range=False,
         fallbacks={'use_item': ["\"Not NOW,\" she says, and nudges a seed into line.", "She doesn't look up. She'll look up for one thing, and it isn't this.", "\"Six thousand and shoo,\" says the witch."]}),
@@ -132,7 +132,7 @@ garden = [
 ]
 garden_hints = [
     H("I ought to see what I'm dealing with. There's a lit window round to the right of that door.", nudge="Look before you knock. Look before you do anything, here."),
-    H("She'd have to come out, and stay out. Absalom, back in the churchyard, knows what keeps a witch busy.", [F('saw_witch'), NF('lore_seeds')], nudge="I need to know more about witches than \"don't\"."),
+    H("She'd have to come out, and stay out. There's an old fellow in the churchyard who might know what keeps a witch busy.", [F('saw_witch'), NF('lore_seeds')], nudge="I need to know more about witches than \"don't\"."),
     H("Seeds, spilled on the path, where she'll walk into them. And there's a cloud of them at the fair that'd go in a jar.", [F('lore_seeds'), NHAS('jar_seeds'), NF('seeds_down')], nudge="Every grain, before she can take another step. So: a great many grains."),
     H("Tip the jar of seeds out on the garden path.", [HAS('jar_seeds'), NF('seeds_down')], nudge="She'll come from the door to the bell. What's in between?"),
     H("The seeds are down. Now I'll ring the bell, and get behind that woodpile.", [F('seeds_down'), NF('witch_counting')], nudge="It's all laid out for her. She only needs calling."),

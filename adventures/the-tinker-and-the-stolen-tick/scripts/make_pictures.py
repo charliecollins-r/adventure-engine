@@ -35,6 +35,7 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     'jory_front_back': (f'{S}jory_front_back.png', [J], P, '21:9'),
     **{k: (f'{S}{k}.png', [J], P, '1:1') for k in ('jory_poses_a', 'jory_poses_b', 'jory_poses_c', 'jory_deaths_a')},
     'jory_deaths_b': (f'{S}jory_deaths_b.png', [J], P, '16:9'),
+    'troll_arm': (f'{S}troll_arm.png', [f'{S}troll.png'], P, '1:1'),
     **{k: (f'{S}{k}.png', [A], P, '16:9') for k in ('witch', 'troll', 'wolf', 'folk_a', 'folk_b', 'wonders')},
     'animals': (f'{S}animals.png', [A], P, '4:3'),
     'portraits': (f'{S}portraits.png', [A], P, '16:9'),

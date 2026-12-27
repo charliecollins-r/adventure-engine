@@ -24,24 +24,24 @@ goose_talk = DLG('"Well? I haven\'t all evening. Or rather, I have. It\'s the on
 green = [
     # ── far and painted ──
     obj('sky', 'Sunset', "The sun, sat on the edge of the world.", *BOX(0, 0, 84, 64), [
-        I('look', SAY("Half past the prettiest minute of the year, and it's been that minute since I woke up.")), I('hand', SAY("Out of reach. So's most things I'd like to polish.")), I('talk', SAY("Lovely work. You can put it down now."))], walk_to=False, look_range=False),
+        I('look', SAY("Red as a blacksmith's ears, and it hasn't budged since I woke up.")), I('hand', SAY("Out of reach. So's most things I'd like to polish.")), I('talk', SAY("Lovely work. You can put it down now."))], walk_to=False, look_range=False),
     obj('cottages', 'Cottages', "Thatched cottages behind the stalls.", *BOX(184, 60, 420, 94), [
-        I('look', SAY("Thatch, chimneys, and three lots of smoke standing over the roofs like washing.")), I('hand', SAY("Nobody's in. Everybody's out here, being statues.")), I('talk', SAY("Anyone home? No. Anyone anywhere?"))], walk_to=False, look_range=False),
+        I('look', SAY("Thatch and chimneys, and somewhere in there a supper that's neither hot nor cold.")), I('hand', SAY("Nobody's in. Everybody's out here, being statues.")), I('talk', SAY("Anyone home? No. Anyone anywhere?"))], walk_to=False, look_range=False),
     obj('bunting', 'Bunting', "Red and white flags on a string.", *BOX(144, 44, 298, 72), [
-        I('look', SAY("Every flag's caught mid-flap. You could hang a hat on that breeze.")), I('hand', SAY("Stiff as toast. It's not the cloth, it's the evening.")), I('talk', SAY("Very festive. At ease."))], walk_to=False, look_range=False),
+        I('look', SAY("Every flag's caught mid-flap. You could hang a hat on that breeze.")), I('hand', SAY("Stiff as toast. I could snap one off and butter it.")), I('talk', SAY("Very festive. At ease."))], walk_to=False, look_range=False),
     obj('oak', 'Oak Leaves', "The old oak's branches.", *BOX(316, 0, 480, 60), [
         I('look', SAY("Not a leaf moving. I've known paintings with more wind in them.")), I('hand', SAY("Too high. And I'm on good terms with that tree.")), I('talk', SAY("Rustle if you can hear me. ...Fair enough."))], walk_to=False, look_range=False),
     obj('tower_wall', 'Clock Tower', "The tower of the Great Clock, honey stone from top to toe.", *BOX(78, 0, 158, 184), [
         I('look', SAY("The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.")), I('hand', SAY("Good stone. Warm, too, on the sunny side. It's going to be warm a while.")), I('talk', SAY("It usually has more to say for itself."))], walk_to=G(112, 194, 'up'), look_range=False),
     obj('clock_face', 'Clock Face', "The Great Clock: one minute to seven.", *BOX(86, 12, 139, 65), [
-        I('look', SAY("One minute to seven. I've had two naps' worth of evening since then, and it's still one minute to seven. The clock's stopped, and it's taken everybody with it.")),
+        I('look', SAY("One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it.")),
         I('hand', SAY("It's forty feet up. If it wants mending, it'll want mending from the inside.")), I('talk', SAY("Go on. One more minute. You were so close."))], walk_to=G(112, 194, 'up'), look_range=False),
     obj('little_door', 'Little Door', "A tiny shut door under the clock face.", *BOX(103, 70, 125, 97), [
         I('look', SAY("A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours.")), I('hand', SAY("Not without a ladder and a cuckoo.")), I('talk', SAY("Vacancy, by the look of it."))], walk_to=G(112, 194, 'up'), look_range=False),
     # ── ways out ──
     way_out('to_church', 'Lych-Gate', "The lych-gate, and the churchyard past it. Quiet at the best of times. This isn't one.", (24, 70, 74, 196), (56, 196, 'left'), [(56, 196), (46, 190), (38, 186)], 'church', (428, 204), arrow='left', talk="After you. No? After me, then."),
-    way_out('to_tower', 'Tower Door', "The tower door's ajar. Clocks I know about. Kettles, mostly, but it's all the same idea: something goes round, and somebody's grateful.", (98, 108, 131, 188), (114, 194, 'up'), [(114, 194), (114, 186)], 'tower', (62, 216), arrow='up', talk="Hello the tower! Tinker! ...It's got a good echo, for something that's stopped."),
-    way_out('to_cross', 'East Road', "The east road, off to the Wending Wood and whatever's in it. The green smoke's that way.", (446, 128, 480, 226), (438, 224, 'right'), [(438, 224), (462, 219), (500, 216)], 'cross', (36, 192), arrow='right', seconds=1.0,
+    way_out('to_tower', 'Tower Door', "The tower door's ajar. I've mended a clock or two. It was mostly kettles, but there was a clock.", (98, 108, 131, 188), (114, 194, 'up'), [(114, 194), (114, 186)], 'tower', (62, 216), arrow='up', talk="Hello the tower! Tinker! ...It's got a good echo, for something that's stopped."),
+    way_out('to_cross', 'East Road', "The east road, off to the Wending Wood and whatever's in it.", (446, 128, 480, 226), (438, 224, 'right'), [(438, 224), (462, 219), (500, 216)], 'cross', (36, 192), arrow='right', seconds=1.0,
             shut=[I(v, [SF('road_warned'), SAY("The clock first. That's the one thing here I might mend, and I'd sooner know what I'm walking into.")], [NF('met_tock'), NF('road_warned')]) for v in ('move', 'hand')]),
     # ── the stalls ──
     person('ciderwife', 'Cider-Wife', "The cider-wife, mid-pour.", (184, 157), 0, [
@@ -57,34 +57,34 @@ green = [
         I('hand', SAY("One twist of cloves is plenty. I've only the one mouth."), [HAS('cloves')]),
         I('hand', SAY("He's cured. Leave some for the paying toothaches."), [F('troll_numb')]),
         I('hand', [TAKE('lift', 'right', ADD('cloves'), SF('took_cider'), SCORE('cloves', 1), seconds=1.0, sound='paper', then=[FACE_US, SAY("A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.")])]),
-        I('talk', SAY("It smells better company than most."))], size=(44, 40), walk_to=G(188, 196, 'right')),
+        I('talk', SAY("I'll come back for you when there's a pudding."))], size=(44, 40), walk_to=G(188, 196, 'right')),
     person('chandler', 'Chandler', "The candle-maker, squinting at a wick.", (264, 157), 0, [
-        I('look', SAY("She's looking at that wick as if it owes her money. I think it's about to lose the argument.")),
+        I('look', SAY("She's looking at that wick as if it owes her money.")),
         I('hand', SAY("I'd not touch her work. She's got the eye of a woman who counts her candles.")),
         *sorry('wax', "Nice candle. Take your time.", "Sorry about the wax, missus. It was only a thumb's worth. All right, a big thumb.", "Still sorry. Still keeping it."),
-        I('use_item', SAY("It's her wax. That's a woman who knows her own wax."), item='wax')], (44, 128), (256, 196, 'up')),
+        I('use_item', SAY("It's her wax. She'd know it anywhere."), item='wax')], (44, 128), (256, 196, 'up')),
     who('wax_slab', 'Beeswax', "A slab of yellow beeswax on the chandler's counter.", (282, 158), 'wax_slab', [
         I('look', SAY("Good soft beeswax. You can stop a leak with it, or a squeak, or a draught.")),
         I('hand', SAY("I've a lump already. More's greedy, and she'd notice."), [HAS('wax')]),
         I('hand', [TAKE('lift', 'right', ADD('wax'), SF('took_wax'), seconds=1.0, sound='squish', then=[FACE_US, SAY("I pinch a lump off the end. There's always something wants stopping up.")])]),
         I('talk', SAY("Buzz. No? It was worth a try."))], size=(40, 36), walk_to=G(262, 196, 'right')),
     person('jamseller', 'Jam-Seller', "The jam-seller, reaching for a jar.", (348, 157), 0, [
-        I('look', SAY("He's reaching for the empty jar, and he's an inch off it. He's been an inch off it for some time."), [NF('took_jam')]),
+        I('look', SAY("He's reaching for the empty jar, and he's an inch off it."), [NF('took_jam')]),
         I('look', SAY("Still reaching. There's nothing there now but the inch.")),
         I('hand', SAY("A firm handshake, and all of it mine.")),
         *sorry('jam', "Do you do a plum? You think about it.", "Sorry about the jar, sir. You weren't quick enough, and I'm not proud of it.", "You'll have it back washed. That's more than most folk do."),
         ], (60, 128), (330, 198, 'up')),
     who('jar_stall', 'Empty Jam Jar', "An empty jam jar with a cork lid.", (328.5, 158), 'jar_stall', [
         I('look', SAY("An empty jar with a good tight cork. Washed, too. You'd keep anything in that.")),
-        I('hand', [TAKE('lift', 'right', HIDE('jar_stall'), ADD('jar'), SF('took_jam'), seconds=1.0, sound='glass', then=[FACE_US, SAY("Glass, with a lid. A tinker's never sorry to have a jar. He's sorry later, usually, about where he got it.")])]),
+        I('hand', [TAKE('lift', 'right', HIDE('jar_stall'), ADD('jar'), SF('took_jam'), seconds=1.0, sound='glass', then=[FACE_US, SAY("Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.")])]),
         I('talk', SAY("Empty. We've that in common till breakfast."))], size=(26, 34), sprite_kw={'hit_min': 30}, walk_to=G(300, 196, 'right')),
     # ── the people on the grass ──
     person('mayor', 'Mayor', "The mayor on a crate, one finger up.", (84, 212), 0, [
-        I('look', SAY("\"And in con-,\" by the shape of his mouth. He's been about to finish for some time now. It's the best speech he's ever given.")),
+        I('look', SAY("\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given.")),
         I('hand', SAY("I straighten his chain. He'd want to look his best for the end of the sentence.")),
-        I('talk', SAY("In conclusion? ...In your own time, your honour."))], (70, 230), (132, 214, 'left')),
+        I('talk', SAY("In conclusion? In your own time, your worship."))], (70, 230), (132, 214, 'left')),
     person('farmer', 'Farmer', "A farmer about to clap.", (58, 250), 0, [
-        I('look', SAY("Clapping, very nearly. His hands are an inch apart. It's the most anybody's ever looked forward to the end of a speech.")),
+        I('look', SAY("Clapping, very nearly. His hands are an inch apart.")),
         I('hand', SAY("I could push them together. It'd be cheating.")), I('talk', SAY("Hold that thought."))], (60, 230), (108, 250, 'left'), sheet_='farmer'),
     person('farmwife', "Farmer's Wife", "A farmer's wife about to clap.", (28, 254), 0, [
         I('look', SAY("She's clapping so he'll stop. You can tell by the elbows.")), I('hand', SAY("Mustn't. That's a clip round the ear, at seven sharp.")), I('talk', SAY("He'll be done in a minute. That's the trouble."))], (60, 226), (108, 252, 'left')),
@@ -97,7 +97,7 @@ green = [
         I('use_item', SAY("I've only just borrowed it. Let me get some use out of it first."), item='ball')], (76, 232), (280, 248, 'left')),
     still('ring', 'Juggling Balls', 'balls_ring', layer='front'),
     obj('ring_box', 'Juggling Balls', "A ring of red balls, stopped in the air.", *BOX(212, 112, 264, 150), [
-        I('look', SAY("Five red balls in a ring, hanging there like fruit. The low one's in reach."), [SHOWN('low_ball')]), I('look', SAY("Five red balls, hanging there like fruit. And a gap like a missing tooth.")),
+        I('look', SAY("Five red balls in a ring, hanging there like fruit. And a sixth, lower down, in reach."), [SHOWN('low_ball')]), I('look', SAY("Five red balls, hanging there like fruit. And a gap like a missing tooth.")),
         I('hand', SAY("Those are too high. It's only the low one I could reach."), [SHOWN('low_ball')]), I('hand', SAY("Too high, the rest of them. I've had my one.")), I('talk', SAY("Nobody move. Well done.")),
         I('use_item', [POSE(STEP('pluck', 0.4), STEP('pluck', 0.8, REM('ball'), SHOW('low_ball'), SF('ball_returned'), sound='pluck'), facing='left', then=[FACE_US, SAY("There. Just where I found you. Nobody saw a thing.")])], [F('wolf_fetched')], item='ball'),
         I('use_item', SAY("I've only just borrowed it. Let me get some use out of it first."), item='ball')], walk_to=PLUCK, look_range=False),
@@ -111,19 +111,19 @@ green = [
         I('hand', SAY("I'd not joggle her. She's telling the time.")),
         *sorry('seeds', "What's it say? One o'clock? Two?", "Sorry, sweetheart. I've borrowed your o'clock. There's plenty more hanging.", "It's for a good cause. It's for a horrible old woman, but it's a good cause."),
         ], (44, 150), (286, 250, 'up')),
-    who('seed_clock', 'Dandelion Seeds', "Hundreds of dandelion seeds, hanging in the light.", (365, 234), 'seed_clock', [
-        I('look', SAY("Hundreds of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time.")),
+    who('seed_clock', 'Dandelion Seeds', "Thousands of dandelion seeds, hanging in the light.", (365, 234), 'seed_clock', [
+        I('look', SAY("Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time.")),
         I('hand', SAY("They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.")),
         I('talk', SAY("Hush. She's counting on you.")),
-        I('use_item', [POSE(STEP('scatter', 0.5), STEP('scatter', 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'), facing='left', then=[FACE_US, SAY("One jar of o'clock, corked. There must be a thousand in there, and I've hardly dented it.")]), SCORE('seeds', 2)], [F('lore_seeds')], item='jar'),
+        I('use_item', [POSE(STEP('scatter', 0.5), STEP('scatter', 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'), facing='left', then=[FACE_US, SAY("One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.")]), SCORE('seeds', 2)], [F('lore_seeds')], item='jar'),
         I('use_item', [POSE(STEP('scatter', 0.5), STEP('scatter', 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'), facing='left', then=[FACE_US, SAY("A jar full of dandelion seed. No earthly use to me. Pretty, though.")]), SCORE('seeds', 2)], item='jar'),
-        I('use_item', SAY("It's packed to the cork already."), item='jar_seeds')], size=(180, 120), walk_to=G(392, 232, 'left'), look_range=False, layer='front'),
+        I('use_item', SAY("It's packed to the cork already."), item='jar_seeds')], size=(180, 120), walk_to=G(396, 238, 'left'), look_range=False, layer='front'),
     # ── the living ──
-    who('goose', 'Prize Goose', "A big white goose with a red rosette, tied to a barrel.", (174, 210), 'goose', [
-        I('look', SAY("A goose the size of a bolster, first prize on her chest, tied to a barrel by a bit of ribbon. She's looking at me as if I did it.")),
+    who('goose', 'Prize Goose', "A big white goose with a red rosette, tied to the cider stall.", (174, 210), 'goose', [
+        I('look', SAY("A goose the size of a bolster, first prize on her chest, tied to the cider stall with a ribbon. She's looking at me as if I did it.")),
         I('hand', [SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."), PLAY_ANIM('goose', [1, 0, 1, 0], 4)]),
         I('talk', ADVANCE('goose', [SF('met_goose'), TALK(BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."), SAY("You can talk."), BY(GOOSE, "I can always talk. It's generally the listening that lets people down."))],
-                  BY(GOOSE, "First prize, nine years running, and they tie me to a barrel like a common duck. A ribbon, boy. You've snips in your apron."))),
+                  BY(GOOSE, "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy."))),
         I('use_item', [POSE(STEP('snip', 0.6), STEP('snip', 0.7, HIDE('goose'), SHOW('goose_free'), HIDE('ribbon'), SF('goose_free'), SF('heard_wolf'), SCORE('goose', 2), sound='snip'), facing='left', then=[
             TALK(BY(GOOSE, "At last. I shall tell you something for that, as you seem the sort who needs telling."), BY(GOOSE, "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat."))])], item='snips'),
         ], size=(80, 110), sprite_kw={'speaker': GOOSE, 'filter': 'brightness(0.9)', 'talk': talk_sheet('goose'), 'sequence': [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1], 'frame_rate': 2}, walk_to=G(214, 214, 'left'), talk_range=150, shadow=SHADOW(48),
@@ -134,14 +134,14 @@ green = [
         I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips')],
         size=(80, 110), visible=False, sprite_kw={'speaker': GOOSE, 'filter': 'brightness(0.9)', 'talk': talk_sheet('goose_free'), 'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1], 'frame_rate': 2}, walk_to=G(214, 214, 'left'), talk_range=150, shadow=SHADOW(48),
         fallbacks={'use_item': [{'text': "\"No,\" says her whole neck.", 'react': {'frames': [1, 0, 1], 'fps': 4}}, "She's a goose of independent means now. She wants for nothing.", "She looks at it, and then at me, and then at it. I put it away."]}),
-    obj('ribbon', 'Ribbon', "The ribbon that ties the goose to the barrel.", *BOX(160, 172, 172, 192), [
-        I('look', SAY("Red satin, tied to a barrel in a double bow. Whoever did that had been pecked and was hurrying.")), I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")), I('talk', SAY("You're no conversationalist.")),
+    obj('ribbon', 'Ribbon', "The ribbon that ties the goose to the cider stall.", *BOX(160, 172, 172, 192), [
+        I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")), I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")), I('talk', SAY("Hold still. No, you're very good at it.")),
         I('use_item', SAY("From the goose's end. If I snip it here she'll wear the rest of it, and I'll hear about it."), item='snips')],
         line={'from': list(G(165, 176)), 'to': list(G(168, 190)), 'sag': 8, 'width': 2, 'color': [200, 40, 60], 'outline': [60, 16, 36]}, walk_to=G(214, 214, 'left')),
-    who('donkey', 'Parsnip', "Parsnip, my donkey.", (416, 244), 'donkey', [
+    who('donkey', 'Parsnip', "Parsnip, my donkey.", (450, 262), 'donkey', [
         I('look', SAY("Parsnip. She pulls the cart, when she agrees with where it's going. She's not stopped. She's a donkey; it's hard to be sure.")),
         I('hand', [SAY("I scratch her behind the bent ear. All present, all correct, all chewing."), PLAY_ANIM('donkey', [0, 1, 2, 1, 0], 3), *SFX('donkey')]),
-        I('talk', [SAY("Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She looks at me, and has some more hay."), PLAY_ANIM('donkey', [0, 1, 2, 1, 2], 3)])],
+        I('talk', [SAY("Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass."), PLAY_ANIM('donkey', [0, 1, 2, 1, 2], 3)])],
         size=(120, 160), sprite_kw={'sequence': [0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 1], 'frame_rate': 1.6}, walk_to=G(366, 246, 'right'), shadow=SHADOW(80),
         fallbacks={'use_item': ["She sniffs it. It isn't hay. The matter is closed.", {'text': "She'd eat it, and then we'd both be sorry.", 'react': {'frames': [1, 2, 1], 'fps': 3}}, "Donkeys never lend and never borrow. It's why they've so few worries."]}),
     obj('cart', "Tinker's Cart", "My cart: pots, pans, and everything I own.", *BOX(354, 98, 456, 214), [

@@ -16,20 +16,20 @@ LORE = DLG('"Ask, dear boy, ask. I\'ve all the time in the world, and so, just n
 
 STONE_AT = SPOT('scrub', 226, 160, 'right', floor_y=212)
 church = [
-    way_out('church_out', 'Lych-Gate', "Back through the lych-gate to the green.", (400, 66, 472, 200), (430, 200, 'right'), [(430, 200), (438, 190), (440, 182)], 'green', (64, 200), arrow='right', talk="It's a gate. It's heard every kind of goodbye."),
+    way_out('church_out', 'Lych-Gate', "Back through the lych-gate to the green.", (400, 66, 472, 200), (430, 200, 'right'), [(430, 200), (438, 190), (440, 182)], 'green', (64, 200), arrow='right', talk="That hinge wants oil. I'll do it on the way back."),
     obj('church_wall', 'Church', "The little grey church, its window lit by the last of the sun.", *BOX(134, 36, 392, 142), [
-        I('look', SAY("Smaller than the tavern, and older. There's a bat stopped halfway out of the porch, thinking about it.")), I('hand', SAY("Shut up for Midsummer. Everyone's at the fair, being good somewhere else.")), I('talk', SAY("I'll keep it down."))], walk_to=G(300, 214, 'up'), look_range=False),
+        I('look', SAY("Smaller than the tavern, and older. The tavern's had more spent on the roof.")), I('hand', SAY("Shut up for Midsummer. Everyone's at the fair, being good somewhere else.")), I('talk', SAY("I'll keep it down."))], walk_to=G(300, 214, 'up'), look_range=False),
     obj('yew', 'Yew Tree', "A yew as old as the kingdom.", *BOX(0, 0, 130, 176), [
-        I('look', SAY("They say yews were here before the church, and they've never been sure about it.")), I('hand', SAY("Poison, every bit, bar the red round the berry. I don't care for those odds.")), I('talk', [SAY("It creaks. It's the first thing out here that's sounded its age."), *SFX('tree_creak')])], walk_to=G(140, 220, 'left'), look_range=False),
+        I('look', SAY("They say the yew was here first, and the church had to ask.")), I('hand', SAY("Poison, every bit, bar the red round the berry. I don't care for those odds.")), I('talk', [SAY("It creaks. It's the first thing out here that's sounded its age."), *SFX('tree_creak')])], walk_to=G(140, 220, 'left'), look_range=False),
     obj('foxgloves', 'Foxgloves', "Tall purple foxgloves.", *BOX(6, 156, 78, 250), [
-        I('look', SAY("Foxgloves. You'll notice no fox ever wears them.")), I('hand', SAY("Pretty, and bad for the heart. I've known people like that.")), I('talk', SAY("Ding, ding, ding. No?"))], walk_to=G(150, 226, 'left')),
+        I('look', SAY("Foxgloves. You'll notice no fox ever wears them.")), I('hand', SAY("Pretty, and poison. Gran made me wash my hands for looking.")), I('talk', SAY("Ding, ding, ding. No?"))], walk_to=G(150, 226, 'left')),
     obj('old_stones', 'Leaning Stones', "Old gravestones, leaning.", *BOX(316, 136, 344, 178), [
-        I('look', SAY("\"Gone Before.\" Before what, it doesn't say. Before tonight, anyway. Lucky.")), I('hand', SAY("Leave them lean. They've been standing a long time.")), I('talk', SAY("Don't get up."))], walk_to=G(330, 212, 'up')),
+        I('look', SAY("\"Gone Before.\" Before what, it doesn't say. Before tonight, anyway. Lucky.")), I('hand', SAY("Leave them lean. They've been standing a long time.")), I('talk', SAY("Mind how you go."))], walk_to=G(330, 212, 'up')),
     obj('old_stone2', 'Leaning Stone', "An old stone, worn smooth.", *BOX(138, 138, 168, 178), [
-        I('look', SAY("Worn quite smooth. Whoever it was, they've been forgotten very thoroughly and very gently.")), I('hand', SAY("Cold on this side, warm on that.")), I('talk', SAY("Evening."))], walk_to=G(172, 218, 'up')),
+        I('look', SAY("Worn quite smooth. I can make out a B, or it might be a bird.")), I('hand', SAY("Cold on this side, warm on that.")), I('talk', SAY("Evening."))], walk_to=G(172, 218, 'up')),
     still('stone_half', 'Half-Scrubbed Stone', 'stone_half', visible=False, layer='floor'), still('stone_clean', 'Clean Stone', 'stone_clean', visible=False, layer='floor'),
     obj('stone', 'Mossy Headstone', "A headstone, grown over with a hundred years of moss.", *BOX(218, 118, 272, 200), [
-        I('look', SAY("\"Absalom Quill, Sexton. He Rang True.\" You could shave in it now."), [F('stone_read')]), I('look', SAY("Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.")),
+        I('look', SAY("\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q."), [F('stone_read')]), I('look', SAY("Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.")),
         I('hand', SAY("Clean as a plate. I do good work, when it's outdoors."), [F('stone_read')]), I('hand', [POSE(STEP('scrub', 1.1), facing='right', then=[FACE_US, SAY("My fingers won't shift that. It's grown in. I'd want something gritty.")]), SF('tried_stone')]),
         I('talk', SAY("Who are you, then? Somebody was.")),
         I('use_item', SAY("It's as clean as it's going to get. I'd be into the granite."), [F('stone_read')], item='sand'), I('use_item', [SCORE('stone', 3), READ], item='sand'),
@@ -44,12 +44,12 @@ church = [
     who('ghost', 'Absalom Quill', "Absalom Quill, sexton, delighted.", (300, 196), 'ghost_kind', [
         I('look', SAY("Absalom Quill. He's gone a better colour, for no colour at all.")), I('hand', SAY("We shake hands, near enough. It's like shaking hands with a cellar.")),
         I('talk', LORE),
-        I('use_item', BY(GHOST, "Dandelion! A thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest."), item='jar_seeds'), I('use_item', BY(GHOST, "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before."), item='skillet_bright'),
+        I('use_item', BY(GHOST, "Dandelion! Ten thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest."), item='jar_seeds'), I('use_item', BY(GHOST, "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before."), item='skillet_bright'),
         I('use_item', BY(GHOST, "Catmint. That's him seen to, then."), item='catmint'), I('use_item', BY(GHOST, "You've a pan there my mother could have seen her face in, once. You want to look after that."), item='skillet'), I('use_item', BY(GHOST, "Is that him? Listen to him go! We used to set the bells by that boy."), item='jar_tick')],
         size=(80, 200), visible=False, sprite_kw={'speaker': GHOST, 'talk': talk_sheet('ghost_kind'), 'filter': 'opacity(0.86)'}, walk_to=G(348, 220, 'left'), talk_range=False, look_range=False,
         fallbacks={'use_item': ["He admires it, thoroughly, from both sides at once.", "\"Splendid,\" he says. \"What is it?\"", "He'd love to take it. His hand has other ideas."]}),
     still('ghost_joy', 'Absalom Quill', 'ghost_joy', at=(300, 196), visible=False, speaker=GHOST, filter='opacity(0.86)'),
-    *creature('church_crow', 'Crow', "A crow on the wall.", G(192, 144), "A crow on the churchyard wall. They're not allowed in, and they're not allowed far.", "It goes off over the corn, in no hurry, with a remark.", [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes."), *SFX('crow')],
+    *creature('church_crow', 'Crow', "A crow on the wall.", G(192, 144), "A crow on the churchyard wall, like a nephew waiting for the will.", "It goes off over the corn, in no hurry, with a remark.", [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes."), *SFX('crow')],
               sheet('sprites/crow.png', root=SCN, pass_through=False, hit_min=36), stateless=True, flee=([G(120, 100), G(-20, 60)], 1.8, 'right'), size=(30, 30)),
     *creature('church_hedgehog', 'Hedgehog', "A hedgehog under the yew.", G(116, 204), "A hedgehog, snuffling through the needles. It's the only bed out here with somebody getting out of it.", "It rolls up. I respect that. I've had mornings.", "Good hunting.",
               sheet('sprites/hedgehog.png', root=SCN, pass_through=False, hit_min=34), stateless=True, enter=([G(60, 200)], 4.0, 'right'), flee=([G(84, 200), G(40, 196)], 3.0, 'left'), size=(26, 22)),

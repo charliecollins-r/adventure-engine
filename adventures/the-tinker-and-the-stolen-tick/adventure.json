@@ -55,7 +55,7 @@
   },
   "setting": {
     "initial_view": "green",
-    "ambient_text": "Brindlemarch, one minute to seven. It has been one minute to seven for some time.",
+    "ambient_text": "Brindlemarch, one minute to seven. Still.",
     "pixel_art": {
       "width": 480,
       "height": 270
@@ -89,7 +89,7 @@
         "There's nowhere to go, that way."
       ],
       "use_item": [
-        "No. That's not mending, that's fiddling.",
+        "No. I'd only be fiddling.",
         "Those two have nothing to say to each other.",
         "Gran used to say: if it doesn't fit, it isn't yours."
       ],
@@ -155,7 +155,7 @@
             "when": [
               {
                 "type": "flag_not",
-                "flag": "asked_tock",
+                "flag": "met_tock",
                 "value": "true"
               }
             ],
@@ -498,7 +498,7 @@
             "pause": 0.2
           },
           {
-            "text": "And everything that knew what time it was stopped.",
+            "text": "And everything that kept the hours stopped.",
             "pause": 0.7
           }
         ],
@@ -513,16 +513,16 @@
         "music_volume": 0.4,
         "camera": {
           "from": {
-            "zoom": 1.22,
-            "x": 80,
-            "y": 40
+            "zoom": 1.55,
+            "x": -168,
+            "y": 90
           },
           "to": {
             "zoom": 1.0,
             "x": 0,
             "y": 0
           },
-          "seconds": 6.4
+          "seconds": 6.6
         },
         "sprites": [
           {
@@ -676,7 +676,7 @@
             "columns": 3,
             "frame_rate": 1.6,
             "scale": 2.0,
-            "at": [832, 651],
+            "at": [900, 699],
             "fade": 0,
             "frames": [
               0,
@@ -764,7 +764,7 @@
               0
             ],
             "scale": 2.0,
-            "at": [272, 683],
+            "at": [264, 635],
             "fade": 0
           }
         ],
@@ -1085,7 +1085,7 @@
               "columns": 3,
               "frame_rate": 2,
               "scale": 2.0,
-              "at": [832, 651],
+              "at": [900, 699],
               "fade": 0,
               "frames": [
                 0,
@@ -1253,7 +1253,7 @@
           ],
           "lines": [
             {
-              "text": "\"...-CLUSION!\"",
+              "text": "\"...clusion!\"",
               "pause": 1.9
             }
           ],
@@ -1602,7 +1602,7 @@
               "columns": 3,
               "frame_rate": 2,
               "scale": 2.0,
-              "at": [832, 651],
+              "at": [900, 699],
               "fade": 0,
               "frames": [
                 0,
@@ -1770,7 +1770,7 @@
           ],
           "lines": [
             {
-              "text": "\"...-CLUSION!\"",
+              "text": "\"...clusion!\"",
               "pause": 1.9
             }
           ],
@@ -1920,11 +1920,6 @@
           {
             "type": "add_item",
             "item": "skillet"
-          },
-          {
-            "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
           },
           {
             "type": "set_flag",
@@ -2112,11 +2107,6 @@
           {
             "type": "add_item",
             "item": "snips"
-          },
-          {
-            "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
           },
           {
             "type": "set_flag",
@@ -2460,11 +2450,6 @@
           {
             "type": "add_item",
             "item": "snips"
-          },
-          {
-            "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
           },
           {
             "type": "set_flag",
@@ -2884,11 +2869,6 @@
           },
           {
             "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "ball_taken",
             "value": "true"
           },
@@ -3059,11 +3039,6 @@
           {
             "type": "add_item",
             "item": "snips"
-          },
-          {
-            "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
           },
           {
             "type": "set_flag",
@@ -3390,11 +3365,6 @@
           {
             "type": "add_item",
             "item": "snips"
-          },
-          {
-            "type": "set_flag",
-            "flag": "asked_tock",
-            "value": "true"
           },
           {
             "type": "set_flag",
@@ -3823,8 +3793,8 @@
         "green_sparrow2"
       ],
       "character": {
-        "x": 272,
-        "y": 683,
+        "x": 264,
+        "y": 635,
         "facing": "right",
         "sprite_set": "idle"
       },
@@ -4087,7 +4057,7 @@
           "nudge": "It's a clock with a face in it. Two, if you count the big one."
         },
         {
-          "text": "Up the ladder for the key, or out along the east road for the Tick. Either way, the goose has been to more places than I have.",
+          "text": "Up the ladder for the key, or out along the east road for the Tick. The goose might know what's out there.",
           "when": [
             {
               "type": "flag_is",
@@ -4117,7 +4087,7 @@
           "nudge": "Gold. Who do I know with gold in their mouth?"
         },
         {
-          "text": "Up the ladder with the tooth. Glint wants gold, and I've got gold.",
+          "text": "Up the ladder with the tooth. Whoever took that key likes things that shine.",
           "when": [
             {
               "type": "has_item",
@@ -4584,11 +4554,11 @@
       },
       "hints": [
         {
-          "text": "That wolf's sat on the only road I want. I'd better find out what moves him.",
+          "text": "That wolf's watching the only road I want. I'd better find out what moves him.",
           "nudge": "He'd like me to take the shortcut. That's the best reason I've heard not to."
         },
         {
-          "text": "The goose on the green knows something about this wolf. She said so with her whole neck.",
+          "text": "That goose on the green has an opinion about everybody. She might have one about this wolf.",
           "when": [
             {
               "type": "flag_is",
@@ -4830,7 +4800,7 @@
           "nudge": "There's something on that beach I'd be glad of later."
         },
         {
-          "text": "Glint wanted gold, and I've a gold tooth. Back to the bell loft. The fen's over the bridge, when I've been to see Absalom about witches.",
+          "text": "A gold tooth. There's a thief up in the bell loft who likes things that shine. And I should ask in the churchyard about witches.",
           "when": [
             {
               "type": "flag_is",
@@ -5035,7 +5005,7 @@
           "nudge": "Look before you knock. Look before you do anything, here."
         },
         {
-          "text": "She'd have to come out, and stay out. Absalom, back in the churchyard, knows what keeps a witch busy.",
+          "text": "She'd have to come out, and stay out. There's an old fellow in the churchyard who might know what keeps a witch busy.",
           "when": [
             {
               "type": "flag_is",
@@ -5726,7 +5696,7 @@
     {
       "id": "jar",
       "name": "Empty Jam Jar",
-      "description": "Glass, with a good tight lid.",
+      "description": "Glass, with a good tight cork for a lid.",
       "icon": "key",
       "icon_file": "items/jar.png",
       "examine": [
@@ -5750,7 +5720,7 @@
     {
       "id": "jar_seeds",
       "name": "Jar of Dandelion Clock",
-      "description": "A thousand seeds, corked.",
+      "description": "Ten thousand seeds, corked.",
       "icon": "key",
       "icon_file": "items/jar_seeds.png",
       "examine": [
@@ -5882,7 +5852,7 @@
           "then": [
             {
               "type": "message",
-              "text": "One gold tooth, as long as my thumb, and still a bit warm. That's a week's mending, that is. Or a very good bribe."
+              "text": "One gold tooth, as long as my thumb, and still a bit warm. That's a week's mending. Or a very good bribe."
             }
           ]
         }
@@ -6130,7 +6100,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Half past the prettiest minute of the year, and it's been that minute since I woke up."
+              "text": "Red as a blacksmith's ears, and it hasn't budged since I woke up."
             }
           ]
         },
@@ -6183,7 +6153,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Thatch, chimneys, and three lots of smoke standing over the roofs like washing."
+              "text": "Thatch and chimneys, and somewhere in there a supper that's neither hot nor cold."
             }
           ]
         },
@@ -6246,7 +6216,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Stiff as toast. It's not the cloth, it's the evening."
+              "text": "Stiff as toast. I could snap one off and butter it."
             }
           ]
         },
@@ -6399,7 +6369,7 @@
           "then": [
             {
               "type": "message",
-              "text": "One minute to seven. I've had two naps' worth of evening since then, and it's still one minute to seven. The clock's stopped, and it's taken everybody with it."
+              "text": "One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it."
             }
           ]
         },
@@ -6595,7 +6565,7 @@
     {
       "id": "to_tower",
       "name": "Tower Door",
-      "description": "The tower door's ajar. Clocks I know about. Kettles, mostly, but it's all the same idea: something goes round, and somebody's grateful.",
+      "description": "The tower door's ajar. I've mended a clock or two. It was mostly kettles, but there was a clock.",
       "position": {
         "x": 196,
         "y": 288
@@ -6617,7 +6587,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The tower door's ajar. Clocks I know about. Kettles, mostly, but it's all the same idea: something goes round, and somebody's grateful."
+              "text": "The tower door's ajar. I've mended a clock or two. It was mostly kettles, but there was a clock."
             }
           ]
         },
@@ -6697,7 +6667,7 @@
     {
       "id": "to_cross",
       "name": "East Road",
-      "description": "The east road, off to the Wending Wood and whatever's in it. The green smoke's that way.",
+      "description": "The east road, off to the Wending Wood and whatever's in it.",
       "position": {
         "x": 892,
         "y": 341
@@ -6771,7 +6741,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The east road, off to the Wending Wood and whatever's in it. The green smoke's that way."
+              "text": "The east road, off to the Wending Wood and whatever's in it."
             }
           ]
         },
@@ -7155,7 +7125,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It smells better company than most."
+              "text": "I'll come back for you when there's a pudding."
             }
           ]
         }
@@ -7201,7 +7171,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's looking at that wick as if it owes her money. I think it's about to lose the argument."
+              "text": "She's looking at that wick as if it owes her money."
             }
           ]
         },
@@ -7274,7 +7244,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's her wax. That's a woman who knows her own wax."
+              "text": "It's her wax. She'd know it anywhere."
             }
           ]
         }
@@ -7446,7 +7416,7 @@
           "then": [
             {
               "type": "message",
-              "text": "He's reaching for the empty jar, and he's an inch off it. He's been an inch off it for some time."
+              "text": "He's reaching for the empty jar, and he's an inch off it."
             }
           ]
         },
@@ -7616,7 +7586,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "Glass, with a lid. A tinker's never sorry to have a jar. He's sorry later, usually, about where he got it."
+                  "text": "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
                 }
               ]
             }
@@ -7675,7 +7645,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"And in con-,\" by the shape of his mouth. He's been about to finish for some time now. It's the best speech he's ever given."
+              "text": "\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given."
             }
           ]
         },
@@ -7695,7 +7665,7 @@
           "then": [
             {
               "type": "message",
-              "text": "In conclusion? ...In your own time, your honour."
+              "text": "In conclusion? In your own time, your worship."
             }
           ]
         }
@@ -7748,7 +7718,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Clapping, very nearly. His hands are an inch apart. It's the most anybody's ever looked forward to the end of a speech."
+              "text": "Clapping, very nearly. His hands are an inch apart."
             }
           ]
         },
@@ -8113,7 +8083,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Five red balls in a ring, hanging there like fruit. The low one's in reach."
+              "text": "Five red balls in a ring, hanging there like fruit. And a sixth, lower down, in reach."
             }
           ]
         },
@@ -8508,7 +8478,7 @@
     {
       "id": "seed_clock",
       "name": "Dandelion Seeds",
-      "description": "Hundreds of dandelion seeds, hanging in the light.",
+      "description": "Thousands of dandelion seeds, hanging in the light.",
       "position": {
         "x": 730,
         "y": 624
@@ -8530,7 +8500,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Hundreds of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time."
+              "text": "Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time."
             }
           ]
         },
@@ -8598,7 +8568,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "One jar of o'clock, corked. There must be a thousand in there, and I've hardly dented it."
+                  "text": "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it."
                 }
               ]
             },
@@ -8671,8 +8641,8 @@
         }
       ],
       "walk_to": {
-        "x": 784,
-        "y": 619,
+        "x": 792,
+        "y": 635,
         "facing": "left"
       },
       "sprite": {
@@ -8700,7 +8670,7 @@
     {
       "id": "goose",
       "name": "Prize Goose",
-      "description": "A big white goose with a red rosette, tied to a barrel.",
+      "description": "A big white goose with a red rosette, tied to the cider stall.",
       "position": {
         "x": 348,
         "y": 560
@@ -8722,7 +8692,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A goose the size of a bolster, first prize on her chest, tied to a barrel by a bit of ribbon. She's looking at me as if I did it."
+              "text": "A goose the size of a bolster, first prize on her chest, tied to the cider stall with a ribbon. She's looking at me as if I did it."
             }
           ]
         },
@@ -8811,7 +8781,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "First prize, nine years running, and they tie me to a barrel like a common duck. A ribbon, boy. You've snips in your apron.",
+                  "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
                   "speaker": "Honoria"
                 }
               ]
@@ -9256,7 +9226,7 @@
     {
       "id": "ribbon",
       "name": "Ribbon",
-      "description": "The ribbon that ties the goose to the barrel.",
+      "description": "The ribbon that ties the goose to the cider stall.",
       "position": {
         "x": 320,
         "y": 459
@@ -9278,7 +9248,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Red satin, tied to a barrel in a double bow. Whoever did that had been pecked and was hurrying."
+              "text": "Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying."
             }
           ]
         },
@@ -9298,7 +9268,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You're no conversationalist."
+              "text": "Hold still. No, you're very good at it."
             }
           ]
         },
@@ -9341,8 +9311,8 @@
       "name": "Parsnip",
       "description": "Parsnip, my donkey.",
       "position": {
-        "x": 832,
-        "y": 651
+        "x": 900,
+        "y": 699
       },
       "size": {
         "width": 120,
@@ -9397,7 +9367,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She looks at me, and has some more hay."
+              "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass."
             },
             {
               "type": "play_animation",
@@ -10030,7 +10000,7 @@
           "then": [
             {
               "type": "message",
-              "text": "You and me both, friend. Seven o'clock and nowhere to be."
+              "text": "You and me both, friend. One minute to seven, and nowhere to be."
             }
           ]
         },
@@ -10041,7 +10011,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing here wants pliers. It's not broken. It's bereaved."
+              "text": "Nothing here wants pliers. Every tooth's sound."
             }
           ]
         },
@@ -10067,7 +10037,7 @@
     {
       "id": "keyhole",
       "name": "Winding Hole",
-      "description": "A brass plate with a square keyhole.",
+      "description": "A brass plate with a big keyhole.",
       "position": {
         "x": 560,
         "y": 320
@@ -10094,7 +10064,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Where the winding key goes. It's a big square hole, and there's a big square nothing in it."
+              "text": "Where the winding key goes. I could get my thumb in that keyhole. What I can't get in it is a key."
             }
           ]
         },
@@ -10457,11 +10427,6 @@
                             {
                               "type": "message",
                               "text": "Who are you?"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "asked_tock",
-                              "value": "true"
                             }
                           ]
                         },
@@ -10470,7 +10435,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I am Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
+                              "text": "Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
                               "speaker": "Tock"
                             }
                           ]
@@ -10557,7 +10522,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Don't. Not with your ears open. She keeps a whole kingdom's ticking in there. All at once, it would age you to dust.",
+                              "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
                               "speaker": "Tock"
                             },
                             {
@@ -10591,7 +10556,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Up. In a beak. The moment the clock stopped shining, in she came. She likes things that shine, and she doesn't like to be asked.",
+                              "text": "Up. In a beak. The moment the clock stopped, in she came. She likes things that shine, and she doesn't like to be asked.",
                               "speaker": "Tock"
                             }
                           ]
@@ -10656,7 +10621,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "That is true. I beg your pardon. I'm not myself. I'm half of myself.",
+                      "text": "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself.",
                       "speaker": "Tock"
                     }
                   ]
@@ -10893,7 +10858,7 @@
       "visible_when": [
         {
           "type": "flag_not",
-          "flag": "asked_tock",
+          "flag": "met_tock",
           "value": "true"
         }
       ]
@@ -11011,11 +10976,6 @@
                             {
                               "type": "message",
                               "text": "Who are you?"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "asked_tock",
-                              "value": "true"
                             }
                           ]
                         },
@@ -11024,7 +10984,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I am Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
+                              "text": "Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
                               "speaker": "Tock"
                             }
                           ]
@@ -11111,7 +11071,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Don't. Not with your ears open. She keeps a whole kingdom's ticking in there. All at once, it would age you to dust.",
+                              "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
                               "speaker": "Tock"
                             },
                             {
@@ -11145,7 +11105,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Up. In a beak. The moment the clock stopped shining, in she came. She likes things that shine, and she doesn't like to be asked.",
+                              "text": "Up. In a beak. The moment the clock stopped, in she came. She likes things that shine, and she doesn't like to be asked.",
                               "speaker": "Tock"
                             }
                           ]
@@ -11210,7 +11170,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "That is true. I beg your pardon. I'm not myself. I'm half of myself.",
+                      "text": "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself.",
                       "speaker": "Tock"
                     }
                   ]
@@ -11447,7 +11407,7 @@
       "visible_when": [
         {
           "type": "flag_is",
-          "flag": "asked_tock",
+          "flag": "met_tock",
           "value": "true"
         }
       ]
@@ -11601,7 +11561,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to go through the spider, and she's stopped politely."
+              "text": "I'd have to go through the spider, and she's only just got it how she likes it."
             }
           ]
         },
@@ -11901,7 +11861,7 @@
             },
             {
               "type": "message",
-              "text": "The big hand, one hair short of the top. And past it, all of Brindlemarch with its mouth open. Way off on the fen there's one thread of green smoke, and it's the only thing out there that's moving."
+              "text": "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving."
             }
           ]
         },
@@ -12080,7 +12040,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A beam out over the drop to that nest, and more worm in it than wood. I can see daylight through it, and it isn't day."
+              "text": "A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down."
             }
           ]
         },
@@ -12149,7 +12109,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 5
+                      "shake": 5,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "move_object",
@@ -12180,7 +12145,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 3
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     }
                   ]
                 },
@@ -12243,7 +12213,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 2
+                              "shake": 2,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         }
@@ -12351,7 +12326,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 5
+                      "shake": 5,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "move_object",
@@ -12382,7 +12362,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 3
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     }
                   ]
                 },
@@ -12445,7 +12430,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 2
+                              "shake": 2,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         }
@@ -12603,7 +12593,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A magpie on a nest of other people's cutlery. And there, stuck in the side of it: brass, as long as my hand, with a clover on the end."
+              "text": "A magpie on a nest of other people's cutlery. She's sitting on something brass, as long as my hand, with a clover on the end."
             }
           ]
         },
@@ -12679,7 +12669,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Brass! It offers me brass! I've a nest full of brass. I sit on brass. Gold. Only gold. I have standards.",
+                              "text": "Brass! It offers me brass! I've a nest full of brass. I sit on brass.",
                               "speaker": "Glint"
                             }
                           ]
@@ -12915,7 +12905,7 @@
                                   "effects": [
                                     {
                                       "type": "message",
-                                      "text": "The winding key. And a very satisfied magpie. I've had worse customers with fewer feathers."
+                                      "text": "The winding key. And a very satisfied magpie."
                                     }
                                   ]
                                 }
@@ -13359,7 +13349,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's a gate. It's heard every kind of goodbye."
+              "text": "That hinge wants oil. I'll do it on the way back."
             }
           ]
         }
@@ -13397,7 +13387,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Smaller than the tavern, and older. There's a bat stopped halfway out of the porch, thinking about it."
+              "text": "Smaller than the tavern, and older. The tavern's had more spent on the roof."
             }
           ]
         },
@@ -13454,7 +13444,7 @@
           "then": [
             {
               "type": "message",
-              "text": "They say yews were here before the church, and they've never been sure about it."
+              "text": "They say the yew was here first, and the church had to ask."
             }
           ]
         },
@@ -13521,7 +13511,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Pretty, and bad for the heart. I've known people like that."
+              "text": "Pretty, and poison. Gran made me wash my hands for looking."
             }
           ]
         },
@@ -13587,7 +13577,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't get up."
+              "text": "Mind how you go."
             }
           ]
         }
@@ -13623,7 +13613,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Worn quite smooth. Whoever it was, they've been forgotten very thoroughly and very gently."
+              "text": "Worn quite smooth. I can make out a B, or it might be a bird."
             }
           ]
         },
@@ -13745,7 +13735,7 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Absalom Quill, Sexton. He Rang True.\" You could shave in it now."
+              "text": "\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q."
             }
           ]
         },
@@ -14455,7 +14445,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dandelion! A thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest.",
+              "text": "Dandelion! Ten thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest.",
               "speaker": "Absalom"
             }
           ]
@@ -14596,7 +14586,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A crow on the churchyard wall. They're not allowed in, and they're not allowed far."
+              "text": "A crow on the churchyard wall, like a nephew waiting for the will."
             }
           ],
           "in_place": true
@@ -15294,7 +15284,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 2
+                      "shake": 2,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     }
                   ]
                 },
@@ -15323,7 +15318,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "A Shortcut, He Said",
-                      "reason": "It was a short cut. It was also a short tinker. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
+                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
                     }
                   ]
                 }
@@ -15489,7 +15484,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 2
+                      "shake": 2,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     }
                   ]
                 },
@@ -15518,7 +15518,7 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "A Shortcut, He Said",
-                      "reason": "It was a short cut. It was also a short tinker. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
+                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
                     }
                   ]
                 }
@@ -15660,7 +15660,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It turns. All of them turn. That's not a signpost, that's a suggestion."
+              "text": "It turns. All of them turn. I've put it back, I think."
             }
           ]
         },
@@ -15836,7 +15836,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A wolf. In a waistcoat. He's sat square across the bridge road with his paws crossed, looking at me the way I look at a pie."
+              "text": "A wolf. In a waistcoat. He's sat up on a rock by the bridge road, looking at me the way I look at a pie."
             }
           ]
         },
@@ -15878,7 +15878,7 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Moth in the velvet, one button gone, and he keeps his tail wrapped round his feet as though he doesn't quite trust it."
+                  "text": "Moth in the velvet, one button gone, and his tail's up behind him, twitching. He's pretending it's somebody else's."
                 }
               ]
             }
@@ -16055,7 +16055,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Good evening. A traveller! On his own! How perfectly delightful. Gentleman Grisle. Two esses, if you're writing home.",
+                      "text": "Good evening. A traveller! On his own! How perfectly delightful. Gentleman Grisle. No T in it, if you're writing home.",
                       "speaker": "Grisle"
                     }
                   ]
@@ -16289,7 +16289,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "You will tell NO one.",
+                              "text": "You will tell no one.",
                               "speaker": "Grisle"
                             }
                           ]
@@ -16685,7 +16685,7 @@
           "then": [
             {
               "type": "message",
-              "text": "He's sat down at the verge with his back to the whole business. His tail's still going."
+              "text": "He's sat down at the verge, and he won't look at me. His tail's still going."
             }
           ]
         },
@@ -16759,7 +16759,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Do mind the troll. He's in a temper. It's his tooth. I'd have offered to help, but he's seen how I eat.",
+                      "text": "That troll's tooth. I did offer to see to it once. But he's seen how I eat.",
                       "speaker": "Grisle"
                     }
                   ],
@@ -17331,7 +17331,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A squirrel with an acorn. It drops one every so often and watches the wolf not chase it. That's a hobby, that is."
+              "text": "A squirrel with an acorn. It drops one every so often, and watches the wolf not chase it."
             }
           ],
           "in_place": true
@@ -17698,7 +17698,7 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 469]
+                        [482, 469]
                       ],
                       "seconds": 0
                     },
@@ -17710,81 +17710,113 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 299]
+                        [482, 400]
                       ],
-                      "seconds": 0.3
+                      "seconds": 0.22
                     },
                     {
-                      "type": "message",
-                      "text": "I said. Toll.",
-                      "speaker": "Mossback"
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "play_pose",
                       "steps": [
                         {
                           "sprite_set": "startle",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "dangle",
-                          "seconds": 1.6
-                        }
-                      ],
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.1,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "troll_hand"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [428, 240],
-                        [540, 133],
-                        [660, 187],
-                        [752, 400],
-                        [784, 603]
-                      ],
-                      "seconds": 1.1,
-                      "sprite_set": "fall",
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.1,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/hard_smack.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "shake": 6
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "flat",
-                          "seconds": 1.7
+                          "seconds": 0.35
                         }
                       ],
                       "facing": "right",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Hard Water",
-                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                          "type": "traverse",
+                          "path": [
+                            [428, 240],
+                            [408, 517]
+                          ],
+                          "seconds": 0.45,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I said. Toll.",
+                              "speaker": "Mossback"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 1.9
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_hand"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [408, 517],
+                                    [500, 320],
+                                    [640, 256],
+                                    [744, 400],
+                                    [784, 603]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "fall",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/hard_smack.mp3"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake",
+                                      "shake": 6,
+                                      "color": [
+                                        44,
+                                        28,
+                                        62
+                                      ]
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "flat",
+                                          "seconds": 1.8
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Hard Water",
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -17838,7 +17870,7 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 469]
+                        [482, 469]
                       ],
                       "seconds": 0
                     },
@@ -17850,9 +17882,9 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 299]
+                        [482, 400]
                       ],
-                      "seconds": 0.35
+                      "seconds": 0.22
                     },
                     {
                       "type": "play_sound",
@@ -17861,7 +17893,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 3
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "play_pose",
@@ -17869,61 +17906,64 @@
                         {
                           "sprite_set": "startle",
                           "seconds": 0.35
-                        },
-                        {
-                          "sprite_set": "dangle",
-                          "seconds": 2.0
                         }
                       ],
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.6,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Toll.",
-                      "speaker": "Mossback"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.2,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "troll_hand"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [392, 240],
-                        [344, 240],
-                        [300, 261],
-                        [236, 336],
-                        [164, 421],
-                        [104, 475],
-                        [128, 501]
-                      ],
-                      "seconds": 1.7,
-                      "sprite_set": "walk",
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.8,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "facing": "down"
-                    },
-                    {
-                      "type": "message",
-                      "text": "He's put me back where he found me. That's a big hand. That was only most of it."
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [392, 240],
+                            [408, 517]
+                          ],
+                          "seconds": 0.45,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Toll.",
+                              "speaker": "Mossback"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 2.2
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "sit_up",
+                                      "seconds": 1.2
+                                    }
+                                  ],
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He put me down like a hat. He didn't even get up."
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -17971,7 +18011,7 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 469]
+                        [482, 469]
                       ],
                       "seconds": 0
                     },
@@ -17983,81 +18023,113 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 299]
+                        [482, 400]
                       ],
-                      "seconds": 0.3
+                      "seconds": 0.22
                     },
                     {
-                      "type": "message",
-                      "text": "I said. Toll.",
-                      "speaker": "Mossback"
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "play_pose",
                       "steps": [
                         {
                           "sprite_set": "startle",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "dangle",
-                          "seconds": 1.6
-                        }
-                      ],
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.1,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "troll_hand"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [428, 240],
-                        [540, 133],
-                        [660, 187],
-                        [752, 400],
-                        [784, 603]
-                      ],
-                      "seconds": 1.1,
-                      "sprite_set": "fall",
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.1,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/hard_smack.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "shake": 6
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "flat",
-                          "seconds": 1.7
+                          "seconds": 0.35
                         }
                       ],
                       "facing": "right",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Hard Water",
-                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                          "type": "traverse",
+                          "path": [
+                            [428, 240],
+                            [408, 517]
+                          ],
+                          "seconds": 0.45,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I said. Toll.",
+                              "speaker": "Mossback"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 1.9
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_hand"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [408, 517],
+                                    [500, 320],
+                                    [640, 256],
+                                    [744, 400],
+                                    [784, 603]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "fall",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/hard_smack.mp3"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake",
+                                      "shake": 6,
+                                      "color": [
+                                        44,
+                                        28,
+                                        62
+                                      ]
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "flat",
+                                          "seconds": 1.8
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Hard Water",
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -18111,7 +18183,7 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 469]
+                        [482, 469]
                       ],
                       "seconds": 0
                     },
@@ -18123,9 +18195,9 @@
                       "type": "move_object",
                       "object": "troll_hand",
                       "path": [
-                        [412, 299]
+                        [482, 400]
                       ],
-                      "seconds": 0.35
+                      "seconds": 0.22
                     },
                     {
                       "type": "play_sound",
@@ -18134,7 +18206,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 3
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "play_pose",
@@ -18142,61 +18219,64 @@
                         {
                           "sprite_set": "startle",
                           "seconds": 0.35
-                        },
-                        {
-                          "sprite_set": "dangle",
-                          "seconds": 2.0
                         }
                       ],
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.6,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Toll.",
-                      "speaker": "Mossback"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.2,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "troll_hand"
-                    },
-                    {
-                      "type": "traverse",
-                      "path": [
-                        [392, 240],
-                        [344, 240],
-                        [300, 261],
-                        [236, 336],
-                        [164, 421],
-                        [104, 475],
-                        [128, 501]
-                      ],
-                      "seconds": 1.7,
-                      "sprite_set": "walk",
-                      "facing": "right"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.8,
-                  "effects": [
-                    {
-                      "type": "set_character",
-                      "facing": "down"
-                    },
-                    {
-                      "type": "message",
-                      "text": "He's put me back where he found me. That's a big hand. That was only most of it."
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [392, 240],
+                            [408, 517]
+                          ],
+                          "seconds": 0.45,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Toll.",
+                              "speaker": "Mossback"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 2.2
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "sit_up",
+                                      "seconds": 1.2
+                                    }
+                                  ],
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He put me down like a hat. He didn't even get up."
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -18397,7 +18477,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Shore. Nice to meet you."
+              "text": "Don't shift on my account."
             }
           ]
         },
@@ -18521,7 +18601,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening. \"Rrrk,\" it says. I couldn't agree more."
+              "text": "Evening. \"Croak,\" it says. If you say so."
             },
             {
               "type": "play_sound",
@@ -18586,7 +18666,7 @@
                 },
                 {
                   "type": "message",
-                  "text": "A troll. He fills the arch like a cork. He keeps poking one gold tooth with his tongue and wincing, and then doing it again. We've all had one of those."
+                  "text": "A troll, sat under the arch with his chin in his hand. He keeps poking one gold tooth with his tongue, wincing, and doing it again."
                 }
               ],
               "else": [
@@ -18677,7 +18757,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "No. I sit under here with my face in my hands for the fun of it. It's been a hundred years and it's been the same tooth.",
+                              "text": "No. I sit under here with my face in my hands for the fun of it.",
                               "speaker": "Mossback"
                             }
                           ]
@@ -18794,7 +18874,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "It's toll. It's not good, and it's not evening. It's been the same evening since it started, and so's my tooth.",
+                      "text": "It's toll. And it's not a good evening. It's this tooth.",
                       "speaker": "Mossback"
                     }
                   ]
@@ -18883,7 +18963,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Tathte like Chrithmath.",
+                              "text": "Tastes like Christmath.",
                               "speaker": "Mossback"
                             }
                           ]
@@ -18894,7 +18974,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I can't feel my fathe.",
+                              "text": "I can't feel my face. Whose face is this?",
                               "speaker": "Mossback"
                             }
                           ]
@@ -19015,7 +19095,7 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "\"That's not toll,\" says Mossback.",
+            "text": "\"That's not toll,\" says the troll.",
             "react": {
               "frames": [1, 0],
               "fps": 1.5
@@ -19127,7 +19207,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Hullo, tinker. You're nithe. You've got a nithe hat.",
+              "text": "Hullo, tinker. You're nice. You've got a nice hat.",
               "speaker": "Mossback"
             }
           ]
@@ -19184,7 +19264,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 3
+                              "shake": 3,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         },
@@ -19197,7 +19282,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Ith gone all numb. Do your wortht.",
+                      "text": "It's gone all numb. Do your worst.",
                       "speaker": "Mossback"
                     }
                   ]
@@ -19207,7 +19292,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Ohhhh. Ohhh, that's... it's STOPPED.",
+                      "text": "Oh. Oh, that's... it's stopped.",
                       "speaker": "Mossback"
                     }
                   ]
@@ -19232,7 +19317,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "That's toll. That's toll for life, that is. Keep the tooth. I never want to see it again. Go over.",
+                      "text": "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over.",
                       "speaker": "Mossback"
                     }
                   ]
@@ -19250,7 +19335,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Thnip, thnip. Hee hee.",
+              "text": "Snip, snip. Hee hee.",
               "speaker": "Mossback"
             }
           ]
@@ -19285,7 +19370,7 @@
       "fallbacks": {
         "use_item": [
           "He's too happy to care. It's the pliers I want.",
-          "\"Pretty,\" says Mossback, to the thing next to it.",
+          "\"Pretty,\" says the troll, to the thing next to it.",
           "One job at a time. That tooth won't be numb for ever. Well, it might."
         ]
       },
@@ -19475,8 +19560,8 @@
       "name": "Troll's Hand",
       "description": "Troll's Hand.",
       "position": {
-        "x": 412,
-        "y": 469
+        "x": 482,
+        "y": 400
       },
       "size": {
         "width": 10,
@@ -19488,13 +19573,14 @@
       },
       "sprite": {
         "file": "sprites/troll_hand.png",
-        "frame_width": 26,
-        "frame_height": 47,
+        "frame_width": 114,
+        "frame_height": 111,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "filter": "brightness(0.72)",
+        "fade_in": 0.1,
+        "filter": "brightness(0.9)",
         "pass_through": true
       },
       "initial_state": "default",
@@ -19548,7 +19634,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Rrrk. I've had worse conversations tonight."
+              "text": "\"Croak.\" That's more than I got from the mayor."
             },
             {
               "type": "play_sound",
@@ -19615,7 +19701,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nettle Fen. Flat, wet, and the mist's stopped with its hand on your shoulder."
+              "text": "Nettle Fen. Flat, wet, and no two bits of it the same depth."
             }
           ]
         },
@@ -20071,8 +20157,8 @@
                       "type": "start_hiding",
                       "object": "hide_pose",
                       "at": {
-                        "x": 344,
-                        "y": 592,
+                        "x": 292,
+                        "y": 603,
                         "facing": "left"
                       }
                     }
@@ -20252,8 +20338,8 @@
                       "type": "start_hiding",
                       "object": "hide_pose",
                       "at": {
-                        "x": 344,
-                        "y": 592,
+                        "x": 292,
+                        "y": 603,
                         "facing": "left"
                       }
                     }
@@ -20426,8 +20512,8 @@
                       "type": "start_hiding",
                       "object": "hide_pose",
                       "at": {
-                        "x": 344,
-                        "y": 592,
+                        "x": 292,
+                        "y": 603,
                         "facing": "left"
                       }
                     }
@@ -20482,7 +20568,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Who's there? Sootkin, is that you? Stand still, whoever you are. It'll save time.",
+                      "text": "Who's there? Stand still, whoever you are. It'll save time.",
                       "speaker": "Mother Nettlebone"
                     }
                   ]
@@ -20778,7 +20864,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 7
+                              "shake": 7,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         },
@@ -20918,7 +21009,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 3
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     }
                   ]
                 },
@@ -21193,7 +21289,7 @@
             },
             {
               "type": "message",
-              "text": "Three garden gnomes, in a row. That one's got a pipe. That one's got a tax collector's face. And they all look so very surprised."
+              "text": "Three garden gnomes, in a row. The red one's got a piper's cheeks. The green one looks like a tax collector. They all look very surprised."
             }
           ]
         },
@@ -21272,7 +21368,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Crooked as a dog's hind leg, and swept to within an inch of its life. There's green smoke coming out of the chimney, and it's going up. Nothing's told that smoke to stop."
+              "text": "Crooked as a dog's hind leg, and not a cobweb on it. There's green smoke going up from the chimney. Nothing's told that to stop."
             }
           ]
         },
@@ -21351,7 +21447,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Her chair's empty, and the fire's in, and the glass jar's going like a hailstorm."
+              "text": "Her chair's empty, the fire's in, and that jar's rattling the shelf."
             }
           ]
         },
@@ -21366,7 +21462,7 @@
             },
             {
               "type": "message",
-              "text": "There she is, bolt upright by the fire, knitting something with too many sleeves. And there he is, behind her, in a glass jar, going like a hailstorm. She'd have to come out. And stay out."
+              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like hail. She'd have to come out. And stay out."
             }
           ]
         },
@@ -21608,12 +21704,28 @@
               "type": "flag_not",
               "flag": "witch_gone",
               "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lore_mirror",
+              "value": "true"
             }
           ],
           "then": [
             {
               "type": "message",
               "text": "Iron let her spell slide off me when she wasn't aiming. This time, she'll aim. I don't want it sliding off. I want it going home."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "skillet",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That's no way to knock."
             }
           ]
         },
@@ -21685,7 +21797,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A thousand seeds if there's one, right across the path."
+              "text": "Ten thousand seeds, right across the path."
             }
           ]
         },
@@ -21940,7 +22052,7 @@
             },
             {
               "type": "message",
-              "text": "Bones, bottles, a cracked plate. And a hand mirror, thrown away face down, with some force. Now who throws out a silver-backed mirror?"
+              "text": "Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?"
             }
           ]
         },
@@ -22068,7 +22180,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop. I nearly feel sorry for her. Nearly."
+              "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop."
             }
           ]
         },
@@ -22625,7 +22737,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 4
+                      "shake": 4,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -22707,7 +22824,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Gran always said that pan would save my life. She meant from the damp."
+                      "text": "Gran always said that pan would save my life. She meant the breakfasts."
                     }
                   ]
                 }
@@ -24939,7 +25056,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Let her. I've a clean pan on my back, and it's aching to be looked in."
+                      "text": "Let her. I didn't scour all evening for nothing."
                     }
                   ]
                 }
@@ -24992,7 +25109,7 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Let her. I've a clean pan on my back, and it's aching to be looked in."
+                      "text": "Let her. I didn't scour all evening for nothing."
                     }
                   ]
                 }
@@ -25638,7 +25755,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's painted the glass black, and then nailed it up for good measure. Three hundred years of not looking. Still, anything'll do for a mirror, if it takes a shine."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine."
             }
           ]
         },
@@ -25648,7 +25765,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's painted the glass black, then nailed it up for good measure. Three hundred years of not looking."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered."
             }
           ]
         },
@@ -25669,7 +25786,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's painted the glass black, and then nailed it up for good measure. Three hundred years of not looking. Still, anything'll do for a mirror, if it takes a shine."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine."
             }
           ]
         },
@@ -25680,7 +25797,7 @@
           "then": [
             {
               "type": "message",
-              "text": "She's painted the glass black, then nailed it up for good measure. Three hundred years of not looking."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered."
             }
           ]
         },
@@ -25737,7 +25854,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm. Properly warm, and getting warmer. I've missed things getting anything."
+              "text": "Properly warm. And it flickers. I could stand here all night, if we had one."
             }
           ]
         },
@@ -26457,7 +26574,12 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "shake": 6
+                      "shake": 6,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
                     },
                     {
                       "type": "play_pose",
@@ -26468,13 +26590,13 @@
                           "sound": "audio/sfx/tick_roar.mp3"
                         }
                       ],
-                      "facing": "right",
+                      "facing": "left",
                       "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
                           "title": "Old Before His Time",
-                          "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Tock did say: not with your ears open. Stop them up with something first."
+                          "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first."
                         }
                       ]
                     }
@@ -26524,7 +26646,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 3
+                              "shake": 3,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         }
@@ -26542,7 +26669,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "I only touched it. The noise went through me like a cold spoon, and I've gone grey at the edges. It's gone off now. Not with my ears open, she said."
+                      "text": "I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open."
                     }
                   ]
                 }
@@ -26691,7 +26818,12 @@
                             {
                               "type": "visual_cue",
                               "cue": "shake",
-                              "shake": 4
+                              "shake": 4,
+                              "color": [
+                                44,
+                                28,
+                                62
+                              ]
                             }
                           ]
                         }
@@ -26927,7 +27059,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A bright brass spark with legs, dancing on top of the clock. He's no bigger than a button, and he can't keep still. Well, no. He wouldn't be much use if he could."
+              "text": "A bright brass spark with legs, dancing on the clock. No bigger than a button, and he can't keep still. He'd be no use if he could."
             }
           ]
         },
@@ -26937,7 +27069,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Quick! He's through my fingers and back before I've shut them. Something with a lid, Tock said."
+              "text": "Quick! He's through my fingers and back before I've shut them. I need something with a lid."
             }
           ]
         },
@@ -27115,32 +27247,20 @@
                 {
                   "effects": [
                     {
+                      "type": "message",
+                      "text": "Well. Just a drop."
+                    },
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
                           "sprite_set": "sip",
-                          "seconds": 1.6,
+                          "seconds": 2.0,
                           "sound": "audio/sfx/slurp.mp3"
-                        }
-                      ],
-                      "facing": "down"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Well. Just a drop."
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "play_pose",
-                      "steps": [
+                        },
                         {
                           "sprite_set": "stone",
-                          "seconds": 2.4,
+                          "seconds": 2.6,
                           "sound": "audio/sfx/freeze.mp3",
                           "effects": [
                             {
@@ -27349,7 +27469,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't get up. It doesn't."
+              "text": "Is anybody sitting here? I do hope not."
             }
           ]
         }
@@ -27473,7 +27593,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Newt? Sorry. Force of habit."
+              "text": "Evening, marmalade."
             }
           ]
         }
@@ -27510,7 +27630,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Braided out of old waistcoats. There's a red velvet stripe I think I know."
+              "text": "Braided out of old coats. I count eleven, and none of them hers."
             }
           ]
         },
@@ -28343,7 +28463,7 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now, that, I could take a look at."
+                  "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."
                 }
               ]
             }

@@ -20,7 +20,11 @@ def BOX(x0, y0, x1, y1):
     return round(x0 * 2), round(y0 * 8 / 3), round((x1 - x0) * 2), round((y1 - y0) * 8 / 3)
 
 # ── sounds: a deed's sound by name; silent until make_audio.py has made it ───────────────────────────────────────────
-_SEQ = SEQ
+_CUE, _SEQ = CUE, SEQ
+def CUE(cue, **kw):
+    """A shake is a jolt, not blood: its tint is the evening's dusk, never the engine's red pulse."""
+    if cue == 'shake': kw.setdefault('color', [44, 28, 62])
+    return _CUE(cue, **kw)
 def SEQ(*beats, in_view=True, locked=False):
     """A locked moment can't be walked out of, so it is not tied to the room; an unlocked one is."""
     return _SEQ(*beats, in_view=False if locked else in_view, locked=locked)
