@@ -18,7 +18,15 @@ The owner: "please rerecord a stone-stepping sound for like the cave scene and s
 - **Wren**: the same take copied to `audio/steps/source/stone_steps.mp3` and cut by a new `scripts/make_steps.py` (`make.py steps`), byte-identical to Follow the Water's six; a new `audio/CREDITS.md`, and the card's credits line (`apply_art.py`) names the recorded steps.
 - Same file names, so `walk_area.footsteps` is unchanged.
 
- without the ticking engine or the birds
+---
+
+## Dec 26 2026: Follow the Water's machete keeps its side at the cut into the crash room
+
+The owner saw the machete on the tin mirror itself as the opening cut into the first room. The room draws it flipped (`S('machete_tin', flip=True)`), but the opening's last shot copies room sprites with `_stage()`, which carried file, frames, scale and spot but not `flip`. It now carries `flip` too (only the machete uses it). The Marguerite's `landing_sprites()` already did.
+
+---
+
+## Dec 26 2026: Follow the Water's opening lands without the ticking engine or the birds
 
 The owner heard a loud, isolated sound of about 3 s as the opening came into the crash room, and a screech at the crash: "keep it light like we had it before". The first was `audio/intro_tick.mp3` (the cooling engine ticking and pinging, a recorded take played as the last scene, the crash room, came up); the second `audio/intro_birds.mp3` (a flock flushed out of the canopy, wings and alarm calls, 0.2 s after the thunk). Both are gone from `build_adventure.py`, `make_intro_audio.py` and `recorded_sfx.json`, their files and raw takes deleted. The crash shot keeps only its light putt-putt engine and the soft cartoon thunk, and the crash room comes up on the jungle bed alone.
 

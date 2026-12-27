@@ -2969,6 +2969,9 @@ def _stage(objs, ids):
     for i in ids:
         o, sp = by[i], by[i]['sprite']
         out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate', 'scale')},
+                    # a flipped room sprite stays flipped in the opening (owner, Dec 26 2026: the machete mirrored
+                    # itself at the cut from the opening into the crash room)
+                    **({'flip': True} if sp.get('flip') else {}),
                     'at': [o['position']['x'], o['position']['y']]})
     return out
 
