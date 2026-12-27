@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueShows, fadeStops, holdsBlack } from './fadeCue';
+import { cueShows, fadeStops, holdsBlack, fadeOpacityAt } from './fadeCue';
 
 describe('screen cues over a game that has ended', () => {
   it('a fade to black plays out under the end card; a pulse or shake stops', () => {
@@ -24,5 +24,22 @@ describe('screen cues over a game that has ended', () => {
     expect(holdsBlack(f, 1000, 5300)).toBeNull();                        // already coming back up
     expect(holdsBlack(f, 1000, 900)).toBeNull();                         // ended before the fade began
     expect(holdsBlack(undefined, 1000, 1500)).toBeNull();
+  });
+});
+
+describe('the fade to black, frame by frame', () => {
+  it('goes down, holds its black and comes back up from the time since it began', () => {
+    const f = { down: 1, hold: 2, up: 0.5 };
+    expect(fadeOpacityAt(f, 0)).toBe(0);
+    expect(fadeOpacityAt(f, 500)).toBeCloseTo(0.5);
+    expect(fadeOpacityAt(f, 1000)).toBe(1);
+    expect(fadeOpacityAt(f, 2999)).toBe(1);
+    expect(fadeOpacityAt(f, 3250)).toBeCloseTo(0.5);
+    expect(fadeOpacityAt(f, 3500)).toBe(0);
+    expect(fadeOpacityAt(f, 9000)).toBe(0);
+  });
+  it('a fade with no way down starts black', () => {
+    expect(fadeOpacityAt({ down: 0, hold: 1, up: 1 }, 0)).toBe(1);
+    expect(fadeOpacityAt({ down: 0, hold: 1, up: 1 }, 500)).toBe(1);
   });
 });

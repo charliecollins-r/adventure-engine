@@ -249,6 +249,63 @@
     "clicks": true
   },
   {
+    "name": "creek-bananas-hand-cuts",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "One swipe and a hand of bananas",
+      "visible": [
+        "bananas_cut"
+      ]
+    }
+  },
+  {
+    "name": "creek-bananas-hand-held",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
+        "item": "bananas"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "I have some already"
+    }
+  },
+  {
     "name": "falls",
     "effects": [
       {
@@ -803,6 +860,42 @@
     }
   },
   {
+    "name": "river-snake-keeps-clear",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          520
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "snake",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ],
+      "line": "A fer-de-lance",
+      "hero_near": [
+        603,
+        600,
+        30
+      ]
+    }
+  },
+  {
     "name": "river-snake-warns",
     "effects": [
       {
@@ -1114,6 +1207,35 @@
       "reason": "Downhill the Fast Way"
     },
     "clicks": true
+  },
+  {
+    "name": "pose-falls-over-the-lip",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lip_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "waterfall",
+        "verb": "hand"
+      }
+    ],
+    "clicks": false,
+    "capture": "on_expect",
+    "wait": 20000,
+    "expect": {
+      "heroes": 1,
+      "hero_sheet": "tumble_over",
+      "foreground_over_hero": false
+    }
   },
   {
     "name": "death-raw-water",

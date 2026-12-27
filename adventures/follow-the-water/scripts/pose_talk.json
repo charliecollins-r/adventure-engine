@@ -254,6 +254,19 @@
       ]
     ]
   },
+  "nell_chop_low_recover_r": {
+    "file": "sprites/nell_chop_low_recover_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        61,
+        20
+      ]
+    ]
+  },
   "nell_chop_up_r": {
     "file": "sprites/nell_chop_up_r_mouth.png",
     "frame_width": 2,
@@ -314,7 +327,7 @@
     "columns": 1,
     "anchor": [
       [
-        34,
+        31,
         40
       ]
     ]

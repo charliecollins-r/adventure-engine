@@ -16,7 +16,8 @@ The platform narrator (owner, Dec 19 2026: 20-30 s, a few lines of back story so
 lines over it: the place over the marsh, who is on the bus, why he's there over the shut door and Danny's letters
 over the cell (round 21, Dec 20 2026: cut from about 35 s to 30 by the gaps between the takes, not the takes). Each is a caption wired to its clip
 (audio/voice/intro_narr_0N.mp3, or a take by exact text in voices.json) until the narrator records them. The marsh
-cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell.
+cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell's own door window,
+and the camera pulls back to the whole cell.
 
 The sprites are drawn by scripts/build_intro.py on the game's grid (scale 2.0: one sprite pixel per game pixel); the
 sounds by scripts/make_audio.py `intro` (tools/sfx.py stand-ins: rain, the bus's diesel and air brakes, the far gate,
@@ -56,6 +57,10 @@ PUSH_X = round(min(BUS_TO - 480, 480 * (1 - 1 / PUSH)), 1)
 PUSH_Y = round(ROAD_Y - 360 - 20, 1)  # a little above the road: the wall and the tower over the bus
 DOOR_HOLD = 1.2                      # the shut door's beat, between the bus's last line and the cell (keeps the opening near 30 s)
 GAP = 0.1                            # silence between two takes (the player adds 0.3 s after each clip)
+# the cell door's window (door_window's hotspot centre, 960x720) and the push that fills the frame with it as the door
+# shot's window does; at 3.8 the window sits mid-frame without the camera passing the painting's right edge
+CELL_WINDOW = (833, 221)
+CELL_PUSH = 3.8
 SLAM_BEAT = 0.6                      # the slam heard alone before the door's line
 
 
@@ -132,7 +137,7 @@ def scenes(landing_sprites=(), landing_lights=()):
         "lines": [{**NL[3], "pause": SLAM_BEAT}],
         "hold": DOOR_HOLD,
         "fade_in": 0.05, "tail": 0.1,
-        # the door's wired window dissolves into the cell it opens off
+        # the door's wired window dissolves into the same window seen from inside the cell (the cell scene's camera)
         "transition": "dissolve", "transition_seconds": 1.0,
     }
     cell = {
@@ -141,6 +146,11 @@ def scenes(landing_sprites=(), landing_lights=()):
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
         # Danny's letters, over the bunk the game opens on
         "lines": [{**NL[4], "pause": 0.05}],
+        # starts pushed in on the cell door's own wired window, so the door shot's strip dissolves onto the same strip,
+        # then pulls back to the whole cell (first-impression panel, Dec 27 2026: from the whole room the dissolve
+        # ghosted the strip over the shelf and grille as a pale bar)
+        "camera": {"from": {"zoom": CELL_PUSH, "x": CELL_WINDOW[0] - 480, "y": CELL_WINDOW[1] - 360},
+                   "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 3.0},
         "fade_in": 0.1, "tail": 0.15, "transition": "cut",
     }
     return [marsh, door, cell]

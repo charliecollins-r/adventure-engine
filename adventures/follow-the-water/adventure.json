@@ -1256,7 +1256,7 @@
         "lane_brush_chop_up",
         "lane_brush_chop_low_smear",
         "lane_brush_chop_low",
-        "lane_brush_chop_down",
+        "lane_brush_chop_low_recover",
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk",
         "fire_pit_kneel_crouch",
@@ -1941,6 +1941,13 @@
             [388, 562],
             [366, 566],
             [346, 552]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         },
         {
@@ -1951,6 +1958,13 @@
             [456, 512],
             [440, 522],
             [404, 520]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         },
         {
@@ -1961,6 +1975,13 @@
             [524, 540],
             [512, 562],
             [488, 556]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -3362,6 +3383,44 @@
                 "pulse_amount": 0.25,
                 "alpha": 0.2
               }
+            ]
+          }
+        }
+      ],
+      "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [174, 500],
+              [174, 528],
+              [190, 529],
+              [201, 534],
+              [209, 544],
+              [209, 561],
+              [287, 562],
+              [304, 573],
+              [306, 657],
+              [310, 660],
+              [579, 660],
+              [579, 651],
+              [587, 641],
+              [605, 636],
+              [605, 598],
+              [601, 598],
+              [599, 624],
+              [582, 635],
+              [419, 636],
+              [400, 630],
+              [392, 620],
+              [392, 478],
+              [297, 483]
             ]
           }
         }
@@ -6382,11 +6441,11 @@
       "description": "A muddy path toward running water.",
       "position": {
         "x": 0,
-        "y": 470
+        "y": 340
       },
       "size": {
         "width": 100,
-        "height": 230
+        "height": 380
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6446,12 +6505,12 @@
       "name": "Path to the fig",
       "description": "A path toward an enormous fig tree.",
       "position": {
-        "x": 840,
-        "y": 380
+        "x": 830,
+        "y": 330
       },
       "size": {
-        "width": 120,
-        "height": 200
+        "width": 130,
+        "height": 350
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6537,12 +6596,12 @@
       "name": "Game trail",
       "description": "A game trail climbing uphill.",
       "position": {
-        "x": 415,
-        "y": 190
+        "x": 425,
+        "y": 180
       },
       "size": {
-        "width": 80,
-        "height": 180
+        "width": 115,
+        "height": 220
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6602,12 +6661,12 @@
       "name": "The lane the Cub cut",
       "description": "The lane of broken trees the Cub tore coming in.",
       "position": {
-        "x": 520,
-        "y": 688
+        "x": 510,
+        "y": 684
       },
       "size": {
-        "width": 160,
-        "height": 32
+        "width": 180,
+        "height": 36
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7010,7 +7069,7 @@
                   ]
                 },
                 {
-                  "object": "lane_brush_chop_down",
+                  "object": "lane_brush_chop_low_recover",
                   "seconds": 0.3
                 }
               ]
@@ -7700,12 +7759,57 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "has_item",
+              "item": "bananas"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "I have some already. They'll keep on the plant.",
               "voice": "audio/voice/nell_0ade5434.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "machete"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "bananas_plant_chop_up",
+                  "seconds": 0.35
+                },
+                {
+                  "object": "bananas_plant_chop_high",
+                  "seconds": 0.6,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "bananas"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "bananas_cut"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "One swipe and a hand of bananas drops into my arm.",
+              "voice": "audio/voice/nell_6ab7488b.mp3"
             }
           ]
         },
@@ -7804,11 +7908,11 @@
       "description": "The path follows the creek downstream.",
       "position": {
         "x": 0,
-        "y": 380
+        "y": 350
       },
       "size": {
-        "width": 110,
-        "height": 180
+        "width": 120,
+        "height": 330
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7868,12 +7972,12 @@
       "name": "Back to the crash",
       "description": "The path back to the Cub.",
       "position": {
-        "x": 880,
-        "y": 470
+        "x": 850,
+        "y": 420
       },
       "size": {
-        "width": 80,
-        "height": 230
+        "width": 110,
+        "height": 280
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -8397,6 +8501,11 @@
                       ],
                       "then": [
                         {
+                          "type": "set_flag",
+                          "flag": "falls_going_over",
+                          "value": "true"
+                        },
+                        {
                           "type": "traverse",
                           "path": [
                             [470, 498],
@@ -8407,6 +8516,7 @@
                           "seconds": 1.2,
                           "sprite_set": "tumble_over",
                           "hide_at_end": true,
+                          "fade_out": 0.4,
                           "then": [
                             {
                               "type": "game_over",
@@ -8599,12 +8709,12 @@
       "name": "Back upstream",
       "description": "The path back along the creek.",
       "position": {
-        "x": 870,
+        "x": 790,
         "y": 450
       },
       "size": {
-        "width": 90,
-        "height": 250
+        "width": 170,
+        "height": 270
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -10669,11 +10779,11 @@
       "description": "The path back to the Cub.",
       "position": {
         "x": 0,
-        "y": 470
+        "y": 300
       },
       "size": {
-        "width": 80,
-        "height": 230
+        "width": 95,
+        "height": 420
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -10733,12 +10843,12 @@
       "name": "Path east",
       "description": "A path going on east past the fig.",
       "position": {
-        "x": 880,
-        "y": 400
+        "x": 870,
+        "y": 360
       },
       "size": {
-        "width": 80,
-        "height": 220
+        "width": 90,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16296,12 +16406,12 @@
       "name": "Back down to the crash",
       "description": "The trail back down to the Cub.",
       "position": {
-        "x": 160,
-        "y": 650
+        "x": 140,
+        "y": 600
       },
       "size": {
-        "width": 280,
-        "height": 70
+        "width": 320,
+        "height": 120
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16362,11 +16472,11 @@
       "description": "A path behind the shelter, into the trees.",
       "position": {
         "x": 0,
-        "y": 420
+        "y": 360
       },
       "size": {
-        "width": 100,
-        "height": 230
+        "width": 110,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -17364,12 +17474,12 @@
       "name": "Path down",
       "description": "A path down the far side of the ridge, toward a cliff.",
       "position": {
-        "x": 80,
-        "y": 380
+        "x": 70,
+        "y": 350
       },
       "size": {
-        "width": 170,
-        "height": 90
+        "width": 190,
+        "height": 115
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -19049,11 +19159,11 @@
       "description": "The path back up to the ridge.",
       "position": {
         "x": 0,
-        "y": 520
+        "y": 400
       },
       "size": {
-        "width": 120,
-        "height": 180
+        "width": 195,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -20047,7 +20157,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "walk_to": false
     },
     {
       "id": "snake_rear",
@@ -25582,12 +25693,12 @@
       "name": "Back to the crash",
       "description": "The lane back up to the Cub.",
       "position": {
-        "x": 420,
-        "y": 385
+        "x": 410,
+        "y": 375
       },
       "size": {
-        "width": 140,
-        "height": 75
+        "width": 160,
+        "height": 165
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -26779,12 +26890,12 @@
       "name": "Back to the camp",
       "description": "The path back to the shelter.",
       "position": {
-        "x": 890,
-        "y": 420
+        "x": 860,
+        "y": 380
       },
       "size": {
-        "width": 70,
-        "height": 200
+        "width": 100,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -28433,11 +28544,11 @@
       "description": "The path back to the strangler fig.",
       "position": {
         "x": 0,
-        "y": 420
+        "y": 380
       },
       "size": {
-        "width": 90,
-        "height": 200
+        "width": 100,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -28497,12 +28608,12 @@
       "name": "Path on",
       "description": "A path going on east into the forest.",
       "position": {
-        "x": 900,
-        "y": 400
+        "x": 880,
+        "y": 360
       },
       "size": {
-        "width": 60,
-        "height": 180
+        "width": 80,
+        "height": 260
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -30598,11 +30709,11 @@
       "description": "The path back to the temple mound.",
       "position": {
         "x": 0,
-        "y": 440
+        "y": 400
       },
       "size": {
-        "width": 90,
-        "height": 200
+        "width": 110,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -31941,7 +32052,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -31955,7 +32066,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32019,7 +32130,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32033,7 +32144,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32175,7 +32286,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32190,7 +32301,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32618,7 +32729,7 @@
       "initially_visible": false
     },
     {
-      "id": "lane_brush_chop_down",
+      "id": "lane_brush_chop_low_recover",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -32634,7 +32745,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_chop_down_r.png",
+        "file": "sprites/nell_chop_low_recover_r.png",
         "frame_width": 106,
         "frame_height": 84,
         "columns": 1,
@@ -32643,13 +32754,13 @@
         "scale": 2.0,
         "pass_through": true,
         "talk_overlay": {
-          "file": "sprites/nell_chop_down_r_mouth.png",
+          "file": "sprites/nell_chop_low_recover_r_mouth.png",
           "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [60, 17]
+            [61, 20]
           ]
         }
       },

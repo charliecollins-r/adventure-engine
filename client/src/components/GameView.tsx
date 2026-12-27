@@ -1,7 +1,7 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
 import type { FigureBox } from '../subtitleBand';
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
@@ -21,6 +21,7 @@ import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 import { roomFadeSeconds } from '../quickExit';
+import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
@@ -94,6 +95,13 @@ function preloadViewSprites(engine: AdventureEngine, viewId: string) {
       const img = new Image(); img.src = url; img.decode?.().catch(() => {});
       preloadedSprites.set(url, img);
     }
+  }
+  // the pictures of the rooms one door away, fetched and decoded ahead, so a room change has its picture at once
+  for (const f of neighbourBackgrounds(sc, viewId)) {
+    const url = resolveAsset(sc.metadata.id, f);
+    if (preloadedSprites.has(url)) continue;
+    const img = new Image(); img.src = url; img.decode?.().catch(() => {});
+    preloadedSprites.set(url, img);
   }
 }
 
@@ -260,24 +268,35 @@ export function GameView({
   const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
   const verbCursors = wornCursors.verbs;
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
-  const [transitioning, setTransitioning] = useState(false);
-  const prevViewRef = useRef<string | null>(null);
-
   useEffect(() => { injectAnimationStyles(); }, []);
 
   const currentViewId = engine.getCurrentView().id;
   const enteredRef = useRef<string | null>(null);
   if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
+  // The room's fade up from black (roomFade.ts). Started in the render that shows the new room (never an effect a
+  // frame later), held black until the new room's picture is decoded (bgReady), then faded up over its enter_fade.
+  const [fadeView, setFadeView] = useState<string | null>(null);
+  const [lastView, setLastView] = useState(currentViewId);
+  if (lastView !== currentViewId) {
+    setLastView(currentViewId);
+    setFadeView(fadeRooms && roomFadeSeconds(engine.getCurrentView()) > 0 ? currentViewId : null);
+  }
+  const adventureId = engine.getAdventure().metadata.id;
+  const bgFileNow = engine.getBackgroundFile();
+  const bgUrl = bgFileNow ? resolveAsset(adventureId, bgFileNow) : null;
+  const [bgReady, setBgReady] = useState<string | null>(null);   // the picture URL that is decoded and on screen
+  const pictureIn = !bgUrl || bgReady === bgUrl;
+  const fadingUp = fadeView === currentViewId && pictureIn;
   useEffect(() => {
-    const fadeMs = roomFadeSeconds(engine.getCurrentView()) * 1000;
-    if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
-      setTransitioning(true);
-      const timer = setTimeout(() => setTransitioning(false), fadeMs);
-      prevViewRef.current = currentViewId;
-      return () => clearTimeout(timer);
-    }
-    prevViewRef.current = currentViewId;
-  }, [currentViewId]);
+    if (!fadingUp) return;
+    const t = setTimeout(() => setFadeView(null), roomFadeSeconds(engine.getCurrentView()) * 1000);
+    return () => clearTimeout(t);
+  }, [fadingUp, currentViewId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onBackground = useCallback((img: HTMLImageElement | null) => {
+    if (!img) return;
+    const url = img.getAttribute('src');
+    pictureReady(img).then(() => setBgReady(url));
+  }, []);
 
   const view = engine.getCurrentView();
   const shown = engine.getVisibleObjects();
@@ -344,7 +363,6 @@ export function GameView({
 
   const bgColor = engine.getBackgroundColor();
   const bgFile = engine.getBackgroundFile();
-  const adventureId = engine.getAdventure().metadata.id;
   const cursor = selectedItem
     ? itemCursor
     : verbCursors[activeVerb] ?? 'default';
@@ -557,7 +575,7 @@ export function GameView({
 
   // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
   const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
-    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
+    <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
         pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
         zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
@@ -630,8 +648,13 @@ export function GameView({
     >
       {grain && <SpriteGrainDefs grain={grain} />}
       {/* Background image */}
+      {/* a new img per picture (keyed by its URL): an img whose src changes keeps painting the old room until the
+          new picture is decoded, which showed the last room through the fade (roomFade.ts) */}
       {bgFile && (
         <img
+          key={`bg:${bgUrl}`}
+          ref={onBackground}
+          data-room-background
           src={resolveAsset(adventureId, bgFile)}
           alt=""
           onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
@@ -934,9 +957,12 @@ export function GameView({
         </div>
       )}
 
-      {/* Room transition overlay */}
-      {transitioning && (
+      {/* Room transition overlay: black while the new room's picture decodes, then its fade up (roomFade.ts) */}
+      {fadeView === currentViewId && (
         <div
+          key={`room-fade:${currentViewId}:${fadingUp ? 'up' : 'hold'}`}
+          data-room-fade={fadingUp ? 'up' : 'hold'}
+          aria-hidden
           style={{
             position: 'absolute',
             top: 0,
@@ -944,7 +970,7 @@ export function GameView({
             width: '100%',
             height: '100%',
             backgroundColor: '#000',
-            animation: `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards`,
+            animation: fadingUp ? `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards` : undefined,
             pointerEvents: 'none',
             zIndex: 20,
           }}

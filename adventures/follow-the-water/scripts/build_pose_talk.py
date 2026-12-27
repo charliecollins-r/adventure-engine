@@ -47,11 +47,12 @@ MOUTHS = {
     'nell_kneel_lighter_spark_r': (76, [(KX + 6, KY)]),  # ... and its sparks    # ... and the armful of leaves (16 pixels right)
     'nell_chop_low_smear_r': (106, [(62, 20)]),   # the lane's swing (Dec 27 2026): chop_down's head lowered and leant
     'nell_chop_low_r': (106, [(64, 23)]),         # ... (1, 2) on the smear, (3, 6) on the strike (build_sprites.py)
+    'nell_chop_low_recover_r': (106, [(62, 20)]),  # ... and the smear's body as she lifts the blade out
     'nell_chop_up_r': (73, [(43, 21)]),
     'nell_chop_up_l': (73, [(29, 21)]),
     'nell_chop_down_r': (106, [(61, 17)]),
     'nell_chop_down_l': (106, [(44, 17)]),
-    'nell_chop_high_r': (63, [(35, 40)]),
+    'nell_chop_high_r': (57, [(32, 40)]),        # Dec 27 2026: 57 wide, the blade over the fist's middle (her body 3 left)
     'nell_hand_out': (74, [(37, 18)]),
     'nell_reach': (45, [(26, 22)]),
     'nell_reach_high_l': (45, [(20, 22)]),

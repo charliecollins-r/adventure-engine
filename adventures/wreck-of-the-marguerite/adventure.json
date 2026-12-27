@@ -38873,11 +38873,11 @@
       "description": "Forward past the boilers, to the stokehold.",
       "position": {
         "x": 900,
-        "y": 380
+        "y": 130
       },
       "size": {
         "width": 60,
-        "height": 200
+        "height": 450
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",

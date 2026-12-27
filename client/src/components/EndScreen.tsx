@@ -124,6 +124,12 @@ const overlay: CSSProperties = {
   position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
 };
+/** Full screen, the death card's buttons and score grow with the picture (first-impression panel, Dec 27 2026: at
+ *  1920x1080 they read about 11-12 px tall on a full-screen black card): 18 px on a 960-wide stage, about 24 at 1080p,
+ *  never past 28. */
+export function deathButtonPx(stageScale: number): number { return Math.max(18, Math.min(28, Math.round(12 * (stageScale || 1)))); }
+export function deathScorePx(stageScale: number): number { return Math.max(15, Math.min(22, Math.round(9.5 * (stageScale || 1)))); }
+
 const deathStyles = {
   overlay: { ...overlay, backgroundColor: 'rgba(0, 0, 0, 0.88)' } as CSSProperties,
   title: {
@@ -136,7 +142,7 @@ const deathStyles = {
   } as CSSProperties,
   score: { fontSize: '0.9rem', fontFamily: '"Georgia", serif', color: '#c0a030', marginTop: '-16px', marginBottom: '24px', letterSpacing: '1px' } as CSSProperties,
   button: {
-    padding: '10px 28px', fontSize: '18px', fontFamily: '"Georgia", serif', color: '#c0a030', backgroundColor: '#2a1a10',
+    padding: '0.55em 1.55em', fontSize: 'max(18px, 1em)', fontFamily: '"Georgia", serif', color: '#c0a030', backgroundColor: '#2a1a10',
     border: '2px solid #3a2a18', borderRadius: '4px', cursor: 'pointer',
   } as CSSProperties,
 };
@@ -331,8 +337,9 @@ function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, c
       <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
       <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
       {result.closing && <div data-end-closing style={{ ...deathStyles.text, fontStyle: 'italic', opacity: 0.85 }}>{result.closing}</div>}
-      {scoreLine && <div data-end-score style={deathStyles.score}>{scoreLine}</div>}
-      <div style={{ display: 'flex', gap: '16px' }}>
+      {scoreLine && <div data-end-score style={{ ...deathStyles.score, ...(fullscreen ? { fontSize: `${deathScorePx(stageScale)}px` } : {}) }}>{scoreLine}</div>}
+      <div data-end-buttons style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center',
+        ...(fullscreen ? { fontSize: `${deathButtonPx(stageScale)}px` } : {}) }}>
         {checkpointLabel && onCheckpoint && (
           <button style={{ ...deathStyles.button, borderColor: '#c0a030' }} onClick={onCheckpoint} data-checkpoint autoFocus>
             Restart from {checkpointLabel}

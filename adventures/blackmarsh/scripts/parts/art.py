@@ -170,11 +170,12 @@ add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 3
 add(obj("shower_drips", "Drips", "Water dripping.", 477, 570.7, 18, 437, [], color=PERSON,
         sprite=sp("shower_drip", 9, 164, 16, 8, pass_through=True)))
 # idle life for the still rooms (scripts/build_idle_life.py: drawn by code from the rooms' colours, one sprite pixel
-# per game pixel): dust in the window light, a moth at the bulb, boots passing the door gap at night, steam and a drip
+# per game pixel): dust in the window light, boots passing the door gap at night (the
+# cell's moth at the bulb is gone since Dec 27 2026: two pixels wide under the Caged Light's box, a named thing nothing
+# could reach), steam and a drip
 # in the tunnel, and the boiler's glow breathing in the dark
 for oid, name, sheet, x, y, w, h, cols, fps, extra in [
         ("cell_dust", "Dust", "cell_dust", 380, 410.7, 44, 60, 16, 3, {}),
-        ("cell_moth", "Moth", "cell_moth", 482, 96.0, 50, 34, 12, 6, {}),
         ("door_gap_light", "Light Under the Door", "door_gap", 830, 674.7, 46, 33, 24, 3, {}),
         ("chase_steam", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {}),
         ("chase_steam_dark", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {"filter": "brightness(0.35) saturate(0.7)"}),
@@ -193,7 +194,7 @@ add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False,
 o = add(obj("door_waiting", "Light Under the Door", "", 830, 674.7, 92, 88, [], color=PERSON,
             sprite=sp("door_waiting", 46, 33, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"
-add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON,
+add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON, walk_to=AT_SHOES,
         sprite=sp("chow_shoes", 56, 46, 13, 1.5, **mouth("chow_shoes", "Shoes"))))
 # The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
 # below row 134 he reads as standing behind the counter, not cut into it (owner, Dec 5 2026). The baseline keeps Gus,
