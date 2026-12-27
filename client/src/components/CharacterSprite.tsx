@@ -143,7 +143,10 @@ export function CharacterSprite({
 
   const directions = spriteSet.directions ?? ['down', 'left', 'right', 'up'];
   const facing = placement.facing ?? 'down';
-  const row = Math.max(0, directions.indexOf(facing));
+  // a set with no left row draws left as its right row mirrored (mirrorFacing below), wherever that row sits in the
+  // sheet: indexOf('left') fell back to row 0, so an idle set listed down-first drew "left" as its front view
+  // mirrored (the Marguerite's first-room panel round 5: Ida turned to Teo and stayed facing us)
+  const row = Math.max(0, directions.indexOf(facing === 'left' && !directions.includes('left') ? 'right' : facing));
   const cols = spriteSet.columns;
   const shouldLoop = spriteSet.loop !== false;
 

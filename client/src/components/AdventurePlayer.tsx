@@ -357,7 +357,7 @@ const styles: Record<string, CSSProperties> = {
     transition: 'color 0.2s ease',
   },
   hintCorner: { display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' as const },
-  // plain outlined words beside the hint button, no backing: quiet, and never in the subtitle's centre lane
+  // outlined words beside the hint button, never in the subtitle's centre lane (full screen adds a dark plate: roomNameFit)
   roomName: {
     marginBottom: '9px', maxWidth: '17vw', whiteSpace: 'nowrap' as const,
     overflow: 'hidden' as const, textOverflow: 'ellipsis' as const,
@@ -1357,6 +1357,23 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // keeps the black under its card (fadeCue.ts holdsBlack)
   const fadeStartRef = useRef<{ at: number; fade: { down: number; hold: number; up: number } } | null>(null);
   const overSeenRef = useRef<number | null>(null);
+  // A traverse that began while the screen was dipped to black is part of that cinematic: the HUD (items, verb chip,
+  // top row) stays down until it, and any traverse it hands straight on to, has played out. Half a second with no
+  // such traverse running lets it back (the engine starts a chained traverse on its own clock, a frame or two after
+  // the drawing ends). Presentation only.
+  const [cineWalk, setCineWalk] = useState(false);
+  const cineWalkRef = useRef(false);
+  useEffect(() => {
+    if (!cineWalk) return;
+    let idle = 0;
+    const t = window.setInterval(() => {
+      if (walkRef.current?.cine) { idle = 0; return; }
+      if (++idle < 2) return;
+      cineWalkRef.current = false;
+      setCineWalk(false);
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [cineWalk]);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1736,6 +1753,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // The engine stores where the character stands; this animates him along a route and runs the
   // pending interaction on arrival. Views without a walk_area never get here.
   interface WalkJob {
+    /** A traverse begun while the screen was dipped to black (or chained on from one that was): part of that
+     *  cinematic, so the HUD stays down until it and the traverses it hands on to are done (cineWalk). */
+    cine?: boolean;
     path: Pt[];
     travelled: number;
     last: number;
@@ -2105,6 +2125,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
       ...(route.fade_out ? { fadeOut: route.fade_out } : {}),
     };
+    // begun under a dip to black, or chained straight on from such a traverse: the HUD stays down through it (the
+    // Marguerite's first-room round 5: the item tray came back while Ida was still sliding down the shot line)
+    if (performance.now() < darkUntilRef.current || cineWalkRef.current) {
+      job.cine = true;
+      cineWalkRef.current = true;
+      setCineWalk(true);
+    }
     walkRef.current = job;
     setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
@@ -2996,11 +3023,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // Polish round 13 (at 844x390 'Teo's Launch' was still about 12 px of cream on the light planks, on the frame's foot
   // edge): 13.5 screen px at least, full-strength cream on a darker backing, lifted a few px off the edge.
   const roomNameK = fullscreen && stageScale < 0.96 ? 13.5 / 13 / stageScale : 1;
+  // The Marguerite's first-room round 5 (the polish lead): at 1280 and 1366 'Teo's Launch' was cream on tan planks with
+  // only its outline, while the phone had a plate. Every size full screen gets the plate now; only the phone's is scaled.
   const roomNameFit = roomNameK > 1
     ? { fontSize: `${Math.round(13 * roomNameK * 10) / 10}px`, lineHeight: `${Math.round(17 * roomNameK)}px`, maxWidth: '30vw',
         padding: `${Math.round(roomNameK)}px ${Math.round(6 * roomNameK)}px`, borderRadius: 4, background: 'rgba(10,10,8,0.72)',
         color: 'rgb(240, 222, 166)', marginBottom: `${Math.round(15 * roomNameK)}px` }
-    : null;
+    : fullscreen ? { padding: '1px 6px', borderRadius: 4, background: 'rgba(10,10,8,0.62)', color: 'rgb(240, 222, 166)' } : null;
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
     setHintPulse(false);
@@ -4099,7 +4128,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // and while the screen dips to black (a visual_cue fade_to_black: nothing to name in the black; the
           // Marguerite's first-room round 4 saw "→ The Reef" over the climb's dip)
           hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))
-            || !!(screenCue?.fade && cueShows(screenCue, engine.isGameOver()))}
+            || !!(screenCue?.fade && cueShows(screenCue, engine.isGameOver())) || cineWalk}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           // the selected item is named once, by "Using X" (full screen) or the item strip (framed), never also on the verb chip
@@ -4530,7 +4559,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'
           // the right-click badge is gone at once (no 0.9 s fade, no frame late) while a line or the item tip is in the top
           // band: on a phone the band starts about 35 px down and the badge's foot is at 38 (first-room panel round 2)
-          + ' [data-fullscreen]:has([data-lines-top], [data-item-tip]) [data-verb-nudge] { opacity: 0 !important; transition: none !important; pointer-events: none !important; }'}</style>
+          + ' [data-fullscreen]:has([data-lines-top], [data-item-tip]) [data-verb-nudge] { opacity: 0 !important; transition: none !important; pointer-events: none !important; }'
+          // a traverse begun under a dip to black is part of it (cineWalk): the HUD stays down until it has played out
+          + (cineWalk ? ' [data-fullscreen] :is([data-hud-fade], [data-hud-dim], [data-hud-blackout], [data-items-tray]) { opacity: 0 !important; animation: none !important; pointer-events: none !important; }' : '')}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />

@@ -1,5 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useCursors } from '../cursors';
+import { lastPointerWasTouch } from '../touchExits';
+
+// A touch screen has no right button: the badge would teach a click a finger can't make (the Marguerite's first-room
+// round 5 saw it at 844x390 on a phone). There the verb chip itself is the way to change verbs.
+const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 const ORDER = ['look', 'move', 'hand', 'talk'];
 
@@ -12,15 +17,18 @@ const ORDER = ['look', 'move', 'hand', 'talk'];
  * else out from it); if every spot covers one, it lets the clicks through.
  * If the player hasn't right-clicked for CALL_AFTER_MS while it shows, it swells and glows once to catch the eye
  * (and again every CALL_AFTER_MS after that). `cycles` (verb changes so far) restarts that wait.
+ * Never on a touch screen, or once a finger has gone down on the picture; its backing is opaque, so the room never
+ * shows through it.
  */
 const CALL_AFTER_MS = 8000;
-export function VerbNudge({ visible, cycles = 0, onCycle, left = 0.5, passThrough = false }: {
+export function VerbNudge({ visible: wanted, cycles = 0, onCycle, left = 0.5, passThrough = false }: {
   visible: boolean; cycles?: number; onCycle?: () => void;
   /** The badge's centre across the picture (0..1): nudgePlace.nudgeSpot keeps it off the room's hotspots. */
   left?: number;
   /** It covers a hotspot wherever it goes: let every click through to the room (no click-to-cycle). */
   passThrough?: boolean;
 }) {
+  const visible = wanted && !TOUCH_SCREEN && !lastPointerWasTouch();
   const takesClicks = visible && !!onCycle && !passThrough;
   const [i, setI] = useState(0);
   const [calls, setCalls] = useState(0);
@@ -36,7 +44,7 @@ export function VerbNudge({ visible, cycles = 0, onCycle, left = 0.5, passThroug
     return () => clearInterval(t);
   }, [visible, cycles]);
   return (
-    <div key={calls} style={{ ...styles.badge, left: `${left * 100}%`, opacity: visible ? 0.88 : 0, ...(visible && calls ? styles.call : {}),
+    <div key={calls} style={{ ...styles.badge, left: `${left * 100}%`, opacity: visible ? 1 : 0, ...(visible && calls ? styles.call : {}),
         ...(takesClicks ? { pointerEvents: 'auto', cursor: 'pointer' } : {}) }}
       title={takesClicks ? 'Right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
       onClick={takesClicks ? (e) => { e.stopPropagation(); onCycle!(); } : undefined}
@@ -66,8 +74,8 @@ const styles: Record<string, CSSProperties> = {
   badge: {
     position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 40,
     display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px',
-    background: 'rgba(10, 8, 5, 0.55)', border: '1px solid rgba(192, 160, 48, 0.45)', borderRadius: 20,
-    pointerEvents: 'none', transition: 'opacity 900ms ease', backdropFilter: 'blur(2px)',
+    background: 'rgb(16, 12, 7)', border: '1px solid rgba(192, 160, 48, 0.6)', borderRadius: 20,
+    pointerEvents: 'none', transition: 'opacity 900ms ease',
   },
   call: { animation: 'kqNudgeCall 1.6s ease-in-out' },
   arrow: { color: '#c0a030', fontSize: 18, lineHeight: 1, opacity: 0.8 },

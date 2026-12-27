@@ -7,11 +7,11 @@ type Dir = 'down' | 'left' | 'right' | 'up';
 
 /** Which row of the set is drawn for this facing, which direction that row is, and whether it is drawn mirrored:
  *  the same choice CharacterSprite makes (a facing the set doesn't draw shows its first row; facing left without a
- *  left row mirrors that row; `flip_h` mirrors whatever is drawn). */
+ *  left row mirrors its right row, else its first row; `flip_h` mirrors whatever is drawn). */
 export function drawnRow(set: SpriteSet, facing: Dir | undefined, flipH = false): { row: number; dir: Dir; mirrored: boolean } {
   const directions = set.directions ?? ['down', 'left', 'right', 'up'];
   const f = facing ?? 'down';
-  const row = Math.max(0, directions.indexOf(f));
+  const row = Math.max(0, directions.indexOf(f === 'left' && !directions.includes('left') ? 'right' : f));
   const mirrored = flipH || (f === 'left' && !directions.includes('left'));
   return { row, dir: directions[row] ?? f, mirrored };
 }
