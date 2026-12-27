@@ -57,7 +57,7 @@
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
-//   "hover": "hero" | object id (the mouse rests on it before the check; with expect "hover_name": "Amos" | null, the
+//   "hover": "hero" | object id | [x, y] (a 960x720 point: the dish beside his legs), "hold": item id (in hand first) (the mouse rests on it before the check; with expect "hover_name": "Amos" | null, the
 //   name shown beside the cursor),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
@@ -357,7 +357,10 @@ async function main(argv) {
       // the last step: only until he has walked there and the thing answers (its pose or line is the shot's moment;
       // since Halfmoon's round 24 one of his own sets played on him, or a cutscene, answers too: a climax with no line)
       // the stop's own `wait` and `wait_for` then apply as usual)
-      await page.waitForFunction((before) => {
+      // a stop that ends on a walk (a hover check beside him) waits only for the walk to end: a walk says nothing
+      const lastWalk = stop.steps[stop.steps.length - 1]?.do === 'walk';
+      if (lastWalk) await idle(page, { maxMs: 30000, lines: 'last' });
+      else await page.waitForFunction((before) => {
         const e = window.__engine;
         const now = JSON.stringify([e.getMessages(), e.getCurrentView().id, e.getHeroPosesShown ? e.getHeroPosesShown() : [], e.isGameOver(), !!e.getDialogue(), !!e.getActiveWidget(), e.getCharacterPlacement()?.sprite_set ?? null, !!(e.getCutscene && e.getCutscene())]);
         return now !== before;
@@ -421,7 +424,15 @@ async function main(argv) {
     // check, so expect "hover_name" can read the name shown beside the cursor (Halfmoon's first-room panel round 2:
     // "Table" was named over Amos's coat); the label shows only for a mouse, never on touch
     if (stop.hover) {
+      // "hold": an item id in hand first (the name a hover shows depends on it: an item he answers himself)
+      if (stop.hold) await page.evaluate((id) => { window.__holdItem && window.__holdItem(id); }, stop.hold);
+      if (stop.hold) await page.waitForTimeout(200);
       const at = await page.evaluate((h) => {
+        if (Array.isArray(h)) {   // [x, y]: a point of the picture, 960x720 (a thing beside the hero, not his middle)
+          const v = document.querySelector('[data-game-view]');
+          const r = v && v.getBoundingClientRect();
+          return r && r.width ? { x: r.x + (h[0] / 960) * r.width, y: r.y + (h[1] / 720) * r.height } : null;
+        }
         const n = document.querySelector(h === 'hero' ? '[data-character]' : `[data-object-id="${h}"]`);
         const b = n && n.getBoundingClientRect();
         return b && b.width ? { x: b.x + b.width / 2, y: b.y + b.height * (h === 'hero' ? 0.4 : 0.5) } : null;

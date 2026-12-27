@@ -892,10 +892,6 @@
         "self": {
           "use_item": [
             {
-              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
-              "voice": "audio/voice/amos_382.mp3"
-            },
-            {
               "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
               "voice": "audio/voice/amos_383.mp3"
             }
@@ -2403,10 +2399,6 @@
         "self": {
           "use_item": [
             {
-              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
-              "voice": "audio/voice/amos_382.mp3"
-            },
-            {
               "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
               "voice": "audio/voice/amos_383.mp3"
             }
@@ -2949,10 +2941,6 @@
       "fallbacks": {
         "self": {
           "use_item": [
-            {
-              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
-              "voice": "audio/voice/amos_382.mp3"
-            },
             {
               "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
               "voice": "audio/voice/amos_383.mp3"
@@ -3933,10 +3921,6 @@
         "self": {
           "use_item": [
             {
-              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
-              "voice": "audio/voice/amos_382.mp3"
-            },
-            {
               "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
               "voice": "audio/voice/amos_383.mp3"
             }
@@ -4492,6 +4476,12 @@
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "Dry them on me? I'm wetter than they are.",
+          "voice": "audio/voice/amos_384.mp3"
+        }
       ]
     },
     {
@@ -4529,6 +4519,12 @@
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "Not on me. A match is for the lamp, not the keeper.",
+          "voice": "audio/voice/amos_385.mp3"
+        }
       ]
     },
     {
@@ -4559,12 +4555,14 @@
           "voice": "audio/voice/amos_377.mp3"
         },
         {
-          "text": "I'm desperate, not foolish.",
-          "voice": "audio/voice/amos_155.mp3"
-        },
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
+      ],
+      "on_self": [
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "I trim wicks, not keepers. The beard can wait for spring.",
+          "voice": "audio/voice/amos_386.mp3"
         }
       ]
     },
@@ -4603,6 +4601,12 @@
           "text": "That can stay where it is.",
           "voice": "audio/voice/amos_295.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "There's no lock on me. The padlock's on the tap.",
+          "voice": "audio/voice/amos_387.mp3"
+        }
       ]
     },
     {
@@ -4635,10 +4639,12 @@
         {
           "text": "The oil can. It rattles: one dead moth, no oil.",
           "voice": "audio/voice/amos_256.mp3"
-        },
+        }
+      ],
+      "on_self": [
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Empty, the pair of us. It's the lamp that wants filling.",
+          "voice": "audio/voice/amos_388.mp3"
         }
       ]
     },
@@ -4677,6 +4683,12 @@
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "Kerosene's for the lamp. I'll stick to tea.",
+          "voice": "audio/voice/amos_389.mp3"
+        }
       ]
     },
     {
@@ -4713,6 +4725,12 @@
         {
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
+        }
+      ],
+      "on_self": [
+        {
+          "text": "It's my supper, but it's Commodore who wants it.",
+          "voice": "audio/voice/amos_390.mp3"
         }
       ]
     },
@@ -4751,6 +4769,12 @@
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "Warm as it is, it's not my supper now. It's his.",
+          "voice": "audio/voice/amos_391.mp3"
+        }
       ]
     },
     {
@@ -4788,6 +4812,12 @@
           "text": "That can stay where it is.",
           "voice": "audio/voice/amos_295.mp3"
         }
+      ],
+      "on_self": [
+        {
+          "text": "The wick's for the burner up top, not my buttonhole.",
+          "voice": "audio/voice/amos_392.mp3"
+        }
       ]
     },
     {
@@ -4810,12 +4840,22 @@
       ],
       "fallback": [
         {
+          "text": "A hook wants a line, and something to catch.",
+          "voice": "audio/voice/amos_399.mp3"
+        },
+        {
           "text": "Off its nail. A good hook, with nothing to hang from it.",
           "voice": "audio/voice/amos_313.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
+        }
+      ],
+      "on_self": [
+        {
+          "text": "I'm no coat. The hook wants a line, not a keeper.",
+          "voice": "audio/voice/amos_393.mp3"
         }
       ]
     },
@@ -4839,12 +4879,22 @@
       ],
       "fallback": [
         {
+          "text": "Twine won't help there, not without something on the end.",
+          "voice": "audio/voice/amos_400.mp3"
+        },
+        {
           "text": "Ten feet of tarred twine. A sailor always finds a use.",
           "voice": "audio/voice/amos_304.mp3"
         },
         {
           "text": "That can stay where it is.",
           "voice": "audio/voice/amos_295.mp3"
+        }
+      ],
+      "on_self": [
+        {
+          "text": "Tie myself up in it? The Board would only find me tidier.",
+          "voice": "audio/voice/amos_394.mp3"
         }
       ]
     },
@@ -4868,12 +4918,22 @@
       ],
       "fallback": [
         {
+          "text": "Nothing to fish for there.",
+          "voice": "audio/voice/amos_401.mp3"
+        },
+        {
           "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
           "voice": "audio/voice/amos_305.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
+        }
+      ],
+      "on_self": [
+        {
+          "text": "Fish for myself? This rock caught me nineteen years ago.",
+          "voice": "audio/voice/amos_395.mp3"
         }
       ]
     },
@@ -4897,12 +4957,22 @@
       ],
       "fallback": [
         {
+          "text": "The crank goes on the clockwork, and nowhere else.",
+          "voice": "audio/voice/amos_402.mp3"
+        },
+        {
           "text": "The winding crank, cold from the tube and smelling of chain oil.",
           "voice": "audio/voice/amos_306.mp3"
         },
         {
           "text": "That can stay where it is.",
           "voice": "audio/voice/amos_295.mp3"
+        }
+      ],
+      "on_self": [
+        {
+          "text": "Wind me up? Haskell does that. It's the clockwork that's run down.",
+          "voice": "audio/voice/amos_396.mp3"
         }
       ]
     }
@@ -6219,8 +6289,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cooking for the cat now? He'd only want it served cold.",
-              "voice": "audio/voice/amos_090.mp3"
+              "text": "A match in his dish? He'd sooner have supper in it.",
+              "voice": "audio/voice/amos_397.mp3"
             }
           ]
         },
@@ -7599,8 +7669,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Bait the box? He's already on it, and he's not getting up for a smell.",
-              "voice": "audio/voice/amos_148.mp3"
+              "text": "He's sat up for it now. It goes in his dish, though, not on his bed.",
+              "voice": "audio/voice/amos_398.mp3"
             }
           ]
         }

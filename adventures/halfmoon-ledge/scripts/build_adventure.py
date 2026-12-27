@@ -121,8 +121,9 @@ def voice_fallbacks(adventure):
     for node in adventure['views'] + adventure['objects']:
         pool(node.get('fallbacks'))
     for it in adventure['items']:
-        if it.get('fallback'):
-            it['fallback'] = pool(it['fallback'])
+        for k in ('fallback', 'on_self'):
+            if it.get(k):
+                it[k] = pool(it[k])
 
 # The keeper's asides (bonus points, setting.max_bonus): ten lines in all four rooms, two of them (the wet matches'
 # Look, the whale book) on clicks a direct player makes, the rest off the path. The first one
@@ -138,8 +139,25 @@ NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where 
 # `fallbacks.self` (VIEW_SELF): a click on his figure answers as him (his look, hand and talk from setting.fallbacks.self,
 # these for an item), and the hover name over him says "Amos", never the thing behind (heroClick.ts `selfAnswers`). An
 # item the thing behind him takes itself (the matches on the stove) still goes to the thing.
-SELF_ITEM = ["Not on me. The lamp's the one that wants it, not the keeper.",
-             "Me? I'm sixty-three. Nothing in my pockets is going to fix that."]
+# First-room panel round 3 (the Critic): "The lamp's the one that wants it" was said for the brass key, which isn't
+# for the lamp, so every item now has its own line on him (ON_SELF, the item's `on_self`, amos_384-396) and this pool
+# keeps only the line that holds for anything (amos_382 retired; its raw take kept in source/werthers/).
+SELF_ITEM = ["Me? I'm sixty-three. Nothing in my pockets is going to fix that."]
+ON_SELF = {   # item: his own line when it is tried on him (items[].on_self), said once it has a take
+    'wet_matches': "Dry them on me? I'm wetter than they are.",
+    'dry_matches': "Not on me. A match is for the lamp, not the keeper.",
+    'wick_scissors': "I trim wicks, not keepers. The beard can wait for spring.",
+    'oil_key': "There's no lock on me. The padlock's on the tap.",
+    'oil_can': "Empty, the pair of us. It's the lamp that wants filling.",
+    'oil_can_full': "Kerosene's for the lamp. I'll stick to tea.",
+    'kipper': "It's my supper, but it's Commodore who wants it.",
+    'warm_kipper': "Warm as it is, it's not my supper now. It's his.",
+    'lamp_wick': "The wick's for the burner up top, not my buttonhole.",
+    'iron_hook': "I'm no coat. The hook wants a line, not a keeper.",
+    'twine': "Tie myself up in it? The Board would only find me tidier.",
+    'hook_line': "Fish for myself? This rock caught me nineteen years ago.",
+    'winding_crank': "Wind me up? Haskell does that. It's the clockwork that's run down.",
+}
 VIEW_SELF = lambda: {'self': {'use_item': list(SELF_ITEM)}}
 ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the right things."
 # Lines about things high in the keeper's room hold their talk box at the picture's foot (message position "bottom",
@@ -1661,7 +1679,8 @@ TRIES = {
         'notice': ["Burning Haskell's notice would be the happiest minute of my year. Later.", ('b_notice', 1)],
         'book': "Burn the Board's own book? Page fifteen would have something to say about that.",
         'table': "Not near my letter. Not yet, anyway.",
-        'dish': "Cooking for the cat now? He'd only want it served cold.",
+        # first-room panel round 3 (the Critic): "He'd only want it served cold" said the opposite of the puzzle
+        'dish': "A match in his dish? He'd sooner have supper in it.",
         'sea_window': "A match at the glass? She'd see a spark, if she were in the room.",
     },
     'wick_scissors': {
@@ -1731,7 +1750,9 @@ TRIES['iron_hook']['cat'] = "Fish for a cat? He'd take the hook and the hand."
 TRIES['twine']['cat'] = "String, for an eighteen-pound tom? He retired from string in '82."
 TRIES['hook_line'] = {'cat': "He's caught more fish off the Mary Pell than I ever did. He won't rise to it."}
 TRIES['winding_crank']['cat'] = "He's wound tight enough already."
-TRIES['warm_kipper'] = dict(TRIES['kipper'])     # the same fish, warm: every answer still holds
+TRIES['warm_kipper'] = dict(TRIES['kipper'])     # the same fish, warm: every answer still holds, but one
+# first-room pass of round 3: warm, it has him sitting up (the rumble), so "not getting up for a smell" was wrong
+TRIES['warm_kipper']['wick_box'] = "He's sat up for it now. It goes in his dish, though, not on his bed."
 _by_id = {o['id']: o for o in objects}
 for item_id, lines in TRIES.items():
     for oid, text in lines.items():
@@ -1906,13 +1927,14 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
                     ["Wet matches. They'd smear on the box and I'd be striking till Easter.", NOT_TONIGHT]),
     'dry_matches': ("Not there. One match, one lamp, at the top of the tower.",
                     ["Dry matches. One strike's all I'll need, and I've got a dozen.", NOT_TONIGHT]),
-    'wick_scissors': ("Nothing there needs trimming tonight.",
-                      ["I'm desperate, not foolish.", STAYS]),
+    # first-room panel round 3 (the Designer): "I'm desperate, not foolish." and "That can stay where it is." read
+    # off target for the scissors on the matchbox; its two own lines lead, the shared one closes
+    'wick_scissors': ("Nothing there needs trimming tonight.", [NOT_TONIGHT]),
     'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
                 ["The padlock's on the tap, down at the front.", "A brass key, and a padlock on the tap.", STAYS]),
+    # round 3: "That can stay where it is." read as the oil can staying put; left out of its pool
     'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
-                ["Those two have nothing to say to each other.", "The oil can. It rattles: one dead moth, no oil.",
-                 STAYS]),
+                ["Those two have nothing to say to each other.", "The oil can. It rattles: one dead moth, no oil."]),
     'oil_can_full': ("Not a drop there. That's the lamp's oil.",
                      ["Set it down and I'll forget it's there. It comes with me.",
                       "A full can. Enough to burn till sunrise.", NOT_TONIGHT]),
@@ -1949,6 +1971,8 @@ for it in items:
     it['icon_file'] = f'items/{it["id"]}.png'
     del it['icon']
     it['fallback'] = said(*ITEM_FALLBACK[it['id']], ITEM_MORE.get(it['id']))
+    if ON_SELF.get(it['id']) in VOICES:          # his own line for it tried on himself (voiced only)
+        it['on_self'] = [ON_SELF[it['id']]]
 
 # What a player tries with two items in hand: answers only (nothing made, nothing used up). Each is said when its
 # words have a take (voices.json, by exact text); two whose own line has none yet say a recorded line that means the

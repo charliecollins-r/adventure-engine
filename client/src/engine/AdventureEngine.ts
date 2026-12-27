@@ -4362,11 +4362,13 @@ export class AdventureEngine {
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[]; itemSelf?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
+    // On the hero with an item in hand, the item's own `on_self` lines come first (in the object's slot, which a
+    // click on him never uses)
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
-      where ? undefined : objectFallbacks,
+      where === 'self' && verb === 'use_item' && extra.itemSelf?.length ? { self: { use_item: extra.itemSelf } } : where ? undefined : objectFallbacks,
       !where && verb === 'use_item' && extra.itemFallback?.length ? { use_item: extra.itemFallback } : undefined,
       this.adventure.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.adventure.setting.fallbacks,
@@ -4386,7 +4388,7 @@ export class AdventureEngine {
       const pools: FallbackPools | undefined = fb ? (where && i < 4 ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
-      if (usable?.length) { pool = usable; from = levels[i]; break; }
+      if (usable?.length) { pool = usable; from = i === 0 && where ? 'item' : levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     const got = this.pickFresh(pool);

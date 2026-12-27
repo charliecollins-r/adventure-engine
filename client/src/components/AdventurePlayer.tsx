@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
 import { itemTipFor } from '../itemTip';
+import { fitToLines } from '../fitLines';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
-import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
-import { selfAnswers } from '../heroClick';
+import { heroFigureBox } from '../engine/hitbox';
+import { heroOwnsClick, onHeroPixels } from '../heroHit';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -804,6 +805,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
+  // the tour's `hold`: an item in hand before a hover check (tools/playthrough/tour.cjs)
+  (window as unknown as Record<string, unknown>).__holdItem = (id: string | null) => { setSelectedItem(id); };
 
   const [standingUp, setStandingUp] = useState(() => dev.skipIntro || prologueActive);
   const [introVoiceDurationMs, setIntroVoiceDurationMs] = useState<number | null>(null);
@@ -2174,13 +2177,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, adventure]);
 
-  /** Is this point (960x720) on the player character's figure? His current set's `hitbox` (a prone swimmer is a long
-   *  low box), else roughly the middle of his frame, feet to head (engine/hitbox.ts). */
+  /** Is this point (960x720) on the player character's figure? His drawn pixels, inside his current set's `hitbox` if
+   *  it has one (a prone swimmer is a long low box); the middle of his frame until the sheet is read (heroHit.ts). */
   const onCharacter = useCallback((pt: { x: number; y: number }) => {
-    const pl = engine.getCharacterPlacement();
-    if (!pl) return false;
-    const area = engine.getWalkArea();
-    return inBox(heroBodyBox(adventure.character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), pt);
+    // his drawn pixels (heroHit.ts, the hover's test too), the body box only until his sheet has been read
+    return onHeroPixels(engine, adventure.metadata.id, pt);
   }, [engine, adventure]);
 
   /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
@@ -2189,11 +2190,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   clickPlanRef.current = (objectId, verb, itemId) => {
     // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
     // (and that click is its own action, not the hotspot's: clickAction.ts); an item too, with a `self.use_item` pool,
-    // unless the thing behind him takes that item itself (heroClick.ts `selfAnswers`, which the hover name asks too)
+    // unless the thing takes that item itself, is drawn in front of him there, or the point is off his drawn pixels
+    // (heroHit.ts `heroOwnsClick`, which the hover name asks too)
     const pt = clickPointRef.current;
     const held = itemId ? adventure.items.find((i) => i.id === itemId) : undefined;
-    const own = pt && selfAnswers(adventure, engine.getCurrentView(), verb, objectId, itemId) && onCharacter(pt)
-      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback })
+    const own = pt && heroOwnsClick(engine, adventure.metadata.id, verb, objectId, itemId, pt)
+      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback, itemSelf: held?.on_self })
       : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
@@ -2402,7 +2404,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
       const heldItem = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
       const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self', '', heldItem?.name ?? '', undefined,
-        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback });
+        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback, itemSelf: heldItem?.on_self });
       if (own) { engine.showMessage(own.text, own.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     }
     // The opening has no unvoiced filler: an empty click there just clears the line.
@@ -4090,6 +4092,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
   // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
   const itemTipText = itemTipLine.text;
+  // the full-screen tip's box fits its own balanced lines (fitLines.ts; Follow the Water's first-room round 3: the
+  // phone's shorter touch words sat in a box sized for two full lines), measured again whenever it lays out anew
+  const tipTextRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => { fitToLines(tipTextRef.current); });
   const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>
@@ -4770,7 +4776,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 ...(softSubs ? { ...styles.fsSoftPanel, width: 'auto', maxWidth: '100%', margin: '0 auto' } : { width: '100%' }),
                 ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * 0.5)}px ${Math.round(fsLine * 0.8)}px`,
                   ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null) }}>
-                <p style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
+                <p ref={tipTextRef} style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
               </div>
             </div>
           )}

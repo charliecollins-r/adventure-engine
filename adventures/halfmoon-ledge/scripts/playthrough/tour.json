@@ -38,6 +38,79 @@
     "note": "first-room panel round 2 (every reviewer): the mouse on his coat names him, never the table or the letter behind him (heroClick.ts selfAnswers, the same test a click there makes)"
   },
   {
+    "name": "hover-dish-beside-amos",
+    "effects": [],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "hover": [
+      300,
+      553
+    ],
+    "expect": {
+      "hover_name": "Cat's Dish",
+      "hero_near": [
+        360,
+        616,
+        8
+      ]
+    },
+    "note": "first-room panel round 3 (the Player, the Polish Lead): with Amos standing by the window spot, the dish beside his legs is named as the dish, never 'Amos' (heroHit.ts: he takes a click only on his drawn pixels)"
+  },
+  {
+    "name": "warm-kipper-beside-amos",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "warm_kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "warm_kipper"
+      }
+    ],
+    "clicks": true,
+    "wait": 12000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Eighteen pounds of cat"
+    },
+    "note": "first-room panel round 3: the puzzle's own target is never his: the warm kipper given from beside the dish reaches the dish (the cat eats: its line, not the pose's 1.4 s, so a busy machine can't miss it)"
+  },
+  {
     "name": "phone-window-look",
     "viewport": "844x390",
     "effects": [],
@@ -329,7 +402,7 @@
         "item": "kipper"
       }
     ],
-    "wait": 1000,
+    "wait": 4000,
     "expect": {
       "visible": [
         "kipper_on_stove"
@@ -337,8 +410,9 @@
       "sprite_set": "reach_low",
       "line": "spits"
     },
-    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line",
-    "clicks": true
+    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line; first-room panel round 3 (the Builder: at 1000 ms he was already idle at 1280 and 1366, the walk there first): shot as the kipper lands in his reach (capture on_expect)",
+    "clicks": true,
+    "capture": "on_expect"
   },
   {
     "name": "kipper-spitting",

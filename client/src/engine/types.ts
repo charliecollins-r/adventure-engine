@@ -1799,6 +1799,10 @@ export interface Item {
    *  of its own for `use_item`): before the view's and the adventure's `use_item` pools. `{object}` = the thing. One
    *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
   fallback?: FallbackLine[];
+  /** This item's own lines when it is tried on the hero himself (a click on his figure with it in hand, in a view
+   *  with `fallbacks.self`): before the view's and the adventure's `self.use_item` pools, so each item gets its own
+   *  answer in his voice ("Not on me. A match is for the lamp, not the keeper."), not one line for every item. */
+  on_self?: FallbackLine[];
   description: string;
   icon: string;
   icon_file?: string;

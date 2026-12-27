@@ -15,6 +15,61 @@
     }
   },
   {
+    "name": "crash-hover-nell-lighter",
+    "note": "first-room panel round 3 (the Polish Lead: with the lighter in hand the label over Nell said 'The Cub' while the click answered as her): hover and click share one rule (heroHit.ts heroClickTarget, her drawn pixels), so the label names her",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "lighter"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          300,
+          550
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hold": "lighter",
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
+    "name": "crash-hover-nell-floor",
+    "note": "first-room panel round 3: over open floor with no item the label names her, since Look, Hand and Talk on her answer",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          610,
+          640
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
     "name": "crash-take-machete",
     "effects": [
       {
