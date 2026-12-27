@@ -87,7 +87,13 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
 # spork in his fist meets its screw with his sandals on the floor; no hop
 MIRROR_SPOT = (662, 624, "up")
 TAKE_MIRROR_AT = 0.5                      # take_mirror's frame 1 (2 fps): the fist down with the mirror in it
-def mirror_steps(line):
+MIRROR_SAID = "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."
+SILENT_TURNS = (0.7, 0.9, 0.9)            # the reach and the two turns without his line (polish round 12)
+def mirror_held(line):
+    """How long he holds the mirror up to us: both lines, recorded (else their reading time), rounded to 0.1 s."""
+    root = os.path.join(HERE, "..")
+    return round(voicekit.say_seconds(line, VOICES, root) + voicekit.say_seconds(MIRROR_SAID, VOICES, root) + 0.4, 1)
+def mirror_steps(line, silent=False):
     """The mirror's turns, timed from the marks in `line`'s take (the reach as the line starts, a turn with its
     squeak on "A quarter turn", another on "another", the fist down with the mirror on "drops"), rounded to 0.1 s;
     an unrecorded line keeps the reading pace the marks give the recorded one."""
@@ -95,6 +101,8 @@ def mirror_steps(line):
     mark = voicekit.marks(os.path.join(HERE, "../audio/voice"))
     turn, again, drops = (mark(clip, w) for w in ("A quarter turn", "another", "drops"))
     t = [round(turn, 1), round(again - turn, 1), round(drops - TAKE_MIRROR_AT - again, 1)]
+    if silent:
+        t = list(SILENT_TURNS)
     return [{"sprite_set": "reach_up", "seconds": t[0]},
             {"sprite_set": "reach_up", "seconds": t[1], "sound": "mirror_rattle"},
             {"sprite_set": "reach_up", "seconds": t[2], "sound": "mirror_rattle"},
@@ -115,8 +123,13 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
     # from marks in the take (audio/voice/marks.json: the spork into the slot, "A quarter turn" with its squeak,
     # "another", and "drops"), the mirror leaving the wall on the frame his fist comes down with it (take_mirror,
     # build_deeds.py); the next line after the pose, turned to us
-    *[I("use_item", [M(line), {"type": "play_pose", "facing": "up", "steps": mirror_steps(line),
-                               "then": [M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")]}], item=x)
+    # Polish round 12 (the panel: both lines said with his back to us, his mouth shut): the reach is played silent,
+    # the screw's squeaks on the turns, and once the mirror is down he turns to us holding it up at his belt (work_mirror,
+    # build_work.py, his drawn mouth) for both lines (MIRROR_HELD)
+    *[I("use_item", [{"type": "play_pose", "facing": "up", "steps": mirror_steps(line, silent=True),
+                      "then": [M(line), M(MIRROR_SAID), {"type": "play_pose", "facing": "down", "steps": [
+                          {"sprite_set": "work_mirror", "seconds": mirror_held(line)}],
+                          "then": [{"type": "set_character", "facing": "down"}]}]}], item=x)
       for x, line in (("bent_spork", "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
                       ("hook_line", "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))

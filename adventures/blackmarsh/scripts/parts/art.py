@@ -299,7 +299,12 @@ LIGHT = {
 for vid, lighting in LIGHT.items():
     V[vid]["ambient_lighting"] = lighting
 # evening in the cell: the slit glows orange and the low sun warms the bunk side (the stripe itself is the sunbar sprite)
-V["cell"]["lighting_variants"] = [{"when": [EVENING], "lighting": {"flicker": True, "lights": [
+# Lights Out (polish round 12): the tier goes dark as the spork goes in (tier_dark, set on the hit), the bulb's glow
+# gone and the room under a dark wash; first, so it holds in the evening too. Undo takes the flag back.
+TIER_DARK = {"when": [F("tier_dark")], "lighting": {"lights": [
+    L(0.5, 0.5, 1.0, (6, 8, 18), 0.66, 0.02, 0.02),
+    L(0.5, 0.08, 0.14, (4, 4, 10), 0.6, 0.02, 0.02, 0.5)]}}
+V["cell"]["lighting_variants"] = [TIER_DARK, {"when": [EVENING], "lighting": {"flicker": True, "lights": [
     # (round 17: evening read as morning) dusk washes the room cool and dim, deepest on the left wall where the painted
     # daylight shaft falls, the slit glows orange, and the low sun lays its stripe on the floor
     L(0.5, 0.55, 0.75, (34, 26, 70), 0.2, 0.04, 0.08),

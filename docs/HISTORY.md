@@ -23,6 +23,8 @@ Not now (the brief): the deck's warned death.
 
 Checks: `tsc -b`; Vitest 1,126 passed (the same four suites can't load in a sparse worktree); `make.py check --strict`; validator `--showcase --strict`; `check-pixel-art.py`; `route-check.mjs` in all seven shipped games but Wren; `play.cjs wreck-of-the-marguerite --mouse`; the launch and phone tour stops; `intro.cjs`; `voice.py --report`; `audio.py --check`; `check-docs.mjs`; `node --test tools/test/*.test.mjs`; `make-build-clips.mjs --check`. Spend: 36 ElevenLabs credits, no Gemini. No soft-lock proof (no puzzle change).
 
+---
+
 ## Dec 27 2026: The Marguerite's polish round 12: the hose drawn round, one route, a turn you can see
 
 The Polish Lead's round 12 (9.55, goal 9.6) found the afloat hose still square in five rooms, three strands in the wireless room, no hose at all in the stair hall after the porthole, the Items tab over the Morse row's last slot on a phone, the hose's cut end on cabin 14's hatbox, and a warning that says Sully "spins me round" while she never seems to turn. Fixed:
@@ -35,6 +37,41 @@ The Polish Lead's round 12 (9.55, goal 9.6) found the afloat hose still square i
 - **Sully's knock turns her.** Her turn was there (`spin`, five frames at 8 fps, 0.6 s) and went by too fast to read, and the tour's film stopped 2.25 s in, before it; it plays at 5 fps over a full second, and the `react-charge-warning` stop films 5 s. No words changed, no take recorded.
 
 Checks: `tsc -b`; Vitest 1,126 passed (four suites can't load in a sparse worktree: The Harvest's JSON and the menu's fonts); `make.py check --strict`; validator `--showcase --strict`; `check-pixel-art.py`; `route-check.mjs` in all seven shipped games but Wren; the hose tour stops; `audio.py --check`; `voice.py --report` (every line voiced); `check-docs.mjs`; `node --test tools/test/*.test.mjs` (341 passed; the five publish-workshop tests need `desktop/`, left out of the sparse worktree); `make-build-clips.mjs --check`. Spend: no ElevenLabs credits, no Gemini. No soft-lock proof (presentation only; the proof cache reads stale on the engine fingerprint).
+
+---
+
+## Dec 27 2026: Blackmarsh's last small items after polish round 12 and the first-room round 3
+
+Blackmarsh passed both goals (whole-game polish 9.62, its first room 9.23); this round did what those panels left, with no new pictures and no ElevenLabs credits.
+
+Shared player code, for every game:
+
+- **Item names wrap only at spaces.** The tray's name under each icon broke "Styrofoa / m Cup" (`wordBreak: 'break-word'`). Now it wraps at spaces only, and a word too long for the button, or a name that would need more than the two lines the tray shows (Tilly's "Magnet on a…"), gets a smaller font, down to 60% (`stripNamePx` in `client/src/itemTray.ts`, Georgia widths estimated on the safe side; tests in `itemTray.test.ts`).
+- **A click on a close-up's picture closes it**, as "click anywhere to close" says (`CloseupOverlay.tsx` stopped the click on the frame; a `show_closeup` picture holds no hotspots, and a close-up with things to click is a view with `back_label`).
+- **The hover name keeps off a line.** Over a subtitle it goes to the other side of the cursor, and hides while both sides would cover it; it is placed again after every render, so a line that comes up while the mouse rests moves it too (`client/src/hoverLabel.ts`, `GameView.tsx`; the roach's name tucked under the caption while he talked to it).
+- **The told-deed lint knows body deeds** (`body deed told`, same opt-in `metadata.lint.told_deed`): "I hang off it for a pull-up", "I splash my face", a climb or a stretch in a Hand or item use with nothing on him, whether or not a sound plays (`tools/lint/told-deed.mjs`, a test in `lint.test.mjs`). Follow the Water and the Marguerite, the other opt-in games, have none.
+
+Blackmarsh:
+
+- **Shoes's talk is a conversation** (`return: true`, "See you, Shoes." the way out, Esc too): the menu comes back after each answer and his greeting is said once; "Here's your radio. Fixed." ends it. The day-one yard call waits while his talk is open (`shoes_talking`, set as it opens, cleared by the way out and the radio; the call comes by 200 s anyway, for a talk left by a click in the room). `route.json` asks both of the morning's questions in one talk; `chow_paths.py` 13 of 13.
+- **The pull-up and the face splash are shown**: his hands up on the shelf's lip twice, at the tap twice (the `take_up` reach, `TAKE`), then the line to us.
+- **Lights Out**: the leap has its arc, seven frames at 6 fps (toes, crouch, half way up, the hit held a third of a second at the top, half way down, the landing; `build_reactions.py`), so it reads as a jump, not a man hanging up the wall; and the hit sets `tier_dark`, the cell's first lighting variant: the bulb's glow gone under a dark wash (Undo takes it back).
+- **The marsh turn**: on the front and three-quarter king frames the forearm is eight rows longer, so the king stands at the top of his head instead of dropping a head on the turn, in a fist with knuckles split by dark creases and the thumb across the top (`build_marsh.py` `KING_RAISE`, `FIST_GRIP`).
+- **The shower mirror's lines are said to us**: the reach and both turns play silent with the screw's squeaks, then he turns and holds the mirror up at his belt (`gus_work_mirror.png`, `build_work.py` `p_mirror`, his drawn mouth) for both lines. The two pose-mouth advisories are gone.
+- **Smaller**: Talk on the wall after the pipe talk is the knock, two back (his voiced line), no more "...bowl..."; Dunleavy's yard prompt has a way out Esc picks, "Give me a minute." (the hour still his: a knock asks again; "Not today." gives the morning away, so it isn't Esc), and the evening's "Not tonight." is Esc's.
+- Tour stops `pr12-*` for each.
+
+Credits: no Gemini, no ElevenLabs (every line said is an existing take).
+
+---
+
+## Dec 27 2026: Halfmoon's card hover loop refilmed with the new beam
+
+The opening's lit beam was redrawn on Dec 27 (`fee1294`: it falls off from the lantern to the frame's edge in dithered steps), and the card's still cover was redrawn with it, but the hover loop (`adventures/halfmoon-ledge/covers/cover_live.mp4`/`.webm`, `metadata.cover_video`) was still the Dec 20 take with the old flat, bright beam, so the card jumped from one beam to the other on hover. Refilmed with `node tools/cover-video.mjs adventures/halfmoon-ledge` (the panel from `scripts/build_cover.py --spec`: the opening's first scene played alone, its rain, spray and lamp glow, no words, sound or camera), 6 s at 25 fps, 686x1384 as before: mp4 0.21 MB (was 0.21), webm 0.25 MB (was 0.24). Frames checked by eye: the new beam all through, the lamp's glow pulsing, every frame about 24% bright (none dark). The still cover (`covers/cover.webp`) was already drawn from the current painting: `build_cover.py` rebuilds it unchanged.
+
+Checks: `make.py check --strict` and the validator with `--showcase --strict` pass (0 warnings; the hover loop row passes); `check-docs.mjs` passes. `menu.cjs` was run in a sparse worktree holding only Halfmoon, so its card-row checks (the other adventures missing) and its splash timing checks (a loaded machine) failed there and say nothing about this change; a direct hover on Halfmoon's card in the same run loaded the new `cover_live` clip. Spend: no Gemini, no ElevenLabs. No soft-lock proof (art only).
+
+---
 
 ## Dec 27 2026: No item tip names a side of the screen
 

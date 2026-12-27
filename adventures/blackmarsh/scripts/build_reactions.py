@@ -492,7 +492,8 @@ JAB_DIP = 5            # polish round 6: the spring before the hop, rows his bod
 JAB_KNEE = 38          # rows from the frame's foot to his knees (gus_reach_jab's frame)
 JAB_CALF = 4           # polish round 8: rows of calf below his knees in the air, folded back toward us, the soles over
                        # them and the backs of his thighs (heels up toward his seat), so his lowest pixel is well clear of the vent
-JAB_FPS = 4            # the jab's five frames: the hit held two (0.5 s), the landing crouch after it
+JAB_FPS = 6            # the jab's seven frames (polish round 12): toes, crouch, half way up, the hit held two (1/3 s),
+                       # half way down, the landing crouch
 # Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
 # cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
 # knuckles to us and the spork's handle going down into it, in the arm's own skin inks; the hop is 4 rows higher, so
@@ -615,7 +616,14 @@ def gus_reach_up():
             air[cut - 1, x] = SOLE_INK["k"] + (255,)
     for r in runs:
         _draw(air, SOLE, SOLE_INK, int(round(r.mean())) - len(SOLE[0]) // 2, aknee + JAB_CALF - len(SOLE) + 2)
-    frames = [_shadow(f, *(JAB_SHADOW_AIR if f is air else JAB_SHADOW)) for f in (j0, dip, air, air, dip)]
+    # Polish round 12 (the first-room panel, round 3: "one frame he's standing, the next he's hanging in the air", a
+    # metre up the wall): the leap gets its arc, a frame half way up on the push-off (straight legs, the toes pointed,
+    # the whole toes frame lifted REACH_HOP // 2) and the same on the way down, at JAB_FPS 6, so the hit is a third of a
+    # second at the top of a jump; the shadow under him darker (JAB_SHADOW_AIR), on the floor he left
+    rise = np.zeros_like(j1)
+    rise[:-(REACH_HOP // 2)] = j1[REACH_HOP // 2:]
+    frames = [_shadow(f, *(JAB_SHADOW_AIR if f is air else JAB_SHADOW_RISE if f is rise else JAB_SHADOW))
+              for f in (j0, dip, rise, air, air, rise, dip)]
     S.save_sheet(frames, "sprites/gus_reach_jab.png", frame_rate=JAB_FPS, scale=2.0)
     jab_turn(jh)
     cage_spark()
@@ -638,7 +646,8 @@ SOLE = ["...kkkkk...",               # a sandal's sole seen from behind with the
         "..kkkkkkk.."]
 SOLE_INK = {"k": (30, 24, 32), "d": (62, 54, 60), "t": (96, 88, 92), "w": (222, 222, 228)}
 JAB_SHADOW = (27, 5, 2)        # standing: as wide as the character's own shadow (54 x 11 units), every other pixel
-JAB_SHADOW_AIR = (15, 3, 3)    # in the air, two feet up: smaller and fainter (one pixel in three)
+JAB_SHADOW_AIR = (19, 4, 2)    # in the air: smaller, every other pixel (polish round 12: one in three was lost on the floor)
+JAB_SHADOW_RISE = (23, 4, 2)   # half way up or down
 
 
 def _draw(cell, pattern, ink, x0, y0):

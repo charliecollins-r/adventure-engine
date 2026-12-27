@@ -113,3 +113,48 @@ export function tabCandidates(top: number, bottom: number, tabH: number, step = 
   for (let y = top; y + tabH <= bottom; y += step) out.push(Math.round(y));
   return out.length ? out : [Math.round(top)];
 }
+
+/**
+ * Georgia's advance widths in em, roughly, for the names under the tray's icons: wide enough to be safe, so a word
+ * is never clipped. Narrow letters, wide letters, capitals, the rest.
+ */
+function georgiaEm(ch: string): number {
+  if (/[iljtfr'.,:;!|()\-]/.test(ch)) return 0.34;
+  if (/[mwMW]/.test(ch)) return 0.92;
+  if (/[A-Z0-9]/.test(ch)) return 0.72;
+  if (ch === ' ') return 0.25;
+  return 0.56;
+}
+
+/** About how wide `word` is set in Georgia at `px`. */
+export function wordWidthPx(word: string, px: number): number {
+  let em = 0;
+  for (const ch of word) em += georgiaEm(ch);
+  return em * px;
+}
+
+/**
+ * The font size for an item's name under its tray icon (InventoryPanel stripName): it wraps only at spaces (never
+ * "Styrofoa / m Cup", Blackmarsh's polish round 12), so a single word too long for the button's width gets a smaller
+ * font instead, down to `min` of the normal size, and so does a name that would need more than `lines` lines (the tray
+ * clamps there with an ellipsis: Tilly's "Magnet on a…"). `widthPx` is the width the text has inside the button.
+ */
+export function stripNamePx(name: string, px: number, widthPx: number, min = 0.6, lines = 2): number {
+  const words = name.split(/\s+/).filter(Boolean);
+  const floor = Math.floor(px * min);
+  // the lines a greedy wrap at spaces takes at this size (the tray clamps at `lines`, ending in an ellipsis)
+  const linesAt = (size: number) => {
+    const space = wordWidthPx(' ', size);
+    let n = 1, run = 0;
+    for (const w of words) {
+      const ww = wordWidthPx(w, size);
+      if (run && run + space + ww > widthPx) { n++; run = ww; } else run += (run ? space : 0) + ww;
+    }
+    return n;
+  };
+  const longest = Math.max(0, ...words.map((w) => wordWidthPx(w, px)));
+  let size = longest <= widthPx ? px : Math.max(floor, Math.floor((px * widthPx) / longest));
+  // a name of short words that still needs more lines than the tray shows ("Magnet on a String") steps down too
+  while (size > floor && linesAt(size) > lines) size--;
+  return size;
+}

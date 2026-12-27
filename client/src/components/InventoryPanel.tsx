@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { Item } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 import { ItemIcon } from './ItemIcon';
+import { stripNamePx } from '../itemTray';
 
 interface InventoryPanelProps {
   items: Item[];
@@ -59,6 +60,8 @@ export function InventoryPanel({
 }: InventoryPanelProps) {
   // full-screen strip: icons grow with the picture (about 4x the label size, 48 px at a 12 px label); the strip folds away
   const stripIcon = iconPx ?? Math.max(44, Math.round(labelPx * 4));
+  // the button's width (trayButtonSize agrees); the name has this less 10 px (button and chip padding) to wrap in
+  const stripButtonW = Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18);
   const [hovered, setHovered] = useState<string | null>(null);
   const selected = items.find((it) => it.id === selectedItem) ?? null;
 
@@ -107,7 +110,7 @@ export function InventoryPanel({
             key={item.id}
             data-item-id={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
-              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18), padding: '4px 3px 3px', gap: 2,
+              position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: stripButtonW, padding: '4px 3px 3px', gap: 2,
               backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.7)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
@@ -142,7 +145,7 @@ export function InventoryPanel({
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
-            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${Math.round(labelPx * 1.45)}px` }}>{item.name}</span>}
+            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${stripNamePx(item.name, Math.round(labelPx * 1.45), stripButtonW - 10)}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
                 "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
             {/* the selected item has no flyout: its "Using X" is already at the top centre (one label, never two) */}
@@ -181,7 +184,8 @@ const styles: Record<string, CSSProperties> = {
   flyoutUp: { right: 'auto', left: '50%', top: 'auto', bottom: 'calc(100% + 6px)', transform: 'translateX(-50%)' },
   stripName: {
     display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis',
-    width: '100%', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, wordBreak: 'break-word',
+    width: '100%', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, wordBreak: 'normal', overflowWrap: 'normal',
+    // wraps only at spaces: a word too long for the button gets a smaller font (stripNamePx), never a break mid-word
     fontSize: '12px', fontFamily: '"Georgia", serif', color: '#f0dc96', textShadow: '0 1px 2px #000, 0 0 3px #000',
     // a dark chip behind the name: the strip sits over the picture, often over pale walls
     background: 'rgba(8, 7, 5, 0.8)', borderRadius: '3px', padding: '1px 2px',

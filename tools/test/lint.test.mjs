@@ -1961,6 +1961,23 @@ test('reach out of range: "I reach for" said a body length from the thing, with 
   assert.deepEqual(check(sc), []);
 });
 
+test('body deed told: "I hang off it for a pull-up" with nothing on him, no sound needed (told deed, opt-in)', async () => {
+  const { check } = await import('../lint/told-deed.mjs');
+  const sc = clone(BASE);
+  const lamp = sc.objects[3];
+  const say = { type: 'message', text: 'I hang off it for a pull-up. One.' };
+  lamp.interactions.push({ verb: 'hand', when: [], then: [say] });
+  assert.deepEqual(check(sc), []);                                          // off without the opt-in
+  sc.metadata.lint = { told_deed: true };
+  assert.ok(check(sc).some((w) => /^body deed told: 1 .*lamp hand/.test(w)), check(sc).join('\n'));
+  lamp.interactions.at(-1).then = [{ type: 'play_pose', facing: 'up', steps: [{ sprite_set: 'take_up', seconds: 1.1 }], then: [say] }];
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('body deed told')), []);   // his hands up, then the line
+  lamp.interactions.at(-1).then = [{ type: 'message', text: 'I splash my face.' }];
+  assert.equal(check(sc).filter((w) => w.startsWith('body deed told')).length, 1);
+  sc.metadata.lint = { told_deed: { lamp: 'its own reasons' } };
+  assert.deepEqual(check(sc), []);
+});
+
 test('path through solid: a swim across the desk, a door walk-in through it, and a floor over it (opt-in)', async () => {
   const { check, find } = await import('../lint/path-solid.mjs');
   const sc = clone(BASE);

@@ -1901,7 +1901,7 @@
         "no": null
       },
       "snippet": {
-        "text": "{\n  \"id\": \"yard_call\",\n  \"one_shot\": true,\n  \"trigger\": {\n    \"type\": \"all_of\",\n    \"conditions\": [… 1 before, { \"type\": \"time_before\", \"seconds\": 900 }, … 6 more]\n  },\n  \"effects\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"object_state\", \"object\": \"tray\", \"state\": \"full\" }],\n      \"then\": [\n        { \"type\": \"set_state\", \"object\": \"tray\", \"state\": \"eaten\" },\n        { \"type\": \"hide_object\", \"object\": \"tray\" },\n        { \"type\": \"play_sound\", \"sound\": \"slot_clank\" },\n        … 1 more\n      ]\n  …",
+        "text": "{\n  \"id\": \"yard_call\",\n  \"one_shot\": true,\n  \"trigger\": {\n    \"type\": \"all_of\",\n    \"conditions\": [… 1 before, { \"type\": \"time_before\", \"seconds\": 900 }, … 7 more]\n  },\n  \"effects\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"object_state\", \"object\": \"tray\", \"state\": \"full\" }],\n      \"then\": [\n        { \"type\": \"set_state\", \"object\": \"tray\", \"state\": \"eaten\" },\n        { \"type\": \"hide_object\", \"object\": \"tray\" },\n        { \"type\": \"play_sound\", \"sound\": \"slot_clank\" },\n        … 1 more\n      ]\n  …",
         "note": false,
         "from": "Blackmarsh Supermax"
       }

@@ -106,12 +106,13 @@ export function CloseupOverlay({ imageSrc, layerSrcs, onClose, lineShowing, pixe
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  // A click anywhere closes it, the picture included, as the hint says: a show_closeup picture holds no hotspots
+  // (a close-up with things to click is a view with `back_label`, drawn by GameView, never this overlay).
   return (
-    <div style={styles.backdrop} onClick={onClose}>
+    <div style={styles.backdrop} onClick={onClose} data-closeup-backdrop>
       <div
         style={pixelWidth ? { ...styles.frame, maxWidth: 'none', maxHeight: 'none', width: pixelWidth, boxSizing: 'content-box' } : styles.frame}
         data-closeup
-        onClick={(e) => e.stopPropagation()}
       >
         <img
           src={imageSrc}

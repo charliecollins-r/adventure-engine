@@ -13,7 +13,8 @@ Code only adds the thing each craft makes (`PROPS`), between his hands, and lays
 over it so his fingers hold its ends:
 
 - the line (thread and the bread pawn), the hook (the line and the bent spork), the radio (scrubbed, then fitted with
-  foil), the soap head (kneaded, then with its hair) and the blade (a sheet strip wrapped round one end);
+  foil), the soap head (kneaded, then with its hair), the blade (a sheet strip wrapped round one end) and the shower
+  block's steel mirror (polish round 12: held up to us while he says how it came off the wall);
 - two frames that differ clearly (the hands closer and the thing worked: the knot pulled, the scrub across the
   contacts, the head squeezed, the wrap wound), played at 3 fps.
 
@@ -215,8 +216,26 @@ def p_blade(f, lx, ly, rx, ry, t):
         put(f, x, y + 4, OUT)
 
 
+def p_mirror(f, lx, ly, rx, ry, t):
+    """The shower block's steel mirror (polish round 12: its two lines were said over his back), held up between his
+    fists like a paperback, its polished face to us: a steel plate with a light top edge, a dark lower edge, a
+    screw hole in each corner and a diagonal glint that slides a pixel between the frames."""
+    w, h = rx - lx + 4, 15
+    x0, y0 = lx - 2, (ly + ry) // 2 - h + 3
+    for y in range(h):
+        for x in range(w):
+            edge = x in (0, w - 1) or y in (0, h - 1)
+            c = OUT if edge else STEEL_L if y == 1 else STEEL_D if y == h - 2 else STEEL
+            put(f, x0 + x, y0 + y, c)
+    for cx, cy in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)):
+        put(f, x0 + cx, y0 + cy, STEEL_D)
+    for d in range(6):                                  # the glint, a light diagonal across the polish
+        put(f, x0 + 4 + t + d, y0 + 9 - d, WHITE)
+        put(f, x0 + 5 + t + d, y0 + 9 - d, STEEL_L)
+
+
 PROPS = {"": p_thread, "line": p_line, "hook": p_hook, "radio": p_radio, "foil": p_foil, "head": p_head,
-         "hair": p_hair, "blade": p_blade}
+         "hair": p_hair, "blade": p_blade, "mirror": p_mirror}
 
 
 def work_frame(base, prop, t):
