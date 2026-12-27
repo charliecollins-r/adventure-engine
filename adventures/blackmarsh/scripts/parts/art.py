@@ -193,7 +193,7 @@ add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False,
 o = add(obj("door_waiting", "Light Under the Door", "", 830, 674.7, 92, 88, [], color=PERSON,
             sprite=sp("door_waiting", 46, 33, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"
-add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON,
+add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON, walk_to=AT_SHOES,
         sprite=sp("chow_shoes", 56, 46, 13, 1.5, **mouth("chow_shoes", "Shoes"))))
 # The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
 # below row 134 he reads as standing behind the counter, not cut into it (owner, Dec 5 2026). The baseline keeps Gus,

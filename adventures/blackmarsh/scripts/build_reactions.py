@@ -706,22 +706,41 @@ def _held_spork(cell, cx, bottom):
     return cell
 
 
+# Polish round 10 (the independent panel: lying flat under the cage his boots lay over the bunk's front leg and frame
+# edge, so his feet looked propped on the bed): in the Lights Out death he falls this many game pixels to our right of
+# where he stood, his soles on open floor short of the bunk's leg (its right edge about x 357 in 960 units; his soles
+# reached 303) and his head still a couple of pixels short of the toilet's foot, his body under the cage he jabbed
+# at. The other deaths keep gus_flat.png where they are.
+LIGHTS_OUT_FALL = 28
+
+
+def _pad(cell, left, right):
+    """The cell widened by transparent columns. A sprite stands on its bottom centre, so the drawing moves right by
+    (left - right) / 2 game pixels."""
+    h = cell.shape[0]
+    return np.concatenate([np.zeros((h, left, 4), np.uint8), cell, np.zeros((h, right, 4), np.uint8)], axis=1)
+
+
 def collapse_spork():
     """gus_collapse_spork.png: gus_collapse.png (build_caught.py) with the spork still in his fist on its first frame;
-    the Lights Out death's collapse (the other deaths' collapse has nothing in his hand)."""
+    the Lights Out death's collapse (the other deaths' collapse has nothing in his hand). The second frame (lying
+    flat) is moved LIGHTS_OUT_FALL game pixels right, the first stays where he stood; and gus_flat_spork.png, the same
+    flat frame alone, held under the card."""
     a = np.array(Image.open("sprites/gus_collapse.png").convert("RGBA"))
     side = json.load(open("sprites/gus_collapse.json"))
     fw = side["frame_width"]
     f0, f1 = a[:, :fw].copy(), a[:, fw:2 * fw].copy()
-    S.save_sheet([_held_spork(f0, *COLLAPSE_HAND), f1], "sprites/gus_collapse_spork.png", frame_rate=side["frame_rate"],
-                 scale=2.0, loop=False)
+    d = LIGHTS_OUT_FALL
+    S.save_sheet([_pad(_held_spork(f0, *COLLAPSE_HAND), d, d), _pad(f1, 2 * d, 0)], "sprites/gus_collapse_spork.png",
+                 frame_rate=side["frame_rate"], scale=2.0, loop=False)
+    flat = np.array(Image.open("sprites/gus_flat.png").convert("RGBA"))
+    S.save_sheet([_pad(flat, 2 * d, 0)], "sprites/gus_flat_spork.png", frame_rate=0, scale=2.0)
 
 
-DROPPED = ["...........oooo.",   # the spork on the floor, seen from above and a little in front: handle left, bowl and
-           "ooooooooooowwwwo",   # tines right, in SPORK's inks
-           "owwwwwwwwwwwwowo",
-           "ooooooooooowwwwo",
-           "...........oooo."]
+# the spork on the floor, seen from above: the held SPORK turned on its side, handle left, bowl and its three tines
+# right (polish round 10: the 16 x 5 drawing had no tines and read as a little key), in SPORK's inks
+DROPPED = ["".join(SPORK[len(SPORK) - 1 - x][y] for x in range(len(SPORK))) for y in range(len(SPORK[0]))]
+DROPPED[3] = "o" + DROPPED[3][1:]    # the handle's end capped in the outline ink (the held one's end is in his fist)
 
 
 def dropped_spork():

@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Blackmarsh's polish round 10 fixes
+
+The Polish Lead's round 10 on Blackmarsh (9.55) found one fix that had moved a problem and a few hairline nits. All in code, no paid generation ($0), no line reworded:
+
+- **Ruiz's talk spot**: clearing the CO's baton (round 9) left Gus's face a hand from the CO's chest and about 170 units from Ruiz, so the conversation read as Gus at the guard. The chow hall's floor notch runs on between the two stools of Ruiz's table (`build_floors.py`: open tile under the first stool's seat, over the second's, to x 818), and Gus stands in front of the CO at (765, 594), the CO behind him, facing Ruiz across the table's end about 120 units off (`AT_RUIZ`, `parts/chow_hall.py`). The dialogue panel stays off his head at 1920x1080 and on a phone (844x390).
+- **Shoes's stand spot**: filmed after the walk, a Hand or Talk at the counter parked Gus at the floor point nearest its middle, square in front of Shoes, hiding the ladle that answers him. Both the counter and Shoes now walk him to the counter's left, side-on (`AT_SHOES` (490, 526)).
+- **Lights Out's flat frame**: his boots lay over the bunk's front leg. He now falls 28 game pixels to our right of where he jumped (`build_reactions.py` `LIGHTS_OUT_FALL`: the collapse's flat frame moved by padding, and a new set `flat_spork`, `gus_flat.png` moved the same, held under the card), boots on open floor short of the leg and his head short of the toilet; the dropped spork moves with him (`DROPPED_SPORK_AT`). The other deaths keep `flat` where it was.
+- **The dropped spork** is the held `SPORK` turned on its side (16x7): bowl and three tines, the handle's end capped; the 16x5 bar read as a key.
+- **The king's fist**: on the front and three-quarter frames the white piece sat on the forearm's end; a fist from the palm side now closes round its foot (`build_marsh.py` `FIST_FRONT`: the thumb across the top, a crease, four knuckles split by dark creases, bulging past the forearm).
+- **Tour** (`tools/playthrough/tour.cjs`, shared): a stop with `clicks` and `capture: "on_expect"` used to run its steps through the engine without a click (the stepped capture needs a paused game), so the hero never walked and react-preacher-hand showed Gus palming the air mid-yard. Such a stop is now polled: the clicks play, he walks, and the game is frozen and checked every 100 ms until the expect holds. react-preacher-hand and react-shoes-ladle say `hero_near` (Preacher's wire, Shoes's counter).
+- `tools/advkit/audio.py --check` (the reviewer's run timed out): 0 sounds off the loudness table, about 4 minutes.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `chow_paths.py`, `play.cjs --mouse` to a win, the changed tour stops by eye, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (its six segments were already stale).
+
 ## Dec 27 2026: The Marguerite's polish round 9 fixes
 
 The Polish Lead's round 9 on the Marguerite found the hose and the boxes still wrong in places, and two shared layout faults on a phone. Every fix is in code (no paid generation, $0), filmed through real clicks:
