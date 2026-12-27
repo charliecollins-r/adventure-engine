@@ -1,0 +1,13 @@
+{
+  "file": "sprites/jar_on_works.png",
+  "frame_width": 12,
+  "frame_height": 20,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "anchor": [
+    464.0,
+    400.0
+  ]
+}

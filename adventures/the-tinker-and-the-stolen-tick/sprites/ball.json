@@ -1,0 +1,21 @@
+{
+  "file": "sprites/ball.png",
+  "frame_width": 10,
+  "frame_height": 9,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "scale": 2.0,
+  "anchor": [
+    522.0,
+    442.7
+  ],
+  "sequence": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "file": "sprites/jory_cuckooed.png",
+  "frame_width": 76,
+  "frame_height": 89,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "loop": false
+}

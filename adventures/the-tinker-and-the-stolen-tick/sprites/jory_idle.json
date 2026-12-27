@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_idle.png",
+  "frame_width": 46,
+  "frame_height": 90,
+  "columns": 2,
+  "rows": 3,
+  "frame_rate": 1.6,
+  "scale": 2.0
+}

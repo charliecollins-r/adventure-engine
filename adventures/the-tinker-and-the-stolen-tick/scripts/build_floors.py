@@ -1,17 +1,10 @@
 #!/usr/bin/env python3
-"""The Tinker and the Stolen Tick: every walking room's floor mask, made from its picture with no human in the loop (CLAUDE.md rule 16).
+"""Every walking room's floor mask, drawn as a polygon round its open ground (CLAUDE.md rule 16): nothing painted in the
+foreground, no furniture and no ledge is inside it. Points are game pixels (480x270). Each mask is the picture with its
+floor pure magenta, backgrounds/floor_masks/<view>.png; build_adventure.py traces the walk_area from it and this script
+proves that floor against it.
 
-advkit.floors.floor_mask_from_painting() flood-fills the open floor from each room's SEEDS; EXCLUDE cuts the floor
-under and behind furniture and everything painted in the foreground, from its top to the frame's foot (he is
-always drawn over the picture, so he must never stand where the desk should hide him). Each mask is the picture with
-its floor pure magenta, backgrounds/floor_masks/<view>.png; build_adventure.py traces the walk_area from it and this
-script proves that floor against it.
-
-    python3 adventures/<id>/scripts/build_floors.py
-
-When a real room lands (make.py pictures, then build_rooms.py), refit its SEEDS (a point on every differently lit
-patch of floor) and EXCLUDE ([x, y, w, h] in 960x720 units) to it, run this, LOOK at the mask, then prove the
-whole figure along every walk:
+    python3 scripts/build_floors.py
     node tools/preview-hotspots.mjs <adventure.json> <view> --check --mask <its mask> --clean --ghosts --walks
 """
 import os, sys
@@ -29,23 +22,27 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+from PIL import Image, ImageDraw
 from advkit import floors
 
-ROOMS = {   # view: (seeds, exclude)
-    'room': ([(480, 650), (200, 690), (800, 650)], [[150, 530, 280, 66]]),        # the desk, down to its legs' feet
-    'hall': ([(480, 650), (200, 660), (800, 660)], [[380, 490, 200, 70]]),        # the cellar hatch and its rim
-    'garden': ([(300, 660), (520, 690), (800, 660)], [[410, 470, 450, 90]]),      # the flowerpots
-    'gate': ([(480, 650), (200, 660), (800, 660)], []),
+ROOMS = {
+    # the grass, short of the cart's shafts and wheel, the tall grass in both corners, and the feet of tower and stalls
+    'green': [(24, 192), (80, 192), (98, 189), (134, 190), (150, 194), (312, 194), (318, 214), (336, 228), (404, 224), (420, 218), (448, 217), (446, 226), (420, 236), (408, 262), (70, 262), (66, 224), (24, 210)],
+    'tower': [(34, 208), (76, 206), (420, 205), (424, 220), (446, 236), (450, 262), (26, 262), (26, 224)],
+    # the boards: round the hatch, short of the broken edge and the beam's root
+    'loft': [(166, 194), (252, 194), (254, 230), (300, 231), (318, 262), (16, 262), (16, 243), (150, 242), (166, 206)],
+    'church': [(104, 216), (196, 208), (286, 206), (396, 200), (412, 190), (446, 190), (456, 212), (458, 262), (196, 262), (176, 236)],
+    # the sandy road, short of the corner grass and the hollow stump
+    'cross': [(0, 176), (24, 186), (84, 203), (168, 204), (230, 204), (376, 202), (430, 194), (480, 180), (480, 194), (424, 202), (404, 224), (388, 262), (92, 262), (72, 230), (30, 206), (0, 200)],
+    'bridge': [(0, 160), (22, 160), (40, 178), (60, 188), (112, 190), (146, 198), (184, 198), (222, 192), (262, 208), (296, 214), (238, 240), (206, 262), (134, 262), (112, 238), (102, 206), (40, 196), (0, 186)],
+    'garden': [(20, 204), (76, 205), (86, 228), (124, 230), (134, 208), (188, 208), (342, 210), (398, 206), (402, 212), (372, 226), (356, 262), (46, 262), (40, 228), (20, 222)],
+    'parlour': [(22, 202), (78, 202), (84, 216), (104, 219), (262, 219), (264, 225), (328, 225), (334, 238), (396, 240), (402, 252), (450, 252), (450, 262), (22, 262)],
 }
-for v, (seeds, exclude) in ROOMS.items():
-    pic = os.path.join(SCN, 'backgrounds', f'{v}.webp')
-    if not os.path.exists(pic):
-        pic = os.path.join(SCN, 'backgrounds', 'standin', f'{v}.png')
-    out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{v}.png')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    mask = floors.floor_mask_from_painting(pic, seeds, exclude=exclude, grid=4, out=out)
-    area = floors.walk_area_from_mask(out, inset=(22, 14))
-    bad = floors.check_floor(area['floor'], out, inset=10)
-    if bad:
-        sys.exit(f'{v}: the floor leaves the mask: {bad[:5]}')
-    print(f'wrote backgrounds/floor_masks/{v}.png: {int(mask.sum())} square units of floor, {len(area["floor"])} points')
+for v, poly in ROOMS.items():
+    pic = os.path.join(SCN, 'backgrounds', f'{v}.webp'); out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{v}.png')
+    m = Image.new('L', (480, 270)); ImageDraw.Draw(m).polygon(poly, fill=255); m = np.repeat(np.repeat(np.asarray(m) > 0, 4, 0), 4, 1)
+    os.makedirs(os.path.dirname(out), exist_ok=True); floors.save_floor_mask(m, pic, out)
+    area = floors.walk_area_from_mask(out, inset=(18, 10)); bad = floors.check_floor(area['floor'], out, inset=8)
+    if bad: sys.exit(f'{v}: the floor leaves the mask: {bad[:5]}')
+    print(f'{v}: {len(area["floor"])} points')

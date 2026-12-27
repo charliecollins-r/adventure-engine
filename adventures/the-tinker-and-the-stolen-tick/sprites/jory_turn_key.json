@@ -1,0 +1,9 @@
+{
+  "file": "sprites/jory_turn_key.png",
+  "frame_width": 64,
+  "frame_height": 88,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

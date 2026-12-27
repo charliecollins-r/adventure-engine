@@ -1,0 +1,10 @@
+{
+  "file": "sprites/jory_gnomed.png",
+  "frame_width": 56,
+  "frame_height": 88,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 2.2,
+  "scale": 2.0,
+  "loop": false
+}

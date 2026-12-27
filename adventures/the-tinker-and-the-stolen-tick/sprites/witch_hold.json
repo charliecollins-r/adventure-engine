@@ -1,0 +1,9 @@
+{
+  "file": "sprites/witch_hold.png",
+  "frame_width": 54,
+  "frame_height": 100,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.4,
+  "scale": 2.0
+}

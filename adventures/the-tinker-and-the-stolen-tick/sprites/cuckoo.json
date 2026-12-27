@@ -1,0 +1,9 @@
+{
+  "file": "sprites/cuckoo.png",
+  "frame_width": 26,
+  "frame_height": 28,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 7,
+  "scale": 2.0
+}

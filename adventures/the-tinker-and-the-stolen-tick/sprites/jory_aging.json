@@ -1,0 +1,10 @@
+{
+  "file": "sprites/jory_aging.png",
+  "frame_width": 74,
+  "frame_height": 89,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 0.8,
+  "scale": 2.0,
+  "loop": false
+}

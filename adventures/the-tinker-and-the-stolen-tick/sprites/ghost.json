@@ -1,0 +1,9 @@
+{
+  "file": "sprites/ghost.png",
+  "frame_width": 114,
+  "frame_height": 82,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}
