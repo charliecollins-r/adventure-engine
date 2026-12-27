@@ -158,7 +158,8 @@
       },
       "walk_through": {
         "accept": {
-          "crash_to_swath": "only once the tops are cut",
+          "crash_to_swath": "shown only once the tops are cut (visible_when lane_cut), when lane_brush is gone",
+          "crash_lane_tops": "its walk runs only once the tops are cut, and by then it is hidden (crash_to_swath takes its place)",
           "launch_look use_item": "the anona is hidden by the flash first"
         }
       },
@@ -168,11 +169,10 @@
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (Nell waking under her plane's wing, her walk, real danger for grown-up players, five more places off the trail, an opening told like a film), and choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Jessica Anne Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; every room bed, the opening's sounds, the chimes and the other effects made with ElevenLabs sound generation, the footsteps on leaf litter and stone cut from its takes; only the footsteps on gravel and sand made by code (tools/sfx.py); full list in audio/CREDITS.md.",
+    "credits": "Voices cast by a person in ElevenLabs: Jessica Anne Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman) and David (narrator). Music and sound made for this game with ElevenLabs, from directions a person chose; the footsteps on gravel and sand are made in code. Pictures drawn with Google Gemini. An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -1133,8 +1133,8 @@
       }
     ],
     "item_tip": {
-      "text": "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink.",
-      "voice": "audio/voice/nell_dee10553.mp3"
+      "text": "Whatever I carry goes in my pockets: click an item, then the thing to use it on. Click it on me to eat or drink.",
+      "voice": "audio/voice/nell_ac8eb39c.mp3"
     },
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
@@ -1240,6 +1240,7 @@
         "to_creek",
         "to_fig",
         "to_trail",
+        "crash_lane_tops",
         "crash_to_swath",
         "crash_path",
         "crash_path_open",
@@ -5425,12 +5426,12 @@
       "name": "Fire ring",
       "description": "A ring of stones on dry ground at the foot of the big tree.",
       "position": {
-        "x": 605,
-        "y": 440
+        "x": 615,
+        "y": 435
       },
       "size": {
-        "width": 85,
-        "height": 55
+        "width": 95,
+        "height": 57
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5503,12 +5504,29 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "object_state",
+              "object": "fire_pit",
+              "state": "laid"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "It's laid. Now a spark.",
               "voice": "audio/voice/nell_9caece81.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold stones, and nothing in them yet. It wants tinder before it'll take a spark.",
+              "voice": "audio/voice/nell_ce7f76d8.mp3"
             }
           ]
         },
@@ -6651,7 +6669,7 @@
       }
     },
     {
-      "id": "crash_to_swath",
+      "id": "crash_lane_tops",
       "name": "The lane the Cub cut",
       "description": "The lane of broken trees the Cub tore coming in.",
       "position": {
@@ -6782,7 +6800,119 @@
         "x": 600,
         "y": 640,
         "facing": "down"
-      }
+      },
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "lane_cut",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "crash_to_swath",
+      "name": "The lane the Cub cut",
+      "description": "The lane of broken trees the Cub tore coming in.",
+      "position": {
+        "x": 530,
+        "y": 628
+      },
+      "size": {
+        "width": 170,
+        "height": 92
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "The lane the Cub cut"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The lane my wing tore through the trees, coming in. Daylight at the end of it.",
+              "position": "top",
+              "voice": "audio/voice/nell_925996c0.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [600, 640],
+                [602, 672],
+                [605, 704],
+                [608, 760],
+                [612, 960]
+              ],
+              "seconds": 5.2,
+              "sprite_set": "walk",
+              "facing": "down",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "swath",
+                  "at": {
+                    "x": 490,
+                    "y": 548
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [600, 640],
+                [602, 672],
+                [605, 704],
+                [608, 760],
+                [612, 960]
+              ],
+              "seconds": 5.2,
+              "sprite_set": "walk",
+              "facing": "down",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "swath",
+                  "at": {
+                    "x": 490,
+                    "y": 548
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 600,
+        "y": 640,
+        "facing": "down"
+      },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "lane_cut",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "crash_path",
@@ -6839,7 +6969,8 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "fade_in": 0.3
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -6877,7 +7008,8 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.88)"
+        "filter": "brightness(0.88)",
+        "fade_in": 0.3
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -7104,7 +7236,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false,
-        "fade_out": 0.35
+        "fade_out": 0.3
       },
       "look_range": false,
       "visible_when": [
@@ -15918,7 +16050,8 @@
         "y": 472,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "exit_arrow": "right"
     },
     {
       "id": "liana_coil",
@@ -17526,7 +17659,8 @@
         "x": 180,
         "y": 475,
         "facing": "left"
-      }
+      },
+      "exit_arrow": "left"
     },
     {
       "id": "ridge_to_trail",
@@ -17845,7 +17979,8 @@
         "x": 844,
         "y": 650,
         "facing": "down"
-      }
+      },
+      "exit_arrow": "down"
     },
     {
       "id": "ridge_nance",

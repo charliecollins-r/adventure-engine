@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water's first room after its first-impression panel
+
+The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:
+
+- **The bare fire ring's Hand.** The ring's second Hand, "It's laid. Now a spark.", had no condition, so the bare ring said it was laid. It is gated on `pit_laid`, and the bare ring says "Cold stones, and nothing in them yet. It wants tinder before it'll take a spark." (new take). The ring's other verbs were checked: every other unconditioned answer is reached only in the state it names. The ring's box was moved onto the painted stones, (615, 435, 95, 57) from (605, 440, 85, 55).
+- **The item tip named a side.** "My pockets are on the right" was false when the tray sits under the picture (1016x900). Now: "Whatever I carry goes in my pockets: click an item, then the thing to use it on. Click it on me to eat or drink." (new take; the old clip `nell_dee10553` removed). The shared tip code is untouched.
+- **Exit arrows** (shared, `client/src/exitHint.ts`). The arrow took the first of tied edges, so the creek's path off the left edge read ↓ and the game trail climbing the middle read →. Now edges within 8 px of the nearest go to the one the box runs furthest along (as a share of that edge); a box on no edge is a doorway pointing to its side (taller than wide, in the outer quarter) or a way on through the picture (↑ above two thirds of the stage, ↓ below). An object's own `exit_arrow` ("left", "right", "up", "down"; types.ts, ADVENTURE_SCHEMA) wins; Follow the Water sets it on the ridge's path (left, off the cliff), the hand line (right, across the gully) and the ridge's way back (down). Every game's exits were listed before and after: the changes are the corner paths (Follow the Water's creek, fig, falls, ridge; the Millpond's garden, race and pond paths) and the mid-room ways that read → by default (now ↑ through, ← → for side-wall doorways, ↓ for low hatches). One left for its owner: Blackmarsh's floor grille reads ↑ (was →); `exit_arrow: "down"` in its generator would fix it.
+- **The lane's exit.** Once the tops are cut, the way out is the whole cleared lane, (530, 628, 170, 92), as `crash_to_swath` (`visible_when` `lane_cut`); the strip at the foot under the tops is `crash_lane_tops`, shown only while they lie there.
+- **The chop's pop.** The cleared lane and the cut logs now fade in over 0.3 s (`sprite.fade_in`) as the tops fade out over 0.3 s, both on the second strike's step, under the scraps' burst, so the tangle cross-fades instead of popping (tour stop `crash-lane-strike`; the chop's film shows the half-way frame).
+- **The carousel** (shared, `AdventureCarousel.tsx`, `AdventureLoader.tsx`): no ‹ on the first page, and both arrows hide while a card's About is open (`.ae-carousel:has([data-made-panel])`); `menu.cjs` checks both.
+- **The About.** No `made_by` (the card's About header now says "Made with Adventure Engine"), and the credits cut to five sentences in the Marguerite's and Blackmarsh's shape: the voices and who cast them, the music and sound, the pictures, the agent's foundation once, and the people's rounds.
+- **A lint for the class** (Builder): `tools/lint/state-line.mjs`, "state line with no state": an unconditioned interaction after siblings gated on the object's state, whose line names a state while it can still be reached in the object's initial state. Across every game on the branch it finds only the ring's old line (a first version also flagged Blackmarsh's "It's already cut." on an open grille, true, so it reads only the initial state); `metadata.lint.state_line` accepts one; tested in `tools/test/lint.test.mjs`.
+
+Voices: batch v9, two takes in Nell's voice ("Jessica Anne Bogart", no tag), eleven_v4 through the API, one generation each, 84 credits by the character-cost headers (49 + 35); still fully voiced. No Gemini. No soft-lock proof (nothing a move reads changed except two exits' visibility, derived from `lane_cut`).
+
+---
+
 ## Dec 27 2026: four fixes from the first playtest outside the family (shared player)
 
 A playtester outside the family played Follow the Water and reported four things that got in the way. All four were in the shared player, so the fixes help every game:
