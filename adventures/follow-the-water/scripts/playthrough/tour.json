@@ -803,6 +803,42 @@
     }
   },
   {
+    "name": "river-snake-keeps-clear",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          520
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "snake",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ],
+      "line": "A fer-de-lance",
+      "hero_near": [
+        603,
+        600,
+        30
+      ]
+    }
+  },
+  {
     "name": "river-snake-warns",
     "effects": [
       {

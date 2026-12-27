@@ -1631,7 +1631,9 @@ river_objs = [
     ], walk_to=DRIFT_SPOT, look_range=False, sprite=S('snake', pass_through=False, sequence=list(range(11))),
         fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
     prop('snake_slide', 'Snake', 684, 486, S('snake_slide', pass_through=True), visible=False),
-    prop('torch_planted', 'Torch', *TORCH_PLANTED_AT, S('torch_planted', pass_through=True), visible=False),
+    # walk_to False: never clicked (pass-through), so no stand spot to reach on either river floor
+    prop('torch_planted', 'Torch', *TORCH_PLANTED_AT, S('torch_planted', pass_through=True), visible=False,
+         walk_to=False),
     prop('snake_rear', 'Snake', *REAR_AT, S('snake', pass_through=True, frame_rate=5, sequence=[11, 12, 13, 14]),
          visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
@@ -3309,7 +3311,11 @@ views = [
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12)]},
           'lighting_variants': [{'when': [drift_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12),
-              light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}]}),
+              light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}],
+          # owner, Dec 27 2026 ("shouldnt be able to walk so close to the snake"): while the fer-de-lance lies by the
+          # heap the floor stops short of it (no gravel right of the heap's tips: build_floors.py river_snake), so a
+          # click by the coil walks her only to the edge; once it is rapped off the bar the whole floor comes back
+          'walk_area_variants': [{'when': [SNAKE_HERE], 'walk_area': area('river_snake')}]}),
     # the five side views (Dec 18 2026): sun on the water, motes in the shafts, the cauldron's steam, mist on the pond
     view('pool', 'The Spring Pool', pool_objs, (380, 640, 'up'),
          [motes([[380, 0], [560, 0], [560, 300], [400, 300]], 10, opacity=0.4),

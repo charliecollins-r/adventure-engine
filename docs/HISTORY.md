@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water: Nell keeps clear of the river's snake
+
+The owner: "shouldnt be able to walk so close to the snake on follow the water? lol". The river's floor ran round the driftwood heap's right end up to the cane, over the gravel where the barba amarilla lies coiled (its feet at (684, 486)), so a click beside it walked her onto the coil.
+
+- `build_floors.py` draws a second river mask, `river_snake`: the river's floor less everything right of the heap's tips (x 630 on, top to the frame's foot); traced with the usual inset its right edge is x 605, so her whole figure stays left of the coil's left edge and well in front of it, about a body length away. The warning's kneel (`SNAKE_KNEEL`, (600, 598)) is the floor's corner.
+- `build_adventure.py` gives the river `walk_area_variants: [{when: [flag_not snake_gone], walk_area: river_snake}]`: while the snake is there a click by it walks her only to that edge; once she raps the heap and it slides into the river the whole floor comes back. The warning and the bite are unchanged (their scripted walks still take her round to the heap's end), and so is every answer; the cane's Hand already stands her at `RECOIL_AT` while the snake lies there, which is on the new floor.
+- `torch_planted` (the pass-through torch the bite plants in the gravel) has `walk_to: false`: never clicked, and the validator measured its stand point on the variant floor, which the base floor couldn't reach.
+- The tour has `river-snake-keeps-clear`: a walk to the gravel beside the coil, then a Look at it; she must stand near (603, 600).
+
+Checks: the validator `--showcase --strict`, `make.py check --strict` (no tour), pixel art, route-check, `play.cjs --mouse` to a win, the river tour stops, check-docs, the tool tests, the build clips; the floor proved with `preview-hotspots.mjs river --floor <variant> --check --mask floor_masks/river_snake.png --clean --ghosts` and `--walks` (its one note, the cane's own walk_to off the variant, is the spot used only once the snake is gone; while it lies there the cane's `walk_to_variants` stand her at `RECOIL_AT`). No paid generation, no line changed, no proof run (paused by the owner).
+
+---
+
 ## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
 
 The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.

@@ -3387,6 +3387,44 @@
           }
         }
       ],
+      "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [174, 500],
+              [174, 528],
+              [190, 529],
+              [201, 534],
+              [209, 544],
+              [209, 561],
+              [287, 562],
+              [304, 573],
+              [306, 657],
+              [310, 660],
+              [579, 660],
+              [579, 651],
+              [587, 641],
+              [605, 636],
+              [605, 598],
+              [601, 598],
+              [599, 624],
+              [582, 635],
+              [419, 636],
+              [400, 630],
+              [392, 620],
+              [392, 478],
+              [297, 483]
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_river.mp3"
     },
     {
@@ -20074,7 +20112,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "walk_to": false
     },
     {
       "id": "snake_rear",
