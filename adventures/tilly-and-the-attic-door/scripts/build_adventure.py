@@ -102,11 +102,16 @@ def GRANDPA(text):
 # The secret giggles (round 12, the casual panel): six funny extras off the winning route. Round 13: they are bonus
 # points (add_score bonus: true), counted apart from the stars, so a straight win reads "20 of 20 stars!" and the card
 # adds its own line, "Secret giggles: 2 of 6" (setting.max_bonus, bonus_format), instead of grading a child 20 of 26.
-GIGGLES = ["ride", "chair", "raisin", "pet", "soldiers", "biscuit_drawing"]
+GIGGLES = ["ride", "raisin"]
 # Dec 27 2026 (the whole-game polish review: two hidden-thing tallies on one win card, "Secret giggles: none found"
 # over "Attic secrets: 1 of 2", read as a bug to a parent): the giggles are attic secrets now, one list of eight
 # (setting.secrets: each named by the deed, its own twinkle and a toast as it is found, the card's one tally with the
 # found ones by title and the rest ???). No bonus points any more; the chip counts them ({secrets} in status_line)
+# Dec 27 2026 (the owner: a kids' game has one or two secrets; the polish review's round 2 counted eight): two are
+# left, the two with a whole staged moment of her own (the gallop on Pepper, the very old raisin). The chair, the pet,
+# the soldiers and showing Biscuit the drawing stay as funny lines and poses, uncounted, so nothing a child finds is
+# lost, only the tally is shorter. Named by the deed; no secrets_label, so the toast reads "A secret: Galloped to the
+# moon" (a label as its prefix read "Attic secrets: Galloped to the moon") and the card "Secrets: 1 of 2".
 def GIGGLE(name):
     """The first time a giggle is found: its flag, which its setting.secrets entry reads."""
     assert name in GIGGLES, name
@@ -117,15 +122,10 @@ def art(file, w, h, columns=1, fps=0, scale=0.6977, **kw):
     """A pass-through sprite block. 0.6977 is the painting's scale (1376 px wide drawn at 960)."""
     return sprite(f"sprites/{file}.png", w, h, columns, 1, fps, scale, pass_through=True, **kw)
 
-# The attic secrets, named by the deed (never the recipe): the six giggles, then two quiet kindnesses
-SECRET_TITLES = {"ride": "Galloped to the moon", "chair": "Sat in Grandpa's big chair", "raisin": "Ate a very old raisin",
-                 "pet": "Made Biscuit purr", "soldiers": "Put the soldiers at ease",
-                 "biscuit_drawing": "Showed Biscuit the balloons"}
+# The attic secrets, named by the deed (never the recipe)
+SECRET_TITLES = {"ride": "Galloped to the moon", "raisin": "Ate a very old raisin"}
 SECRETS = [{"id": g, "title": SECRET_TITLES[g], "when": [F(f"giggle_{g}")], "sound": "audio/sfx/giggle.mp3"}
-           for g in GIGGLES] + [
-    {"id": "bedtime", "title": "Night night, Mr. Buttons", "when": [F("teddy_said_night")], "sound": "audio/sfx/giggle.mp3"},
-    {"id": "back_note", "title": "Grandpa's note on the back", "when": [F("drawing_turned")], "sound": "audio/sfx/giggle.mp3"},
-]
+           for g in GIGGLES]
 SECRET_FLAGS = [c["flag"] for sec in SECRETS for c in sec["when"]]
 
 # Conditions used everywhere
@@ -167,7 +167,7 @@ def BISCUIT_PEEKS(after=0.0):
 WIN_SAID = "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me."
 WIN_TEXT = WIN_SAID   # (round 14: the short line after it is an epilogue part)
 NOTE = "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\""
-# (the secret giggles found are the card's own line under the stars: setting.bonus_format)
+# (the secrets found are the card's own line under the stars: setting.secrets)
 # The card remembers the game (game_over.epilogue, parts by condition). Round 14: a child who ate the raisin checks
 # the cookies in the painting (chocolate chips) first; a player who never turned Grandpa's drawing over still gets his
 # note, under her words; one who read it on the back of the drawing doesn't get it twice.
@@ -289,7 +289,7 @@ toy_shelf = obj(
         # round 22 (the Polish Lead): the top is seen to spin (top_spin, build_top_spin.py: its rings smear, then settle)
         I("hand", [SAY("I spin the top. Wheee! Okay, back to work.", "toy_shelf_2"), SOUND("audio/sfx/top_spin.mp3"),
                    SHOW("top_spin"), DELAY(1.6, [HIDE("top_spin")])]),
-        I("talk", [SAY("\"At ease, soldiers.\" They look very relieved."), GIGGLE("soldiers")]),
+        I("talk", SAY("\"At ease, soldiers.\" They look very relieved.")),
         # round 12: its line promised the magnet and didn't give it; now the yo-yo held up to it is the Hand, line and
         # all (her recorded line: a payoff where points are scored is voiced)
         U("yoyo", TAKE_MAGNET,
@@ -423,7 +423,7 @@ toy_chest = obj(
 
 biscuit_cat = obj(
     "biscuit_cat", "Biscuit the Cat", "Biscuit's squashy cushion, with Biscuit curled up on top.",
-    810, 560, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
+    788, 567, 82, 104, color="rgba(240, 160, 60, 0.3)", label="Biscuit",
     # Dec 27 2026 (the polish review: at rest after the pet her dress was drawn over the pouf's left edge, as if she
     # stood on it): her spot is clear left of the pouf; the pet pose keeps its own place against it
     walk_to=(690, 690), interactions=[
@@ -434,8 +434,7 @@ biscuit_cat = obj(
         # a laugh at the motorboat; the owner's sheet, build_walkout_poses.py)
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
                                "biscuit_cat_2"),
-                           play_pose("tilly_pet", PET_S),
-                           GIGGLE("pet")),
+                           play_pose("tilly_pet", PET_S)),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
         # round 14: her line has Biscuit answer, and the loaf answered nothing; she opens her eyes at "yawn" (no yawn
         # frames yet: an owner ask)
@@ -447,8 +446,7 @@ biscuit_cat = obj(
         # round 15: she opens her eyes at it as she sniffs (her peek), then back to her nap
         U("magnet", [SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!"), *BISCUIT_PEEKS(0.5)]),
         U("little_key", SAY("\"Is this your key, Biscuit?\" Not one whisker moves. Not hers, then.")),
-        U("grandpas_drawing", [SAY("Look, Biscuit, balloons! She likes the red one best. Probably."),
-                                 GIGGLE("biscuit_drawing")]),
+        U("grandpas_drawing", SAY("Look, Biscuit, balloons! She likes the red one best. Probably.")),
         # (the room's move fallback names the thing: "the biscuit the cat" reads wrong, so she has her own)
         I("move", SAY("I can't walk through Biscuit, silly! The way out is the round door.")),
     ])
@@ -483,7 +481,6 @@ armchair = obj(
                               "effects": [SAY("I climb into Grandpa's big chair. My feet don't even reach the floor!",
                                               "armchair_1", lock=True)]},
                              ("tilly_climb_down", 0.8)]),
-            GIGGLE("chair"),
         ]),
         I("talk", SAY("\"Hi, chair.\" It's too comfy to answer.")),
         U("little_key", SAY("Hide the key in the cushion... and find it again. Found it! Okay, that was too easy.")),
@@ -823,12 +820,12 @@ attic = {
           nudge=FINGERS, nudge_voice=V("floor_crack_2")),
         H(PEPPER, [KEY_INSIDE, F("crack_seen"), ST("rocking_horse", "has_yoyo")], voice=V("rocking_horse_1n"),
           nudge=FINGERS, nudge_voice=V("floor_crack_2")),
-        H("I click my magnet in my Items, then my yo-yo. I can tie them together!",
+        H("I'll try my magnet on my yo-yo. I can tie them together!",
           [HAS("magnet"), HAS("yoyo")],
           nudge=REACH, nudge_voice=V("floor_crack_6")),
-        H("I click my fishing rod, then the crack. Time to go fishing!",
+        H("I'll try my fishing rod on the crack. Time to go fishing!",
           [HAS("magnet_on_string"), KEY_INSIDE], nudge=SHINY, nudge_voice=V("floor_crack_1")),
-        H("A little key with a star! I'll click it, then click the toy chest. It has a star too.", [HAS("little_key")],
+        H("A little key with a star! I'll try it on the toy chest. It has a star too.", [HAS("little_key")],
           nudge=STAR_KEY, nudge_voice=V("little_key_1")),
         H("Here it comes... the magnet is pulling something up!",
           [F("fishing"), KEY_INSIDE],
@@ -841,7 +838,7 @@ attic = {
         # a miss: look again, then the first balloon; a second miss: the first balloon, then all four (round 11)
         H(FIRST_RED, [F("lock_missed"), DOOR_LOCKED], nudge=LOOK_AGAIN),
         H(COLOURS, [F("lock_missed2"), DOOR_LOCKED], nudge=FIRST_RED),
-        H("The door is open! I click it to go down for cocoa.", [ST("round_door", "unlocked")],
+        H("The door is open! I'll go through it and down for cocoa.", [ST("round_door", "unlocked")],
           nudge=COCOA, nudge_voice=V("round_door_2")),
     ],
     "background_file": "backgrounds/attic.webp",
@@ -909,7 +906,7 @@ chest_closeup = {
         H(LOOK_AGAIN, [F("drawing_seen")], nudge=DREW, nudge_voice=V("drawing_code")),
         # taken but never turned over: point at the back (Grandpa's note), round 11; round 16 (the veteran): only once
         # the door is open, so a child still at the lock is pointed at the balloons, not at an extra
-        H("I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+        H("I'll look at Grandpa's drawing in my Items. There's writing on the back!",
           [HAS("grandpas_drawing"), NF("drawing_turned"), ST("round_door", "unlocked")],
           nudge="Grandpa's drawing is in my Items now... I wonder what's on the back?"),
         H(FIRST_RED, [F("lock_missed")], nudge=LOOK_AGAIN),
@@ -955,7 +952,7 @@ metadata = {
         {"n": "2", "label": "voices: Tilly and Grandpa"},
         {"n": str(_gemini_pictures()), "label": "pictures a person made in Gemini"},
         {"n": "2", "label": "songs made for it"},
-        {"n": str(len(GIGGLES) + 2), "label": "attic secrets to find"},
+        {"n": str(len(SECRETS)), "label": "secrets to find"},
     ],
     "play_time": "10-20 min",   # a first play; the full-score route replayed with its voices is 11.4 min (Dec 20 2026)
     "difficulty_rating": 2,
@@ -1043,10 +1040,9 @@ setting = {
     "score_format": "{score} of {max} stars!",
     # round 21 (the Game Designer): the secrets are counted during play, not only on the end card: the chip at the top
     # left counts them from the first one found (the engine's own count: {secrets} of {secrets_total})
-    "status_line": [{"when": [ANY(*[F(f) for f in SECRET_FLAGS])], "text": "Attic secrets: {secrets} of {secrets_total}"}],
-    # secrets for replay (owner, Dec 21 2026): eight funny or kind extras off the way out; the win card says how many,
-    # and names only the ones found. Read from flags the game already sets; each twinkles as it is found
-    "secrets_label": "Attic secrets",
+    "status_line": [{"when": [ANY(*[F(f) for f in SECRET_FLAGS])], "text": "Secrets: {secrets} of {secrets_total}"}],
+    # secrets for replay (owner, Dec 21 2026; a kids' game has one or two): two funny extras off the way out; the win
+    # card says how many, and names only the ones found. Read from flags the game already sets; each twinkles as found
     "secrets": SECRETS,
     # round 13: a child didn't find the Items tab; it pulses (with the new thing's picture) every time she gets one,
     # and the first tip says what to do with it (never which side: the tray moves, into the letterbox or to either edge)
@@ -1132,9 +1128,12 @@ character = {
 # Sounds: the attic's rain, Biscuit's snore, lock_click and the stairs near and far (recorded, make_recorded_sfx.py), the sparkle, her wood
 # steps. The card already named the game, so no title card.
 INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
+    # Dec 27 2026 (the polish review, round 2): line 3 said "Grandpa locks the round door" over a shot of the door
+    # alone (no Grandpa art exists, and no new picture is made for the opening); it now says what the shot shows and
+    # the sounds tell: the door is locked, and he creaks off down the stairs (re-recorded in David, intro_narr_03b)
     ("intro_narr_01", "A rainy evening at Grandpa's house."),
     ("intro_narr_02", "All week, Tilly has wondered what is behind the little round door in the attic."),
-    ("intro_narr_03", "Click! Grandpa locks the round door and creaks off downstairs."),
+    ("intro_narr_03b", "Click! The round door is locked, and Grandpa creaks off downstairs."),
     ("intro_narr_04", "Now it's just Tilly, Biscuit, and the rain."),
 ]
 NL = [NARR(c, t) for c, t in INTRO_LINES]
@@ -1289,11 +1288,23 @@ events = [{
 }, {
     "id": "sparkle_nudge",
     "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her "
-                   "point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+                   "point at it (the attic's first hint nudge, already voiced); 20 s before the kettle. The 40 s only "
+                   "makes it due (sparkle_due); sparkle_say says it",
     "trigger": ALL(INV("attic")),
     "one_shot": True,
-    "effects": [DELAY(40, [IF([KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"), NF("walking_out"),
-                                  NF("asking_grandpa")], [SAY(SPARKLE)])])],
+    "effects": [DELAY(40, [SF("sparkle_due")])],
+}, {
+    # Dec 27 2026 (the polish review, round 2): the nudge read asking_grandpa once at 40 s and was dropped for good if
+    # Grandpa was answering then, the child who most needed it. Now it waits: a repeatable event, so when the talk ends
+    # (or anything else that held it back clears) its trigger holds again and it fires; sparkle_said stops it after
+    # once. The short delay lets Grandpa's line finish first (a timed line also waits for the line being said)
+    "id": "sparkle_say",
+    "description": "The sparkle nudge, once it is due and nothing holds it back: not while Grandpa answers, not once "
+                   "the crack is found or she is walking out",
+    "trigger": ALL(F("sparkle_due"), NF("sparkle_said"), KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"),
+                   NF("walking_out"), NF("asking_grandpa")),
+    "effects": [DELAY(1.5, [IF([NF("sparkle_said"), KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"),
+                                NF("walking_out"), NF("asking_grandpa")], [SF("sparkle_said"), SAY(SPARKLE)])])],
 }, {
     "id": "kettle",
     "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",
@@ -1318,7 +1329,7 @@ adventure = {
               "teddy_said_night": "false", "walking_out": "false", "crack_seen": "false", "lock_tried": "false",
               "magnet_tried_crack": "false", "yoyo_tried_crack": "false", "idea_said": "false",
               "raisin_eaten": "false",
-              "drawing_turned": "false", "fishing": "false", "asking_grandpa": "false", "key_caught": "false", "drawing_taken": "false", **{f"giggle_{g}": "false" for g in GIGGLES}},
+              "drawing_turned": "false", "fishing": "false", "asking_grandpa": "false", "sparkle_due": "false", "sparkle_said": "false", "key_caught": "false", "drawing_taken": "false", **{f"giggle_{g}": "false" for g in GIGGLES}},
     "items": items,
     "combinations": combinations,
     "objects": objects,

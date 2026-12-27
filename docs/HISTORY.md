@@ -7,6 +7,22 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Tilly's polish round 2 fixes: two secrets, hints that fit a touch screen, an opening that says what it shows
+
+The whole-game polish review's round 2 scored Tilly 9.35 (the bar is above 9.4). Its list, worked in Tilly's own files:
+
+- **Two secrets, as a kids' game has** (the owner: one or two; it had eight). Kept the two with a staged moment of her own: "Galloped to the moon" (the ride on Pepper) and "Ate a very old raisin". The armchair, petting Biscuit, the soldiers, showing Biscuit the drawing, Mr. Buttons's bedtime and the note on the back stay in the game as funny lines and poses, uncounted. No `secrets_label` any more, so the toast reads "A secret: Galloped to the moon" (it read "Attic secrets: Galloped to the moon"); the chip and the card say "Secrets: 1 of 2"; the About's count follows `SECRETS`. Both still read flags the game already sets (`giggle_ride`, `giggle_raisin`). route-check's note that the route finds both is unchanged in kind (the route plays the extras; neither is needed to win).
+- **Hints that fit a touch screen.** Five voiced hints said "click": now "I'll try my magnet on my yo-yo.", "I'll try my fishing rod on the crack.", "I'll try it on the toy chest.", "I'll go through it and down for cocoa." and "I'll look at Grandpa's drawing in my Items." Re-recorded in Aspyn's voice, one take each through the HTTP API (`tools/advkit/voicegen.py`, 166 credits, raw takes in `audio/voice/source/r27b/`); the five old clips and their own raw takes removed. `voice.py --report`: 217 of 217.
+- **The opening says what it shows.** Scene 2 said "Grandpa locks the round door" over a shot of the door alone, and no picture of Grandpa exists. The line is now "Click! The round door is locked, and Grandpa creaks off downstairs." (the shot shows the locked door; the click and the stair creaks are heard), re-recorded in David (`intro_narr_03b`, 51 credits, `scripts/narrator_takes.json`, `docs/voice/narrator_batch.json`).
+- **The sparkle nudge waits instead of being dropped.** It read `asking_grandpa` once at 40 s and was lost for good if Grandpa was answering. Now `sparkle_nudge` only makes it due (`sparkle_due`) and a repeatable event, `sparkle_say`, says it once nothing holds it back (not while Grandpa answers, not once the crack is found, not on the walk-out); `sparkle_said` stops it after once.
+- **She kneels at the pouf, not on its rim.** `tilly_pet` drew her knees over the pouf's near rim. Biscuit's loaf sits a little further left on the cushion (`LOAF_AT` (850, 660) → (828, 667), her hotspot with it) and the pose 24 units left and lower (`PET_NUDGE`), so Tilly kneels on the boards against the pouf's left side with her fingers still at Biscuit's ear (`build_walkout_poses.py` re-run: `tilly_pet`, `biscuit_trot_a/b`, `biscuit_trot.json`).
+- **design.md is the truth again**: the two secrets (no bonus giggles), every line voiced, the narrator's lines as recorded, hints in device-neutral words.
+- **Owner ask, not done:** the win painting (Tilly floats with no chair; the fridge shows two balloon drawings that aren't the clue). One masked Gemini edit now does both: the chair, the lower drawing painted out, the upper one turned into a crayon drawing of Biscuit (`scripts/runbook.json` `win_chair`, three magenta boxes, `RUNBOOK.md` rebuilt). Gemini waits on the owner's yes (the project's spending cap).
+- Docs: `ADVENTURE_SCHEMA.md` and `ADVENTURE_BUILDER.md` quote Tilly's chip as "Secrets: {secrets} of {secrets_total}"; `scripts/README.md`; `test-starts.json` regenerated.
+
+Credits: 217 ElevenLabs (166 Aspyn, 51 David). No Gemini. No soft-lock proof was run: the changes are lines, secrets nothing reads, a hint event and two sprite places.
+
+---
 ## Dec 27 2026: Blackmarsh's sound pass: every bed, chime and opening sound recorded, the last line voiced
 
 Blackmarsh ships as one of the five built-in adventures. Its music and voices were recorded, but some of its sound was still made in code (`scripts/make_audio.py` with `tools/sfx.py`): the showers', tunnel's, yard's and marsh's beds whole, the night's room tone, every drip, the far slam in the cell, the chimes (`pickup` on 34 items, `score` on 103 awards, `combine` on 18 recipes), Shoes's radio (`radio_sax`, 39 plays), the spork, and the opening's rain, bus, gate slam and the guard walking away. Now:

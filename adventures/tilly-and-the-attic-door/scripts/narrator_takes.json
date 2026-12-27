@@ -1,11 +1,18 @@
 {
- "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json. Dec 27 2026: re-recorded without 'cocoa' (the card said it three times: the end-card lint), 50 credits.",
+ "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json. Dec 27 2026: re-recorded without 'cocoa' (the card said it three times: the end-card lint), 50 credits. Dec 27 2026 (the polish review, round 2): the opening's third line said Grandpa locks the door over a shot of the door alone; reworded to what the shot shows and re-recorded (intro_narr_03b), the old clip removed.",
  "target_lufs": -16,
  "takes": [
   {
    "take": "audio/voice/source/narrator/win_narr.mp3",
    "clip": "win_narr",
    "text": "And that is how Tilly opened the round door, just in time for the very first cup."
+  },
+  {
+   "take": "audio/voice/source/narrator/intro_narr_03b.mp3",
+   "clip": "intro_narr_03b",
+   "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
+   "tag": "[measured storyteller, unhurried, a little wry]",
+   "voice_id": "ppLqTilh7rH7fbUVlXsf"
   }
  ]
 }

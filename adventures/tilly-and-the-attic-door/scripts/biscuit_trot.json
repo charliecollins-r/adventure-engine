@@ -5,11 +5,11 @@
  "segments": [
   {
    "file": "sprites/biscuit_trot_a.png",
-   "frame_width": 354,
-   "frame_height": 219,
+   "frame_width": 310,
+   "frame_height": 213,
    "columns": 11,
    "position": [
-    791.5,
+    780.5,
     687.3
    ],
    "start": 0.0
@@ -46,8 +46,8 @@
   "fps": 4,
   "scale": 0.19,
   "position": [
-   850,
-   660
+   828,
+   667
   ]
  },
  "pet": {
@@ -58,8 +58,8 @@
   "fps": 2,
   "scale": 0.3023,
   "position": [
-   793.9,
-   698.9
+   769.9,
+   712.6
   ]
  },
  "reach_shelf": {

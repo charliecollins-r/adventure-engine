@@ -51,8 +51,8 @@
         "label": "songs made for it"
       },
       {
-        "n": "8",
-        "label": "attic secrets to find"
+        "n": "2",
+        "label": "secrets to find"
       }
     ],
     "play_time": "10-20 min",
@@ -269,46 +269,15 @@
               },
               {
                 "type": "flag_is",
-                "flag": "giggle_chair",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
                 "flag": "giggle_raisin",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_pet",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_soldiers",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_biscuit_drawing",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "teddy_said_night",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "drawing_turned",
                 "value": "true"
               }
             ]
           }
         ],
-        "text": "Attic secrets: {secrets} of {secrets_total}"
+        "text": "Secrets: {secrets} of {secrets_total}"
       }
     ],
-    "secrets_label": "Attic secrets",
     "secrets": [
       {
         "id": "ride",
@@ -323,84 +292,12 @@
         "sound": "audio/sfx/giggle.mp3"
       },
       {
-        "id": "chair",
-        "title": "Sat in Grandpa's big chair",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
         "id": "raisin",
         "title": "Ate a very old raisin",
         "when": [
           {
             "type": "flag_is",
             "flag": "giggle_raisin",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "pet",
-        "title": "Made Biscuit purr",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "soldiers",
-        "title": "Put the soldiers at ease",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "biscuit_drawing",
-        "title": "Showed Biscuit the balloons",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "bedtime",
-        "title": "Night night, Mr. Buttons",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "teddy_said_night",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "back_note",
-        "title": "Grandpa's note on the back",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "drawing_turned",
             "value": "true"
           }
         ],
@@ -555,7 +452,7 @@
             "columns": 20,
             "frame_rate": 2,
             "scale": 0.19,
-            "at": [850, 660],
+            "at": [828, 667],
             "frames": [
               0,
               1,
@@ -750,7 +647,7 @@
             "columns": 20,
             "frame_rate": 2,
             "scale": 0.19,
-            "at": [850, 660],
+            "at": [828, 667],
             "frames": [
               0,
               1,
@@ -854,8 +751,8 @@
         ],
         "lines": [
           {
-            "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-            "voice": "audio/voice/intro_narr_03.mp3",
+            "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
+            "voice": "audio/voice/intro_narr_03b.mp3",
             "pause": 1.0
           }
         ],
@@ -983,7 +880,7 @@
             "columns": 20,
             "frame_rate": 2,
             "scale": 0.19,
-            "at": [850, 660],
+            "at": [828, 667],
             "frames": [
               0,
               1,
@@ -1118,6 +1015,16 @@
             "value": "true"
           },
           {
+            "type": "set_flag",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sparkle_said",
+            "value": "true"
+          },
+          {
             "type": "set_state",
             "object": "floor_crack",
             "state": "empty"
@@ -1229,6 +1136,16 @@
           {
             "type": "set_flag",
             "flag": "key_caught",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sparkle_said",
             "value": "true"
           },
           {
@@ -1460,7 +1377,7 @@
           "nudge_voice": "audio/voice/floor_crack_2.mp3"
         },
         {
-          "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!",
+          "text": "I'll try my magnet on my yo-yo. I can tie them together!",
           "when": [
             {
               "type": "has_item",
@@ -1473,10 +1390,10 @@
           ],
           "nudge": "The magnet can't reach. If only it was on a long string...",
           "nudge_voice": "audio/voice/floor_crack_6.mp3",
-          "voice": "audio/voice/hint_combine.mp3"
+          "voice": "audio/voice/hint_combine_try.mp3"
         },
         {
-          "text": "I click my fishing rod, then the crack. Time to go fishing!",
+          "text": "I'll try my fishing rod on the crack. Time to go fishing!",
           "when": [
             {
               "type": "has_item",
@@ -1490,10 +1407,10 @@
           ],
           "nudge": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
           "nudge_voice": "audio/voice/floor_crack_1.mp3",
-          "voice": "audio/voice/hint_fish.mp3"
+          "voice": "audio/voice/hint_fish_try.mp3"
         },
         {
-          "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
+          "text": "A little key with a star! I'll try it on the toy chest. It has a star too.",
           "when": [
             {
               "type": "has_item",
@@ -1502,7 +1419,7 @@
           ],
           "nudge": "A tiny key with a star on it. The toy chest has a star on its lock too!",
           "nudge_voice": "audio/voice/little_key_1.mp3",
-          "voice": "audio/voice/b5_attic_hint_2.mp3"
+          "voice": "audio/voice/hint_star_key.mp3"
         },
         {
           "text": "Here it comes... the magnet is pulling something up!",
@@ -1595,7 +1512,7 @@
           "nudge_voice": "audio/voice/b5_attic_hint_4.mp3"
         },
         {
-          "text": "The door is open! I click it to go down for cocoa.",
+          "text": "The door is open! I'll go through it and down for cocoa.",
           "when": [
             {
               "type": "object_state",
@@ -1605,7 +1522,7 @@
           ],
           "nudge": "The door is open! I can smell the cocoa from here.",
           "nudge_voice": "audio/voice/round_door_2.mp3",
-          "voice": "audio/voice/b5_attic_hint_5.mp3"
+          "voice": "audio/voice/hint_door_open.mp3"
         }
       ],
       "background_file": "backgrounds/attic.webp",
@@ -1854,7 +1771,7 @@
           "voice": "audio/voice/lock_look_again.mp3"
         },
         {
-          "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+          "text": "I'll look at Grandpa's drawing in my Items. There's writing on the back!",
           "when": [
             {
               "type": "has_item",
@@ -1872,7 +1789,7 @@
             }
           ],
           "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?",
-          "voice": "audio/voice/b5_chest_closeup_hint_2.mp3",
+          "voice": "audio/voice/hint_drawing_back.mp3",
           "nudge_voice": "audio/voice/b5_chest_closeup_nudge.mp3"
         },
         {
@@ -1928,14 +1845,12 @@
     "drawing_turned": "false",
     "fishing": "false",
     "asking_grandpa": "false",
+    "sparkle_due": "false",
+    "sparkle_said": "false",
     "key_caught": "false",
     "drawing_taken": "false",
     "giggle_ride": "false",
-    "giggle_chair": "false",
-    "giggle_raisin": "false",
-    "giggle_pet": "false",
-    "giggle_soldiers": "false",
-    "giggle_biscuit_drawing": "false"
+    "giggle_raisin": "false"
   },
   "items": [
     {
@@ -2773,23 +2688,6 @@
               "type": "message",
               "text": "\"At ease, soldiers.\" They look very relieved.",
               "voice": "audio/voice/b5_toy_shelf_talk.mp3"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_soldiers",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_soldiers",
-                  "value": "true"
-                }
-              ]
             }
           ]
         },
@@ -3835,8 +3733,8 @@
       "name": "Biscuit the Cat",
       "description": "Biscuit's squashy cushion, with Biscuit curled up on top.",
       "position": {
-        "x": 810,
-        "y": 560
+        "x": 788,
+        "y": 567
       },
       "size": {
         "width": 82,
@@ -3878,23 +3776,6 @@
                       "type": "play_pose",
                       "object": "tilly_pet",
                       "seconds": 6.0
-                    },
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "giggle_pet",
-                          "value": "true"
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_flag",
-                          "flag": "giggle_pet",
-                          "value": "true"
-                        }
-                      ]
                     }
                   ]
                 },
@@ -4037,23 +3918,6 @@
               "type": "message",
               "text": "Look, Biscuit, balloons! She likes the red one best. Probably.",
               "voice": "audio/voice/b5_biscuit_cat_drawing.mp3"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_biscuit_drawing",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_biscuit_drawing",
-                  "value": "true"
-                }
-              ]
             }
           ]
         },
@@ -4255,23 +4119,6 @@
                 {
                   "object": "tilly_climb_down",
                   "seconds": 0.8
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_chair",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_chair",
-                  "value": "true"
                 }
               ]
             }
@@ -5372,8 +5219,8 @@
       "name": "Biscuit, lying on her cushion",
       "description": "Biscuit, lying on her cushion.",
       "position": {
-        "x": 850,
-        "y": 660
+        "x": 828,
+        "y": 667
       },
       "size": {
         "width": 10,
@@ -5429,8 +5276,8 @@
       "name": "Biscuit opening her eyes to look",
       "description": "Biscuit opening her eyes to look.",
       "position": {
-        "x": 850,
-        "y": 660
+        "x": 828,
+        "y": 667
       },
       "size": {
         "width": 10,
@@ -5500,8 +5347,8 @@
       "name": "Tilly scratching Biscuit behind the ears",
       "description": "Tilly scratching Biscuit behind the ears.",
       "position": {
-        "x": 793.9,
-        "y": 698.9
+        "x": 769.9,
+        "y": 712.6
       },
       "size": {
         "width": 10,
@@ -5760,7 +5607,7 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 791.5,
+        "x": 780.5,
         "y": 687.3
       },
       "size": {
@@ -5773,8 +5620,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_a.png",
-        "frame_width": 354,
-        "frame_height": 219,
+        "frame_width": 310,
+        "frame_height": 213,
         "columns": 11,
         "rows": 1,
         "frame_rate": 8,
@@ -6510,7 +6357,7 @@
     },
     {
       "id": "sparkle_nudge",
-      "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+      "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her point at it (the attic's first hint nudge, already voiced); 20 s before the kettle. The 40 s only makes it due (sparkle_due); sparkle_say says it",
       "trigger": {
         "type": "all_of",
         "conditions": [
@@ -6527,8 +6374,69 @@
           "seconds": 40,
           "effects": [
             {
+              "type": "set_flag",
+              "flag": "sparkle_due",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sparkle_say",
+      "description": "The sparkle nudge, once it is due and nothing holds it back: not while Grandpa answers, not once the crack is found or she is walking out",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "flag_is",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "sparkle_said",
+            "value": "true"
+          },
+          {
+            "type": "object_state",
+            "object": "floor_crack",
+            "state": "key_inside"
+          },
+          {
+            "type": "flag_not",
+            "flag": "crack_seen",
+            "value": "true"
+          },
+          {
+            "type": "not_has_item",
+            "item": "magnet_on_string"
+          },
+          {
+            "type": "flag_not",
+            "flag": "walking_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "asking_grandpa",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 1.5,
+          "effects": [
+            {
               "type": "conditional_effect",
               "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "sparkle_said",
+                  "value": "true"
+                },
                 {
                   "type": "object_state",
                   "object": "floor_crack",
@@ -6555,6 +6463,11 @@
                 }
               ],
               "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "sparkle_said",
+                  "value": "true"
+                },
                 {
                   "type": "message",
                   "text": "Something is sparkling down in that crack in the floor... I should look!",

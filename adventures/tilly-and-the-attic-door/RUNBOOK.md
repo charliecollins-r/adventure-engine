@@ -30,27 +30,27 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 **Then:** Drop the sheet into the chat as sprites/raw/tilly_climb_chest_raw.webp. The agent keys it (process-chromakey-sprite, padding 0), sizes it to the true-size reference, places it at the chest under the shelf, chains it before the reach (and reversed after it), and checks the contact of hands, knees and shoes with the lid in a tour stop for each frame.
 
-## 2. The win painting: a chair under Tilly
+## 2. The win painting: a chair under Tilly, one drawing on the fridge
 
-In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).
+In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic; the polish review's round 2 again). And the fridge shows two balloon drawings, neither the clue's red, yellow, blue, green, while Tilly carries the clue in her hand: the lower one is painted out and the upper one becomes a crayon drawing of Biscuit (polish round 2). One edit, about $0.07, waiting on the owner's yes: Gemini is blocked by the project's spending cap.
 
 **Attach, in this order (Gemini, a Nano Banana edit):**
 
-1. The win painting with the space under Tilly masked in magenta (`closeups/edit_masks/win_cocoa_chair_masked.png`)
+1. The win painting with three areas masked in magenta: under Tilly, and both fridge drawings (`closeups/edit_masks/win_cocoa_chair_masked.png`)
 
-   ![The win painting with the space under Tilly masked in magenta](closeups/edit_masks/win_cocoa_chair_masked.png)
+   ![The win painting with three areas masked in magenta: under Tilly, and both fridge drawings](closeups/edit_masks/win_cocoa_chair_masked.png)
 
-2. The win painting as it is (for her legs, the table and the cat's chair) (`closeups/win_cocoa.webp`)
+2. The win painting as it is (for her legs, the table, the cat's chair and the fridge) (`closeups/win_cocoa.webp`)
 
-   ![The win painting as it is (for her legs, the table and the cat's chair)](closeups/win_cocoa.webp)
+   ![The win painting as it is (for her legs, the table, the cat's chair and the fridge)](closeups/win_cocoa.webp)
 
 **Prompt (Gemini, a Nano Banana edit):**
 
 ```text
-Edit the first picture. Repaint ONLY the solid magenta area under the little red-haired girl in the red cardigan; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen). In the magenta area paint her yellow skirt's lower edge, her red-and-white striped stockings and brown shoes dangling just as in the second picture, the table's right leg exactly where it is in the second picture, and under her a small wooden kitchen chair in the same style and wood as the cat's chair beside her: its seat under her skirt and its legs down to the floor, so she clearly sits on it. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.
+Edit the first picture. Repaint ONLY the three solid magenta areas; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen, the fridge's handles and magnets). In the magenta area under the little red-haired girl in the red cardigan paint her yellow skirt's lower edge, her red-and-white striped stockings and brown shoes dangling just as in the second picture, the table's right leg exactly where it is in the second picture, and under her a small wooden kitchen chair in the same style and wood as the cat's chair beside her: its seat under her skirt and its legs down to the floor, so she clearly sits on it. In the magenta area on the upper fridge door paint a child's crayon drawing taped to the door with two strips of tape: a round orange cat curled up asleep on a pink cushion, drawn in wobbly crayon lines on white paper, about the same size as the paper that was there. In the magenta area on the lower fridge door paint only the plain cream enamel of the door, with the same soft shading and lamplight as the door around it: no paper, no drawing. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.
 ```
 
-**Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
+**Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the three masked areas into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
 
 ## 3. A half-open lid frame for the chest opening
 
