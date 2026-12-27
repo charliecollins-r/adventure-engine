@@ -40,6 +40,7 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { clickableBoxes, nudgeSpot, NUDGE_BOX } from '../nudgePlace';
 import { captionDue, captionReadingMs, watchCaption, endCardDue, watchEndCard } from '../captionTime';
 import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { inDeathHold, isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
@@ -4063,7 +4064,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} {...(() => {
+            const spot = nudgeSpot(clickableBoxes(engine.getVisibleObjects()), NUDGE_BOX.w, NUDGE_BOX.h, NUDGE_BOX.top);
+            return { left: spot.x, passThrough: !spot.clear };
+          })()} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !inDeathHold(engine) && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
