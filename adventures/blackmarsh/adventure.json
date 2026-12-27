@@ -10784,6 +10784,19 @@
         "directions": [
           "up"
         ],
+        "loop": false,
+        "shadow": false
+      },
+      "jab_turn": {
+        "file": "sprites/gus_jab_turn.png",
+        "frame_width": 59,
+        "frame_height": 197,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 1,
+        "directions": [
+          "down"
+        ],
         "loop": false
       },
       "crouch_down": {
@@ -13584,11 +13597,14 @@
       "id": "chow_hall",
       "walk_area": {
         "floor": [
+          [733, 522],
           [374, 523],
           [370, 531],
           [370, 719],
           [701, 719],
-          [701, 523]
+          [699, 602],
+          [709, 591],
+          [733, 584]
         ]
       },
       "character": {
@@ -57811,8 +57827,8 @@
                       "at_frame": 2
                     },
                     {
-                      "sprite_set": "collapse",
-                      "seconds": 1.1,
+                      "sprite_set": "jab_turn",
+                      "seconds": 0.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -57823,6 +57839,10 @@
                           "object": "cage_spark"
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "collapse",
+                      "seconds": 1.1
                     },
                     {
                       "sprite_set": "flat",
@@ -57939,8 +57959,8 @@
                       "at_frame": 2
                     },
                     {
-                      "sprite_set": "collapse",
-                      "seconds": 1.1,
+                      "sprite_set": "jab_turn",
+                      "seconds": 0.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -57951,6 +57971,10 @@
                           "object": "cage_spark"
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "collapse",
+                      "seconds": 1.1
                     },
                     {
                       "sprite_set": "flat",
@@ -71436,8 +71460,8 @@
         }
       ],
       "walk_to": {
-        "x": 698,
-        "y": 600,
+        "x": 730,
+        "y": 580,
         "facing": "right"
       },
       "sprite": {
@@ -74083,8 +74107,8 @@
         }
       ],
       "walk_to": {
-        "x": 698,
-        "y": 600,
+        "x": 730,
+        "y": 580,
         "facing": "right"
       },
       "sprite": {
@@ -78248,10 +78272,32 @@
         "file": "sprites/dunleavy_smoke.png",
         "frame_width": 64,
         "frame_height": 201,
-        "columns": 20,
+        "columns": 21,
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
         "frame_when": [
           {
             "when": [
@@ -78261,7 +78307,7 @@
                 "value": "true"
               }
             ],
-            "frame": 16
+            "frame": 20
           }
         ],
         "speaker": "Dunleavy",
@@ -78270,7 +78316,7 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 20,
+          "columns": 21,
           "anchor": [
             [21, 71],
             [21, 71],
@@ -78280,14 +78326,15 @@
             [21, 71],
             [21, 71],
             [21, 71],
-            [26, 71],
-            [26, 71],
-            [26, 71],
             [21, 71],
             [21, 71],
             [21, 71],
             [21, 71],
             [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [25, 73],
             [25, 73],
             [25, 73],
             [25, 73],

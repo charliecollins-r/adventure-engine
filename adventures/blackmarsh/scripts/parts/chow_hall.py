@@ -223,7 +223,10 @@ def ruiz_choices():
 # Polish round 7 (the independent panel asked for (770, 600), left of the first stool): that is the stool itself; the
 # floor's right edge at this row is about x 700 (the stools are cut out of the mask, rule 16), so he stands on it,
 # the floor point the engine already walked him to, beside the first stool, facing Ruiz
-AT_RUIZ = (698, 600, "right")
+# Polish round 8 (the independent panel: still about 200 units off, 115 short of the table's end): the floor has a
+# notch of open tile between the table's end and the near stool (build_floors.py), and he stands in it, about 50
+# units from the table's end and clear of both stools
+AT_RUIZ = (730, 580, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),

@@ -528,15 +528,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const codeScreenOpenRef = useRef(false);
   codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
   const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? `Code accepted · ${startPw.title}` : startSv ? `Game restored · ${startSv.room}` : null));
-  // The room name fades while the subtitle band runs into it (measured after each render: the band's size depends on
-  // its words, the screen and where it sits); opacity only, so the name keeps its box and the measure stays stable
+  // The room name fades while the subtitle band or a speaker's portrait runs into it (measured after each render: the
+  // band's size depends on its words, the screen and where it sits; a portrait framed in the bottom-right corner sat
+  // over "Cell D-14, Night", Blackmarsh polish round 8); opacity only, so the name keeps its box and the measure
+  // stays stable
   const [nameUnderLine, setNameUnderLine] = useState(false);
   const measureNameUnderLine = useCallback(() => {
     const name = document.querySelector('[data-room-name]');
     let hit = false;
     if (name) {
       const a = name.getBoundingClientRect();
-      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style]'))) {
+      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style], [data-portrait]'))) {
         const r = b.getBoundingClientRect();
         if (r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) hit = true;
       }
@@ -4091,7 +4093,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
-            {/* and faded while the subtitle band runs into it (a two-line line at the bottom, 1920x1080), back after */}
+            {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
             {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}

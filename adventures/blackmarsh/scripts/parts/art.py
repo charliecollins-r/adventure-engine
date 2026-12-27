@@ -158,8 +158,9 @@ add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", SPOON_AT[
         65, 43, [], color=ITEMC,
         sprite=sp("spoon_on_table", 128, 68, scale=0.5, pass_through=True)))
 add(obj("dunleavy_smoke", "Dunleavy", "Dunleavy, outside the gate.", 108, 701.3, 125, 533, answers_as("yard_gate"), color=PERSON,
-        # unpaid he's on duty, radio in hand; paid, he smokes slow (the loop's cigarette and puff)
-        sprite=sp("dunleavy_smoke", 64, 201, 20, 2, frame_when=[{"when": [NF("bribed")], "frame": 16}],
+        # unpaid he's on duty, watch in hand, no cigarette (the last column); paid, he smokes slow (the loop: the cigarette
+        # in his fingers at his lips or in his lips on every frame, build_props.py dunleavy)
+        sprite=sp("dunleavy_smoke", 64, 201, 21, 2, sequence=list(range(20)), frame_when=[{"when": [NF("bribed")], "frame": 20}],
                   **mouth("dunleavy_smoke", "Dunleavy"))))
 add(obj("camera_head", "Camera", "A security camera on a pole.", 609, 218.7, 85, 100, [], color=PERSON,
         sprite=sp("yard_camera", 46, 42, 14, 0, pass_through=True, sync_cycle="camera_sweep")))

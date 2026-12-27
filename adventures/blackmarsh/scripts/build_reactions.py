@@ -490,7 +490,8 @@ SPORK_ROOM = 14        # rows over the reach for the spork
 REACH_HOP = 24         # the jab: how far his sandals leave the floor (round 31: 20 before the fist closed)
 JAB_DIP = 5            # polish round 6: the spring before the hop, rows his body drops with the knees bent
 JAB_KNEE = 38          # rows from the frame's foot to his knees (gus_reach_jab's frame)
-JAB_TUCK = 10          # polish round 7: rows his shins come up behind him in the air (knees bent, not a straight float)
+JAB_CALF = 4           # polish round 8: rows of calf below his knees in the air, folded back toward us, the soles over
+                       # them and the backs of his thighs (heels up toward his seat), so his lowest pixel is well clear of the vent
 JAB_FPS = 4            # the jab's five frames: the hit held two (0.5 s), the landing crouch after it
 # Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
 # cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
@@ -593,19 +594,92 @@ def gus_reach_up():
     dip[JAB_DIP:knee] = j0[:knee - JAB_DIP]
     dip[knee:] = j0[knee:]
     # Polish round 7 (the independent panel: the hop was a straight-legged float, his sandals pressed to the wall over
-    # the vent): in the air his knees bend, the shins tucked up behind him (JAB_TUCK rows drawn over the backs of his
-    # thighs, the sandals' soles to us), held two frames for the hit; then he lands back in the dip's crouch before the
+    # the vent): in the air his knees bend, the shins tucked up behind him (shins moved up over the
+    # backs of his thighs; round 8 draws calves and soles instead, below), held two frames for the hit; then he lands back in the dip's crouch before the
     # collapse. Arm up, crouch, in the air tucked (twice), the crouch again: JAB_FPS frames a second
+    # Polish round 8 (the independent panel: from behind the tucked shins read as short legs standing on the vent, with
+    # no gap or shadow under him): in the air his lower legs are folded back toward us, so all that shows below each
+    # knee is a sandal's sole, heel up, toes down (SOLE, centred on where each sandal was, over the backs of his
+    # thighs), with clear wall between him and the vent;
+    # and his shadow is drawn into the sheet (the set's own engine shadow is off): full under the standing frames,
+    # small and faint under the air frames, on the floor row
     air = j2.copy()
-    aknee, afoot = jh - JAB_KNEE - REACH_HOP, jh - REACH_HOP   # the shins' rows on the lifted frame
-    shins = j2[aknee:afoot].copy()
-    air[aknee:afoot] = 0
-    on = shins[..., 3] > 0
-    for y in range(shins.shape[0]):                        # the shins up JAB_TUCK rows, over the thighs' backs
-        air[aknee - JAB_TUCK + y][on[y]] = shins[y][on[y]]
-    S.save_sheet([j0, dip, air, air, dip], "sprites/gus_reach_jab.png", frame_rate=JAB_FPS, scale=2.0)
+    aknee, afoot = jh - JAB_KNEE - REACH_HOP, jh - REACH_HOP   # the knees' and feet's rows on the lifted frame
+    feet_cols = np.nonzero(j2[afoot - 3, :, 3] > 0)[0]
+    runs = np.split(feet_cols, np.flatnonzero(np.diff(feet_cols) > 1) + 1)
+    lo, hi = feet_cols.min() - 2, feet_cols.max() + 3
+    cut = aknee + JAB_CALF                                 # the backs of the calves, foreshortened, then the soles
+    air[cut:, lo:hi] = 0                                   # the rest of the lower legs (the hanging arm is left of them)
+    for x in range(lo, hi):                                # the calves' ends outlined
+        if air[cut - 1, x, 3]:
+            air[cut - 1, x] = SOLE_INK["k"] + (255,)
+    for r in runs:
+        _draw(air, SOLE, SOLE_INK, int(round(r.mean())) - len(SOLE[0]) // 2, aknee + JAB_CALF - len(SOLE) + 2)
+    frames = [_shadow(f, *(JAB_SHADOW_AIR if f is air else JAB_SHADOW)) for f in (j0, dip, air, air, dip)]
+    S.save_sheet(frames, "sprites/gus_reach_jab.png", frame_rate=JAB_FPS, scale=2.0)
+    jab_turn(jh)
     cage_spark()
     return f0.shape, j2.shape
+
+
+SOLE = ["...kkkkk...",               # a sandal's sole seen from behind with the knee bent: the heel up, the toes down
+        "..kdddddk..",
+        ".kddtttddk.",
+        ".kdddddddk.",
+        ".kdtdtdtdk.",
+        ".kdddddddk.",
+        "..kdddddk..",
+        ".kdddddddk.",
+        "kdddddddddk",
+        "kdtdtdtdtdk",
+        "kdddddddddk",
+        "wddtttttddw",               # his white socks at the toes' sides
+        ".kdddddddk.",
+        "..kkkkkkk.."]
+SOLE_INK = {"k": (30, 24, 32), "d": (62, 54, 60), "t": (96, 88, 92), "w": (222, 222, 228)}
+JAB_SHADOW = (27, 5, 2)        # standing: as wide as the character's own shadow (54 x 11 units), every other pixel
+JAB_SHADOW_AIR = (15, 3, 3)    # in the air, two feet up: smaller and fainter (one pixel in three)
+
+
+def _draw(cell, pattern, ink, x0, y0):
+    for y, row in enumerate(pattern):
+        for x, ch in enumerate(row):
+            if ch != "." and 0 <= y0 + y < cell.shape[0] and 0 <= x0 + x < cell.shape[1]:
+                cell[y0 + y, x0 + x] = (*ink[ch], 255)
+
+
+def _shadow(f, w, h, every):
+    """A copy of a frame with a flat ellipse of shadow on its bottom rows (the floor under the frame's bottom centre,
+    where the engine draws his own), only where the frame is empty: dithered, one solid dark pixel in `every` along a
+    diagonal pattern (a pixel-art game has no see-through pixels: check-pixel-art.py)."""
+    c = f.copy()
+    cx, fh = (c.shape[1] - 1) / 2, c.shape[0]
+    for y in range(fh - h, fh):
+        for x in range(c.shape[1]):
+            if ((x - cx) / (w / 2)) ** 2 + ((y - (fh - h / 2 - 0.5)) / (h / 2)) ** 2 <= 1 and not c[y, x, 3] \
+                    and (x + y) % every == 0:
+                c[y, x] = (16, 14, 24, 255)
+    return c
+
+
+JAB_TURN_DIP = 4       # the turn frame's knees, bent like the landing crouch
+
+
+def jab_turn(fh):
+    """gus_jab_turn.png (polish round 8: he went from his back in the air straight to the front-facing collapse): one
+    frame between the landing crouch and the collapse, his model sheet's three-quarter figure turning toward us, knees
+    bent (everything above them JAB_TURN_DIP rows lower), on a frame as tall as the jab's so it stands on the same row."""
+    from gus_v2 import sheet as v2
+    fig = v2(os.path.join(HERE, "..", "sprites", "raw", "gus_v2_model_raw.png"))[2]
+    h, w = fig.shape[:2]
+    knee = h - JAB_KNEE
+    bent = np.zeros_like(fig)
+    bent[JAB_TURN_DIP:knee] = fig[:knee - JAB_TURN_DIP]
+    bent[knee:] = fig[knee:]
+    fw = w + 6
+    cell = np.zeros((fh, fw, 4), np.uint8)
+    cell[fh - h:, 3:3 + w] = bent
+    S.save_sheet([cell], "sprites/gus_jab_turn.png", frame_rate=1, scale=2.0)
 
 
 # the spark at the cage as the tines go in (polish round 6: the flash lit the room, but nothing landed on the fitting):

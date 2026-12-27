@@ -926,9 +926,14 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # and a spark (cage_spark, drawn in code) bursts at the cage's foot where the tines go in, with the flash
 # Polish round 7 (the hop was a straight-legged float, sandals on the wall over the vent): in the air his knees bend,
 # shins tucked behind him, held two frames (0.5 s) for the hit, and he lands in the crouch before the collapse
-# (build_reactions.py JAB_TUCK, five frames at 4 fps in the step's 1.3 s)
+# (five frames at 4 fps in the step's 1.3 s, the landing crouch held its last 0.3 s)
+# Polish round 8 (the hop still read as standing on the vent, and he popped from his back in the air to the front-facing
+# collapse): in the air his calves fold back with the soles to us, clear wall under him and a small faint shadow on the
+# floor (build_reactions.py JAB_CALF, SOLE, the shadow drawn into the sheet); after the crouch, one frame turning
+# toward us (jab_turn, his three-quarter figure, 0.2 s) before he falls
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
-                    STEP_(1.1, CUE("flicker"), HIDE("cage_spark"), set_="collapse"),
+                    STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
+                    STEP_(1.1, set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
