@@ -16,18 +16,18 @@ https://github.com/user-attachments/assets/179bd33d-d0ea-4c9d-8753-542c27f03c41
 
 Eight ship with the engine, all free, each a different kind of game. All but Tilly are pitched at grown-up adventure players: real puzzles and fair deaths, each warned first, with Undo or a checkpoint back.
 
-| Adventure | The hook | Play time | Panel |
-|---|---|---|---|
-| [**Follow the Water**](adventures/follow-the-water/) | Water, fire, get found: a crash in the jungle, solved the way survival schools teach it. | 40-60 min | [**9.47**](reviews/follow-the-water/round-29.json) |
-| [**The Wreck of the Marguerite**](adventures/wreck-of-the-marguerite/) | Fifteen fathoms down, a drowned liner holds the truth about the night she sank. | 45-60 min | [**9.49**](reviews/wreck-of-the-marguerite/round-20.json) |
-| [**The Light at Halfmoon Ledge**](adventures/halfmoon-ledge/) | The lamp is dark, a gale is rising, and a schooner is making for the ledge. | 15-25 min | [**9.42**](reviews/halfmoon-ledge/round-25.json) |
-| [**Blackmarsh Supermax**](adventures/blackmarsh/) | Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe. | 1.5-2 hours | [**9.45**](reviews/blackmarsh/round-31.json) |
-| [**Tilly and the Attic Door**](adventures/tilly-and-the-attic-door/) | Grandpa's cocoa is ready, but the attic door is one of his puzzles. | 10-20 min | [**8.91**](reviews/tilly-and-the-attic-door/round-22.json) |
-| [**As Big as It Looks**](adventures/as-big-as-it-looks/) | A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. | 10-20 min | [**8.63**](reviews/as-big-as-it-looks/round-7.json) |
-| [**The Moon Fell in the Millpond**](adventures/moon-in-the-millpond/) | The Moon has fallen into the millpond with the hiccups, and a heron says she's his. | 20-30 min | [**8.68**](reviews/moon-in-the-millpond/round-8.json) |
-| [**Wren and the Frozen Flame**](adventures/wren-and-the-frozen-flame/) | A young dragon's flame has gone out, and nobody can say why. | 15-20 min | [**7.32**](reviews/wren-and-the-frozen-flame/round-1.json) |
+| Adventure | The hook | Play time |
+|---|---|---|
+| [**Follow the Water**](adventures/follow-the-water/) | Water, fire, get found: a crash in the jungle, solved the way survival schools teach it. | 40-60 min |
+| [**The Wreck of the Marguerite**](adventures/wreck-of-the-marguerite/) | Fifteen fathoms down, a drowned liner holds the truth about the night she sank. | 45-60 min |
+| [**The Light at Halfmoon Ledge**](adventures/halfmoon-ledge/) | The lamp is dark, a gale is rising, and a schooner is making for the ledge. | 15-25 min |
+| [**Blackmarsh Supermax**](adventures/blackmarsh/) | Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe. | 1.5-2 hours |
+| [**Tilly and the Attic Door**](adventures/tilly-and-the-attic-door/) | Grandpa's cocoa is ready, but the attic door is one of his puzzles. | 10-20 min |
+| [**As Big as It Looks**](adventures/as-big-as-it-looks/) | A postwoman, a shy giant, and a valley where everything is exactly as big as it looks. | 10-20 min |
+| [**The Moon Fell in the Millpond**](adventures/moon-in-the-millpond/) | The Moon has fallen into the millpond with the hiccups, and a heron says she's his. | 20-30 min |
+| [**Wren and the Frozen Flame**](adventures/wren-and-the-frozen-flame/) | A young dragon's flame has gone out, and nobody can say why. | 15-20 min |
 
-Panel is the review panel's newest average out of 10 ([how it works](#how-it-was-made)). Screenshots, styles and every round's scores: [the adventures page](adventures/README.md).
+Screenshots, styles and every round's review scores: [the adventures page](adventures/README.md).
 
 ## Play together
 
@@ -45,7 +45,7 @@ The host's game makes every decision; the others replay it and check a fingerpri
 Built by Charlie Collins, a staff engineer (ex-Zoom) who grew up on point-and-click adventures. I direct the AI agents, make the design calls, and play everything before it ships. It took more than 80 hours of my own time; nothing here was typed into a prompt and shipped. Every adventure went through the same loop:
 
 1. **An agent lays the foundation.** Following the [agent guide](.claude/skills/adventure-builder/SKILL.md), an AI agent writes the story, rooms, puzzles and JSON, and a first version that can be won. The [validator](tools/README.md) checks every reference, and the soft-lock search plays every reachable state to prove the game can always still be finished.
-2. **A panel plays it.** Independent reviewer personas (Critic, Player, Designer, Director, Polish Lead and Builder) play the real game with a real mouse, start to finish, score it out of 10 and list what would raise it. Another agent fixes what they find, and a fresh panel plays it again. A game is ready when every reviewer scores 9 or more.
+2. **A panel of AI reviewers plays it.** Six AI agents, each briefed as a different reviewer (Critic, Player, Designer, Director, Polish Lead and Builder), play the real game with a real mouse, start to finish, score it out of 10 and list what would raise it. Another agent fixes what they find, and a fresh AI panel plays it again. A game is ready when every reviewer scores 9 or more.
 3. **People make it lovable.** Between rounds a person plays every build, judges the art and staging, chooses the voices and music, and sends back what feels wrong: a hero standing on the furniture, a joke that lands flat, a death with no warning. The panel finds problems; taste makes a game worth playing.
 
 <p align="center">
@@ -110,6 +110,9 @@ You need Git and Node 20+. The clone is about 1 GB, and Windows needs symbolic l
 
 ## License
 
-No license. Copyright © 2026 Charlie Collins, all rights reserved.
+Copyright © 2026 Charlie Collins, all rights reserved, with one permission for builders.
 
-The source is public so people can read it, learn from it and get ideas for their own projects. That doesn't grant permission to copy, modify, redistribute or reuse the code, art, voices or music. The third-party sounds listed in [ATTRIBUTION.md](ATTRIBUTION.md) keep their own licenses.
+- **What you make is yours.** You may clone this repository and run its engine, tools and guides to make your own adventures, and share or publish them, on Steam's Workshop or anywhere else. You own your adventure: its story, puzzles, JSON, art, sound and writing.
+- **The engine stays mine.** That permission doesn't cover redistributing the engine, the tools or the app themselves (copied or modified), or reusing the art, voices, music or writing of the adventures that ship with them. For anything this doesn't cover, ask.
+
+The third-party sounds listed in [ATTRIBUTION.md](ATTRIBUTION.md) keep their own licenses.

@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProp
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -30,7 +30,7 @@ import MeterGauge from './MeterGauge';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
-import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
+import { PortraitFrame, portraitImages, preloadPortraits, portraitFrameHeight, PORTRAIT_MAX_H } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelPushZoom, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { menuWaits } from '../dialogueHold';
@@ -81,6 +81,24 @@ interface AdventurePlayerProps {
   startCoop?: () => Promise<CoopSetup | null>;
   /** What ☰'s Exit and the end card's Main menu say ("Back to the lobby" in a lobby game). */
   exitLabel?: string;
+}
+
+/** A box an element is drawn in (offset box, CSS px) and a ref that keeps it current as the element resizes. */
+function useBoxRef(): [{ x: number; y: number; w: number; h: number } | null, (el: HTMLDivElement | null) => void] {
+  const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const obs = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    obs.current?.disconnect();
+    obs.current = null;
+    if (!el) { setRect(null); return; }
+    const read = () => setRect((r) => {
+      const n = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+      return r && r.x === n.x && r.y === n.y && r.w === n.w && r.h === n.h ? r : n;
+    });
+    read();
+    if (typeof ResizeObserver !== 'undefined') { obs.current = new ResizeObserver(read); obs.current.observe(el); }
+  }, []);
+  return [rect, ref];
 }
 
 export interface CoopSetup {
@@ -411,6 +429,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const lineSideRef = useRef<{ key: string; top: boolean } | null>(null);
   const lineAsideRef = useRef<{ key: string; aside: { x0: number; x1: number } | null } | null>(null);
   const portraitSideRef = useRef<{ who: string; view: string; side: 'left' | 'right' } | null>(null);
+  // the meters panel's and the items tray's drawn boxes (CSS px, in the stage), so a top caption keeps clear of them
+  // (subtitleBand.topBandAt) and a line slid aside stops short of the tray
+  const [meterRect, meterRef] = useBoxRef();
+  const [trayRect, trayRef] = useBoxRef();
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -3984,7 +4006,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           labelRight={fullscreen ? 16 : 8}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          hideVerbLabel={inputLocked || engine.isGameOver() || engine.isDeathStaged() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
@@ -4189,7 +4211,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
-  const portraitPlaced = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
+  // the face as PortraitFrame draws it (capped at PORTRAIT_MAX_H of the picture), and where a top line starts: under
+  // the meters when its columns would meet them (a phone), else 9% down (subtitleBand.topBandAt)
+  const fsPicW = 960 * stageScale, fsPicH = 540 * stageScale;
+  const portraitPx = Math.round(fsPicH * 0.3), portraitMaxPx = Math.round(fsPicH * PORTRAIT_MAX_H);
+  const portraitFrac = linePortrait ? Math.min(0.6, portraitFrameHeight(adventure.metadata.id, linePortrait, portraitPx, !!adventure.setting.pixel_art, portraitMaxPx) / fsPicH) : 0;
+  const meterTop = Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0);
+  const hudBox: FigureBox | null = meterRect ? { x0: 12 / fsPicW, x1: (12 + meterRect.w) / fsPicW, y0: meterTop / fsPicH, y1: (meterTop + meterRect.h) / fsPicH } : null;
+  const trayBox: FigureBox | null = trayRect && trayRect.w > 2 ? { x0: trayRect.x / fsPicW, x1: (trayRect.x + trayRect.w) / fsPicW, y0: trayRect.y / fsPicH, y1: (trayRect.y + trayRect.h) / fsPicH } : null;
+  const bandHalf = linePortrait ? PORTRAIT_BAND_W / 2 : 0.3;
+  // a line with no portrait may move right of the meters (keeping 45% of the picture for its words); with a portrait it
+  // goes under them, where it mostly meets the hero and so goes to the bottom
+  const topBand = topBandAt(hudBox, 0.5 - bandHalf, 0.5 + bandHalf, 0.09, trayBox, linePortrait ? Infinity : 0.45);
+  const topAt = topBand.top;
+  const topShift = topBand.x0 !== 0.5 - bandHalf ? topBand : null;
+  // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide)
+  const sideEdge = Math.max(0.1, trayBox ? 1 - trayBox.x0 + 0.01 : 0);
+  const portraitPlaced = hasLine && !activeWidget && linePortrait
+    ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }) : null;
   const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
   // one side per speaker for the whole scene, so the face never jumps across between his lines (stickyPortraitSide)
   const portraitKept = portraitLow && linePortrait
@@ -4204,18 +4243,42 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // slideAside). A room's or a line's own position is kept to (its other edge is not allowed).
   const subKey = hasLine && !activeWidget ? shownLines.join('\u0001') : '';
   const heroSeen = (hasLine || bannerUp) && avoid !== false ? zoomBox(heroBox(), fxCam) : null;
+  // the speaker's own sprite (an object sprite whose `speaker` names him: Don Tito on his bench), kept clear too
+  const speakerFigs: FigureBox[] = (() => {
+    if (!subKey) return [];
+    const who = new Set(shownLines.map((m) => engine.getSpeaker(m)).filter((w): w is string => !!w));
+    if (!who.size) return [];
+    return engine.getVisibleObjects().flatMap((o) => {
+      const sp = o.sprite;
+      const names = sp ? (Array.isArray(sp.speaker) ? sp.speaker : sp.speaker ? [sp.speaker] : []) : [];
+      if (!sp || !names.some((n) => who.has(n))) return [];
+      const k = sp.scale ?? 1, w = (sp.frame_width ?? 0) * k, h = (sp.frame_height ?? 0) * k;
+      if (!w || !h) return [];
+      const b = zoomBox({ x0: (o.position.x - w / 2) / 960, x1: (o.position.x + w / 2) / 960, y0: o.position.y / 720 - h / 540, y1: o.position.y / 720 }, fxCam);
+      return b ? [b] : [];
+    });
+  })();
+  const portraitBandH = () => 1 - bandTopFraction(wrappedLineCount(shownLines, fsPicW * (PORTRAIT_BAND_W - 0.21) - 1.6 * fsLine, fsLine) + (boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0), fsLine, fsPicH);
   const lineBoxes = (() => {
     if (!subKey) return null;
-    const pictureW = 960 * stageScale, pictureH = 540 * stageScale;
     const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-    const wrapped = wrappedLineCount(shownLines, pictureW * 0.6 - 1.6 * fsLine, fsLine);
+    const wrapped = wrappedLineCount(shownLines, fsPicW * 0.6 - 1.6 * fsLine, fsLine);
     const longest = Math.max(...shownLines.map((m) => m.length));
-    const w = (Math.min(longest, 400) * fsLine * 0.5 + 1.6 * fsLine) / pictureW;
-    return bandBoxes(1 - bandTopFraction(wrapped + boxExtra, fsLine, pictureH), w, linePortrait ? 0.34 : 0);
+    const w = (Math.min(longest, 400) * fsLine * 0.5 + 1.6 * fsLine) / fsPicW;
+    const boxes = bandBoxes(1 - bandTopFraction(wrapped + boxExtra, fsLine, fsPicH), w, linePortrait ? portraitFrac : 0, topAt);
+    if (!topShift) return boxes;
+    // moved right of the meters: narrower, so its words wrap deeper
+    const deep = 1 - bandTopFraction(wrappedLineCount(shownLines, fsPicW * (topShift.x1 - topShift.x0) - 1.6 * fsLine, fsLine) + boxExtra, fsLine, fsPicH);
+    return { ...boxes, top: { x0: topShift.x0, x1: topShift.x1, y0: topAt, y1: Math.min(1, topAt + deep) } };
   })();
+  // each edge as the line would be drawn there: with a portrait the words and the face as their two boxes, the top
+  // one in its final place (under the meters on a phone)
+  const edgeParts = lineBoxes && linePortrait && portraitAt
+    ? { bottom: portraitBandBoxes(portraitBandH(), portraitFrac, portraitAt.side, false), top: portraitBandBoxes(portraitBandH(), portraitFrac, portraitAt.side, true, topAt) }
+    : lineBoxes;
   const forcedTop = engine.getCurrentView().subtitle_position === 'top' || shownLines.some((m) => engine.getLinePosition(m) === 'top');
   const wantTop = linesUp || !!portraitAt?.top;
-  const edgeTop = lineBoxes && heroSeen ? chooseEdge(heroSeen, lineBoxes, wantTop, { top: !keepLow, bottom: !forcedTop }) : wantTop;
+  const edgeTop = edgeParts && heroSeen ? chooseEdge(heroSeen, edgeParts, wantTop, { top: !keepLow, bottom: !forcedTop }, speakerFigs) : wantTop;
   const lineSide = stickySide(lineSideRef.current, subKey, edgeTop);
   lineSideRef.current = lineSide;
   const linesTop = lineSide.top;
@@ -4224,9 +4287,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // with a portrait, the words and the face are tested as the two boxes they are (portraitBandBoxes): only if one of
   // them hides him does the panel slide aside
   const portraitClear = !!(lineBoxes && heroSeen && linePortrait && portraitAt) && !portraitBandHides(heroSeen, portraitBandBoxes(
-    1 - bandTopFraction(wrappedLineCount(shownLines, 960 * stageScale * (PORTRAIT_BAND_W - 0.21) - 1.6 * fsLine, fsLine) + (boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0), fsLine, 540 * stageScale),
-    0.34, portraitAt!.side, linesTop));
-  const asideNow = lineBoxes && heroSeen && !portraitClear ? (linePortrait ? slideAsidePortrait : slideAside)(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : null;
+    portraitBandH(), portraitFrac, portraitAt!.side, linesTop, topAt));
+  const asideNow = lineBoxes && heroSeen && !portraitClear
+    ? (linePortrait ? slideAsidePortrait(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : slideAside(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom, 0.3, 0.6, 0.02, sideEdge)) : null;
   const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
   lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
   // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps
@@ -4278,7 +4341,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
           return portrait ? (
             <div data-line-portrait data-portrait-side={portraitAt?.side ?? portrait.side ?? 'left'} style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: (portraitAt?.side ?? portrait.side) === 'right' ? 'row-reverse' : 'row' }}>
-              <PortraitFrame portrait={portrait} adventureId={adventure.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} pixelArt={!!adventure.setting.pixel_art} />
+              <PortraitFrame portrait={portrait} adventureId={adventure.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} maxHeight={fullscreen ? portraitMaxPx : undefined} pixelArt={!!adventure.setting.pixel_art} />
               {band}
             </div>
           ) : band; })()
@@ -4324,8 +4387,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>
           </div>
           {/* the meters: a panel of their own under the top row that never fades with the HUD (owner, Dec 19 2026: hidden to the eye) */}
-          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && engine.getMeters().length > 0 && (
-            <div data-hud-blackout style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
+          {/* (not while a conversation is open: its panel sits top centre, and on a phone the meters lay over it) */}
+          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !dialogue && engine.getMeters().length > 0 && (
+            <div ref={meterRef} data-meters data-hud-blackout style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
               <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
             </div>
           )}
@@ -4409,9 +4473,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
           {/* Items: a column on the right edge, always in reach; it dims (never hides) while the mouse rests. It starts under
-              the verb chip: on a short stage (a tablet held upright) 14% of it lay over the chip, so a tap on the chip opened Items */}
-          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !cinematicUp && !wakeBlack && (
-            <div data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+              the verb chip: on a short stage (a tablet held upright) 14% of it lay over the chip, so a tap on the chip opened Items.
+              Not while a conversation is open, as the meters aren't: no choice takes an item, and on a phone the column lay over
+              the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
+              before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
+          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !engine.isDeathStaged() && !cinematicUp && !wakeBlack && !dialogue && (
+            <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
@@ -4450,9 +4517,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-aside={!activeWidget && lineAside ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
-              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop } : styles.fsLines),
+              style={{ ...(activeWidget ? { ...styles.fsLines, ...styles.fsLinesBeside, ...(besideW !== null ? { width: besideW } : null) } : top ? { ...styles.fsLines, ...styles.fsLinesTop, top: `${(topAt * 100).toFixed(1)}%` } : styles.fsLines),
                 // a line with a portrait gets the wider band (PORTRAIT_BAND_W), so the face doesn't squeeze the words
                 ...(!activeWidget && !lineAside && linePortrait ? { left: `${((1 - PORTRAIT_BAND_W) * 50).toFixed(1)}%`, right: `${((1 - PORTRAIT_BAND_W) * 50).toFixed(1)}%` } : null),
+                ...(!activeWidget && !lineAside && top && topShift ? { left: `${(topShift.x0 * 100).toFixed(1)}%`, right: `${((1 - topShift.x1) * 100).toFixed(1)}%` } : null),
                 ...(!activeWidget && lineAside ? { left: `${(lineAside.x0 * 100).toFixed(1)}%`, right: `${((1 - lineAside.x1) * 100).toFixed(1)}%` } : null),
                 // a show_closeup picture (z 500) never hides the line that comes with it
                 ...(closeupImage ? { zIndex: 510 } : {}) }} data-lines-over-closeup={closeupImage ? '' : undefined}>{messageBlock}</div>); })()}

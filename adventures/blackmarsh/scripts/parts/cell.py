@@ -610,8 +610,10 @@ def form_menu(done=frozenset()):
                        "then": [dict(FACE_US)]}]}]),
             [F("chow_privilege", "false")]))
     if "letter" not in done:
-        choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), ADD("danny_letter"), SF("letter_written")],
-                          [HELD("read", READ_TWICE), M(READ_TWICE)]), [F("sock_got"), NF("letter_written")]))
+        # polish round 7: written with the pencil on the sheet (build_hands.py gus_write; it was said standing idle), the
+        # letter his as the line ends, then read over with his writing on it (gus_read_letter)
+        choices.append(CH("A letter to Danny. Tonight, I can finish it.", written("letter", [M(LETTER_TEXT), {**HELD("write", LETTER_TEXT), "then": [ADD("danny_letter"), SF("letter_written")]}],
+                          [HELD("read_letter", READ_TWICE), M(READ_TWICE)]), [F("sock_got"), NF("letter_written")]))
     choices.append(CH("A letter to Danny.", [M("I get as far as \"Danny,\" and stop. Some things you say in person. I'm working on the in-person part.")], [NF("sock_got")]))
     if done:
         return DLG("The pencil's still sharp. Anything else?", choices + [CH("Nothing more.", [HELD("pencil", PENCIL_EAR), M(PENCIL_EAR)])])
@@ -922,6 +924,9 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Polish round 6 (the independent panel: the spork poked the wall a head below the light, and no spark landed on the
 # fitting): the toes frame before the hop is a dip to spring (build_reactions.py JAB_DIP), so the hop reads as a jump,
 # and a spark (cage_spark, drawn in code) bursts at the cage's foot where the tines go in, with the flash
+# Polish round 7 (the hop was a straight-legged float, sandals on the wall over the vent): in the air his knees bend,
+# shins tucked behind him, held two frames (0.5 s) for the hit, and he lands in the crouch before the collapse
+# (build_reactions.py JAB_TUCK, five frames at 4 fps in the step's 1.3 s)
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
                     STEP_(1.1, CUE("flicker"), HIDE("cage_spark"), set_="collapse"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))

@@ -65,7 +65,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_croc_attack.png               the crocodile bursting out beside her, a hero sprite set (Gemini's
                                                sprites/raw/croc_attack.png composed with her own frames)
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
-    sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
+    sprites/stone_block.png                    a carved slab tumbling down the ruin's stair in the treads' own colours (four quarter turns, then flat and askew at rest, and a smaller one at rest both ways), drawn here
+    sprites/stair_dust.png                     the dust thrown up at the stair's foot as she and the blocks land (four frames, wider and thinner), drawn here
     sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
     sprites/pit_tinder.png                     the termite crumbs and splinters laid in the fire ring (not lit), drawn here
     sprites/boil_pot.png                       the green bamboo standing in the coals, steaming (the boil), drawn here
@@ -2386,22 +2387,81 @@ save([pile(15, 9, [('stem', 4, 8, 1, 4, STEM_C), ('stem', 10, 8, 1, 3, STEM_C), 
                    ('c', 10, 5, 3.6, 3, CAP_C), ('stem', 13, 8, 0.5, 2, STEM_C), ('c', 13, 6, 2, 2, CAP_C)])],
      'poison_mushrooms')
 
-# ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
-# stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────
-BLOCK_PIX = {'k': OUTLINE, 'h': (168, 164, 124), 'G': (124, 122, 98), 'g': (84, 84, 68), 'm': (96, 122, 56)}
-BLOCK = ['..kkkkkkkk..',
-         '.kmmmhhhhhk.',
-         'kmmhhhhhhhGk',
-         'kmhGGGGGGGgk',
-         'khGGgGGGgGgk',
-         'khGGGGGGGGgk',
-         'khGgGGGgGGgk',
-         'khGGGGGGGGgk',
-         'khGGGgGGGggk',
-         'kGgggggggggk',
-         '.kgggggggggk',
-         '..kkkkkkkk..']
-save([np.rot90(pix(BLOCK, BLOCK_PIX), -i).copy() for i in range(4)], 'stone_block', frame_rate=10)
+# ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown) ─────
+# polish round 8 (the Polish Lead: the old 12-pixel cool grey cube with four dark pits read as dice beside the painted
+# tan-green treads): a slab the treads' own shape and colours, read off backgrounds/ruin.webp's stair (STAIR_C: the
+# lit top face, the front face, its shade, the moss), 18x9 game pixels (a tread is about 20 wide), no holes in its
+# face, just a crack. Frames 0-3: a quarter turn at a time, centred, for the tumble (sequence [0, 1, 2, 3]); frame 4
+# lies flat and frame 5 lies askew (tipped about 15 degrees on a corner), both on the frame's foot, for the blocks left
+# at rest at the stair's foot in the death.
+STAIR_C = {'top': (173, 171, 138), 'face': (127, 127, 92), 'shade': (102, 101, 72), 'dark': (76, 78, 61),
+           'moss': (79, 96, 52), 'moss_lit': (112, 132, 58)}
+
+
+def stair_slab(angle=0.0, n=22, w=18, h=9, foot=False):
+    """The slab turned `angle` degrees in an n x n frame (centred, or `foot`: resting on the frame's bottom row),
+    sampled pixel by pixel from its face pattern and outlined after, so every edge is one whole pixel of ink."""
+    import math
+    t = math.radians(angle)
+    ct, st = math.cos(t), math.sin(t)
+    # the slab's corners turned, to find how low it reaches (for `foot`)
+    cs = [((x - w / 2) * ct - (y - h / 2) * st, (x - w / 2) * st + (y - h / 2) * ct) for x in (0, w) for y in (0, h)]
+    cy = n - 1.5 - max(c[1] for c in cs) if foot else n / 2
+    cx = n / 2
+    out = np.zeros((n + 2, n + 2, 4), np.uint8)
+    for py in range(n):
+        for px in range(n):
+            dx, dy = px + 0.5 - cx, py + 0.5 - cy
+            u, v = dx * ct + dy * st + w / 2, -dx * st + dy * ct + h / 2     # back into the slab's own pixels
+            if not (0 <= u < w and 0 <= v < h):
+                continue
+            x, y = int(u), int(v)
+            c = (STAIR_C['top'] if y < 2 else STAIR_C['dark'] if y == h - 1 else
+                 STAIR_C['shade'] if x >= w - 3 or y == h - 2 else STAIR_C['face'])
+            if y >= 2 and x in (6, 7) and 3 <= y <= 5 and (x == 6) == (y < 5):
+                c = STAIR_C['dark']                                           # one crack down the face
+            if (x + y < 6 and y < 3) or (x < 2 and y < 4):
+                c = STAIR_C['moss_lit'] if (x + y) % 3 else STAIR_C['moss']  # moss on the top's back corner
+            if x > w - 5 and y == 0:
+                c = STAIR_C['moss']
+            out[py + 1, px + 1] = (*c, 255)
+    solid = out[..., 3] > 0
+    # a turned edge leaves lone corner pixels (one solid neighbour or none): dropped, so the ink runs clean
+    nb = np.zeros(solid.shape, int)
+    nb[1:-1, 1:-1] = (solid[:-2, 1:-1].astype(int) + solid[2:, 1:-1] + solid[1:-1, :-2] + solid[1:-1, 2:])
+    out[solid & (nb <= 1)] = 0
+    solid = out[..., 3] > 0
+    ring = np.zeros_like(solid)
+    ring[1:-1, 1:-1] = ~solid[1:-1, 1:-1] & (solid[:-2, 1:-1] | solid[2:, 1:-1] | solid[1:-1, :-2] | solid[1:-1, 2:])
+    out[ring] = (*OUTLINE, 255)
+    return out[1:-1, 1:-1].copy()
+
+
+# polish round 9 (the Polish Lead: "the next ten come down with me", and two blocks lay by her): frames 6 and 7 are a
+# smaller block at rest (12x6), flat and tipped the other way, so the stair's foot reads as a spill of blocks
+save([stair_slab(a) for a in (0, 90, 180, 270)] + [stair_slab(0, foot=True), stair_slab(-15, foot=True),
+                                                  stair_slab(0, w=12, h=6, foot=True), stair_slab(12, w=12, h=6, foot=True)],
+     'stone_block', frame_rate=10)
+
+
+def stair_dust(k, n=4):
+    """A low cloud of the stair's own dust, frame k of n: wider and thinner each frame, its pixels dropped in a
+    fixed scatter from the edge in (whole pixels, the treads' top and face colours, outlined in nothing: dust)."""
+    W, H = 44, 16
+    out = np.zeros((H, W, 4), np.uint8)
+    rx, ry = 9 + 11 * k / (n - 1), 4 + 3 * k / (n - 1)
+    keep = 1.1 - 0.5 * k / (n - 1)
+    rnd = np.random.default_rng(7)
+    noise = rnd.random((H, W))
+    for y in range(H):
+        for x in range(W):
+            d = ((x + 0.5 - W / 2) / rx) ** 2 + ((y + 0.5 - (H - 1 - ry)) / ry) ** 2
+            if d < 1 and noise[y, x] < keep * (1.15 - d):
+                out[y, x] = (*(STAIR_C['top'] if y < H - 1 - ry else STAIR_C['face']), 255)
+    return out
+
+
+save([stair_dust(k) for k in range(4)], 'stair_dust', frame_rate=6, loop=False)
 
 # ── the crocodile's attack (owner, Dec 19 2026: "as soon as they get anywhere close to it, have a crocodile actually
 # pop out as a sprite. And death."): a hero sprite set (`croc_attack`) played where she stands on the reservoir's bank
@@ -2557,6 +2617,24 @@ stage([[(UPSIDE, -centre_x(UPSIDE), 0)], [(DROP, -centre_x(DROP), 0)], [(BACK, -
 stage([[(BACK, -centre_x(BACK), 0)]], 'nell_slide', 0)
 LYING = fall[3]
 stage([[on_ground(LYING, 0.42)]], 'nell_landed', 0)
+
+
+def landed_dazed():
+    """Polish round 9 (the Polish Lead: at the foot of the ruin's stair her face read calm, almost smiling, under a
+    death card): her eyes shut and her mouth a flat line, in whole pixels on her own frame. The open eyes are the two
+    dark two-pixel marks at columns 92 and 94, rows 9-10 (checked dark before they are changed); each becomes skin over
+    a dark lid line, and the dotted curve of the mouth on row 14 one straight dark line."""
+    a = np.asarray(Image.open('sprites/nell_landed.png').convert('RGBA')).copy()
+    for x in (92, 94):
+        assert a[9, x, :3].sum() < 120 and a[10, x, :3].sum() < 120, ('the eyes moved', x)
+        a[9, x, :3], a[10, x, :3] = (0xe1, 0x91, 0x5c), (0x4a, 0x1e, 0x18)
+    for x in (93, 94, 95):
+        a[14, x, :3] = (0x5a, 0x22, 0x1c)
+    a[14, 97, :3] = a[15, 93, :3] = a[15, 95, :3] = (0xa2, 0x59, 0x46)
+    Image.fromarray(a).save('sprites/nell_landed.png')
+
+
+landed_dazed()
 
 # caught and pulled under (the brown river, the gully's mud): her front-on struggle cut at a waterline that rises up
 # her, a ragged band of foam or mud along it, then only a hand, then the rings

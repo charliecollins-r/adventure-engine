@@ -78,9 +78,11 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
   return (
     <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
       <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
-      {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} pixelArt={pixelArt} />}
+      {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} maxHeight={Math.round(540 * scale * 0.42)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; }'}</style>
-      <div style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px` }}>
+      {/* never taller than the screen (the backdrop's 6vh padding each side): on a phone held sideways (844x390) nine
+          choices ran off the bottom with the portrait under them (Follow the Water's polish round 8); it scrolls */}
+      <div data-dialogue-panel style={{ ...styles.panel, width: `min(${Math.max(480, width)}px, 94vw)`, padding: `${Math.round(font * 1.1)}px ${Math.round(font * 1.4)}px`, maxHeight: '88vh', overflowY: 'auto' }}>
         <div style={{ ...styles.prompt, fontSize: `${font}px`, marginBottom: Math.round(font * 0.8), paddingBottom: Math.round(font * 0.7) }}>{prompt}</div>
         <div style={styles.choices}>
           {choices.map((choice, i) => {

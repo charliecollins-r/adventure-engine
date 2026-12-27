@@ -187,4 +187,6 @@ test('a stale README score, round, play time or order is caught', () => {
   assert.ok(stale.some((l) => /^adventures\/README\.md:\d+: the scores table doesn't give `tower`'s newest panel average/.test(l)), stale.join('\n'));
   assert.equal(panelAverage({ personas: [] }), null);
   assert.deepEqual(readmeDrift({ root, readme: 'No blurbs here.' }), []);
+  // A table with no scores column at all is fine (the README); one score row present still needs the rest.
+  assert.deepEqual(readmeDrift({ root, readme: good.replace(/^\| Tower \| \[2\].*\n/m, '').replace(/^\| River \| \[4\].*\n/m, '') }).filter((l) => /scores table has no row/.test(l)), []);
 });

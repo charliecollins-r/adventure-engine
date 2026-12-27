@@ -10580,6 +10580,49 @@
           ]
         }
       },
+      "write": {
+        "file": "sprites/gus_write.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_write_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [34, 26],
+            [34, 26]
+          ]
+        }
+      },
+      "read_letter": {
+        "file": "sprites/gus_read_letter.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_read_letter_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [34, 26]
+          ]
+        }
+      },
       "pencil": {
         "file": "sprites/gus_pencil.png",
         "frame_width": 68,
@@ -10707,6 +10750,18 @@
         ],
         "loop": false
       },
+      "take_mirror": {
+        "file": "sprites/gus_take_mirror.png",
+        "frame_width": 81,
+        "frame_height": 151,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "up"
+        ],
+        "loop": false
+      },
       "reach_up": {
         "file": "sprites/gus_reach_up.png",
         "frame_width": 81,
@@ -10723,9 +10778,9 @@
         "file": "sprites/gus_reach_jab.png",
         "frame_width": 81,
         "frame_height": 197,
-        "columns": 3,
+        "columns": 5,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 4,
         "directions": [
           "up"
         ],
@@ -50389,13 +50444,26 @@
                                                                       "voice": "audio/voice/c_request_form_11.mp3"
                                                                     },
                                                                     {
-                                                                      "type": "add_item",
-                                                                      "item": "danny_letter"
-                                                                    },
-                                                                    {
-                                                                      "type": "set_flag",
-                                                                      "flag": "letter_written",
-                                                                      "value": "true"
+                                                                      "type": "play_pose",
+                                                                      "facing": "down",
+                                                                      "ends_with_line": true,
+                                                                      "steps": [
+                                                                        {
+                                                                          "sprite_set": "write",
+                                                                          "seconds": 9.4
+                                                                        }
+                                                                      ],
+                                                                      "then": [
+                                                                        {
+                                                                          "type": "add_item",
+                                                                          "item": "danny_letter"
+                                                                        },
+                                                                        {
+                                                                          "type": "set_flag",
+                                                                          "flag": "letter_written",
+                                                                          "value": "true"
+                                                                        }
+                                                                      ]
                                                                     }
                                                                   ]
                                                                 },
@@ -50409,7 +50477,7 @@
                                                                       "ends_with_line": true,
                                                                       "steps": [
                                                                         {
-                                                                          "sprite_set": "read",
+                                                                          "sprite_set": "read_letter",
                                                                           "seconds": 5.1
                                                                         }
                                                                       ]
@@ -50558,13 +50626,26 @@
                                                       "voice": "audio/voice/c_request_form_11.mp3"
                                                     },
                                                     {
-                                                      "type": "add_item",
-                                                      "item": "danny_letter"
-                                                    },
-                                                    {
-                                                      "type": "set_flag",
-                                                      "flag": "letter_written",
-                                                      "value": "true"
+                                                      "type": "play_pose",
+                                                      "facing": "down",
+                                                      "ends_with_line": true,
+                                                      "steps": [
+                                                        {
+                                                          "sprite_set": "write",
+                                                          "seconds": 9.4
+                                                        }
+                                                      ],
+                                                      "then": [
+                                                        {
+                                                          "type": "add_item",
+                                                          "item": "danny_letter"
+                                                        },
+                                                        {
+                                                          "type": "set_flag",
+                                                          "flag": "letter_written",
+                                                          "value": "true"
+                                                        }
+                                                      ]
                                                     }
                                                   ]
                                                 },
@@ -50578,7 +50659,7 @@
                                                       "ends_with_line": true,
                                                       "steps": [
                                                         {
-                                                          "sprite_set": "read",
+                                                          "sprite_set": "read_letter",
                                                           "seconds": 5.1
                                                         }
                                                       ]
@@ -51034,13 +51115,26 @@
                                                                       "voice": "audio/voice/c_request_form_11.mp3"
                                                                     },
                                                                     {
-                                                                      "type": "add_item",
-                                                                      "item": "danny_letter"
-                                                                    },
-                                                                    {
-                                                                      "type": "set_flag",
-                                                                      "flag": "letter_written",
-                                                                      "value": "true"
+                                                                      "type": "play_pose",
+                                                                      "facing": "down",
+                                                                      "ends_with_line": true,
+                                                                      "steps": [
+                                                                        {
+                                                                          "sprite_set": "write",
+                                                                          "seconds": 9.4
+                                                                        }
+                                                                      ],
+                                                                      "then": [
+                                                                        {
+                                                                          "type": "add_item",
+                                                                          "item": "danny_letter"
+                                                                        },
+                                                                        {
+                                                                          "type": "set_flag",
+                                                                          "flag": "letter_written",
+                                                                          "value": "true"
+                                                                        }
+                                                                      ]
                                                                     }
                                                                   ]
                                                                 },
@@ -51054,7 +51148,7 @@
                                                                       "ends_with_line": true,
                                                                       "steps": [
                                                                         {
-                                                                          "sprite_set": "read",
+                                                                          "sprite_set": "read_letter",
                                                                           "seconds": 5.1
                                                                         }
                                                                       ]
@@ -51295,13 +51389,26 @@
                                               "voice": "audio/voice/c_request_form_11.mp3"
                                             },
                                             {
-                                              "type": "add_item",
-                                              "item": "danny_letter"
-                                            },
-                                            {
-                                              "type": "set_flag",
-                                              "flag": "letter_written",
-                                              "value": "true"
+                                              "type": "play_pose",
+                                              "facing": "down",
+                                              "ends_with_line": true,
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "write",
+                                                  "seconds": 9.4
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "add_item",
+                                                  "item": "danny_letter"
+                                                },
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "letter_written",
+                                                  "value": "true"
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
@@ -51315,7 +51422,7 @@
                                               "ends_with_line": true,
                                               "steps": [
                                                 {
-                                                  "sprite_set": "read",
+                                                  "sprite_set": "read_letter",
                                                   "seconds": 5.1
                                                 }
                                               ]
@@ -51645,13 +51752,26 @@
                               "voice": "audio/voice/c_request_form_11.mp3"
                             },
                             {
-                              "type": "add_item",
-                              "item": "danny_letter"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "letter_written",
-                              "value": "true"
+                              "type": "play_pose",
+                              "facing": "down",
+                              "ends_with_line": true,
+                              "steps": [
+                                {
+                                  "sprite_set": "write",
+                                  "seconds": 9.4
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "add_item",
+                                  "item": "danny_letter"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "letter_written",
+                                  "value": "true"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -51665,7 +51785,7 @@
                               "ends_with_line": true,
                               "steps": [
                                 {
-                                  "sprite_set": "read",
+                                  "sprite_set": "read_letter",
                                   "seconds": 5.1
                                 }
                               ]
@@ -60973,7 +61093,7 @@
         }
       ],
       "walk_to": {
-        "x": 732,
+        "x": 736,
         "y": 608,
         "facing": "right"
       },
@@ -62913,21 +63033,30 @@
           "when": [],
           "then": [
             {
+              "type": "message",
+              "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
+              "voice": "audio/voice/r_shower_mirror_2.mp3"
+            },
+            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.1,
+                  "seconds": 2.7
+                },
+                {
+                  "sprite_set": "reach_up",
+                  "seconds": 1.9,
                   "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.1,
+                  "seconds": 0.8,
                   "sound": "mirror_rattle"
                 },
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take_mirror",
                   "seconds": 1.1,
                   "at_frame": 1,
                   "effects": [
@@ -62958,30 +63087,9 @@
               ],
               "then": [
                 {
-                  "type": "sequence",
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
-                          "voice": "audio/voice/r_shower_mirror_2.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
-                          "voice": "audio/voice/r_mirror_taken.mp3"
-                        }
-                      ]
-                    }
-                  ],
-                  "in_view": true
+                  "type": "message",
+                  "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
+                  "voice": "audio/voice/r_mirror_taken.mp3"
                 }
               ]
             }
@@ -62993,21 +63101,30 @@
           "when": [],
           "then": [
             {
+              "type": "message",
+              "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
+              "voice": "audio/voice/r_mirror_spork_line.mp3"
+            },
+            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.1,
+                  "seconds": 3.5
+                },
+                {
+                  "sprite_set": "reach_up",
+                  "seconds": 1.9,
                   "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.1,
+                  "seconds": 0.7,
                   "sound": "mirror_rattle"
                 },
                 {
-                  "sprite_set": "take_up",
+                  "sprite_set": "take_mirror",
                   "seconds": 1.1,
                   "at_frame": 1,
                   "effects": [
@@ -63038,30 +63155,9 @@
               ],
               "then": [
                 {
-                  "type": "sequence",
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
-                          "voice": "audio/voice/r_mirror_spork_line.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
-                          "voice": "audio/voice/r_mirror_taken.mp3"
-                        }
-                      ]
-                    }
-                  ],
-                  "in_view": true
+                  "type": "message",
+                  "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
+                  "voice": "audio/voice/r_mirror_taken.mp3"
                 }
               ]
             }
@@ -64032,8 +64128,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64060,7 +64167,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64068,6 +64175,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64195,8 +64318,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64219,7 +64353,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64227,6 +64361,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64334,8 +64484,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64358,7 +64519,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64366,6 +64527,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64461,8 +64638,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64485,7 +64673,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64493,6 +64681,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64775,8 +64979,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64803,7 +65018,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64811,6 +65026,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -64938,8 +65169,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -64962,7 +65204,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -64970,6 +65212,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -65077,8 +65335,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -65101,7 +65370,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -65109,6 +65378,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -65204,8 +65489,19 @@
                                               "effects": [
                                                 {
                                                   "type": "set_flag",
-                                                  "flag": "marsh_turned",
+                                                  "flag": "marsh_turning",
                                                   "value": "true"
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turned",
+                                                      "value": "true"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "type": "message",
@@ -65228,7 +65524,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.8,
+                                              "wait": 0.5000000000000001,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -65236,6 +65532,22 @@
                                                   "flag": "marsh_turned",
                                                   "value": "false"
                                                 },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.2,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "marsh_turning",
+                                                      "value": "false"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "wait": 0.30000000000000004,
+                                              "effects": [
                                                 {
                                                   "type": "game_over",
                                                   "result": "win",
@@ -71124,8 +71436,8 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 596,
+        "x": 698,
+        "y": 600,
         "facing": "right"
       },
       "sprite": {
@@ -71168,7 +71480,7 @@
         ]
       },
       "look_range": 220,
-      "talk_range": 60,
+      "talk_range": 12,
       "fallbacks": {
         "use_item": [
           {
@@ -73771,8 +74083,8 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 596,
+        "x": 698,
+        "y": 600,
         "facing": "right"
       },
       "sprite": {
@@ -73792,7 +74104,7 @@
         ]
       },
       "visible_with": "ruiz",
-      "talk_range": 60,
+      "talk_range": 12,
       "fallbacks": {
         "use_item": [
           {
@@ -74001,7 +74313,7 @@
         "file": "sprites/gus_king.png",
         "frame_width": 82,
         "frame_height": 125,
-        "columns": 4,
+        "columns": 7,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
@@ -74011,8 +74323,11 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 4,
+          "columns": 7,
           "anchor": [
+            [39, 56],
+            [39, 56],
+            [39, 56],
             [39, 56],
             [39, 56],
             [39, 56],
@@ -74026,9 +74341,49 @@
                 "type": "flag_is",
                 "flag": "marsh_turned",
                 "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "king_high",
+                "value": "true"
+              }
+            ],
+            "frame": 4
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "marsh_turned",
+                "value": "true"
               }
             ],
             "frame": 3
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "marsh_turning",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "king_high",
+                "value": "true"
+              }
+            ],
+            "frame": 6
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "marsh_turning",
+                "value": "true"
+              }
+            ],
+            "frame": 5
           },
           {
             "when": [

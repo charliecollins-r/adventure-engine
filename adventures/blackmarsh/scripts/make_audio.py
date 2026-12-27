@@ -328,13 +328,14 @@ def recorded():
     hushed at 72 BPM, 28 beats (the take thins and fades after 30 s). The yard and the showers share one piece, a
     loping 84 BPM blues with a dobro, 40 beats. The chow hall: a 92 BPM boogie shuffle with low sax honks, 48 beats.
     The pipe chase: 100 BPM, a bass ostinato and a muted tom, 56 beats; it came back mostly bass (15 dB under on a
-    small speaker), so its tune is lifted before the cut. The dawn cue for the marsh ending is played once to its
+    small speaker), so its tune is lifted before the cut (polish round 7: harder, the low shelf at 400 Hz and -24 dB
+    and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The dawn cue for the marsh ending is played once to its
     held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
     recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
     recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
     recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
     recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48)
-    recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(250, -14), bell=(1200, 8, 4)))
+    recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(400, -24), bell=(1500, 10, 5)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
 
 def intro():

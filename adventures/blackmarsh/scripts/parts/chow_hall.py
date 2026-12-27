@@ -220,7 +220,10 @@ def ruiz_choices():
 # at the near end of his table, side-on to him, on the floor's right edge (the floor nearest Ruiz put Gus over him;
 # polish round 6: from (640, 660) he held the conversation from mid-hall, about 250 units off): a row in front of
 # the CO at the detector, who stands behind him, and clear of the table's stools
-AT_RUIZ = (690, 596, "right")
+# Polish round 7 (the independent panel asked for (770, 600), left of the first stool): that is the stool itself; the
+# floor's right edge at this row is about x 700 (the stools are cut out of the mask, rule 16), so he stands on it,
+# the floor point the engine already walked him to, beside the first stool, facing Ruiz
+AT_RUIZ = (698, 600, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
@@ -302,8 +305,13 @@ if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click
     # his back to us, knee-deep: arms down, the king in his fist at his head (king_up, on "hold it up"), the king held
     # high against the sky (king_high, a beat later); build_marsh.py king_frames
     add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", *marsh_at(MARSH_ART.WADE_TO), 164, 333, [], color=PERSON, visible=False,
-            sprite=sp("gus_king", 82, 125, 4, 0, pass_through=True, **gus_talk("gus_king"),
-                      frame_when=[{"when": [F("marsh_turned")], "frame": 3}, {"when": [F("king_high")], "frame": 2},
+            sprite=sp("gus_king", 82, 125, 7, 0, pass_through=True, **gus_talk("gus_king"),
+                      # facing us with the king still in his raised fist when he carried it out, or arms down; the
+                      # three-quarter frame between back and front as he turns each way (polish round 7: the king
+                      # vanished as he popped round; build_marsh.py TURN_FRAMES, chase.py TURN/TURN_BACK)
+                      frame_when=[{"when": [F("marsh_turned"), F("king_high")], "frame": 4}, {"when": [F("marsh_turned")], "frame": 3},
+                                  {"when": [F("marsh_turning"), F("king_high")], "frame": 6}, {"when": [F("marsh_turning")], "frame": 5},
+                                  {"when": [F("king_high")], "frame": 2},
                                   {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
     add(obj("marsh_drone", "Drone", "The drone.", *MARSH_ART.DRONE_AT, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))

@@ -86,6 +86,20 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
 # build_backgrounds.py MIRROR_DROP game px lower (MOVES), so from here, up on his toes (reach_up's second frame), the
 # spork in his fist meets its screw with his sandals on the floor; no hop
 MIRROR_SPOT = (662, 624, "up")
+TAKE_MIRROR_AT = 0.5                      # take_mirror's frame 1 (2 fps): the fist down with the mirror in it
+def mirror_steps(line):
+    """The mirror's turns, timed from the marks in `line`'s take (the reach as the line starts, a turn with its
+    squeak on "A quarter turn", another on "another", the fist down with the mirror on "drops"), rounded to 0.1 s;
+    an unrecorded line keeps the reading pace the marks give the recorded one."""
+    clip = os.path.splitext(os.path.basename(VOICES.get(line, "audio/voice/r_shower_mirror_2.mp3")))[0]
+    mark = voicekit.marks(os.path.join(HERE, "../audio/voice"))
+    turn, again, drops = (mark(clip, w) for w in ("A quarter turn", "another", "drops"))
+    t = [round(turn, 1), round(again - turn, 1), round(drops - TAKE_MIRROR_AT - again, 1)]
+    return [{"sprite_set": "reach_up", "seconds": t[0]},
+            {"sprite_set": "reach_up", "seconds": t[1], "sound": "mirror_rattle"},
+            {"sprite_set": "reach_up", "seconds": t[2], "sound": "mirror_rattle"},
+            {"sprite_set": "take_mirror", "seconds": 1.1, "at_frame": 1,
+             "effects": [ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)]}]
 MIRROR_DROP_Y = 14 * 720 / 270          # build_backgrounds.py MIRROR_DROP, in 960x720 units
 add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, round(159 + MIRROR_DROP_Y, 1), 59, 164, [
     I("look", M("A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.")),
@@ -96,15 +110,15 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
                      M("Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.")],
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
-    # the two turns first, then his lines about it turned to us (the independent panel's round 25: said back turned)
-    *[I("use_item", [{"type": "play_pose", "facing": "up", "steps": [
-                         {"sprite_set": "reach_up", "seconds": 1.1, "sound": "mirror_rattle"},
-                         {"sprite_set": "reach_up", "seconds": 1.1, "sound": "mirror_rattle"},
-                         {"sprite_set": "take_up", "seconds": 1.1, "at_frame": 1,
-                          "effects": [ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2)]}],
-                      "then": [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
-                                M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")]}], item=x)
-      for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
+    # Polish round 7 (the independent panel: the mirror left the wall with his fist still up, never seen in his hand,
+    # and "drops into my hand" came once he was back at idle): the line starts with the reach, and the steps are timed
+    # from marks in the take (audio/voice/marks.json: the spork into the slot, "A quarter turn" with its squeak,
+    # "another", and "drops"), the mirror leaving the wall on the frame his fist comes down with it (take_mirror,
+    # build_deeds.py); the next line after the pose, turned to us
+    *[I("use_item", [M(line), {"type": "play_pose", "facing": "up", "steps": mirror_steps(line),
+                               "then": [M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")]}], item=x)
+      for x, line in (("bent_spork", "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
+                      ("hook_line", "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))
 
 # the wall it leaves, drawn where it hung by build_backgrounds.py move_down (bottom centre of its box)

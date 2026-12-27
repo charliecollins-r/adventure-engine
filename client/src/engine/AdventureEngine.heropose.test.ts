@@ -47,6 +47,30 @@ describe('play_pose on the hero where he stands (sprite_set)', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
+  // Follow the Water's polish round 9: the verb chip came back while she lay still before the card
+  it('says a death is staged from the pose that ends in game_over until the card, and not for a pose that does not', () => {
+    const e = new AdventureEngine(adventure());
+    expect(e.isDeathStaged()).toBe(false);
+    e.interact('well', 'hand');
+    expect(e.isDeathStaged()).toBe(false);
+    vi.advanceTimersByTime(600);
+    e.interact('ledge', 'move');
+    expect(e.isDeathStaged()).toBe(true);
+    vi.advanceTimersByTime(1400);
+    expect(e.isGameOver()).toBe(false);
+    expect(e.isDeathStaged()).toBe(true);
+    vi.advanceTimersByTime(200);
+    expect(e.isGameOver()).toBe(true);
+    expect(e.isDeathStaged()).toBe(false);
+  });
+  it('drops a staged death when the room changes under it', () => {
+    const e = new AdventureEngine(adventure());
+    e.interact('ledge', 'move');
+    expect(e.isDeathStaged()).toBe(true);
+    e.interact('door', 'move');
+    expect(e.isDeathStaged()).toBe(false);
+  });
+
   it('plays his own sets in turn at his spot, turned, then the death card holds the last frame', () => {
     const e = new AdventureEngine(adventure());
     e.setCharacterPosition({ x: 420, y: 600, facing: 'right' });

@@ -488,8 +488,10 @@ REACH_CUT = 20         # take_up's forearm row (frame pixels) where the arm is s
 # fingers tingle before I even touch it").
 SPORK_ROOM = 14        # rows over the reach for the spork
 REACH_HOP = 24         # the jab: how far his sandals leave the floor (round 31: 20 before the fist closed)
-JAB_DIP = 3            # polish round 6: the spring before the hop, rows his body drops with the knees bent
+JAB_DIP = 5            # polish round 6: the spring before the hop, rows his body drops with the knees bent
 JAB_KNEE = 38          # rows from the frame's foot to his knees (gus_reach_jab's frame)
+JAB_TUCK = 10          # polish round 7: rows his shins come up behind him in the air (knees bent, not a straight float)
+JAB_FPS = 4            # the jab's five frames: the hit held two (0.5 s), the landing crouch after it
 # Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
 # cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
 # knuckles to us and the spork's handle going down into it, in the arm's own skin inks; the hop is 4 rows higher, so
@@ -590,7 +592,18 @@ def gus_reach_up():
     dip = np.zeros_like(j0)
     dip[JAB_DIP:knee] = j0[:knee - JAB_DIP]
     dip[knee:] = j0[knee:]
-    S.save_sheet([j0, dip, j2], "sprites/gus_reach_jab.png", frame_rate=3, scale=2.0)
+    # Polish round 7 (the independent panel: the hop was a straight-legged float, his sandals pressed to the wall over
+    # the vent): in the air his knees bend, the shins tucked up behind him (JAB_TUCK rows drawn over the backs of his
+    # thighs, the sandals' soles to us), held two frames for the hit; then he lands back in the dip's crouch before the
+    # collapse. Arm up, crouch, in the air tucked (twice), the crouch again: JAB_FPS frames a second
+    air = j2.copy()
+    aknee, afoot = jh - JAB_KNEE - REACH_HOP, jh - REACH_HOP   # the shins' rows on the lifted frame
+    shins = j2[aknee:afoot].copy()
+    air[aknee:afoot] = 0
+    on = shins[..., 3] > 0
+    for y in range(shins.shape[0]):                        # the shins up JAB_TUCK rows, over the thighs' backs
+        air[aknee - JAB_TUCK + y][on[y]] = shins[y][on[y]]
+    S.save_sheet([j0, dip, air, air, dip], "sprites/gus_reach_jab.png", frame_rate=JAB_FPS, scale=2.0)
     cage_spark()
     return f0.shape, j2.shape
 

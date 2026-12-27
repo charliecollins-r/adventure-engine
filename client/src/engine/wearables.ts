@@ -67,6 +67,7 @@ export function tetherShown(tether: Tether, set: SpriteSet | undefined, row: num
  *   frame (facing left drawn from the right row) mirrors the point and the pivot.
  * - Facing "up" with a `back` picture: the back picture is used (its own pivot and scale); facing "left" or
  *   "right" with a `side` picture, the side one (drawn for facing right, mirrored with the frame for left).
+ * - A set with `wear_pose` and this wearable has a `poses` picture of that name: that picture, whatever the facing.
  * - Otherwise the fixed `offset_x`/`offset_y` from the frame's top-left; with `anchor` and no offset, it is not drawn
  *   (a pose sheet with no head point: a hanging or crawling pose).
  */
@@ -76,7 +77,9 @@ export function placeWearable(o: WearableOverlay, set: SpriteSet | undefined, at
 }): WearableBox | null {
   const pt = anchorPoint(set, o.anchor, at.row, at.column);
   if (o.anchor && !pt && o.offset_x === undefined && o.offset_y === undefined) return null;
-  const pic = at.facing === 'up' && o.back ? o.back : (at.facing === 'left' || at.facing === 'right') && o.side ? o.side : o;
+  // a set's `wear_pose` picks a picture of its own (a side-on kneel), drawn for facing right like the side picture
+  const posed = set?.wear_pose ? o.poses?.[set.wear_pose] : undefined;
+  const pic = posed ?? (at.facing === 'up' && o.back ? o.back : (at.facing === 'left' || at.facing === 'right') && o.side ? o.side : o);
   const k = (pic.scale ?? 1) * at.scale;
   const width = pic.frame_width * k, height = pic.frame_height * k;
   if (pt) {

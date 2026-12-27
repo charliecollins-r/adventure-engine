@@ -619,6 +619,7 @@
         "chair",
         "doze_asleep",
         "doze_woken",
+        "doze_rise",
         "coat_hook",
         "matches_spot",
         "stove_fire",
@@ -860,18 +861,51 @@
             "width": 170,
             "height": 180
           },
-          "count": 44,
+          "count": 40,
           "angle": -90,
-          "spread": 16,
+          "spread": 14,
           "speed": 48,
           "sway": 4,
-          "period": [0.6, 1.1],
+          "period": [0.5, 0.9],
           "size": [12, 20],
           "shape": "puff",
-          "opacity": 0.95,
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            214,
+            74,
+            20
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 143,
+            "y": 350,
+            "width": 100,
+            "height": 130
+          },
+          "count": 28,
+          "angle": -90,
+          "spread": 10,
+          "speed": 42,
+          "sway": 3,
+          "period": [0.45, 0.8],
+          "size": [9, 14],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
           "color": [
             255,
-            140,
+            146,
             36
           ],
           "layer": "front",
@@ -891,18 +925,19 @@
             "width": 100,
             "height": 130
           },
-          "count": 24,
+          "count": 18,
           "angle": -90,
-          "spread": 10,
-          "speed": 40,
+          "spread": 6,
+          "speed": 36,
           "sway": 2,
-          "period": [0.4, 0.8],
-          "size": [8, 13],
+          "period": [0.4, 0.7],
+          "size": [5, 8],
           "shape": "puff",
+          "solid": true,
           "opacity": 1,
           "color": [
             255,
-            232,
+            230,
             140
           ],
           "layer": "front",
@@ -943,18 +978,51 @@
             "width": 72,
             "height": 196
           },
-          "count": 44,
+          "count": 40,
           "angle": -90,
-          "spread": 16,
+          "spread": 14,
           "speed": 48,
           "sway": 4,
-          "period": [0.6, 1.1],
+          "period": [0.5, 0.9],
           "size": [12, 20],
           "shape": "puff",
-          "opacity": 0.95,
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            214,
+            74,
+            20
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "reading_lamp_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 406,
+            "y": 288,
+            "width": 34,
+            "height": 146
+          },
+          "count": 28,
+          "angle": -90,
+          "spread": 10,
+          "speed": 42,
+          "sway": 3,
+          "period": [0.45, 0.8],
+          "size": [9, 14],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
           "color": [
             255,
-            140,
+            146,
             36
           ],
           "layer": "front",
@@ -974,18 +1042,19 @@
             "width": 34,
             "height": 146
           },
-          "count": 24,
+          "count": 18,
           "angle": -90,
-          "spread": 10,
-          "speed": 40,
+          "spread": 6,
+          "speed": 36,
           "sway": 2,
-          "period": [0.4, 0.8],
-          "size": [8, 13],
+          "period": [0.4, 0.7],
+          "size": [5, 8],
           "shape": "puff",
+          "solid": true,
           "opacity": 1,
           "color": [
             255,
-            232,
+            230,
             140
           ],
           "layer": "front",
@@ -1026,18 +1095,51 @@
             "width": 150,
             "height": 210
           },
-          "count": 44,
+          "count": 40,
           "angle": -90,
-          "spread": 16,
+          "spread": 14,
           "speed": 48,
           "sway": 4,
-          "period": [0.6, 1.1],
+          "period": [0.5, 0.9],
           "size": [12, 20],
           "shape": "puff",
-          "opacity": 0.95,
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            214,
+            74,
+            20
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "butt_blaze",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 689,
+            "y": 330,
+            "width": 86,
+            "height": 160
+          },
+          "count": 28,
+          "angle": -90,
+          "spread": 10,
+          "speed": 42,
+          "sway": 3,
+          "period": [0.45, 0.8],
+          "size": [9, 14],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
           "color": [
             255,
-            140,
+            146,
             36
           ],
           "layer": "front",
@@ -1057,18 +1159,19 @@
             "width": 86,
             "height": 160
           },
-          "count": 24,
+          "count": 18,
           "angle": -90,
-          "spread": 10,
-          "speed": 40,
+          "spread": 6,
+          "speed": 36,
           "sway": 2,
-          "period": [0.4, 0.8],
-          "size": [8, 13],
+          "period": [0.4, 0.7],
+          "size": [5, 8],
           "shape": "puff",
+          "solid": true,
           "opacity": 1,
           "color": [
             255,
-            232,
+            230,
             140
           ],
           "layer": "front",
@@ -1266,19 +1369,84 @@
             "width": 50,
             "height": 92
           },
-          "count": 30,
+          "count": 26,
           "angle": -90,
           "spread": 14,
-          "speed": 50,
-          "sway": 3,
-          "period": [0.4, 0.7],
+          "speed": 48,
+          "sway": 4,
+          "period": [0.5, 0.9],
           "size": [9, 15],
           "shape": "puff",
-          "opacity": 0.95,
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            214,
+            74,
+            20
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 204,
+            "y": 400,
+            "width": 34,
+            "height": 72
+          },
+          "count": 20,
+          "angle": -90,
+          "spread": 10,
+          "speed": 42,
+          "sway": 3,
+          "period": [0.45, 0.8],
+          "size": [7, 11],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
           "color": [
             255,
-            150,
-            40
+            146,
+            36
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "stove_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 204,
+            "y": 400,
+            "width": 34,
+            "height": 72
+          },
+          "count": 14,
+          "angle": -90,
+          "spread": 6,
+          "speed": 36,
+          "sway": 2,
+          "period": [0.4, 0.7],
+          "size": [4, 7],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            255,
+            230,
+            140
           ],
           "layer": "front",
           "when": [
@@ -1318,19 +1486,84 @@
             "width": 64,
             "height": 180
           },
-          "count": 30,
+          "count": 26,
           "angle": -90,
-          "spread": 12,
+          "spread": 14,
           "speed": 80,
-          "sway": 2,
-          "period": [0.35, 0.6],
-          "size": [10, 16],
+          "sway": 4,
+          "period": [0.5, 0.9],
+          "size": [9, 15],
           "shape": "puff",
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            214,
+            74,
+            20
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 402,
+            "y": 250,
+            "width": 44,
+            "height": 160
+          },
+          "count": 20,
+          "angle": -90,
+          "spread": 10,
+          "speed": 74,
+          "sway": 3,
+          "period": [0.45, 0.8],
+          "size": [7, 11],
+          "shape": "puff",
+          "solid": true,
           "opacity": 1,
           "color": [
             255,
-            214,
-            110
+            146,
+            36
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_flare",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 402,
+            "y": 250,
+            "width": 44,
+            "height": 160
+          },
+          "count": 14,
+          "angle": -90,
+          "spread": 6,
+          "speed": 68,
+          "sway": 2,
+          "period": [0.4, 0.7],
+          "size": [4, 7],
+          "shape": "puff",
+          "solid": true,
+          "opacity": 1,
+          "color": [
+            255,
+            230,
+            140
           ],
           "layer": "front",
           "when": [
@@ -2731,18 +2964,50 @@
           "kind": "flash",
           "shape": "fill",
           "region": [
-            [0, 40],
-            [960, 40],
-            [960, 392],
-            [806, 392],
-            [806, 204],
-            [704, 204],
+            [0, 392],
+            [0, 4],
+            [30, 20],
+            [30, 392],
+            [52, 392],
+            [52, 30],
+            [152, 71],
+            [152, 392],
+            [170, 392],
+            [170, 77],
+            [282, 98],
+            [282, 392],
+            [296, 392],
+            [296, 101],
+            [430, 111],
+            [416, 150],
+            [398, 206],
+            [398, 392],
+            [604, 392],
+            [604, 212],
+            [554, 212],
+            [552, 198],
+            [534, 150],
+            [518, 111],
+            [662, 101],
+            [662, 392],
+            [676, 392],
+            [676, 99],
+            [788, 76],
+            [788, 202],
+            [704, 202],
             [704, 392],
-            [0, 392]
+            [806, 392],
+            [806, 72],
+            [904, 32],
+            [904, 392],
+            [928, 392],
+            [928, 18],
+            [960, 5],
+            [960, 392]
           ],
           "first": 4,
           "every": [9, 16],
-          "size": 40,
+          "size": 12,
           "opacity": 0.16,
           "period": [0.25, 0.4]
         },
@@ -3315,8 +3580,8 @@
           "region": [
             [330, 0],
             [960, 0],
-            [960, 332],
-            [404, 332],
+            [960, 362],
+            [404, 362],
             [404, 205],
             [350, 200],
             [348, 80]
@@ -7657,8 +7922,15 @@
                   "item": "oil_can_full"
                 },
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "pour_stove_held",
+                      "seconds": 4.6
+                    }
+                  ],
+                  "facing": "right",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -9171,6 +9443,51 @@
             [26, 20],
             [26, 20],
             [26, 20]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "doze_rise",
+      "name": "Amos getting up",
+      "description": "Amos getting up.",
+      "position": {
+        "x": 354,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_fill_r.png",
+        "frame_width": 102,
+        "frame_height": 105,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "sequence": [
+          0
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_fill_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [71, 36],
+            [71, 36]
           ]
         }
       },
@@ -16804,6 +17121,16 @@
             {
               "object": "doze_woken",
               "seconds": 2.4
+            },
+            {
+              "object": "doze_rise",
+              "seconds": 0.3,
+              "effects": [
+                {
+                  "type": "show_object",
+                  "object": "chair"
+                }
+              ]
             }
           ],
           "instead_of": [
