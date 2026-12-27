@@ -3371,13 +3371,18 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 3000,
+  "wait": 9000,
   "expect": {
    "frames": {
     "chow_shoes": [
      4
     ]
-   }
+   },
+   "hero_near": [
+    490,
+    526,
+    24
+   ]
   },
   "clicks": true
  },
@@ -3408,7 +3413,7 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 1200,
+  "wait": 9000,
   "expect": {
    "visible": [
     "preacher_palm"
@@ -3416,7 +3421,12 @@
    "hidden": [
     "preacher_yard"
    ],
-   "sprite_set": "palm"
+   "sprite_set": "palm",
+   "hero_near": [
+    736,
+    608,
+    24
+   ]
   },
   "clicks": true
  },

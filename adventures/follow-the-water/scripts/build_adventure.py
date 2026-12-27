@@ -255,14 +255,16 @@ def FALL(seconds, sprite_set='collapse', then=(), **step):
 
 
 def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None, facing=None, go=None,
-          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=(), quick=False, mid=None):
+          then_go=None, via=None, after=(), fade=None, instead=None, at_voice=None, lead=(), quick=False, mid=None,
+          going=()):
     """gone=[(x, y), ...]: she walks off along it and out of sight (over the lip, into the gully or the river).
     fall=True: she crumples where she stands as she says it, and stays down under the card.
     sets=[(set, seconds or None), ...]: her own death moment (owner, Dec 19 2026), played where she stands, each set
     at least as long as it takes to play; the card comes in its `then`, so she stays on the last frame under it.
     go=[...]: she walks there first (from wherever she is); via=(path, seconds, set): then she is carried along a path
     drawn with that set before the sets play (down the gully's mud); then_go=(path, seconds, set[, fade_out]): after the
-    sets she is carried along a path drawn with that set and gone (over the falls), fading over its last fade_out s. after: effects as the card comes.
+    sets she is carried along a path drawn with that set and gone (over the falls), fading over its last fade_out s;
+    going: effects run as that carry starts (the falls: the lip's plants stop drawing over her). after: effects as the card comes.
     mid=(seconds, effects): with at_voice, effects played that far into her voiced line, before the moment (the falls'
     half crouch on "edge out", held to the slip).
     quick=True: the last set plays its own length, not stretched to the line's reading time, and starts late enough in
@@ -284,7 +286,7 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
             steps.append(st)
         if then_go:
             path, secs, sset, *fo = then_go
-            card = [TRAVERSE(path, secs, sset, hide_at_end=True, **({'fade_out': fo[0]} if fo else {}), then=card)]
+            card = [*going, TRAVERSE(path, secs, sset, hide_at_end=True, **({'fade_out': fo[0]} if fo else {}), then=card)]
         pose = {'type': 'play_pose', 'steps': steps, 'then': card, **({'facing': facing} if facing else {}),
                 **({'instead_of': list(instead)} if instead else {})}
         if via:
@@ -780,7 +782,13 @@ falls_objs = [
                       # polish round 10 (the Polish Lead: the upright tumbling frame stood on the fern for a beat, and she went in a
                       # little right of the white water): end over end, never upright (`tumble_over`), and the last
                       # two points 12 units left, onto the water's line
-                      then_go=([(470, 498), (432, 506), (386, 538), (364, 576)], 1.2, 'tumble_over'),
+                      # Dec 27 2026 (the owner: "at the end of the animation the plant is on top of the main
+                      # character"): the lip's fern and flowers (FALLS_FRONT) cut her body in two on the last frames of
+                      # the tumble, an arm out one side of the fern and her hair the other. As she goes over they stop
+                      # drawing in front of her (`falls_going_over`, read only by FALLS_FRONT's `when`; the card and
+                      # Undo follow), and she fades into the spray over the last 0.4 s instead
+                      then_go=([(470, 498), (432, 506), (386, 538), (364, 576)], 1.2, 'tumble_over', 0.4),
+                      going=[SF('falls_going_over')],
                       # polish round 1: she slips on "goes first" (3.6 s into the take; its pauses end at 2.5 and
                       # 4.7 s) and is over the lip as the line ends, the card straight after
                       # polish round 7 (the Polish Lead: she stood at idle on the lip for about 2.5 s through "I edge
@@ -3216,10 +3224,13 @@ TRAIL_FRONT = [{'polygon': [[700, 402], [700, 300], [745, 286], [792, 290], [822
 # polish round 9: the fern hanging off the falls' lip and the two clumps of red flowers on the ledge face, drawn in front
 # of her (view.foreground, no baseline): she never stands there (the floor's left tip is above them), and the falls
 # death drops her behind them into the white water instead of over them
-FALLS_FRONT = [{'polygon': [[340, 470], [352, 452], [372, 448], [392, 452], [402, 462], [402, 500], [398, 540], [388, 562],
+# Dec 27 2026 (the owner): not while she goes over the lip (`falls_going_over`): drawn in front of her there they cut
+# her in two on the tumble's last frames; she fades into the spray in front of them instead
+FALLS_FRONT = [{**m, 'when': [NF('falls_going_over')]} for m in (
+               {'polygon': [[340, 470], [352, 452], [372, 448], [392, 452], [402, 462], [402, 500], [398, 540], [388, 562],
                             [366, 566], [346, 552]]},
                {'polygon': [[402, 496], [420, 490], [452, 494], [456, 512], [440, 522], [404, 520]]},
-               {'polygon': [[486, 512], [500, 507], [520, 511], [524, 540], [512, 562], [488, 556]]}]
+               {'polygon': [[486, 512], [500, 507], [520, 511], [524, 540], [512, 562], [488, 556]]})]
 views = [
     view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4), CRASH_SMOKE],
          {'ambient_lighting': CRASH_LIGHT,
@@ -3714,7 +3725,7 @@ CHOP_UP = {}   # Dec 27 2026: the lane's sheared wind-up (chop_low_up) is gone; 
 # frame she ends on, the blade lifted out of the tops level (Dec 27 2026, the lane: the owner found the old two-frame
 # flap weird), and what each stroke does where it lands (the last one's deed is still the deed)
 CHOP_SMEAR = {'lane_brush': 'chop_low_smear'}
-CHOP_RECOVER = {'lane_brush': 'chop_down'}
+CHOP_RECOVER = {'lane_brush': 'chop_low_recover'}   # Dec 27 2026: her drawn machete lifted out at 24 degrees, not chop_down's painted one (build_sprites.py draw_machete)
 HIT_EACH = {'lane_brush': LANE_HIT}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink',

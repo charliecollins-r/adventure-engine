@@ -946,7 +946,7 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
                     {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
-                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
+                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat_spork"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
     return [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk", "facing": "up",
@@ -956,9 +956,11 @@ add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
         sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
 # the spork where it fell as he went down (Lights Out): on the floor in front of his right hand, shown only in the death's
 # collapse (16 x 5 game pixels; a sprite object stands on its position, bottom centre)
-DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46, UNDER_CAGE[1] + 14)
-add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 10, [], visible=False,
-        sprite=sp("dropped_spork", 16, 5, 1, 0, pass_through=True, filter="none")))
+# Polish round 10: he falls 28 game pixels to our right of where he stood (build_reactions.py LIGHTS_OUT_FALL, his
+# boots off the bunk's leg), so the spork lies 56 units further right too, by his hand; 16 x 7 with its tines
+DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46 + 56, UNDER_CAGE[1] + 14)
+add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 14, [], visible=False,
+        sprite=sp("dropped_spork", 16, 7, 1, 0, pass_through=True, filter="none")))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),

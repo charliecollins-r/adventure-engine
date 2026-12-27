@@ -7,6 +7,62 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: the splash has no line under its title
+
+The owner asked to rethink the splash's subtitle and take it out ("can still maybe have the click anywhere to begin"). The typed line ("Point-and-click adventures by yourself or with your friends - plus some modern conveniences!") and its typing cursor are gone; the reveal is now the dissolve, the title's wipe, and "Click anywhere to begin" fading in 1.25 s in (`GO_START_MS` in `client/src/components/AdventureLoader.tsx`, a beat after the 1.0 s wipe), at once after a click, a key or under reduced motion. `tools/playthrough/menu.cjs` checks the new order (the prompt never before the title has settled, and fails if a line under the title comes back); CLAUDE.md, TECHNICAL_DEEP_DIVE.md and tools/README.md say the same.
+
+
+
+## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
+
+The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.
+
+- `FALLS_FRONT`'s three masks now carry `when: [flag_not falls_going_over]`, and `DEATH(going=…)` sets that flag as the carry starts (`build_adventure.py`), so she stays whole in front of the plants as she goes over; nothing else reads the flag, the death card follows and Undo puts it back.
+- The carry fades her out over its last 0.4 s (`then_go`'s fade), so she goes into the spray rather than vanishing on the fern. The slip, the crouch, the path and the timing are unchanged. The falls has no other death or pose near the lip.
+- `tour.cjs` has two new expect keys, `hero_sheet` (a substring of the sheet her figure is drawn from) and `foreground_over_hero: false` (no foreground mask drawn over her box), and the tour has a stop for the moment, `pose-falls-over-the-lip` (`capture: "on_expect"`): on the old build it never holds, on the new one it passes on the first tumble frame.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `play.cjs --mouse` to a win, the falls tour stops, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (no puzzle change; the flag is read only by a picture).
+
+---
+
+## Dec 27 2026: Blackmarsh's polish round 10 fixes
+
+The Polish Lead's round 10 on Blackmarsh (9.55) found one fix that had moved a problem and a few hairline nits. All in code, no paid generation ($0), no line reworded:
+
+- **Ruiz's talk spot**: clearing the CO's baton (round 9) left Gus's face a hand from the CO's chest and about 170 units from Ruiz, so the conversation read as Gus at the guard. The chow hall's floor notch runs on between the two stools of Ruiz's table (`build_floors.py`: open tile under the first stool's seat, over the second's, to x 818), and Gus stands in front of the CO at (765, 594), the CO behind him, facing Ruiz across the table's end about 120 units off (`AT_RUIZ`, `parts/chow_hall.py`). The dialogue panel stays off his head at 1920x1080 and on a phone (844x390).
+- **Shoes's stand spot**: filmed after the walk, a Hand or Talk at the counter parked Gus at the floor point nearest its middle, square in front of Shoes, hiding the ladle that answers him. Both the counter and Shoes now walk him to the counter's left, side-on (`AT_SHOES` (490, 526)).
+- **Lights Out's flat frame**: his boots lay over the bunk's front leg. He now falls 28 game pixels to our right of where he jumped (`build_reactions.py` `LIGHTS_OUT_FALL`: the collapse's flat frame moved by padding, and a new set `flat_spork`, `gus_flat.png` moved the same, held under the card), boots on open floor short of the leg and his head short of the toilet; the dropped spork moves with him (`DROPPED_SPORK_AT`). The other deaths keep `flat` where it was.
+- **The dropped spork** is the held `SPORK` turned on its side (16x7): bowl and three tines, the handle's end capped; the 16x5 bar read as a key.
+- **The king's fist**: on the front and three-quarter frames the white piece sat on the forearm's end; a fist from the palm side now closes round its foot (`build_marsh.py` `FIST_FRONT`: the thumb across the top, a crease, four knuckles split by dark creases, bulging past the forearm).
+- **Tour** (`tools/playthrough/tour.cjs`, shared): a stop with `clicks` and `capture: "on_expect"` used to run its steps through the engine without a click (the stepped capture needs a paused game), so the hero never walked and react-preacher-hand showed Gus palming the air mid-yard. Such a stop is now polled: the clicks play, he walks, and the game is frozen and checked every 100 ms until the expect holds. react-preacher-hand and react-shoes-ladle say `hero_near` (Preacher's wire, Shoes's counter).
+- `tools/advkit/audio.py --check` (the reviewer's run timed out): 0 sounds off the loudness table, about 4 minutes.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `chow_paths.py`, `play.cjs --mouse` to a win, the changed tour stops by eye, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (its six segments were already stale).
+
+---
+
+## Dec 27 2026: Follow the Water's lane chop: the machete is one rigid piece
+
+The owner, on the crash room's chop at the fallen tops: "the machete still looks like it has a hinge almost at the handle". The cause: `draw_machete()` (build_sprites.py) took off chop_down's painted blade only to the right of her fist, so chop_down's own grip end (a brown pommel poking out under and behind the fist at its old angle, about -18 degrees) stayed on the body, and the new blade was drawn from the fist's rightmost skin column at its new angle (66 degrees on the strike, 8 on the smear). On the strike the grip pointed back up-left level while the blade dropped steeply out of the fist's top-front corner: a bend at the hand, like a hinge.
+
+Now the whole tool is one rigid piece on one axis through the middle of her fist (`fist_centre()`): `bare_grip()` takes chop_down's whole machete off the body first (every column past the fist, then the grip's browns under and behind the fist and the ink that ringed them, the fist's own dark-red outline kept), and `draw_machete()` draws a pommel knob, a two-pixel grip lit along its top and the blade on from the grip's end along that one axis, the blade's spine running on from the grip's top line, the fist drawn over the grip, one ink ring round the lot; the tip stays where it was (`length` + 3 from the fist's middle, so `LANE_TIP` holds). The swing also ends on its own drawn frame, `nell_chop_low_recover_r` (the smear's body, the blade lifted out at 24 degrees; `CHOP_RECOVER` in build_adventure.py, a mouth point in build_pose_talk.py), instead of chop_down's painted blade, whose shape and grip differ from the drawn one: the lane's frames are the wind-up, then 8, 66 and 24 degrees, every one the same tool. Checked on a 400% contact sheet of every frame and filmed in the game (the tour's `crash-lane-chop`). No paid generation.
+
+Then (the same day, from the film strip): on the smear frame the solid grey smear touched the blade's tip and curled up off it, so at a glance the blade looked bent at its tip, the same hinge read. The smear is now three thin one-pixel streaks along the blade's path (at 58, 74 and 90% of its reach), stopping a clear 18 degrees short of the blade and inside its tip's radius, solid near the blade and dotted out behind, in the smear's shade colour (`draw_machete(..., smear=(-100, -10))`). And the creek's and the fig's high chop (`with_machete()`, `nell_chop_high_r`) had its blade standing on the fist's forward corner, its middle four pixels right of the fist's: it now rises out of the fist's middle (the skin's mean column), the grip and every blade row on one line; the frame is 57 wide (was 63), her body three pixels left in it, so her feet stay put and the pose's mouth point moves with it (`build_pose_talk.py`). Judged at 1x, 2x and 6x and filmed in the game again.
+
+---
+
+## Dec 27 2026: room changes no longer flicker (every adventure)
+
+The owner: "sometimes transitions between rooms flicker in a weird way". Filmed frame by frame (every compositor frame through the DevTools screencast, each frame compared with the room left and the room arrived in), Follow the Water's doors showed the room he had LEFT coming back up through the fade, with Nell already standing at her new spot in it, then the new painting cutting in at full brightness: the creek to the spring pool, the fig to the ruin, the ruin to the reservoir (plain doors) and the Old Steps down to the reservoir (a `fade_to_black` around the `set_view`). The same code draws every game: the Marguerite's descent to the bow and Halfmoon's stair up to the watch room flickered the same way.
+
+Two causes, both in shared player code, timing-dependent (hence "sometimes": first visits, a busy machine, the dev build):
+
+- **The background img kept its old picture.** `GameView` swapped one `<img>`'s `src`; a browser goes on painting an img's old picture until the new one has loaded and decoded, and the 0.9 s fade didn't wait for it. Now each picture is a new img (keyed by its URL; `view.foreground`'s copies too), the room's black is held until `img.decode()` says the painting is ready (at most 2.5 s, so a broken file never holds it), and the pictures of the rooms one `set_view` away are fetched and decoded ahead (`client/src/roomFade.ts`: `neighbourBackgrounds`, `pictureReady`; the fade's start is set in the render that shows the room, never an effect a frame later).
+- **`fade_to_black` lifted on the compositor.** Its black was a CSS opacity animation, which the compositor runs on its own: while the main thread was still drawing the room the `set_view` in the black had changed (hundreds of ms on a loaded machine), the black came back up over the last room drawn. Its opacity is now set every animation frame from `fadeOpacityAt()` (`fadeCue.ts`, `FadeToBlack` in `AdventurePlayer.tsx`), so it can only lift over a frame that shows the room as it is.
+
+Measured with the new `tools/playthrough/room-fade.cjs` under the machine's load, before and after: Follow the Water 4 of 5 room changes flickered, then 0 of 5 (the Old Steps, the fig to the ruin, the crash to the creek, the creek to the pool, the ruin to the reservoir); Halfmoon's stair to the watch room and the Marguerite's descent to the bow flickered before, clean after (their gallery door and funnel door were clean both times); Blackmarsh's tunnel back to the cell was clean both times (its other doors are gated, so not filmed). `tour.cjs` hides and waits out the held black too (`[data-room-fade]`). No adventure changed; no schema change (`enter_fade` and `fade_to_black` behave as documented, now without the flash). Tests: `roomFade.test.ts`, `fadeCue.test.ts` (`fadeOpacityAt`), `tools/test/room-fade.test.mjs` (the verdict).
+
+---
 
 ## Dec 27 2026: Blackmarsh fully voiced (batch 11), and its win sting recorded
 

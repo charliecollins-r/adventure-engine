@@ -20,7 +20,7 @@
       "frame_height": 84
     },
     "chop_high": {
-      "frame_width": 63,
+      "frame_width": 57,
       "frame_height": 110
     },
     "reach_high": {
@@ -60,6 +60,10 @@
       "frame_height": 84
     },
     "chop_low": {
+      "frame_width": 106,
+      "frame_height": 84
+    },
+    "chop_low_recover": {
       "frame_width": 106,
       "frame_height": 84
     },
