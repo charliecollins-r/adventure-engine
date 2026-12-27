@@ -1117,6 +1117,133 @@
     }
   },
   {
+    "name": "launch-tools-from-teo-reach",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Give me the tools."
+      }
+    ],
+    "clicks": true,
+    "wait": 20000,
+    "capture": "on_expect",
+    "expect": {
+      "hero_near": [
+        764,
+        622,
+        24
+      ],
+      "sprite_set": "grab_high",
+      "visible": [
+        "tools_bench"
+      ]
+    }
+  },
+  {
+    "name": "launch-tools-from-teo-taken",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "talk"
+      },
+      {
+        "do": "choose",
+        "label": "Give me the tools."
+      }
+    ],
+    "clicks": true,
+    "wait": 20000,
+    "capture": "on_expect",
+    "expect": {
+      "hero_near": [
+        764,
+        622,
+        24
+      ],
+      "hidden": [
+        "tools_bench"
+      ],
+      "line": "Signal hammer and your knife."
+    }
+  },
+  {
+    "name": "launch-talk-bench",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tools_bench",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "The hammer does my talking down there."
+    }
+  },
+  {
+    "name": "launch-tin-from-the-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "visible": [
+        "teo_tin_sprite"
+      ]
+    }
+  },
+  {
+    "name": "launch-hand-gull",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_0",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "glove_up",
+      "line": "I flap a glove at it."
+    }
+  },
+  {
     "name": "launch-move-ida",
     "effects": [
       {
@@ -1872,6 +1999,298 @@
     "wait": 900,
     "expect": {
       "line": "Teo's wheelhouse wants nothing of mine."
+    }
+  },
+  {
+    "name": "launch-talk-phonograph",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "phonograph",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo talks to it on long days."
+    }
+  },
+  {
+    "name": "launch-talk-wheelhouse",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "the only thing aboard that whistles back."
+    }
+  },
+  {
+    "name": "launch-talk-pump",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pump",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Keep turning, old girl."
+    }
+  },
+  {
+    "name": "launch-talk-ladder",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "The sea doesn't do conversation."
     }
   },
   {

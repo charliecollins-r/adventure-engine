@@ -681,6 +681,16 @@
             "fade": 0
           },
           {
+            "file": "sprites/teo_tin.png",
+            "frame_width": 14,
+            "frame_height": 13,
+            "columns": 1,
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [474, 240],
+            "fade": 0
+          },
+          {
             "file": "sprites/prop_tools.png",
             "frame_width": 26,
             "frame_height": 14,
@@ -13348,79 +13358,88 @@
                               "voice": "audio/voice/ida_2e2401c7.mp3"
                             },
                             {
-                              "type": "add_item",
-                              "item": "hammer"
-                            },
-                            {
-                              "type": "add_item",
-                              "item": "knife"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "tools",
-                              "value": "true"
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "sequence",
-                              "beats": [
-                                {
-                                  "effects": [
-                                    {
-                                      "type": "set_character",
-                                      "facing": "left"
-                                    }
-                                  ]
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [764, 618]
                               ],
-                              "in_view": true
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/item_pickup.mp3"
-                            },
-                            {
-                              "type": "sequence",
-                              "beats": [
+                              "from_here": true,
+                              "facing": "left",
+                              "then": [
                                 {
-                                  "effects": [
+                                  "type": "play_pose",
+                                  "facing": "left",
+                                  "steps": [
                                     {
-                                      "type": "message",
-                                      "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
-                                      "speaker": "teo",
-                                      "voice": "audio/voice/teo_e60a4dfd.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.4,
-                                  "after_voice": true,
-                                  "effects": [
+                                      "sprite_set": "grab_high",
+                                      "seconds": 0.6
+                                    },
                                     {
-                                      "type": "conditional_effect",
-                                      "when": [
+                                      "sprite_set": "grab_high",
+                                      "seconds": 0.8,
+                                      "effects": [
                                         {
-                                          "type": "flag_not",
-                                          "flag": "has_photo",
+                                          "type": "add_item",
+                                          "item": "hammer"
+                                        },
+                                        {
+                                          "type": "add_item",
+                                          "item": "knife"
+                                        },
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tools",
                                           "value": "true"
-                                        }
-                                      ],
-                                      "then": [
+                                        },
                                         {
-                                          "type": "message",
-                                          "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
-                                          "voice": "audio/voice/ida_f2133e94.mp3"
+                                          "type": "play_sound",
+                                          "sound": "audio/item_pickup.mp3"
                                         }
                                       ]
                                     }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
+                                              "speaker": "teo",
+                                              "voice": "audio/voice/teo_e60a4dfd.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "has_photo",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
+                                                  "voice": "audio/voice/ida_f2133e94.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
                                   ]
                                 }
-                              ],
-                              "in_view": true
+                              ]
                             }
                           ]
                         }
@@ -13434,7 +13453,8 @@
                       "flag": "tools",
                       "value": "true"
                     }
-                  ]
+                  ],
+                  "ends": true
                 },
                 {
                   "label": "I'm going down.",
@@ -14148,6 +14168,17 @@
               "type": "message",
               "text": "Not yet. The Corbetts first; then all of us, together.",
               "voice": "audio/voice/ida_07ea8d47.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "Teo talks to it on long days. It never answers him either.",
+              "voice": "audio/voice/ida_1055ac4e.mp3"
             }
           ]
         },
@@ -15663,6 +15694,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep turning, old girl. Every breath I take down there is yours.",
+              "voice": "audio/voice/ida_0d33b46f.mp3"
+            }
+          ]
+        },
+        {
           "verb": "move",
           "then": [
             {
@@ -15749,6 +15791,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "Teo's kettle is in there. It's the only thing aboard that whistles back.",
+              "voice": "audio/voice/ida_cf772f86.mp3"
+            }
+          ]
+        },
+        {
           "verb": "move",
           "in_place": true,
           "then": [
@@ -15798,14 +15851,7 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "teo_tin",
-          "value": "true"
-        }
-      ]
+      "initially_visible": true
     },
     {
       "id": "corbett_launch",
@@ -15928,8 +15974,8 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "Saint Ilse is a mile off across the water. Whatever's in my hand stays there.",
-            "voice": "audio/voice/ida_25febd9d.mp3"
+            "text": "Saint Ilse is a mile off across the water. Whatever's in my hand stays with me.",
+            "voice": "audio/voice/ida_0b333144.mp3"
           }
         ]
       },
@@ -16051,6 +16097,17 @@
                 }
               ],
               "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "The hammer does my talking down there. Two taps, all's well.",
+              "voice": "audio/voice/ida_171ae62f.mp3"
             }
           ]
         },
@@ -16462,6 +16519,17 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "Fifteen fathoms down. The sea doesn't do conversation.",
+              "voice": "audio/voice/ida_dbbd0737.mp3"
             }
           ]
         }
@@ -41882,6 +41950,28 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "glove_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.2
+                },
+                {
+                  "sprite_set": "glove_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I flap a glove at it. It takes the hint, and the wind.",
               "voice": "audio/voice/ida_3f092fef.mp3"
@@ -41978,6 +42068,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "glove_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.2
+                },
+                {
+                  "sprite_set": "glove_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.2
+                }
+              ]
+            },
             {
               "type": "message",
               "text": "I flap a glove at it. It takes the hint, and the wind.",

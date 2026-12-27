@@ -7,6 +7,20 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: the Marguerite's first room, round 9: the tools taken on screen, Talk on near things, the climb frame's holes
+
+The first-room panel's round 9 (day scope; dusk is out, the owner's call) scored the launch 9.00, four of six ready (Director 8.9 and Polish 8.9 not). Worked, in the Marguerite's own files:
+
+- **"Give me the tools." is shown, not told** (the director and the polish lead). On the shipped route Ida stood by the pump while the hammer and knife vanished off the bench six metres away. The choice now ends the talk, walks her to the bench (a `traverse` with `from_here` to the bench Hand's own stand spot, facing it) and plays the bench Hand's `grab_high` reach; the items, the `tools` flag and the pickup sound land on the pose's second step as her glove closes (`TOOLS_TAKE`, shared with the bench Hand), and Teo's "Signal hammer and your knife…" (then the bag tip) is said in the pose's `then`. The same flags as before, set by the same deed; only when they are set moved (to the end of a scripted walk and a pose, which the soft-lock search applies at once), so no proof was run. The route drops the "That's all for now." that followed (`make_route.py`); route-check still wins. Tour stops `launch-tools-from-teo-reach` (the tools still on the bench as her glove goes out) and `launch-tools-from-teo-taken` (gone, Teo's line up).
+- **The over-the-rail frame at 200%** (the polish lead). The square notch the lifted leg left under the standing thigh (rows 69-70, the sea showing through her knee) is closed in a diagonal with its own outline (`build_climb.py` `KNEE`), the cuff's two see-through cells (26, 13) and (28, 13) are closed with the darkest of their four neighbours (`close_pinholes()`), and the rope's two-cell tail below her boots, a speck on the sill, is dropped (`drop_specks()`).
+- **Teo's tin is on the sill from the start** (the designer: it popped in on the second Look). No `visible_when`; the second Look names it. Tour stop `launch-tin-from-the-start`.
+- **Talk on near things in their own words** (the critic). "Nobody out there can hear me over the pump." answered the phonograph, the wheelhouse and the bench, all a few steps off. Each near thing now answers Talk where she stands (`LAUNCH_NEAR_TALK`: the phonograph, the wheelhouse, the bench, the pump, the ladder); "out there" stays for the island, the Corbetts' launch and the open deck. The island's item line ends "stays with me" (it said "stays there"). Batch v23 in Emese's voice, 6 takes, one generation each through `tools/advkit/voicegen.py`, 171 credits by the responses' character cost; the island's old take removed. `voice.py --report`: 1,426 voiced, 0 not, 0 unused.
+- **The gull is waved off** (the director): a Hand on a gull plays her `glove_up` frame and her standing frame twice, turned to the gull's side of the deck, as it goes off on the wind (`GULL_FLAP`). Tour stop `launch-hand-gull`.
+- **Not done:** the two seconds of sea after the liner sinks (scene 1's `hold` is `SINK_END + 0.5`, 8.84 s): the narrator's first line runs about 6.5 s with its 0.8 s pause and ends near 8.1 s, so trimming to 7.6 s would cut under it; left. The hose meeting her boot needs a shared tether field (rounds 6-9); left.
+
+No Gemini. No soft-lock proof (staging, lines and a prop always shown; the flags are the same).
+
+---
 ## Dec 27 2026: Tilly's polish round 2 fixes: two secrets, hints that fit a touch screen, an opening that says what it shows
 
 The whole-game polish review's round 2 scored Tilly 9.35 (the bar is above 9.4). Its list, worked in Tilly's own files:

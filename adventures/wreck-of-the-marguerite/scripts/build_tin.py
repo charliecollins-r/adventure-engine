@@ -2,8 +2,8 @@
 """Teo's tobacco tin, open in the wheelhouse window, a woman's picture in its lid (the wheelhouse's second Look, the
 `teo_tin` secret), drawn in code on the game's grid: a red tin with its lid up, an oval cream picture in the lid with a
 dark head and shoulders in it, the tobacco showing in the tin. Writes sprites/teo_tin.png and its sidecar
-(advkit.sprites.save_sheet); build_adventure.py shows it in the window once the line has said it (`visible_when` the
-flag the Look already sets: no new state).
+(advkit.sprites.save_sheet); build_adventure.py stands it in the window from the start (round 9: it used to appear
+only once the second Look had said it, `visible_when` that Look's flag), and the second Look names it.
 First-room panel round 6 (the designer: the line found a tin and a picture nothing drew). No picture was generated
 for it: a thing this small is a few dozen pixels, cheaper and truer drawn by hand."""
 import os, sys

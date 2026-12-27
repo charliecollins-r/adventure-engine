@@ -12,7 +12,7 @@ The near leg (everything of hers right of the hip from the belt's foot to the ra
 moved FORWARD pixels toward the ladder, in whole game pixels (never resampled): her knee comes up to the belt, the
 boot over the rail. The seam it leaves at the hip, and any pinhole inside the moved leg, is closed with the nearest
 pixel of the same row. The upper of the raised arm's two fists (hand over hand up a rope) is taken off, so the hand
-left is the one on the ladder's hoop (round 8). Run from anywhere: python3 scripts/build_climb.py (Pillow, NumPy).
+left is the one on the ladder's hoop (round 8), the notch under the standing thigh is closed, any pinhole left in her and the rope's stray tail (round 9). Run from anywhere: python3 scripts/build_climb.py (Pillow, NumPy).
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,11 +92,58 @@ def drop_top_fist(src):
     return out
 
 
+# First-room panel round 9 (the polish lead at 200%: two cells of the cuff under the redrawn fist were see-through,
+# (26, 13) and (28, 13), the sea showing through her wrist): every transparent pixel shut in on all four sides by her
+# own pixels is closed with the darkest of those four, so a pinhole in an outline or a cuff takes the dark line's colour
+def close_pinholes(src):
+    out = src.copy()
+    a = src[..., 3] > 0
+    h, w = a.shape
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            if a[y, x] or not (a[y - 1, x] and a[y + 1, x] and a[y, x - 1] and a[y, x + 1]):
+                continue
+            near = [src[y - 1, x], src[y + 1, x], src[y, x - 1], src[y, x + 1]]
+            out[y, x] = min(near, key=lambda p: int(p[0]) + int(p[1]) + int(p[2]))
+    return out
+
+
+# First-room panel round 9 (the polish lead at 200%: sea-coloured cells showed through at her bent knee): lifting the
+# near leg left a square notch under the standing thigh at rows 69-70 (the thigh stopped two cells short of the knee),
+# so the sea read as a hole in her leg. The thigh is carried on down to the knee in a diagonal, with its own outline,
+# so what shows below is the wedge of open space between the legs
+KNEE = {(69, 22): 'T', (69, 23): 'T', (69, 24): 'O', (69, 25): 'D',
+        (70, 22): 'T', (70, 23): 'O'}
+KNEE_PAL = {'T': (190, 170, 133), 'O': (20, 22, 34), 'D': (29, 35, 47)}   # the thigh, its outline, the shin's shade
+
+
+def close_knee(src):
+    out = src.copy()
+    for (y, x), c in KNEE.items():
+        if out[y, x, 3]:
+            sys.exit(f'build_climb: the knee cell ({x}, {y}) is no longer open: re-read the notch')
+        out[y, x] = (*KNEE_PAL[c], 255)
+    return out
+
+
+# round 9 too: the climbing frame keeps two cells of the rope's tail below her boots (27, 90-91); on the ladder there is
+# no rope, and they read as a speck floating on the sill. Any scrap of under four pixels not joined to her goes.
+def drop_specks(src, under=4):
+    from scipy import ndimage
+    out = src.copy()
+    lab, n = ndimage.label(src[..., 3] > 0)
+    for i in range(1, n + 1):
+        part = lab == i
+        if part.sum() < under:
+            out[part] = 0
+    return out
+
+
 def main():
     src_path = os.path.join(SCN, 'sprites', 'ida_rope.png')
     meta = json.load(open(src_path[:-4] + '.json'))
     src = np.asarray(Image.open(src_path).convert('RGBA'))
-    cell = drop_top_fist(leg_over(src))
+    cell = drop_specks(close_pinholes(close_knee(drop_top_fist(leg_over(src)))))
     sprites.save_sheet([cell], os.path.join(SCN, 'sprites', 'ida_over_rail.png'), scale=meta.get('scale'),
                        anchors=meta.get('anchors'))
     print('wrote sprites/ida_over_rail.png')

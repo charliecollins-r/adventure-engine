@@ -561,6 +561,8 @@ TOOLS_GRAB, SPANNER_AT, POMME_GRAB = (706, 450), (492, 494), (440, 190)
 # first-room panel round 2 (from the bench's left, at about (648, 618), her helmet was against Odile's shoulder): she
 # takes them from the bench's right, facing left, so the reach is away from Odile
 TOOLS_SPOT = grab_at(TOOLS_GRAB, 'grab_high', 'left')
+# the deed as her glove closes on them, the bench Hand's and Teo's "Give me the tools." alike
+TOOLS_TAKE = [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup')]
 # booted her feet are on the plates' front strip, afloat she lies just above them: the hand closes on the spanner's
 # middle standing, a little higher on its handle afloat, so both spots are on their floors
 SPANNER_SPOT = grab_at((SPANNER_AT[0], SPANNER_AT[1] - 22), 'grab_high')
@@ -796,11 +798,16 @@ TEO_TALK = DLG("Teo keeps the wheel turning.", [
         TEO_HERE("They have a permit to blast her open at slack water, this evening, to get at the purser's safe. "
                  "Sully Corbett's diving for them today. He was her cabin boy, the night she went down."),
         TEO_HERE("He's not wicked. He's paid.")]),
-    ASK_LEFT("Give me the tools.", [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
-                              SEQ(BEAT(TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my "
-                                                "father's.")),
-                                  BEAT(DECK_BAG_TIP('has_photo'), after_voice=True, wait=0.4))],
-       when=[NF('tools')]),
+    # first-room panel round 9 (the director and the polish lead: the choice gave the hammer and knife while she stood
+    # by the pump, and they vanished off the bench across the deck with nobody touching them): the choice ends the
+    # talk, walks her to the bench and plays the bench Hand's own reach, the two coming away on its frame (TOOLS_TAKE),
+    # and Teo's line is said as the reach ends (the pose's `then`). The same flags as before, set by the same deed.
+    ASK_LEFT("Give me the tools.", [TRAVERSE([TOOLS_SPOT], from_here=True, facing='left',
+                                             then=[{**GRAB('grab_high', TOOLS_TAKE, facing='left'), 'then': [
+                                                 SEQ(BEAT(TEO_HERE("Signal hammer and your knife. Don't lose the "
+                                                                   "knife; it was my father's.")),
+                                                     BEAT(DECK_BAG_TIP('has_photo'), after_voice=True, wait=0.4))]}])],
+       when=[NF('tools')], ends=True),
     # first-room panel (Dec 27 2026: the goodbye read as the way down and only got a line): ready, it ends the talk and
     # walks her to the ladder and over the side, as the ladder's own Move does; not ready, Teo says what's missing
     # first-room panel round 2 (Esc, the usual "close this", picked the goodbye, so once she was ready Esc took her
@@ -854,7 +861,8 @@ TEO_ITEM = "Both his hands are on the wheel. It'll keep."
 # first-room panel round 7 (the designer: the hammer on Saint Ilse, a mile off, or on the wheelhouse got the generic
 # "Hitting that won't say anything useful."): the far things and the wheelhouse answer any item in her own words,
 # where she stands (batch v21)
-FAR_ITEM = {'island': "Saint Ilse is a mile off across the water. Whatever's in my hand stays there.",
+# round 9 (the critic: "stays there" pointed at the island): "stays with me" (batch v23)
+FAR_ITEM = {'island': "Saint Ilse is a mile off across the water. Whatever's in my hand stays with me.",
             'corbett_launch': "There's open water between me and the Corbetts. What I've got stays with me.",
             'wheelhouse': "Teo's wheelhouse wants nothing of mine. What I carry goes down with me."}
 ODILE_ITEM = "That's nothing of her papa's. It stays with me."
@@ -957,11 +965,13 @@ launch_objs = [
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
     ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['wheelhouse']}),
     # First-room panel round 6 (the designer: the second Look found a tin and a picture nothing drew): Teo's tobacco
-    # tin stands open in the wheelhouse window from that Look on, the picture in its lid (build_tin.py; shown by the
-    # flag the Look already sets, so nothing new for the saves or the search; the wheelhouse answers its clicks)
+    # tin stands open in the wheelhouse window, the picture in its lid (build_tin.py; the wheelhouse answers its clicks;
+    # until round 9 it was shown only from that Look on)
     # round 8: on the inner sill inside the frame (the tin cells 230-241 of the glass's 223-243, its shadow on the back
     # wall in 242-243), not over the frame's right edge
-    prop('teo_tin_sprite', "Teo's tobacco tin", 474, 240, S('teo_tin', pass_through=True), visible_when=[F('teo_tin')]),
+    # first-room panel round 9 (the designer: the tin popped into the window on the second Look, so the picture changed
+    # because she looked): it is on the sill from the start, small behind the glass, and the second Look names it
+    prop('teo_tin_sprite', "Teo's tobacco tin", 474, 240, S('teo_tin', pass_through=True)),
     obj('corbett_launch', "The Corbetts' launch", 'A black steam launch across the water.', 780, 170, 80, 60, [
         I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
                       "watching us through a glass.")),
@@ -972,11 +982,11 @@ launch_objs = [
         I('hand', SAY("It's a mile off. My arms aren't.")),   # first-room panel round 2 (it was "Teo's things")
     ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['island']}),
     # the first thing she needs, lying ready on the bench where she can see it (owner, Dec 19 2026: a first foothold
-    # that reads as something to pick up); Teo's "Give me the tools." gives the same two
+    # that reads as something to pick up); Teo's "Give me the tools." walks her here and takes the same two
     obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 706, 462, 1, 1, [
         I('look', SAY("My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down "
                       "without them.")),
-        I('hand', [GRAB('grab_high', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup')], facing='left'),
+        I('hand', [GRAB('grab_high', TOOLS_TAKE, facing='left'),
                    SAY("Hammer on my belt, knife in its sheath."),
                    TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's."), DECK_BAG_TIP('has_photo')]),
     ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(*TOOLS_SPOT, 'left'), visible_when=[NF('tools')],
@@ -3257,6 +3267,12 @@ GULL_LINES = ("A gull, waiting to see whether I'm lunch.",
               "I flap a glove at it. It takes the hint, and the wind.",
               "\"Not today.\" It screams back. Gulls always get the last word.")
 GULL_FLEE = {170: ([(60, 70), (-40, 30)], 2.2, 'left'), 700: ([(820, 40), (1000, 0)], 2.2, 'right')}
+# First-room panel round 9 (the director: "I flap a glove at it" while she stood still): she flaps her glove up at it
+# twice where she stands (her own glove_up frame and her standing frame, turned toward the gull's side of the deck) as
+# it goes off on the wind. Presentation only.
+GULL_FLAP = lambda facing: {'type': 'play_pose', 'facing': facing,
+                            'steps': [{'sprite_set': 'glove_up', 'seconds': 0.3}, {'sprite_set': 'idle', 'seconds': 0.2},
+                                      {'sprite_set': 'glove_up', 'seconds': 0.3}, {'sprite_set': 'idle', 'seconds': 0.2}]}
 # the reef's life: small animated creatures in the water of every room under the sea (props, no clicks)
 # (owner, Dec 19 2026: "some more NPC kind of fish things"): build_sea_life.py's swimmers patrol a beat in place
 # (their sheets carry the swim and the turn, so nothing moves in the game's state), the old gulls, turtles, ray and
@@ -3346,7 +3362,8 @@ for v in views:
             v['objects'].append(o['id'])
             continue
         if v['id'] == 'launch' and spr == 'gull':
-            o = creature(f'launch_gull_{n}', 'Gull', 'A gull on the wind.', (x, y), *map(SAY, GULL_LINES),
+            look, hand, talk = map(SAY, GULL_LINES)
+            o = creature(f'launch_gull_{n}', 'Gull', 'A gull on the wind.', (x, y), look, [GULL_FLAP(GULL_FLEE[x][2]), hand], talk,
                          S(spr, pass_through=False, hit_min=30, **({'flip': True} if flip else {})),
                          room='launch', flee=GULL_FLEE[x], stateless=True)[0]
             LIFE_OBJS.append(o)
@@ -3381,6 +3398,19 @@ LAUNCH_FAR_MOVE = {
     'island': "Move an island? I can barely move in these boots.",
     'wheelhouse': "Teo built that wheelhouse round his kettle. It isn't going anywhere.",
 }
+# First-room panel round 9 (the critic: "Nobody out there can hear me over the pump." answered Talk on the phonograph,
+# the wheelhouse and the bench, all a few steps off on deck): the near things answer Talk in their own words, where she
+# stands; "out there" stays for the island, the Corbetts' launch and the open deck (batch v23, Emese)
+LAUNCH_NEAR_TALK = {
+    'phonograph': "Teo talks to it on long days. It never answers him either.",
+    'wheelhouse': "Teo's kettle is in there. It's the only thing aboard that whistles back.",
+    'tools_bench': "The hammer does my talking down there. Two taps, all's well.",
+    'pump': "Keep turning, old girl. Every breath I take down there is yours.",
+    'ladder': "Fifteen fathoms down. The sea doesn't do conversation.",
+}
+for _o in launch_objs:
+    if _o['id'] in LAUNCH_NEAR_TALK:
+        _o['interactions'].append({'verb': 'talk', 'in_place': True, 'then': [SAY(LAUNCH_NEAR_TALK[_o['id']])]})
 for _o in [*launch_objs, *LIFE_OBJS]:
     if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
         _far = LAUNCH_FAR_MOVE.get('gull' if _o['id'].startswith('launch_gull_') else _o['id'], LAUNCH_FALLBACKS['move'][0])

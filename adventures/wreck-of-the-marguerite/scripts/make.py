@@ -366,6 +366,22 @@ TOUR = [
          wait_for='dialogue', wait_for_ms=20000, wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
          expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
+    # first-room panel round 9 (the director and the polish lead: Teo's "Give me the tools." emptied the bench across
+    # the deck while she stood by the pump): the choice walks her to the bench and plays the bench Hand's reach, the
+    # tools still on the bench as her glove goes out, gone from it once it closes, and Teo's line said then
+    dict(name='launch-tools-from-teo-reach', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Give me the tools.'}], wait=20000, capture='on_expect',
+         expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high', 'visible': ['tools_bench']}),
+    dict(name='launch-tools-from-teo-taken', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Give me the tools.'}], wait=20000, capture='on_expect',
+         expect={'hero_near': [764, 622, 24], 'hidden': ['tools_bench'], 'line': 'Signal hammer and your knife.'}),
+    dict(name='launch-talk-bench', clicks=True, at=('start',), steps=[I('tools_bench', 'talk')], wait=900,
+         expect={'line': 'The hammer does my talking down there.'}),
+    # round 9 (the designer): Teo's tin is on the sill from the start; the second Look names it
+    dict(name='launch-tin-from-the-start', at=('start',), wait=900, expect={'visible': ['teo_tin_sprite']}),
+    # round 9 (the director: "I flap a glove at it" while she stood still): her glove up at it twice as it flies
+    dict(name='launch-hand-gull', clicks=True, at=('start',), steps=[I('launch_gull_0', 'hand')], wait=3000,
+         capture='on_expect', expect={'sprite_set': 'glove_up', 'line': 'I flap a glove at it.'}),
     # first-room panel round 4 (a Move on her own helmet walked her behind Teo, a floor click at the strip's tip stood
     # her inside Odile, and a Move on a near thing ended in silence): her own Move is answered where she stands, the
     # back strip ends right of Teo and left of Odile, and each near thing has its line once she is there
@@ -400,7 +416,12 @@ TOUR = [
           ('launch-hammer-gull', 'launch_gull_1', 'use_item', ('hammer',), "It's a gull. It'd only take it."),
           # first-room panel round 7: the far things answer an item in her own words, not the item's catch-all
           ('launch-hammer-island', 'island', 'use_item', ('hammer',), "Saint Ilse is a mile off across the water."),
-          ('launch-knife-wheelhouse', 'wheelhouse', 'use_item', ('knife',), "Teo's wheelhouse wants nothing of mine."))],
+          ('launch-knife-wheelhouse', 'wheelhouse', 'use_item', ('knife',), "Teo's wheelhouse wants nothing of mine."),
+          # first-room panel round 9 (the critic): the near things answer Talk in their own words, not "out there"
+          ('launch-talk-phonograph', 'phonograph', 'talk', (), "Teo talks to it on long days."),
+          ('launch-talk-wheelhouse', 'wheelhouse', 'talk', (), "the only thing aboard that whistles back."),
+          ('launch-talk-pump', 'pump', 'talk', (), "Keep turning, old girl."),
+          ('launch-talk-ladder', 'ladder', 'talk', (), "The sea doesn't do conversation."))],
     dict(name='launch-over-the-side', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=3000, capture='on_expect', expect={'sprite_set': 'grab_high'}),
     # first-room panel round 8 (a busy machine shot these two at fixed times a step early or late): both shot as soon
