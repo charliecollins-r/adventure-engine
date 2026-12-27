@@ -3328,10 +3328,16 @@ export class AdventureEngine {
     return text;
   }
 
-  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in. */
+  /** The status chip (setting.status_line): the first entry whose conditions hold, with {flag:name} filled in, and
+   *  {secrets} / {secrets_total}: how many setting.secrets are found this game, and how many there are (a chip that
+   *  counts them during play with no counter flag of its own). */
   getStatusLine(): string | null {
     for (const entry of this.adventure.setting.status_line ?? []) {
-      if (this.evaluateConditions(entry.when)) return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '');
+      if (this.evaluateConditions(entry.when)) {
+        return entry.text.replace(/\{flag:([A-Za-z0-9_]+)\}/g, (_, f) => this.flags[f] ?? '')
+          .replace(/\{secrets\}/g, String(this._secrets.length))
+          .replace(/\{secrets_total\}/g, String((this.adventure.setting.secrets ?? []).length));
+      }
     }
     return null;
   }

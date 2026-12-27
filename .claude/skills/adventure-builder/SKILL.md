@@ -251,6 +251,7 @@ Every finding of every panel round on the shipped games (December 2026) falls in
 
 **5. Talking and voice**
 - The hero turns to camera and moves their mouth on every line (`lip_sync: "always"`, `talk_facing: "camera"`), every pose they speak from included; every person seen speaking moves theirs (`npc-mouth`).
+- A pose with no face for a mouth (a climb, side-on in mid-air) carries no line: start the line on the step whose sprite has a mouth (a `play_pose` step's `effects`) or in the pose's `then`, once the deed is seen, and `metadata.lint.pose_mouth.allow` the silent steps with why; a painted sheet with a face gets an open mouth painted by code at each frame's own mouth (Tilly's `build_pose_talk.py`: three soft openings in the sheet's colours, cut to a `talk_overlay` with `advkit.sprites.talk_overlay`). Check: `pose mouth`.
 - Every line voiced except the `{item}`/`{object}` catch-alls; a reworded line is re-recorded (`voice.py --report`); a narrator's words never come from the hero's mouth.
 - Lines wait for their voice (`sequence`, `after_voice`); never time a beat to a clip's length; the end card follows the last word by a beat.
 
@@ -268,12 +269,14 @@ Every finding of every panel round on the shipped games (December 2026) falls in
 - One clear first foothold: the first must-have item a sprite that reads as a pickup; pressure systems start generous.
 - A locked opening is one locked line, then free hands; back story waits for a Talk; an early click of any verb waits for the opening, never dropped silently.
 - Tips (item tip, verb badge) come when they become useful, name no side of the screen, and never over a line; hover names on.
+- A tip names no input either (write new hints the same way): "pick one, then pick something", not "click" (a phone taps); in a voiced game the item tip is `{text, voice}` and every catch-all `{text, voice}` too.
 - The first room's life answers (creatures, movers), its catch-alls are its own, and nothing in it is ugly at 200%: it is what every first-room panel scores.
 
 **9. Opening, climax and ending**
 - A 20-30 s narrated opening in two or three scenes that blend (a dissolve on a matching shape), its last shot drawing everything play draws at its first frame (`intro.cjs`, `design opening`).
 - The climax plays in the room, locked, beat by beat, tested the impatient way; a threat on a clock is seen coming stage by stage.
 - The win card is the last shot, follows the last word by a beat, and its words name nothing more than twice (`end cards`); the narrator closes it.
+- One tally of hidden things on the card: bonus points and `setting.secrets` side by side read as a bug to a parent (Tilly's "Secret giggles: none found" over "Attic secrets: 1 of 2"); fold them into one `secrets` list, each named by the deed, with a `{flag:…}` counter on the chip if it counts them during play.
 
 **10. A living world**
 - Two moving things in every walking room; no creature a statue; creatures come and go with `object.enter`/`leave` and go somewhere you can see; every addition is a clue, joke, danger, vista or payoff.

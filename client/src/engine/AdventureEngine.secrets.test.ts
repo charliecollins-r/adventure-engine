@@ -30,6 +30,13 @@ function adventure(extra: Record<string, unknown> = {}): Adventure {
 const said = (e: AdventureEngine) => [...e.getMessages(), ...e.getQueuedLines()];
 
 describe('setting.secrets', () => {
+  it('the status line counts them with {secrets} and {secrets_total}', () => {
+    const e = new AdventureEngine(adventure({ status_line: [{ when: [], text: 'Secrets: {secrets} of {secrets_total}' }] }));
+    expect(e.getStatusLine()).toBe('Secrets: 0 of 2');
+    e.interact('bell', 'hand');
+    expect(e.getStatusLine()).toBe('Secrets: 1 of 2');
+  });
+
   it('needs every condition, fires once, and its points stay off the score', () => {
     const e = new AdventureEngine(adventure());
     e.interact('apple', 'hand'); e.interact('pear', 'hand');
