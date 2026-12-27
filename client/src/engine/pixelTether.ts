@@ -80,22 +80,26 @@ export function cellsPath(cells: Set<string>, grid: number): string {
 
 /**
  * The three layers of a pixel-art tether along a smooth path `d` (screen px): `outline` (a one-cell ring round the
- * hose, 8-connected), `body` and `rim` (the body's cells with no body above them or to their left: the lit edge).
+ * hose, 8-connected), `body` and `rim` (the body's cells with no body above them or to their left: the lit edge),
+ * and `dark` (with `dark`: the cells within `dark.r` px of `dark.at`, no outline round them: tether.from_dark).
  * `width` is the line's width in screen px (without the outline): the body is about that wide, at least a cell.
  */
-export function pixelTether(d: string, grid: number, width: number): { outline: string; body: string; rim: string } {
+export function pixelTether(d: string, grid: number, width: number, dark?: { at: Pt; r: number }): { outline: string; body: string; rim: string; dark: string } {
   const radius = Math.max(0.75, width / grid / 2 + 0.25);
   const body = brushCells(samplePath(d, grid / 4), grid, radius);
-  const outline = new Set<string>(), rim = new Set<string>(), fill = new Set<string>();
+  // `dark` (tether.from_dark): the cells within `r` px of its point are drawn in the outline colour alone
+  const inDark = (x: number, y: number) => !!dark && Math.hypot((x + 0.5) * grid - dark.at[0], (y + 0.5) * grid - dark.at[1]) <= dark.r;
+  const outline = new Set<string>(), rim = new Set<string>(), fill = new Set<string>(), shade = new Set<string>();
   for (const c of body) {
     const [x, y] = c.split(',').map(Number);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
       const n = key(x + dx, y + dy);
-      if (!body.has(n)) outline.add(n);
+      if (!body.has(n) && !inDark(x + dx, y + dy)) outline.add(n);
     }
+    if (inDark(x, y)) { shade.add(c); continue; }
     (!body.has(key(x, y - 1)) || !body.has(key(x - 1, y)) ? rim : fill).add(c);
   }
-  return { outline: cellsPath(outline, grid), body: cellsPath(fill, grid), rim: cellsPath(rim, grid) };
+  return { outline: cellsPath(outline, grid), body: cellsPath(fill, grid), rim: cellsPath(rim, grid), dark: cellsPath(shade, grid) };
 }
 
 /** The lit edge's colour: the hose's own, a third of the way to white. */

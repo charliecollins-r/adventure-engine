@@ -5293,6 +5293,12 @@
           ],
           "width": 3,
           "slack": 0.14,
+          "from_dark": 40,
+          "from_dark_color": [
+            23,
+            30,
+            46
+          ],
           "via": [
             [165, 562],
             {
@@ -7724,6 +7730,26 @@
                   "type": "flag_is",
                   "flag": "afloat",
                   "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [214, 560],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
                 }
               ]
             },
@@ -9183,7 +9209,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [100, 545],
+          "from": [108, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -9195,8 +9221,15 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "from_dark": 30,
+          "from_dark_color": [
+            2,
+            13,
+            19
+          ],
           "via": [
-            [245, 662]
+            [150, 580],
+            [214, 664]
           ],
           "rest": true,
           "rest_behind": 60,
@@ -13633,6 +13666,10 @@
               "voice": "audio/voice/teo_bb3a63a7.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "then": []
         }
       ],
       "walk_to": {
@@ -13747,6 +13784,10 @@
               "voice": "audio/voice/ida_07ea8d47.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "then": []
         }
       ],
       "walk_to": {
@@ -14460,6 +14501,10 @@
               "voice": "audio/voice/odile_b34a469f.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "then": []
         }
       ],
       "walk_to": {
@@ -14646,6 +14691,10 @@
               "voice": "audio/voice/ida_87513697.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "then": []
         }
       ],
       "walk_to": {
@@ -14695,6 +14744,17 @@
               "voice": "audio/voice/ida_56822b8d.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "That's staying put, and in lead boots so am I.",
+              "voice": "audio/voice/ida_d75d807e.mp3"
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -14740,6 +14800,17 @@
               "voice": "audio/voice/ida_ada2afed.mp3"
             }
           ]
+        },
+        {
+          "verb": "move",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "That's staying put, and in lead boots so am I.",
+              "voice": "audio/voice/ida_d75d807e.mp3"
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -14783,6 +14854,17 @@
               "type": "message",
               "text": "It's a mile off. My arms aren't.",
               "voice": "audio/voice/ida_26eda458.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "That's staying put, and in lead boots so am I.",
+              "voice": "audio/voice/ida_d75d807e.mp3"
             }
           ]
         }
@@ -14908,6 +14990,10 @@
               "in_view": true
             }
           ]
+        },
+        {
+          "verb": "move",
+          "then": []
         }
       ],
       "walk_to": {
@@ -18390,14 +18476,14 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 350,
-                    "y": 640
+                    "x": 510,
+                    "y": 650
                   },
                   "walk_in": false
                 },
                 {
                   "type": "set_character",
-                  "facing": "down"
+                  "facing": "right"
                 }
               ]
             }
@@ -18763,14 +18849,14 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 350,
-                    "y": 640
+                    "x": 510,
+                    "y": 650
                   },
                   "walk_in": false
                 },
                 {
                   "type": "set_character",
-                  "facing": "down"
+                  "facing": "right"
                 }
               ]
             }
@@ -19125,8 +19211,8 @@
                       "type": "set_view",
                       "view": "staircase",
                       "at": {
-                        "x": 350,
-                        "y": 640
+                        "x": 510,
+                        "y": 650
                       },
                       "walk_in": false
                     },
@@ -19134,10 +19220,10 @@
                       "type": "traverse",
                       "path": [
                         [334, 502],
-                        [350, 620]
+                        [510, 650]
                       ],
                       "seconds": 1.8,
-                      "facing": "down"
+                      "facing": "right"
                     }
                   ]
                 }
@@ -19494,8 +19580,8 @@
                       "type": "set_view",
                       "view": "staircase",
                       "at": {
-                        "x": 350,
-                        "y": 640
+                        "x": 510,
+                        "y": 650
                       },
                       "walk_in": false
                     },
@@ -19503,10 +19589,10 @@
                       "type": "traverse",
                       "path": [
                         [334, 502],
-                        [350, 620]
+                        [510, 650]
                       ],
                       "seconds": 1.8,
-                      "facing": "down"
+                      "facing": "right"
                     }
                   ]
                 }
@@ -19734,8 +19820,8 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 350,
-                    "y": 640
+                    "x": 510,
+                    "y": 650
                   },
                   "walk_in": false
                 },
@@ -19743,10 +19829,10 @@
                   "type": "traverse",
                   "path": [
                     [334, 502],
-                    [350, 620]
+                    [510, 650]
                   ],
                   "seconds": 1.8,
-                  "facing": "down"
+                  "facing": "right"
                 }
               ]
             }
@@ -19768,8 +19854,8 @@
                   "type": "set_view",
                   "view": "staircase",
                   "at": {
-                    "x": 350,
-                    "y": 640
+                    "x": 510,
+                    "y": 650
                   },
                   "walk_in": false
                 },
@@ -19777,10 +19863,10 @@
                   "type": "traverse",
                   "path": [
                     [334, 502],
-                    [350, 620]
+                    [510, 650]
                   ],
                   "seconds": 1.8,
-                  "facing": "down"
+                  "facing": "right"
                 }
               ]
             }
@@ -22291,7 +22377,7 @@
                                   "steps": [
                                     {
                                       "sprite_set": "spin",
-                                      "seconds": 0.6
+                                      "seconds": 1.0
                                     },
                                     {
                                       "sprite_set": "idle",
@@ -22582,7 +22668,7 @@
                                   "steps": [
                                     {
                                       "sprite_set": "spin",
-                                      "seconds": 0.6
+                                      "seconds": 1.0
                                     },
                                     {
                                       "sprite_set": "idle",
@@ -40605,6 +40691,17 @@
             }
           ],
           "in_place": true
+        },
+        {
+          "verb": "move",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "That's staying put, and in lead boots so am I.",
+              "voice": "audio/voice/ida_d75d807e.mp3"
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -40627,6 +40724,14 @@
         ],
         "seconds": 2.2,
         "facing": "left"
+      },
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "It's a gull. It'd only take it.",
+            "voice": "audio/voice/ida_c3ef9bf2.mp3"
+          }
+        ]
       }
     },
     {
@@ -40683,6 +40788,17 @@
             }
           ],
           "in_place": true
+        },
+        {
+          "verb": "move",
+          "in_place": true,
+          "then": [
+            {
+              "type": "message",
+              "text": "That's staying put, and in lead boots so am I.",
+              "voice": "audio/voice/ida_d75d807e.mp3"
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -40706,6 +40822,14 @@
         ],
         "seconds": 2.2,
         "facing": "right"
+      },
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "It's a gull. It'd only take it.",
+            "voice": "audio/voice/ida_c3ef9bf2.mp3"
+          }
+        ]
       }
     },
     {
@@ -50873,7 +50997,7 @@
           ]
         },
         "tether": {
-          "from": [100, 545],
+          "from": [108, 520],
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
@@ -50883,8 +51007,15 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "from_dark": 30,
+          "from_dark_color": [
+            2,
+            13,
+            19
+          ],
           "via": [
-            [245, 662]
+            [150, 580],
+            [214, 664]
           ],
           "rest": true,
           "rest_behind": 60,
@@ -50942,7 +51073,7 @@
         },
         "side_on": true,
         "tether": {
-          "from": [100, 545],
+          "from": [108, 520],
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
@@ -50952,8 +51083,15 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "from_dark": 30,
+          "from_dark_color": [
+            2,
+            13,
+            19
+          ],
           "via": [
-            [245, 662]
+            [150, 580],
+            [214, 664]
           ],
           "rest": true,
           "rest_behind": 60,
@@ -51010,7 +51148,7 @@
           ]
         },
         "tether": {
-          "from": [100, 545],
+          "from": [108, 520],
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
@@ -51020,8 +51158,15 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "from_dark": 30,
+          "from_dark_color": [
+            2,
+            13,
+            19
+          ],
           "via": [
-            [245, 662]
+            [150, 580],
+            [214, 664]
           ],
           "rest": true,
           "rest_behind": 60,
@@ -51415,7 +51560,7 @@
         "flip": true,
         "side_on": true,
         "tether": {
-          "from": [100, 545],
+          "from": [108, 520],
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
@@ -51425,8 +51570,15 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "from_dark": 30,
+          "from_dark_color": [
+            2,
+            13,
+            19
+          ],
           "via": [
-            [245, 662]
+            [150, 580],
+            [214, 664]
           ],
           "rest": true,
           "rest_behind": 60,
@@ -53549,7 +53701,7 @@
         "frame_height": 104,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 8,
+        "frame_rate": 5,
         "scale": 2.0,
         "directions": [
           "right"

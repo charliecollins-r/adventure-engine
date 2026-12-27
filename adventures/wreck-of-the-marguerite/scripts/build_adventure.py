@@ -367,7 +367,9 @@ character = {
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
         # moment, held on its last frame under the card; and two figures carried off (up like a cork, hauled up)
         **{f'die_{n}': S(f'ida_die_{n}') for n in DIE_SETS},
-        'spin': S('ida_spin'),     # polish round 2: Sully's knock turns her round once (CHARGE_GRAB's warning)
+        # polish round 2: Sully's knock turns her round once (CHARGE_GRAB's warning); polish round 12 (the turn, five
+        # frames at 8 fps, went by in 0.6 s and read as no turn at all): at 5 fps, a full second on the turn
+        'spin': {**S('ida_spin'), 'frame_rate': 5},
         'knocked': S('ida_knocked'),   # polish round 8: carried back a stride on the recoil before the spin
         **{f'die_{n}_float': S(f'ida_die_{n}_float') for n in ('net', 'yank')},   # the two deaths that can come afloat
         'cork': S('ida_cork'), 'hauled': S('ida_hauled'),
@@ -1062,7 +1064,10 @@ NET_SNAG = HAZARD('net_warned',
 PORTHOLE_IN = (482, 320)                    # the deck's open porthole: middle (482, 167)
 HALL_PORTHOLE = (334, 352)                  # the hall's open porthole, its middle (staircase.webp, 960x720)
 HALL_IN = (HALL_PORTHOLE[0], HALL_PORTHOLE[1] + 150)
-HALL_LAND = (350, 620)                      # where she settles, on the hall's floor below the porthole
+# polish round 12 (in the route after the porthole she settled at (350, 620) with her helmet on the porthole's lower
+# rim, where the hose clips on: the line ran from the rim to her helmet behind her and no hose showed at all): she
+# settles out from the wall, facing the stair, so the hose shows down the wainscot and up to her back
+HALL_LAND = (510, 650)                      # where she settles, above the hall's floor right of the porthole
 # out through the hall's porthole: up to it, out onto the promenade, and down to the deck with the boots clipped on
 HALL_OUT = [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
                      then=[VIEW('promenade', at=(470, 440), walk_in=False),
@@ -1074,7 +1079,7 @@ HALL_OUT = [TRAVERSE([(HALL_IN[0], HALL_IN[1] + 50), HALL_IN], 1.2,
 # below the porthole with her boots on. The long crossing is kept for the first time each way, when it teaches.
 PROM_DECK = (470, 630)                      # the deck below the porthole, on the booted floor (y 618-674)
 QUICK_IN = [IF([BOOTED], [SF('afloat'), SF('floated_once'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), *BOOTS_DOWN]),
-            *FADE([VIEW('staircase', at=HALL_LAND, walk_in=False), SET_CHAR(facing='down')], hold=0.35)]
+            *FADE([VIEW('staircase', at=HALL_LAND, walk_in=False), SET_CHAR(facing='right')], hold=0.35)]
 QUICK_OUT = [*FADE([SF('afloat', 'false'), VIEW('promenade', at=PROM_DECK, walk_in=False),
                     SET_CHAR(sprite_set='idle', facing='down'), *SFX('boots_on')], hold=0.35)]
 # booted at the hall porthole: she unclips and lifts to it (the first time she says why)
@@ -1084,7 +1089,7 @@ HALL_UNCLIP = [{'type': 'conditional_effect', 'when': [NF('porthole_said')],
                *UNCLIP_THEN(HALL_OUT)]
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
-                            TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='down')])]
+                            TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='right')])]
 NET_CORDS = (566, 168)                        # the net's cords right of the opening's middle, where her glove saws
 NET_SPOT = grab_at(NET_CORDS, 'grab_float', 'left')
 promenade_objs = [
@@ -1399,7 +1404,7 @@ SULLY_SHOVE = sully_shove('shove', [{'sprite_set': 'idle', 'seconds': 0.3}])
 SULLY_KNOCK = sully_shove('knock', [{'sprite_set': 'grab_high', 'seconds': 0.8}],
                           then=[TRAVERSE([WIRE_SPOT, (WIRE_SPOT[0] - 26, WIRE_SPOT[1])], 0.3, 'knocked', facing='right',
                                          then=[{'type': 'play_pose', 'facing': 'right', 'replay_speed': 1, 'steps': [
-                                             {'sprite_set': 'spin', 'seconds': 0.6},
+                                             {'sprite_set': 'spin', 'seconds': 1.0},
                                              {'sprite_set': 'idle', 'seconds': 0.3}]}])])
 SULLY_TURN = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'turn'))]
 CHARGE_GRAB = HAZARD('charge_warned',
@@ -2623,7 +2628,8 @@ HOSE_FROM = {
     'bridge': (35, 482),        # the door's foot, from the wireless room: under the wheel, never across it
     'hold': (128, 20),          # from the galley's hatch at the ladder's head (round 12: it came out of the plates
                                 # mid-floor, a hook with nothing above it); down the ladder by HOSE_VIA, never across the car
-    'engine': (100, 545),       # the doorway's foot, from the hold: along the floor in front of the desk and cage
+    'engine': (108, 520),       # the doorway's foot, from the hold: along the floor in front of the desk and cage
+                                # (polish round 12: at (100, 545) its cut end lay on the toolbox, outside the dark)
     'boiler': (100, 512),       # the round hatch's lower lip, from the engine room: down to the floor, under the
     'stokehold': (110, 525),    # the bulkhead doorway's sill, from the boiler room: along the floor
 }                               # catwalk railing and round the ladder's foot
@@ -2634,7 +2640,10 @@ HOSE_VIA = {
     'launch': [],               # straight off the coil's end onto the planks (rest)
     'hold': [(150, 200), (180, 400), (206, 588), (300, 640)],   # down the ladder's right rail to its foot, then past
                                 # the mail sacks along the plates (round 12)
-    'engine': [(245, 662)],     # past the oil can
+    # polish round 12 (it started on the toolbox, ran ruled past the oil can and turned a right angle at her heel):
+    # out of the dark behind the toolbox's lid, slack along the floor behind the oil can, the corner at her heel
+    # rounded (engine/tetherPath.ts filletPoints)
+    'engine': [(150, 580), (214, 664)],
     # polish round 3 (up on the ledge the line shot up past the lip and doubled back in an S: the smooth curve through
     # a long climb then a sharp turn onto the deck overshoots): a point just under the lip as well as the lip, so the
     # turn from the ladder onto the deck is short and the line goes on to the boards behind her (rest)
@@ -2694,7 +2703,12 @@ HOSE_IN_VIA = {
                 # polish round 11 (from that arc's top at (234, 262), level with her shins, the line ran on along
                 # the underside of her legs to her belly, strapped to them): over the wall's corner onto the
                 # receiver's top and along it, so it rises to her belly from below, clear of her legs
-                + [{'at': p, 'when': [AFLOAT]} for p in ([212, 606], [200, 452], [238, 300], [330, 282])],
+                # polish round 12 (back from the bridge the run along the back came forward to the hatch's lip
+                # before climbing, so three strands crossed over the papers): the hatch lip only on the way up; from
+                # the bridge the back run goes on under the bench to the wall's foot and climbs from there, one route
+                + [{'at': [212, 606], 'when': [AFLOAT, NF('hose_bridge')]},
+                   {'at': [214, 560], 'when': [AFLOAT, F('hose_bridge')]}]
+                + [{'at': p, 'when': [AFLOAT]} for p in ([200, 452], [238, 300], [330, 282])],
     # polish round 7 (afloat arriving, the hose arced from her back down across the ledger's open pages): from the
     # arch's foot behind the waste basket, along the boards in front of the desk's leg and the inkwell, and up past
     # the desk's right-hand pedestal, clear of the book
@@ -2715,6 +2729,10 @@ FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float', 'dip_fl
 # polish round 11 (back from the purser's office the salon's rise fell from under her in a ruled vertical and turned
 # a square corner onto the boards): the same slack, so it leans down into the floor run and meets it at a slant
 HOSE_SLACK = {'dining': 0.14, 'music': 0.14, 'cabin14': 0.14}
+# polish round 12 (cabin 14: the line's cut end showed as a round tip at the door's foot, over the hatbox): where it
+# comes out of a dark doorway its first stretch is drawn in the outline's black alone (tether `from_dark`), lost in
+# the dark
+HOSE_FROM_DARK = {'cabin14': (40, [23, 30, 46]), 'engine': (30, [2, 13, 19])}   # (units, the doorway's dark)
 HOSE_SAG = dict.fromkeys(('purser', 'engine', 'boiler', 'cabin14', 'dining', 'galley', 'music', 'bridge', 'hold'), 120)
 
 
@@ -2733,6 +2751,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         'color': list(HOSE_TOPSIDE.get(id, HOSE)), 'width': 3,
                                         # polish round 8: a long run over the floor lies slack, never ruled straight
                                         'slack': HOSE_SLACK.get(id, 0.05),
+                                        **({'from_dark': HOSE_FROM_DARK[id][0], 'from_dark_color': HOSE_FROM_DARK[id][1]}
+                                           if id in HOSE_FROM_DARK else {}),
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
                                             # round 13: up her back side-on (round 14: 26 behind, 14 rose hidden behind her);
                                             # facing us or away, down beside her, not out between her legs
@@ -3207,6 +3227,22 @@ for v in views:
                  S(spr, pass_through=True, **({'flip': True} if flip else {})))
         LIFE_OBJS.append(o)
         v['objects'].insert(0, o['id'])
+
+# First-room panel round 3 (the designer and the polish lead): a Move on far scenery walked her to the clicked spot,
+# clamped into the deck's back corners (wedged by the pump's wheel, her helmet in the phonograph's horn). The far
+# things (the island, the Corbetts' launch, the wheelhouse, the gulls) answer Move where she stands with the launch's
+# own voiced Move line; the near ones (the pump, the bench, the phonograph, Teo, Odile) walk her to their stand spot
+# and nothing more. Presentation only: no state.
+LAUNCH_FAR = ('island', 'corbett_launch', 'wheelhouse')
+for _o in [*launch_objs, *LIFE_OBJS]:
+    if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
+        _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(LAUNCH_FALLBACKS['move'][0])]})
+    elif _o['id'] in ('pump', 'tools_bench', 'phonograph', 'teo', 'odile'):
+        _o['interactions'].append({'verb': 'move', 'then': []})
+    # first-room panel round 3: the hammer on a gull answered with the generic "Hitting that won't say anything
+    # useful."; a gull's own line for any item (batch v17, Emese)
+    if _o['id'].startswith('launch_gull_'):
+        _o['fallbacks'] = {'use_item': ["It's a gull. It'd only take it."]}
 
 # Characters that react to every item a player can hold, not only the ones with their own answer: an object's
 # catch-all `fallbacks` line carries no effects, so these get a use_item row per item (added once the items exist,

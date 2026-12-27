@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
-import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, RISE_MIN, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
+import { bendNeeded, bendPoint, bowPlan, bowPoints, directIndex, filletPlan, filletPoints, liftPoint, restClamp, restPastTarget, restX, RISE_MIN, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 import { PixelGrid } from '../pixelArt';
@@ -90,8 +90,8 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
     const r = restParts(y2, 0);
     return r.lift ? riseShift(r.lift, tr0[0] ?? [x2, y2], tether.slack, toward, RISE_MIN * scaleY) : 0;
   })() : 0;
-  const d = (y: number) => {
-    if (direct >= 0) return tetherPath([x1, y1], sag, via.slice(0, direct), [x2, y]);
+  const raw = (y: number): [number, number][] => {
+    if (direct >= 0) return via.slice(0, direct);
     const pts: [number, number][] = [...via];
     const tr = trailAt(y);
     if (tether.rest && !fromBehind) {
@@ -103,7 +103,18 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
       pts.push(bendPoint(lastPt, tr0[0], 40 * scaleX));
     }
     pts.push(...tr);
-    return tetherPath([x1, y1], sag, slackPoints(pts, tether.slack, 160 * scaleX), [x2, y]);
+    return slackPoints(pts, tether.slack, 160 * scaleX);
+  };
+  // polish round 12: a long steep rise up to a prone swimmer (a trail drawn) bows out the way the floor run was
+  // going, and every corner sharper than 60 degrees is rounded (engine/tetherPath.ts bowPoints, filletPoints): no
+  // plumb rod off the boards, no square bracket at the helmet. Planned at rest, so the bob keeps its points.
+  const rest0 = raw(y2);
+  const bows = tr0.length ? bowPlan([x1, y1], rest0, 50 * scaleY) : [];
+  const bowed0 = bowPoints(rest0, bows);
+  const fillets = filletPlan([x1, y1], bowed0, [x2, y2]);
+  const d = (y: number) => {
+    const pts = filletPoints([x1, y1], bowPoints(raw(y), bows), [x2, y], fillets, 16 * scaleX);
+    return tetherPath([x1, y1], sag, pts, [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];
   const k = 0.4 + 0.6 * depth;   // follows his size most of the way, never down to a hairline
@@ -111,11 +122,13 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   if (grid) {
     // pixel art: whole game pixels, a dark one-cell outline, the hose's colour and a lit edge (engine/pixelTether.ts);
     // a bobbing end steps through eight heights on the bob's clock (discrete, so each frame stays on the grid)
-    const layers = (y: number) => pixelTether(d(y), grid, w);
+    const dark = tether.from_dark ? { at: [x1, y1] as [number, number], r: tether.from_dark * scaleX } : undefined;
+    const layers = (y: number) => pixelTether(d(y), grid, w, dark);
     const rest = layers(y2);
     const steps = bob && bob.amount ? Array.from({ length: 9 }, (_, i) => layers(y2 - bob.amount * (1 - Math.cos((2 * Math.PI * i) / 8)) / 2)) : null;
     const [hr, hg, hb] = rimColor([r, g, b]);
-    const layer = (name: 'outline' | 'body' | 'rim', fill: string) => (
+    const [dr, dg, db] = tether.from_dark_color ?? [15, 10, 6];
+    const layer = (name: 'outline' | 'body' | 'rim' | 'dark', fill: string) => (
       <path d={rest[name]} fill={fill} shapeRendering="crispEdges">
         {steps && <animate attributeName="d" dur={`${bob!.period}s`} repeatCount="indefinite" calcMode="discrete"
           keyTimes={steps.map((_, i) => (i / 8).toFixed(3)).join(';')} values={steps.map((l) => l[name]).join(';')} />}
@@ -126,6 +139,7 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
         {layer('outline', 'rgb(15,10,6)')}
         {layer('body', `rgb(${r},${g},${b})`)}
         {layer('rim', `rgb(${hr},${hg},${hb})`)}
+        {dark && layer('dark', `rgb(${dr},${dg},${db})`)}
       </svg>
     );
   }

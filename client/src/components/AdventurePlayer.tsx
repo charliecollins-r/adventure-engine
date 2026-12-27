@@ -4508,7 +4508,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
         {/* the tray in the bar under (or beside) the picture, when the window has room for it there (itemTray.ts) */}
-        {!trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
+        {!trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && !activeWidget && (
           <div data-items-tray data-items-open data-items-place={trayFit.place} data-hud-dim style={trayFit.place === 'below'
             ? { position: 'absolute', left: 8, right: 8, top: `calc(50% + ${Math.round(270 * stageScale) + 8}px)`, zIndex: 70, pointerEvents: 'none', display: 'flex', justifyContent: 'center' }
             : { position: 'absolute', left: `calc(50% + ${Math.round(480 * stageScale) + 8}px)`, top: `calc(50% - ${Math.round(270 * stageScale) - 8}px)`, height: Math.round(540 * stageScale) - 16, width: trayFit.place === 'right' ? trayFit.width + 12 : undefined, zIndex: 70, pointerEvents: 'none' }}>
@@ -4636,7 +4636,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               Not while a conversation is open, as the meters aren't: no choice takes an item, and on a phone the column lay over
               the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
               before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
-          {trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
+          {/* nor while a puzzle widget is open (no widget takes an item): before the Items tab was seen it had no
+              data-hud-dim, so the widget-open rule didn't hide it, and on a phone it lay over the Morse row's 13th slot
+              (the Marguerite's polish round 12) */}
+          {trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && !activeWidget && (
             <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-items-covered={coverFold || undefined} data-hud-dim={itemsSeen || undefined} style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null),
               // the tab (and the column a hover opens from it) moved down the edge, clear of the room's things
               ...(tabTop !== null && (!itemsOpen || itemsOpenRaw) ? { top: tabTop.top, ...(tabTop.side === 'left' ? { right: 'auto', left: 6, alignItems: 'flex-start' } : null) } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>

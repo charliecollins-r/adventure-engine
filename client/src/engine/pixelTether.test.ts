@@ -68,3 +68,15 @@ describe('pixelTether (the Marguerite, polish round 11: the hose on the game gri
     expect(rimColor([255, 255, 255])).toEqual([255, 255, 255]);
   });
 });
+
+describe('from_dark (polish round 12)', () => {
+  it('draws the cells near the fixed end in their own layer, with no outline round them', async () => {
+    const { pixelTether } = await import('./pixelTether');
+    const plain = pixelTether('M 0 0 L 100 0', 4, 4);
+    const dark = pixelTether('M 0 0 L 100 0', 4, 4, { at: [0, 0], r: 20 });
+    expect(plain.dark).toBe('');
+    expect(dark.dark).not.toBe('');
+    expect(dark.outline.length).toBeLessThan(plain.outline.length);
+    expect(dark.rim.length + dark.body.length).toBeLessThan(plain.rim.length + plain.body.length);
+  });
+});

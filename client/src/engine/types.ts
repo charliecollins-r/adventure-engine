@@ -1393,6 +1393,13 @@ export interface Tether {
    *  first stretch, which has `sag`) bows down through its middle by this fraction of its width, so a hose laid a long
    *  way over the floor isn't ruled straight (the Marguerite: 0.05). Default 0. Presentation only. */
   slack?: number;
+  /** Under `setting.pixel_art`: the line's first this many 960x720 units from `from` are drawn in its dark outline
+   *  colour alone, with no body or lit edge, so a line that comes out of a dark doorway shows no cut end there (the
+   *  Marguerite's cabin 14, polish round 12: a round tip at the door's foot over the hatbox). Default 0. */
+  from_dark?: number;
+  /** The colour `from_dark`'s stretch is drawn in: the doorway's own dark (cabin 14's navy door, [23, 30, 46]).
+   *  Default the outline's near-black. */
+  from_dark_color?: [number, number, number];
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */

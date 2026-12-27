@@ -211,3 +211,65 @@ export function directIndex(chain: Pt[], end: Pt, scaleX: number, scaleY: number
     return low - Math.max(y, end[1]) >= DIRECT_DIP * scaleY;
   });
 }
+
+/** A long steep rise up to a prone swimmer bows out like slack hose instead of standing as a ruled rod (the
+ *  Marguerite's polish round 12: afloat in five rooms the line dropped plumb from under her to the boards). Each
+ *  stretch between two of `pts` (not the first, from `from`, nor the last, to the figure) that rises toward the figure
+ *  by at least `minRise` screen px and is steeper than 2:1 gets a middle point pushed `BOW` times its height sideways,
+ *  the way the line was running along the floor before it (its last mostly level stretch), so it leaves the boards
+ *  carrying on the way it came and curves up to her, never turning a square corner into a plumb line. A rise with no
+ *  level stretch before it (straight out of a hatch) is left alone. `plan` (from a call with the figure at rest)
+ *  fixes which stretches bow, so a bob keeps the same number of points. */
+export const BOW = 0.18;
+export function bowPlan(from: Pt, pts: Pt[], minRise: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const rise = a[1] - b[1];
+    if (rise < minRise || Math.abs(b[0] - a[0]) * 2 > rise) { out.push(0); continue; }
+    let dir = 0;
+    for (let j = i; j >= 0 && !dir; j--) {
+      const p = j ? pts[j - 1] : from, q = pts[j];
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      if (Math.abs(dx) > 2 && Math.abs(dx) >= 1.5 * Math.abs(dy)) dir = Math.sign(dx);
+    }
+    out.push(dir);
+  }
+  return out;
+}
+export function bowPoints(pts: Pt[], plan: number[]): Pt[] {
+  const out: Pt[] = [];
+  pts.forEach((p, i) => {
+    out.push(p);
+    const dir = plan[i], b = pts[i + 1];
+    if (dir && b) out.push([(p[0] + b[0]) / 2 + dir * BOW * Math.abs(p[1] - b[1]), (p[1] + b[1]) / 2]);
+  });
+  return out;
+}
+
+/** A corner where the line turns more than 60 degrees (not a doubling back: those have their own U points) is cut
+ *  into two points `r` on either side of it, at most `rMax` screen px and 40% of either stretch, so the curve bends
+ *  round it instead of kinking: a square bracket where the hose leaves the helmet, or a right angle where it meets the
+ *  boards, reads as a rod on a hinge on the game grid (the Marguerite's polish round 12). `plan` as for bowPlan. */
+export function filletPlan(from: Pt, pts: Pt[], end: Pt): boolean[] {
+  return pts.map((p, i) => {
+    const a = i ? pts[i - 1] : from, b = pts[i + 1] ?? end;
+    const ax = p[0] - a[0], ay = p[1] - a[1], bx = b[0] - p[0], by = b[1] - p[1];
+    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    if (!la || !lb) return false;
+    const cos = (ax * bx + ay * by) / (la * lb);
+    return cos < 0.5 && cos > -0.6;
+  });
+}
+export function filletPoints(from: Pt, pts: Pt[], end: Pt, plan: boolean[], rMax: number): Pt[] {
+  const out: Pt[] = [];
+  pts.forEach((p, i) => {
+    if (!plan[i]) { out.push(p); return; }
+    const a = i ? pts[i - 1] : from, b = pts[i + 1] ?? end;
+    const la = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, lb = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
+    const r = Math.max(0.5, Math.min(rMax, 0.4 * la, 0.4 * lb));
+    out.push([p[0] - ((p[0] - a[0]) / la) * r, p[1] - ((p[1] - a[1]) / la) * r],
+      [p[0] + ((b[0] - p[0]) / lb) * r, p[1] + ((b[1] - p[1]) / lb) * r]);
+  });
+  return out;
+}
