@@ -55,12 +55,12 @@
       "frame_width": 29,
       "frame_height": 86
     },
-    "chop_low_up": {
+    "chop_low_smear": {
       "frame_width": 106,
       "frame_height": 84
     },
     "chop_low": {
-      "frame_width": 80,
+      "frame_width": 106,
       "frame_height": 84
     },
     "wave": {

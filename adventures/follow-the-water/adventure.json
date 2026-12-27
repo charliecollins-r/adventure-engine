@@ -916,9 +916,9 @@
           },
           {
             "file": "sprites/lane_brush.png",
-            "frame_width": 84,
+            "frame_width": 88,
             "frame_height": 53,
-            "columns": 1,
+            "columns": 3,
             "frame_rate": 0,
             "scale": 2.0,
             "at": [616, 700]
@@ -1245,6 +1245,7 @@
         "crash_path_open",
         "lane_debris",
         "lane_brush",
+        "lane_scraps",
         "crash_hummingbird",
         "nell",
         "fire_pit_kneel",
@@ -1252,8 +1253,10 @@
         "fire_pit_kneel_lighter_spark",
         "fire_pit_kneel_ocote",
         "fire_pit_kneel_ocote_lit",
-        "lane_brush_chop_low_up",
+        "lane_brush_chop_up",
+        "lane_brush_chop_low_smear",
         "lane_brush_chop_low",
+        "lane_brush_chop_down",
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk",
         "fire_pit_kneel_crouch",
@@ -6870,6 +6873,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "lane_brush",
+              "frames": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "fps": 10
+            },
+            {
               "type": "message",
               "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
               "position": "top",
@@ -6881,6 +6895,17 @@
           "verb": "move",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "lane_brush",
+              "frames": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "fps": 10
+            },
             {
               "type": "message",
               "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
@@ -6898,29 +6923,95 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "lane_brush_chop_low_up",
+                  "object": "lane_brush_chop_up",
                   "seconds": 0.3
                 },
                 {
-                  "object": "lane_brush_chop_low",
-                  "seconds": 0.35,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "object": "lane_brush_chop_low_up",
-                  "seconds": 0.3
+                  "object": "lane_brush_chop_low_smear",
+                  "seconds": 0.07
                 },
                 {
                   "object": "lane_brush_chop_low",
-                  "seconds": 0.45,
+                  "seconds": 0.3,
                   "sound": "audio/chop.mp3",
                   "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "lane_brush",
+                      "frames": [
+                        1,
+                        2,
+                        1,
+                        0
+                      ],
+                      "fps": 14
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "lane_scraps"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "lane_scraps",
+                      "path": [
+                        [626, 621],
+                        [638, 577]
+                      ],
+                      "seconds": 0.5,
+                      "hide_at_end": true,
+                      "fade_out": 0.2
+                    }
+                  ]
+                },
+                {
+                  "object": "lane_brush_chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "object": "lane_brush_chop_low_smear",
+                  "seconds": 0.07
+                },
+                {
+                  "object": "lane_brush_chop_low",
+                  "seconds": 0.34,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "lane_brush",
+                      "frames": [
+                        1,
+                        2,
+                        1,
+                        0
+                      ],
+                      "fps": 14
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "lane_scraps"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "lane_scraps",
+                      "path": [
+                        [626, 621],
+                        [638, 577]
+                      ],
+                      "seconds": 0.5,
+                      "hide_at_end": true,
+                      "fade_out": 0.2
+                    },
                     {
                       "type": "set_flag",
                       "flag": "lane_cut",
                       "value": "true"
                     }
                   ]
+                },
+                {
+                  "object": "lane_brush_chop_down",
+                  "seconds": 0.3
                 }
               ]
             },
@@ -6953,13 +7044,14 @@
       },
       "sprite": {
         "file": "sprites/lane_brush.png",
-        "frame_width": 84,
+        "frame_width": 88,
         "frame_height": 53,
-        "columns": 1,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": false
+        "pass_through": false,
+        "fade_out": 0.35
       },
       "look_range": false,
       "visible_when": [
@@ -6969,6 +7061,37 @@
           "value": "true"
         }
       ]
+    },
+    {
+      "id": "lane_scraps",
+      "name": "Leaf scraps",
+      "description": "Leaf scraps.",
+      "position": {
+        "x": 626,
+        "y": 621
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lane_scraps.png",
+        "frame_width": 36,
+        "frame_height": 24,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "crash_hummingbird",
@@ -32378,7 +32501,7 @@
       "initially_visible": false
     },
     {
-      "id": "lane_brush_chop_low_up",
+      "id": "lane_brush_chop_up",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -32394,7 +32517,46 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_chop_low_up_r.png",
+        "file": "sprites/nell_chop_up_r.png",
+        "frame_width": 73,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lane_brush_chop_low_smear",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 548,
+        "y": 608
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_low_smear_r.png",
         "frame_width": 106,
         "frame_height": 84,
         "columns": 1,
@@ -32403,13 +32565,13 @@
         "scale": 2.0,
         "pass_through": true,
         "talk_overlay": {
-          "file": "sprites/nell_chop_low_up_r_mouth.png",
+          "file": "sprites/nell_chop_low_smear_r_mouth.png",
           "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [60, 17]
+            [61, 20]
           ]
         }
       },
@@ -32434,7 +32596,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_low_r.png",
-        "frame_width": 80,
+        "frame_width": 106,
         "frame_height": 84,
         "columns": 1,
         "rows": 1,
@@ -32448,7 +32610,46 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [47, 17]
+            [63, 23]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lane_brush_chop_down",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 548,
+        "y": 608
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_down_r.png",
+        "frame_width": 106,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [60, 17]
           ]
         }
       },

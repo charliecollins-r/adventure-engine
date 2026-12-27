@@ -45,8 +45,8 @@ MOUTHS = {
     'nell_kneel_leaves_r': (96, [(KX + 16, KY)]),
     'nell_kneel_lighter_r': (76, [(KX + 6, KY)]),    # polish round 10: the lighter in her fist (six pixels right)
     'nell_kneel_lighter_spark_r': (76, [(KX + 6, KY)]),  # ... and its sparks    # ... and the armful of leaves (16 pixels right)
-    'nell_chop_low_up_r': (106, [(61, 17)]),
-    'nell_chop_low_r': (80, [(48, 17)]),
+    'nell_chop_low_smear_r': (106, [(62, 20)]),   # the lane's swing (Dec 27 2026): chop_down's head lowered and leant
+    'nell_chop_low_r': (106, [(64, 23)]),         # ... (1, 2) on the smear, (3, 6) on the strike (build_sprites.py)
     'nell_chop_up_r': (73, [(43, 21)]),
     'nell_chop_up_l': (73, [(29, 21)]),
     'nell_chop_down_r': (106, [(61, 17)]),

@@ -543,10 +543,23 @@ def GRAB(spot):
 MACHETE_SPOT = (454, 617, 'left')
 LANE_SPOT = (548, 636, 'right')    # the chop at the fallen tops (round 20: was (578, 668), in the lane, the pile to her hips;
 # round 21: (544, 600) left the stroke in the air over the tangle's corner: she stands at its back-left edge, her front
-# boot in its leaves, and the blade, turned down (build_sprites.py turn_blade), ends in the tops)
+# boot in its leaves; Dec 27 2026: the strike is drawn down into the tops, build_sprites.py draw_machete)
 # round 21 (the designer: the room faded before she walked the lane she had cut): the way down to the swath is taken
 # from the lane's head, and she walks it, down between the cut logs and out at the frame's foot, before the room changes
 LANE_HEAD = (600, 640, 'down')
+# Dec 27 2026 (the owner: "the machete on the brush blocking the swath - animation looks weird"): each stroke is a
+# swing (CHOP_SMEAR, build_sprites.py draw_machete), and where the blade bites the tops answer: they shake (their
+# sheet's frames 1 and 2, build_sprites.py sway) and a burst of leaf scraps flies up off the blade's tip and fades.
+# The tip on the strike frame is 39 game pixels right of her feet and 7 up (her fist leant to (80, 50.5) on chop_down's
+# 106x84 frame, a 29-pixel blade at 66 degrees), from her stand spot on the floor's edge, (548, 608): (548 + 78,
+# 608 - 19), the leaves' top row; the scraps burst from there (their feet 12 rows under their middle).
+LANE_TIP = (626, 589)
+LANE_RUSTLE = {'type': 'play_animation', 'object': 'lane_brush', 'frames': [1, 0, 2, 0], 'fps': 10}
+LANE_SCRAPS_AT = (LANE_TIP[0], LANE_TIP[1] + 32)
+LANE_HIT = [{'type': 'play_animation', 'object': 'lane_brush', 'frames': [1, 2, 1, 0], 'fps': 14},
+            {'type': 'play_animation', 'object': 'lane_scraps'},
+            MOVE_OBJ('lane_scraps', [LANE_SCRAPS_AT, (LANE_SCRAPS_AT[0] + 12, LANE_SCRAPS_AT[1] - 44)], 0.5,
+                     hide_at_end=True, fade_out=0.2)]
 # round 22 (the panel: she faded with her head and shoulders still in the frame): she walks on until the whole figure is
 # below the frame's foot, at the same pace, before the room changes
 LANE_WALK = [TRAVERSE([(600, 640), (602, 672), (605, 704), (608, 760), (612, 960)], 5.2, 'walk', facing='down', hide_at_end=True,
@@ -684,8 +697,10 @@ crash_objs = [
     top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 616, 700, 168, 141, [
         I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
                       "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
-        I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
-        I('move', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
+        # Dec 27 2026: the tops' sheet has its sway frames now, so a bare hand at them rustles the crowns (the thorns
+        # catch), a thing that moves answering on screen, not only in words
+        I('hand', [LANE_RUSTLE, SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")]),
+        I('move', [LANE_RUSTLE, SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")]),
         U('machete', [SF('lane_cut'), *SFX('chop'),
                       SAY("Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and "
                           "there's the lane, going on down into daylight.")]),
@@ -693,8 +708,11 @@ crash_objs = [
     # round 18: she stands in the lane's head, the tangle round her boots, so the low stroke lands in the tops
     # round 20: at the pile's back-left edge on the clearing's floor, its leaves in front of her shins, the low
     # strokes struck down into it from the waist
-    ], walk_to=LANE_SPOT, sprite=S('lane_brush', pass_through=False), look_range=False,
+    ], walk_to=LANE_SPOT, sprite=S('lane_brush', pass_through=False, fade_out=0.35), look_range=False,
         visible_when=[NF('lane_cut')])),
+    # Dec 27 2026 (the owner: the lane's chop looked weird): the leaf scraps each stroke throws up off the tops
+    # (build_sprites.py leaf_scraps; LANE_HIT runs them up off the blade and fades them; presentation only)
+    prop('lane_scraps', 'Leaf scraps', *LANE_SCRAPS_AT, S('lane_scraps', pass_through=True), visible=False, layer='front'),
 ]
 
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
@@ -3690,7 +3708,13 @@ WITH_PROP = {}   # polish round 2: the boil is staged in its own interaction (th
 CHOP_HIT = {'bananas_plant': 'chop_high', 'lane_brush': 'chop_low', 'lianas': 'chop_high', 'termite_nest': 'chop_high'}
 # the wind-up before each stroke, when it isn't the blade over her shoulder (round 20, the panel: "Low strokes, away
 # from my legs" over an overhead swing): the lane's blade raised from the waist (build_sprites.py `low_stroke`)
-CHOP_UP = {'lane_brush': 'chop_low_up'}
+CHOP_UP = {}   # Dec 27 2026: the lane's sheared wind-up (chop_low_up) is gone; its swing starts on chop_up too
+# ... the frame between the wind-up and the strike, the blade coming through level with a smear behind it, and the
+# frame she ends on, the blade lifted out of the tops level (Dec 27 2026, the lane: the owner found the old two-frame
+# flap weird), and what each stroke does where it lands (the last one's deed is still the deed)
+CHOP_SMEAR = {'lane_brush': 'chop_low_smear'}
+CHOP_RECOVER = {'lane_brush': 'chop_down'}
+HIT_EACH = {'lane_brush': LANE_HIT}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink',
              # round 22 (the panel: she swung level at air under "I cut one as high as I can reach and pull ... I
@@ -3774,7 +3798,9 @@ def pose_props(adventure):
         side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
         finish = THEN_POSE.get(oid, [])
         finish = [finish] if isinstance(finish, str) else finish
-        names = ([CHOP_UP.get(oid, 'chop_up'), CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + finish \
+        names = ([CHOP_UP.get(oid, 'chop_up'), *([CHOP_SMEAR[oid]] if oid in CHOP_SMEAR else []),
+                  CHOP_HIT.get(oid, 'chop_down'), *([CHOP_RECOVER[oid]] if oid in CHOP_RECOVER else [])]
+                 if kind == 'chop' else [kind]) + finish \
             + sorted({n for (o2, _), n in [*IN_HAND.items(), *DEED_POSE.items()] if o2 == oid})
         for n in names:
             pid = f'{oid}_{n}'
@@ -3817,10 +3843,20 @@ def pose_props(adventure):
                 one = 'one swipe' in json.dumps(words).lower()
                 hit = CHOP_HIT.get(oid, 'chop_down')
                 up = CHOP_UP.get(oid, 'chop_up')
-                steps = ([] if one else [pose_step(f'{oid}_{up}', 0.3), pose_step(f'{oid}_{hit}', 0.35, sound=snd)]) \
-                    + [pose_step(f'{oid}_{up}', 0.35 if one else 0.3),
-                       pose_step(f'{oid}_{hit}', 0.6 if one else 0.45, sound=snd,
-                                 effects=[*HIT_EFFECTS.get(oid, []), *([] if oid in THEN_POSE else deeds)])]
+                if oid in CHOP_SMEAR:   # a swing: up, the blade coming through, the bite (sound and the tops' answer)
+                    def stroke(last):
+                        return [pose_step(f'{oid}_{up}', 0.3), pose_step(f'{oid}_{CHOP_SMEAR[oid]}', 0.07),
+                                pose_step(f'{oid}_{hit}', 0.34 if last else 0.3, sound=snd,
+                                          effects=[*HIT_EACH.get(oid, []), *(
+                                              [*HIT_EFFECTS.get(oid, []), *([] if oid in THEN_POSE else deeds)]
+                                              if last else [])])]
+                    steps = ([] if one else stroke(False)) + stroke(True) \
+                        + ([pose_step(f'{oid}_{CHOP_RECOVER[oid]}', 0.3)] if oid in CHOP_RECOVER else [])
+                else:
+                    steps = ([] if one else [pose_step(f'{oid}_{up}', 0.3), pose_step(f'{oid}_{hit}', 0.35, sound=snd)]) \
+                        + [pose_step(f'{oid}_{up}', 0.35 if one else 0.3),
+                           pose_step(f'{oid}_{hit}', 0.6 if one else 0.45, sound=snd,
+                                     effects=[*HIT_EFFECTS.get(oid, []), *([] if oid in THEN_POSE else deeds)])]
                 if oid in THEN_POSE:   # the deed lands on the last finishing pose (the water is drunk as she drinks)
                     for i, n in enumerate(finish):
                         last = i == len(finish) - 1

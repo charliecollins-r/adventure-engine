@@ -703,56 +703,116 @@ json.dump({'nest_cut': {'x': int(NEST_CUT_AT[0]), 'y': int(NEST_CUT_AT[1]), 'w':
           open(os.path.join(SCN, 'sprites', 'nest_cut_at.json'), 'w'), indent=1)
 
 
-# round 20 (the panel: "Low strokes, away from my legs", and the pose swung the blade up over her head): the lane's
-# strokes are struck low, from the waist. chop_down's blade (every column past her fist, the rightmost skin) is turned
-# about the fist by a whole-pixel shear: `k` rows a column, up for the wind-up and down into the tops for the stroke;
-# nothing of her moves and no pixel is resampled (build_adventure.py CHOP_UP / CHOP_HIT).
-def low_stroke(cell, k):
+# The lane's chop at the fallen tops (Dec 27 2026, the owner: "the machete on the brush blocking the swath - animation
+# looks weird"). Rounds 20-21 sheared and then turned chop_down's own blade about her fist while nothing of her moved:
+# the blade flapped between a stretched stick and a ragged hook hanging from her hip, and it popped between the two.
+# Now the stroke is a swing: the wind-up is her drawn chop (the blade back over her shoulder, `nell_chop_up_r`), then
+# one frame of the blade coming through level with a smear behind it (`nell_chop_low_smear_r`), then the strike, the
+# blade down into the tops (`nell_chop_low_r`), and at the end chop_down's level blade as she lifts it out. Her body on
+# the two new frames is chop_down's with the blade taken off (every column past her fist) and dropped one and two
+# game pixels from the knees up (`drop_body`), so she settles into the stroke; the blade is drawn pixel by pixel in
+# chop_down's own steel (`draw_machete`: spine, steel, a pale edge, the ink outline), never a resampled copy, so it
+# reads as one machete at every angle (build_adventure.py CHOP_SMEAR / CHOP_HIT / CHOP_RECOVER).
+BLADE_C = {'ink': OUTLINE, 'steel': (0x5e, 0x68, 0x69), 'spine': (0x7d, 0x8a, 0x90), 'edge': (0xbd, 0xcd, 0xc2),
+           'smear': (0x8e, 0x9a, 0x98), 'smear_in': (0x6c, 0x78, 0x77)}   # in the shade's own value
+
+
+def fist_of(cell):
+    """Her fist on a chop frame: its rightmost skin column and the middle row of the skin there."""
     rgb = cell[..., :3].astype(int)
-    al = cell[..., 3] > 0
-    skin = al & (rgb[..., 0] > rgb[..., 1] + 30)
+    skin = (cell[..., 3] > 0) & (rgb[..., 0] > rgb[..., 1] + 30)
     xf = int(np.nonzero(skin.any(0))[0].max())
-    h, w = cell.shape[:2]
-    pad = int(abs(k) * (w - xf)) + 2
-    out = np.zeros((h + 2 * pad, w, 4), np.uint8)
-    out[pad:pad + h, :xf + 1] = cell[:, :xf + 1]
-    for x in range(xf + 1, w):
-        dy = int(round(k * (x - xf)))
-        col = cell[:, x]
-        on = col[:, 3] > 0
-        out[pad + dy:pad + dy + h, x][on] = col[on]
+    return xf, float(np.nonzero(skin[:, xf - 2:xf + 1].any(1))[0].mean())
+
+
+def drop_body(cell, k, knee):
+    """Every row above `knee` moved down `k` whole pixels (her knees give a little into the stroke); below it unchanged."""
+    out = np.array(cell, copy=True)
+    out[k:knee + k] = cell[:knee]
+    out[:k] = 0
     return out
 
 
-def turn_blade(cell, deg):
-    """The cell with its blade (every column past her fist) turned `deg` degrees clockwise about the fist, each
-    pixel taken whole from the drawn blade (nearest, no new colour): round 21 (the panel: the lane's stroke ended in the
-    air over the tangle's corner), the stroke struck down into the tops, about 50 degrees below level, where the shear
-    could only stretch the blade."""
-    rgb = cell[..., :3].astype(int)
-    al = cell[..., 3] > 0
-    skin = al & (rgb[..., 0] > rgb[..., 1] + 30)
-    xf = int(np.nonzero(skin.any(0))[0].max())
-    py, px = float(np.nonzero(al[:, xf + 1])[0].mean()), xf + 0.5
-    h, w = cell.shape[:2]
-    pad = w - xf
-    out = np.zeros((h + 2 * pad, w, 4), np.uint8)
-    out[pad:pad + h, :xf + 1] = cell[:, :xf + 1]
+BLADE_PAD = 10
+
+
+def draw_machete(cell, deg, length=27, smear=None, pad=BLADE_PAD):
+    """`cell` with its blade taken off and a machete drawn from her fist at `deg` degrees (0 level forward, + down):
+    a spine with a slight droop, the blade widening to the belly and sweeping up to the tip, a pale edge row on the
+    cutting side, an ink ring round it where nothing of her is. `smear` (a0, a1): an arc of pale whole pixels behind
+    her, the blade's path from a0 to a1 degrees at the outer third of its length, solid at the leading end and
+    dithered out behind."""
+    xf, fy = fist_of(cell)
+    body = np.array(cell, copy=True)
+    body[:, xf + 1:] = 0
+    h, w = body.shape[:2]
+    out = np.zeros((h + 2 * pad, w + 2 * pad, 4), np.uint8)
+    out[pad:pad + h, pad:pad + w] = body
+    px, py = xf + pad + 0.2, fy + pad + 0.5
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    for oy in range(out.shape[0]):
-        for ox in range(xf + 1, w):
-            X, Y = ox + 0.5 - px, oy - pad + 0.5 - py
-            ix, iy = int(math.floor(c * X + s * Y + px)), int(math.floor(-s * X + c * Y + py))
-            if xf + 1 <= ix < w and 0 <= iy < h and al[iy, ix]:
-                out[oy, ox] = cell[iy, ix]
+    H, W = out.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    X, Y = xx + 0.5 - px, yy + 0.5 - py
+    u, v = c * X + s * Y, -s * X + c * Y
+    belly = 0.78 * length
+    wd = np.where(u < belly, 2.4 + 1.8 * u / belly, np.maximum(0.0, 4.2 * (length - u) / (length - belly)))
+    sp = -1.0 + 0.0008 * u * u
+    blade = (u >= 0.5) & (u <= length) & (v >= sp) & (v <= sp + wd)
+    mine = out[..., 3] > 0
+    if smear:
+        a0, a1 = smear
+        r, a = np.hypot(X, Y), np.degrees(np.arctan2(Y, X))
+        t = (a - a0) / (a1 - a0)
+        outer = r > 0.84 * length
+        arc = (r >= 0.68 * length) & (r <= length - 0.6) & (t >= 0) & (t <= 1) & ~mine & ~blade
+        arc &= (t > 0.75) | (outer & (t > 0.6)) | (outer & (t > 0.3) & ((xx + yy) % 2 == 0))
+        out[arc & outer] = (*BLADE_C['smear'], 255)
+        out[arc & ~outer] = (*BLADE_C['smear_in'], 255)
+    edge = blade & (v > sp + wd - 1.0)
+    spine = blade & ~edge & (v < sp + 0.9) & (u > 4)
+    out[blade] = (*BLADE_C['steel'], 255)
+    out[spine] = (*BLADE_C['spine'], 255)
+    out[edge] = (*BLADE_C['edge'], 255)
+    ring = np.zeros_like(blade)
+    ring[1:] |= blade[:-1]
+    ring[:-1] |= blade[1:]
+    ring[:, 1:] |= blade[:, :-1]
+    ring[:, :-1] |= blade[:, 1:]
+    out[ring & ~blade & ~mine] = (*BLADE_C['ink'], 255)
     return out
 
 
-for nm, cell in (('chop_low_up', low_stroke(POSE_CELLS['chop_down'], -0.75)),
-                 ('chop_low', turn_blade(POSE_CELLS['chop_down'], 80))):
-    (cc,), LW, LH = S.cells([cell], anchor='feet', pad=1)
+def lean_body(cell, dx, dy, waist=38, arm=(62, 52)):
+    """Her upper body bent into the stroke: every pixel above `waist`, and her arms and fist (right of arm[0], above
+    arm[1]), moved `dx` right and `dy` down as one whole-pixel block over her hips; the hips stay, so the seat of her
+    trousers stands back of the shirt as a bent figure's does."""
+    h, w = cell.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    sel = ((yy < waist) | ((yy < arm[1]) & (xx >= arm[0]))) & (cell[..., 3] > 0)
+    out = np.array(cell, copy=True)
+    out[sel] = 0
+    ys, xs = np.nonzero(sel)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+# the strike first drew the blade from her upright fist, and its tip stopped seven game pixels over the tops' leaves:
+# her stand spot is the floor's edge there (rule 16: the tops are cut out of the floor), so she reaches instead: on
+# the smear she is a pixel lower and leaning one, on the strike two lower and leaning three right and four down, the
+# blade at 66 degrees, its tip in the leaves' top row (build_adventure.py LANE_TIP)
+CHOP_KNEE = 56   # chop_down's knees (rows above give; its 84 rows from the crown)
+_bare = np.array(POSE_CROPS['chop_down'], copy=True)
+_bare[:, fist_of(_bare)[0] + 1:] = 0                     # her own drawn blade off, before she moves
+for nm, cell in (('chop_low_smear', draw_machete(lean_body(drop_body(_bare, 1, CHOP_KNEE), 1, 2), 8,
+                                                 smear=(-105, 4))),
+                 ('chop_low', draw_machete(lean_body(drop_body(_bare, 2, CHOP_KNEE), 3, 4), 66,
+                                           length=29))):
+    # cut back to chop_down's own frame (106x84), so her boots stand on the same pixels on every frame of the swing
+    # (S.cells re-centres on the content and moved her two pixels on the strike)
+    ph, pw = POSE_CROPS['chop_down'].shape[:2]
+    cc = cell[BLADE_PAD:BLADE_PAD + ph, BLADE_PAD:BLADE_PAD + pw]
     save([cc], f'nell_{nm}_r', frame_rate=0)
-    POSES[nm] = {'frame_width': LW, 'frame_height': LH}
+    POSES[nm] = {'frame_width': pw, 'frame_height': ph}
 
 
 def wave_arm(cell, d):
@@ -1832,7 +1892,49 @@ def seat_tops(a):
 
 
 _ft = seat_tops(_ft)
-save([_ft], 'lane_brush')
+
+
+# Dec 27 2026 (the owner: the lane's chop looked weird; nothing answered the blade): the tops shake where each stroke
+# lands. Frames 1 and 2 are frame 0 with its crowns swayed a whole pixel or two one way, then the other: each row above
+# its lower third shifted right (or left) by its height share, the foot and its shadow still; padded two pixels each
+# side so the foot keeps its place (build_adventure.py LANE_HIT plays 1, 2, 1, 0 as the blade bites). And the leaf
+# scraps the blade throws up (`lane_scraps`): torn bits in the tops' own greens and one ochre chip, a tight burst that
+# opens out and thins over three frames, run up off the strike and faded (presentation only).
+def sway(a, d, pad=2):
+    h, w = a.shape[:2]
+    out = np.zeros((h, w + 2 * pad, 4), np.uint8)
+    still = int(h * 0.66)
+    for y in range(h):
+        dx = int(round(d * max(0.0, (still - y) / still))) if y < still else 0
+        out[y, pad + dx:pad + dx + w] = a[y]
+    return out
+
+
+def leaf_scraps(src, seed=27):
+    rgb = src[..., :3].reshape(-1, 3).astype(int)
+    on = src[..., 3].reshape(-1) > 0
+    leaf = on & (rgb[:, 1] > rgb[:, 0] + 8) & (rgb[:, 1] > rgb[:, 2] + 8)
+    greens = sorted({tuple(c) for c in rgb[leaf]}, key=sum)
+    greens = [greens[int(len(greens) * q)] for q in (0.35, 0.6, 0.85, 0.97)]
+    rng = np.random.default_rng(seed)
+    W, H = 36, 24
+    sheet = np.zeros((H, W * 3, 4), np.uint8)
+    # each scrap a torn leaf two pixels wide, lit on top (the tops' two lightest greens) over a darker one, the first a
+    # fresh ochre chip of the cut wood; the burst opens out and thins: tight, wide, wider and fewer
+    for k, (n, rx, ry) in enumerate(((9, 6, 4), (10, 12, 7), (7, 16, 9))):
+        for i in range(n):
+            x = W * k + W // 2 + int(rng.integers(-rx, rx))
+            y = H // 2 + int(rng.integers(-ry, ry))
+            top, under = ((CUT_FACE, OCHRE[1]) if i == 0 else
+                          (greens[3], greens[1]) if i % 2 else (greens[2], greens[0]))
+            sheet[y, x:x + 2] = (*top, 255)
+            if (i + k) % 3:                                  # most a little leaf, some a sliver
+                sheet[y + 1, x:x + 2] = (*under, 255)
+    return [sheet[:, W * k:W * (k + 1)] for k in range(3)]
+
+
+save([sway(_ft, 0), sway(_ft, 2), sway(_ft, -2)], 'lane_brush', frame_rate=0)
+save(leaf_scraps(_ft), 'lane_scraps', frame_rate=10, loop=False)
 
 
 # what the chop leaves (round 20, the panel: round 19's chips and flecks read as nothing): two short cut sections of
