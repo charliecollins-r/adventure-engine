@@ -7,6 +7,10 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Tamsin stands on both clogs when she stops side-on
+
+The Millpond's side idle (row 1 of `sprites/tamsin_idle.png`) was walk frame W2 as drawn, the pass with her back clog lifted, so she stood frozen mid-step whenever she stopped facing right, and since left mirrors the right row, after every walk left too. `build_sprites.py` now sets that clog down in whole game pixels from her own: `planted()` clears the lifted leg below the hem, closes the hem with its outline and copies the leg standing on the baseline four pixels behind, a shade darker, as the far leg; the breath frame is made from it as before. Same height, baseline, scale and palette; the head anchors (the nightcap) are unchanged, and `build_deaths.py`'s tumble, read from the same row, was rebuilt from it. No new pictures. Checked in the browser at 200% in the pond and the mill race, after walking right and left, with and without the nightcap, and in the garden facing left. First-Try Checklist: an idle sheet's side row is a planted stance.
+
 ## Dec 27 2026: Blackmarsh's package budget raised to 35.5 MB
 
 Voice batch 11 (the hints in David's voice and 232 more clips) took `packages/blackmarsh.zip` to 34.5 MB, over `PACK_BUDGET_MB` 30.8. The owner chose a higher budget over a lower voice bitrate: `PACK_BUDGET_MB` is 35.5 in `scripts/make.py` (the measured size + 1, as before, so the package can still only shrink). `make.py pack` passes.
