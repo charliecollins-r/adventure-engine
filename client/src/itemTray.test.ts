@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { blocksExit, boxesOverlap, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
+
+describe('itemTray: where the full-screen item tray goes', () => {
+  it('goes in the bar under the picture of a window taller than 16:9 (the playtester\'s 1016x900)', () => {
+    const p = trayPlacement({ w: 1016, h: 900 }, { w: 1016, h: 571.5 }, 4, 12);
+    expect(p.place).toBe('below');
+    expect(p.place === 'below' && p.height).toBeLessThanOrEqual((900 - 571.5) / 2 - 16);
+  });
+  it('stays inside a 16:9 window', () => {
+    for (const [w, h] of [[1280, 720], [1920, 1080], [1366, 768]]) {
+      expect(trayPlacement({ w, h }, { w, h: (w * 9) / 16 }, 4, 12).place).toBe('inside');
+    }
+  });
+  it('goes in the bar right of the picture on an ultrawide screen', () => {
+    expect(trayPlacement({ w: 2560, h: 1080 }, { w: 1920, h: 1080 }, 6, 13).place).toBe('right');
+  });
+  it('shrinks the icons before giving up on the bar, and gives up when they still do not fit', () => {
+    const big = trayButtonSize(12).h;
+    const fit = trayPlacement({ w: 1016, h: 571.5 + 2 * (big + 4) }, { w: 1016, h: 571.5 }, 4, 12);
+    expect(fit.place).toBe('below');
+    expect(fit.place === 'below' && fit.iconPx).toBeLessThan(48);
+    expect(trayPlacement({ w: 1016, h: 640 }, { w: 1016, h: 571.5 }, 4, 12).place).toBe('inside');
+    expect(trayPlacement({ w: 1016, h: 900 }, { w: 1016, h: 571.5 }, 0, 12).place).toBe('inside');
+  });
+  it('tells a cover from a hairline touch', () => {
+    expect(boxesOverlap({ x0: 0, y0: 0, x1: 10, y1: 10 }, { x0: 8, y0: 0, x1: 20, y1: 10 })).toBe(false);
+    expect(boxesOverlap({ x0: 0, y0: 0, x1: 10, y1: 10 }, { x0: 4, y0: 4, x1: 20, y1: 20 })).toBe(true);
+    expect(coversAny([{ x0: 900, y0: 300, x1: 950, y1: 400 }], [{ x0: 880, y0: 360, x1: 960, y1: 580 }])).toBe(true);
+  });
+  it('moves the tab down the edge to the first clear spot, else clear of the ways out', () => {
+    const tab = { x0: 900, x1: 950, h: 60 };
+    const c = tabCandidates(80, 480, 60, 20);
+    expect(freeTabTop(c, tab, [])).toBe(80);
+    expect(freeTabTop(c, tab, [{ box: { x0: 880, y0: 60, x1: 960, y1: 200 }, exit: false }])).toBe(200);
+    // every spot covers the leaves: at least keep off the way out
+    const leaves = { box: { x0: 880, y0: 0, x1: 960, y1: 540 }, exit: false };
+    expect(freeTabTop(c, tab, [leaves, { box: { x0: 880, y0: 60, x1: 960, y1: 260 }, exit: true }])).toBe(260);
+    // a staircase filling the right of the room is a way out everywhere: the tab may sit on its edge, never block a
+    // narrow way out
+    const stair = { box: { x0: 700, y0: 0, x1: 950, y1: 540 }, exit: true };
+    const door = { box: { x0: 890, y0: 60, x1: 960, y1: 200 }, exit: true };
+    expect(freeTabTop(c, tab, [stair, door])).toBe(200);
+    expect(blocksExit({ x0: 900, y0: 0, x1: 950, y1: 60 }, stair.box)).toBe(false);
+    expect(blocksExit({ x0: 900, y0: 80, x1: 950, y1: 140 }, door.box)).toBe(true);
+  });
+});

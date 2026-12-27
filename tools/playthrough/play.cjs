@@ -66,7 +66,7 @@
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
 const path = require('path');
-const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps } = require('./common.cjs');
+const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover } = require('./common.cjs');
 
 /** Wait until the game has come to rest (common.idle: nothing timed still to run, no line waiting its turn, no
  *  lock_input line, walk, traverse or cinematic), keeping the line being said on screen for the shot. Logs what kept
@@ -434,6 +434,7 @@ async function main(argv) {
   const shot = async (file) => {
     await page.screenshot({ path: path.join(out, 'shots', file) });
     for (const o of await overlaps(page)) { failures += 1; log.push(`> ROUTE ERROR: ${o} in ${file}`); console.log(`overlap in ${file}: ${o}`); }
+    for (const o of (await itemsCover(page)).errors) { failures += 1; log.push(`> ROUTE ERROR: ${o} in ${file}`); console.log(`items cover the room in ${file}: ${o}`); }
   };
   await shot('000-start.png');
 
