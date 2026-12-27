@@ -136,7 +136,7 @@
     "stone_clean"
    ]
   },
-  "wait_for": "sprite:stone_clean",
+  "wait_for": "sprite:ghost",
   "wait_for_ms": 40000
  },
  {
