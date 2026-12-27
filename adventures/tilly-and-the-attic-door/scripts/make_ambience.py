@@ -1,6 +1,6 @@
 """Tilly's attic ambience, audio/attic_rain.mp3: the owner's recorded rain (audio/source/attic_rain_real.mp3, made in
 ElevenLabs Sound Effects from the runbook's rain_bed step) cut to a seamless loop with a 2 s crossfade and mastered to
--20 LUFS. Without that file it falls back to the old synthesised rain (soft rain on the roof, the odd heavier drip, a
+-20 LUFS, then played forwards and backwards (a 36 s round). Without that file it falls back to the old synthesised rain (soft rain on the roof, the odd heavier drip, a
 far-off rumble, a creak of old beams; a seamless 60 s loop).
 Also the chimes, the sad trombone, the door creak and the chest lid. Every file is mastered by
 tools/advkit/audio.py (measure, gain, limiter, measure again), never ffmpeg's one-pass loudnorm (it misses short clips).
@@ -25,7 +25,16 @@ REAL_RAIN = 'audio/source/attic_rain_real.mp3'
 if os.path.exists(REAL_RAIN):
     # a 20 s take of steady rain: cut where the 2 s after the cut sound most like the start, crossfaded (equal power)
     secs, lufs = audio.seamless_loop(REAL_RAIN, 'audio/attic_rain.mp3', bpm=60, beats=18, crossfade=2.0, lufs_target=-20.0)
-    print(f'wrote audio/attic_rain.mp3 (the recorded rain, a {secs:.1f} s loop)', round(lufs, 1), 'LUFS')
+    # Dec 27 2026 (the polish review, audio.py --check: an 18 s bed comes round too often): the loop, then the same loop
+    # backwards (rain reads the same either way; both seams join a sample to itself), so it comes round every 36 s
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        one = os.path.join(tmp, 'one.wav')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/attic_rain.mp3', one], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', one, '-filter_complex',
+                        '[0]asplit[a][b];[b]areverse[r];[a][r]concat=n=2:v=0:a=1', '-b:a', '128k',
+                        'audio/attic_rain.mp3'], check=True)
+    print(f'wrote audio/attic_rain.mp3 (the recorded rain, a {secs:.1f} s loop and the same backwards)', round(lufs, 1), 'LUFS')
 
 # rain bed: band-limited noise, gently swelling (periods divide 60 s, so it loops)
 bed = lp_fft(rng.standard_normal(N), 5200, 180)

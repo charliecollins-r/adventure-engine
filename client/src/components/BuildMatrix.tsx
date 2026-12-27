@@ -13,7 +13,7 @@ const GENRES: Genre[] = [
   // the three kinds we ship first, each naming its game (round 8: opening on a genre with no example oversold)
   { id: 'E', name: 'Escape room', short: 'Escape', line: 'One room, one door, and everything you need is already here.', example: 'Like Tilly and the Attic Door.' },
   { id: 'T', name: 'Stealth infiltration', short: 'Stealth', line: 'Guards on a clock, cameras to plan by, places to hide.', example: 'Like Blackmarsh Supermax.' },
-  { id: 'H', name: 'Survival horror', short: 'Horror', line: 'Light running out, something hunting you, nowhere safe for long.', example: 'Like The Harvest.' },
+  { id: 'H', name: 'Survival horror', short: 'Horror', line: 'Light running out, something hunting you, nowhere safe for long.' },
   { id: 'F', name: 'Fairy-tale quest', short: 'Fairy tale', line: 'A hero crosses a painted kingdom, collects odd things and dies in a dozen inventive ways.' },
   { id: 'S', name: 'Space comedy', short: 'Space', line: 'A hapless hero, a deadpan narrator, and deaths that land as punchlines.' },
   { id: 'P', name: 'Swashbuckling comedy', short: 'Pirates', line: 'Duels of wit, a cursed treasure, and puzzles that run on jokes.' },

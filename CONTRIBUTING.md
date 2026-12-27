@@ -59,13 +59,10 @@ node tools/check-docs.mjs                        # the docs haven't drifted from
 (cd desktop && npm test)                         # the desktop app's Steam, Workshop and store bridges, against stand-ins
 node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json
 node tools/validate-adventure.mjs adventures/tilly-and-the-attic-door/adventure.json
-node tools/validate-adventure.mjs adventures/the-harvest/adventure.json --views act1
 node tools/playthrough/route-check.mjs tilly-and-the-attic-door   # the winning route, replayed in Node
 node tools/playthrough/route-check.mjs blackmarsh
-node tools/playthrough/route-check.mjs the-harvest                # the first floor, to a closing reach step
 python3 adventures/blackmarsh/scripts/make.py check --strict       # the generated JSON hasn't drifted; loudness, floors
 python3 adventures/tilly-and-the-attic-door/scripts/make.py check --strict
-python3 adventures/the-harvest/scripts/make.py check                 # the first floor under --strict, floors, no hand edits
 cd client && npm run build
 ```
 
@@ -96,7 +93,7 @@ cd client && npx vite preview --mode pages --outDir /tmp/site --port 5179
 ## Branches and pull requests
 
 - `main` is the default branch. Keep it green.
-- Work on a short-lived branch (`fix/subtitle-wrap`, `feat/dial-widget`, `harvest/morgue-voices`), then open a pull request into `main`.
+- Work on a short-lived branch (`fix/subtitle-wrap`, `feat/dial-widget`, `halfmoon/lamp-voices`), then open a pull request into `main`.
 - A pull request merges when CI is green and it has been reviewed. Keep it to one logical change; several small commits are fine.
 - Never rewrite `main`'s history.
 

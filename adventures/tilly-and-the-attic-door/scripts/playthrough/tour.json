@@ -844,10 +844,9 @@
     "verb": "hand"
    }
   ],
-  "wait": 1200,
+  "wait": 500,
   "expect": {
    "pose": "tilly_reach_shelf",
-   "line": "I take the magnet",
    "visible": [
     "magnet_on_shelf"
    ],
@@ -864,9 +863,28 @@
     "verb": "hand"
    }
   ],
-  "wait": 3600,
+  "wait": 3000,
   "expect": {
    "pose": "tilly_reach_shelf",
+   "hidden": [
+    "magnet_on_shelf"
+   ],
+   "heroes": 1
+  }
+ },
+ {
+  "name": "27-reach-shelf-said",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toy_shelf",
+    "verb": "hand"
+   }
+  ],
+  "wait": 6500,
+  "expect": {
+   "line": "I take the magnet",
    "hidden": [
     "magnet_on_shelf"
    ],

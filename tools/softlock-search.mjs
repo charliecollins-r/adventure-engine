@@ -4,12 +4,12 @@
  * and reports every reachable state from which the goal can no longer be reached.
  *
  * Usage:
- *   node tools/softlock-search.mjs adventures/the-harvest/adventure.json \
- *     --views act1 --goal "state:airlock_override_panel!=locked"
+ *   node tools/softlock-search.mjs adventures/halfmoon-ledge/adventure.json --goal win
+ *   node tools/softlock-search.mjs adventures/tilly-and-the-attic-door/adventure.json --goal "state:toy_chest!=locked"
  *
  * Options:
  *   --views <prefix>   Only explore views whose id starts with this (default: all)
- *   --exclude <prefix> Leave out views whose id starts with this (e.g. act1_v6: the vent maze)
+ *   --exclude <prefix> Leave out views whose id starts with this (a part of the game proved on its own)
  *   --goal <expr>      win | state:<obj>=<v> | state:<obj>!=<v> | flag:<f>=<v> | item:<id> | view:<prefix>
  *                      (win = any winning game_over effect or matching win_conditions entry: the usual goal)
  *   --max <n>          State cap (default 2,000,000)
@@ -2206,7 +2206,7 @@ async function runMilestones() {
     const flagFacts = info.map((x) => x.facts.filter((f) => f.kind === 'flag'));
     // a shortcut whose state holds more of the other shortcuts' flags comes later (flags only: they mostly only move
     // forward, while items come and go and every shortcut has a view). A guess: say the order with --order when the
-    // shortcuts set up different parts of the game (The Harvest's first floor and its maze).
+    // shortcuts set up different parts of the game.
     const otherFacts = info.map((x) => x.facts.filter((f) => f.kind !== 'flag' && f.kind !== 'view'));
     const share = (sets, a, i) => sets.reduce((sum, fs, j) => sum + (i === j || !fs.length ? 0 : fs.filter((f) => factHolds(f, a.engine)).length / fs.length), 0);
     const progress = info.map((a, i) => share(flagFacts, a, i) + share(otherFacts, a, i) / 1000 + a.facts.length / 1e6);   // then items and states, then size

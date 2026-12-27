@@ -20,6 +20,76 @@ Blackmarsh ships as one of the five built-in adventures. Its music and voices we
 - Credits: `audio/CREDITS.md` (a row for the pass, the made-in-code note down to the hum), `metadata.credits` ("only the lights' hum is made in code"), design.md, `scripts/README.md`, CLAUDE.md.
 
 ---
+## Dec 27 2026: The Harvest is abandoned
+
+The owner: "yeah lets abandon the harvest - hurts a little bit but its just not there...it was a great way to at least build the engine though." It had been paused and off the menu since Dec 20 2026; now it is retired for good. Its folder stays in the repository as a record, and nothing a player, builder or CI sees uses it.
+
+- **What it gave the engine.** In the owner's words, it "was a great way to at least build the engine." Patrols and the game clock, pursuers, meters, cycles, checkpoints, cutscenes and a playable prologue, wearables, `object.line` with `traverse.along`, `view.foreground`, `sprite.glow`, the message styles, the soft-lock search's milestones, cache and hint trail, `advkit.edits` and `advkit.wiring` were all built for it first. Its hand-patched JSON taught the rule every game now follows: one generator on the engine, nothing patched afterwards.
+- **The Build page's gallery** (`tools/make-build-clips.mjs`) reads and films only the five games on the Play page. `--check` fails any tile from another game, with no exemption. Re-sourced tiles, each looked at frame by frame:
+  - Filmed live:
+    - the rope (Follow the Water's gully crossing on her liana line, with `play_pose`'s old foreground tile folded into it);
+    - `move_object` (Blackmarsh's crow flying off the yard wire);
+    - `camera_zoom` (Blackmarsh's treeline, the camera leaning in on the mirror's flash);
+    - wearables (Follow the Water's torch held into the cave mouth);
+    - the cutscene (Halfmoon's `lamp_lit`, the schooner turning away);
+    - the death (Follow the Water's falls);
+    - patrols (the Marguerite's Sully along the stern);
+    - `sprite.glow` (Halfmoon's lit lens and flame);
+    - Pattern 20 (Follow the Water's driftwood fire, two ways to light it).
+  - Stills: the close-up (Tilly's toy chest), a radio voice (Teo on the Marguerite's hose telephone), the journal (the Marguerite's keepsakes).
+  - Diagrams: combinations (Tilly's magnet and yo-yo), meters, cycles (Blackmarsh's camera sweep), checkpoints, music (Halfmoon's `music_variants`).
+  - Example diagrams, since no shipped game uses them: a playable prologue, the rhythm widget, pursuers, CCTV, `meter_transfer`, `clear_checkpoint` and the pursuer effects.
+  - Pattern 29 (point of no return) borrows the cutscene's footage.
+  - Re-read from a shipped game: `set_animation`, `equip_item`, `not_has_item`.
+  - The orphaned clips (`cctv`, `p_29`, `play_pose`, `prologue`) are deleted.
+  - The header's game count is computed from the tiles, so it reads five.
+- **CI** (`.github/workflows/ci.yml`) no longer validates, route-checks or runs `make.py check` on it.
+- **Tests that read its data** now use a shipped game or an inline fixture:
+  - `AdventureEngine.helmet.test.ts` became `AdventureEngine.wornLamp.test.ts`: the Marguerite's lamp on her chest point.
+  - `talkSignal.test.ts` uses Teo's radio lines.
+  - `AdventureEngine.cutscene.test.ts` keeps its inline prologue.
+  - `lobby.test.ts` uses another id.
+- **Docs.**
+  - CLAUDE.md:
+    - its User Preferences entry now says abandoned, with the owner's words;
+    - the engine-purity preference is shortened to the rule it taught;
+    - its long Current State section is a short record;
+    - its rows in the layout and the Adventures table are updated;
+    - its gotchas, key commands and roadmap item are removed.
+  - ADVENTURE_BUILDER.md, TECHNICAL_DEEP_DIVE.md, docs/ADVENTURE_SCHEMA.md, docs/ART_GUIDE.md, CONTRIBUTING.md, tools/README.md, tools/playthrough/README.md, the agent guide and the review skill now give a shipped game's example where they used one of its examples, or mark the mention as history.
+  - The genre map's "Like The Harvest." is gone, and `types.ts`'s showcase comment is updated.
+- **Shipping.** The desktop app, its Windows package and the GitHub Pages staging read `adventures/manifest.json`, which has not listed it since Dec 20 2026, so none of them ship it. On the dev server, from a full checkout, `?play=the-harvest` still opens it.
+
+---
+## Dec 27 2026: Tilly's polish pass toward 9.4: every line voiced, one secret tally, her mouth on her poses
+
+The independent whole-game polish review scored Tilly 9.1 (the other four shipped games are at 9.6); the owner wants it above 9.4 with them. Its list, worked:
+
+- **Every line voiced.** The 28 catch-alls, the item tip and the two win-card parts (the raisin, Biscuit's chair) in Aspyn's voice, one generation per take on the HTTP API (797 credits, `scripts/voice_takes.json`, raw takes in `audio/voice/source/r27/`); every `setting.fallbacks` line is `{text, voice}` (`VOICED_POOL()`). `voice.py --report`: 217 of 217 (137 of 137 different lines). The item tip names no input ("I pick one, then pick something in the room to try it."), so it reads right on a phone; the shared tip code is unchanged.
+- **The strict showcase bar is clean.** The narrator's close said "cocoa" a third time on a card that already says it twice: it is now "And that is how Tilly opened the round door, just in time for the very first cup.", re-recorded by David (50 credits, `scripts/narrator_takes.json`, `docs/voice/narrator_batch.json`). `validate-adventure --showcase --strict` exits 0.
+- **One tally of hidden things.** The six secret giggles were bonus points on one line and the attic secrets another; a parent read two counters. All eight are now `setting.secrets` named by the deed ("Galloped to the moon", "Made Biscuit purr", the teddy's bedtime, Grandpa's back note…), with the giggle sound; no bonus points (`max_bonus`, `bonus_format` gone). The chip counts them during play with a new status-line token, `{secrets}` of `{secrets_total}` (engine `getStatusLine`, a test in `AdventureEngine.secrets.test.ts`, ADVENTURE_SCHEMA → Status line), so no counter flag can drift from a password's start (route-check compared one).
+- **She talks on screen in her poses (Ground Rule 27).** `talk_facing: "camera"`; a mouth painted by code on all 18 tug frames (`scripts/build_pose_talk.py`, in `make.py art` after `build_sprites.py`), used by the tug and the unhook; the armchair's line starts on the seated step (the sit sheet has a mouth) and the climbs are silent by `metadata.lint.pose_mouth.allow`; the shelf reach's line waits for the pose's `then`, so she says it to us after the reach instead of over its last frames.
+- **Staging.** The sparkle nudge waits while Grandpa answers at the door (`asking_grandpa`); the walk-out is one locked beat (`metadata.lint.climax_hold`); her spot for petting Biscuit moved to (690, 690) so she no longer stands on the pouf after.
+- **The rain bed comes round every 36 s**, not 18 (`make_ambience.py`: the recorded loop, then the same loop backwards; rain reads the same either way).
+- **The runbook keeps only what needs the owner**: three pictures (the climb onto the chest, the win chair, a half-open lid). The foley, purr, rain, item tip, catch-alls, silent lines and narrator steps are done and removed; RUNBOOK.md rebuilt.
+- **Tour:** stop 25 is shot at 0.5 s (the reach replays at 2x after stop 04 took the magnet, so at 1.2 s the magnet had gone); stop 26 at 3 s while the pose still shows; a new stop 27 checks her line after the reach.
+- **Checks:** tsc; Vitest (the four failing files are the sparse checkout's missing Harvest and fonts); `make.py check --strict`; the validator `--showcase --strict` exit 0; route-check wins (20 of 20); `play.cjs --mouse` wins (67 steps); tour 28 stops, 0 step errors; `items-cover.cjs` 0 errors; `audio.py --check` 0 off the table; package 11.9 MB of 12. Measured under a machine load of 16-29: `intro.cjs` 34.8 s and 41.4 s on two runs (the scenes' own holds sum to about 25 s; the validator's opening row passes), `footsteps.cjs` 24 and then 17 of 51 off a plant frame (11 before, at lower load; the walk is unchanged): both timing under load, not the data. Not reproduced: the item tray's name sizes and the temporary Test menu (shared player code), the "hide-and-seek" wrap (a browser hyphen break). No soft-lock proof was run: the changes are lines, staging, secrets nothing reads and a flag only the sparkle nudge reads; route-check and the mouse play still win.
+
+---
+## Dec 27 2026: the builder docs made single-shot ready (a cold read's fifteen findings)
+
+The owner wants a dark factory: a fresh agent handed the agent guide (or the Build page's prompt) and a theme should build an adventure whose first human play is "remarkably functional and beautiful like our sample adventures". A fresh agent cold-read the builder docs and wrote a concept doc from them; it found fifteen places where the docs would not get it there. Each was checked against the repository first, then fixed:
+
+- **The scaffold builds the house style.** `tools/new-adventure.mjs --template showcase` now writes a four-room 480x270 pixel-art generator: a narrated three-scene opening (dissolve, dissolve, cut), the hero talking to camera on every line, a warned death staged on the hero (`play_pose` + shake + narrated card), a stateless creature, idle life in every room, three secrets, a password from the route, a win card closed by the narrator, a house-style runbook (anchor room from text with a pixel-size reference, the rest drawn with it attached) and `make.py pictures`, `voices` and `capture N` steps that spend only within `scripts/caps.json` (zero until the concept doc is approved). On its stand-ins it passes `validate-adventure.mjs --showcase` with 0 errors and every checklist row but the hover loop, the soft-lock search (0 soft-locked), route-check (wins) and `check-pixel-art.py`. It no longer writes to `adventures/manifest.json` (the Play page's five are the owner's) unless `--register`; a new adventure plays at `?play=<id>` and ships as a package or a Workshop item.
+- **Voices by the API.** `tools/advkit/voicegen.py` records a takes file through the ElevenLabs text-to-speech API with the environment's key (never the connector, never a key in code), only the takes with no raw file, within a budget, logging each take's billed credits; the measured rate is 0.44 credits a character on Eleven v4. One narrator, David, in every instruction for new games ("Older Joe" kept only as history).
+- **Calibration from real files.** The models' newest polish passes and first-room rounds are saved in `reviews/<id>/polish/` and `reviews/<id>/first-room/` (polish 9.6-9.62, all ready; first room: Follow the Water 9.12 and Blackmarsh 9.18 green, Halfmoon 9.15 and the Marguerite 8.93 red). The guide's claim that the shipped games "got to 9.4+" is gone: it now says no game has held all three bars on one commit yet, with a table and quoted reference moments per band.
+- **The agent guide**: a required-reading list, a builder/maintainer split for shared files, the concept template's missing fields (the hero's look and size, a map, the card, voice candidates from a free library listing, reference picture paths, milestones), cost rows at measured rates (pictures $0.067/$0.039, voices 0.44 a character, music about 15 credits a second) with the approved estimate as the budget, a design-review template for Phase 1, the card as it is now (tagline, tags, cover, credits, secrets; no maker line or made_* fields), and the registration section replaced by local play and packing.
+- **The Build page's agent prompt** has the agent make the pictures, voices and music itself within the approved cap, points at Halfmoon Ledge and Follow the Water as the models and the House Style as the art recipe, and casts from a casting page.
+- CLAUDE.md, ADVENTURE_BUILDER.md, ADVENTURE_SCHEMA.md and `types.ts`'s comments brought in step (the API route and rate, the narrator, the card fields kept only for the record, the four models' latest whole-game scores).
+
+A slip while testing `make.py voices`: a stubbed fetch did not reach the recorder (its default was bound at definition), so two narrator test takes were recorded for real, 84 credits, before the budget guard stopped the third; the takes were thrown away with the test scaffold.
+
+---
 ## Dec 27 2026: five adventures ship; As Big as It Looks, the Millpond and Wren leave the menu
 
 The owner: "lets take out big as it looks and millpond for now. im not a huge fan and want to move towards putting ones into steam workshop (maybe they can be candidates for that eventually but i want them removed from the trailer and the menus). we need all of our built-in ones to absolutely crush expectations ... we can ship FIVE completed adventures and the rest will go into seeding the workshop", and then of Wren: its author will publish it on the Workshop as the first community adventure once the Workshop is live. Done the way The Harvest left the menu on Dec 20 2026: the folders, their tests and their CI checks (validator, route check, `make.py check --strict` and proof) stay so nothing rots, and `?play=<id>` still opens each on the dev server.

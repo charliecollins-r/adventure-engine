@@ -1,13 +1,13 @@
 # Art Guide — Generating, Processing, Sizing, and Placing Adventure Art
 
-> **For:** builders and AI agents making pictures for an adventure. Most of it was learned the slow way on *The Harvest*, then tested on Tilly and Blackmarsh: what made a picture get rejected, and the prompt or script that fixed it.
+> **For:** builders and AI agents making pictures for an adventure. Most of it was learned the slow way on *The Harvest* (our first flagship, retired in Dec 2026 and kept in the repository as a record: its examples below are history, its paths still readable), then tested on Tilly, Blackmarsh and the pixel-art games: what made a picture get rejected, and the prompt or script that fixed it.
 
 The engine renders two kinds of art on top of each other: backgrounds, and sprites and item icons laid over them. **The rule is one sentence: every sprite matches the hero's fidelity, not the background's.** What that means depends on the game's art style, which you pick once per adventure and write at the top of its `design.md`:
 
 | Art style | Backgrounds | Hero, sprites, poses and item icons | Example |
 |-----------|-------------|-------------------------------------|---------|
 | **Pixel-art game (the default)** | Real low-resolution pixel art (`setting.pixel_art`, 480x270 for new games) | The same pixel art on the **same grid** as the rooms ([Pixel-Art Games](#pixel-art-games)), made by [the house style](#the-house-style-follow-the-water) | Follow the Water, Blackmarsh (480x270) |
-| **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | The Harvest |
+| **Sierra painted (VGA sprites on gouache)** | 2D gouache, visible brushstrokes (Sierra *King's Quest V/VI* backdrops) | **VGA pixel art**: hand-placed pixels, limited palette, crisp dark outlines, stepped shading. A smoothly painted prop next to a pixel-art hero looks pasted in | (none on the Play page; the retired Harvest) |
 | **Storybook (painted sprites)** | 2D gouache | **The room's own gouache**: hero, creatures, poses and props painted in the same brushwork, with the approved room attached to every prompt as the style reference (agent guide → 3. Style: Match the Room) | Tilly and the Attic Door |
 
 The single most common rejection in review was a sprite whose fidelity didn't match the hero's: *"too painterly"* next to a pixel-art hero in The Harvest, a pixel-art icon next to Tilly's painted one. **Every new adventure is a pixel-art game in [the house style](#the-house-style-follow-the-water) unless the builder asks for painted art** (owner, Dec 15 2026; the house style Dec 16 2026): its recipe and prompt templates are in [The House Style (Follow the Water)](#the-house-style-follow-the-water). The background templates below are the Sierra-painted ones, for a builder who asks for painted rooms; for a storybook game swap the sprite template's pixel-art clauses for "painted in exactly the same gouache style as the attached room".
@@ -327,7 +327,7 @@ So: `scale = desired_screen_height / frame_height`.
 
 Note: sprite size is in **screen** pixels; positions are in the **960×720 JSON** space. Y positions get multiplied by 0.75, sprite sizes don't.
 
-### Reference: The Harvest, Act 1 (on-screen heights)
+### Reference: on-screen heights in a painted game (the retired Harvest)
 
 | Thing | Screen height | Notes |
 |-------|--------------:|-------|
@@ -410,9 +410,9 @@ Example: `sprites/grappling_line_rigged.png` in The Harvest. A strap drawn as a 
 
 ## Case Study: The Vent Maze (Rooms That Belong Together)
 
-<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The Harvest's earlier vent maze, as painted: the shaft used as the reference, the junction, three generic duct frames, the gas passage, the fan chamber, the collapsed section and the exit passage" /></p>
+<p align="center"><img src="images/vent-maze-rooms.webp" width="900" alt="The retired Harvest's earlier vent maze, as painted: the shaft used as the reference, the junction, three generic duct frames, the gas passage, the fan chamber, the collapsed section and the exit passage" /></p>
 
-These nine paintings were The Harvest's earlier vent maze (13 cells built from them; the shaft, the junction, two of the duct frames, the collapsed section and the exit still appear in the game, beside the generated v6 maze "The Colony"). They came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
+These nine paintings were the retired Harvest's earlier vent maze (13 cells built from them). The method outlived the game: every set of rooms that belong together is made this way. They came out right on the **first Gemini attempt each**, slotted onto existing hotspots with small nudges, and read as one continuous place. Nothing about it was luck. This is the exact recipe. Use it for any set of rooms that must feel like the same building: a maze, a corridor run, the decks of a ship, the floors of a tower.
 
 The prompts that shipped are in `adventures/the-harvest/vent-maze-design.md`, sections "Background Image Prompts" and "Maze Frame Prompts".
 
@@ -447,8 +447,8 @@ No text, no UI elements, no people, no living creatures (the skeletal remains de
 ### Step 4: Review the raw image against the hotspots before installing it
 
 ```bash
-node tools/preview-hotspots.mjs adventures/the-harvest/adventure.json act1_vent_gas_chamber \
-  --image ~/Downloads/gas.webp --out /tmp/gas_preview.png
+node tools/preview-hotspots.mjs adventures/<id>/adventure.json <view> \
+  --image ~/Downloads/new_room.webp --out /tmp/room_preview.png
 ```
 
 The preview draws the image at the game's 960×540 viewport with every hotspot, sprite anchor, and the character's footprint on top. Then refit to the painting. These are the vent-room fixes, all small:
@@ -538,8 +538,8 @@ These two v3 scripts are retired (readable in git history: `git show 650c745:adv
 ### Step 10: Verify like a player
 
 ```bash
-node tools/validate-adventure.mjs adventures/the-harvest/adventure.json --views act1
-node --max-old-space-size=6000 tools/softlock-search.mjs adventures/the-harvest/adventure.json --views act1 --goal "state:airlock_override_panel!=locked"
+node tools/validate-adventure.mjs adventures/<id>/adventure.json
+node --max-old-space-size=6000 tools/softlock-search.mjs adventures/<id>/adventure.json --goal win
 ```
 
 Then walk it in the browser (Playwright recipe in [Verifying In-Game](#verifying-in-game)), covering:
@@ -732,7 +732,7 @@ cover_main(SPEC)        # scripts/build_cover.py: writes the still; --spec print
 
 **The hover loop.** `node tools/cover-video.mjs adventures/<id>` films the same panel live in the running game (dev server on: `cd client && npm run dev`): it opens the view with `?view=<view>&skipIntro&noPatrols` under a fake clock, puts the game in the panel's state (the same visibility, object states and flags as the still; the hero on his spot or out of the picture), hides the HUD and camera moves, screenshots one frame per clock step, then `compose_loop()` cuts each frame like the still, cross-fades the end into the start so it loops without a seam, and writes `covers/cover_live.mp4` (H.264) and `.webm` (VP9), muted (6 s by default; well under 1.5 MB). Set `metadata.cover_video` to both; the card fades the loop in over the still while the pointer is on it.
 
-Every adventure in the menu has a `scripts/build_cover.py` that does this (The Harvest: the Stasis Hold, where the pilot wakes; Tilly: the attic; Blackmarsh: the chow hall; Wren: the den with the dragon; Halfmoon Ledge: the lit tower from its opening; the Millpond: the Moon in the pond with the heron; Follow the Water: the crash). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
+Every adventure in the menu has a `scripts/build_cover.py` that does this (Tilly: the attic; Blackmarsh: the chow hall; Halfmoon Ledge: the lit tower from its opening; Follow the Water: the crash; the Marguerite: Ida swimming off the bow). Point `metadata.cover` at the still and `metadata.cover_video` at the loop.
 
 ## Verifying In-Game
 

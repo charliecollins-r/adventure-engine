@@ -16,7 +16,7 @@
       "style: painterly",
       "feature: poses",
       "theme: no deaths",
-      "style: voiced"
+      "style: fully voiced"
     ],
     "showcase": true,
     "version": "1.0",
@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "184",
-        "label": "lines voiced (of 217)"
+        "n": "217",
+        "label": "lines, every one voiced"
       },
       {
         "n": "2",
@@ -51,8 +51,8 @@
         "label": "songs made for it"
       },
       {
-        "n": "6",
-        "label": "secret giggles to find"
+        "n": "8",
+        "label": "attic secrets to find"
       }
     ],
     "play_time": "10-20 min",
@@ -80,6 +80,13 @@
           "balloons red, yellow, blue, green, left to right"
         ]
       },
+      "pose_mouth": {
+        "allow": [
+          "tilly_climb",
+          "tilly_climb_down"
+        ]
+      },
+      "climax_hold": true,
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
@@ -107,2275 +114,274 @@
     "ambient_audio": "audio/attic_rain.mp3",
     "fallbacks": {
       "hand": [
-        "I give it a wiggle. Nothing happens.",
-        "I poke it. Boop. Nothing.",
-        "Hmm. It doesn't do anything when I touch it."
+        {
+          "text": "I give it a wiggle. Nothing happens.",
+          "voice": "audio/voice/fb_hand_1.mp3"
+        },
+        {
+          "text": "I poke it. Boop. Nothing.",
+          "voice": "audio/voice/fb_hand_2.mp3"
+        },
+        {
+          "text": "Hmm. It doesn't do anything when I touch it.",
+          "voice": "audio/voice/fb_hand_3.mp3"
+        }
       ],
       "talk": [
-        "I ask it for the door's colors. It keeps the secret.",
-        "\"Psst!\" No answer. Wrong listener.",
-        "Grandpa says everything up here has a story. Not this one, I guess."
+        {
+          "text": "I ask it for the door's colors. It keeps the secret.",
+          "voice": "audio/voice/fb_talk_1.mp3"
+        },
+        {
+          "text": "\"Psst!\" No answer. Wrong listener.",
+          "voice": "audio/voice/fb_talk_2.mp3"
+        },
+        {
+          "text": "Grandpa says everything up here has a story. Not this one, I guess.",
+          "voice": "audio/voice/fb_talk_3.mp3"
+        }
       ],
       "move": [
-        "Bonk! Not that way. Grandpa's round door goes down to the cocoa.",
-        "That's not a door. The door is the round one!"
+        {
+          "text": "Bonk! Not that way. Grandpa's round door goes down to the cocoa.",
+          "voice": "audio/voice/fb_move_1.mp3"
+        },
+        {
+          "text": "That's not a door. The door is the round one!",
+          "voice": "audio/voice/fb_move_2.mp3"
+        }
       ],
       "use_item": [
-        "Hmm. That doesn't do anything there.",
-        "Nope! That's not what it's for.",
-        "Those two don't go together."
+        {
+          "text": "Hmm. That doesn't do anything there.",
+          "voice": "audio/voice/fb_use_item_1.mp3"
+        },
+        {
+          "text": "Nope! That's not what it's for.",
+          "voice": "audio/voice/fb_use_item_2.mp3"
+        },
+        {
+          "text": "Those two don't go together.",
+          "voice": "audio/voice/fb_use_item_3.mp3"
+        }
       ],
       "empty": {
         "look": [
-          "Nothing special there. Just attic. And some dust bunnies.",
-          "Nothing there. Just the rain going pitter-patter.",
-          "I look and look. Nope, nothing."
+          {
+            "text": "Nothing special there. Just attic. And some dust bunnies.",
+            "voice": "audio/voice/fb_empty_look_1.mp3"
+          },
+          {
+            "text": "Nothing there. Just the rain going pitter-patter.",
+            "voice": "audio/voice/fb_empty_look_2.mp3"
+          },
+          {
+            "text": "I look and look. Nope, nothing.",
+            "voice": "audio/voice/fb_empty_look_3.mp3"
+          }
         ],
         "hand": [
-          "I wave at nothing. Hi, nothing!",
-          "My hand finds only air.",
-          "Nothing there to grab."
+          {
+            "text": "I wave at nothing. Hi, nothing!",
+            "voice": "audio/voice/fb_empty_hand_1.mp3"
+          },
+          {
+            "text": "My hand finds only air.",
+            "voice": "audio/voice/fb_empty_hand_2.mp3"
+          },
+          {
+            "text": "Nothing there to grab.",
+            "voice": "audio/voice/fb_empty_hand_3.mp3"
+          }
         ],
         "talk": [
-          "\"Hello?\" The attic is quiet. Just the rain.",
-          "\"Anybody there?\" Just me and the raindrops."
+          {
+            "text": "\"Hello?\" The attic is quiet. Just the rain.",
+            "voice": "audio/voice/fb_empty_talk_1.mp3"
+          },
+          {
+            "text": "\"Anybody there?\" Just me and the raindrops.",
+            "voice": "audio/voice/fb_empty_talk_2.mp3"
+          }
         ],
         "use_item": [
-          "There's nothing there to use it on.",
-          "I need to use it ON something!"
+          {
+            "text": "There's nothing there to use it on.",
+            "voice": "audio/voice/fb_empty_use_item_1.mp3"
+          },
+          {
+            "text": "I need to use it ON something!",
+            "voice": "audio/voice/fb_empty_use_item_2.mp3"
+          }
         ]
       },
       "self": {
         "look": [
-          "That's me! Tilly. I have very good pigtails.",
-          "That's me. Freckles and all."
+          {
+            "text": "That's me! Tilly. I have very good pigtails.",
+            "voice": "audio/voice/fb_self_look_1.mp3"
+          },
+          {
+            "text": "That's me. Freckles and all.",
+            "voice": "audio/voice/fb_self_look_2.mp3"
+          }
         ],
         "hand": [
-          "I give myself a big hug.",
-          "I tickle myself. Hee hee!"
+          {
+            "text": "I give myself a big hug.",
+            "voice": "audio/voice/fb_self_hand_1.mp3"
+          },
+          {
+            "text": "I tickle myself. Hee hee!",
+            "voice": "audio/voice/fb_self_hand_2.mp3"
+          }
         ],
         "talk": [
-          "\"Hi, Tilly!\" Hi, me!",
-          "I tell myself a joke. I laugh. It was a good one."
+          {
+            "text": "\"Hi, Tilly!\" Hi, me!",
+            "voice": "audio/voice/fb_self_talk_1.mp3"
+          },
+          {
+            "text": "I tell myself a joke. I laugh. It was a good one.",
+            "voice": "audio/voice/fb_self_talk_2.mp3"
+          }
         ],
         "use_item": [
-          "I don't need that on me. I need it on something!"
+          {
+            "text": "I don't need that on me. I need it on something!",
+            "voice": "audio/voice/fb_self_use_item_1.mp3"
+          }
         ]
       }
     },
     "max_score": 20,
     "score_format": "{score} of {max} stars!",
-    "max_bonus": 6,
     "status_line": [
       {
         "when": [
           {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "flag_is",
+                "flag": "giggle_ride",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "giggle_chair",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "giggle_raisin",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "giggle_pet",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "giggle_soldiers",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "giggle_biscuit_drawing",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "teddy_said_night",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "drawing_turned",
+                "value": "true"
+              }
+            ]
           }
         ],
-        "text": "Secret giggles: 6 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 5 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 4 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 3 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 2 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
-      },
-      {
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "giggle_ride",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_chair",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_raisin",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_pet",
-            "value": "true"
-          },
-          {
-            "type": "flag_not",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          },
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "text": "Secret giggles: 1 of 6"
+        "text": "Attic secrets: {secrets} of {secrets_total}"
       }
     ],
-    "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
     "secrets_label": "Attic secrets",
     "secrets": [
+      {
+        "id": "ride",
+        "title": "Galloped to the moon",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_ride",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
+      {
+        "id": "chair",
+        "title": "Sat in Grandpa's big chair",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_chair",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
+      {
+        "id": "raisin",
+        "title": "Ate a very old raisin",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_raisin",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
+      {
+        "id": "pet",
+        "title": "Made Biscuit purr",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_pet",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
+      {
+        "id": "soldiers",
+        "title": "Put the soldiers at ease",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_soldiers",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
+      {
+        "id": "biscuit_drawing",
+        "title": "Showed Biscuit the balloons",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "giggle_biscuit_drawing",
+            "value": "true"
+          }
+        ],
+        "sound": "audio/sfx/giggle.mp3"
+      },
       {
         "id": "bedtime",
         "title": "Night night, Mr. Buttons",
@@ -2385,7 +391,8 @@
             "flag": "teddy_said_night",
             "value": "true"
           }
-        ]
+        ],
+        "sound": "audio/sfx/giggle.mp3"
       },
       {
         "id": "back_note",
@@ -2396,12 +403,15 @@
             "flag": "drawing_turned",
             "value": "true"
           }
-        ]
+        ],
+        "sound": "audio/sfx/giggle.mp3"
       }
     ],
-    "bonus_none": "Secret giggles: none found. Six are still hiding in the attic.",
     "item_tab_pulse": "every",
-    "item_tip": "Ooh, that went in my Items! I click one, then click something in the room to try it.",
+    "item_tip": {
+      "text": "Ooh, that went in my Items! I pick one, then pick something in the room to try it.",
+      "voice": "audio/voice/item_tip.mp3"
+    },
     "subtitle_scale": 1.2,
     "sprite_grain": 0.3,
     "subtitle_style": "soft",
@@ -3917,6 +1927,7 @@
     "raisin_eaten": "false",
     "drawing_turned": "false",
     "fishing": "false",
+    "asking_grandpa": "false",
     "key_caught": "false",
     "drawing_taken": "false",
     "giggle_ride": "false",
@@ -4147,108 +2158,121 @@
           "when": [],
           "then": [
             {
-              "type": "traverse",
-              "path": [
-                [400, 532],
-                [398, 500],
-                [394, 474],
-                [392, 446]
-              ],
-              "seconds": 1.8,
-              "sprite_set": "walk_away",
-              "fade_out": 0.9,
-              "hide_at_end": true,
-              "then": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/stair_creak.mp3"
-                },
-                {
-                  "type": "add_score",
-                  "id": "home",
-                  "points": 2
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "walking_out",
-              "value": "true"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/sfx/mrrp.mp3"
-            },
-            {
-              "type": "hide_object",
-              "object": "biscuit_loaf"
-            },
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "biscuit_trot_a",
-                  "seconds": 1.375
-                },
-                {
-                  "object": "biscuit_trot_b",
-                  "seconds": 1.375
-                },
-                {
-                  "object": "biscuit_trot_c",
-                  "seconds": 1.55
-                }
-              ],
-              "hide_player": false,
-              "then": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
-                  "image": "closeups/win_cocoa.webp",
-                  "voice": "audio/voice/win_cocoa.mp3",
-                  "voice_parts": true,
-                  "epilogue": [
+                  "effects": [
                     {
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [400, 532],
+                        [398, 500],
+                        [394, 474],
+                        [392, 446]
                       ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                      "seconds": 1.8,
+                      "sprite_set": "walk_away",
+                      "fade_out": 0.9,
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/stair_creak.mp3"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "home",
+                          "points": 2
+                        }
+                      ]
                     },
                     {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "She gets her own chair, right next to mine."
+                      "type": "set_flag",
+                      "flag": "walking_out",
+                      "value": "true"
                     },
                     {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "drawing_turned",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_note.mp3"
+                      "type": "play_sound",
+                      "sound": "audio/sfx/mrrp.mp3"
                     },
                     {
-                      "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
-                      "voice": "audio/voice/win_narr.mp3",
-                      "narrator": true
+                      "type": "hide_object",
+                      "object": "biscuit_loaf"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "biscuit_trot_a",
+                          "seconds": 1.375
+                        },
+                        {
+                          "object": "biscuit_trot_b",
+                          "seconds": 1.375
+                        },
+                        {
+                          "object": "biscuit_trot_c",
+                          "seconds": 1.55
+                        }
+                      ],
+                      "hide_player": false,
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "Hooray, Tilly!",
+                          "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
+                          "image": "closeups/win_cocoa.webp",
+                          "voice": "audio/voice/win_cocoa.mp3",
+                          "voice_parts": true,
+                          "epilogue": [
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "raisin_eaten",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
+                              "voice": "audio/voice/win_raisin.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "raisin_eaten",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "She gets her own chair, right next to mine.",
+                              "voice": "audio/voice/win_chair.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "drawing_turned",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                              "voice": "audio/voice/win_note.mp3"
+                            },
+                            {
+                              "text": "And that is how Tilly opened the round door, just in time for the very first cup.",
+                              "voice": "audio/voice/win_narr.mp3",
+                              "narrator": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -4263,108 +2287,121 @@
           ],
           "then": [
             {
-              "type": "traverse",
-              "path": [
-                [400, 532],
-                [398, 500],
-                [394, 474],
-                [392, 446]
-              ],
-              "seconds": 1.8,
-              "sprite_set": "walk_away",
-              "fade_out": 0.9,
-              "hide_at_end": true,
-              "then": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/stair_creak.mp3"
-                },
-                {
-                  "type": "add_score",
-                  "id": "home",
-                  "points": 2
-                }
-              ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "walking_out",
-              "value": "true"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/sfx/mrrp.mp3"
-            },
-            {
-              "type": "hide_object",
-              "object": "biscuit_loaf"
-            },
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "biscuit_trot_a",
-                  "seconds": 1.375
-                },
-                {
-                  "object": "biscuit_trot_b",
-                  "seconds": 1.375
-                },
-                {
-                  "object": "biscuit_trot_c",
-                  "seconds": 1.55
-                }
-              ],
-              "hide_player": false,
-              "then": [
-                {
-                  "type": "game_over",
-                  "result": "win",
-                  "title": "Hooray, Tilly!",
-                  "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
-                  "image": "closeups/win_cocoa.webp",
-                  "voice": "audio/voice/win_cocoa.mp3",
-                  "voice_parts": true,
-                  "epilogue": [
+                  "effects": [
                     {
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [400, 532],
+                        [398, 500],
+                        [394, 474],
+                        [392, 446]
                       ],
-                      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+                      "seconds": 1.8,
+                      "sprite_set": "walk_away",
+                      "fade_out": 0.9,
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/stair_creak.mp3"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "home",
+                          "points": 2
+                        }
+                      ]
                     },
                     {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "raisin_eaten",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "She gets her own chair, right next to mine."
+                      "type": "set_flag",
+                      "flag": "walking_out",
+                      "value": "true"
                     },
                     {
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "drawing_turned",
-                          "value": "true"
-                        }
-                      ],
-                      "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
-                      "voice": "audio/voice/win_note.mp3"
+                      "type": "play_sound",
+                      "sound": "audio/sfx/mrrp.mp3"
                     },
                     {
-                      "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
-                      "voice": "audio/voice/win_narr.mp3",
-                      "narrator": true
+                      "type": "hide_object",
+                      "object": "biscuit_loaf"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "biscuit_trot_a",
+                          "seconds": 1.375
+                        },
+                        {
+                          "object": "biscuit_trot_b",
+                          "seconds": 1.375
+                        },
+                        {
+                          "object": "biscuit_trot_c",
+                          "seconds": 1.55
+                        }
+                      ],
+                      "hide_player": false,
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "Hooray, Tilly!",
+                          "reason": "Cocoa time! Down the twisty stairs I go, with Biscuit right behind me.",
+                          "image": "closeups/win_cocoa.webp",
+                          "voice": "audio/voice/win_cocoa.mp3",
+                          "voice_parts": true,
+                          "epilogue": [
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "raisin_eaten",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "I check the cookies first. Chocolate chips, not raisins. Phew!",
+                              "voice": "audio/voice/win_raisin.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "raisin_eaten",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "She gets her own chair, right next to mine.",
+                              "voice": "audio/voice/win_chair.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "drawing_turned",
+                                  "value": "true"
+                                }
+                              ],
+                              "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
+                              "voice": "audio/voice/win_note.mp3"
+                            },
+                            {
+                              "text": "And that is how Tilly opened the round door, just in time for the very first cup.",
+                              "voice": "audio/voice/win_narr.mp3",
+                              "narrator": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -4436,6 +2473,11 @@
                       "type": "message",
                       "text": "Grandpa! Is there a clue?",
                       "voice": "audio/voice/b5_round_door_talk.mp3"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "asking_grandpa",
+                      "value": "true"
                     }
                   ]
                 },
@@ -4488,11 +2530,16 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "asking_grandpa",
+                      "value": "false"
                     }
                   ]
                 }
               ],
-              "in_view": true
+              "in_view": false
             }
           ]
         },
@@ -4646,11 +2693,6 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I take the magnet. It tries to grab my hair clip!",
-              "voice": "audio/voice/toy_shelf_1.mp3"
-            },
-            {
               "type": "play_pose",
               "steps": [
                 {
@@ -4672,6 +2714,13 @@
                       "points": 2
                     }
                   ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the magnet. It tries to grab my hair clip!",
+                  "voice": "audio/voice/toy_shelf_1.mp3"
                 }
               ]
             },
@@ -4739,16 +2788,6 @@
                   "type": "set_flag",
                   "flag": "giggle_soldiers",
                   "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "giggle_soldiers",
-                  "points": 1,
-                  "bonus": true
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -4765,11 +2804,6 @@
             }
           ],
           "then": [
-            {
-              "type": "message",
-              "text": "I take the magnet. It tries to grab my hair clip!",
-              "voice": "audio/voice/toy_shelf_1.mp3"
-            },
             {
               "type": "play_pose",
               "steps": [
@@ -4792,6 +2826,13 @@
                       "points": 2
                     }
                   ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the magnet. It tries to grab my hair clip!",
+                  "voice": "audio/voice/toy_shelf_1.mp3"
                 }
               ]
             },
@@ -5009,16 +3050,6 @@
                   "type": "set_flag",
                   "flag": "giggle_ride",
                   "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "giggle_ride",
-                  "points": 1,
-                  "bonus": true
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -5242,16 +3273,6 @@
                           "type": "set_flag",
                           "flag": "giggle_raisin",
                           "value": "true"
-                        },
-                        {
-                          "type": "add_score",
-                          "id": "giggle_raisin",
-                          "points": 1,
-                          "bonus": true
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/sfx/giggle.mp3"
                         }
                       ]
                     }
@@ -5872,16 +3893,6 @@
                           "type": "set_flag",
                           "flag": "giggle_pet",
                           "value": "true"
-                        },
-                        {
-                          "type": "add_score",
-                          "id": "giggle_pet",
-                          "points": 1,
-                          "bonus": true
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/sfx/giggle.mp3"
                         }
                       ]
                     }
@@ -6041,16 +4052,6 @@
                   "type": "set_flag",
                   "flag": "giggle_biscuit_drawing",
                   "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "giggle_biscuit_drawing",
-                  "points": 1,
-                  "bonus": true
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -6069,7 +4070,7 @@
         }
       ],
       "walk_to": {
-        "x": 730,
+        "x": 690,
         "y": 690
       }
     },
@@ -6233,12 +4234,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
-              "voice": "audio/voice/armchair_1.mp3",
-              "lock_input": true
-            },
-            {
               "type": "play_pose",
               "steps": [
                 {
@@ -6247,7 +4242,15 @@
                 },
                 {
                   "object": "tilly_sit",
-                  "seconds": 5.4
+                  "seconds": 6.2,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
+                      "voice": "audio/voice/armchair_1.mp3",
+                      "lock_input": true
+                    }
+                  ]
                 },
                 {
                   "object": "tilly_climb_down",
@@ -6269,16 +4272,6 @@
                   "type": "set_flag",
                   "flag": "giggle_chair",
                   "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "giggle_chair",
-                  "points": 1,
-                  "bonus": true
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/giggle.mp3"
                 }
               ]
             }
@@ -7612,7 +5605,34 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 0.231,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/tilly_tug_mouth.png",
+          "frame_width": 15,
+          "frame_height": 13,
+          "shapes": 4,
+          "columns": 18,
+          "anchor": [
+            [84, 127],
+            [85, 127],
+            [131, 123],
+            [106, 100],
+            [105, 99],
+            [129, 123],
+            [107, 101],
+            [107, 101],
+            [130, 123],
+            [110, 100],
+            [109, 100],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7644,7 +5664,34 @@
         "pass_through": true,
         "flip": true,
         "sequence": [0, 3],
-        "loop": false
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/tilly_tug_mouth.png",
+          "frame_width": 15,
+          "frame_height": 13,
+          "shapes": 4,
+          "columns": 18,
+          "anchor": [
+            [84, 127],
+            [85, 127],
+            [131, 123],
+            [106, 100],
+            [105, 99],
+            [129, 123],
+            [107, 101],
+            [107, 101],
+            [130, 123],
+            [110, 100],
+            [109, 100],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127],
+            [76, 127]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -8274,6 +6321,7 @@
     },
     "walk_speed": 130,
     "lip_sync": "always",
+    "talk_facing": "camera",
     "footsteps": {
       "sounds": [
         "audio/steps/wood_step_1.mp3",
@@ -8498,6 +6546,11 @@
                 {
                   "type": "flag_not",
                   "flag": "walking_out",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "asking_grandpa",
                   "value": "true"
                 }
               ],

@@ -28,24 +28,25 @@ export interface Metadata {
   cover_focus?: number;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
-  /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
+  /** A line on how this adventure was made. Not shown on the card since Dec 20 2026 (no maker line or "how it was made"
+   *  there; the Build page says how the shipped ones were made): kept for the record, and a new adventure leaves it out. */
   made_note?: string;
-  /** Who made it, kept for the record (every card shows the same maker line). */
+  /** Who made it, kept for the record only (not shown on the card since Dec 20 2026; credit people in `credits`). */
   made_by?: string;
-  /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
+  /** Honest numbers about how it was made, kept for the record (not shown on the card since Dec 20 2026), e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
-   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
+  /** Marks one of the Showcase adventures that ship with the engine (Tilly, Blackmarsh). No card shows a badge for it
+   *  (since Dec 17 2026); the card is the same as any other. */
   showcase?: boolean;
   /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
    *  Read only for the adventures that ship in adventures/manifest.json; a package's or Workshop item's is ignored. */
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
-  /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
-   *  the agent brief with this idea filled in. */
+  /** The prompt the adventure's foundation started from. Not on the card since Dec 20 2026; the Build page quotes one shipped
+   *  adventure's as a real starting prompt. A new adventure keeps its builder's ask in design.md instead. */
   made_prompt?: string;
   /** How hard it is, 1 (anyone can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
@@ -323,7 +324,8 @@ export interface Setting {
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the adventure's own time (day, time of
-   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value;
+   *  `{secrets}` and `{secrets_total}` are the setting.secrets found this game and how many there are. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
