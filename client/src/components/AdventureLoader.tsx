@@ -14,7 +14,8 @@ import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
 import { cleanChat, type ChatLine } from '../coop/chat';
 import type { LobbyMode } from '../coop/lobby';
 import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM } from './WorkshopCard';
-import { isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
+import { canBrowse, isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
+import { WorkshopBrowser, WORKSHOP_BROWSER_CSS } from './WorkshopBrowser';
 import type { CardWorkshop } from './AdventureCard';
 import { hasSave, lastFinish } from '../saves';
 import type { Adventure } from '../engine/types';
@@ -963,9 +964,22 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     onUnsubscribe: () => unsubscribe(it),
     onOpenPage: () => { void workshop.open(it.item, 'overlay').then((ok) => { if (!ok) void workshop.open(it.item, 'steam'); }); },
   });
+  // the browse panel (WorkshopBrowser.tsx): our own window onto the Workshop, in an app whose bridge can browse
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const closeBrowse = useCallback(() => { playUiSound('back'); setBrowseOpen(false); }, []);
+  useEffect(() => { if (section !== 'community') setBrowseOpen(false); }, [section]);
+  const browser = canBrowse(workshop.bridge) ? workshop.bridge : null;
+  const openWorkshopPage = () => {
+    void workshop.open(null, 'overlay').then((ok) => {
+      if (ok) showToast('The Workshop is open in the Steam overlay (Shift+Tab). Subscribe to an adventure and it appears here. No overlay? Use "In Steam".');
+      else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
+    });
+  };
+  const openItemPage = (item: string) => { void workshop.open(item, 'overlay').then((ok) => { if (!ok) void workshop.open(item, 'steam').then((ok2) => { if (!ok2) showToast("Steam couldn't open its page. Is Steam running?"); }); }); };
   const browseWorkshop = () => {
     if (!workshop.present) { showToast(WORKSHOP_SOON); return; }
     if (!workshop.ready) { showToast(WORKSHOP_NO_STEAM); return; }
+    if (browser) { setBrowseOpen(true); return; }
     void workshop.open(null, 'overlay').then((ok) => {
       if (ok) showToast('The Workshop is open in the Steam overlay (Shift+Tab). Subscribe to an adventure and it appears here. No overlay? Use "In Steam".');
       else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
@@ -1182,7 +1196,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (notice || codeFor || cursorsOpen) return;   // the under-construction notice, the password screen and Cursors have the keys
+      if (notice || codeFor || cursorsOpen || browseOpen) return;   // the under-construction notice, the password screen, Cursors and the Workshop panel have the keys
       if (creditsOpen) { if (e.key === 'Escape') { e.preventDefault(); closeCredits(); } return; }
       if (promptOpen) { if (e.key === 'Escape') { e.preventDefault(); playUiSound('back'); setPromptOpen(false); } return; }   // the prompt dialog has the keys
       if (splash !== 'gone') { if (splash === 'on' && !e.repeat) { e.preventDefault(); leaveSplash(); } return; }
@@ -1271,7 +1285,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   const fxLow = lowFx();
   return (
     <div style={styles.screen} data-title-screen data-lowfx={fxLow ? '' : undefined} {...uiHandlers}>
-      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS + SUPPORTER_CSS}</style>
+      <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS + WORKSHOP_BROWSER_CSS + SUPPORTER_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
       {pkgError && (
@@ -1380,6 +1394,11 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
             </div>
           )}
         </div>
+      )}
+      {section === 'community' && browseOpen && browser && (
+        <WorkshopBrowser bridge={browser} mine={workshop.items} together={together} onClose={closeBrowse}
+          onPlay={(id) => { setBrowseOpen(false); start(id); }} onSubscribed={workshop.refresh}
+          onOpenSteam={openWorkshopPage} onOpenItem={openItemPage} />
       )}
       {section === 'community' && (lobby.status?.text || toast) && (
         <div data-lobby-toast className="ae-glass ae-toast" role="status" aria-live="polite" data-tone={lobby.status?.text ? lobby.status.tone : 'info'}>

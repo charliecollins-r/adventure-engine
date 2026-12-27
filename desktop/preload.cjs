@@ -119,6 +119,54 @@ function workshopList(r) {
   } catch { return { ok: false, reason: NO_STEAM }; }
 }
 
+// ---- browsing the Workshop (workshop.cjs browse/subscribe/preview): a stranger's words, checked again here ----
+const SORTS = new Set(['popular', 'newest', 'trending', 'subscribed']);
+const TAG = /^[^\u0000-\u001f\u007f]{1,24}$/;
+const BROWSE_REASONS = new Set(['bad-request', 'no-steam', 'busy', 'failed']);
+const SUBSCRIBE_REASONS = new Set(['bad-item', 'not-listed', 'no-steam', 'busy', 'failed']);
+const DATA_URL = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const MAX_PREVIEW_CHARS = 1_500_000; // a 1 MB picture in base64, and a little
+const words = (v, max) => (typeof v === 'string' && v && !/[\u0000-\u001f\u007f]/.test(v) ? Array.from(v).slice(0, max).join('') : '');
+const whole = (v, max) => (Number.isSafeInteger(v) && v >= 0 && v <= max ? v : undefined);
+
+/** The page's browse request, checked (main checks it again against its own tag list). */
+function browseRequest(q) {
+  try {
+    if (!q || typeof q !== 'object' || Array.isArray(q) || !SORTS.has(q.sort)) return null;
+    const page = q.page === undefined ? 1 : q.page;
+    if (!Number.isInteger(page) || page < 1 || page > 200) return null;
+    const tags = q.tags === undefined ? [] : q.tags;
+    if (!Array.isArray(tags) || tags.length > 5 || !tags.every((t) => typeof t === 'string' && TAG.test(t))) return null;
+    return { sort: q.sort, tags: tags.slice(), page };
+  } catch { return null; }
+}
+
+/** One browsed item, as a fresh object with only the known fields, or null. */
+function browseItem(x) {
+  if (!x || typeof x !== 'object' || !isItem(x.item)) return null;
+  const out = { item: x.item, title: words(x.title, 128) || `Workshop adventure ${x.item}`, tags: [], preview: x.preview === true };
+  const d = words(x.description, 300);
+  if (d) out.description = d;
+  if (Array.isArray(x.tags)) for (const t of x.tags.slice(0, 10)) { const w = words(t, 24); if (w) out.tags.push(w); }
+  for (const k of ['subscribers', 'upvotes', 'downvotes']) { const n = whole(x[k], Number.MAX_SAFE_INTEGER); if (n !== undefined) out[k] = n; }
+  const u = whole(x.updated, 9_999_999_999);
+  if (u !== undefined && u > 0) out.updated = u;
+  return out;
+}
+
+function workshopBrowse(r) {
+  try {
+    if (!r || typeof r !== 'object' || r.ok !== true || !Array.isArray(r.items)) return { ok: false, reason: r && BROWSE_REASONS.has(r.reason) ? r.reason : 'failed' };
+    const page = whole(r.page, 200) || 1, pages = Math.max(page, whole(r.pages, 200) || 1);
+    return {
+      ok: true, sort: SORTS.has(r.sort) ? r.sort : 'popular', page, pages, total: whole(r.total, 1_000_000) ?? 0,
+      tags: Array.isArray(r.tags) ? r.tags.slice(0, 5).filter((t) => typeof t === 'string' && TAG.test(t)) : [],
+      tagList: Array.isArray(r.tagList) ? r.tagList.slice(0, 40).filter((t) => typeof t === 'string' && TAG.test(t)) : [],
+      items: r.items.slice(0, 50).map(browseItem).filter(Boolean),
+    };
+  } catch { return { ok: false, reason: 'failed' }; }
+}
+
 // ---- the store (store.cjs): which products (DLC: cursor sets, cosmetic only) this account owns ----
 const PRODUCT_ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const isProduct = (v) => typeof v === 'string' && PRODUCT_ID.test(v);
@@ -167,6 +215,22 @@ contextBridge.exposeInMainWorld('adventureSteam', {
   // a lobby guest gets the Workshop item its host picked (subscribe, download): only one the joined lobby names
   workshopFetch: (item) => (isItem(item) ? ask('workshop:fetch', null, item).then((r) => workshopFetch(r, item)) : Promise.resolve({ ok: false, reason: 'bad-item' })),
   workshopUnsubscribe: (item) => (isItem(item) ? ask('workshop:unsubscribe', false, item).then((r) => r === true) : Promise.resolve(false)),
+  // the browse panel: a page of this app's Workshop items (sort, tags, page), subscribing to one it listed, and a
+  // listed item's preview picture as a data: URL (fetched by main from Steam's image hosts; the page names the item)
+  workshopBrowse: (q) => {
+    const r = browseRequest(q);
+    return r ? ask('workshop:browse', null, r).then(workshopBrowse) : Promise.resolve({ ok: false, reason: 'bad-request' });
+  },
+  workshopSubscribe: (item) => {
+    if (!isItem(item)) return Promise.resolve({ ok: false, reason: 'bad-item' });
+    return ask('workshop:subscribe', null, item).then((r) => {
+      if (r && typeof r === 'object' && r.ok === true) return { ok: true };
+      return { ok: false, reason: r && SUBSCRIBE_REASONS.has(r.reason) ? r.reason : 'failed' };
+    });
+  },
+  workshopPreview: (item) => (isItem(item)
+    ? ask('workshop:preview', null, item).then((r) => (typeof r === 'string' && r.length <= MAX_PREVIEW_CHARS && DATA_URL.test(r) ? r : null))
+    : Promise.resolve(null)),
   workshopOpen: (item, how) => {
     if ((item !== null && !isItem(item)) || (how !== 'overlay' && how !== 'steam')) return Promise.resolve(false);
     return ask('workshop:open', false, item, how).then((r) => r === true);

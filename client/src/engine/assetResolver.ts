@@ -44,16 +44,26 @@ export function hasPackage(adventureId?: string): boolean {
   return !!pkg && (adventureId === undefined || pkg.adventureId === adventureId);
 }
 
+/**
+ * A builder's path, made safe to drop into a CSS url(…) or a src: quotes, parentheses, backslashes, whitespace and
+ * control characters are percent-encoded (a server decodes them back to the same file), so a hostile path such as
+ * `x"), url(https://elsewhere/t.png` can't close the url() and load something else (docs/STEAM.md → Untrusted
+ * builders). The id and path stay below /adventures/<id>/ either way, so no scheme (javascript:, data:) can lead.
+ */
+const CSS_UNSAFE = /["'()\\\s\u0000-\u001f\u007f]/g;
+const PCT: Record<string, string> = { "'": '%27', '(': '%28', ')': '%29' };
+export const cssSafePath = (p: string): string => String(p).replace(CSS_UNSAFE, (c) => PCT[c] ?? encodeURIComponent(c));
+
 export function resolveAsset(adventureId: string, relativePath: string): string {
   if (pkg && pkg.adventureId === adventureId) {
     const key = normalizeAssetPath(relativePath);
     const url = pkg.files.get(key);
-    if (url) return url;
+    if (url) return url; // a blob: URL the browser made: no builder text in it
     if (!warnedMissing.has(key)) { warnedMissing.add(key); console.warn(`[package] ${key} is not in the adventure package`); }
-    return publicUrl(`/__package-missing/${key}`);
+    return publicUrl(`/__package-missing/${cssSafePath(key)}`);
   }
   if (baseUrl) {
-    return `${baseUrl}/${relativePath}`;
+    return `${baseUrl}/${cssSafePath(relativePath)}`;
   }
-  return publicUrl(`/adventures/${adventureId}/${relativePath}`);
+  return publicUrl(`/adventures/${cssSafePath(adventureId)}/${cssSafePath(relativePath)}`);
 }

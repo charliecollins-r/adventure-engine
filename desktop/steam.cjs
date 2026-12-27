@@ -475,7 +475,7 @@ function createSteam({ getWindow, log = () => {}, timeoutMs = LOBBY_TIMEOUT_MS }
 }
 
 module.exports = {
-  createSteam, connectLobbyArg, adventureArg, lobbyId, steamId,
+  createSteam, connectLobbyArg, adventureArg, lobbyId, steamId, APP_ID,
   // the limits, for the tests
   MAX_PLAYERS, MAX_MESSAGE_BYTES, UNRELIABLE_MAX, MAX_PACKETS_PER_TICK, MAX_BYTES_PER_TICK, LOBBY_TIMEOUT_MS,
 };

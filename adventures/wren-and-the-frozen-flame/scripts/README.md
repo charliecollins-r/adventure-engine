@@ -9,6 +9,7 @@ python3 adventures/wren-and-the-frozen-flame/scripts/make.py art     # the art s
 python3 adventures/wren-and-the-frozen-flame/scripts/make.py check   # validator (--showcase), pixel art, floors, the route
 python3 adventures/wren-and-the-frozen-flame/scripts/make.py prove   # soft-lock search to the win
 python3 adventures/wren-and-the-frozen-flame/scripts/make.py cover   # covers/cover.webp
+python3 adventures/wren-and-the-frozen-flame/scripts/make.py steps   # the Warm House's stone footsteps, from a recorded take
 node tools/cover-video.mjs adventures/wren-and-the-frozen-flame      # the card's hover loop (dev server running)
 ```
 
@@ -23,6 +24,7 @@ node tools/cover-video.mjs adventures/wren-and-the-frozen-flame      # the card'
 | `build_floors.py` | `backgrounds/<room>.webp` | `backgrounds/floor_masks/<room>.png` (the floor painted magenta), `scripts/floors.json` (the floors traced from them) |
 | `apply_art.py` | the sidecars, `wren.json`, `states.json`, `idle_life.json`, `floors.json` | `adventure.json`: `setting.pixel_art`, the hero's sets and pace, floors, start spots, lights, hotspots and stand spots, sprites, arrivals, the credits' art line (idempotent) |
 | `build_intro.py` | `backgrounds/source/den_low.png`, `adventure.json` (the den's sprites and start spot) | `backgrounds/intro_den_fire.webp`, `intro_den_cold.webp` (the den at night, graded per game pixel), `sprites/intro_dragons.png`, `intro_wren_shadow.png`, `audio/intro_*.mp3` (stand-ins, `tools/sfx.py`), and in `adventure.json` `setting.intro_scenes` (the narrated opening, design.md → Opening) and the narrator's line on the win card (idempotent; runs after `apply_art.py`) |
+| `make_steps.py` | `audio/steps/source/stone_steps.mp3` (one ElevenLabs sound-generation take of leather boots on bare stone, Dec 27 2026; the same take as Follow the Water's stone steps, prompt `stone_steps` in its `scripts/recorded_sfx.json`) | `audio/steps/stone_step_1..6.mp3` (the Warm House's `walk_area.footsteps`): cut at the heel strikes by `tools/sfx.py` `recorded_steps`, mastered to -24 LUFS and re-levelled (`advkit.audio.relevel`); the wood steps came with the package |
 | `build_cover.py` | `adventure.json`, the Warm House | `covers/cover.webp` |
 | `layout.py` | — | the edit masks' polygons, the fixes, and which raw picture each room is read from (shared numbers) |
 

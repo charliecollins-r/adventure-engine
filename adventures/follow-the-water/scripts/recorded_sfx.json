@@ -317,6 +317,13 @@
       "seconds": 30,
       "prompt": "Dense Central American tropical rainforest ambience in the daytime: insects and cicadas, tropical birds calling at a distance, a soft breeze in the canopy, now and then a far-off howler monkey, steady and even, no music, no people",
       "note": "no `out`: laid after ambient_jungle's take into one bed over 40 s (the panel heard the 22 s loop repeat in the busiest rooms)"
+    },
+    {
+      "name": "stone_steps",
+      "seconds": 7,
+      "influence": 0.7,
+      "prompt": "Footsteps only: one person in leather boots walking slowly at an unhurried, even pace across bare stone paving and solid rock, eight clear separate footsteps with a short pause between each, a firm heel strike and a faint scuff of grit on each step, close up, recorded dry with only a little natural room reflection, no music, no voice, no ambience, no other sounds",
+      "use": "no `out`: make_steps.py cuts it into audio/steps/stone_step_1..6 (sfx.recorded_steps) for the ruin, the cave, the falls' ledge and the Old Steps; Wren's warm house uses the same six (its make.py steps)"
     }
   ]
 }
