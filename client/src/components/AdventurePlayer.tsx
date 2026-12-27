@@ -4345,9 +4345,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             })}
             {!fullscreen && <div style={styles.dismissHint}>click to dismiss</div>}
           </div>);
-          // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style)
+          // message.portrait: the speaker's talking head, framed beside the subtitle (Sierra style). The words hug the
+          // picture's edge: level with the face's foot at the bottom, with its top at the top, as subtitleBand's
+          // portraitBandBoxes places them (a top line drawn at the face's foot hung over the Marguerite's hero and the
+          // Corbetts' launch, which the edge test had seen clear: polish round 9)
           return portrait ? (
-            <div data-line-portrait data-portrait-side={portraitAt?.side ?? portrait.side ?? 'left'} style={{ display: 'flex', alignItems: 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: (portraitAt?.side ?? portrait.side) === 'right' ? 'row-reverse' : 'row' }}>
+            <div data-line-portrait data-portrait-side={portraitAt?.side ?? portrait.side ?? 'left'} style={{ display: 'flex', alignItems: fullscreen && linesTop ? 'flex-start' : 'flex-end', gap: fullscreen ? Math.round(fsLine * 0.6) : 10, width: '100%', flexDirection: (portraitAt?.side ?? portrait.side) === 'right' ? 'row-reverse' : 'row' }}>
               <PortraitFrame portrait={portrait} adventureId={adventure.metadata.id} height={Math.round((fullscreen ? 540 * stageScale : 540) * 0.3)} maxHeight={fullscreen ? portraitMaxPx : undefined} pixelArt={!!adventure.setting.pixel_art} />
               {band}
             </div>
