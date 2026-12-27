@@ -8,7 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 26 2026: Follow the Water's opening lands without the ticking engine or the birds
+## Dec 27 2026: Recorded stone footsteps for Follow the Water and Wren
+
+The owner: "please rerecord a stone-stepping sound for like the cave scene and stuff or wherever else you used it. needs to be more real sounding." The stone steps were made in code (`tools/sfx.py` `footstep('stone')`: a synthetic thud, 0.30 s, most of its energy under 200 Hz) in Follow the Water (the ruin's plaza and stair, the cave mouth, the falls' ledge, the Old Steps) and Wren (the Warm House's flagstones).
+
+- **One ElevenLabs sound-generation take**, 7 s, 77 credits, through the API with the environment's key (`stone_steps` in Follow the Water's `scripts/recorded_sfx.json`, no `out`; raw take `audio/source/sfx/stone_steps.mp3`, logged in `credits.log`): "Footsteps only: one person in leather boots walking slowly at an unhurried, even pace across bare stone paving and solid rock, eight clear separate footsteps with a short pause between each, a firm heel strike and a faint scuff of grit on each step, close up, recorded dry with only a little natural room reflection, no music, no voice, no ambience, no other sounds". First try usable: eleven clean heel-toe steps about 0.57 s apart, nothing else in it.
+- **Cut into six steps** at the heel strikes by `sfx.recorded_steps` (the six with the most even peaks), 0.44 s each with a 20 ms lead-in and a fade, mastered to -24 LUFS and re-levelled (`advkit.audio.relevel`: -23.9 to -24.8). Measured against the old set: the energy moved from a sub-200 Hz boom (-1.6 dB of the total under 200 Hz) to a real heel knock in 200 Hz-2 kHz (-0.5 to -0.9 dB there, -7 to -10 under 200), with a natural tail (-40 dB at 220-390 ms, was a clean 125 ms decay).
+- **Follow the Water**: `make_steps.py` cuts the stone set from the take when it exists (made last, so the leaf, gravel and sand clips are byte for byte as before), `sfx.footstep('stone')` only as the fallback. The card's credits (`build_adventure.py`) and `audio/CREDITS.md` say so.
+- **Wren**: the same take copied to `audio/steps/source/stone_steps.mp3` and cut by a new `scripts/make_steps.py` (`make.py steps`), byte-identical to Follow the Water's six; a new `audio/CREDITS.md`, and the card's credits line (`apply_art.py`) names the recorded steps.
+- Same file names, so `walk_area.footsteps` is unchanged.
+
+ without the ticking engine or the birds
 
 The owner heard a loud, isolated sound of about 3 s as the opening came into the crash room, and a screech at the crash: "keep it light like we had it before". The first was `audio/intro_tick.mp3` (the cooling engine ticking and pinging, a recorded take played as the last scene, the crash room, came up); the second `audio/intro_birds.mp3` (a flock flushed out of the canopy, wings and alarm calls, 0.2 s after the thunk). Both are gone from `build_adventure.py`, `make_intro_audio.py` and `recorded_sfx.json`, their files and raw takes deleted. The crash shot keeps only its light putt-putt engine and the soft cartoon thunk, and the crash room comes up on the jungle bed alone.
 

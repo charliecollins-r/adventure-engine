@@ -3472,7 +3472,8 @@ adventure = {
                     "Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area "
                     "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
                     "direction a person chose; every room bed, the opening's sounds, the chimes and the other effects "
-                    "made with ElevenLabs sound generation; only the footsteps on gravel, sand and stone made by code "
+                    "made with ElevenLabs sound generation, the footsteps on leaf litter and stone cut from its takes; "
+                    "only the footsteps on gravel and sand made by code "
                     "(tools/sfx.py); full list in audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),

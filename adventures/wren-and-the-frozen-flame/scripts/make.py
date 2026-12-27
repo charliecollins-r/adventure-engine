@@ -5,6 +5,7 @@
     python3 adventures/wren-and-the-frozen-flame/scripts/make.py check   # validator (showcase bar), pixel art, floors, route
     python3 adventures/wren-and-the-frozen-flame/scripts/make.py prove   # the soft-lock search to the win
     python3 adventures/wren-and-the-frozen-flame/scripts/make.py cover   # covers/cover.webp (the hover loop: tools/cover-video.mjs)
+    python3 adventures/wren-and-the-frozen-flame/scripts/make.py steps   # the Warm House's stone footsteps, from a recorded take
 """
 import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +44,11 @@ def cover():
     run(sys.executable, os.path.join(HERE, 'build_cover.py'))
 
 
-STEPS = {'art': art, 'check': check, 'prove': prove, 'cover': cover}
+def steps():
+    run(sys.executable, os.path.join(HERE, 'make_steps.py'))
+
+
+STEPS = {'art': art, 'check': check, 'prove': prove, 'cover': cover, 'steps': steps}
 if __name__ == '__main__':
     for step in sys.argv[1:] or ['art', 'check', 'prove']:
         STEPS[step]()
