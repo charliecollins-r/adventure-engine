@@ -28,6 +28,14 @@ export function hoverable(engine: AdventureEngine, o: AdventureObject): boolean 
   return o.size.width * o.size.height <= 960 * 720 * 0.5;
 }
 
+/** Is this way out also a thing in the room, one you talk at or use an item on (a cell door, a gate, a valve), not a
+ *  bare way through (a path, a "Back to the crash")? With setting.exit_hints such a thing keeps its own name beside
+ *  the cursor as well as the hint naming where it leads (Blackmarsh's first-room panel: the Cell Door showed only
+ *  "→ Yard Cage" in the corner, unlike every other hotspot). A bare way out shows only the hint, as before. */
+export function exitIsThing(o: Pick<AdventureObject, 'interactions'> | null | undefined): boolean {
+  return !!o && (o.interactions ?? []).some((i) => i.verb === 'talk' || i.verb === 'use_item');
+}
+
 /** The name to show beside the cursor over `objectId`, or null: only for a thing that is shown now (never a hidden or
  *  not-yet-visible one) and is `hoverable`. The name is the object's own `name`, as its lines already call it. */
 export function hoverName(engine: AdventureEngine, objectId: string | null | undefined): string | null {

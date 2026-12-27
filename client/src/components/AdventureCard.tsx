@@ -206,7 +206,8 @@ function Stars({ rating, size = 12 }: { rating: number; size?: number }) {
 }
 
 // No Showcase badge (owner, Dec 17 2026: "they're all basically showcases"); only a shipped adventure the owner
-// highlights carries one (metadata.highlight: Wren, the first one built outside the project)
+// highlights carries one (metadata.highlight; none of the five shipped adventures has one since Dec 27 2026: Wren, which
+// had "First community adventure", is off the menu until its author publishes it on the Workshop)
 function Badge({ highlight }: { showcase?: boolean; highlight?: string }) {
   const text = highlight?.trim().slice(0, 32);
   return text ? <span data-card-badge data-card-highlight style={s.badge} title={text}>★ {text}</span> : null;

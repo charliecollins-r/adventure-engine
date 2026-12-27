@@ -11649,6 +11649,116 @@
           "prompt": "[quiet, friendly] Who had this cell before me?"
         }
       ]
+    },
+    "b13_cup_1": {
+      "text": "A styrofoam cup won't do that job. It barely does the cup job.",
+      "file": "audio/voice/b13_cup_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_01",
+          "prompt": "[low, tired, dry] A styrofoam cup won't do that job. It barely does the cup job."
+        }
+      ]
+    },
+    "b13_cup_2": {
+      "text": "The cup holds water. That's the one trick it knows.",
+      "file": "audio/voice/b13_cup_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_02",
+          "prompt": "[low, tired, dry] The cup holds water. That's the one trick it knows."
+        }
+      ]
+    },
+    "b13_spork_1": {
+      "text": "A plastic spork against that? The spork loses. The spork always loses.",
+      "file": "audio/voice/b13_spork_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_03",
+          "prompt": "[low, tired, dry] A plastic spork against that? The spork loses. The spork always loses."
+        }
+      ]
+    },
+    "b13_spork_2": {
+      "text": "Half spoon, half fork, and no use here at all.",
+      "file": "audio/voice/b13_spork_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_04",
+          "prompt": "[low, tired, dry] Half spoon, half fork, and no use here at all."
+        }
+      ]
+    },
+    "b13_foil_1": {
+      "text": "A square of foil won't fix that. Foil's for something with wires in it.",
+      "file": "audio/voice/b13_foil_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_05",
+          "prompt": "[low, tired, dry] A square of foil won't fix that. Foil's for something with wires in it."
+        }
+      ]
+    },
+    "b13_foil_2": {
+      "text": "Shiny, thin, and useless here. Like most things that shine.",
+      "file": "audio/voice/b13_foil_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_06",
+          "prompt": "[low, tired, dry] Shiny, thin, and useless here. Like most things that shine."
+        }
+      ]
+    },
+    "b13_pawn_1": {
+      "text": "I'm not wasting the pawn on that. It's a weight, not a key.",
+      "file": "audio/voice/b13_pawn_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_07",
+          "prompt": "[low, tired, dry] I'm not wasting the pawn on that. It's a weight, not a key."
+        }
+      ]
+    },
+    "b13_pawn_2": {
+      "text": "Dried bread won't move that. It'd sink a line, though.",
+      "file": "audio/voice/b13_pawn_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_08",
+          "prompt": "[low, tired, dry] Dried bread won't move that. It'd sink a line, though."
+        }
+      ]
+    },
+    "b13_window_1": {
+      "text": "Nobody on the tier shops through a window this size.",
+      "file": "audio/voice/b13_window_1.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_09",
+          "prompt": "[low, tired, dry] Nobody on the tier shops through a window this size."
+        }
+      ]
+    },
+    "b13_window_2": {
+      "text": "The glass doesn't want it. Wired glass never wants anything.",
+      "file": "audio/voice/b13_window_2.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b13_gus_10",
+          "prompt": "[low, tired, dry] The glass doesn't want it. Wired glass never wants anything."
+        }
+      ]
     }
   }
 }

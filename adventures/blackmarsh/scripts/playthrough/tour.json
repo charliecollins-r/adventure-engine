@@ -3844,5 +3844,171 @@
   "expect": {
    "line": "Two knocks come back"
   }
+ },
+ {
+  "name": "frc-tray-taken-at-yard-call",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "say",
+    "value": "none"
+   }
+  ],
+  "advance": 71,
+  "capture": "on_expect",
+  "wait": 15000,
+  "expect": {
+   "hero_sheet": "take"
+  }
+ },
+ {
+  "name": "frc-tray-keep-em",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "say",
+    "value": "none"
+   }
+  ],
+  "advance": 71,
+  "capture": "on_expect",
+  "wait": 20000,
+  "expect": {
+   "line": "Keep 'em",
+   "hidden": [
+    "tray"
+   ]
+  }
+ },
+ {
+  "name": "frc-extended-stay-kroll-at-slot",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "kroll_jab_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cell_door",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "All of it"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 2500,
+  "expect": {
+   "visible": [
+    "kroll_slot"
+   ]
+  }
+ },
+ {
+  "name": "frc-extended-stay-torch",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "kroll_jab_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cell_door",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "All of it"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 5000,
+  "expect": {
+   "visible": [
+    "torch_spot"
+   ],
+   "hidden": [
+    "kroll_slot"
+   ]
+  }
+ },
+ {
+  "name": "frc-phone-shoes-portrait",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "shoes_face",
+    "verb": "talk"
+   }
+  ],
+  "clicks": true,
+  "wait_for": "dialogue",
+  "wait_for_ms": 20000,
+  "wait": 800,
+  "viewport": "844x390",
+  "expect": {
+   "in_view": [
+    "[data-portrait]",
+    "[data-choice-leave]"
+   ]
+  }
  }
 ]

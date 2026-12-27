@@ -152,9 +152,12 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
         # shown (round 21): Kroll's face back at the glass, the door bangs open, the cuffs, then the card
         CH("Tell him what you really think of him. All of it.", [CAUGHT(DIE("Extended Stay",
             "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some opinions keep better unsaid."),
-            # his torch through the glass finds Gus before the door (the independent panel's round 24: no one was
-            # seen before the cuffs)
-            STEP_(1.4, SHOW("kroll_face"), *torch_walks(KROLL_GLARE, 1.0), sound="kroll_round"),
+            # Kroll seen before the cuffs (the independent panel's round 24): his face at the night door's food slot,
+            # the camera pushed in on it, as Ring of Steel and Count Off show him (the first-room confirmation panel:
+            # the window's night sliver read as an empty window, the torch pool held by nobody), then his torch from
+            # the door finds Gus
+            STEP_(1.4, HIDE("kroll_face"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, SLOT_ZOOM, 0.6), sound="slot_clank"),
+            STEP_(1.2, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(KROLL_GLARE, 1.0), sound="kroll_round"),
             STEP_(1.0, CUE("shake"), sound="door_bang"),
             STEP_(1.6, sound="cuffs", set_="surrender"), facing="right")], [F("kroll_jab_warned")]),
     ]), [NIGHT]),

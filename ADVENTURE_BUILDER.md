@@ -387,7 +387,7 @@ Create `adventures/my-first-escape/adventure.json`:
 
 **Check it.** Run `node tools/validate-adventure.mjs adventures/my-first-escape/adventure.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs adventures/my-first-escape/adventure.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
 
-**Where to go next.** The nine shipped adventures (`adventures/manifest.json`) are the worked examples for everything after this, and each one is built by scripts you can read. Five to start with:
+**Where to go next.** The adventures in `adventures/` (the five that ship are in `adventures/manifest.json`) are the worked examples for everything after this, and each one is built by scripts you can read. Five to start with:
 
 | Adventure | What to learn from it | Start with |
 |---|---|---|

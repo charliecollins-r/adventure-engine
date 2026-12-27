@@ -45,8 +45,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "852",
-        "label": "of 853 different lines voiced (2,107 of 2,115 counting repeats)"
+        "n": "854",
+        "label": "of 855 different lines voiced (2,118 of 2,126 counting repeats)"
       },
       {
         "n": "11",
@@ -10103,17 +10103,17 @@
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 0.1
+            "pause": 0.05
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
             "voice": "audio/voice/intro_narr_02.mp3",
-            "pause": 0.1
+            "pause": 0.05
           },
           {
             "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
             "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 0.1
+            "pause": 0.05
           }
         ],
         "hold": 9.2,
@@ -10182,7 +10182,7 @@
           {
             "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.6
+            "pause": 0.25
           }
         ],
         "hold": 1.2,
@@ -10388,7 +10388,7 @@
           {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
             "voice": "audio/voice/intro_narr_05.mp3",
-            "pause": 0.05
+            "pause": 0
           }
         ],
         "camera": {
@@ -10405,7 +10405,7 @@
           "seconds": 3.0
         },
         "fade_in": 0.1,
-        "tail": 0.15,
+        "tail": 0.1,
         "transition": "cut"
       }
     ]
@@ -15087,7 +15087,17 @@
           ]
         }
       ],
-      "icon_file": "items/styrofoam_cup.png"
+      "icon_file": "items/styrofoam_cup.png",
+      "fallback": [
+        {
+          "text": "A styrofoam cup won't do that job. It barely does the cup job.",
+          "voice": "audio/voice/b13_cup_1.mp3"
+        },
+        {
+          "text": "The cup holds water. That's the one trick it knows.",
+          "voice": "audio/voice/b13_cup_2.mp3"
+        }
+      ]
     },
     {
       "id": "butter_foil",
@@ -15107,7 +15117,17 @@
           ]
         }
       ],
-      "icon_file": "items/butter_foil.png"
+      "icon_file": "items/butter_foil.png",
+      "fallback": [
+        {
+          "text": "A square of foil won't fix that. Foil's for something with wires in it.",
+          "voice": "audio/voice/b13_foil_1.mp3"
+        },
+        {
+          "text": "Shiny, thin, and useless here. Like most things that shine.",
+          "voice": "audio/voice/b13_foil_2.mp3"
+        }
+      ]
     },
     {
       "id": "spork",
@@ -15127,7 +15147,17 @@
           ]
         }
       ],
-      "icon_file": "items/spork.png"
+      "icon_file": "items/spork.png",
+      "fallback": [
+        {
+          "text": "A plastic spork against that? The spork loses. The spork always loses.",
+          "voice": "audio/voice/b13_spork_1.mp3"
+        },
+        {
+          "text": "Half spoon, half fork, and no use here at all.",
+          "voice": "audio/voice/b13_spork_2.mp3"
+        }
+      ]
     },
     {
       "id": "bent_spork",
@@ -15187,7 +15217,17 @@
           ]
         }
       ],
-      "icon_file": "items/bread_pawn.png"
+      "icon_file": "items/bread_pawn.png",
+      "fallback": [
+        {
+          "text": "I'm not wasting the pawn on that. It's a weight, not a key.",
+          "voice": "audio/voice/b13_pawn_1.mp3"
+        },
+        {
+          "text": "Dried bread won't move that. It'd sink a line, though.",
+          "voice": "audio/voice/b13_pawn_2.mp3"
+        }
+      ]
     },
     {
       "id": "fishing_line",
@@ -24842,11 +24882,38 @@
                         {
                           "sprite_set": "idle",
                           "seconds": 1.4,
+                          "sound": "slot_clank",
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "kroll_face"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "kroll_slot"
+                            },
+                            {
+                              "type": "camera_zoom",
+                              "focus": [830, 385],
+                              "zoom": 3,
+                              "seconds": 0.6
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
                           "sound": "kroll_round",
                           "effects": [
                             {
-                              "type": "show_object",
-                              "object": "kroll_face"
+                              "type": "camera_zoom",
+                              "focus": [480, 360],
+                              "zoom": 1,
+                              "seconds": 0.6
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "kroll_slot"
                             },
                             {
                               "type": "move_object",
@@ -27569,6 +27636,14 @@
           {
             "text": "I hold it up to the wired glass. Out on the tier, nobody's buying.",
             "voice": "audio/voice/b11_gus_85.mp3"
+          },
+          {
+            "text": "Nobody on the tier shops through a window this size.",
+            "voice": "audio/voice/b13_window_1.mp3"
+          },
+          {
+            "text": "The glass doesn't want it. Wired glass never wants anything.",
+            "voice": "audio/voice/b13_window_2.mp3"
           }
         ]
       }
@@ -85443,36 +85518,39 @@
               "type": "object_state",
               "object": "tray",
               "state": "full"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tray_kept",
+              "value": "true"
             }
           ],
           "then": [
             {
-              "type": "set_state",
-              "object": "tray",
-              "state": "eaten"
-            },
-            {
-              "type": "hide_object",
-              "object": "tray"
+              "type": "message",
+              "text": "Shoes slides the cup and spork back through the slot.",
+              "voice": "audio/voice/b4_slot_back.mp3"
             },
             {
               "type": "play_sound",
               "sound": "slot_clank"
             },
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "tray_kept",
-                  "value": "true"
-                }
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [742, 617]
               ],
+              "sprite_set": "walk",
+              "facing": "right",
               "then": [
                 {
-                  "type": "sequence",
-                  "beats": [
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
                     {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
                       "effects": [
                         {
                           "type": "add_item",
@@ -85492,56 +85570,131 @@
                           "value": "true"
                         },
                         {
-                          "type": "message",
-                          "text": "Shoes slides the cup and spork back through the slot.",
-                          "voice": "audio/voice/b4_slot_back.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
+                          "type": "set_state",
+                          "object": "tray",
+                          "state": "eaten"
+                        },
                         {
-                          "type": "message",
-                          "text": "\"Keep 'em, D-14. I order sporks by the thousand.\"",
-                          "speaker": "Shoes",
-                          "voice": "audio/voice/b4_shoes_sporks.mp3"
+                          "type": "hide_object",
+                          "object": "tray"
                         }
-                      ]
+                      ],
+                      "at_frame": 1
                     }
                   ],
-                  "in_view": true
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Keep 'em, D-14. I order sporks by the thousand.\"",
+                              "speaker": "Shoes",
+                              "voice": "audio/voice/b4_shoes_sporks.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.3,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "dunleavy_face"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "kroll_round"
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",
+                              "speaker": "Dunleavy",
+                              "voice": "audio/voice/c_yard_call_1.mp3"
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 5,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "dunleavy_face"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "hide_object",
-          "object": "shoes_face"
-        },
-        {
-          "type": "show_object",
-          "object": "dunleavy_face"
-        },
-        {
-          "type": "play_sound",
-          "sound": "kroll_round"
-        },
-        {
-          "type": "message",
-          "text": "\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",
-          "speaker": "Dunleavy",
-          "voice": "audio/voice/c_yard_call_1.mp3"
-        },
-        {
-          "type": "delay_then",
-          "seconds": 5,
-          "effects": [
+          ],
+          "else": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "object_state",
+                  "object": "tray",
+                  "state": "full"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_state",
+                  "object": "tray",
+                  "state": "eaten"
+                },
+                {
+                  "type": "hide_object",
+                  "object": "tray"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "slot_clank"
+                }
+              ]
+            },
             {
               "type": "hide_object",
+              "object": "shoes_face"
+            },
+            {
+              "type": "show_object",
               "object": "dunleavy_face"
+            },
+            {
+              "type": "play_sound",
+              "sound": "kroll_round"
+            },
+            {
+              "type": "message",
+              "text": "\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",
+              "speaker": "Dunleavy",
+              "voice": "audio/voice/c_yard_call_1.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 5,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "dunleavy_face"
+                }
+              ]
             }
           ]
         }
