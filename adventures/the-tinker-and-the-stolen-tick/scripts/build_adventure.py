@@ -156,7 +156,7 @@ adventure = {
                           'vanish': {'tick': 'gone into the jar, which Jory holds up lit on the next step'}, 'pop_in': {'glint_near': 'lands there at the end of glint_key flying in', 'witch_count': 'swaps with witch_peer on the same spot', 'tick': 'ends the run of tick_run on the same spot'},
                           'deed_before_pose': ['witch_hold', 'bell_jar'], 'reactions': {'fireplace': 'the fire is always burning (sprite fire)'}, 'item_promise': {'allow': ['parlour_out']},
                           'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
-                          'accept': {'stand-spot': {'count': 27, 'why': 'where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)'}, 'deed-before-its-pose': {'count': 2, 'why': 'a swap of the witch and of the jar on the pose\'s own first frame'}, 'sprite-not-lit-like-its-room': {'count': 7, 'why': 'a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms'}},
+                          'accept': {'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'}, 'stand-spot': {'count': 27, 'why': 'where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)'}, 'deed-before-its-pose': {'count': 2, 'why': 'a swap of the witch and of the jar on the pose\'s own first frame'}, 'sprite-not-lit-like-its-room': {'count': 7, 'why': 'a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms'}},
                           'traverse_floor': ['beam', 'brambles', 'span', 'door', 'cross_east', 'to_church', 'to_tower', 'to_cross', 'church_out', 'tower_out', 'cross_west', 'bridge_west', 'garden_west', 'parlour_out', 'hatch', 'ladder']},
                  **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}), **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.mp4') else {})},
     'setting': setting, 'views': views, 'items': items, 'combinations': combos, 'objects': objects, 'character': character,
@@ -181,6 +181,10 @@ if __name__ == '__main__':
         LOOSE = {'ball', 'low_ball', 'goose', 'goose_free', 'ribbon', 'jar_stall', 'grisle', 'grisle_sulk'}
         need = lambda e: e['type'] != 'add_score' and not (e['type'] == 'set_flag' and e['flag'] not in TURNS) and e.get('item') not in LOOSE and e.get('object') not in LOOSE - {'grisle', 'grisle_sulk'}
         adventure['setting']['dev_skip'] = [{'label': f"Skip: {pw['title']}", 'effects': [e for e in pw['effects'] if need(e)]} for pw in adventure['setting']['passwords']]
+        # the witch can be sent counting with the loft and the churchyard still to do: that milestone asks for nothing else
+        first, second = adventure['setting']['dev_skip'][:2]
+        LURED = ('seeds_down', 'witch_counting', 'door_open', 'seeds_spilled', 'witch_count')
+        second['effects'] = [e for e in first['effects'] if e['type'] != 'set_view'] + [e for e in second['effects'] if (e.get('flag') or e.get('object')) in LURED or e['type'] == 'set_view']
     check_score(adventure); check_views(adventure)
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice')))
     write_json(adventure, OUT)

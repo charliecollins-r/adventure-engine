@@ -69,6 +69,10 @@
         "garden|green": "only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%"
       },
       "accept": {
+        "read-out-foley": {
+          "count": 1,
+          "why": "Honoria allows one pat, once: a joke about her, not the honk"
+        },
         "stand-spot": {
           "count": 27,
           "why": "where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)"
@@ -1880,7 +1884,8 @@
     "talk_range": 180,
     "pose_replay_speed": 1.6,
     "item_tip": {
-      "text": "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup."
+      "text": "Whatever I pick up goes in my pack. Choose a thing, then choose what to try it on. Or try two things on each other: that's how you get soup.",
+      "voice": "audio/voice/jory_751.mp3"
     },
     "secrets_label": "Tinker's secrets",
     "secrets": [
@@ -3011,14 +3016,8 @@
             "item": "snips"
           },
           {
-            "type": "set_flag",
-            "flag": "seeds_down",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "stone_read",
-            "value": "true"
+            "type": "add_item",
+            "item": "skillet"
           },
           {
             "type": "set_flag",
@@ -3027,33 +3026,8 @@
           },
           {
             "type": "set_flag",
-            "flag": "witch_counting",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "wolf_fetched",
             "value": "true"
-          },
-          {
-            "type": "show_object",
-            "object": "door_open"
-          },
-          {
-            "type": "show_object",
-            "object": "ghost"
-          },
-          {
-            "type": "hide_object",
-            "object": "ghost_sulk"
-          },
-          {
-            "type": "hide_object",
-            "object": "glint"
-          },
-          {
-            "type": "show_object",
-            "object": "glint_near"
           },
           {
             "type": "hide_object",
@@ -3064,28 +3038,12 @@
             "object": "grisle_sulk"
           },
           {
-            "type": "show_object",
-            "object": "seeds_spilled"
-          },
-          {
-            "type": "show_object",
-            "object": "stone_clean"
-          },
-          {
             "type": "hide_object",
             "object": "troll"
           },
           {
             "type": "show_object",
             "object": "troll_free"
-          },
-          {
-            "type": "show_object",
-            "object": "witch_count"
-          },
-          {
-            "type": "remove_item",
-            "item": "skillet"
           },
           {
             "type": "add_item",
@@ -3097,19 +3055,29 @@
           },
           {
             "type": "add_item",
-            "item": "sand"
+            "item": "gold_tooth"
           },
           {
-            "type": "add_item",
-            "item": "winding_key"
+            "type": "set_flag",
+            "flag": "seeds_down",
+            "value": "true"
           },
           {
-            "type": "add_item",
-            "item": "skillet_bright"
+            "type": "set_flag",
+            "flag": "witch_counting",
+            "value": "true"
           },
           {
-            "type": "add_item",
-            "item": "catmint"
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "show_object",
+            "object": "seeds_spilled"
+          },
+          {
+            "type": "show_object",
+            "object": "witch_count"
           },
           {
             "type": "set_view",
@@ -5618,7 +5586,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Red as a blacksmith's ears, and it hasn't budged since I woke up."
+              "text": "Red as a blacksmith's ears, and it hasn't budged since I woke up.",
+              "voice": "audio/voice/jory_752.mp3"
             }
           ]
         },
@@ -5628,7 +5597,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Out of reach. So's most things I'd like to polish."
+              "text": "Out of reach. So's most things I'd like to polish.",
+              "voice": "audio/voice/jory_753.mp3"
             }
           ]
         },
@@ -5638,7 +5608,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lovely work. You can put it down now."
+              "text": "Lovely work. You can put it down now.",
+              "voice": "audio/voice/jory_754.mp3"
             }
           ]
         }
@@ -5671,7 +5642,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Thatch and chimneys, and somewhere in there a supper that's neither hot nor cold."
+              "text": "Thatch and chimneys, and somewhere in there a supper that's neither hot nor cold.",
+              "voice": "audio/voice/jory_755.mp3"
             }
           ]
         },
@@ -5681,7 +5653,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nobody's in. Everybody's out here, being statues."
+              "text": "Nobody's in. Everybody's out here, being statues.",
+              "voice": "audio/voice/jory_756.mp3"
             }
           ]
         },
@@ -5691,7 +5664,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Anyone home? No. Anyone anywhere?"
+              "text": "Anyone home? No. Anyone anywhere?",
+              "voice": "audio/voice/jory_757.mp3"
             }
           ]
         }
@@ -5724,7 +5698,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Every flag's caught mid-flap. You could hang a hat on that breeze."
+              "text": "Every flag's caught mid-flap. You could hang a hat on that breeze.",
+              "voice": "audio/voice/jory_758.mp3"
             }
           ]
         },
@@ -5734,7 +5709,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Stiff as toast. I could snap one off and butter it."
+              "text": "Stiff as toast. I could snap one off and butter it.",
+              "voice": "audio/voice/jory_759.mp3"
             }
           ]
         },
@@ -5744,7 +5720,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Very festive. At ease."
+              "text": "Very festive. At ease.",
+              "voice": "audio/voice/jory_760.mp3"
             }
           ]
         }
@@ -5777,7 +5754,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not a leaf moving. I've known paintings with more wind in them."
+              "text": "Not a leaf moving. I've known paintings with more wind in them.",
+              "voice": "audio/voice/jory_761.mp3"
             }
           ]
         },
@@ -5787,7 +5765,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Too high. And I'm on good terms with that tree."
+              "text": "Too high. And I'm on good terms with that tree.",
+              "voice": "audio/voice/jory_762.mp3"
             }
           ]
         },
@@ -5797,7 +5776,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Rustle if you can hear me. ...Fair enough."
+              "text": "Rustle if you can hear me. ...Fair enough.",
+              "voice": "audio/voice/jory_763.mp3"
             }
           ]
         }
@@ -5830,7 +5810,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them."
+              "text": "The Great Clock of Brindlemarch. You can see it from three valleys off, and be late in all of them.",
+              "voice": "audio/voice/jory_764.mp3"
             }
           ]
         },
@@ -5840,7 +5821,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good stone. Warm, too, on the sunny side. It's going to be warm a while."
+              "text": "Good stone. Warm, too, on the sunny side. It's going to be warm a while.",
+              "voice": "audio/voice/jory_765.mp3"
             }
           ]
         },
@@ -5850,7 +5832,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It usually has more to say for itself."
+              "text": "It usually has more to say for itself.",
+              "voice": "audio/voice/jory_766.mp3"
             }
           ]
         }
@@ -5887,7 +5870,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it."
+              "text": "One minute to seven, and not so much as a twitch from the hand. The clock's stopped, and it's taken everybody with it.",
+              "voice": "audio/voice/jory_767.mp3"
             }
           ]
         },
@@ -5897,7 +5881,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's forty feet up. If it wants mending, it'll want mending from the inside."
+              "text": "It's forty feet up. If it wants mending, it'll want mending from the inside.",
+              "voice": "audio/voice/jory_768.mp3"
             }
           ]
         },
@@ -5907,7 +5892,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Go on. One more minute. You were so close."
+              "text": "Go on. One more minute. You were so close.",
+              "voice": "audio/voice/jory_769.mp3"
             }
           ]
         }
@@ -5944,7 +5930,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours."
+              "text": "A little door under the clock, painted shut. Folk say there was a cuckoo once, but it left over the hours.",
+              "voice": "audio/voice/jory_770.mp3"
             }
           ]
         },
@@ -5954,7 +5941,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not without a ladder and a cuckoo."
+              "text": "Not without a ladder and a cuckoo.",
+              "voice": "audio/voice/jory_771.mp3"
             }
           ]
         },
@@ -5964,7 +5952,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Vacancy, by the look of it."
+              "text": "Vacancy, by the look of it.",
+              "voice": "audio/voice/jory_772.mp3"
             }
           ]
         }
@@ -6001,7 +5990,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The lych-gate, and the churchyard past it. Quiet at the best of times. This isn't one."
+              "text": "The lych-gate, and the churchyard past it. Quiet at the best of times. This isn't one.",
+              "voice": "audio/voice/jory_773.mp3"
             }
           ]
         },
@@ -6067,7 +6057,8 @@
           "then": [
             {
               "type": "message",
-              "text": "After you. No? After me, then."
+              "text": "After you. No? After me, then.",
+              "voice": "audio/voice/jory_774.mp3"
             }
           ]
         }
@@ -6105,7 +6096,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tower door's ajar. I've mended a clock or two. It was mostly kettles, but there was a clock."
+              "text": "The tower door's ajar. I've mended a clock or two. It was mostly kettles, but there was a clock.",
+              "voice": "audio/voice/jory_775.mp3"
             }
           ]
         },
@@ -6169,7 +6161,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hello the tower! Tinker! ...It's got a good echo, for something that's stopped."
+              "text": "Hello the tower! Tinker! ...It's got a good echo, for something that's stopped.",
+              "voice": "audio/voice/jory_776.mp3"
             }
           ]
         }
@@ -6223,7 +6216,8 @@
             },
             {
               "type": "message",
-              "text": "The clock first. That's the one thing here I might mend, and I'd sooner know what I'm walking into."
+              "text": "The clock first. That's the one thing here I might mend, and I'd sooner know what I'm walking into.",
+              "voice": "audio/voice/jory_777.mp3"
             }
           ]
         },
@@ -6249,7 +6243,8 @@
             },
             {
               "type": "message",
-              "text": "The clock first. That's the one thing here I might mend, and I'd sooner know what I'm walking into."
+              "text": "The clock first. That's the one thing here I might mend, and I'd sooner know what I'm walking into.",
+              "voice": "audio/voice/jory_777.mp3"
             }
           ]
         },
@@ -6259,7 +6254,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The east road, off to the Wending Wood and whatever's in it."
+              "text": "The east road, off to the Wending Wood and whatever's in it.",
+              "voice": "audio/voice/jory_778.mp3"
             }
           ]
         },
@@ -6325,7 +6321,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's a way out. It leads; I follow. We don't chat."
+              "text": "It's a way out. It leads; I follow. We don't chat.",
+              "voice": "audio/voice/jory_779.mp3"
             }
           ]
         }
@@ -6363,7 +6360,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's pouring from a height, for show, and it's stopped just short of the mug. A rope of cider, hanging there. I know people who'd weep."
+              "text": "She's pouring from a height, for show, and it's stopped just short of the mug. A rope of cider, hanging there. I know people who'd weep.",
+              "voice": "audio/voice/jory_780.mp3"
             }
           ]
         },
@@ -6373,7 +6371,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock."
+              "text": "I wave a hand in front of her. She goes on smiling at seven o'clock.",
+              "voice": "audio/voice/jory_781.mp3"
             }
           ]
         },
@@ -6399,7 +6398,8 @@
             },
             {
               "type": "message",
-              "text": "Sorry about the cloves, missus. It's for a sore tooth. Well, it will be."
+              "text": "Sorry about the cloves, missus. It's for a sore tooth. Well, it will be.",
+              "voice": "audio/voice/jory_782.mp3"
             }
           ]
         },
@@ -6415,7 +6415,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll bring you a pan-mending, for the cloves. I've not forgotten."
+              "text": "I'll bring you a pan-mending, for the cloves. I've not forgotten.",
+              "voice": "audio/voice/jory_783.mp3"
             }
           ]
         },
@@ -6425,7 +6426,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening, missus. Don't get up."
+              "text": "Evening, missus. Don't get up.",
+              "voice": "audio/voice/jory_784.mp3"
             }
           ]
         },
@@ -6436,7 +6438,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There'd be a charge for the mug, and another for looking."
+              "text": "There'd be a charge for the mug, and another for looking.",
+              "voice": "audio/voice/jory_785.mp3"
             }
           ]
         }
@@ -6529,7 +6532,8 @@
             },
             {
               "type": "message",
-              "text": "\"Cider, hot. Cloves for the toothache.\" That's a woman who knows her customers."
+              "text": "\"Cider, hot. Cloves for the toothache.\" That's a woman who knows her customers.",
+              "voice": "audio/voice/jory_786.mp3"
             }
           ]
         },
@@ -6539,7 +6543,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's hung square. I like that in a sign."
+              "text": "It's hung square. I like that in a sign.",
+              "voice": "audio/voice/jory_787.mp3"
             }
           ]
         },
@@ -6549,7 +6554,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I read signs. I don't answer them."
+              "text": "I read signs. I don't answer them.",
+              "voice": "audio/voice/jory_788.mp3"
             }
           ]
         }
@@ -6586,7 +6592,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cloves, heaped up, and a smell like Christmas. Folk hold one on a bad tooth till it stops minding."
+              "text": "Cloves, heaped up, and a smell like Christmas. Folk hold one on a bad tooth till it stops minding.",
+              "voice": "audio/voice/jory_789.mp3"
             }
           ]
         },
@@ -6601,7 +6608,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One twist of cloves is plenty. I've only the one mouth."
+              "text": "One twist of cloves is plenty. I've only the one mouth.",
+              "voice": "audio/voice/jory_790.mp3"
             }
           ]
         },
@@ -6617,7 +6625,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's cured. Leave some for the paying toothaches."
+              "text": "He's cured. Leave some for the paying toothaches.",
+              "voice": "audio/voice/jory_791.mp3"
             }
           ]
         },
@@ -6675,7 +6684,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll come back for you when there's a pudding."
+              "text": "I'll come back for you when there's a pudding.",
+              "voice": "audio/voice/jory_792.mp3"
             }
           ]
         }
@@ -6721,7 +6731,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's looking at that wick as if it owes her money."
+              "text": "She's looking at that wick as if it owes her money.",
+              "voice": "audio/voice/jory_793.mp3"
             }
           ]
         },
@@ -6731,7 +6742,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd not touch her work. She's got the eye of a woman who counts her candles."
+              "text": "I'd not touch her work. She's got the eye of a woman who counts her candles.",
+              "voice": "audio/voice/jory_794.mp3"
             }
           ]
         },
@@ -6757,7 +6769,8 @@
             },
             {
               "type": "message",
-              "text": "Sorry about the wax, missus. It was only a thumb's worth. All right, a big thumb."
+              "text": "Sorry about the wax, missus. It was only a thumb's worth. All right, a big thumb.",
+              "voice": "audio/voice/jory_795.mp3"
             }
           ]
         },
@@ -6773,7 +6786,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Still sorry. Still keeping it."
+              "text": "Still sorry. Still keeping it.",
+              "voice": "audio/voice/jory_796.mp3"
             }
           ]
         },
@@ -6783,7 +6797,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nice candle. Take your time."
+              "text": "Nice candle. Take your time.",
+              "voice": "audio/voice/jory_797.mp3"
             }
           ]
         },
@@ -6794,7 +6809,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's her wax. She'd know it anywhere."
+              "text": "It's her wax. She'd know it anywhere.",
+              "voice": "audio/voice/jory_798.mp3"
             }
           ]
         }
@@ -6848,7 +6864,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good soft beeswax. You can stop a leak with it, or a squeak, or a draught."
+              "text": "Good soft beeswax. You can stop a leak with it, or a squeak, or a draught.",
+              "voice": "audio/voice/jory_799.mp3"
             }
           ]
         },
@@ -6863,7 +6880,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've a lump already. More's greedy, and she'd notice."
+              "text": "I've a lump already. More's greedy, and she'd notice.",
+              "voice": "audio/voice/jory_800.mp3"
             }
           ]
         },
@@ -6903,7 +6921,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "I pinch a lump off the end. There's always something wants stopping up."
+                  "text": "I pinch a lump off the end. There's always something wants stopping up.",
+                  "voice": "audio/voice/jory_801.mp3"
                 }
               ]
             }
@@ -6915,7 +6934,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Buzz. No? It was worth a try."
+              "text": "Buzz. No? It was worth a try.",
+              "voice": "audio/voice/jory_802.mp3"
             }
           ]
         }
@@ -6967,7 +6987,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's reaching for the empty jar, and he's an inch off it."
+              "text": "He's reaching for the empty jar, and he's an inch off it.",
+              "voice": "audio/voice/jory_803.mp3"
             }
           ]
         },
@@ -6977,7 +6998,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Still reaching. There's nothing there now but the inch."
+              "text": "Still reaching. There's nothing there now but the inch.",
+              "voice": "audio/voice/jory_804.mp3"
             }
           ]
         },
@@ -6987,7 +7009,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A firm handshake, and all of it mine."
+              "text": "A firm handshake, and all of it mine.",
+              "voice": "audio/voice/jory_805.mp3"
             }
           ]
         },
@@ -7013,7 +7036,8 @@
             },
             {
               "type": "message",
-              "text": "Sorry about the jar, sir. You weren't quick enough, and I'm not proud of it."
+              "text": "Sorry about the jar, sir. You weren't quick enough, and I'm not proud of it.",
+              "voice": "audio/voice/jory_806.mp3"
             }
           ]
         },
@@ -7029,7 +7053,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You'll have it back washed. That's more than most folk do."
+              "text": "You'll have it back washed. That's more than most folk do.",
+              "voice": "audio/voice/jory_807.mp3"
             }
           ]
         },
@@ -7039,7 +7064,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Do you do a plum? You think about it."
+              "text": "Do you do a plum? You think about it.",
+              "voice": "audio/voice/jory_808.mp3"
             }
           ]
         }
@@ -7093,7 +7119,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An empty jar with a good tight cork. Washed, too. You'd keep anything in that."
+              "text": "An empty jar with a good tight cork. Washed, too. You'd keep anything in that.",
+              "voice": "audio/voice/jory_809.mp3"
             }
           ]
         },
@@ -7137,7 +7164,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
+                  "text": "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.",
+                  "voice": "audio/voice/jory_810.mp3"
                 }
               ]
             }
@@ -7149,7 +7177,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Empty. We've that in common till breakfast."
+              "text": "Empty. We've that in common till breakfast.",
+              "voice": "audio/voice/jory_811.mp3"
             }
           ]
         }
@@ -7196,7 +7225,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given."
+              "text": "\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given.",
+              "voice": "audio/voice/jory_812.mp3"
             }
           ]
         },
@@ -7206,7 +7236,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I straighten his chain. He'd want to look his best for the end of the sentence."
+              "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
+              "voice": "audio/voice/jory_813.mp3"
             }
           ]
         },
@@ -7216,7 +7247,8 @@
           "then": [
             {
               "type": "message",
-              "text": "In conclusion? In your own time, your worship."
+              "text": "In conclusion? In your own time, your worship.",
+              "voice": "audio/voice/jory_814.mp3"
             }
           ]
         }
@@ -7269,7 +7301,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Clapping, very nearly. His hands are an inch apart."
+              "text": "Clapping, very nearly. His hands are an inch apart.",
+              "voice": "audio/voice/jory_815.mp3"
             }
           ]
         },
@@ -7279,7 +7312,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could push them together. It'd be cheating."
+              "text": "I could push them together. It'd be cheating.",
+              "voice": "audio/voice/jory_816.mp3"
             }
           ]
         },
@@ -7289,7 +7323,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hold that thought."
+              "text": "Hold that thought.",
+              "voice": "audio/voice/jory_817.mp3"
             }
           ]
         }
@@ -7342,7 +7377,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's clapping so he'll stop. You can tell by the elbows."
+              "text": "She's clapping so he'll stop. You can tell by the elbows.",
+              "voice": "audio/voice/jory_818.mp3"
             }
           ]
         },
@@ -7352,7 +7388,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mustn't. That's a clip round the ear, at seven sharp."
+              "text": "Mustn't. That's a clip round the ear, at seven sharp.",
+              "voice": "audio/voice/jory_819.mp3"
             }
           ]
         },
@@ -7362,7 +7399,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He'll be done in a minute. That's the trouble."
+              "text": "He'll be done in a minute. That's the trouble.",
+              "voice": "audio/voice/jory_820.mp3"
             }
           ]
         }
@@ -7421,7 +7459,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Arms out, eyes up, not breathing. Six balls in the air, and he hasn't dropped one. Mind you, he hasn't caught one, either."
+              "text": "Arms out, eyes up, not breathing. Six balls in the air, and he hasn't dropped one. Mind you, he hasn't caught one, either.",
+              "voice": "audio/voice/jory_821.mp3"
             }
           ]
         },
@@ -7437,7 +7476,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There's a gap in his ring now, and his face hasn't heard about it yet."
+              "text": "There's a gap in his ring now, and his face hasn't heard about it yet.",
+              "voice": "audio/voice/jory_822.mp3"
             }
           ]
         },
@@ -7447,7 +7487,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Six in the air, like I found him. He'll never know how near it was."
+              "text": "Six in the air, like I found him. He'll never know how near it was.",
+              "voice": "audio/voice/jory_823.mp3"
             }
           ]
         },
@@ -7457,7 +7498,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could tickle him. But I'd have to live with it."
+              "text": "I could tickle him. But I'd have to live with it.",
+              "voice": "audio/voice/jory_824.mp3"
             }
           ]
         },
@@ -7473,7 +7515,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't look down."
+              "text": "Don't look down.",
+              "voice": "audio/voice/jory_825.mp3"
             }
           ]
         },
@@ -7483,7 +7526,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll give it back. I've said so out loud now, so I'll have to."
+              "text": "I'll give it back. I've said so out loud now, so I'll have to.",
+              "voice": "audio/voice/jory_826.mp3"
             }
           ]
         },
@@ -7534,7 +7578,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "There. Just where I found you. Nobody saw a thing."
+                  "text": "There. Just where I found you. Nobody saw a thing.",
+                  "voice": "audio/voice/jory_827.mp3"
                 }
               ]
             }
@@ -7547,7 +7592,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've only just borrowed it. Let me get some use out of it first."
+              "text": "I've only just borrowed it. Let me get some use out of it first.",
+              "voice": "audio/voice/jory_828.mp3"
             }
           ]
         }
@@ -7635,7 +7681,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Five red balls in a ring, hanging there like fruit. And a sixth, lower down, in reach."
+              "text": "Five red balls in a ring, hanging there like fruit. And a sixth, lower down, in reach.",
+              "voice": "audio/voice/jory_829.mp3"
             }
           ]
         },
@@ -7645,7 +7692,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Five red balls, hanging there like fruit. And a gap like a missing tooth."
+              "text": "Five red balls, hanging there like fruit. And a gap like a missing tooth.",
+              "voice": "audio/voice/jory_830.mp3"
             }
           ]
         },
@@ -7660,7 +7708,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Those are too high. It's only the low one I could reach."
+              "text": "Those are too high. It's only the low one I could reach.",
+              "voice": "audio/voice/jory_831.mp3"
             }
           ]
         },
@@ -7670,7 +7719,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Too high, the rest of them. I've had my one."
+              "text": "Too high, the rest of them. I've had my one.",
+              "voice": "audio/voice/jory_832.mp3"
             }
           ]
         },
@@ -7680,7 +7730,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nobody move. Well done."
+              "text": "Nobody move. Well done.",
+              "voice": "audio/voice/jory_833.mp3"
             }
           ]
         },
@@ -7731,7 +7782,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "There. Just where I found you. Nobody saw a thing."
+                  "text": "There. Just where I found you. Nobody saw a thing.",
+                  "voice": "audio/voice/jory_827.mp3"
                 }
               ]
             }
@@ -7744,7 +7796,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've only just borrowed it. Let me get some use out of it first."
+              "text": "I've only just borrowed it. Let me get some use out of it first.",
+              "voice": "audio/voice/jory_828.mp3"
             }
           ]
         }
@@ -7781,7 +7834,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One of the juggler's six, hanging at about the height of my hat. Round, red and going nowhere."
+              "text": "One of the juggler's six, hanging at about the height of my hat. Round, red and going nowhere.",
+              "voice": "audio/voice/jory_834.mp3"
             }
           ]
         },
@@ -7827,7 +7881,8 @@
             },
             {
               "type": "message",
-              "text": "All right, all right. One more go."
+              "text": "All right, all right. One more go.",
+              "voice": "audio/voice/jory_835.mp3"
             }
           ]
         },
@@ -7883,7 +7938,8 @@
           "then": [
             {
               "type": "message",
-              "text": "How are you doing that?"
+              "text": "How are you doing that?",
+              "voice": "audio/voice/jory_836.mp3"
             }
           ]
         }
@@ -7941,7 +7997,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cheeks like apples and all her puff behind it. One breath, and a whole clock of seeds."
+              "text": "Cheeks like apples and all her puff behind it. One breath, and a whole clock of seeds.",
+              "voice": "audio/voice/jory_837.mp3"
             }
           ]
         },
@@ -7951,7 +8008,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd not joggle her. She's telling the time."
+              "text": "I'd not joggle her. She's telling the time.",
+              "voice": "audio/voice/jory_838.mp3"
             }
           ]
         },
@@ -7977,7 +8035,8 @@
             },
             {
               "type": "message",
-              "text": "Sorry, sweetheart. I've borrowed your o'clock. There's plenty more hanging."
+              "text": "Sorry, sweetheart. I've borrowed your o'clock. There's plenty more hanging.",
+              "voice": "audio/voice/jory_839.mp3"
             }
           ]
         },
@@ -7993,7 +8052,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's for a good cause. It's for a horrible old woman, but it's a good cause."
+              "text": "It's for a good cause. It's for a horrible old woman, but it's a good cause.",
+              "voice": "audio/voice/jory_840.mp3"
             }
           ]
         },
@@ -8003,7 +8063,8 @@
           "then": [
             {
               "type": "message",
-              "text": "What's it say? One o'clock? Two?"
+              "text": "What's it say? One o'clock? Two?",
+              "voice": "audio/voice/jory_841.mp3"
             }
           ]
         }
@@ -8056,7 +8117,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time."
+              "text": "Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time.",
+              "voice": "audio/voice/jory_842.mp3"
             }
           ]
         },
@@ -8076,7 +8138,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something."
+                  "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.",
+                  "voice": "audio/voice/jory_843.mp3"
                 }
               ]
             }
@@ -8088,7 +8151,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hush. She's counting on you."
+              "text": "Hush. She's counting on you.",
+              "voice": "audio/voice/jory_844.mp3"
             }
           ]
         },
@@ -8205,7 +8269,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's packed to the cork already."
+              "text": "It's packed to the cork already.",
+              "voice": "audio/voice/jory_845.mp3"
             }
           ]
         }
@@ -8262,7 +8327,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A goose the size of a bolster, first prize on her chest, tied to the cider stall with a ribbon. She's looking at me as if I did it."
+              "text": "A goose the size of a bolster, first prize on her chest, tied to the cider stall with a ribbon. She's looking at me as if I did it.",
+              "voice": "audio/voice/jory_846.mp3"
             }
           ]
         },
@@ -8272,7 +8338,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I put out a hand. She looks at it the way the chandler's looking at that wick."
+              "text": "I put out a hand. She looks at it the way the chandler's looking at that wick.",
+              "voice": "audio/voice/jory_847.mp3"
             },
             {
               "type": "play_animation",
@@ -8334,7 +8401,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "You can talk."
+                          "text": "You can talk.",
+                          "voice": "audio/voice/jory_848.mp3"
                         }
                       ]
                     },
@@ -8533,7 +8601,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dame Honoria, at large. She's had a turn round the green and found it all much as she expected."
+              "text": "Dame Honoria, at large. She's had a turn round the green and found it all much as she expected.",
+              "voice": "audio/voice/jory_849.mp3"
             }
           ]
         },
@@ -8543,7 +8612,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She allows it. Once."
+              "text": "She allows it. Once.",
+              "voice": "audio/voice/jory_850.mp3"
             },
             {
               "type": "play_animation",
@@ -8575,7 +8645,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What do you know about the wolf?"
+                              "text": "What do you know about the wolf?",
+                              "voice": "audio/voice/jory_851.mp3"
                             },
                             {
                               "type": "set_flag",
@@ -8610,7 +8681,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Did you see what happened?"
+                              "text": "Did you see what happened?",
+                              "voice": "audio/voice/jory_852.mp3"
                             }
                           ]
                         },
@@ -8640,7 +8712,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Why haven't you stopped?"
+                              "text": "Why haven't you stopped?",
+                              "voice": "audio/voice/jory_853.mp3"
                             }
                           ]
                         },
@@ -8670,7 +8743,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I've been in the churchyard."
+                              "text": "I've been in the churchyard.",
+                              "voice": "audio/voice/jory_854.mp3"
                             }
                           ]
                         },
@@ -8707,7 +8781,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I've got the Tick!"
+                              "text": "I've got the Tick!",
+                              "voice": "audio/voice/jory_855.mp3"
                             }
                           ]
                         },
@@ -8748,7 +8823,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've done my snipping. She'll keep the feathers."
+              "text": "I've done my snipping. She'll keep the feathers.",
+              "voice": "audio/voice/jory_856.mp3"
             }
           ]
         }
@@ -8837,7 +8913,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying."
+              "text": "Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.",
+              "voice": "audio/voice/jory_857.mp3"
             }
           ]
         },
@@ -8847,7 +8924,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's pulled tight as a drum. It wants cutting, not untying."
+              "text": "It's pulled tight as a drum. It wants cutting, not untying.",
+              "voice": "audio/voice/jory_858.mp3"
             }
           ]
         },
@@ -8857,7 +8935,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hold still. No, you're very good at it."
+              "text": "Hold still. No, you're very good at it.",
+              "voice": "audio/voice/jory_859.mp3"
             }
           ]
         },
@@ -8868,7 +8947,8 @@
           "then": [
             {
               "type": "message",
-              "text": "From the goose's end. If I snip it here she'll wear the rest of it, and I'll hear about it."
+              "text": "From the goose's end. If I snip it here she'll wear the rest of it, and I'll hear about it.",
+              "voice": "audio/voice/jory_860.mp3"
             }
           ]
         }
@@ -8920,7 +9000,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Parsnip. She pulls the cart, when she agrees with where it's going. She's not stopped. She's a donkey; it's hard to be sure."
+              "text": "Parsnip. She pulls the cart, when she agrees with where it's going. She's not stopped. She's a donkey; it's hard to be sure.",
+              "voice": "audio/voice/jory_861.mp3"
             }
           ]
         },
@@ -8930,7 +9011,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I scratch her behind the bent ear. All present, all correct, all chewing."
+              "text": "I scratch her behind the bent ear. All present, all correct, all chewing.",
+              "voice": "audio/voice/jory_862.mp3"
             },
             {
               "type": "play_animation",
@@ -8956,7 +9038,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass."
+              "text": "Mind the cart, old girl. If anyone asks, I'm saving the kingdom. She has some more grass.",
+              "voice": "audio/voice/jory_863.mp3"
             },
             {
               "type": "play_animation",
@@ -9052,7 +9135,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Home. Pots on the outside, me on the inside, or under it when the weather's kind. I'd only just put my head down."
+              "text": "Home. Pots on the outside, me on the inside, or under it when the weather's kind. I'd only just put my head down.",
+              "voice": "audio/voice/jory_864.mp3"
             }
           ]
         },
@@ -9062,7 +9146,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Everything I need's on my back: pliers, snips, and the good skillet."
+              "text": "Everything I need's on my back: pliers, snips, and the good skillet.",
+              "voice": "audio/voice/jory_865.mp3"
             }
           ]
         },
@@ -9072,7 +9157,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Kettles mended! Pans patched! ...I'll try later."
+              "text": "Kettles mended! Pans patched! ...I'll try later.",
+              "voice": "audio/voice/jory_866.mp3"
             }
           ]
         }
@@ -9109,7 +9195,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up."
+              "text": "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.",
+              "voice": "audio/voice/jory_867.mp3"
             }
           ],
           "in_place": true
@@ -9120,7 +9207,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition."
+              "text": "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
+              "voice": "audio/voice/jory_868.mp3"
             }
           ],
           "in_place": true
@@ -9131,7 +9219,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You've the place to yourself. Make the most of it."
+              "text": "You've the place to yourself. Make the most of it.",
+              "voice": "audio/voice/jory_869.mp3"
             }
           ],
           "in_place": true
@@ -9198,7 +9287,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Another one. It's found a crumb of something with currants in."
+              "text": "Another one. It's found a crumb of something with currants in.",
+              "voice": "audio/voice/jory_870.mp3"
             }
           ],
           "in_place": true
@@ -9209,7 +9299,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It hops exactly as far as my arm, and one hop more."
+              "text": "It hops exactly as far as my arm, and one hop more.",
+              "voice": "audio/voice/jory_871.mp3"
             }
           ],
           "in_place": true
@@ -9220,7 +9311,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leave some for the wasps."
+              "text": "Leave some for the wasps.",
+              "voice": "audio/voice/jory_872.mp3"
             }
           ],
           "in_place": true
@@ -9288,7 +9380,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back out onto the green, and all that lovely quiet."
+              "text": "Back out onto the green, and all that lovely quiet.",
+              "voice": "audio/voice/jory_873.mp3"
             }
           ]
         },
@@ -9354,7 +9447,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll be in and out. Mind the draught."
+              "text": "I'll be in and out. Mind the draught.",
+              "voice": "audio/voice/jory_874.mp3"
             }
           ]
         }
@@ -9392,7 +9486,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A ladder, up through the ceiling to the bells. There's something up there going \"chack\"."
+              "text": "A ladder, up through the ceiling to the bells. There's something up there going \"chack\".",
+              "voice": "audio/voice/jory_875.mp3"
             }
           ]
         },
@@ -9474,7 +9569,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Chack yourself."
+              "text": "Chack yourself.",
+              "voice": "audio/voice/jory_876.mp3"
             }
           ]
         }
@@ -9512,7 +9608,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dust in a sunbeam, and not a speck of it falling. You could comb it."
+              "text": "Dust in a sunbeam, and not a speck of it falling. You could comb it.",
+              "voice": "audio/voice/jory_877.mp3"
             }
           ]
         },
@@ -9522,7 +9619,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I put a hand in. It leaves a hand-shaped hole."
+              "text": "I put a hand in. It leaves a hand-shaped hole.",
+              "voice": "audio/voice/jory_878.mp3"
             }
           ]
         },
@@ -9532,7 +9630,8 @@
           "then": [
             {
               "type": "message",
-              "text": "As you were."
+              "text": "As you were.",
+              "voice": "audio/voice/jory_879.mp3"
             }
           ]
         }
@@ -9605,7 +9704,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round."
+              "text": "Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round.",
+              "voice": "audio/voice/jory_880.mp3"
             }
           ]
         },
@@ -9615,7 +9715,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I give the big wheel a push. It gives me a look."
+              "text": "I give the big wheel a push. It gives me a look.",
+              "voice": "audio/voice/jory_881.mp3"
             }
           ]
         },
@@ -9625,7 +9726,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You and me both, friend. One minute to seven, and nowhere to be."
+              "text": "You and me both, friend. One minute to seven, and nowhere to be.",
+              "voice": "audio/voice/jory_882.mp3"
             }
           ]
         },
@@ -9636,7 +9738,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing here wants pliers. Every tooth's sound."
+              "text": "Nothing here wants pliers. Every tooth's sound.",
+              "voice": "audio/voice/jory_883.mp3"
             }
           ]
         },
@@ -9647,7 +9750,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wax won't make it go. It'd only go quietly."
+              "text": "Wax won't make it go. It'd only go quietly.",
+              "voice": "audio/voice/jory_884.mp3"
             }
           ]
         }
@@ -9689,7 +9793,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Where the winding key goes. I could get my thumb in that keyhole. What I can't get in it is a key."
+              "text": "Where the winding key goes. I could get my thumb in that keyhole. What I can't get in it is a key.",
+              "voice": "audio/voice/jory_885.mp3"
             }
           ]
         },
@@ -9699,7 +9804,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Where the winding key goes. And here's me with a winding key."
+              "text": "Where the winding key goes. And here's me with a winding key.",
+              "voice": "audio/voice/jory_886.mp3"
             }
           ]
         },
@@ -9709,7 +9815,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My finger's the wrong shape, and I'm fond of it."
+              "text": "My finger's the wrong shape, and I'm fond of it.",
+              "voice": "audio/voice/jory_887.mp3"
             }
           ]
         },
@@ -9719,7 +9826,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Anybody in there? Just the dark."
+              "text": "Anybody in there? Just the dark.",
+              "voice": "audio/voice/jory_888.mp3"
             }
           ]
         },
@@ -10000,7 +10108,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her."
+              "text": "A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her.",
+              "voice": "audio/voice/jory_889.mp3"
             }
           ]
         },
@@ -10010,7 +10119,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tick and Tock, side by side. It's like looking at a full set of spoons."
+              "text": "Tick and Tock, side by side. It's like looking at a full set of spoons.",
+              "voice": "audio/voice/jory_890.mp3"
             }
           ]
         },
@@ -10036,7 +10146,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I offer her a finger. She shakes it. Once. Precisely."
+                  "text": "I offer her a finger. She shakes it. Once. Precisely.",
+                  "voice": "audio/voice/jory_891.mp3"
                 }
               ]
             },
@@ -10068,7 +10179,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I wouldn't. She looks as though she'd wind up."
+                  "text": "I wouldn't. She looks as though she'd wind up.",
+                  "voice": "audio/voice/jory_892.mp3"
                 }
               ]
             }
@@ -10116,7 +10228,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Who are you?"
+                              "text": "Who are you?",
+                              "voice": "audio/voice/jory_893.mp3"
                             }
                           ]
                         },
@@ -10146,7 +10259,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Where's your brother now?"
+                              "text": "Where's your brother now?",
+                              "voice": "audio/voice/jory_894.mp3"
                             }
                           ]
                         },
@@ -10176,7 +10290,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "How do I carry a tick?"
+                              "text": "How do I carry a tick?",
+                              "voice": "audio/voice/jory_895.mp3"
                             }
                           ]
                         },
@@ -10206,7 +10321,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What happens if I just open her jar?"
+                              "text": "What happens if I just open her jar?",
+                              "voice": "audio/voice/jory_896.mp3"
                             }
                           ]
                         },
@@ -10258,7 +10374,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "And the winding key?"
+                              "text": "And the winding key?",
+                              "voice": "audio/voice/jory_897.mp3"
                             }
                           ]
                         },
@@ -10460,7 +10577,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "He's always been fast, by the sound of it."
+                          "text": "He's always been fast, by the sound of it.",
+                          "voice": "audio/voice/jory_898.mp3"
                         }
                       ]
                     },
@@ -10620,7 +10738,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her."
+              "text": "A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her.",
+              "voice": "audio/voice/jory_889.mp3"
             }
           ]
         },
@@ -10630,7 +10749,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tick and Tock, side by side. It's like looking at a full set of spoons."
+              "text": "Tick and Tock, side by side. It's like looking at a full set of spoons.",
+              "voice": "audio/voice/jory_890.mp3"
             }
           ]
         },
@@ -10656,7 +10776,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I offer her a finger. She shakes it. Once. Precisely."
+                  "text": "I offer her a finger. She shakes it. Once. Precisely.",
+                  "voice": "audio/voice/jory_891.mp3"
                 }
               ]
             },
@@ -10688,7 +10809,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I wouldn't. She looks as though she'd wind up."
+                  "text": "I wouldn't. She looks as though she'd wind up.",
+                  "voice": "audio/voice/jory_892.mp3"
                 }
               ]
             }
@@ -10736,7 +10858,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Who are you?"
+                              "text": "Who are you?",
+                              "voice": "audio/voice/jory_893.mp3"
                             }
                           ]
                         },
@@ -10766,7 +10889,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Where's your brother now?"
+                              "text": "Where's your brother now?",
+                              "voice": "audio/voice/jory_894.mp3"
                             }
                           ]
                         },
@@ -10796,7 +10920,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "How do I carry a tick?"
+                              "text": "How do I carry a tick?",
+                              "voice": "audio/voice/jory_895.mp3"
                             }
                           ]
                         },
@@ -10826,7 +10951,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What happens if I just open her jar?"
+                              "text": "What happens if I just open her jar?",
+                              "voice": "audio/voice/jory_896.mp3"
                             }
                           ]
                         },
@@ -10878,7 +11004,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "And the winding key?"
+                              "text": "And the winding key?",
+                              "voice": "audio/voice/jory_897.mp3"
                             }
                           ]
                         },
@@ -11080,7 +11207,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "He's always been fast, by the sound of it."
+                          "text": "He's always been fast, by the sound of it.",
+                          "voice": "audio/voice/jory_898.mp3"
                         }
                       ]
                     },
@@ -11292,7 +11420,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Somebody's hung those in order of size. I could be happy here."
+              "text": "Somebody's hung those in order of size. I could be happy here.",
+              "voice": "audio/voice/jory_899.mp3"
             }
           ]
         },
@@ -11302,7 +11431,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Another man's tools. You don't. You just don't."
+              "text": "Another man's tools. You don't. You just don't.",
+              "voice": "audio/voice/jory_900.mp3"
             }
           ]
         },
@@ -11312,7 +11442,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening, all."
+              "text": "Evening, all.",
+              "voice": "audio/voice/jory_901.mp3"
             }
           ]
         }
@@ -11348,7 +11479,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tallow for the gears. The spider's been at it longer than the clockmaker."
+              "text": "Tallow for the gears. The spider's been at it longer than the clockmaker.",
+              "voice": "audio/voice/jory_902.mp3"
             }
           ]
         },
@@ -11358,7 +11490,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd have to go through the spider, and she's only just got it how she likes it."
+              "text": "I'd have to go through the spider, and she's only just got it how she likes it.",
+              "voice": "audio/voice/jory_903.mp3"
             }
           ]
         },
@@ -11368,7 +11501,8 @@
           "then": [
             {
               "type": "message",
-              "text": "No, you stay there."
+              "text": "No, you stay there.",
+              "voice": "audio/voice/jory_904.mp3"
             }
           ]
         }
@@ -11404,7 +11538,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A mouse, running along the bottom beam, having the time of its life now there's nothing to dodge."
+              "text": "A mouse, running along the bottom beam, having the time of its life now there's nothing to dodge.",
+              "voice": "audio/voice/jory_905.mp3"
             }
           ],
           "in_place": true
@@ -11415,7 +11550,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Gone under the oak. There's a crumb on my side of it, and he's thinking."
+              "text": "Gone under the oak. There's a crumb on my side of it, and he's thinking.",
+              "voice": "audio/voice/jory_906.mp3"
             }
           ],
           "in_place": true
@@ -11426,7 +11562,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Enjoy it. It'll be all teeth again by seven."
+              "text": "Enjoy it. It'll be all teeth again by seven.",
+              "voice": "audio/voice/jory_907.mp3"
             }
           ],
           "in_place": true
@@ -11501,7 +11638,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Down the ladder to the works. It's further than it was coming up. It always is."
+              "text": "Down the ladder to the works. It's further than it was coming up. It always is.",
+              "voice": "audio/voice/jory_908.mp3"
             }
           ]
         },
@@ -11581,7 +11719,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Coming down!"
+              "text": "Coming down!",
+              "voice": "audio/voice/jory_909.mp3"
             }
           ]
         }
@@ -11619,7 +11758,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The whole evening, in slices. I can hear a goose down there, putting somebody right."
+              "text": "The whole evening, in slices. I can hear a goose down there, putting somebody right.",
+              "voice": "audio/voice/jory_910.mp3"
             }
           ]
         },
@@ -11629,7 +11769,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They don't open. They just let the bells out."
+              "text": "They don't open. They just let the bells out.",
+              "voice": "audio/voice/jory_911.mp3"
             }
           ]
         },
@@ -11639,7 +11780,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Halloo down there! ...They'd wave if they could."
+              "text": "Halloo down there! ...They'd wave if they could.",
+              "voice": "audio/voice/jory_912.mp3"
             }
           ]
         }
@@ -11681,7 +11823,8 @@
             },
             {
               "type": "message",
-              "text": "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving."
+              "text": "The big hand, one hair short of the top. Out past the bell I can see the fen, and one thread of green smoke. It's the only thing out there that's moving.",
+              "voice": "audio/voice/jory_913.mp3"
             }
           ]
         },
@@ -11691,7 +11834,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told."
+              "text": "I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.",
+              "voice": "audio/voice/jory_914.mp3"
             }
           ]
         },
@@ -11701,7 +11845,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's right twice a day, a stopped clock. It's just picked one, and sticks to it."
+              "text": "It's right twice a day, a stopped clock. It's just picked one, and sticks to it.",
+              "voice": "audio/voice/jory_915.mp3"
             }
           ]
         }
@@ -11738,7 +11883,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The seven o'clock bell. Two tons of bronze, holding its breath."
+              "text": "The seven o'clock bell. Two tons of bronze, holding its breath.",
+              "voice": "audio/voice/jory_916.mp3"
             }
           ]
         },
@@ -11748,7 +11894,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Out of reach, over a very great deal of nothing."
+              "text": "Out of reach, over a very great deal of nothing.",
+              "voice": "audio/voice/jory_917.mp3"
             }
           ]
         },
@@ -11758,7 +11905,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dong? No. Suit yourself."
+              "text": "Dong? No. Suit yourself.",
+              "voice": "audio/voice/jory_918.mp3"
             }
           ]
         }
@@ -11795,7 +11943,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you."
+              "text": "A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you.",
+              "voice": "audio/voice/jory_919.mp3"
             }
           ]
         },
@@ -11805,7 +11954,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not for all the tea in the tin."
+              "text": "Not for all the tea in the tin.",
+              "voice": "audio/voice/jory_920.mp3"
             },
             {
               "type": "play_animation",
@@ -11831,7 +11981,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Coo. It says \"coo\" back, and I feel I've let myself down."
+              "text": "Coo. It says \"coo\" back, and I feel I've let myself down.",
+              "voice": "audio/voice/jory_921.mp3"
             },
             {
               "type": "play_sound",
@@ -11894,7 +12045,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down."
+              "text": "A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down.",
+              "voice": "audio/voice/jory_922.mp3"
             }
           ]
         },
@@ -12110,7 +12262,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "No. No, it's fine where it is."
+                      "text": "No. No, it's fine where it is.",
+                      "voice": "audio/voice/jory_923.mp3"
                     }
                   ]
                 }
@@ -12332,7 +12485,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "No. No, it's fine where it is."
+                      "text": "No. No, it's fine where it is.",
+                      "voice": "audio/voice/jory_923.mp3"
                     }
                   ]
                 }
@@ -12348,7 +12502,8 @@
           "then": [
             {
               "type": "message",
-              "text": "How long have you been up here? It creaks. I didn't touch it."
+              "text": "How long have you been up here? It creaks. I didn't touch it.",
+              "voice": "audio/voice/jory_924.mp3"
             },
             {
               "type": "play_sound",
@@ -12363,7 +12518,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You could stop up every hole in it with wax. Then you'd have a beam made of wax."
+              "text": "You could stop up every hole in it with wax. Then you'd have a beam made of wax.",
+              "voice": "audio/voice/jory_925.mp3"
             }
           ]
         }
@@ -12400,7 +12556,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Spoons, buttons, a thimble, somebody's best buckle. It's my cart, with an egg in it."
+              "text": "Spoons, buttons, a thimble, somebody's best buckle. It's my cart, with an egg in it.",
+              "voice": "audio/voice/jory_926.mp3"
             }
           ]
         },
@@ -12410,7 +12567,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's at the wrong end of a very bad beam."
+              "text": "It's at the wrong end of a very bad beam.",
+              "voice": "audio/voice/jory_927.mp3"
             }
           ]
         },
@@ -12420,7 +12578,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nice place."
+              "text": "Nice place.",
+              "voice": "audio/voice/jory_928.mp3"
             }
           ]
         }
@@ -12457,7 +12616,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A magpie on a nest of other people's cutlery. She's sitting on something brass, as long as my hand, with a clover on the end."
+              "text": "A magpie on a nest of other people's cutlery. She's sitting on something brass, as long as my hand, with a clover on the end.",
+              "voice": "audio/voice/jory_929.mp3"
             }
           ]
         },
@@ -12477,7 +12637,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it."
+                  "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it.",
+                  "voice": "audio/voice/jory_930.mp3"
                 }
               ]
             },
@@ -12518,7 +12679,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "That's the winding key you've got there."
+                              "text": "That's the winding key you've got there.",
+                              "voice": "audio/voice/jory_931.mp3"
                             }
                           ]
                         },
@@ -12548,7 +12710,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I'll swap you a brass button."
+                              "text": "I'll swap you a brass button.",
+                              "voice": "audio/voice/jory_932.mp3"
                             }
                           ]
                         },
@@ -12578,7 +12741,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Why don't I come over and fetch it?"
+                              "text": "Why don't I come over and fetch it?",
+                              "voice": "audio/voice/jory_933.mp3"
                             }
                           ]
                         },
@@ -12608,7 +12772,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Where would a tinker get gold?"
+                              "text": "Where would a tinker get gold?",
+                              "voice": "audio/voice/jory_934.mp3"
                             }
                           ]
                         },
@@ -12664,7 +12829,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "It's Jory Kettle. Parts of me are shiny."
+                      "text": "It's Jory Kettle. Parts of me are shiny.",
+                      "voice": "audio/voice/jory_935.mp3"
                     }
                   ]
                 },
@@ -12971,7 +13137,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's got it. She's bringing it."
+              "text": "She's got it. She's bringing it.",
+              "voice": "audio/voice/jory_936.mp3"
             }
           ]
         }
@@ -13014,7 +13181,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Glint, sat on the boards with a troll's tooth, turning it to the light. I've never seen anybody so happy with somebody else's dentistry."
+              "text": "Glint, sat on the boards with a troll's tooth, turning it to the light. I've never seen anybody so happy with somebody else's dentistry.",
+              "voice": "audio/voice/jory_937.mp3"
             }
           ]
         },
@@ -13034,7 +13202,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "She moves the tooth to her other side."
+                  "text": "She moves the tooth to her other side.",
+                  "voice": "audio/voice/jory_938.mp3"
                 }
               ]
             },
@@ -13211,7 +13380,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back through the lych-gate to the green."
+              "text": "Back through the lych-gate to the green.",
+              "voice": "audio/voice/jory_939.mp3"
             }
           ]
         },
@@ -13277,7 +13447,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That hinge wants oil. I'll do it on the way back."
+              "text": "That hinge wants oil. I'll do it on the way back.",
+              "voice": "audio/voice/jory_940.mp3"
             }
           ]
         }
@@ -13315,7 +13486,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Smaller than the tavern, and older. The tavern's had more spent on the roof."
+              "text": "Smaller than the tavern, and older. The tavern's had more spent on the roof.",
+              "voice": "audio/voice/jory_941.mp3"
             }
           ]
         },
@@ -13325,7 +13497,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Shut up for Midsummer. Everyone's at the fair, being good somewhere else."
+              "text": "Shut up for Midsummer. Everyone's at the fair, being good somewhere else.",
+              "voice": "audio/voice/jory_942.mp3"
             }
           ]
         },
@@ -13335,7 +13508,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll keep it down."
+              "text": "I'll keep it down.",
+              "voice": "audio/voice/jory_943.mp3"
             }
           ]
         }
@@ -13372,7 +13546,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They say the yew was here first, and the church had to ask."
+              "text": "They say the yew was here first, and the church had to ask.",
+              "voice": "audio/voice/jory_944.mp3"
             }
           ]
         },
@@ -13382,7 +13557,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Poison, every bit, bar the red round the berry. I don't care for those odds."
+              "text": "Poison, every bit, bar the red round the berry. I don't care for those odds.",
+              "voice": "audio/voice/jory_945.mp3"
             }
           ]
         },
@@ -13392,7 +13568,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It creaks. It's the first thing out here that's sounded its age."
+              "text": "It creaks. It's the first thing out here that's sounded its age.",
+              "voice": "audio/voice/jory_946.mp3"
             },
             {
               "type": "play_sound",
@@ -13433,7 +13610,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Foxgloves. You'll notice no fox ever wears them."
+              "text": "Foxgloves. You'll notice no fox ever wears them.",
+              "voice": "audio/voice/jory_947.mp3"
             }
           ]
         },
@@ -13443,7 +13621,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pretty, and poison. Gran made me wash my hands for looking."
+              "text": "Pretty, and poison. Gran made me wash my hands for looking.",
+              "voice": "audio/voice/jory_948.mp3"
             }
           ]
         },
@@ -13453,7 +13632,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ding, ding, ding. No?"
+              "text": "Ding, ding, ding. No?",
+              "voice": "audio/voice/jory_949.mp3"
             }
           ]
         }
@@ -13489,7 +13669,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Gone Before.\" Before what, it doesn't say. Before tonight, anyway. Lucky."
+              "text": "\"Gone Before.\" Before what, it doesn't say. Before tonight, anyway. Lucky.",
+              "voice": "audio/voice/jory_950.mp3"
             }
           ]
         },
@@ -13499,7 +13680,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leave them lean. They've been standing a long time."
+              "text": "Leave them lean. They've been standing a long time.",
+              "voice": "audio/voice/jory_951.mp3"
             }
           ]
         },
@@ -13509,7 +13691,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mind how you go."
+              "text": "Mind how you go.",
+              "voice": "audio/voice/jory_952.mp3"
             }
           ]
         }
@@ -13545,7 +13728,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Worn quite smooth. I can make out a B, or it might be a bird."
+              "text": "Worn quite smooth. I can make out a B, or it might be a bird.",
+              "voice": "audio/voice/jory_953.mp3"
             }
           ]
         },
@@ -13555,7 +13739,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold on this side, warm on that."
+              "text": "Cold on this side, warm on that.",
+              "voice": "audio/voice/jory_954.mp3"
             }
           ]
         },
@@ -13565,7 +13750,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening."
+              "text": "Evening.",
+              "voice": "audio/voice/jory_955.mp3"
             }
           ]
         }
@@ -13667,7 +13853,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q."
+              "text": "\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q.",
+              "voice": "audio/voice/jory_956.mp3"
             }
           ]
         },
@@ -13677,7 +13864,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader."
+              "text": "Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.",
+              "voice": "audio/voice/jory_957.mp3"
             }
           ]
         },
@@ -13693,7 +13881,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Clean as a plate. I do good work, when it's outdoors."
+              "text": "Clean as a plate. I do good work, when it's outdoors.",
+              "voice": "audio/voice/jory_958.mp3"
             }
           ]
         },
@@ -13717,7 +13906,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "My fingers won't shift that. It's grown in. I'd want something gritty."
+                  "text": "My fingers won't shift that. It's grown in. I'd want something gritty.",
+                  "voice": "audio/voice/jory_959.mp3"
                 }
               ]
             },
@@ -13734,7 +13924,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Who are you, then? Somebody was."
+              "text": "Who are you, then? Somebody was.",
+              "voice": "audio/voice/jory_960.mp3"
             }
           ]
         },
@@ -13751,7 +13942,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's as clean as it's going to get. I'd be into the granite."
+              "text": "It's as clean as it's going to get. I'd be into the granite.",
+              "voice": "audio/voice/jory_961.mp3"
             }
           ]
         },
@@ -13894,7 +14086,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd only blunt them, and it's rude."
+              "text": "I'd only blunt them, and it's rude.",
+              "voice": "audio/voice/jory_962.mp3"
             }
           ]
         },
@@ -13905,7 +14098,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pliers on a gravestone. I've some shame."
+              "text": "Pliers on a gravestone. I've some shame.",
+              "voice": "audio/voice/jory_963.mp3"
             }
           ]
         },
@@ -13916,7 +14110,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've soot enough on the pan without giving him some."
+              "text": "I've soot enough on the pan without giving him some.",
+              "voice": "audio/voice/jory_964.mp3"
             }
           ]
         }
@@ -13953,7 +14148,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An old fellow in a long coat, and I can see the wall through him. He's got his arms folded. I didn't know you could sulk after."
+              "text": "An old fellow in a long coat, and I can see the wall through him. He's got his arms folded. I didn't know you could sulk after.",
+              "voice": "audio/voice/jory_965.mp3"
             }
           ]
         },
@@ -13973,7 +14169,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "My hand goes through, and comes back smelling of hymn books."
+                  "text": "My hand goes through, and comes back smelling of hymn books.",
+                  "voice": "audio/voice/jory_966.mp3"
                 }
               ]
             }
@@ -14022,7 +14219,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Jory Kettle. Tinker. And you'd be...?"
+                          "text": "Jory Kettle. Tinker. And you'd be...?",
+                          "voice": "audio/voice/jory_967.mp3"
                         }
                       ]
                     },
@@ -14129,7 +14327,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Absalom Quill. He's gone a better colour, for no colour at all."
+              "text": "Absalom Quill. He's gone a better colour, for no colour at all.",
+              "voice": "audio/voice/jory_968.mp3"
             }
           ]
         },
@@ -14149,7 +14348,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "We shake hands, near enough. It's like shaking hands with a cellar."
+                  "text": "We shake hands, near enough. It's like shaking hands with a cellar.",
+                  "voice": "audio/voice/jory_969.mp3"
                 }
               ]
             }
@@ -14173,7 +14373,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "How do you get a witch out of her house?"
+                              "text": "How do you get a witch out of her house?",
+                              "voice": "audio/voice/jory_970.mp3"
                             },
                             {
                               "type": "set_flag",
@@ -14242,7 +14443,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What is a witch afraid of?"
+                              "text": "What is a witch afraid of?",
+                              "voice": "audio/voice/jory_971.mp3"
                             },
                             {
                               "type": "set_flag",
@@ -14299,7 +14501,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Does she live alone?"
+                              "text": "Does she live alone?",
+                              "voice": "audio/voice/jory_972.mp3"
                             },
                             {
                               "type": "set_flag",
@@ -14356,7 +14559,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Why haven't you stopped?"
+                              "text": "Why haven't you stopped?",
+                              "voice": "audio/voice/jory_853.mp3"
                             }
                           ]
                         },
@@ -14386,7 +14590,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What about these gnomes she keeps?"
+                              "text": "What about these gnomes she keeps?",
+                              "voice": "audio/voice/jory_973.mp3"
                             }
                           ]
                         },
@@ -14574,7 +14779,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A crow on the churchyard wall, like a nephew waiting for the will."
+              "text": "A crow on the churchyard wall, like a nephew waiting for the will.",
+              "voice": "audio/voice/jory_974.mp3"
             }
           ],
           "in_place": true
@@ -14585,7 +14791,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It goes off over the corn, in no hurry, with a remark."
+              "text": "It goes off over the corn, in no hurry, with a remark.",
+              "voice": "audio/voice/jory_975.mp3"
             }
           ],
           "in_place": true
@@ -14596,7 +14803,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Seen a tick about? Caw, it says. That's a no, or a very rude yes."
+              "text": "Seen a tick about? Caw, it says. That's a no, or a very rude yes.",
+              "voice": "audio/voice/jory_976.mp3"
             },
             {
               "type": "play_sound",
@@ -14678,7 +14886,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A hedgehog, snuffling through the needles. It's the only bed out here with somebody getting out of it."
+              "text": "A hedgehog, snuffling through the needles. It's the only bed out here with somebody getting out of it.",
+              "voice": "audio/voice/jory_977.mp3"
             }
           ],
           "in_place": true
@@ -14689,7 +14898,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It rolls up. I respect that. I've had mornings."
+              "text": "It rolls up. I respect that. I've had mornings.",
+              "voice": "audio/voice/jory_978.mp3"
             }
           ],
           "in_place": true
@@ -14700,7 +14910,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good hunting."
+              "text": "Good hunting.",
+              "voice": "audio/voice/jory_979.mp3"
             }
           ],
           "in_place": true
@@ -14783,7 +14994,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Barley, waiting to be told it can ripen."
+              "text": "Barley, waiting to be told it can ripen.",
+              "voice": "audio/voice/jory_980.mp3"
             }
           ]
         },
@@ -14793,7 +15005,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It isn't mine, and it isn't ready, and it isn't moving."
+              "text": "It isn't mine, and it isn't ready, and it isn't moving.",
+              "voice": "audio/voice/jory_981.mp3"
             }
           ]
         },
@@ -14803,7 +15016,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't all wave at once."
+              "text": "Don't all wave at once.",
+              "voice": "audio/voice/jory_982.mp3"
             }
           ]
         }
@@ -14836,7 +15050,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The road back to Brindlemarch, and the bunting."
+              "text": "The road back to Brindlemarch, and the bunting.",
+              "voice": "audio/voice/jory_983.mp3"
             }
           ]
         },
@@ -14902,7 +15117,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll be along."
+              "text": "I'll be along.",
+              "voice": "audio/voice/jory_984.mp3"
             }
           ]
         }
@@ -15022,7 +15238,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The road on to the river. There's mist down there, and a smell of wet troll."
+              "text": "The road on to the river. There's mist down there, and a smell of wet troll.",
+              "voice": "audio/voice/jory_985.mp3"
             }
           ]
         },
@@ -15088,7 +15305,8 @@
           "then": [
             {
               "type": "message",
-              "text": "On we go, then."
+              "text": "On we go, then.",
+              "voice": "audio/voice/jory_986.mp3"
             }
           ]
         }
@@ -15127,7 +15345,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The sun's coming in sideways, like someone who's late and hopes nobody's looking."
+              "text": "The sun's coming in sideways, like someone who's late and hopes nobody's looking.",
+              "voice": "audio/voice/jory_987.mp3"
             }
           ]
         },
@@ -15137,7 +15356,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm. It's been warm on that one bit of moss for hours."
+              "text": "Warm. It's been warm on that one bit of moss for hours.",
+              "voice": "audio/voice/jory_988.mp3"
             }
           ]
         },
@@ -15147,7 +15367,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lovely. Thank you."
+              "text": "Lovely. Thank you.",
+              "voice": "audio/voice/jory_989.mp3"
             }
           ]
         }
@@ -15186,7 +15407,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A nice dark hole in a lot of thorns, with a little trodden path going in. I can't see one coming out."
+              "text": "A nice dark hole in a lot of thorns, with a little trodden path going in. I can't see one coming out.",
+              "voice": "audio/voice/jory_990.mp3"
             }
           ]
         },
@@ -15196,7 +15418,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Grisle's larder. The boots go back a long way."
+              "text": "Grisle's larder. The boots go back a long way.",
+              "voice": "audio/voice/jory_991.mp3"
             }
           ]
         },
@@ -15432,7 +15655,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "That's a lot of boots. All sizes. All left behind."
+                      "text": "That's a lot of boots. All sizes. All left behind.",
+                      "voice": "audio/voice/jory_992.mp3"
                     }
                   ]
                 }
@@ -15638,7 +15862,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "That's a lot of boots. All sizes. All left behind."
+                      "text": "That's a lot of boots. All sizes. All left behind.",
+                      "voice": "audio/voice/jory_992.mp3"
                     }
                   ]
                 }
@@ -15654,7 +15879,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hello in there? ...It's a very well-fed sort of quiet."
+              "text": "Hello in there? ...It's a very well-fed sort of quiet.",
+              "voice": "audio/voice/jory_993.mp3"
             }
           ]
         },
@@ -15665,7 +15891,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd be snipping till Michaelmas. There isn't going to be a Michaelmas, at this rate."
+              "text": "I'd be snipping till Michaelmas. There isn't going to be a Michaelmas, at this rate.",
+              "voice": "audio/voice/jory_994.mp3"
             }
           ]
         }
@@ -15702,7 +15929,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way."
+              "text": "Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way.",
+              "voice": "audio/voice/jory_995.mp3"
             }
           ]
         },
@@ -15712,7 +15940,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It turns. All of them turn. I've put it back, I think."
+              "text": "It turns. All of them turn. I've put it back, I think.",
+              "voice": "audio/voice/jory_996.mp3"
             }
           ]
         },
@@ -15722,7 +15951,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Which way to the fen? It points at everything."
+              "text": "Which way to the fen? It points at everything.",
+              "voice": "audio/voice/jory_997.mp3"
             }
           ]
         },
@@ -15733,7 +15963,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could pull its nails and it'd be no less use."
+              "text": "I could pull its nails and it'd be no less use.",
+              "voice": "audio/voice/jory_998.mp3"
             }
           ]
         }
@@ -15770,7 +16001,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Red with white spots. That's nature's way of writing DO NOT."
+              "text": "Red with white spots. That's nature's way of writing DO NOT.",
+              "voice": "audio/voice/jory_999.mp3"
             }
           ]
         },
@@ -15780,7 +16012,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've made some poor choices at supper, but never one that was dressed for it."
+              "text": "I've made some poor choices at supper, but never one that was dressed for it.",
+              "voice": "audio/voice/jory_1000.mp3"
             }
           ]
         },
@@ -15790,7 +16023,8 @@
           "then": [
             {
               "type": "message",
-              "text": "No thank you."
+              "text": "No thank you.",
+              "voice": "audio/voice/jory_1001.mp3"
             }
           ]
         }
@@ -15826,7 +16060,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A hollow stump, full of acorns. Somebody small's expecting a hard winter, if winter's still on."
+              "text": "A hollow stump, full of acorns. Somebody small's expecting a hard winter, if winter's still on.",
+              "voice": "audio/voice/jory_1002.mp3"
             }
           ]
         },
@@ -15836,7 +16071,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not mine. And there's an eye in there."
+              "text": "Not mine. And there's an eye in there.",
+              "voice": "audio/voice/jory_1003.mp3"
             }
           ]
         },
@@ -15846,7 +16082,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I was just looking."
+              "text": "I was just looking.",
+              "voice": "audio/voice/jory_1004.mp3"
             }
           ]
         }
@@ -15888,7 +16125,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A wolf. In a waistcoat. He's sat up on a rock by the bridge road, looking at me the way I look at a pie."
+              "text": "A wolf. In a waistcoat. He's sat up on a rock by the bridge road, looking at me the way I look at a pie.",
+              "voice": "audio/voice/jory_1005.mp3"
             }
           ]
         },
@@ -15928,13 +16166,15 @@
                 },
                 {
                   "type": "message",
-                  "text": "An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does."
+                  "text": "An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does.",
+                  "voice": "audio/voice/jory_1006.mp3"
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "Moth in the velvet, one button gone, and his tail's up behind him, twitching. He's pretending it's somebody else's."
+                  "text": "Moth in the velvet, one button gone, and his tail's up behind him, twitching. He's pretending it's somebody else's.",
+                  "voice": "audio/voice/jory_1007.mp3"
                 }
               ]
             }
@@ -15998,7 +16238,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Could you move, please?"
+                              "text": "Could you move, please?",
+                              "voice": "audio/voice/jory_1008.mp3"
                             }
                           ]
                         },
@@ -16028,7 +16269,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What's down this shortcut?"
+                              "text": "What's down this shortcut?",
+                              "voice": "audio/voice/jory_1009.mp3"
                             }
                           ]
                         },
@@ -16058,7 +16300,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Nice waistcoat."
+                              "text": "Nice waistcoat.",
+                              "voice": "audio/voice/jory_1010.mp3"
                             }
                           ]
                         },
@@ -16088,7 +16331,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I hear you chase things."
+                              "text": "I hear you chase things.",
+                              "voice": "audio/voice/jory_1011.mp3"
                             }
                           ]
                         },
@@ -16151,7 +16395,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "I'm after the bridge."
+                      "text": "I'm after the bridge.",
+                      "voice": "audio/voice/jory_1012.mp3"
                     }
                   ]
                 },
@@ -16517,7 +16762,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Oh, his ears."
+              "text": "Oh, his ears.",
+              "voice": "audio/voice/jory_1013.mp3"
             }
           ]
         }
@@ -16789,7 +17035,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's sat down at the verge, and he won't look at me. His tail's still going."
+              "text": "He's sat down at the verge, and he won't look at me. His tail's still going.",
+              "voice": "audio/voice/jory_1014.mp3"
             }
           ]
         },
@@ -17306,7 +17553,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Tomorrow, then."
+                              "text": "Tomorrow, then.",
+                              "voice": "audio/voice/jory_1015.mp3"
                             }
                           ]
                         }
@@ -17396,7 +17644,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A rabbit, watching a wolf be a gentleman. It isn't fooled for a minute."
+              "text": "A rabbit, watching a wolf be a gentleman. It isn't fooled for a minute.",
+              "voice": "audio/voice/jory_1016.mp3"
             }
           ],
           "in_place": true
@@ -17407,7 +17656,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Gone. That's the fastest thing I've seen all evening. That's the only fast thing I've seen all evening."
+              "text": "Gone. That's the fastest thing I've seen all evening. That's the only fast thing I've seen all evening.",
+              "voice": "audio/voice/jory_1017.mp3"
             }
           ],
           "in_place": true
@@ -17418,7 +17668,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd keep on this side of the road."
+              "text": "I'd keep on this side of the road.",
+              "voice": "audio/voice/jory_1018.mp3"
             }
           ],
           "in_place": true
@@ -17508,7 +17759,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A squirrel with an acorn. It drops one every so often, and watches the wolf not chase it."
+              "text": "A squirrel with an acorn. It drops one every so often, and watches the wolf not chase it.",
+              "voice": "audio/voice/jory_1019.mp3"
             }
           ],
           "in_place": true
@@ -17519,7 +17771,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up the birch it goes, acorn and all."
+              "text": "Up the birch it goes, acorn and all.",
+              "voice": "audio/voice/jory_1020.mp3"
             }
           ],
           "in_place": true
@@ -17530,7 +17783,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Keep dropping them."
+              "text": "Keep dropping them.",
+              "voice": "audio/voice/jory_1021.mp3"
             }
           ],
           "in_place": true
@@ -17603,7 +17857,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Weeping willows. They've stopped too, so at least they've cheered up."
+              "text": "Weeping willows. They've stopped too, so at least they've cheered up.",
+              "voice": "audio/voice/jory_1022.mp3"
             }
           ]
         },
@@ -17613,7 +17868,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They're over there. I'm over here. There's a troll in between."
+              "text": "They're over there. I'm over here. There's a troll in between.",
+              "voice": "audio/voice/jory_1023.mp3"
             }
           ]
         },
@@ -17623,7 +17879,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There, there."
+              "text": "There, there.",
+              "voice": "audio/voice/jory_1024.mp3"
             }
           ]
         }
@@ -17656,7 +17913,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The road back into the Wending Wood."
+              "text": "The road back into the Wending Wood.",
+              "voice": "audio/voice/jory_1025.mp3"
             }
           ]
         },
@@ -17722,7 +17980,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back I go."
+              "text": "Back I go.",
+              "voice": "audio/voice/jory_1026.mp3"
             }
           ]
         }
@@ -17766,7 +18025,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good old stone, broad enough for a cart, and no rail on this side. You'd only fall off it once."
+              "text": "Good old stone, broad enough for a cart, and no rail on this side. You'd only fall off it once.",
+              "voice": "audio/voice/jory_1027.mp3"
             }
           ]
         },
@@ -17776,7 +18036,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Over the top, and on to the fen. There's a green light in the mist over there. It's not a friendly green."
+              "text": "Over the top, and on to the fen. There's a green light in the mist over there. It's not a friendly green.",
+              "voice": "audio/voice/jory_1028.mp3"
             }
           ]
         },
@@ -18162,7 +18423,8 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up."
+                                      "text": "He put me down like a hat. He didn't even get up.",
+                                      "voice": "audio/voice/jory_1029.mp3"
                                     }
                                   ]
                                 }
@@ -18486,7 +18748,8 @@
                                     },
                                     {
                                       "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up."
+                                      "text": "He put me down like a hat. He didn't even get up.",
+                                      "voice": "audio/voice/jory_1029.mp3"
                                     }
                                   ]
                                 }
@@ -18510,7 +18773,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Bridges don't answer. It's what's under them."
+              "text": "Bridges don't answer. It's what's under them.",
+              "voice": "audio/voice/jory_1030.mp3"
             }
           ]
         }
@@ -18549,7 +18813,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The river's stopped with all its waves up. Every drop's hanging where it was thrown. I've never seen water look surprised."
+              "text": "The river's stopped with all its waves up. Every drop's hanging where it was thrown. I've never seen water look surprised.",
+              "voice": "audio/voice/jory_1031.mp3"
             }
           ]
         },
@@ -18559,7 +18824,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I rap on it. It rings. I'd not care to fall on that."
+              "text": "I rap on it. It rings. I'd not care to fall on that.",
+              "voice": "audio/voice/jory_1032.mp3"
             }
           ]
         },
@@ -18569,7 +18835,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You were saying?"
+              "text": "You were saying?",
+              "voice": "audio/voice/jory_1033.mp3"
             }
           ]
         },
@@ -18580,7 +18847,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can't fill a jar from that. I could chip one."
+              "text": "I can't fill a jar from that. I could chip one.",
+              "voice": "audio/voice/jory_1034.mp3"
             }
           ]
         },
@@ -18591,7 +18859,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It bounces. Three times. I fetch it back before anyone in a waistcoat hears."
+              "text": "It bounces. Three times. I fetch it back before anyone in a waistcoat hears.",
+              "voice": "audio/voice/jory_1035.mp3"
             }
           ]
         }
@@ -18628,7 +18897,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Sand, fine as sugar and sharp as a landlord. It sparkles. You could scour the bottom out of a pot with that."
+              "text": "Sand, fine as sugar and sharp as a landlord. It sparkles. You could scour the bottom out of a pot with that.",
+              "voice": "audio/voice/jory_1036.mp3"
             }
           ]
         },
@@ -18643,7 +18913,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've a bagful. Any more and I'd be stealing the beach."
+              "text": "I've a bagful. Any more and I'd be stealing the beach.",
+              "voice": "audio/voice/jory_1037.mp3"
             }
           ]
         },
@@ -18696,7 +18967,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't shift on my account."
+              "text": "Don't shift on my account.",
+              "voice": "audio/voice/jory_1038.mp3"
             }
           ]
         },
@@ -18707,7 +18979,8 @@
           "then": [
             {
               "type": "message",
-              "text": "In the jar, it'd be a jar of sand. I've a bag for that, and the bag's not glass."
+              "text": "In the jar, it'd be a jar of sand. I've a bag for that, and the bag's not glass.",
+              "voice": "audio/voice/jory_1039.mp3"
             }
           ]
         }
@@ -18744,7 +19017,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ferns, and behind them a neat row of bones, sorted by size. He's tidy, I'll give him that."
+              "text": "Ferns, and behind them a neat row of bones, sorted by size. He's tidy, I'll give him that.",
+              "voice": "audio/voice/jory_1040.mp3"
             }
           ]
         },
@@ -18754,7 +19028,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd only disturb the filing."
+              "text": "I'd only disturb the filing.",
+              "voice": "audio/voice/jory_1041.mp3"
             }
           ]
         },
@@ -18764,7 +19039,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nobody home. Nobody left, anyway."
+              "text": "Nobody home. Nobody left, anyway.",
+              "voice": "audio/voice/jory_1042.mp3"
             }
           ]
         }
@@ -18800,7 +19076,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Bulrushes. There's a frog in there with a lot to say."
+              "text": "Bulrushes. There's a frog in there with a lot to say.",
+              "voice": "audio/voice/jory_1043.mp3"
             }
           ]
         },
@@ -18810,7 +19087,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They come off all over you. I've been a cushion before."
+              "text": "They come off all over you. I've been a cushion before.",
+              "voice": "audio/voice/jory_1044.mp3"
             }
           ]
         },
@@ -18820,7 +19098,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening. \"Croak,\" it says. If you say so."
+              "text": "Evening. \"Croak,\" it says. If you say so.",
+              "voice": "audio/voice/jory_1045.mp3"
             },
             {
               "type": "play_sound",
@@ -18885,13 +19164,15 @@
                 },
                 {
                   "type": "message",
-                  "text": "A troll, sat under the arch with his chin in his hand. He keeps poking one gold tooth with his tongue, wincing, and doing it again."
+                  "text": "A troll, sat under the arch with his chin in his hand. He keeps poking one gold tooth with his tongue, wincing, and doing it again.",
+                  "voice": "audio/voice/jory_1046.mp3"
                 }
               ],
               "else": [
                 {
                   "type": "message",
-                  "text": "There's moss on him older than Brindlemarch. And one gold tooth, and it's killing him."
+                  "text": "There's moss on him older than Brindlemarch. And one gold tooth, and it's killing him.",
+                  "voice": "audio/voice/jory_1047.mp3"
                 }
               ]
             }
@@ -18949,7 +19230,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "What's the toll?"
+                              "text": "What's the toll?",
+                              "voice": "audio/voice/jory_1048.mp3"
                             }
                           ]
                         },
@@ -18959,7 +19241,8 @@
                             {
                               "type": "message",
                               "text": "Dunno. Gold, it used to be. Now I can't think for this tooth. Whatever it is, you haven't got it.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_028.mp3"
                             }
                           ]
                         }
@@ -18978,7 +19261,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Does it hurt?"
+                              "text": "Does it hurt?",
+                              "voice": "audio/voice/jory_1049.mp3"
                             }
                           ]
                         },
@@ -19008,7 +19292,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "I could pull it for you."
+                              "text": "I could pull it for you.",
+                              "voice": "audio/voice/jory_1050.mp3"
                             },
                             {
                               "type": "set_flag",
@@ -19043,7 +19328,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Why haven't you stopped, like everyone else?"
+                              "text": "Why haven't you stopped, like everyone else?",
+                              "voice": "audio/voice/jory_1051.mp3"
                             }
                           ]
                         },
@@ -19099,7 +19385,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Good evening. What is it?"
+                      "text": "Good evening. What is it?",
+                      "voice": "audio/voice/jory_1052.mp3"
                     }
                   ]
                 },
@@ -19110,7 +19397,8 @@
                     {
                       "type": "message",
                       "text": "It's toll. And it's not a good evening. It's this tooth.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_029.mp3"
                     }
                   ]
                 }
@@ -19223,7 +19511,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "That's the idea. Say \"ah\"."
+                              "text": "That's the idea. Say \"ah\".",
+                              "voice": "audio/voice/jory_1053.mp3"
                             }
                           ]
                         }
@@ -19257,7 +19546,8 @@
             {
               "type": "message",
               "text": "Pan. What's in it? Nothing? Then why're you showing me a pan.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_030.mp3"
             }
           ]
         },
@@ -19282,7 +19572,8 @@
             {
               "type": "message",
               "text": "I'm a TROLL. I've got sand. I've got sand in places you haven't got.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_031.mp3"
             }
           ]
         },
@@ -19293,7 +19584,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Stop up a tooth that sore with wax, and he'd stop me up with a bridge."
+              "text": "Stop up a tooth that sore with wax, and he'd stop me up with a bridge.",
+              "voice": "audio/voice/jory_1054.mp3"
             }
           ]
         }
@@ -19373,7 +19665,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's thinking about it with his whole face."
+              "text": "He's thinking about it with his whole face.",
+              "voice": "audio/voice/jory_1055.mp3"
             }
           ]
         }
@@ -19427,7 +19720,8 @@
           "then": [
             {
               "type": "message",
-              "text": "His eyes have gone two different ways, and his mouth's wide open. There's the tooth. There's my moment."
+              "text": "His eyes have gone two different ways, and his mouth's wide open. There's the tooth. There's my moment.",
+              "voice": "audio/voice/jory_1056.mp3"
             }
           ]
         },
@@ -19447,7 +19741,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Not with my fingers. That's what pliers are for."
+                  "text": "Not with my fingers. That's what pliers are for.",
+                  "voice": "audio/voice/jory_1057.mp3"
                 }
               ]
             }
@@ -19460,7 +19755,8 @@
             {
               "type": "message",
               "text": "Hullo, tinker. You're nice. You've got a nice hat.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_032.mp3"
             }
           ]
         },
@@ -19593,7 +19889,8 @@
             {
               "type": "message",
               "text": "Snip, snip. Hee hee.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_033.mp3"
             }
           ]
         }
@@ -19659,7 +19956,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mossback. There's a gap where that tooth was, and he's whistling through it."
+              "text": "Mossback. There's a gap where that tooth was, and he's whistling through it.",
+              "voice": "audio/voice/jory_1058.mp3"
             }
           ]
         },
@@ -19679,7 +19977,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "We shake on it. I get my hand back, and all the fingers."
+                  "text": "We shake on it. I get my hand back, and all the fingers.",
+                  "voice": "audio/voice/jory_1059.mp3"
                 }
               ]
             },
@@ -19745,7 +20044,8 @@
                 {
                   "type": "message",
                   "text": "Go on over. Mind the step.",
-                  "speaker": "Mossback"
+                  "speaker": "Mossback",
+                  "voice": "audio/voice/troll_034.mp3"
                 }
               ],
               "else": [
@@ -19767,14 +20067,16 @@
                     {
                       "type": "message",
                       "text": "She's not a neighbour. She borrowed a cup of children once. Didn't bring it back.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_035.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "message",
                       "text": "I ate a pear. I ate a pear on BOTH sides.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_036.mp3"
                     }
                   ]
                 }
@@ -19893,7 +20195,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A frog on the bank, looking at the river. It's jumped once already. You can tell by the look on its face."
+              "text": "A frog on the bank, looking at the river. It's jumped once already. You can tell by the look on its face.",
+              "voice": "audio/voice/jory_1060.mp3"
             }
           ],
           "in_place": true
@@ -19904,7 +20207,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It leaps, and thinks better of the river halfway."
+              "text": "It leaps, and thinks better of the river halfway.",
+              "voice": "audio/voice/jory_1061.mp3"
             }
           ],
           "in_place": true
@@ -19915,7 +20219,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Croak.\" That's more than I got from the mayor."
+              "text": "\"Croak.\" That's more than I got from the mayor.",
+              "voice": "audio/voice/jory_1062.mp3"
             },
             {
               "type": "play_sound",
@@ -20001,7 +20306,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nettle Fen. Flat, wet, and no two bits of it the same depth."
+              "text": "Nettle Fen. Flat, wet, and no two bits of it the same depth.",
+              "voice": "audio/voice/jory_1063.mp3"
             }
           ]
         },
@@ -20011,7 +20317,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll keep my boots."
+              "text": "I'll keep my boots.",
+              "voice": "audio/voice/jory_1064.mp3"
             }
           ]
         },
@@ -20021,7 +20328,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Anybody about? The fen says nothing, very close by."
+              "text": "Anybody about? The fen says nothing, very close by.",
+              "voice": "audio/voice/jory_1065.mp3"
             }
           ]
         }
@@ -20060,7 +20368,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -20076,7 +20385,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -20086,7 +20396,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Planks across the marsh, back to the troll's bridge."
+              "text": "Planks across the marsh, back to the troll's bridge.",
+              "voice": "audio/voice/jory_1067.mp3"
             }
           ]
         },
@@ -20184,7 +20495,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd run, if it were wider."
+              "text": "I'd run, if it were wider.",
+              "voice": "audio/voice/jory_1068.mp3"
             }
           ]
         }
@@ -20222,7 +20534,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A nice white gate, painted this week. She keeps things nice. That's what's wrong with it."
+              "text": "A nice white gate, painted this week. She keeps things nice. That's what's wrong with it.",
+              "voice": "audio/voice/jory_1069.mp3"
             }
           ]
         },
@@ -20232,7 +20545,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's open. That's never a comfort, with witches."
+              "text": "It's open. That's never a comfort, with witches.",
+              "voice": "audio/voice/jory_1070.mp3"
             }
           ]
         },
@@ -20242,7 +20556,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Knock knock."
+              "text": "Knock knock.",
+              "voice": "audio/voice/jory_1071.mp3"
             }
           ]
         }
@@ -20339,7 +20654,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A bell with a rope. \"Ring and be seen to,\" I shouldn't wonder."
+              "text": "A bell with a rope. \"Ring and be seen to,\" I shouldn't wonder.",
+              "voice": "audio/voice/jory_1072.mp3"
             }
           ]
         },
@@ -20355,7 +20671,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -20371,7 +20688,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -20388,7 +20706,8 @@
             {
               "type": "message",
               "text": "I heard it. I'm BUSY. Seven thousand and one.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_026.mp3"
             }
           ]
         },
@@ -20404,7 +20723,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There's nobody in to answer it. That's the nicest thing about this house."
+              "text": "There's nobody in to answer it. That's the nicest thing about this house.",
+              "voice": "audio/voice/jory_1073.mp3"
             }
           ]
         },
@@ -20707,7 +21027,8 @@
                     {
                       "type": "message",
                       "text": "Twice. Somebody has rung my bell twice.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_027.mp3"
                     }
                   ]
                 },
@@ -20726,7 +21047,8 @@
                     {
                       "type": "message",
                       "text": "Peep-o.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_028.mp3"
                     }
                   ]
                 },
@@ -20887,7 +21209,8 @@
                     {
                       "type": "message",
                       "text": "Who's there? Stand still, whoever you are. It'll save time.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_029.mp3"
                     }
                   ]
                 },
@@ -20911,7 +21234,8 @@
                     {
                       "type": "message",
                       "text": "Hm. Boys. I shall turn round, and it had better not ring again.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_030.mp3"
                     }
                   ]
                 },
@@ -20971,7 +21295,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She came out, she looked, she went in. She wants something to keep her."
+                      "text": "She came out, she looked, she went in. She wants something to keep her.",
+                      "voice": "audio/voice/jory_1074.mp3"
                     }
                   ]
                 }
@@ -20987,7 +21312,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ding, I say, very quietly. I'm not ready."
+              "text": "Ding, I say, very quietly. I'm not ready.",
+              "voice": "audio/voice/jory_1075.mp3"
             }
           ]
         },
@@ -20998,7 +21324,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Muffled with wax, it'd be a very quiet way of not getting an answer."
+              "text": "Muffled with wax, it'd be a very quiet way of not getting an answer.",
+              "voice": "audio/voice/jory_1076.mp3"
             }
           ]
         }
@@ -21035,7 +21362,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Split, stacked and square. Room behind there for one tinker, folded."
+              "text": "Split, stacked and square. Room behind there for one tinker, folded.",
+              "voice": "audio/voice/jory_1077.mp3"
             }
           ]
         },
@@ -21045,7 +21373,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll hide when there's something to hide from. I'd feel daft."
+              "text": "I'll hide when there's something to hide from. I'd feel daft.",
+              "voice": "audio/voice/jory_1078.mp3"
             }
           ]
         },
@@ -21055,7 +21384,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You never saw me."
+              "text": "You never saw me.",
+              "voice": "audio/voice/jory_1079.mp3"
             }
           ]
         }
@@ -21129,7 +21459,8 @@
             },
             {
               "type": "message",
-              "text": "\"Mandrake. Do not pull. You know why.\" I do, as it happens. My uncle knew a man who didn't."
+              "text": "\"Mandrake. Do not pull. You know why.\" I do, as it happens. My uncle knew a man who didn't.",
+              "voice": "audio/voice/jory_1080.mp3"
             }
           ]
         },
@@ -21144,7 +21475,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've one already, and we're not speaking."
+              "text": "I've one already, and we're not speaking.",
+              "voice": "audio/voice/jory_1081.mp3"
             }
           ]
         },
@@ -21266,7 +21598,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy."
+                      "text": "The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy.",
+                      "voice": "audio/voice/jory_1082.mp3"
                     }
                   ]
                 }
@@ -21282,7 +21615,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good evening. Don't get up. I mean that very sincerely."
+              "text": "Good evening. Don't get up. I mean that very sincerely.",
+              "voice": "audio/voice/jory_1083.mp3"
             }
           ]
         },
@@ -21298,7 +21632,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've got mine. He's enough company."
+              "text": "I've got mine. He's enough company.",
+              "voice": "audio/voice/jory_1084.mp3"
             }
           ]
         },
@@ -21367,7 +21702,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms."
+                  "text": "Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms.",
+                  "voice": "audio/voice/jory_1085.mp3"
                 }
               ]
             }
@@ -21380,7 +21716,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A trim won't hurt it. It's what it'd do to me."
+              "text": "A trim won't hurt it. It's what it'd do to me.",
+              "voice": "audio/voice/jory_1086.mp3"
             }
           ]
         }
@@ -21456,7 +21793,8 @@
             },
             {
               "type": "message",
-              "text": "\"Catmint. Not for Sootkin.\" There's a cat-shaped dent in the middle of it."
+              "text": "\"Catmint. Not for Sootkin.\" There's a cat-shaped dent in the middle of it.",
+              "voice": "audio/voice/jory_1087.mp3"
             }
           ]
         },
@@ -21471,7 +21809,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've a sprig. He's a cat, not a cow."
+              "text": "I've a sprig. He's a cat, not a cow.",
+              "voice": "audio/voice/jory_1088.mp3"
             }
           ]
         },
@@ -21481,7 +21820,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wiry stuff. It only bends. It wants cutting, not picking."
+              "text": "Wiry stuff. It only bends. It wants cutting, not picking.",
+              "voice": "audio/voice/jory_1089.mp3"
             }
           ]
         },
@@ -21491,7 +21831,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You smell like somebody's gran."
+              "text": "You smell like somebody's gran.",
+              "voice": "audio/voice/jory_1090.mp3"
             }
           ]
         },
@@ -21507,7 +21848,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've enough for one cat."
+              "text": "I've enough for one cat.",
+              "voice": "audio/voice/jory_1091.mp3"
             }
           ]
         },
@@ -21524,7 +21866,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's had his. Look at him."
+              "text": "He's had his. Look at him.",
+              "voice": "audio/voice/jory_1092.mp3"
             }
           ]
         },
@@ -21611,7 +21954,8 @@
             },
             {
               "type": "message",
-              "text": "Three garden gnomes, in a row. The red one's got a piper's cheeks. The green one looks like a tax collector. They all look very surprised."
+              "text": "Three garden gnomes, in a row. The red one's got a piper's cheeks. The green one looks like a tax collector. They all look very surprised.",
+              "voice": "audio/voice/jory_1093.mp3"
             }
           ]
         },
@@ -21621,7 +21965,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Glazed, and cold. And the paint's still a little bit tacky on the last one."
+              "text": "Glazed, and cold. And the paint's still a little bit tacky on the last one.",
+              "voice": "audio/voice/jory_1094.mp3"
             }
           ]
         },
@@ -21631,7 +21976,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Evening, gentlemen. ...I'm sorry for your trouble."
+              "text": "Evening, gentlemen. ...I'm sorry for your trouble.",
+              "voice": "audio/voice/jory_1095.mp3"
             }
           ]
         },
@@ -21642,7 +21988,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I hold the pan up to them. They look even more surprised. It's not helping."
+              "text": "I hold the pan up to them. They look even more surprised. It's not helping.",
+              "voice": "audio/voice/jory_1096.mp3"
             }
           ]
         }
@@ -21690,7 +22037,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Crooked as a dog's hind leg, and not a cobweb on it. There's green smoke going up from the chimney. Nothing's told that to stop."
+              "text": "Crooked as a dog's hind leg, and not a cobweb on it. There's green smoke going up from the chimney. Nothing's told that to stop.",
+              "voice": "audio/voice/jory_1097.mp3"
             }
           ]
         },
@@ -21700,7 +22048,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd sooner knock than lean. I'd sooner go home than knock."
+              "text": "I'd sooner knock than lean. I'd sooner go home than knock.",
+              "voice": "audio/voice/jory_1098.mp3"
             }
           ]
         },
@@ -21710,7 +22059,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nice thatch. I say it to be polite, and in case."
+              "text": "Nice thatch. I say it to be polite, and in case.",
+              "voice": "audio/voice/jory_1099.mp3"
             }
           ]
         }
@@ -21753,7 +22103,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The fire, and an empty chair, and a cat with nothing on his mind."
+              "text": "The fire, and an empty chair, and a cat with nothing on his mind.",
+              "voice": "audio/voice/jory_1100.mp3"
             }
           ]
         },
@@ -21769,7 +22120,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her chair's empty, the fire's in, and that jar's rattling the shelf."
+              "text": "Her chair's empty, the fire's in, and that jar's rattling the shelf.",
+              "voice": "audio/voice/jory_1101.mp3"
             }
           ]
         },
@@ -21784,7 +22136,8 @@
             },
             {
               "type": "message",
-              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like hail. She'd have to come out. And stay out."
+              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like hail. She'd have to come out. And stay out.",
+              "voice": "audio/voice/jory_1102.mp3"
             }
           ]
         },
@@ -21794,7 +22147,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd leave a nose print, and a nose is evidence."
+              "text": "I'd leave a nose print, and a nose is evidence.",
+              "voice": "audio/voice/jory_1103.mp3"
             }
           ]
         },
@@ -21804,7 +22158,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I don't think I'll tap."
+              "text": "I don't think I'll tap.",
+              "voice": "audio/voice/jory_1104.mp3"
             }
           ]
         }
@@ -21876,7 +22231,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wide open, with the firelight coming out over the step."
+              "text": "Wide open, with the firelight coming out over the step.",
+              "voice": "audio/voice/jory_1105.mp3"
             }
           ]
         },
@@ -21886,7 +22242,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A nice plum-coloured door, shut. She's in. I can hear needles. And under the needles, very fast, tick-tick-tick-tick."
+              "text": "A nice plum-coloured door, shut. She's in. I can hear needles. And under the needles, very fast, tick-tick-tick-tick.",
+              "voice": "audio/voice/jory_1106.mp3"
             }
           ]
         },
@@ -21902,7 +22259,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -21918,7 +22276,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -21994,7 +22353,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not while she's in there with her needles. I need that chair empty, and I need it to stay empty."
+              "text": "Not while she's in there with her needles. I need that chair empty, and I need it to stay empty.",
+              "voice": "audio/voice/jory_1107.mp3"
             }
           ]
         },
@@ -22004,7 +22364,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not while she's in there with her needles. I need that chair empty, and I need it to stay empty."
+              "text": "Not while she's in there with her needles. I need that chair empty, and I need it to stay empty.",
+              "voice": "audio/voice/jory_1107.mp3"
             }
           ]
         },
@@ -22014,7 +22375,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tinker! Pots mended! ...I say it so quietly that not even the door hears."
+              "text": "Tinker! Pots mended! ...I say it so quietly that not even the door hears.",
+              "voice": "audio/voice/jory_1108.mp3"
             }
           ]
         },
@@ -22036,7 +22398,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Iron let her spell slide off me when she wasn't aiming. This time, she'll aim. I don't want it sliding off. I want it going home."
+              "text": "Iron let her spell slide off me when she wasn't aiming. This time, she'll aim. I don't want it sliding off. I want it going home.",
+              "voice": "audio/voice/jory_1109.mp3"
             }
           ]
         },
@@ -22047,7 +22410,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's no way to knock."
+              "text": "That's no way to knock.",
+              "voice": "audio/voice/jory_1110.mp3"
             }
           ]
         },
@@ -22069,7 +22433,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She'd sit and count in the doorway, and I'd be no further in. Out by the gate."
+              "text": "She'd sit and count in the doorway, and I'd be no further in. Out by the gate.",
+              "voice": "audio/voice/jory_1111.mp3"
             }
           ]
         }
@@ -22119,7 +22484,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ten thousand seeds, right across the path."
+              "text": "Ten thousand seeds, right across the path.",
+              "voice": "audio/voice/jory_1112.mp3"
             }
           ]
         },
@@ -22129,7 +22495,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The path from her door to her gate, swept in lines. Anybody coming to that bell would walk right down the middle of it."
+              "text": "The path from her door to her gate, swept in lines. Anybody coming to that bell would walk right down the middle of it.",
+              "voice": "audio/voice/jory_1113.mp3"
             }
           ]
         },
@@ -22145,7 +22512,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll leave them where they fell."
+              "text": "I'll leave them where they fell.",
+              "voice": "audio/voice/jory_1114.mp3"
             }
           ]
         },
@@ -22155,7 +22523,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not a speck on it. A speck would be noticed."
+              "text": "Not a speck on it. A speck would be noticed.",
+              "voice": "audio/voice/jory_1115.mp3"
             }
           ]
         },
@@ -22165,7 +22534,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mind your step, I tell it."
+              "text": "Mind your step, I tell it.",
+              "voice": "audio/voice/jory_1116.mp3"
             }
           ]
         },
@@ -22182,7 +22552,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -22199,7 +22570,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with my back to her."
+              "text": "Not with my back to her.",
+              "voice": "audio/voice/jory_1066.mp3"
             }
           ]
         },
@@ -22216,7 +22588,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's got all the counting she can manage."
+              "text": "She's got all the counting she can manage.",
+              "voice": "audio/voice/jory_1117.mp3"
             }
           ]
         },
@@ -22233,7 +22606,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There's nobody left to count them."
+              "text": "There's nobody left to count them.",
+              "voice": "audio/voice/jory_1118.mp3"
             }
           ]
         },
@@ -22304,7 +22678,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not seed. She'd have a broom to that."
+              "text": "Not seed. She'd have a broom to that.",
+              "voice": "audio/voice/jory_1119.mp3"
             }
           ]
         }
@@ -22376,7 +22751,8 @@
             },
             {
               "type": "message",
-              "text": "Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?"
+              "text": "Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?",
+              "voice": "audio/voice/jory_1120.mp3"
             }
           ]
         },
@@ -22386,7 +22762,8 @@
           "then": [
             {
               "type": "message",
-              "text": "More crack than mirror. I'd want one that's all in one piece. And a decent size."
+              "text": "More crack than mirror. I'd want one that's all in one piece. And a decent size.",
+              "voice": "audio/voice/jory_1121.mp3"
             }
           ]
         },
@@ -22525,7 +22902,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop."
+              "text": "Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop.",
+              "voice": "audio/voice/jory_1124.mp3"
             }
           ]
         },
@@ -22545,7 +22923,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed."
+                  "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed.",
+                  "voice": "audio/voice/jory_1125.mp3"
                 }
               ]
             }
@@ -22573,7 +22952,8 @@
                 {
                   "type": "message",
                   "text": "Four thousand and six, shoo, four thousand and seven.",
-                  "speaker": "Mother Nettlebone"
+                  "speaker": "Mother Nettlebone",
+                  "voice": "audio/voice/witch_031.mp3"
                 }
               ],
               "else": [
@@ -22595,14 +22975,16 @@
                     {
                       "type": "message",
                       "text": "If you make me lose my place, I'll start with your fingers. Five thousand and twelve.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_032.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "message",
                       "text": "Not now, dear. Five thousand, nine hundred and... was that one a crumb?",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_033.mp3"
                     }
                   ]
                 }
@@ -22629,7 +23011,8 @@
             {
               "type": "message",
               "text": "Put that filthy thing away, I'm counting. Four thousand and thirty.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_034.mp3"
             }
           ]
         },
@@ -22641,7 +23024,8 @@
             {
               "type": "message",
               "text": "MORE? You wicked, wicked boy!",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_035.mp3"
             }
           ]
         },
@@ -22653,7 +23037,8 @@
             {
               "type": "message",
               "text": "Sand. I'll have a broom to that. After. Four thousand and fifty.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_036.mp3"
             }
           ]
         },
@@ -22665,7 +23050,8 @@
             {
               "type": "message",
               "text": "That's MY catmint. Four thousand and seventy. I'll remember that.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_037.mp3"
             }
           ]
         }
@@ -22924,7 +23310,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Can we talk about this?"
+                          "text": "Can we talk about this?",
+                          "voice": "audio/voice/jory_1128.mp3"
                         }
                       ]
                     },
@@ -22935,7 +23322,8 @@
                         {
                           "type": "message",
                           "text": "We are, dear. I'm just choosing the feathers.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_038.mp3"
                         }
                       ]
                     }
@@ -22966,7 +23354,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "It's not yours, you know. It's everybody's."
+                              "text": "It's not yours, you know. It's everybody's.",
+                              "voice": "audio/voice/jory_1129.mp3"
                             }
                           ]
                         },
@@ -22977,7 +23366,8 @@
                             {
                               "type": "message",
                               "text": "Everybody had it for three hundred years, and look what they did to me with it.",
-                              "speaker": "Mother Nettlebone"
+                              "speaker": "Mother Nettlebone",
+                              "voice": "audio/voice/witch_039.mp3"
                             }
                           ]
                         }
@@ -22988,7 +23378,8 @@
                   "else": [
                     {
                       "type": "message",
-                      "text": "Something with a shine to it, Jory."
+                      "text": "Something with a shine to it, Jory.",
+                      "voice": "audio/voice/jory_1130.mp3"
                     }
                   ]
                 }
@@ -23257,7 +23648,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -23368,7 +23760,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -23391,7 +23784,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -23503,7 +23897,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -23526,7 +23921,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -23638,7 +24034,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -23661,7 +24058,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -23773,7 +24171,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -23796,7 +24195,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -23908,7 +24308,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -23931,7 +24332,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24043,7 +24445,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24066,7 +24469,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24178,7 +24582,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24201,7 +24606,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24313,7 +24719,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24336,7 +24743,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24448,7 +24856,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24471,7 +24880,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24583,7 +24993,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24606,7 +25017,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24718,7 +25130,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24741,7 +25154,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24853,7 +25267,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -24876,7 +25291,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -24988,7 +25404,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         },
@@ -25011,7 +25428,8 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_040.mp3"
                     }
                   ]
                 },
@@ -25123,7 +25541,8 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone"
+              "speaker": "Mother Nettlebone",
+              "voice": "audio/voice/witch_041.mp3"
             }
           ]
         }
@@ -25242,7 +25661,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A frog. He's either a frog or somebody who rang twice."
+              "text": "A frog. He's either a frog or somebody who rang twice.",
+              "voice": "audio/voice/jory_1133.mp3"
             }
           ],
           "in_place": true
@@ -25253,7 +25673,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Off he goes, in under the toadstools."
+              "text": "Off he goes, in under the toadstools.",
+              "voice": "audio/voice/jory_1134.mp3"
             }
           ],
           "in_place": true
@@ -25371,7 +25792,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's only a lamp. You'd be disappointed."
+              "text": "It's only a lamp. You'd be disappointed.",
+              "voice": "audio/voice/jory_1138.mp3"
             }
           ],
           "in_place": true
@@ -25539,7 +25961,8 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_042.mp3"
                         }
                       ]
                     },
@@ -25567,7 +25990,8 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_043.mp3"
                         }
                       ]
                     }
@@ -25659,7 +26083,8 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_042.mp3"
                         }
                       ]
                     },
@@ -25687,7 +26112,8 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_043.mp3"
                         }
                       ]
                     }
@@ -25733,7 +26159,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She'd not look up for me. She'll look up for that ticking."
+                      "text": "She'd not look up for me. She'll look up for that ticking.",
+                      "voice": "audio/voice/jory_1141.mp3"
                     }
                   ]
                 },
@@ -25743,7 +26170,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Let her. I didn't scour all evening for nothing."
+                      "text": "Let her. I didn't scour all evening for nothing.",
+                      "voice": "audio/voice/jory_1142.mp3"
                     }
                   ]
                 }
@@ -25786,7 +26214,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She'd not look up for me. She'll look up for that ticking."
+                      "text": "She'd not look up for me. She'll look up for that ticking.",
+                      "voice": "audio/voice/jory_1141.mp3"
                     }
                   ]
                 },
@@ -25796,7 +26225,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Let her. I didn't scour all evening for nothing."
+                      "text": "Let her. I didn't scour all evening for nothing.",
+                      "voice": "audio/voice/jory_1142.mp3"
                     }
                   ]
                 }
@@ -25876,7 +26306,8 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_042.mp3"
                         }
                       ]
                     },
@@ -25895,7 +26326,8 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_043.mp3"
                         }
                       ]
                     },
@@ -26053,7 +26485,8 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_042.mp3"
                         }
                       ]
                     },
@@ -26072,7 +26505,8 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone"
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_043.mp3"
                         }
                       ]
                     },
@@ -26189,7 +26623,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She'd not look up for me. She'll look up for that ticking."
+                      "text": "She'd not look up for me. She'll look up for that ticking.",
+                      "voice": "audio/voice/jory_1141.mp3"
                     }
                   ]
                 },
@@ -26238,7 +26673,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She'd not look up for me. She'll look up for that ticking."
+                      "text": "She'd not look up for me. She'll look up for that ticking.",
+                      "voice": "audio/voice/jory_1141.mp3"
                     }
                   ]
                 },
@@ -26319,7 +26755,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Still counting? ...Still counting."
+              "text": "Still counting? ...Still counting.",
+              "voice": "audio/voice/jory_1144.mp3"
             }
           ]
         }
@@ -26424,7 +26861,8 @@
             },
             {
               "type": "message",
-              "text": "Three mirrors, nailed to the wall back to front. She'll have the frames in the house, but not the faces."
+              "text": "Three mirrors, nailed to the wall back to front. She'll have the frames in the house, but not the faces.",
+              "voice": "audio/voice/jory_1148.mp3"
             }
           ]
         },
@@ -26444,7 +26882,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine.",
+              "voice": "audio/voice/jory_1149.mp3"
             }
           ]
         },
@@ -26475,7 +26914,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine."
+              "text": "Nailed at every corner. That's a lot of nails for somebody who isn't bothered. Still, anything'll do for a mirror, if it takes a shine.",
+              "voice": "audio/voice/jory_1149.mp3"
             }
           ]
         },
@@ -26890,7 +27330,8 @@
                     {
                       "type": "message",
                       "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_044.mp3"
                     }
                   ]
                 },
@@ -27166,7 +27607,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There he is. A bright little spark going round and round the glass, and a roar coming off it like hail on a tin roof. That's a whole kingdom's evening in there."
+              "text": "There he is. A bright little spark going round and round the glass, and a roar coming off it like hail on a tin roof. That's a whole kingdom's evening in there.",
+              "voice": "audio/voice/jory_1171.mp3"
             }
           ]
         },
@@ -27207,7 +27649,8 @@
                     {
                       "type": "message",
                       "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_044.mp3"
                     }
                   ]
                 },
@@ -27421,7 +27864,8 @@
                     {
                       "type": "message",
                       "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_044.mp3"
                     }
                   ]
                 },

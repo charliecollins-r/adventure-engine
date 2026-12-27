@@ -13,4 +13,9 @@ def hear(p):
     except Exception: return p, r.stdout[:300]
 if __name__ == '__main__':
     with ThreadPoolExecutor(4) as ex:
-        for p, j in ex.map(hear, sys.argv[1:]): print(os.path.basename(p), json.dumps(j, ensure_ascii=False))
+        import difflib, re
+        V = {v: k for k, v in json.load(open('audio/voice/voices.json', encoding='utf-8')).items()}; plain = lambda t: re.sub(r'[^a-z ]', '', t.lower().replace('-', ' ')).split()
+        for p, j in ex.map(hear, sys.argv[1:]):
+            want = V.get(p); near = difflib.SequenceMatcher(None, plain(want), plain(j.get('words', '') if isinstance(j, dict) else '')).ratio() if want else None     # against the line as written
+            if near is None or near < .86 or (isinstance(j, dict) and str(j.get('faults', 'none')).lower() not in ('none', 'none.', '')): print(os.path.basename(p), near and round(near, 2), json.dumps(j, ensure_ascii=False), '| written:', want)
+        print(len(sys.argv) - 1, 'heard')
