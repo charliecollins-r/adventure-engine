@@ -35,3 +35,18 @@ export function holdsBlack(f: ScreenFade | undefined, startedAt: number, endedAt
   if (!(endedAt >= startedAt && endedAt < upAt)) return null;
   return { fadeIn: Math.max(0, (startedAt + f.down * 1000 - endedAt) / 1000) };
 }
+
+/** The fade's opacity `ms` after it began: up over `down`, black through `hold`, back to clear over `up`.
+ *  AdventurePlayer sets it every animation frame from this (not a CSS animation): a CSS opacity animation runs on the
+ *  compositor, which goes on fading while the main thread is still busy drawing the room a set_view in the black
+ *  changed, so the fade came back up onto the LAST room and the new one cut in after it (Follow the Water's wall walk
+ *  and stairs, Dec 27 2026). Driven from the main thread's frames, the black can only lift over a frame that already
+ *  shows the room as it is. */
+export function fadeOpacityAt(f: ScreenFade, ms: number): number {
+  const t = ms / 1000;
+  if (!(t > 0)) return f.down > 0 ? 0 : 1;
+  if (t < f.down) return t / f.down;
+  if (t < f.down + f.hold) return 1;
+  if (t < f.down + f.hold + f.up) return 1 - (t - f.down - f.hold) / f.up;
+  return 0;
+}

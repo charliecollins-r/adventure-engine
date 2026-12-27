@@ -52,7 +52,7 @@ MOUTHS = {
     'nell_chop_up_l': (73, [(29, 21)]),
     'nell_chop_down_r': (106, [(61, 17)]),
     'nell_chop_down_l': (106, [(44, 17)]),
-    'nell_chop_high_r': (63, [(35, 40)]),
+    'nell_chop_high_r': (57, [(32, 40)]),        # Dec 27 2026: 57 wide, the blade over the fist's middle (her body 3 left)
     'nell_hand_out': (74, [(37, 18)]),
     'nell_reach': (45, [(26, 22)]),
     'nell_reach_high_l': (45, [(20, 22)]),

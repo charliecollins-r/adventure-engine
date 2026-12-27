@@ -230,6 +230,17 @@ FIST = ["..kkkkkkk..",
         ".kssssssdk.",
         "..kssssdk.."]                            # the back of his closed right fist, knuckles up (11 x 7)
 FIST_INK = {"k": (40, 34, 40), "H": (222, 166, 132), "s": (201, 140, 107), "d": (160, 108, 82)}   # the arm's own skin
+# polish round 10 (the independent panel: on the front and three-quarter frames the white king stood straight on the
+# forearm's end, no fist under it at 200%): the fist from the palm side, round the king's foot: the thumb across the
+# top in the lit skin, a crease under it, and the four curled fingers split by dark creases, bulging a pixel or two
+# past the forearm each side and narrowing to the wrist (12 x 7)
+FIST_FRONT = ["..kkkkkkkk..",
+              ".kHHHHHHHHk.",
+              "kdddddddddsk",
+              "kHHdHHdHHdHk",
+              "kssdssdssdsk",
+              "ksssssssssdk",
+              ".kkssssssdk."]
 FRONT = 3            # gus_king's frame facing us (his spoken lines; the mouth: build_gus_talk.py POSES)
 HAND_ROWS = 17       # the open hand on the take sheet's raised arm: its top rows, cleared for the fist
 WRIST_X = 58         # the wrist's middle column there
@@ -356,6 +367,7 @@ def with_king(fig, edge, take):
     c = np.zeros((f.shape[0] + lifted, f.shape[1], 4), np.uint8)
     draw(c, KING, KING_INK, fx - kw // 2, fy + lifted - kh + KING_FOOT + 1)
     B.paste(c, f, 0, lifted)
+    draw(c, FIST_FRONT, FIST_INK, fx - len(FIST_FRONT[0]) // 2, fy + lifted)
     return c
 
 

@@ -91,8 +91,12 @@ ROOMS = {
                  # the right table and its stools, but for a notch of open tile between the table's end and the
                  # near stool, so Gus talks to Ruiz from beside the table, not from the aisle (polish round 8: the
                  # notch 745-777 x 520-600, the walk area 40 units inside it reaching x 737)
-                 [[777, 510], [960, 510], [960, 720], [745, 720], [745, 600], [777, 600]]],
-        include=[[745, 520, 32, 80]],        # that notch (its shadow under the table would stop the fill)
+                 # Polish round 10 (the independent panel: from the notch's edge his face was a hand from the standing
+                 # CO's chest, about 170 units short of Ruiz): the notch runs on under the first stool's seat (it ends
+                 # at y 577) and over the second's (it starts at 597), to x 818, so he can stand in front of the CO
+                 # with the CO behind him and face Ruiz across the table's end (the walk area reaching x 775 at y 594)
+                 [[777, 510], [960, 510], [960, 720], [745, 720], [745, 612], [818, 612], [818, 576], [777, 576]]],
+        include=[[745, 520, 32, 80], [745, 576, 73, 36]],   # that notch (its shadow under the table would stop the fill)
     ),
     "chase": dict(
         painting="chase.webp",

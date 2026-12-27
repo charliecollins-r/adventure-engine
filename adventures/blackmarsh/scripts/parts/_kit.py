@@ -56,6 +56,11 @@ def CH(label, then, when=None, say=None, words=None, **kw):
         then = [M(quoted, speaker="Gus"), *(then if isinstance(then, list) else [then])]
     return _KIT_CH(label, then, when, say=say, words=words, **kw)
 
+def CH_SAID(label, then, when=None, **kw):
+    """A choice whose `then` already says his recorded words itself (a hand-built sequence opening with them): no
+    spoken line put in front of it (cell.py chow_trip)."""
+    return _KIT_CH(label, then, when, **kw)
+
 def sp(name, w, h, cols=1, fps=0, scale=2.0, **kw):
     """A one-row sprite sheet from sprites/<name>.png (Blackmarsh is 480x270 game pixels: sprites are drawn at 2.0, one
     sprite pixel per game pixel; the ones cut from the 1920-wide paintings at 0.5)."""
