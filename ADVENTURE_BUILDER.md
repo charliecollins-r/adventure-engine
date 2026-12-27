@@ -377,7 +377,7 @@ Create `adventures/my-first-escape/adventure.json`:
 
 ### What just happened
 
-- **`metadata`** — Who you are, what this game is. The title and description show on the adventure selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover, the title, one maker line (the same for all), `tagline` as a one-line brief description, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, `made_stats` (up to six honest numbers), `made_stats_title`, `made_note`, `made_prompt` and `credits`. See ADVENTURE_SCHEMA → Metadata.
+- **`metadata`** — Who you are, what this game is. The title and description show on the adventure selection screen. Every adventure's card on the Play an adventure page is built the same way: the cover (and its hover loop), the title, `tagline` as a one-line, spoiler-free brief description, the tags, an **At a glance** row of `difficulty_rating` (1–10, shown as stars), `play_time` (a short range) and the points to earn (`setting.max_score`), and **Play**. Its **About** panel shows `description`, every tag, the secrets ever found and `credits`. No maker line and no "how it was made" (owner, Dec 20 2026). See ADVENTURE_SCHEMA → Metadata.
 - **`setting`** — Which view the player starts in, atmospheric flavor text, fallback colors when no background image exists.
 - **`views`** — Two screens: the bedroom and a desk close-up. Each lists which objects appear there.
 - **`flags`** — Global state variables, as strings. Here `drawer_opened` is set when the drawer opens and read by the drawer's second Look. (An object state, like the drawer's `open`, would do the same job; a flag is for facts that belong to no one object.)
@@ -1684,7 +1684,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 320, "height": 180}`** (a chunky early look; new adventures default to `{"width": 480, "height": 270}`, as seven of the nine shipped games use): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 320, "height": 180}`** (a chunky early look; new adventures default to `{"width": 480, "height": 270}`, as four of the five built-in adventures use; Tilly is painted): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -1699,8 +1699,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
   "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
   "difficulty_rating": 2,
   "play_time": "10-20 min",
-  "made_note": "An AI agent built a rough playable draft from one sentence; a person shaped it over many rounds of notes.",
-  "made_stats": [ { "n": "1", "label": "attic, one round door" } ],
+  "tags": ["theme: family", "feature: colour keypad", "style: painted"],
   "credits": "Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."
 }
 ```
@@ -1709,7 +1708,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs adventures/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `cover_focus` (optional): the cover's subject as a percentage of its height from the top (default 50). A phone shows the card wide and short, so it crops a tall cover to a band; give the height of what the cover is of (a lantern near the top: about 20) and that band holds it.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
-- `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files. If an agent built your adventure, say so plainly and say what people added: an agent and a one-line prompt lay the foundation fast, and the playing, judging and polishing rounds after it are what make a game people want to play. Never present a finished game as one prompt's work: players won't believe it until they play it, and many won't try.
+- `credits` goes in the card's **About** panel: the voices, the music, any sound or tool you used and the people who played and polished it. The card carries no maker line and no "how it was made" (owner, Dec 20 2026: it is friction for players; the Build page says how the shipped adventures were made), so leave `made_by`, `made_note`, `made_stats` and `made_prompt` out of a new adventure. Never present a finished game as one prompt's work anywhere: an agent lays the foundation fast, and the playing, judging and polishing rounds after it are what make a game people want to play.
 - `status: "under_construction"` puts a gold "Still being built" ribbon across the card's cover corner (the painting dimmed under it) and a short notice before play; players see no more detail than that (`status_note` is a note for builders only).
 - `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (ADVENTURE_SCHEMA → Tags).
 
