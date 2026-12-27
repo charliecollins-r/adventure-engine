@@ -536,7 +536,7 @@ App
     │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
 │       ├── ObjectRunner (a move_object run: the sprite drawn along its path) and ObjectLineEl (object.line, the rope traverse.along follows)
     │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
-    │       ├── Exit hint pill (setting.exit_hints), back button (view.back_label)
+    │       ├── Exit hint pill (setting.exit_hints; `engine.exitHint()`: a shut way names its room once visited, or at once with `object.exit_known`; the pill, hover name and verb chip keep at least ~12.5 screen px on a short stage through GameView's `uiScale`), back button (view.back_label)
     │       └── EyeOpenTransition (setting.wake: black, eyes opening, the standup set)
     ├── HUD pop-overs: clock and meters (top left), status_line chip, actions and ☰ menu (top right), VerbNudge, TutorialCoach,
     │   Items tab and InventoryPanel strip (right edge), hint "?" and room name (bottom right)
