@@ -1,5 +1,5 @@
 {
-  "note": "ElevenLabs Music takes for Blackmarsh's recorded score (Dec 24 2026, the owner's go: about 1,400 credits, hard cap 1,500). One take each, fetched by tools/advkit/musicgen.py into audio/music/source/; scripts/make_audio.py music cuts and masters them. est_credits: about 15 a second (the Marguerite's dusk logged 540 for 36 s). Dec 24 2026, the owner's second go ('music the rest of it ... 3-4 scores'): four more 40 s pieces in the cell theme's band and key, about 600 credits each, fetched one at a time and judged before the next: the cell at night, the yard and showers, the chow hall, the pipe chase.",
+  "note": "ElevenLabs Music takes for Blackmarsh's recorded score (Dec 24 2026, the owner's go: about 1,400 credits, hard cap 1,500). One take each, fetched by tools/advkit/musicgen.py into audio/music/source/; scripts/make_audio.py music cuts and masters them. est_credits: about 15 a second (the Marguerite's dusk logged 540 for 36 s). Dec 24 2026, the owner's second go ('music the rest of it ... 3-4 scores'): four more 40 s pieces in the cell theme's band and key, about 600 credits each, fetched one at a time and judged before the next: the cell at night, the yard and showers, the chow hall, the pipe chase. Dec 27 2026 (the owner's go with voice batch 11, the win jingle's share about 600 credits): the win sting, one 10 s take in the dawn cue's band (tenor sax over organ, upright bass and strings, A minor turning to A major), cut to its held chord by make_audio.py recorded() as audio/win_jingle.mp3.",
   "pieces": [
     {
       "name": "cell_theme",
@@ -36,6 +36,12 @@
       "seconds": 40,
       "est_credits": 600,
       "prompt": "Instrumental chase cue for a 1950s Southern prison-break adventure game: crawling through a dark pipe chase under the prison during an escape, guards searching above. A minor, 100 BPM in 4/4. A small real band in a dry room, the same band as the game's main theme (a slow A minor blues with upright bass, brushed snare, piano, harmonica and tenor saxophone), played tight and tense: the upright bass on a driving repeated two-bar ostinato, a muted floor tom on every beat instead of brushes, tremolo electric guitar low and quiet, the harmonica bending one long anxious note now and then. Urgent, hunted, never resolving. Leave space for dialogue: no busy high parts, no drum fills, no solos. It holds the same intensity from the first bar to the last: no intro, no ending, no fade. Acoustic instruments only, no synths, no vocals"
+    },
+    {
+      "name": "win_sting",
+      "seconds": 10,
+      "est_credits": 150,
+      "prompt": "Instrumental short victory sting for a 1950s Southern prison-break adventure game, played once over the win screen as the escaped man stands free in the marsh at sunrise. About six seconds of music then a held ringing chord. Same band as the game's dawn cue: a breathy tenor saxophone plays a quick rising blues phrase in A minor over a warm organ chord, upright bass and a light brushed snare hit, and the harmony lifts to A major on the last bar; the saxophone lands on a long held high note over a full A major chord with soft strings, ringing out and dying away. Triumphant but wry and bittersweet, a small real band in a dry room. Acoustic instruments and organ only, no synths, no vocals"
     }
   ]
 }
