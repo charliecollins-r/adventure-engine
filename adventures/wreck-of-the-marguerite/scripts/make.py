@@ -71,7 +71,7 @@ def py(script, *args):
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 # build_talk.py after build_payoff.py: it draws mouths on the payoff's press and faceplate sheets (polish round 1), and
 # after build_dip.py, whose arm-down glide gets its bubbles too (polish round 8)
-ART = ['build_rooms.py', 'build_gulls.py', 'build_tin.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
+ART = ['build_rooms.py', 'build_intro_night.py', 'build_gulls.py', 'build_tin.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
        'build_reactions.py', 'build_payoff.py', 'build_dip.py', 'build_climb.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
@@ -359,10 +359,11 @@ TOUR = [
     # first-room panel round 2 (Ida stood on top of Odile through their talk when she came from the left or the
     # pump, and took the tools with her helmet at Odile's shoulder): every approach ends at Odile's side or the
     # bench's right, clear of her
+    # round 8: her first Talk says her back story before the questions (round 7, `odile_told`): up to 20 s for them
     dict(name='launch-talk-odile-from-pump', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [330, 650]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [510, 526, 24]}),
+         wait_for='dialogue', wait_for_ms=20000, wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-talk-odile-from-ladder', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [780, 640]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [510, 526, 24]}),
+         wait_for='dialogue', wait_for_ms=20000, wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
          expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
     # first-room panel round 4 (a Move on her own helmet walked her behind Teo, a floor click at the strip's tip stood
@@ -377,7 +378,7 @@ TOUR = [
     # first-room panel round 6 (the player): the open middle deck is floor, in front of Odile; a click there stands her
     # on it, not at the frame's foot
     dict(name='launch-floor-middle', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [700, 560]}, I('ida', 'look')], wait=600,
-         expect={'hero_near': [700, 614, 24]}),
+         expect={'hero_near': [700, 588, 24]}),   # round 8: the floor's top in front of the bench, up from 614
     dict(name='launch-move-teo', clicks=True, at=('start',), steps=[I('teo', 'move')], wait=900,
          expect={'hero_near': [428, 566, 24], 'line': 'Teo moves for nobody'}),
     dict(name='launch-move-odile', clicks=True, at=('start',), steps=[I('odile', 'move')], wait=900,
@@ -389,7 +390,9 @@ TOUR = [
     *[dict(name=n, clicks=True, at=('before', 'The reef and the bow'), go='launch', steps=[I(o, v, *it)], wait=900,
            expect={'line': line})
       for n, o, v, it, line in (
-          ('launch-move-island', 'island', 'move', (), "That's staying put, and in lead boots so am I."),
+          # round 8: the island and the wheelhouse in her own words too (batch v22)
+          ('launch-move-island', 'island', 'move', (), "Move an island? I can barely move in these boots."),
+          ('launch-move-wheelhouse', 'wheelhouse', 'move', (), "Teo built that wheelhouse round his kettle."),
           # first-room panel round 6: the gulls and the Corbetts' launch answer Move in their own words
           ('launch-move-corbetts', 'corbett_launch', 'move', (), "If I could shove the Corbetts' launch out to sea"),
           ('launch-move-gull', 'launch_gull_0', 'move', (), "A gull goes where the wind and the fish say."),
@@ -399,11 +402,14 @@ TOUR = [
           ('launch-hammer-island', 'island', 'use_item', ('hammer',), "Saint Ilse is a mile off across the water."),
           ('launch-knife-wheelhouse', 'wheelhouse', 'use_item', ('knife',), "Teo's wheelhouse wants nothing of mine."))],
     dict(name='launch-over-the-side', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('ladder', 'move')], wait=200, expect={'sprite_set': 'grab_high'}),
+         steps=[I('ladder', 'move')], wait=3000, capture='on_expect', expect={'sprite_set': 'grab_high'}),
+    # first-room panel round 8 (a busy machine shot these two at fixed times a step early or late): both shot as soon
+    # as their expect holds (capture "on_expect", the game frozen for each check, so the reef walk gets 45 s), as
+    # launch-over-the-rail is
     # polish round 13 (at 1 s, under load, its shot landed in the dip: a black frame with only the item tray on it):
     # shot once she is down the line on the reef, past the dip (her climb onto the ladder: launch-over-the-rail)
     dict(name='launch-over-the-side-climb', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('ladder', 'move')], wait=11000, expect={'facing': 'right', 'hero_near': [548, 664, 24]}),
+         steps=[I('ladder', 'move')], wait=45000, capture='on_expect', expect={'facing': 'right', 'hero_near': [548, 664, 24]}),
     # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py); round
     # 5: up in the ladder's gap in the bulwark, her leg out over the sill, then down the outboard side behind the sill
     # (LADDER_SILL), and the item tray still down while she slides down the line (the player's cineWalk)
