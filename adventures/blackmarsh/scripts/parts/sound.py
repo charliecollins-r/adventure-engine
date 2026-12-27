@@ -182,10 +182,7 @@ adventure["phases"][0]["on_enter"] = [SEQ(
     # the round 16 panel heard it twice in ten minutes)
     BEAT_(GETUP, after_voice=True, wait=GAP),        # up off the bunk as the third line comes
     BEAT_(_day, wait=0.4))]   # the cough is no longer here: it comes on his first walk back in (BACK_IN, shared.py)
-adventure["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
-                                    " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
-                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the"
-                                    " opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).")
+# the cast is credited in parts/setting.py (metadata.credits), by role
 
 # Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
 for v in views:
@@ -229,7 +226,7 @@ PEOPLE_FALLBACKS = {
     "door_window": {"use_item": ["I hold it up to the wired glass. Out on the tier, nobody's buying."]},
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
-    "left_wall": {"use_item": ["I tap the wall with it. Preacher taps back. Neither of us knows what it means."]},
+    "left_wall": {"use_item": ["I tap the wall with it. Somebody taps back. Neither of us knows what it means."]},
 }
 for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:

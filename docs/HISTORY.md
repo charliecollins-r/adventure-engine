@@ -7,6 +7,27 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+
+## Dec 27 2026: Blackmarsh's first room, after the first-impression panel
+
+The first-impression panel on the cell (the card, the opening and day one until Gus first leaves) scored 9.08, with the Director at 8.9 and the Polish Lead at 8.7. The fixes:
+
+- **The right-click badge** (`VerbNudge.tsx`, shared): it sat top-centre over the cell's caged light, the room's key light and its warned death, and swallowed the light's hover name and clicks for the whole first visit. It now takes the first spot along the top whose box covers no clickable thing (`client/src/nudgePlace.ts`: the middle, then out from it), and lets clicks through if every spot covers one. Tested (`nudgePlace.test.ts`), and checked at 1920x1080 and 844x390: it sits left of the light, and the light's hover name shows.
+- **Small type** (shared): the full-screen status chip grows with the picture (`client/src/hudType.ts`: 13 px on a 960-wide stage, 15 at 1080p, never past 18), as do the death card's buttons and score (`deathButtonPx`, `deathScorePx` in `EndScreen.tsx`: 24 px and 19 px at 1080p).
+- **The phone About's "↓ more"** sits on a solid pill of the panel's dark, so it never covers a line (`AdventureCard.tsx`).
+- **The opening**: the slam-to-cell dissolve ghosted the door window's narrow strip over the shelf and grille as a pale bar. The cell scene now starts pushed in 3.8x on the cell door's own wired window and pulls back to the whole cell over 3 s, so the strip dissolves onto the same strip (`parts/intro.py`). A fade through black was tried first, but the showcase checklist rightly fails an opening whose scenes don't blend.
+- **The bus** under the opening's first caption was nearly all bass: 15.6 dB down through the small-speaker filter. It now has a body rattle and tyre layer, its low end is shelved and its band lifted with `advkit.audio.eq` (`make_audio.py`), and it is 6.4 dB down.
+- **Staging**: after the first pipe talk Gus gets up and steps off the bowl facing us (`STEP_OFF_BOWL`, where he used to rise with his back to us as the payoff landed). The flush is shown: his reach at the bowl, the roar as his hand lands, then up and off it. There are two new tour stops, `flush-shown` and `pipe-first-end`.
+- **Words**: any item on the left wall said "Preacher taps back" before Gus knows the name. It now says "Somebody taps back" (unvoiced, so nothing was re-recorded). An object's fallback lines carry no conditions, so gating it on `met_preacher` would need an engine feature. `metadata.lint.reveals` for Preacher was tried and left off: it reports 118 later-game lines whose paths don't state `met_preacher`.
+- **The card's credits** use plain words, with the people's part first: the cast by role, without library voice labels, a model or a plan name; ElevenLabs is named once, for the music and sound. The About no longer opens "Made by an AI agent" (`made_by` dropped; the honest frame is in the credits, as CLAUDE.md asks).
+- **The moth** at the bulb was a named object nothing could reach: two pixels wide, under the Caged Light's box. It is gone (`build_idle_life.py`, `sprites/cell_moth.png`).
+
+Not done: the cell's 40 s music loop needs the owner's yes to record. The tray drawn across Gus's chest at the slot could not be reproduced: in a walking view every sprite is sorted by its foot, the tray's is at y 464, and his is never above the floor's top. The intro check's length row fails on this busy machine for this build (about 35.5 s) and for the commit before it (36.9 s). The showcase checklist, which counts by the scenes, is unchanged.
+
+Checks: the validator `--showcase --strict` (0 errors, 10 accepted warnings), `make.py check --strict`, tsc, Vitest, the two new tour stops by eye, the badge measured in a browser, and the intro frames by eye.
+
+---
+
 ## Dec 27 2026: the splash has no line under its title
 
 The owner asked to rethink the splash's subtitle and take it out ("can still maybe have the click anywhere to begin"). The typed line ("Point-and-click adventures by yourself or with your friends - plus some modern conveniences!") and its typing cursor are gone; the reveal is now the dissolve, the title's wipe, and "Click anywhere to begin" fading in 1.25 s in (`GO_START_MS` in `client/src/components/AdventureLoader.tsx`, a beat after the 1.0 s wipe), at once after a click, a key or under reduced motion. `tools/playthrough/menu.cjs` checks the new order (the prompt never before the title has settled, and fails if a line under the title comes back); CLAUDE.md, TECHNICAL_DEEP_DIVE.md and tools/README.md say the same.

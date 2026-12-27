@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music is ElevenLabs Music, recorded for this game: the cell by day and by night, the yard and showers, the chow hall, the pipe chase and the dawn. The win jingle and a few chimes are synthesized. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree) and the narrator (David). Music and sound made for this game with ElevenLabs; the win jingle and a few chimes are synthesized. Pictures drawn with Google Gemini. An AI agent laid the foundation: the design, the words, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",
@@ -30,7 +30,6 @@
     ],
     "showcase": true,
     "version": "0.1",
-    "made_by": "an AI agent, plus some human love",
     "made_stats_title": "By the numbers",
     "made_stats": [
       {
@@ -10155,16 +10154,6 @@
             "fade": 0
           },
           {
-            "file": "sprites/cell_moth.png",
-            "frame_width": 50,
-            "frame_height": 34,
-            "columns": 12,
-            "scale": 2.0,
-            "frame_rate": 6,
-            "at": [482, 96.0],
-            "fade": 0
-          },
-          {
             "file": "sprites/food_slot_open.png",
             "frame_width": 304,
             "frame_height": 228,
@@ -11214,7 +11203,6 @@
       "objects": [
         "sunbar",
         "cell_dust",
-        "cell_moth",
         "gus_slot",
         "gus_crouch",
         "gus_crouch_dark",
@@ -58501,7 +58489,7 @@
       },
       "fallbacks": {
         "use_item": [
-          "I tap the wall with it. Preacher taps back. Neither of us knows what it means."
+          "I tap the wall with it. Somebody taps back. Neither of us knows what it means."
         ]
       }
     },
@@ -78657,36 +78645,6 @@
         "columns": 16,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 2.0,
-        "pass_through": true
-      }
-    },
-    {
-      "id": "cell_moth",
-      "name": "Moth",
-      "description": "",
-      "position": {
-        "x": 482,
-        "y": 96.0
-      },
-      "size": {
-        "width": 100,
-        "height": 90
-      },
-      "visual": {
-        "color": "rgba(230,140,90,0.40)",
-        "label": "Moth"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [],
-      "sprite": {
-        "file": "sprites/cell_moth.png",
-        "frame_width": 50,
-        "frame_height": 34,
-        "columns": 12,
-        "rows": 1,
-        "frame_rate": 6,
         "scale": 2.0,
         "pass_through": true
       }
