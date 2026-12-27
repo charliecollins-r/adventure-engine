@@ -1532,12 +1532,16 @@ _SN = NELL['poses']['bitten']['snake']
 # left of its right-hand tips (the floor comes up to the logs' painted foot there, build_floors.py), so her hand ends
 # under the tips; at the warning the coil pours down off its spot to REAR_AT, just past the tips, and rears at her
 # hand, then slides back home once she is clear (snake_rear, snake_slide). The bite comes the same way.
-SNAKE_KNEEL = (600, 598)
+# Dec 27 2026 (the owner: "shouldnt be able to walk so close to the snake"): while the snake lies there the floor ends
+# at the heap's middle (build_floors.py river_snake), so the warning's kneel is in front of the heap's middle, her hand
+# under its logs' foot (620), and the coil comes out past the right-hand tips to rear at her hand (REAR_AT, the same
+# offset from the kneel as before); she backs down-left from it (RECOIL_AT), where the cane's Hand stands her too
+SNAKE_KNEEL = (540, 636)
 # polish round 1 (the blade's rap stopped short of the heap's near logs, 30 units in the air): her spot at the heap's
 # near end is a step closer, so the chop_down's blade tip comes down on the nearest log
 DRIFT_SPOT = (382, 594, 'right')
-REAR_AT = (680, 554)
-RECOIL_AT = (604, 613)   # round 28: where she stands after the warning, a step below the right front logs' foot
+REAR_AT = (620, 592)
+RECOIL_AT = (522, 650)   # round 28: where she stands after the warning, a step down from the kneel (Dec 27 2026: left)
 # the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
 # first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
 # side, which she reached by crossing in front of it)

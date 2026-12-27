@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water: the snake-time floor ends at the heap's middle
+
+A follow-up to "Nell keeps clear of the river's snake" (below): with the first cut (no gravel right of x 630) a click by the coil still stood her just right of the heap's right end, one body width off a snake she'd been warned about. Now the cut starts at x 565 (`build_floors.py` `SNAKE_CLEAR`), so the traced floor ends at x 540: she stops in front of the heap's middle, her figure 1.5-2 of its own widths left of the coil.
+
+- The warning's kneel (`SNAKE_KNEEL`) is at (540, 636), in front of the heap's middle with her hand under its logs' foot; the coil comes out past the right-hand tips and rears at her hand (`REAR_AT` (620, 592), the same offset from the kneel as before) and goes home after; she backs down-left to `RECOIL_AT` (522, 650), where the cane's Hand stands her while the snake lies there. The bite, its spot and every line are unchanged.
+- The tour's `river-snake-keeps-clear` expects her near (535, 640).
+
+Checks: the floor with `preview-hotspots.mjs river --floor <variant> --check --mask floor_masks/river_snake.png --clean --ghosts` and `--walks` (the same one note: the cane's own walk_to, used only once the snake is gone), the validator `--showcase --strict`, `make.py check --strict` (no tour), route-check, `play.cjs --mouse`, the river snake tour stops (the warning, the refusal at the cane, the rap, the death).
+
+---
+
 ## Dec 27 2026: Follow the Water: a Hand on the creek's bananas answers what she holds
 
 A playtester: "Bananas give the wrong reply. At the Creek, taking them by hand got 'I have some already' when I had none. Using the machete worked." The bunch's Hand had two answers: no machete ("The stalk's as tough as rope. I'd need the machete."), then an unconditional "I have some already. They'll keep on the plant." So with the machete on her and no bananas held, a Hand said she had some.
