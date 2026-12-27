@@ -131,6 +131,38 @@
     }
   },
   {
+    "name": "crash-lane-chop",
+    "note": "Dec 27 2026 (the owner: the lane's chop looked weird): her two swings at the fallen tops filmed on the running clock, from her walk up to the floor's edge: the wind-up over her shoulder, the blade coming through with its smear, the strike leant into the leaves with the tops shaking and leaf scraps thrown up, the second stroke, the tops fading, the blade lifted out level",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.2,
+      "max": 5
+    },
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "lane_debris"
+      ],
+      "hidden": [
+        "lane_brush"
+      ]
+    }
+  },
+  {
     "name": "crash-lane-open",
     "effects": [
       {
