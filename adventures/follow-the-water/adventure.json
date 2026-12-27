@@ -1941,6 +1941,13 @@
             [388, 562],
             [366, 566],
             [346, 552]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         },
         {
@@ -1951,6 +1958,13 @@
             [456, 512],
             [440, 522],
             [404, 520]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         },
         {
@@ -1961,6 +1975,13 @@
             [524, 540],
             [512, 562],
             [488, 556]
+          ],
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "falls_going_over",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -8397,6 +8418,11 @@
                       ],
                       "then": [
                         {
+                          "type": "set_flag",
+                          "flag": "falls_going_over",
+                          "value": "true"
+                        },
+                        {
                           "type": "traverse",
                           "path": [
                             [470, 498],
@@ -8407,6 +8433,7 @@
                           "seconds": 1.2,
                           "sprite_set": "tumble_over",
                           "hide_at_end": true,
+                          "fade_out": 0.4,
                           "then": [
                             {
                               "type": "game_over",

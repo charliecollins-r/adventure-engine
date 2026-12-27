@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
+
+The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.
+
+- `FALLS_FRONT`'s three masks now carry `when: [flag_not falls_going_over]`, and `DEATH(going=…)` sets that flag as the carry starts (`build_adventure.py`), so she stays whole in front of the plants as she goes over; nothing else reads the flag, the death card follows and Undo puts it back.
+- The carry fades her out over its last 0.4 s (`then_go`'s fade), so she goes into the spray rather than vanishing on the fern. The slip, the crouch, the path and the timing are unchanged. The falls has no other death or pose near the lip.
+- `tour.cjs` has two new expect keys, `hero_sheet` (a substring of the sheet her figure is drawn from) and `foreground_over_hero: false` (no foreground mask drawn over her box), and the tour has a stop for the moment, `pose-falls-over-the-lip` (`capture: "on_expect"`): on the old build it never holds, on the new one it passes on the first tumble frame.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `play.cjs --mouse` to a win, the falls tour stops, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (no puzzle change; the flag is read only by a picture).
+
+---
+
 ## Dec 27 2026: Follow the Water's lane chop: the machete is one rigid piece
 
 The owner, on the crash room's chop at the fallen tops: "the machete still looks like it has a hinge almost at the handle". The cause: `draw_machete()` (build_sprites.py) took off chop_down's painted blade only to the right of her fist, so chop_down's own grip end (a brown pommel poking out under and behind the fist at its old angle, about -18 degrees) stayed on the body, and the new blade was drawn from the fist's rightmost skin column at its new angle (66 degrees on the strike, 8 on the smear). On the strike the grip pointed back up-left level while the blade dropped steeply out of the fist's top-front corner: a bend at the hand, like a hinge.

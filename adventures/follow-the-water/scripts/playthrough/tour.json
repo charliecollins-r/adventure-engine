@@ -1116,6 +1116,35 @@
     "clicks": true
   },
   {
+    "name": "pose-falls-over-the-lip",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lip_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "waterfall",
+        "verb": "hand"
+      }
+    ],
+    "clicks": false,
+    "capture": "on_expect",
+    "wait": 20000,
+    "expect": {
+      "heroes": 1,
+      "hero_sheet": "tumble_over",
+      "foreground_over_hero": false
+    }
+  },
+  {
     "name": "death-raw-water",
     "effects": [
       {
