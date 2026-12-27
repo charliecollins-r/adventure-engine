@@ -10328,6 +10328,19 @@
             "pause": 0.05
           }
         ],
+        "camera": {
+          "from": {
+            "zoom": 3.8,
+            "x": 353,
+            "y": -139
+          },
+          "to": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "seconds": 3.0
+        },
         "fade_in": 0.1,
         "tail": 0.15,
         "transition": "cut"
