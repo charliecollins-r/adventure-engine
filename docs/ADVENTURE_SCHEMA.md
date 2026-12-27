@@ -1390,7 +1390,7 @@ A room fades up from black in 0.9 s unless its view sets `enter_fade`. The black
 
 ### Hover names
 
-With a mouse over a thing the player can click, the cursor is lit and the thing's `name` shows in a small label beside it (`setting.hover_names`, on by default), so a detailed painting is not a pixel hunt. It tells nothing holding Tab doesn't:
+With a mouse over a thing the player can click, the cursor is lit and the thing's `name` shows in a small label beside it (`setting.hover_names`, on by default), so a detailed painting is not a pixel hunt. The label keeps off a line on screen: over a subtitle it goes to the other side of the cursor, and hides while both sides would cover it (`client/src/hoverLabel.ts`). It tells nothing holding Tab doesn't:
 
 - Only a thing **shown now**: a hidden object, one behind `visible_when`/`visible_with`, or one not yet shown has no hotspot and no name.
 - Not a pass-through sprite (a pose, a patrol), not a backdrop over half the picture (a close-up's click-to-close area), not an object with `hover: false` or `reveal: false`.

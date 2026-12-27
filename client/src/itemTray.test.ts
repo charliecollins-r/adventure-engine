@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
+import { stripNamePx, wordWidthPx, blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
 
 describe('itemTray: where the full-screen item tray goes', () => {
   it('goes in the bar under the picture of a window taller than 16:9 (the playtester\'s 1016x900)', () => {
@@ -52,5 +52,30 @@ describe('itemTray: where the full-screen item tray goes', () => {
     expect(tabSide(c, 50, 60, 960, 6, [door], [{ x0: 10, y0: 60, x1: 240, y1: 140 }])).toEqual({ side: 'left', top: 140 });
     // nothing on the right: it stays home
     expect(tabSide(c, 50, 60, 960, 6, [])).toEqual({ side: 'right', top: 80 });
+  });
+});
+
+describe('stripNamePx: a name under a tray icon wraps at spaces only', () => {
+  it('keeps the size when every word fits', () => {
+    expect(stripNamePx('Pencil', 17, 69)).toBe(17);
+    expect(stripNamePx('Walnut boat', 17, 69)).toBe(17);
+  });
+  it('steps down a name of short words that needs more than two lines, so it is never cut to an ellipsis', () => {
+    for (const name of ['Little Brass Key', 'Magnet on a String', 'Letter for Mr. Little']) {
+      const p = stripNamePx(name, 17, 69);
+      expect(p).toBeLessThan(17);
+      expect(p).toBeGreaterThanOrEqual(Math.floor(17 * 0.6));
+    }
+  });
+  it('shrinks the font for a word too long for the button, never below the floor', () => {
+    const px = stripNamePx('Styrofoam Cup', 17, 69);
+    expect(px).toBeLessThan(17);
+    expect(wordWidthPx('Styrofoam', px)).toBeLessThanOrEqual(69);
+    for (const name of ['Ventilation Map', "Preacher's Answer", "Dunleavy's Marker", 'Toothpaste', "Odile's photograph"]) {
+      const p = stripNamePx(name, 17, 69);
+      const longest = Math.max(...name.split(' ').map((w) => wordWidthPx(w, p)));
+      expect(longest <= 69 || p === Math.floor(17 * 0.6)).toBe(true);
+    }
+    expect(stripNamePx('Supercalifragilisticexpialidocious', 17, 69)).toBe(Math.floor(17 * 0.6));
   });
 });

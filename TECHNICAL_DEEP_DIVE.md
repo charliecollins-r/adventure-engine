@@ -614,6 +614,8 @@ Renders the 960x540 viewport:
 
 In full-screen play the items are a strip on the right edge (`vertical`, `data-item-strip`): each icon with its name underneath, the full name flying out on hover. It starts open (pinned); **Items ›** folds it to a small tab (`data-items-tab`) that shows the count and the selected item's icon, opens on hover, click or the I key, and pulses on pickups (`setting.item_tab_pulse`). In the framed layout it is a tray below the picture. Each item shows its `icon_file` image or an `ItemIcon` SVG glyph chosen by its `icon` keyword.
 
+A name under a strip icon wraps only at spaces: a word too long for the button gets a smaller font instead (`stripNamePx` in `client/src/itemTray.ts`, Georgia widths estimated on the safe side, down to 60% of the size; tested), never "Styrofoa / m Cup" (Blackmarsh's polish round 12).
+
 - **Click** — selects the item for use (then click a world object); the cursor becomes the item
 - **Click another item while one is selected** — combines them
 - **Double-click / right-click** — examines the item (calls `onItemExamine`)
@@ -624,7 +626,7 @@ In full-screen play `AdventurePlayer` draws lines as subtitles over the bottom o
 
 ### Overlays
 
-- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); click to dismiss. In a pixel-art game it is sized by `closeupPixelWidth()` (`pixelArt.ts`, tested): a whole number of device pixels per game pixel, drawn `pixelated`.
+- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); a click anywhere dismisses it, the picture included, as its "click anywhere to close" says (it holds no hotspots: a close-up with things to click is a view with `back_label`; Blackmarsh's first-room panel round 3 found the picture swallowed the click). In a pixel-art game it is sized by `closeupPixelWidth()` (`pixelArt.ts`, tested): a whole number of device pixels per game pixel, drawn `pixelated`.
 - **`DialogueOverlay`** — the prompt and visible choices from `show_dialogue` (number keys, arrows and Enter work); selecting one calls `selectDialogueChoice()`. In full-screen play the menu waits while any line's caption is on screen, whoever says it (`menuWaits()` in `client/src/dialogueHold.ts`, tests `dialogueHold.test.ts`), so a menu never sits over a caption, two portraits never share the screen, and the choices never come up before the line that leads to them (Follow the Water round 17: Don Tito's name line under his own question menu; Blackmarsh round 29: Tank's question over Dunleavy's tip, which the old own-speaker rule let through).
 - **`KeypadWidget`** / **`RhythmWidget`** — puzzle widget overlays opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)).
 - **`Journal`** — every line shown this game, pinned key lines first.

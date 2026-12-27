@@ -1,5 +1,6 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
+import { labelOverlaps } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -388,11 +389,24 @@ export function GameView({
     if (!el) return;
     const { x, y } = hoverAt.current;
     // right of and under the cursor; left of it near the right edge, over it near the bottom
-    const left = x > 720, up = y > 470;
-    el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
-    el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
-    el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+    const left = x > 720;
+    const put = (up: boolean) => {
+      el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+      el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
+      el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+    };
+    const up = y > 470;
+    put(up);
+    // never under a line on screen (Blackmarsh's first-room panel, round 3: the roach's name tucked under the
+    // caption while he talked to it): the other side of the cursor, else hidden while the line is up
+    const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
+    const hits = () => { const r = el.getBoundingClientRect(); return subs.some((b) => labelOverlaps(r, b)); };
+    let hidden = false;
+    if (subs.length && hits()) { put(!up); hidden = hits(); if (hidden) put(up); }
+    el.style.visibility = hidden ? 'hidden' : 'visible';
   };
+  // a line can come up while the mouse rests: the label is placed again after every render
+  useEffect(() => { placeHoverLabel(); });
   /** The room's thing under a screen point if the hero weren't drawn there: the first element under it that takes
    *  clicks and isn't part of him, if it is a thing of this view (a hotspot, a sprite, a hit pad). */
   const thingBehindHero = (x: number, y: number): string | null => {
