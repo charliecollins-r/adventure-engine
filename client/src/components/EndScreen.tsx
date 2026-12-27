@@ -127,7 +127,7 @@ const overlay: CSSProperties = {
 const deathStyles = {
   overlay: { ...overlay, backgroundColor: 'rgba(0, 0, 0, 0.88)' } as CSSProperties,
   title: {
-    fontSize: '3.5rem', fontFamily: '"Georgia", serif', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '16px',
+    fontSize: '3.5rem', fontFamily: '"Georgia", serif', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '16px', overflowWrap: 'anywhere', maxWidth: '92vw', textAlign: 'center',
     color: '#cc4444', textShadow: '0 0 30px rgba(204, 68, 68, 0.4)',
   } as CSSProperties,
   text: {
@@ -175,11 +175,11 @@ const win = {
     boxShadow: '0 6px 18px rgba(80, 45, 5, 0.35)',
   } as CSSProperties,
   title: {
-    fontSize: 'clamp(1.9rem, 3.3vw, 3.6rem)', letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1.1,
+    fontSize: 'clamp(1.9rem, 3.3vw, 3.6rem)', letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1.1, overflowWrap: 'anywhere',
     color: '#8a4f0e', textShadow: '0 1px 0 #fff6dc, 0 0 18px rgba(255, 196, 80, 0.55)', margin: '0 0 clamp(8px, 1.4vh, 16px)',
   } as CSSProperties,
   text: {
-    fontSize: 'clamp(1.02rem, 1.3vw, 1.45rem)', lineHeight: 1.55, color: '#3b2410', maxWidth: '40em',
+    fontSize: 'clamp(1.02rem, 1.3vw, 1.45rem)', lineHeight: 1.55, color: '#3b2410', maxWidth: '40em', overflowWrap: 'anywhere',
     margin: '0 0 clamp(12px, 2vh, 24px)',
   } as CSSProperties,
   /** The narrator's closing line: set apart from the hero's words, in his storyteller's italic. */

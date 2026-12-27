@@ -35,7 +35,7 @@ then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash
 with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
 (`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/AdventureLoader.tsx`,
 `AdventureCard.tsx`, `BuildMatrix.tsx`, `DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`.
-It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like an adventure's, reviewed in addition to
+The menu includes the Steam Workshop browse panel (`WorkshopBrowser.tsx`); the Polish Lead and the Builder check it against docs/STEAM.md → Untrusted builders (owner, Dec 27 2026: "never trust text from developers"): any builder text rendered as markup, a link or a style, or a new surface showing package words without a hostile fixture in `tools/playthrough/workshop-browse.cjs`, is a red finding. It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like an adventure's, reviewed in addition to
 the adventures, never instead of them. Its "last commit" is the last commit touching those paths. **The hourly loop keeps three tracks going** (owner, Dec 20 2026): Follow the Water, the Marguerite and Halfmoon Ledge, each pushed to a 9.5 average; when one gets there Blackmarsh takes its slot, then the next in menu order. The Harvest is reviewed as one whole game since its maze revamp (rounds 15-16, Dec 2026). An adventure whose
 `reviews/<id>/latest.json` is newer than its last commit under `adventures/<id>/` doesn't need a new run (nothing
 changed since); say so and reuse it, unless the owner asked for a fresh run.

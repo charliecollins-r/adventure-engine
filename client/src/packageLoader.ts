@@ -9,6 +9,7 @@
 import { unzip, type Unzipped } from 'fflate';
 import type { Adventure } from './engine/types';
 import { registerPackage, unloadPackage } from './engine/assetResolver';
+import { cleanPackage } from './untrustedText';
 
 const MIME: Record<string, string> = {
   png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif',
@@ -39,6 +40,8 @@ function parseAdventure(text: string, where: string): Adventure {
   if (!s || typeof s !== 'object' || Array.isArray(s)) throw new PackageError(`${where} doesn't describe an adventure (it should be a JSON object).`);
   if (!s.metadata || typeof s.metadata !== 'object') throw new PackageError(`${where} has no "metadata" section.`);
   if (!Array.isArray(s.views) || s.views.length === 0) throw new PackageError(`${where} has no views (rooms), so there is nothing to play.`);
+  // a package is a stranger's: every string is cleaned before the game sees it (untrustedText.ts)
+  try { cleanPackage(s); } catch (e) { throw new PackageError(`${where} can't be read: ${(e as Error).message}`); }
   if (!s.metadata.id) (s.metadata as { id: string }).id = 'package';
   return s as Adventure;
 }

@@ -24,6 +24,9 @@ export interface AdventureInfo {
   tagline?: string;
   /** metadata.cover, or the first view's background_file */
   cover?: string;
+  /** a picture to show as the cover as it is, in place of `cover`: only a data: URL of a PNG, JPEG, GIF or WebP (the
+   *  Workshop browse panel's preview, fetched by the desktop app from Steam's image hosts); anything else is ignored */
+  coverSrc?: string;
   /** metadata.cover_video: the cover's live loop (paths in the order to try), played over it on hover or focus */
   coverVideo?: string[];
   /** metadata.made_by: who made it, in the maker's words ("an AI agent, plus some human love") */
@@ -134,7 +137,15 @@ export function ConstructionNotice({ a, onPlay, onBack }: { a: AdventureInfo; on
   );
 }
 
+/** A data: URL the card may put in its cover's CSS: one of four picture types, plain base64 (nothing that could end
+ *  the url("…") it sits in). */
+const COVER_DATA = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+export function safeCoverSrc(v: unknown): string | undefined {
+  return typeof v === 'string' && v.length <= 1_500_000 && COVER_DATA.test(v) ? v : undefined;
+}
+
 function coverUrl(a: AdventureInfo): string | undefined {
+  if (a.coverSrc !== undefined) return safeCoverSrc(a.coverSrc);
   return a.cover ? resolveAsset(a.id, a.cover) : undefined;
 }
 
@@ -271,10 +282,11 @@ function TagRow({ tags }: { tags?: string[] }) {
 /**
  * A Steam Workshop adventure's extras on its card (client/src/workshop.ts): a small "Workshop" badge in the Showcase
  * badge's place, its download shown on the cover while it isn't playable yet, why it can't be played, and in About its
- * Workshop page and Unsubscribe (asked twice). Everything else is the same card.
+ * Open in Steam (its Workshop page) and Unsubscribe (asked twice). Everything else is the same card.
  */
 export interface CardWorkshop {
-  state: 'installed' | 'downloading' | 'queued' | 'invalid';
+  /** 'available': on the Workshop, not subscribed (the browse panel) */
+  state: 'installed' | 'downloading' | 'queued' | 'invalid' | 'available';
   /** the words for a card that isn't playable yet ("Downloading 45%") */
   status?: string;
   /** 0..1 while downloading */
@@ -282,7 +294,10 @@ export interface CardWorkshop {
   /** why it can't be played */
   reason?: string;
   needsUpdate?: boolean;
-  onUnsubscribe: () => void;
+  /** a line of its Workshop numbers in About (the browse panel: subscribers, liked, updated) */
+  stats?: string;
+  /** absent: no Unsubscribe (an item not subscribed) */
+  onUnsubscribe?: () => void;
   onOpenPage: () => void;
 }
 
@@ -359,7 +374,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
       ? { key: 'points', label: 'Your best', value: a.points || finished.max ? `${finished.best}/${a.points || finished.max}` : '✓', title: 'You finished it: your best score' }
       : { key: 'points', label: 'Points', value: a.points ? `${a.points}` : '—', title: a.points ? `${a.points} points to earn` : 'No score' },
   ];
-  const waiting = workshop && workshop.state !== 'installed';
+  const waiting = workshop && (workshop.state === 'downloading' || workshop.state === 'queued' || workshop.state === 'invalid');
   const playLabel = loading ? 'Loading…' : waiting ? (workshop.state === 'invalid' ? 'Unavailable' : 'Downloading…')
     : a.error ? 'Unavailable' : a.loading ? '…' : onContinue ? '▶ Continue' : finished ? '▶ Play again' : '▶ Play';
 
@@ -485,13 +500,14 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
               <div style={s.label}>Steam Workshop</div>
               {workshop.reason && <div data-workshop-reason style={{ fontSize: '13px', color: '#f0c0a8', lineHeight: 1.45 }}>{workshop.status}: {workshop.reason}.</div>}
               {workshop.needsUpdate && <div style={{ fontSize: '12.5px', color: DIM }}>A newer version is on its way from Steam.</div>}
+              {workshop.stats && <div data-workshop-stats style={{ fontSize: '12.5px', color: DIM }}>{workshop.stats}</div>}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                <button data-workshop-page className="ae-ghost" style={{ fontSize: '12px' }} onClick={workshop.onOpenPage} title="Its page in the Steam Workshop: rate it, comment, see its updates">Workshop page</button>
-                <button data-workshop-unsubscribe className="ae-ghost" style={{ fontSize: '12px' }}
-                  onClick={() => { if (sure) { setSure(false); workshop.onUnsubscribe(); } else setSure(true); }}
+                <button data-workshop-page className="ae-ghost" style={{ fontSize: '12px' }} onClick={workshop.onOpenPage} title="Its page in the Steam Workshop: rate it, comment, report it, see its updates">Open in Steam</button>
+                {workshop.onUnsubscribe && <button data-workshop-unsubscribe className="ae-ghost" style={{ fontSize: '12px' }}
+                  onClick={() => { if (sure) { setSure(false); workshop.onUnsubscribe?.(); } else setSure(true); }}
                   title="Steam removes it from this computer; your saves for it are kept">
                   {sure ? 'Sure? Unsubscribe' : 'Unsubscribe'}
-                </button>
+                </button>}
               </div>
             </div>
           )}
