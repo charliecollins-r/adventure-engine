@@ -3725,7 +3725,7 @@ CHOP_UP = {}   # Dec 27 2026: the lane's sheared wind-up (chop_low_up) is gone; 
 # frame she ends on, the blade lifted out of the tops level (Dec 27 2026, the lane: the owner found the old two-frame
 # flap weird), and what each stroke does where it lands (the last one's deed is still the deed)
 CHOP_SMEAR = {'lane_brush': 'chop_low_smear'}
-CHOP_RECOVER = {'lane_brush': 'chop_down'}
+CHOP_RECOVER = {'lane_brush': 'chop_low_recover'}   # Dec 27 2026: her drawn machete lifted out at 24 degrees, not chop_down's painted one (build_sprites.py draw_machete)
 HIT_EACH = {'lane_brush': LANE_HIT}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink',

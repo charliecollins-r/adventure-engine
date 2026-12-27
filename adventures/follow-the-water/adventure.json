@@ -1256,7 +1256,7 @@
         "lane_brush_chop_up",
         "lane_brush_chop_low_smear",
         "lane_brush_chop_low",
-        "lane_brush_chop_down",
+        "lane_brush_chop_low_recover",
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk",
         "fire_pit_kneel_crouch",
@@ -7031,7 +7031,7 @@
                   ]
                 },
                 {
-                  "object": "lane_brush_chop_down",
+                  "object": "lane_brush_chop_low_recover",
                   "seconds": 0.3
                 }
               ]
@@ -32645,7 +32645,7 @@
       "initially_visible": false
     },
     {
-      "id": "lane_brush_chop_down",
+      "id": "lane_brush_chop_low_recover",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -32661,7 +32661,7 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_chop_down_r.png",
+        "file": "sprites/nell_chop_low_recover_r.png",
         "frame_width": 106,
         "frame_height": 84,
         "columns": 1,
@@ -32670,13 +32670,13 @@
         "scale": 2.0,
         "pass_through": true,
         "talk_overlay": {
-          "file": "sprites/nell_chop_down_r_mouth.png",
+          "file": "sprites/nell_chop_low_recover_r_mouth.png",
           "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [60, 17]
+            [61, 20]
           ]
         }
       },

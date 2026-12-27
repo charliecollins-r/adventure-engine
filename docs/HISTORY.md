@@ -20,6 +20,14 @@ Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art
 
 ---
 
+## Dec 27 2026: Follow the Water's lane chop: the machete is one rigid piece
+
+The owner, on the crash room's chop at the fallen tops: "the machete still looks like it has a hinge almost at the handle". The cause: `draw_machete()` (build_sprites.py) took off chop_down's painted blade only to the right of her fist, so chop_down's own grip end (a brown pommel poking out under and behind the fist at its old angle, about -18 degrees) stayed on the body, and the new blade was drawn from the fist's rightmost skin column at its new angle (66 degrees on the strike, 8 on the smear). On the strike the grip pointed back up-left level while the blade dropped steeply out of the fist's top-front corner: a bend at the hand, like a hinge.
+
+Now the whole tool is one rigid piece on one axis through the middle of her fist (`fist_centre()`): `bare_grip()` takes chop_down's whole machete off the body first (every column past the fist, then the grip's browns under and behind the fist and the ink that ringed them, the fist's own dark-red outline kept), and `draw_machete()` draws a pommel knob, a two-pixel grip lit along its top and the blade on from the grip's end along that one axis, the blade's spine running on from the grip's top line, the fist drawn over the grip, one ink ring round the lot; the tip stays where it was (`length` + 3 from the fist's middle, so `LANE_TIP` holds). The swing also ends on its own drawn frame, `nell_chop_low_recover_r` (the smear's body, the blade lifted out at 24 degrees; `CHOP_RECOVER` in build_adventure.py, a mouth point in build_pose_talk.py), instead of chop_down's painted blade, whose shape and grip differ from the drawn one: the lane's frames are the wind-up, then 8, 66 and 24 degrees, every one the same tool. Checked on a 400% contact sheet of every frame and filmed in the game (the tour's `crash-lane-chop`). No paid generation.
+
+---
+
 ## Dec 27 2026: the menu's Credits no longer call the engine open source
 
 The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.
