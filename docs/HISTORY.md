@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: the README says it's free forever, and why it exists
+
+On the owner's ask (from another agent's notes), the README gains two sections. "Free, forever", after the trailer and pictures: playing, building, sharing on the Workshop and co-op stay free; no paid adventures, no pay-to-win; optional cosmetics only (the first, a cursor set, is being built), never an adventure, puzzle, multiplayer advantage or engine feature. And "Why I'm building this", before Run it, in the owner's own voice: independently funded, a test of one engineer with AI agents (an agent lays the foundation, people make each adventure worth playing), and aspirations with no dates: hundreds of free credited adventures, the Workshop at the centre (in testing), paying independent builders where possible, easier tools, a project that pays its own way without charging for play. No amounts, grants or dates; nothing planned is called released.
+
+---
+
+## Dec 27 2026: Follow the Water's lane chop is a swing that lands in the tops
+
+The owner: "the machete on the brush blocking the swath - animation looks weird lol". Filmed with real clicks at 80 ms a frame, the chop at the fallen tops (`lane_brush`) had four faults. Nothing of Nell moved: rounds 20-21 had sheared (`low_stroke()`) and then turned (`turn_blade()`) chop_down's own blade about her fist, so the "wind-up" was a stretched, ragged stick tilted up from her hip and the "strike" a hooked blade hanging straight down, flapping between the two. The tip stopped about seven game pixels over the leaves, in the air: her stand spot is the floor's edge (the tops are cut out of the floor, rule 16), 28 units short of `LANE_SPOT`. The tops did nothing when struck, then vanished on the second blow. And her body never came into the stroke.
+
+Now each stroke is a swing (`build_sprites.py`, whole pixels, no new pictures): the wind-up is her drawn chop with the blade back over her shoulder (`nell_chop_up_r`, as every other chop); then one 0.07 s frame of the blade coming through level with a smear behind it (`nell_chop_low_smear_r`); then the strike, leant into the stroke and the blade down in the leaves' top row (`nell_chop_low_r`); after the second, chop_down's level blade as she lifts it out. The two new frames are chop_down's body with her own blade taken off, dropped one and two pixels from the knees up (`drop_body()`) and her upper body and arms moved one and three right, two and four down over her hips (`lean_body()`), cut back to chop_down's 106x84 frame so her boots never move; the blade is drawn pixel by pixel in chop_down's own steel (`draw_machete()`: spine, steel, a pale edge row, the ink ring), one machete at every angle. On each strike the tops shake (their sheet's frames 1 and 2 sway the crowns two pixels each way, `sway()`, played 1, 2, 1, 0 at 14 fps) and a burst of torn leaves and one ochre chip flies up off the blade and fades (`lane_scraps`, `leaf_scraps()`, `LANE_HIT`); the chop's sound and the deed are on the strike steps, and the tops fade out over 0.35 s when cut. `CHOP_SMEAR`, `CHOP_RECOVER` and `HIT_EACH` in `build_adventure.py`; the sheared `nell_chop_low_up_r` is deleted. A tour stop, `crash-lane-chop`, films the two swings on the running clock from the walk up. Words, voices, floors and the proof's state are unchanged (the scraps' run ends hidden, as the liana's fall does).
+
+---
+
 ## Dec 27 2026: Recorded stone footsteps for Follow the Water and Wren
 
 The owner: "please rerecord a stone-stepping sound for like the cave scene and stuff or wherever else you used it. needs to be more real sounding." The stone steps were made in code (`tools/sfx.py` `footstep('stone')`: a synthetic thud, 0.30 s, most of its energy under 200 Hz) in Follow the Water (the ruin's plaza and stair, the cave mouth, the falls' ledge, the Old Steps) and Wren (the Warm House's flagstones).

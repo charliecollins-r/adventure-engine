@@ -1,8 +1,8 @@
 {
   "file": "sprites/lane_brush.png",
-  "frame_width": 84,
+  "frame_width": 88,
   "frame_height": 53,
-  "columns": 1,
+  "columns": 3,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0
