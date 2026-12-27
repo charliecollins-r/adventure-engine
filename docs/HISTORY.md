@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Halfmoon Ledge's first room, the first-impression panel's fixes (and Move on a thing, everywhere)
+
+The first-room panel scored the keeper's room 8.98 (Critic 9.0, Player 9.1, Designer 9.2, Director 8.9, Polish 8.6, Builder 9.1). Its fixes:
+
+- **Move on a thing says its own Move line (shared player code).** A Move on anything that was no way out only walked him there, so `move` lines written and recorded in every game never played (Halfmoon's oil butt, table and wick box). Now a thing with its own `move` interaction whose `when` holds walks him to its stand spot and runs it, as Hand does; anything else still only walks (`moveOnThing` in `client/src/clickAction.ts`, with tests; ADVENTURE_SCHEMA → Interaction Verbs, Move on a thing). Every shipped route-check (all but Wren and The Harvest) still wins.
+- **The item tip and a line never share the screen (shared).** A line said while the tip shows (a Look, a hint asked for) hides the tip until it has gone; its 9 s count only while it is up; it is sized with the stage in full screen. `tools/playthrough/common.cjs` `overlaps()` checks `[data-item-tip]` against the subtitle and the HUD. Checked in Halfmoon and Follow the Water at 844x390 and 1920x1080, a hint asked the moment the tip appeared (a human playtester's report in Follow the Water): the tip hides, the hint shows, the tip comes back after it.
+- **HUD (shared).** "Using X" once: the hover flyout beside the tray no longer repeats it for the selected item; the strip's item names about 45% larger (about 19 px at 1080p); the Items tab at full strength with a gold rim until the player first opens the items (never dimmed with the idle HUD before that); the right-click nudge steps aside while a line is in the top band.
+- **Card (shared schema).** `metadata.cover_focus`: the cover's subject as % of its height, held in view when a wide phone card crops a tall cover; Halfmoon's is 10 (the lit lantern; the phone card showed only stones).
+- **Halfmoon's opening, four scenes, about 25 s.** "Tonight he dozed off halfway through a complaint" is said over him asleep at the table (the room as play finds it, a slow push in), between the lit tower and the dark one, instead of over the tower's outside; then a dissolve to the dark tower and the schooner (6.2 s, the fog horn and the thunderclap brought forward). design.md's opening updated.
+- **Talk.** Three more name-free Talk catch-alls in Amos's voice and the stove's, the oil butt's and the stairs' own Talk lines: 6 takes in "Grampa Werthers - Old & Cranky" (Eleven v4 through the API, one generation each), **199 credits**. Still fully voiced (`voice.py --report`: 560 of 560 lines).
+- **The notice's look** in two lines, cut at the pause after "Light-Keepers" in its one take (`amos_122a`/`b`), so a phone shows two short boxes; the words as recorded, no new take.
+- **About credits** without file paths or the voice library's name ("Amos, an old and cranky Down East voice").
+
+Not done here: the coat hook's drip and the beam's falloff (the panel's +0.05 items).
+
 ## Dec 27 2026: the menu's Credits no longer call the engine open source
 
 The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.

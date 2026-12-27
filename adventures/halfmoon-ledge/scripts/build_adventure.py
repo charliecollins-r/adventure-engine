@@ -116,6 +116,11 @@ CRATE_LOOK = ("Spare chimneys for the lamp, packed in straw. The Board sends a d
 TUBE_EMPTY = "Nothing down there now but the weight, and it can stay down there and think about what it did."
 NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."   # recorded catch-alls
 ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the right things."
+NOTICE_A = SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, "
+               "Instructions to Light-Keepers.'")
+NOTICE_B = SAY("'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp "
+               "oil. E. Haskell, Inspector.'")
+
 def ASIDE(text, id):
     line = SAY(text)
     return [SCORE(id, 1, bonus=True),
@@ -983,6 +988,7 @@ down = [
     obj('stove', 'Stove', 'The cast-iron stove.', *U2(26, 160), 184, 250, [
         I('look', SAY("The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has "
                       "never let me down.")),
+        I('talk', SAY("Keep it up. You and the cat are the only two in this tower who earn your keep.")),
         I('hand', SAY("Not yet. They're still steaming."), [F('matches_drying'), NF('matches_dry')]),
         I('hand', TAKE_MATCHES, [F('matches_dry'), NHAS('dry_matches'), NF('matches_taken')]),
         I('hand', [REACH('left', (), seconds=1.2, sets=('reach_low', 'reach_low')), SAY(HOT_STOVE)]),
@@ -1046,10 +1052,10 @@ down = [
         I('hand', SAY("Nothing left on it but the smell.")),
     ], walk_to=(*PLATE_SPOT, 'right')),
     obj('notice', 'Notice', "Inspector Haskell's notice.", *U2(277, 101), 54, 88, [
-        I('look', [SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per "
-                       "Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per "
-                       "Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'"),
-                   SF('read_notice'), SCORE('notice', 2)]),
+        # read in two lines, cut at the pause in its one take (first-room panel, Dec 27 2026, the Polish Lead: the whole
+        # notice in one box filled a third of a phone's screen); the words as recorded (voice_takes.json amos_122a/b)
+        I('look', [SF('read_notice'), SCORE('notice', 2),
+                   SEQ(BEAT(NOTICE_A), after_line(NOTICE_A, NOTICE_B, gap=0.25))]),
         I('hand', SAY("He nailed it up himself. It's the only nail in this house he's ever driven.")),
     ], walk_to=(580, 640, 'up')),
     obj('shelf', 'Shelf', 'The bookshelf.', *U2(252, 56), 116, 120, [
@@ -1099,6 +1105,7 @@ down = [
                       "naked flame within six feet. For once Haskell and I agree.")),
         I('hand', SAY("Full, by the sound of it. Getting it out is Haskell's department.")),
         I('move', SAY("Forty gallons of kerosene doesn't shift for anyone, me included.")),
+        I('talk', SAY("I've asked it nicely for the oil before. Haskell's padlock does the answering.")),
         *FIRE,
         U('wet_matches', SAY("Wet matches next to forty gallons of kerosene. Two good reasons not to.")),
     ], walk_to=(*TAP_SPOT, 'right')),
@@ -1133,6 +1140,7 @@ down = [
                       "nights they count back.")),
         I('move', UP_STAIRS()),
         I('hand', SAY("Cold iron. It'll be colder at the top.")),
+        I('talk', SAY("I tell them I'm coming up. My knees tell them first.")),
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
     ], walk_to=(*STAIR_FOOT, 'up')),
     # what shows and hides: props laid over the painting (no clicks of their own)
@@ -1873,16 +1881,18 @@ events = [
     SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
                                  SAY("That's her bell. She's in the broken water now, one more sea from the ledge.")]),
 ]
-# ── the opening cinematic (setting.intro_scenes, about 24 s): three scenes that blend, read by the narrator ──────
+# ── the opening cinematic (setting.intro_scenes, about 25 s): four scenes that blend, read by the narrator ───────
 # The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
 # the model): back story first, then what happened, then the first room. No new picture:
 #   1. The lead-in: the win card's own shot with the lamp lit (backgrounds/intro_sea_lit.webp, no schooner), the
 #      camera easing back off the lantern in the rain while the narrator says where, when and who. Dissolves into
-#   2. the same shot an hour on, dark (backgrounds/intro_sea.webp, build_intro.py): the same frame, so the dissolve
-#      itself is the light going out. Sea fog, and the schooner, a silhouette with her stern lantern lit, comes on
-#      toward the ledge sounding her fog horn, IN the water (the sea band drawn in front of her hull, owner, Dec 17
-#      2026). A thunderclap shakes the shot, and the lightning's flash
-#   3. cuts to the keeper's room as play begins: his idle figure and every sprite the room shows at the start, so
+#   2. the keeper's room, Amos asleep over his letter (the wake pose's first frame, every sprite the room shows at the
+#      start), a slow push in on him while the narrator says he dozed off (first-room panel, Dec 27 2026: the line was
+#      said over the tower's outside). Dissolves into
+#   3. the tower dark (backgrounds/intro_sea.webp, build_intro.py). Sea fog, and the schooner, a silhouette with her
+#      stern lantern lit, comes on toward the ledge sounding her fog horn, IN the water (the sea band drawn in front of
+#      her hull, owner, Dec 17 2026). A thunderclap shakes the shot, and the lightning's flash
+#   4. cuts to the keeper's room as play begins: his figure asleep and every sprite the room shows at the start, so
 #      nothing pops at the cut; then Amos's own voiced opening lines. The narrator's lines are INTRO_LINES, above.
 INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
 def _isheet(name, **kw):
@@ -1940,36 +1950,52 @@ def intro_scenes():
                             # the gale's spray off the ledge, at the tower's foot
                             {'type': 'particles', 'motion': 'rise', 'area': [300, 560, 200, 60], 'count': 12,
                              'size': 4, 'color': [214, 228, 236], 'alpha': 0.4, 'speed': 30}],
-                'lines': [{**NL[0], 'pause': 1.6}, {**NL[1], 'pause': 0.5}],
-                'hold': 11.0, 'tail': 0.6,
-                # the same frame, dark: the dissolve is the light going out
-                'transition': 'dissolve', 'transition_seconds': 2.2}]
+                'lines': [{**NL[0], 'pause': 1.2}, {**NL[1], 'pause': 0.2}],
+                'hold': 11.0, 'tail': 0.2,
+                # into the keeper's room, where he has nodded off over his letter
+                'transition': 'dissolve', 'transition_seconds': 1.6}]
+    # every sprite the room shows at the start except the chair, which the first frame of his wake pose stands in
+    # for (WAKE's instead_of): he is asleep at the table, the pose's own first frame
+    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)
+                      and o['id'] != 'chair'), key=lambda o: o['position']['y'])
+    asleep = _by_id['doze_asleep']
+    room_sprites = ([{**_landing(o['sprite'], [o['position']['x'], o['position']['y']]), 'fade': 0} for o in figures]
+                    + [{**_landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']]), 'fade': 0}])
+    # 2. him asleep at the table (first-room panel, Dec 27 2026, the Director: "dozed off" was said over the tower's
+    # outside, and scenes 1 and 2 framed the same tower): the room as play will find it, a slow push in on the keeper
+    # while the narrator says it; then a dissolve out to the dark tower
+    ax, ay = asleep['position']['x'], asleep['position']['y']
+    dozing = {'background': PAINTING,
+              'loop': 'audio/ambient_room.mp3',
+              'sprites': room_sprites,
+              'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0},
+                         # toward his head on the table (x, y: the view's centre less the frame's, kept inside the
+                         # painting at this zoom by the player's coverCamera)
+                         'to': {'zoom': 1.18, 'x': max(-70, ax - 480), 'y': min(50, ay - 130 - 360)},
+                         'seconds': 5.0},
+              'lines': [{**NL[2], 'pause': 0.2}],
+              'hold': 4.0, 'tail': 0.1,
+              'transition': 'dissolve', 'transition_seconds': 1.6}
     a = INTRO_ART['schooner']
     sea = {'background': 'backgrounds/intro_sea.webp',
            'loop': 'audio/ambient_room.mp3',
            **({} if lit else {'fade_in': 1.4}),
            'sprites': [_isheet('schooner', frame_rate=1.5, at=a['start'],
-                               move={'to': a['end'], 'seconds': 9.0, 'delay': 0.6}, bob={'amount': 2, 'period': 2.6}),
+                               move={'to': a['end'], 'seconds': 6.0, 'delay': 0.3}, bob={'amount': 2, 'period': 2.6}),
                        *_sea_band('sea_band')],
-           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 2.4, 'volume': 0.8},
-                      {'file': 'audio/intro_thunder.mp3', 'delay': 9.1}],
-           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 9.1, 'until': 9.6}],
-           'lines': [{**NL[2], 'pause': 1.4}, {**NL[3], 'pause': 0.9}],
-           'hold': 9.5, 'tail': 0.1, 'transition': 'flash'}
-    # every sprite the room shows at the start except the chair, which the first frame of his wake pose stands in
-    # for (WAKE's instead_of): he lands asleep at the table, the pose's own first frame
-    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)
-                      and o['id'] != 'chair'), key=lambda o: o['position']['y'])
-    asleep = _by_id['doze_asleep']
+           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.0, 'volume': 0.8},
+                      {'file': 'audio/intro_thunder.mp3', 'delay': 5.8}],
+           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 5.8, 'until': 6.3}],
+           'lines': [{**NL[3], 'pause': 0.6}],
+           'hold': 6.2, 'tail': 0.1, 'transition': 'flash'}
     room = {'background': PAINTING,
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
             # polish round 4 (the reviewer: the sleeping keeper see-through over the drawn room a moment after the
             # flash): each sprite's own 0.4 s fade-in off, so the room and everything in it come up together
-            'sprites': [{**_landing(o['sprite'], [o['position']['x'], o['position']['y']]), 'fade': 0} for o in figures]
-                       + [{**_landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']]), 'fade': 0}],
+            'sprites': room_sprites,
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
-    return [*lit, sea, room]
+    return [*lit, dozing, sea, room]
 INTRO = intro_scenes()
 
 PAYOFF_SCENE_HOLD = 3.6
@@ -2158,17 +2184,19 @@ adventure = {
                     "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
                     "what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the "
                     "schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and "
-                    "choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from "
-                    f"ElevenLabs, cast by a person: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, "
+                    "choosing the voices and the music. Pictures by Google Gemini. Voices from ElevenLabs, cast by a "
+                    f"person: Amos, an old and cranky Down East voice, in {_n(AMOS_CLIPS)} lines, "
                     + (f"all of his but {_WORDS[len(STILL_SILENT)]} answers to two items tried together"
                        if STILL_SILENT else "every one of his") + f", and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
                     "story, every death card and the win's last word). Music made for this game with ElevenLabs Music "
                     "(two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction "
-                    "chosen by a person; cut into loops by the agent. Sound effects and three rooms' storms by ElevenLabs "
-                    "sound generation (scripts/recorded_sfx.json); the rest made by code "
-                    "(tools/sfx.py), with the platform's shared death sting."),
+                    "chosen by a person. Sound effects and three rooms' storms recorded with ElevenLabs sound "
+                    "generation; the rest made for the game, with the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
+        # the lit lantern sits 13% down the tall cover: a wide phone card keeps that band, not the tower's middle
+        # (first-room panel, Dec 27 2026, the Director: the phone card showed only stones)
+        'cover_focus': 10,
     },
     'setting': {
         "initial_view": "room",
@@ -2182,7 +2210,11 @@ adventure = {
         "fallbacks": {
             "look": ["Granite and damp. The Board's finest.", "Nothing there I haven't looked at a thousand times."],
             "hand": ["That can stay where it is.", "Not tonight. I've a lamp to light."],
-            "talk": ["I've talked to worse on this rock, but not tonight."],
+            # a pool, said in turn (first-room panel, Dec 27 2026: one line on nine things came round three times a minute)
+            "talk": ["I've talked to worse on this rock, but not tonight.",
+                     "Talking to the furniture. The Board would call that a symptom.",
+                     "It doesn't answer. Neither does the Board.",
+                     "Nineteen years alone out here, and I still wait for an answer."],
             "move": ["That stays where it is. I'm the one who has to move tonight."],
             # no item reaches these (each has its own pool, ITEM_FALLBACK), but if one ever does it is still said
             "use_item": [NOT_TONIGHT, STAYS],
