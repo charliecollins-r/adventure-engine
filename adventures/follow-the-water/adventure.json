@@ -6441,11 +6441,11 @@
       "description": "A muddy path toward running water.",
       "position": {
         "x": 0,
-        "y": 470
+        "y": 340
       },
       "size": {
         "width": 100,
-        "height": 230
+        "height": 380
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6505,12 +6505,12 @@
       "name": "Path to the fig",
       "description": "A path toward an enormous fig tree.",
       "position": {
-        "x": 840,
-        "y": 380
+        "x": 830,
+        "y": 330
       },
       "size": {
-        "width": 120,
-        "height": 200
+        "width": 130,
+        "height": 350
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6596,12 +6596,12 @@
       "name": "Game trail",
       "description": "A game trail climbing uphill.",
       "position": {
-        "x": 415,
-        "y": 190
+        "x": 425,
+        "y": 180
       },
       "size": {
-        "width": 80,
-        "height": 180
+        "width": 115,
+        "height": 220
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -6661,12 +6661,12 @@
       "name": "The lane the Cub cut",
       "description": "The lane of broken trees the Cub tore coming in.",
       "position": {
-        "x": 520,
-        "y": 688
+        "x": 510,
+        "y": 684
       },
       "size": {
-        "width": 160,
-        "height": 32
+        "width": 180,
+        "height": 36
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7908,11 +7908,11 @@
       "description": "The path follows the creek downstream.",
       "position": {
         "x": 0,
-        "y": 380
+        "y": 350
       },
       "size": {
-        "width": 110,
-        "height": 180
+        "width": 120,
+        "height": 330
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -7972,12 +7972,12 @@
       "name": "Back to the crash",
       "description": "The path back to the Cub.",
       "position": {
-        "x": 880,
-        "y": 470
+        "x": 850,
+        "y": 420
       },
       "size": {
-        "width": 80,
-        "height": 230
+        "width": 110,
+        "height": 280
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -8709,12 +8709,12 @@
       "name": "Back upstream",
       "description": "The path back along the creek.",
       "position": {
-        "x": 870,
+        "x": 790,
         "y": 450
       },
       "size": {
-        "width": 90,
-        "height": 250
+        "width": 170,
+        "height": 270
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -10779,11 +10779,11 @@
       "description": "The path back to the Cub.",
       "position": {
         "x": 0,
-        "y": 470
+        "y": 300
       },
       "size": {
-        "width": 80,
-        "height": 230
+        "width": 95,
+        "height": 420
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -10843,12 +10843,12 @@
       "name": "Path east",
       "description": "A path going on east past the fig.",
       "position": {
-        "x": 880,
-        "y": 400
+        "x": 870,
+        "y": 360
       },
       "size": {
-        "width": 80,
-        "height": 220
+        "width": 90,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16406,12 +16406,12 @@
       "name": "Back down to the crash",
       "description": "The trail back down to the Cub.",
       "position": {
-        "x": 160,
-        "y": 650
+        "x": 140,
+        "y": 600
       },
       "size": {
-        "width": 280,
-        "height": 70
+        "width": 320,
+        "height": 120
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16472,11 +16472,11 @@
       "description": "A path behind the shelter, into the trees.",
       "position": {
         "x": 0,
-        "y": 420
+        "y": 360
       },
       "size": {
-        "width": 100,
-        "height": 230
+        "width": 110,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -17474,12 +17474,12 @@
       "name": "Path down",
       "description": "A path down the far side of the ridge, toward a cliff.",
       "position": {
-        "x": 80,
-        "y": 380
+        "x": 70,
+        "y": 350
       },
       "size": {
-        "width": 170,
-        "height": 90
+        "width": 190,
+        "height": 115
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -19159,11 +19159,11 @@
       "description": "The path back up to the ridge.",
       "position": {
         "x": 0,
-        "y": 520
+        "y": 400
       },
       "size": {
-        "width": 120,
-        "height": 180
+        "width": 195,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -25693,12 +25693,12 @@
       "name": "Back to the crash",
       "description": "The lane back up to the Cub.",
       "position": {
-        "x": 420,
-        "y": 385
+        "x": 410,
+        "y": 375
       },
       "size": {
-        "width": 140,
-        "height": 75
+        "width": 160,
+        "height": 165
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -26890,12 +26890,12 @@
       "name": "Back to the camp",
       "description": "The path back to the shelter.",
       "position": {
-        "x": 890,
-        "y": 420
+        "x": 860,
+        "y": 380
       },
       "size": {
-        "width": 70,
-        "height": 200
+        "width": 100,
+        "height": 320
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -28544,11 +28544,11 @@
       "description": "The path back to the strangler fig.",
       "position": {
         "x": 0,
-        "y": 420
+        "y": 380
       },
       "size": {
-        "width": 90,
-        "height": 200
+        "width": 100,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -28608,12 +28608,12 @@
       "name": "Path on",
       "description": "A path going on east into the forest.",
       "position": {
-        "x": 900,
-        "y": 400
+        "x": 880,
+        "y": 360
       },
       "size": {
-        "width": 60,
-        "height": 180
+        "width": 80,
+        "height": 260
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -30709,11 +30709,11 @@
       "description": "The path back to the temple mound.",
       "position": {
         "x": 0,
-        "y": 440
+        "y": 400
       },
       "size": {
-        "width": 90,
-        "height": 200
+        "width": 110,
+        "height": 300
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -32052,7 +32052,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32066,7 +32066,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32130,7 +32130,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32144,7 +32144,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32286,7 +32286,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32301,7 +32301,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },

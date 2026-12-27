@@ -388,18 +388,25 @@ def with_machete(cell):
     al = out[..., 3] > 0
     top = int(np.nonzero(al.any(1))[0][0])
     xs = np.nonzero(al[top + 1])[0]
-    hx = int(xs.max())                          # the fist's forward edge (the raised hand is the rightmost thing)
+    # Dec 27 2026 (after the lane's "hinge"): the blade stood on the fist's forward corner, its middle four pixels
+    # right of the fist's; it now rises out of the fist's middle (the skin's mean column in the rows under the top),
+    # the grip and every blade row centred on one line leaning half a pixel a row
+    rgb = out[..., :3].astype(int)
+    skin = al & (rgb[..., 0] > rgb[..., 1] + 30)
+    cx = int(round(np.nonzero(skin[top + 1:top + 4, max(0, int(xs.max()) - 6):].any(0))[0].mean()
+                   + max(0, int(xs.max()) - 6)))
     ink, steel, edge, grip = (24, 20, 30), (94, 104, 106), (181, 189, 200), (92, 58, 36)
-    out[top + 1, hx - 1] = (*grip, 255)        # the grip's end showing in the fist
+    out[top + 1, cx] = (*grip, 255)            # the grip's end showing in the fist
     for i in range(18):                         # bottom-up: the blade's back (ink), steel, its lit edge, ink
         y = top - i
-        x = hx - 1 + (i + 1) // 2 - (1 if i >= 16 else 0)
-        row = [ink, steel, steel, edge, ink] if i < 15 else [ink, steel, edge, ink] if i < 17 else [ink, edge, ink]
         if i == 0:
-            row = [ink, grip, ink]
+            row, x = [ink, grip, ink], cx - 1
+        else:
+            row = [ink, steel, steel, edge, ink] if i < 15 else [ink, steel, edge, ink] if i < 17 else [ink, edge, ink]
+            x = cx - 2 + (i + 1) // 2 - (1 if i >= 16 else 0) + (5 - len(row)) // 2
         for j, c in enumerate(row):
             out[y, x + j] = (*c, 255)
-    out[top - 18, hx - 1 + 8] = (*ink, 255)     # the tip
+    out[top - 18, cx + 6] = (*ink, 255)        # the tip
     return out
 
 
@@ -813,14 +820,18 @@ def draw_machete(cell, deg, length=27, smear=None, pad=BLADE_PAD):
     handle = grip | knob
     mine = out[..., 3] > 0
     if smear:
+        # three thin streaks along the blade's path, one pixel each (round the outer half of the blade), stopping a
+        # clear gap short of the blade and short of its tip's radius, solid near the blade and dotted out behind:
+        # a solid smear joined to the tip curled up off it and read as a bent blade (Dec 27 2026)
         a0, a1 = smear
         r, a = np.hypot(X, Y), np.degrees(np.arctan2(Y, X))
         t = (a - a0) / (a1 - a0)
-        outer = r > 0.84 * tip
-        arc = (r >= 0.68 * tip) & (r <= tip - 0.6) & (t >= 0) & (t <= 1) & ~mine & ~blade & ~handle
-        arc &= (t > 0.75) | (outer & (t > 0.6)) | (outer & (t > 0.3) & ((xx + yy) % 2 == 0))
-        out[arc & outer] = (*BLADE_C['smear'], 255)
-        out[arc & ~outer] = (*BLADE_C['smear_in'], 255)
+        arc = np.zeros_like(mine)
+        for k, f in enumerate((0.58, 0.74, 0.9)):
+            on = (np.abs(r - f * tip) < 0.5) & (t >= 0.15 + 0.12 * (2 - k)) & (t <= 1)
+            arc |= on & ((t > 0.62) | ((xx + yy) % 2 == 0))
+        arc &= ~mine
+        out[arc] = (*BLADE_C['smear_in'], 255)
     tool = blade | handle
     edge = blade & (v > sp + wd - 1.0)
     spine = blade & ~edge & (v < sp + 0.9) & (ub > 3)
@@ -859,7 +870,7 @@ def lean_body(cell, dx, dy, waist=38, arm=(62, 52)):
 CHOP_KNEE = 56   # chop_down's knees (rows above give; its 84 rows from the crown)
 _bare = bare_grip(POSE_CROPS['chop_down'])             # her own drawn machete off, grip and all, before she moves
 for nm, cell in (('chop_low_smear', draw_machete(lean_body(drop_body(_bare, 1, CHOP_KNEE), 1, 2), 8,
-                                                 smear=(-105, 4))),
+                                                 smear=(-100, -10))),
                  ('chop_low', draw_machete(lean_body(drop_body(_bare, 2, CHOP_KNEE), 3, 4), 66,
                                            length=29)),
                  ('chop_low_recover', draw_machete(lean_body(drop_body(_bare, 1, CHOP_KNEE), 1, 2), 24))):

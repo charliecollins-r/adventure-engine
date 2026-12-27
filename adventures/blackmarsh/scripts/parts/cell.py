@@ -42,8 +42,13 @@ def chow_count():
     return [IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
             SF("ate_chow")]
 def chow_trip():
-    """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
-    return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+    """He knocks and says yes (the second and third meals): his "Coming.", the sock's line, the walk, then the chow
+    hall. One hand-built sequence (with the choice's own words in it: CH_SAID): since the sock's line is voiced (batch
+    11) chain_all can't move its deeds ahead of a line that reads the items they take, as SOCK_BACK's in the hall."""
+    return [SEQ(BEAT_(M('"Coming."', speaker="Gus"), *chow_count()),
+                BEAT_(copy.deepcopy(SOCK_AWAY), after_voice=True, wait=0.4),
+                BEAT_(M(CHOW_WALK, sfx="slot_clank"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.4),
+                in_view=False)]
 DOOR_BANG_ZOOM = 1.6       # the push in on the door window as Dunleavy bangs it ("Not yet.")
 DOOR_WINDOW = (835, 330)   # the day door's window (art.py SLIT_DAY), a little below for the bang
 def forced_chow():
@@ -72,14 +77,18 @@ def forced_chow():
                         {"type": "visual_cue", "cue": "shake", "shake": 8, "seconds": 0.5},
                         M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
         walk = (after_said(NOT_A_QUESTION, zoom_on(CENTRE, 1, 0.6), *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
-        return [SEQ(BEAT_(*deeds), *nagged, walk,
+        return [SEQ(BEAT_(*deeds), *nagged, walk, BEAT_(*WALK_ON(), after_voice=True, wait=0.4),
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
                     in_view=False)]
     # Round 32 (the independent panel's round 31: "Cuffs through the slot, two buzzing doors..." played for about 4 s
     # while he stood idle mid-cell): his walk to the door starts on the line; the room changes once it is said (the
     # next beat's walk_out finishes the walk if he isn't there yet, and is no walk at all if he is)
+    # Batch 11: the sock's line is voiced, so it has a beat of its own before the walk's line (chain_all can't move
+    # its deeds ahead of a line that reads the items they take); a beat with no line said isn't waited for
     def WALK_OFF():
-        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
+        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY)]
+    def WALK_ON():
+        return [M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
                 IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), *walk_out([])]
     def call(slip):
         return DLG(CHOW_CALL, [CH("Coming.", go(slip, False)), CH("Not yet.", go(slip, True))], speaker="Dunleavy")
@@ -128,7 +137,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     # evening: step-down chow (the first one is not a question: forced_chow, as the chow_call event does)
     *same_as(I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
-        CH("Coming.", chow_trip()),
+        CH_SAID("Coming.", chow_trip()),
         CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
@@ -937,7 +946,7 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
                     {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
-                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
+                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat_spork"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
     return [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk", "facing": "up",
@@ -947,9 +956,11 @@ add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
         sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
 # the spork where it fell as he went down (Lights Out): on the floor in front of his right hand, shown only in the death's
 # collapse (16 x 5 game pixels; a sprite object stands on its position, bottom centre)
-DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46, UNDER_CAGE[1] + 14)
-add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 10, [], visible=False,
-        sprite=sp("dropped_spork", 16, 5, 1, 0, pass_through=True, filter="none")))
+# Polish round 10: he falls 28 game pixels to our right of where he stood (build_reactions.py LIGHTS_OUT_FALL, his
+# boots off the bunk's leg), so the spork lies 56 units further right too, by his hand; 16 x 7 with its tines
+DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46 + 56, UNDER_CAGE[1] + 14)
+add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 14, [], visible=False,
+        sprite=sp("dropped_spork", 16, 7, 1, 0, pass_through=True, filter="none")))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),

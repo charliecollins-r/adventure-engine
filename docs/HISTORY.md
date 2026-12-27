@@ -33,6 +33,37 @@ Checks: the validator `--showcase --strict`, `make.py check --strict` (no tour),
 
 ---
 
+## Dec 27 2026: The other adventures' exits audited against their paintings
+
+The owner's exit audit, carried on in menu order after Follow the Water (The Harvest left out). Every way out of the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond and Wren was drawn on its painting (`preview-hotspots.mjs`). Most already cover their painted door, gate, stair or edge; three games had boxes short of what is painted (boxes only, in each generator: no walk spot, line or puzzle changed).
+
+- The Marguerite: the boiler room's way forward to the stokehold (900,380,60,200 → 900,130,60,450): the bulkhead doorway is painted from above the air pocket's silver ceiling down to the floor, and only its lower part answered.
+- The Millpond: its four edge paths were 46-48 units wide, a thin target on the frame's edge: the pond's way to the garden (0,632,46,88 → 0,632,64,88) and round the mill (914,598,46,122 → 896,590,64,130), the garden's way back (912,470,48,170 → 896,460,64,190), the race's way back (0,600,48,120 → 0,590,64,130).
+- Left as they are: Halfmoon's keeper's-room stair box covers its centre post and right-hand treads but not the left treads above the oil butt (a box that reached them would also cover the floor in front of the butt, where he walks to the tap; one box can't take that shape), Blackmarsh's chow hall door below the detector's box (the CO and Ruiz stand over it and answer as the way out), As Big's walnut boat (the box is the boat, not a way out of its own).
+
+Checks: `make.py check --strict` for both, the validator `--showcase --strict`, route-check, `play.cjs moon-in-the-millpond --mouse` to a win. Not run: the soft-lock proofs (paused; no puzzle change).
+
+---
+## Dec 27 2026: the splash has no line under its title
+
+The owner asked to rethink the splash's subtitle and take it out ("can still maybe have the click anywhere to begin"). The typed line ("Point-and-click adventures by yourself or with your friends - plus some modern conveniences!") and its typing cursor are gone; the reveal is now the dissolve, the title's wipe, and "Click anywhere to begin" fading in 1.25 s in (`GO_START_MS` in `client/src/components/AdventureLoader.tsx`, a beat after the 1.0 s wipe), at once after a click, a key or under reduced motion. `tools/playthrough/menu.cjs` checks the new order (the prompt never before the title has settled, and fails if a line under the title comes back); CLAUDE.md, TECHNICAL_DEEP_DIVE.md and tools/README.md say the same.
+
+
+
+## Dec 27 2026: Follow the Water's exits cover the whole painted way out
+
+The owner: "generally audit the exits and make sure they are BIG ENOUGH to cover each exit properly. for example the one in the fig on the left side is not tall enough...same with in the crash the left exit isn't tall enough." Every way out of the fourteen walking views was drawn on its painting (`preview-hotspots.mjs`) and checked against the painted path, stair or gap. Eighteen were short of what is painted; each is now drawn from above the opening's top (the light gap a trail disappears into) to the frame's foot and as wide as the path, still off the floor and off the other hotspots (`build_adventure.py`, boxes only: no walk spot, arrival, line or puzzle changed).
+
+- The crash: the creek path (0,470,100,230 → 0,340,100,380), the fig path (840,380,120,200 → 830,330,130,350), the game trail's stair (415,190,80,180 → 425,180,115,220, its right-hand steps were outside), the lane (520,688,160,32 → 510,684,180,36).
+- The fig: back to the crash (0,470,80,230 → 0,300,95,420, the trail's bend and the light gap above it), on east (880,400,80,220 → 870,360,90,320).
+- The creek: downstream (0,380,110,180 → 0,350,120,330), back to the crash (880,470,80,230 → 850,420,110,280). The falls: the stone steps down to the right (870,450,90,250 → 790,450,170,270). The trail: behind the shelter (0,420,100,230 → 0,360,110,320), back down (160,650,280,70 → 140,600,320,120). The ridge: the path down (80,380,170,90 → 70,350,190,115). The cave: the stair up (0,520,120,180 → 0,400,195,300). The swath: the lane up (420,385,140,75 → 410,375,160,165). The chicle grove: back to camp (890,420,70,200 → 860,380,100,320). The ruin: to the fig (0,420,90,200 → 0,380,100,300), on (900,400,60,180 → 880,360,80,260). The reservoir: back to the ruin (0,440,90,200 → 0,400,110,300).
+- Right-hand exits now run lower, below where the item column hangs (a playtester's report: at the crash, the fig and the chicle grove the column lay over the way out; the column itself is being fixed in the player).
+- First-Try Checklist: an exit's box covers the whole painted way out.
+
+Checks: `make.py check --strict` (`FTW_NO_TOUR=1`), the validator `--showcase --strict` (no covered hotspot), route-check, `play.cjs --mouse`. Not run: the soft-lock proof (paused; no puzzle change).
+
+---
+
 ## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
 
 The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.
@@ -45,11 +76,58 @@ Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art
 
 ---
 
+## Dec 27 2026: Blackmarsh's polish round 10 fixes
+
+The Polish Lead's round 10 on Blackmarsh (9.55) found one fix that had moved a problem and a few hairline nits. All in code, no paid generation ($0), no line reworded:
+
+- **Ruiz's talk spot**: clearing the CO's baton (round 9) left Gus's face a hand from the CO's chest and about 170 units from Ruiz, so the conversation read as Gus at the guard. The chow hall's floor notch runs on between the two stools of Ruiz's table (`build_floors.py`: open tile under the first stool's seat, over the second's, to x 818), and Gus stands in front of the CO at (765, 594), the CO behind him, facing Ruiz across the table's end about 120 units off (`AT_RUIZ`, `parts/chow_hall.py`). The dialogue panel stays off his head at 1920x1080 and on a phone (844x390).
+- **Shoes's stand spot**: filmed after the walk, a Hand or Talk at the counter parked Gus at the floor point nearest its middle, square in front of Shoes, hiding the ladle that answers him. Both the counter and Shoes now walk him to the counter's left, side-on (`AT_SHOES` (490, 526)).
+- **Lights Out's flat frame**: his boots lay over the bunk's front leg. He now falls 28 game pixels to our right of where he jumped (`build_reactions.py` `LIGHTS_OUT_FALL`: the collapse's flat frame moved by padding, and a new set `flat_spork`, `gus_flat.png` moved the same, held under the card), boots on open floor short of the leg and his head short of the toilet; the dropped spork moves with him (`DROPPED_SPORK_AT`). The other deaths keep `flat` where it was.
+- **The dropped spork** is the held `SPORK` turned on its side (16x7): bowl and three tines, the handle's end capped; the 16x5 bar read as a key.
+- **The king's fist**: on the front and three-quarter frames the white piece sat on the forearm's end; a fist from the palm side now closes round its foot (`build_marsh.py` `FIST_FRONT`: the thumb across the top, a crease, four knuckles split by dark creases, bulging past the forearm).
+- **Tour** (`tools/playthrough/tour.cjs`, shared): a stop with `clicks` and `capture: "on_expect"` used to run its steps through the engine without a click (the stepped capture needs a paused game), so the hero never walked and react-preacher-hand showed Gus palming the air mid-yard. Such a stop is now polled: the clicks play, he walks, and the game is frozen and checked every 100 ms until the expect holds. react-preacher-hand and react-shoes-ladle say `hero_near` (Preacher's wire, Shoes's counter).
+- `tools/advkit/audio.py --check` (the reviewer's run timed out): 0 sounds off the loudness table, about 4 minutes.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `chow_paths.py`, `play.cjs --mouse` to a win, the changed tour stops by eye, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (its six segments were already stale).
+
+---
+
 ## Dec 27 2026: Follow the Water's lane chop: the machete is one rigid piece
 
 The owner, on the crash room's chop at the fallen tops: "the machete still looks like it has a hinge almost at the handle". The cause: `draw_machete()` (build_sprites.py) took off chop_down's painted blade only to the right of her fist, so chop_down's own grip end (a brown pommel poking out under and behind the fist at its old angle, about -18 degrees) stayed on the body, and the new blade was drawn from the fist's rightmost skin column at its new angle (66 degrees on the strike, 8 on the smear). On the strike the grip pointed back up-left level while the blade dropped steeply out of the fist's top-front corner: a bend at the hand, like a hinge.
 
 Now the whole tool is one rigid piece on one axis through the middle of her fist (`fist_centre()`): `bare_grip()` takes chop_down's whole machete off the body first (every column past the fist, then the grip's browns under and behind the fist and the ink that ringed them, the fist's own dark-red outline kept), and `draw_machete()` draws a pommel knob, a two-pixel grip lit along its top and the blade on from the grip's end along that one axis, the blade's spine running on from the grip's top line, the fist drawn over the grip, one ink ring round the lot; the tip stays where it was (`length` + 3 from the fist's middle, so `LANE_TIP` holds). The swing also ends on its own drawn frame, `nell_chop_low_recover_r` (the smear's body, the blade lifted out at 24 degrees; `CHOP_RECOVER` in build_adventure.py, a mouth point in build_pose_talk.py), instead of chop_down's painted blade, whose shape and grip differ from the drawn one: the lane's frames are the wind-up, then 8, 66 and 24 degrees, every one the same tool. Checked on a 400% contact sheet of every frame and filmed in the game (the tour's `crash-lane-chop`). No paid generation.
+
+Then (the same day, from the film strip): on the smear frame the solid grey smear touched the blade's tip and curled up off it, so at a glance the blade looked bent at its tip, the same hinge read. The smear is now three thin one-pixel streaks along the blade's path (at 58, 74 and 90% of its reach), stopping a clear 18 degrees short of the blade and inside its tip's radius, solid near the blade and dotted out behind, in the smear's shade colour (`draw_machete(..., smear=(-100, -10))`). And the creek's and the fig's high chop (`with_machete()`, `nell_chop_high_r`) had its blade standing on the fist's forward corner, its middle four pixels right of the fist's: it now rises out of the fist's middle (the skin's mean column), the grip and every blade row on one line; the frame is 57 wide (was 63), her body three pixels left in it, so her feet stay put and the pose's mouth point moves with it (`build_pose_talk.py`). Judged at 1x, 2x and 6x and filmed in the game again.
+
+---
+
+## Dec 27 2026: room changes no longer flicker (every adventure)
+
+The owner: "sometimes transitions between rooms flicker in a weird way". Filmed frame by frame (every compositor frame through the DevTools screencast, each frame compared with the room left and the room arrived in), Follow the Water's doors showed the room he had LEFT coming back up through the fade, with Nell already standing at her new spot in it, then the new painting cutting in at full brightness: the creek to the spring pool, the fig to the ruin, the ruin to the reservoir (plain doors) and the Old Steps down to the reservoir (a `fade_to_black` around the `set_view`). The same code draws every game: the Marguerite's descent to the bow and Halfmoon's stair up to the watch room flickered the same way.
+
+Two causes, both in shared player code, timing-dependent (hence "sometimes": first visits, a busy machine, the dev build):
+
+- **The background img kept its old picture.** `GameView` swapped one `<img>`'s `src`; a browser goes on painting an img's old picture until the new one has loaded and decoded, and the 0.9 s fade didn't wait for it. Now each picture is a new img (keyed by its URL; `view.foreground`'s copies too), the room's black is held until `img.decode()` says the painting is ready (at most 2.5 s, so a broken file never holds it), and the pictures of the rooms one `set_view` away are fetched and decoded ahead (`client/src/roomFade.ts`: `neighbourBackgrounds`, `pictureReady`; the fade's start is set in the render that shows the room, never an effect a frame later).
+- **`fade_to_black` lifted on the compositor.** Its black was a CSS opacity animation, which the compositor runs on its own: while the main thread was still drawing the room the `set_view` in the black had changed (hundreds of ms on a loaded machine), the black came back up over the last room drawn. Its opacity is now set every animation frame from `fadeOpacityAt()` (`fadeCue.ts`, `FadeToBlack` in `AdventurePlayer.tsx`), so it can only lift over a frame that shows the room as it is.
+
+Measured with the new `tools/playthrough/room-fade.cjs` under the machine's load, before and after: Follow the Water 4 of 5 room changes flickered, then 0 of 5 (the Old Steps, the fig to the ruin, the crash to the creek, the creek to the pool, the ruin to the reservoir); Halfmoon's stair to the watch room and the Marguerite's descent to the bow flickered before, clean after (their gallery door and funnel door were clean both times); Blackmarsh's tunnel back to the cell was clean both times (its other doors are gated, so not filmed). `tour.cjs` hides and waits out the held black too (`[data-room-fade]`). No adventure changed; no schema change (`enter_fade` and `fade_to_black` behave as documented, now without the flash). Tests: `roomFade.test.ts`, `fadeCue.test.ts` (`fadeOpacityAt`), `tools/test/room-fade.test.mjs` (the verdict).
+
+---
+
+## Dec 27 2026: Blackmarsh fully voiced (batch 11), and its win sting recorded
+
+The owner approved voicing the rest of Blackmarsh with the hints in the narrator's voice ("Yes, hints as narrator"; about 8,300 credits proposed, a hard cap of 8,500). `voice.py --report`: 1,741 voiced and 336 not (657 of 830 different lines) → **2,088 of 2,088**, only the ten `{item}`/`{object}` catch-alls left as captions by design.
+
+- **What was recorded** (232 lines, `scripts/voice_cues.json` ids `b11_*` and `ch_tank_who_corner`): the 70 hints and 64 nudges in the platform narrator David's voice (`ppLqTilh7rH7fbUVlXsf`, `[warm, dry, wry]`: second person, steering the player; six of the hints, each room's first, carry no nudge, and `voice.py --report` does not see a hint without a `nudge` or `voice`, so they were found by reading the views); Gus's catch-alls, the eleven item-combination misses, the creatures (the cockroach, the crow, the rat, the moth), the chase's wheels and gauge, the chow hall's arch, tray and table lines and the bunk's prompt; Tank's two lines, Preacher's four in the yard (dry, `preacher_yard`); and the people's catch-all answers split into parts, Gus's narration in his voice and the quoted words in the speaker's own (Shoes, Kroll, Dunleavy, Ruiz, the CO), joined by `install_voice.py`. Gus's question to Tank ("Who's the man in the corner?") was recorded too once Tank's answer had a voice (the validator's `choice-voice` warning), and that answer's two-line branch became two IFs so `chain_all` says each in turn.
+- **How**: 22 takes, one per voice and a dozen or so lines (one tag each, lines on separate lines), Eleven v4 through the API's `with-timestamps` endpoint with the environment's key; each take cut apart at its own character timings, each cut snapped to the middle of the quietest stretch between the two lines (every boundary had a pause of 110 ms or more), the cuts written as `start`/`end` on the parts. Each clip was checked by length against its words (5th to 95th percentile: Gus 2.2-4.4 words a second, the narrator 2.3-3.6, against 2.1-4.0 for Gus in the older batches) and every word's aligned length: one hint's parenthesis, "(talk into the dry toilet)", was aligned in 70 ms, i.e. skipped, and was re-recorded alone as a sentence (`b11_narrator_10`). The six nudge-less hints and Gus's question are three more takes. Raw takes in `audio/voice/source/b11_*.mp3`, mastered to -16 LUFS by `install_voice.py` (0 sounds off the loudness table).
+- **Credits: 7,997** by the `character-cost` headers (`audio/voice/source/b11_credits.log`: the narrator 4,636, Gus 2,947 with the question, the rest of the cast 414), about 0.44 a character with one tag a take; plus the win sting, about 150 estimated (the Music API sends no cost header): **about 8,150 in all**, under the 8,500 cap.
+- **The catch-alls play their voice**: `parts/sound.py` turns every fallback line with a take into `{text, voice}` (setting, views, objects and items; a person's line keeps its `react`), as Halfmoon's generator does.
+- **The chow walk's sock line has its own beat**: "First the sock goes behind the bowl…" is voiced now, and `chain_all` can't move its deeds (the blades leave his items) ahead of a line that reads them, so `cell.py` builds those two sequences by hand (`chow_trip()` opens with his "Coming." itself, `CH_SAID` in `_kit.py`; the forced chow's `WALK_OFF`/`WALK_ON` beats), as SOCK_BACK's in the hall already was. No item, flag or order changed; the proof's six segments were already stale and were not re-run.
+- **`voices.json` is merged, not rewritten**: `install_voice.py` rewrites the map from the cues alone, which would drop entries the committed map has from other installers (its text keys differ for 30-odd lines); the batch added its 232 entries to the committed map instead.
+- **The win jingle is recorded**: one 10 s ElevenLabs Music take (`audio/source/music/win_sting.mp3`, `scripts/music_takes.json` `win_sting`: a tenor sax phrase over organ, upright bass and strings, A minor lifting to a held A major chord, the dawn cue's band), cut at 8.5 s with a 1 s fade and mastered to -16 LUFS by `make_audio.py` `recorded()` (-16.9 on a small speaker); the chiptune song file is gone.
+- **The package is over its budget**: 33.4 MB against `PACK_BUDGET_MB` 30.8 (the batch's clips are 5.3 MB of it at 44 kbps; 28.1 MB without them). Left for the owner: raise the budget or lower `VOICE_KBPS`.
+- Checks: `make.py check --strict` passed (proof status stale, a warning), validator `--showcase --strict` clean, `route-check` wins (165 steps, 34 points), `chow_paths.py` 13 of 13, `check-docs`, `node --test tools/test/*.test.mjs` 339 passed, `make-build-clips --check` ok.
 
 ---
 

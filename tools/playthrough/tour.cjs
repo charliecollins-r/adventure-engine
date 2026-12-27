@@ -39,8 +39,8 @@
 //   game has come to rest, common.idle with the words left on screen: delays, beats, poses and walks done),
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
-//   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
-//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
+//   spot and into look/talk range first, so the shot shows him where a player would see him; with capture
+//   "on_expect" the running game is frozen and checked every 100 ms after the last click instead of stepped; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
 //   item step and no "clicks" key is a warning: say true, or false where a click can't reach it),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
@@ -137,11 +137,12 @@ async function waitDrawn(page, what, ms, paused) {
   return `not drawn within ${ms} ms (${why})`;
 }
 
-/** Wait until no room fade-in (GameView's room-fade-in animation) is running; '' when done, else why not. */
+/** Wait until no room fade-in is running (GameView's black: held while the room's picture decodes, then its
+ *  room-fade-in animation); '' when done, else why not. */
 async function roomFadeDone(page, ms) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
-    const fading = await page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
+    const fading = await page.evaluate(() => !!document.querySelector('[data-room-fade="hold"]') || document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
     if (!fading) return '';
     await page.waitForTimeout(100);
   }
@@ -224,7 +225,7 @@ async function main(argv) {
     // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
     // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
     // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
-    if (!stop.fade) await page.addStyleTag({ content: 'div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
+    if (!stop.fade) await page.addStyleTag({ content: '[data-room-fade], div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
     // the opening's wake (its black hold, then the eyes opening) runs on the game's timers: let it finish before a stop
     // pauses the clock, or every stop shot on its expect is taken through the closed eyes (unless it shoots the wake)
     if (!stop.fade && !(stop.settle === 0)) {
@@ -265,7 +266,11 @@ async function main(argv) {
     };
     // a stop that shoots the moment its expect holds is paused from before its steps: the pose or line they start
     // can't come and go while the tour is still getting to its first check (a slow evaluate on a busy machine)
-    const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card);   // the end card needs the game running
+    // (with "clicks" the game must run for him to walk there: those stops are polled instead, frozen and checked every
+    // 100 ms after the last click, so a deed played away from the thing (the engine's own interact never walks him) is
+    // never the shot: Blackmarsh's polish round 10 caught Gus palming the air in the middle of the yard)
+    const stepped = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card && !stop.clicks);   // the end card needs the game running
+    const polled = !!(stop.expect && stop.capture === 'on_expect' && !stop.until_end_card && stop.clicks);
     if (stepped) await freeze();
     // "clicks": true plays the stop's steps through the player's own click handlers after the state is set, as
     // play.cjs does: he walks to his stand spot (and into look and talk range) before the thing answers, so the shot
@@ -565,6 +570,19 @@ async function main(argv) {
         await page.waitForTimeout(30);   // the page draws what the step changed (React renders off the clock)
       }
       // the game stays paused on the moment; the room's fade up from black runs on the page's own (CSS) time
+      const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
+      if (fadeWhy) r.bad.push(fadeWhy);
+    } else if (polled) {
+      // a clicks stop shot as soon as its expect holds: the game runs (he walks), frozen for each check so the shot is
+      // the state checked, resumed while it doesn't hold yet, up to `wait` after the last click's answer
+      const t0 = Date.now();
+      for (;;) {
+        await freeze();
+        miss = await missed();
+        if (!miss.length || Date.now() - t0 >= (stop.wait ?? 1500)) break;
+        await page.clock.resume();
+        await page.waitForTimeout(100);
+      }
       const fadeWhy = await roomFadeDone(page, stop.wait_for_ms ?? 10000);
       if (fadeWhy) r.bad.push(fadeWhy);
     } else {

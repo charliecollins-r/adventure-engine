@@ -672,14 +672,14 @@ crash_objs = [
                       "the air unless they fly right over.")),
         I('hand', SAY("Out of reach, and staying that way.")),
     ], look_range=False),
-    exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
+    exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 340, 100, 380),
              (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
-    exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
+    exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (830, 330, 130, 350),
              (674, 548, 'right'), FIG_IN),
-    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
+    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (425, 180, 115, 220),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
-             (520, 688, 160, 32), LANE_HEAD, LANE_WALK,
+             (510, 684, 180, 36), LANE_HEAD, LANE_WALK,
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
                                               "cut my way through.")])),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
@@ -762,9 +762,9 @@ creek_objs = [
     ], walk_to=BANANA_SPOT),   # round 19: under the bunch, on the bank's mud (round 18's gravel spot was 250 px short)
     # round 19: the bunch with its lowest hand gone (build_sprites.py `bunch_cut`), shown from the first cut on
     prop('bananas_cut', 'Wild bananas', 782, 368, S('banana_bunch_cut', pass_through=True), visible=False),
-    exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
+    exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 350, 120, 330),
              (318, 578, 'left'), [VIEW('falls', at=(735, 525))]),
-    exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
+    exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (850, 420, 110, 280),
              (658, 576, 'right'), [VIEW('crash', at=(268, 554))]),
     exit_obj('creek_to_pool', 'Side stream', 'A side stream coming down behind the bamboo.', (590, 290, 110, 100),
              (620, 535, 'up'), [VIEW('pool', at=(380, 640))]),
@@ -824,7 +824,7 @@ falls_objs = [
         I('hand', SAY("Miles off, and a cliff between us.")),
     ], walk_to=(560, 500, 'left'), look_range=False),
     # Dec 22 2026 redraw: the way upstream is the wet stone path low on the right, past the black rock wall
-    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (870, 450, 90, 250),
+    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (790, 450, 170, 270),
              (732, 520, 'right'), [VIEW('creek', at=(322, 576))]),
 ]
 
@@ -956,9 +956,9 @@ fig_objs = [
         # polish round 1 (a grey speck in the leaves): it flashes as it lands (the loop starts on the glint) and every
         # two seconds after, so it reads as a pickup
         sprite=S('mirror_ground', sequence=[1, 2, 2, 1] + [0] * 8)),
-    exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
+    exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 300, 95, 420),
              (80, 520, 'left'), [VIEW('crash', at=(672, 564))]),   # she walks out on the trodden path
-    exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
+    exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (870, 360, 90, 320),
              (684, 540, 'right'), [VIEW('ruin', at=(300, 600))]),
 ]
 # the capuchin's sprite object stands on the branch (bottom-centre at the branch's top)
@@ -1230,10 +1230,10 @@ trail_objs = [
         I('hand', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
     ], walk_to=(420, 472, 'right'), look_range=False, color=NAV_COLOR),
-    exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
+    exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (140, 600, 320, 120),
              (420, 530, 'down'), [VIEW('crash', at=(485, 494))]),
     exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
-             (0, 420, 100, 230), (362, 466, 'left'), [VIEW('chicle', at=(470, 598))]),
+             (0, 360, 110, 320), (362, 466, 'left'), [VIEW('chicle', at=(470, 598))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
@@ -1287,7 +1287,7 @@ ridge_objs = [
         I('look', SAY("Blue hills, one behind the other. Somewhere at their feet is the river.")),
     ], look_range=False),
     exit_obj('ridge_to_cave', 'Path down', 'A path down the far side of the ridge, toward a cliff.',
-             (80, 380, 170, 90), (180, 475, 'left'), [VIEW('cave', at=(290, 570))]),
+             (70, 350, 190, 115), (180, 475, 'left'), [VIEW('cave', at=(290, 570))]),
     exit_obj('ridge_to_trail', 'Back to the gully', 'The path back to the hand line.', (840, 610, 120, 110),
              (860, 650, 'down'),
              # the way back is played on screen like the way over (Dec 18 2026): she comes in on the far bank and
@@ -1357,7 +1357,7 @@ cave_objs = [
         I('look', SAY("Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a "
                       "sponge.")),
     ], look_range=False),
-    exit_obj('cave_to_ridge', 'Back up to the ridge', 'The path back up to the ridge.', (0, 520, 120, 180),
+    exit_obj('cave_to_ridge', 'Back up to the ridge', 'The path back up to the ridge.', (0, 400, 195, 300),
              (285, 570, 'left'), [VIEW('ridge', at=(200, 480))]),
 ]
 
@@ -1825,7 +1825,7 @@ swath_objs = [
     ], look_range=False),
     # the way back is the opening at the top of the lane (owner, Dec 19 2026: she came down into the swath from the
     # top of its path, so the crash is back up it); the floor stops short of the far lane, so she walks to its top edge
-    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (420, 385, 140, 75),
+    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (410, 375, 160, 165),
              (490, 548, 'up'), [VIEW('crash', at=(600, 676))]),
     # the swath's find (owner, Dec 19 2026: "give the swath something meaningful"): a mail sack thrown out of the Cub
     # at the first trees, lying at the lane's near edge (build_sprites.py). Picked up, the win
@@ -1889,7 +1889,7 @@ chicle_objs = [
         I('hand', [*EAT_ZAPOTE, SAY("Another one, brown-sugar sweet. My legs come back to me.")]),
         U('machete', SAY("They open fine with thumbs.")),
     ], walk_to=(492, 592, 'left')),
-    exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (890, 420, 70, 200),
+    exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (860, 380, 100, 320),
              (552, 584, 'right'), [VIEW('trail', at=(364, 466), walk_in=False)]),
 ]
 
@@ -2005,9 +2005,9 @@ ruin_objs = [
         prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [BLOCK_REST[b]]},
              visible=False))],
     prop('stair_dust', 'Dust', *STAIR_DUST_AT, S('stair_dust', pass_through=True), visible=False),
-    exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
+    exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 380, 100, 300),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
-    exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
+    exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (880, 360, 80, 260),
              (840, 489, 'right'), [VIEW('aguada', at=(300, 598))],
              first=('aguada_seen', [SAY("That pond's too still, and one of the logs out in the lilies has eyes. "
                                         "I'll keep to the clay path, well back from the edge.")])),
@@ -2213,7 +2213,7 @@ aguada_objs = [
         I('move', [TRAVERSE([EDGE], from_here=True)]), I('hand', [TRAVERSE([EDGE], from_here=True)]),
     ], walk_to=(EDGE[0], 600, 'up'), look_range=False),
     prop('far_nell', 'Nell', *FAR_START, S('far_walk', pass_through=True, fade_in=0.3), visible=False),   # CROSS
-    exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
+    exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 400, 110, 300),
              (292, 600, 'left'), [VIEW('ruin', at=(840, 489))]),   # on the path, well off the bank's zone
 ]
 
