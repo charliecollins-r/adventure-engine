@@ -14,8 +14,8 @@ Brindlemarch, Midsummer evening, one minute to seven. Mother Nettlebone, out on 
 
 About 27 s, 3 scenes, 5 narrator lines (David).
 
-1. The kingdom at Midsummer: a new picture (`intro_kingdom`), the valley at sunset, green smoke on the fen; swallows cross, the camera drifts toward the smoke. "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven." / "Out on the fen, Mother Nettlebone turned three hundred, and decided that would do."
-2. The theft: the back of the Great Clock's glass face (the Bell Loft painting). A green thread slips in, hooks a bright spark out and whips it away; the music winds down. "So she took the Tick out of the clock." / "And everything that knew what time it was stopped."
+1. The kingdom at Midsummer: a new picture (`intro_kingdom`), the valley at sunset, green smoke on the fen; swallows cross, the camera drifts toward the smoke. "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven." / "Out on the fen, Mother Nettlebone turned three hundred, and decided that was quite enough birthdays."
+2. The theft: the back of the Great Clock's glass face (the Bell Loft painting). A green thread slips in, hooks a bright spark out and whips it away; the minute hand shudders and stops one notch short of seven on the word "stopped", as the music winds down. "So she took the Tick out of the clock." / "And everything that knew what time it was stopped."
 3. The landing: a dissolve to the Fair Green exactly as play finds it, the camera pushing in on the cart. "Except one tinker, asleep with his head in an iron skillet. Iron turns aside a witch's work." Cut to play.
 
 Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me, or has the fair gone very polite?" One locked line, then free hands. The rest waits for a Look.
@@ -24,7 +24,7 @@ Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me
 
 - The first foothold is visible in the first shot: one juggler's ball hangs lower than the rest, glinting, in plain reach, a sprite, with a hover name.
 - Jory's second (unlocked) line points on: "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at." It names the goal (the clock), not the method.
-- The goose, the clock tower door and the ball all answer at once. No danger in the first three rooms a player can reach (Green, Tower floor, Churchyard); the first danger is the Bell Loft beam, with a warning.
+- The goose, the clock tower door and the ball all answer at once. The first step up the east road before he has met Tock turns him round once, with a reason ("The clock first. That's the one thing here I might mend."); a second step goes. No danger in the first three rooms a player can reach (Green, Tower floor, Churchyard); the first danger is the Bell Loft beam, with a warning.
 
 ## Rooms
 
@@ -51,14 +51,14 @@ Every room is entered from the side it was left by. The ladder is climbed on scr
 | 4 | Throw the ball for Grisle (`cross`) | `ball` | the bridge road; the ball comes back | Honoria; his ear follows an acorn rolling (Look: "His eyes went after that acorn. All of him very nearly did."), a second route to the clue |
 | 5 | Cloves to Mossback (`bridge`) | `cloves` from the cider-wife's bowl | numb troll | her painted sign: "CLOVES FOR THE TOOTHACHE" (close-up); he pokes the tooth and winces |
 | 6 | Pull the tooth | `pliers`, numb | `gold_tooth`, the toll paid | "You come at me with those pliers, I'll bite 'em." |
-| 7 | Scoop sand from the beach (`bridge`) | - | `sand` (kept) | it sparkles |
-| 8 | Tooth to Glint (`loft`) | `gold_tooth` | `winding_key` | Tock: "Up. In a beak."; Glint: "Gold. Only gold. I have standards." |
+| 7 | Scoop sand from the beach (`bridge`) | - | `sand` (kept) | it sparkles; the pickup and the item both say "Gritty. It'd take the skin off a turnip." and "Good for scouring", the word the stone and the pan ask for |
+| 8 | Tooth to Glint (`loft`) | `gold_tooth` | `winding_key` | Tock: "Up. In a beak."; Glint: "Gold. Only gold. I have standards." and "I come to you. You do not come to me." (she hops along to a near post to trade, so nobody walks the beam) |
 | 9 | Scrub Absalom's stone (`church`) | `sand` | the three pieces of lore, asked one by one | "My fingers won't shift that. I'd want something gritty." |
-| 10 | Jar the dandelion clock (`green`) | `jar` from the jam stall | `jar_seeds` | Absalom: seeds; the seeds "slip through my fingers"; the narrator's pun |
-| 11 | Scour the skillet (anywhere) | `skillet` + `sand` | `skillet_bright` | Absalom: a witch's own face; the mirror face-down on the heap; the parlour mirrors nailed back to front |
+| 10 | Jar the dandelion clock (`green`) | `jar` from the jam stall | `jar_seeds` | Absalom: "Seed, mind. Something that'd grow. Sand she'd only sweep."; the seeds "slip through my fingers"; the narrator's pun |
+| 11 | Scour the skillet (anywhere) | `skillet` + `sand` | `skillet_bright` | the skillet's own Look, from the start: "Gran could see her face in this once. Mostly soot, now."; Absalom: a witch's own face; the mirror face-down on the heap; the parlour mirrors nailed back to front; the sooty skillet tried on the cottage door: "Iron let her spell slide off me when she wasn't aiming. This time she'll aim. I don't want it sliding off. I want it going home." |
 | 12 | Snip the catmint (`garden`) | `snips` | `catmint` | Absalom; the bed's own label |
 | 13 | Spill the seeds on the gate path | `jar_seeds` | `seeds_down`, the jar empty again | Absalom |
-| 14 | Ring the bell; hide behind the woodpile | `seeds_down` | the witch counting; the cottage door open | the gate bell; the woodpile |
+| 14 | Ring the bell (one locked deed: he rings and ducks behind the woodpile, seeds or not) | `seeds_down` | the witch counting; the cottage door open | the lit window shows the need: she sits knitting by the bell jar ("There he is. And there she is. She'd have to come out, and stay out."); a ring with no seeds ends "She wants something to keep her."; the woodpile's Look: "Room behind there for one tinker, folded." |
 | 15 | Catmint to Sootkin (`parlour`) | `catmint` | the way to the jar | Absalom; the cat hisses |
 | 16 | Wax in the ears, lift the jar | `wax` from the chandler | the Tick loose on the mantel | Tock: "Don't open her jar with your ears open." |
 | 17 | Catch the Tick | `jar` | `jar_tick` | Tock: "something with a lid; he's quick" |
@@ -72,7 +72,9 @@ Two tracks braid at the troll: the key (5, 6, 8) and the lore (7, 9). Past the w
 - Nothing needed twice is consumed: `sand`, `snips`, `pliers`, `wax` and the ball stay. `cloves` and `catmint` are consumed on their one use. The jam stall has one jar; `jar`/`jar_seeds`/`jar_tick` are one thing changing (`transform_item`).
 - The seed clock never runs out. If the seeds are spilled before the bell, they stay down. If the jar is full in the parlour, Jory tips it on the fire (fizz, "She'll never miss that one") and it is empty.
 - The witch, once counting, never finishes, so the garden can be left and come back to for anything forgotten (wax, the skillet's scour, the catmint).
-- Leaving the parlour with the Tick is the climax. Without the bright skillet Jory stops at the door once ("If she sees me, I'll want something better than a sooty pan between us.") and may turn back into the room: with `sand` and `skillet` in the pack he can scour there and then; if the sand was never taken, the parlour's hearth has a pail of scouring ash marked for the witch's own pans, which does the same job. A second step out without it is death 8, and Undo returns to the parlour.
+- Leaving the parlour with the Tick is the climax. Without the bright skillet Jory stops at the door once ("If she sees me, I'll want something better than a sooty pan between us.") and may turn back into the room: with `sand` and `skillet` he can scour there and then. If the sand was never taken, the hearth's pail of ash does the same job (`skillet` + the pail gives `skillet_bright`). The pail is a plain "Ash. Every hearth has one." until that line has been said with the pan unscoured and no sand in the pack; then its Look adds "Gritty, too." A second step out without the bright skillet is death 8, and Undo returns to the parlour.
+- The two ball secrets never close each other: the ball put back in the ring can be plucked out again (that clears `ball_returned`), and the finale reads the flag as the clock is wound.
+- A right idea is never refused for being early. Seeds, wax, cloves and the jar can all be taken on the first screen, each with a line that says why he'd bother ("No earthly use to me. Pretty, though."), and Absalom answers what is already in the pack.
 - `winding_key` may be missing when the Tick comes home: Glint still trades then, and the troll is always reachable.
 
 ## The dangers (eight, each warned once first, each played on Jory)
@@ -99,9 +101,23 @@ The direct route finds none of them.
 
 ## The climax and the ending
 
-- The climax is one locked moment in the garden: she looks up from her counting ("Nine thousand and... THAT'S MINE."), rises, draws a needle, casts; Jory raises the skillet (his own pose); the green bolt strikes it and turns; she sees herself ("Oh. Oh, I've let myself go."); a puff of green feathers; a cuckoo flaps off over the fen, shouting. A beat of the garden as it is now. Then free play.
+- At the parlour door Jory turns to us: "She'd not look up for me. She'll look up for that ticking." Then the concept's line about the pan.
+- The climax is two locked moments with one free beat between them, and no clock on it. **Locked:** she looks up ("Nine thousand and... THAT'S MINE."), rises, draws a needle and holds it on him: "Hold still, dear." **Free, for as long as the player likes:** no way out answers ("Not with my back to her."), and the player must use the bright skillet, on her or on Jory. Any other act warns once ("That's not going to stop a curse."); a second is death 8, with Undo to the standoff. **Locked:** he raises the pan (his own pose); the green bolt strikes it and turns; she sees herself ("Oh. Oh, I've let myself go."); a puff of green feathers; a cuckoo flaps off over the fen, shouting. Without a bright skillet there is no standoff: death 8 plays as she casts.
+- The walk home is alive, one unlocked beat a screen, never in the way: the cuckoo shouts somewhere overhead at the bridge and Mossback lifts one finger in salute; at the crossroads Grisle eyes the round jar and makes himself look away; on the green Honoria: "Well? Wind it, boy."
 - The jar set down (a pose), Tick and Tock spin up together. The key turned (a pose, a ratchet). The Great Clock strikes. A cutscene on the green: every frozen person finishes what they were doing, the light warms, the crowd applauds the wrong thing.
 - The win card is the clock's face with the cuckoo out of her door. Jory: "Seven o'clock. Right on time." The narrator closes.
+
+### The frozen fair: each joke planted, then finished
+
+| Who | Frozen as | His Look says | Finishes |
+| --- | --- | --- | --- |
+| The juggler | arms up, a ring of balls in the air | "Six balls, and he hasn't dropped one. Mind you, he hasn't caught one either." (after the pluck: the gap) | catches five and gropes for the sixth; with `ball_returned`, all six, and a bow |
+| The mayor | on a crate, one finger up, mouth on a syllable | "'And in con-,' by the look of it. He's been about to finish for some time." | "-clusion!" |
+| The dandelion girl | cheeks full, blowing | "One breath, and a whole clock of seeds." | blows at a bare stalk, and frowns |
+| The cider-wife | mid-pour, the cider hanging in a rope of gold | "It's stopped just short of the mug. I know people who'd weep." | the mug fills; she looks into her clove bowl |
+| The chandler | holding a candle to the light | "She's looking at that wick as if it owes her money." | looks at the gap in her wax |
+| The jam-seller | reaching for a jar | "He's reaching for a jar. This one, I think. Sorry." | closes his hand on nothing |
+| The crowd | hands an inch apart | "Clapping, very nearly." | applaud the wrong thing |
 
 ## Passwords
 
@@ -110,6 +126,7 @@ The direct route finds none of them.
 ## Rulings (no later fix undoes these)
 
 - Exactly the approved concept: eight rooms, this cast, this chain, these deaths, these secrets.
+- While she counts, the witch looks up for nothing but the Tick. Jory may walk past her, talk to her, try items on her and ring the bell; she brushes him off ("Four thousand and six, shoo, four thousand and seven") and never kills him. A clear strip of floor runs round her.
 - No timing or dexterity puzzles. Nothing on a clock: the kingdom has none.
 - Frozen people never move until the finale. Not a blink. Their stillness is the joke.
 - Scene 2 of the opening shows the back of the clock face, as the concept says, though play visits that room later.
@@ -121,3 +138,4 @@ None so far.
 
 ## Rounds
 
+- Design review 1 (independent Designer, on paper): 8.7, not ready. All 14 improvements adopted: the skillet's missing clue, the witch at her window, one rule for what she notices, the standoff, the frozen fair table and the smaller lines.
