@@ -9,7 +9,7 @@
 
 ## Dark Factory: from one line to a 9.4+ game with no human
 
-The job: a builder hands you a one-line theme ("a haunted lighthouse in 1890s Maine") and says "run it on your own". You build the adventure **and iterate it in isolation** until independent reviewers rate it like our best games, before any person plays it. The first time a person plays it, it must be remarkably functional and beautiful: the bar is **Follow the Water** and **The Light at Halfmoon Ledge**. That is the foundation arriving ready for the builder's taste, not a replacement for it: their rounds of play still follow, and they go on taste, not on bugs.
+The job: a builder hands you a one-line theme ("a haunted lighthouse in 1890s Maine") and says "run it on your own". You write a concept doc and wait for their approval (Phase 0, the one stop); then you build the adventure **and iterate it in isolation** until independent reviewers rate it like our best games, before any person plays it. The first time a person plays it, it must be remarkably functional and beautiful: the bar is **Follow the Water** and **The Light at Halfmoon Ledge**. That is the foundation arriving ready for the builder's taste, not a replacement for it: their rounds of play still follow, and they go on taste, not on bugs.
 
 Everything here is how the shipped games actually got to 9.4+ (December 2026, `docs/HISTORY.md`, `reviews/<id>/`). Follow it in order; don't skip a gate.
 
@@ -34,14 +34,82 @@ Everything here is how the shipped games actually got to 9.4+ (December 2026, `d
 
 For each: `design.md`, `scripts/build_adventure.py` (or `parts/`), `scripts/playthrough/route.json` and `tour.json`, `reviews/<id>/latest.json`, and its newest `docs/HISTORY.md` entries. Every fix in the history is a mistake a first build made; the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) has them as rules. Other folders (As Big as It Looks, the Millpond, Wren, The Harvest) are not models.
 
-### Kickoff: one message, then silence
+### Phase 0: the concept doc, then the human's approval (a hard gate)
 
-Ask the builder once, in one message, and write the answers at the top of `design.md` and in `scripts/progress.json`:
+**Owner, Dec 27 2026: "before we introduce ANY new adventures, i want a full doc explaining the idea/art/etc behind it and approve first".** Before any build work and before any paid generation, write the concept doc (template below) and stop. Nothing else starts (no scaffold, no picture, no voice, no menu entry) until the human has said, in their own words, that it is approved. Their changes go into the doc and it goes back for approval again. Once it is approved, the rest is autonomous until the hand-off.
+
+Ask what you need for the doc in one message first (accept "you pick" for any of it), and write the answers into the doc:
 - the theme in one line, the audience (`all`, the default: real danger; or `young`), the size (default: four to six screens, 20-40 minutes), the hero and their pronouns, the spelling (`en-US`/`en-GB`);
-- **the caps**: picture dollars (Gemini) and voice credits (ElevenLabs), and the narrow cases where you must still ask (CLAUDE.md: a voice batch over about 1,000 credits unless the cap covers it; any spend over a cap);
-- **casting**: may you pick the voices (clear diction, a casting page left for them to overrule), or do they want to pick from a casting page before the batch?
+- **the caps**: picture dollars (Gemini) and voice credits (ElevenLabs), and the narrow cases where you must still ask after approval (CLAUDE.md: a voice batch over about 1,000 credits unless the cap covers it; any spend over a cap);
+- **casting**: may you pick the voices from the doc's candidates (clear diction, a casting page left for them to overrule), or do they want to pick before the batch?
 
-Then work without them until the hand-off. Anything only a person can give (a recording you can't make, a choice they reserved) goes in the hand-off report, batched, never as a mid-build question.
+Show the doc as a readable page (an artifact or a doc where your tools have one; else `adventures/<id>/CONCEPT.md` on a branch, nothing registered in the menu) with the reference pictures embedded: pictures from the shipped games, not new ones (no paid generation before approval). After approval, copy its decisions to the top of `design.md` and `scripts/progress.json`, and work without the human until the hand-off: anything only they can give later goes in the hand-off report, batched.
+
+### Template: the concept doc
+
+```markdown
+# <Title>: concept for approval
+
+**One line:** <the theme as a player would hear it>
+**Audience and length:** <all (real, warned danger) | young>; <N> screens; about <M> minutes for a first play
+**Why it's worth making:** <two sentences: the hook, and what it shows of the engine that the shipped games don't>
+
+## The story
+- **Pitch:** <one paragraph: who, where, when, what they want, what stands in the way>
+- **Back story:** <what happened before the opening; what the hero learnt and from whom>
+- **The ending:** <the payoff on screen, the win card's moment, the narrator's closing line>
+
+## The opening (20-30 s, two or three scenes that blend)
+1. <scene: picture reused or new, what moves, the narrator's line>
+2. <the inciting event>
+3. <the landing in the first room, the hero's first spoken line to camera>
+
+## The hero and the cast
+| Who | Look (one line) | Want / one purpose | How they talk | Voice candidates (2-3, with why) |
+| --- | --- | --- | --- | --- |
+| <hero> | | | | |
+| narrator | | | dry, warm, wry | <the platform narrator> |
+
+## The rooms
+| Room | Its job (clue, joke, danger, vista, payoff) | What the player does | Life in it (two movers, a creature) | Footsteps / bed |
+| --- | --- | --- | --- | --- |
+<the start room first; a small map: which room joins which, and how each crossing is played>
+
+## The puzzle chain
+1. <step: the clue, where it is found, the idea the player has, the payoff>
+<the first foothold: the first must-have item, visible as a pickup>
+
+## The dangers (4-8 warned deaths)
+| Danger | Where | The warning | The death scene | Card title |
+| --- | --- | --- | --- | --- |
+
+## The secrets (3-5; 1-2 for young players)
+| Secret (named by the deed) | How a curious player finds it |
+| --- | --- |
+
+## Art direction
+- **House style:** 480x270 VGA pixel art on one grid (ART_GUIDE → The House Style), unless painted art is asked for.
+- **Palette and light:** <the room's colours, time of day, where the light comes from>
+- **References:** <the shipped rooms it should sit beside, embedded as pictures: e.g. Follow the Water's crash, Halfmoon's keeper's room>
+- **The anchor room:** <which room is drawn first, from text, and why it sets the look>
+- **The picture list:** <rooms, close-ups, hero sheets (idle, walk, talk, a pose per deed, a fall per death), people, creatures, icons, the opening's new picture if any>
+
+## Music and sound
+- **Music:** <per area: mood, instruments, tempo; the climax and win cues>
+- **Room beds and effects:** <per room; the deeds that need a sound>
+- **Voices:** <who is voiced; lines estimated; payoffs first>
+
+## Cost estimate
+| Item | Count | Rate | Estimate |
+| --- | --- | --- | --- |
+| Pictures (Gemini), with retries | <n> | about $0.04-0.13 each | $<x> |
+| Voices (ElevenLabs) | <lines>, <characters> | the voice's credits per character | <credits> |
+| Music (ElevenLabs Music) | <pieces> | | <credits> |
+| **Total against the caps** | | | |
+
+## Open questions for you
+- <each choice you want the human to make, with your recommendation>
+```
 
 **Budget guidance.** Spend where a player sees and hears it most: the anchor room, the hero's sheets, the opening, the payoffs and the hero's voice. A picture is roughly $0.04-0.13 (`imagegen.py --budget`, `spent`); a four-screen game in the house style takes about 25-40 pictures with retries, a fifteen-screen one twice that. Voicing a whole game is thousands of credits (estimate from `voice.py --report` at the game's own credits per character). No test or exploratory pictures; one picture at a time, evaluated before the next; many things per sheet; the cheapest model that does the job, except the house style's model for rooms and sheets (ART_GUIDE → The House Style). Small flaws in a good picture are fixed in code; a wrong picture is re-prompted.
 
@@ -49,7 +117,8 @@ Then work without them until the hand-off. Anything only a person can give (a re
 
 | # | Phase | What | Exit gate |
 | --- | --- | --- | --- |
-| 1 | Plan | `design.md`: the pitch, a room map (every room's job: clue, joke, danger, vista or payoff; four screens at least), the puzzle chain (each step an idea), 4-8 warned deaths, 3-5 secrets, one creature or mover per room, the opening (two or three scenes, 3-6 narrator lines), the staged ending, a `## Rulings` list (the builder's calls, which no later fix may undo). Read the First-Try Checklist's [At a glance](#at-a-glance-the-classes-every-panel-finds) against it. | One independent Designer sub-agent reviews `design.md` alone: ≥ 9 on setup and payoff, fairness, room jobs, the first foothold |
+| 0 | Concept | The concept doc (template above), shown with reference pictures from the shipped games; no build work, no paid generation | **The human's explicit approval** of the doc (a hard gate; changes go back for approval) |
+| 1 | Plan | `design.md` from the approved concept: the pitch, a room map (every room's job: clue, joke, danger, vista or payoff; four screens at least), the puzzle chain (each step an idea), 4-8 warned deaths, 3-5 secrets, one creature or mover per room, the opening (two or three scenes, 3-6 narrator lines), the staged ending, a `## Rulings` list (the builder's calls, which no later fix may undo). Read the First-Try Checklist's [At a glance](#at-a-glance-the-classes-every-panel-finds) against it. | One independent Designer sub-agent reviews `design.md` alone: ≥ 9 on setup and payoff, fairness, room jobs, the first foothold |
 | 2 | Foundation | `new-adventure.mjs <id> --template showcase …`; the generator, stand-in art and sound, route and tour that win | `make.py check showcase` with 0 errors; `softlock-search --goal win` 0 soft-locked; `route-check.mjs` wins |
 | 3 | Art | The whole art list at once; the anchor room from text, every other picture with it attached; the hero's sheets (idle, walk, talk, a pose for every deed, a fall per death); creatures; floor masks; hotspots refit to each painting | `check-pixel-art.py`; for every walking room `preview-hotspots.mjs … --check --mask <mask> --clean --ghosts --walks`; `check-edge-copies.py`; `seam_report` on every filled hole; each room screenshotted in the game and looked at at 200% |
 | 4 | Sound and voice | Stand-in music and beds from day one; the three-way script audit, then freeze the words; casting; voices payoffs first, then every line; recorded music per area; footsteps by floor | `audio.py --check` (small-speaker reading included); `voice.py --report`: every line voiced but the `{item}`/`{object}` catch-alls, 0 reworded |

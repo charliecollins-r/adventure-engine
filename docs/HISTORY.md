@@ -7,6 +7,11 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: a concept doc approved before any new adventure (the dark factory's Phase 0)
+
+The owner: "before we introduce ANY new adventures, i want a full doc explaining the idea/art/etc behind it and approve first". The Dark Factory (`.claude/skills/adventure-builder/SKILL.md`) now starts with Phase 0, a hard gate: before any build work or paid generation the agent writes a concept doc from the guide's new "Template: the concept doc" (the pitch, story and back story, the opening, the hero and cast with voice candidates, every room's job and life, the puzzle chain, the warned deaths, the secrets, art direction for the house style with references to the shipped games and the anchor room plan, music and sound, audience and length, a Gemini and ElevenLabs cost estimate, open questions) and stops for the human's explicit approval; it replaces the old one-message kickoff. After approval the build-and-iterate loop runs on its own until the hand-off. The Build page's agent prompt asks for the doc and the approval before anything is built, and CLAUDE.md's User Preferences record the rule. Also: the in-app guide reader anchors h4 headings as GitHub does (`DocsViewer.tsx` `anchorHeadings`, still listing only h2/h3 under "On this page"), so links to the checklist's At a glance list land.
+
+---
 ## Dec 27 2026: the dark factory: the builder docs aim a fresh agent at a 9.4+ game with no human
 
 The owner: "update all our documentation/agent prompt/etc in our repo that a fresh agent would use to create new adventures...so that they can SINGLE SHOT get the quality of follow the water or halfmoon ledge ... ultimately im going for a dark factory of these things...iterated on in isolation to ~9.4+ rating for the panel including 9.5+ on polish. The FIRST time i play it as a human should be remarkablly functional and beautiful like our sample adventures."
