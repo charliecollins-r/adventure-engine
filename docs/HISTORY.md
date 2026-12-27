@@ -25,6 +25,23 @@ Voices: batch v9, two takes in Nell's voice ("Jessica Anne Bogart", no tag), ele
 
 ---
 
+## Dec 27 2026: Halfmoon Ledge's first room, round 2 of the first-impression panel (and the item tip as a subtitle, everywhere)
+
+The second first-room panel scored the keeper's room 9.10, every reviewer ready at 9+ but the Polish Lead (8.9). Its fixes:
+
+- **The first-item tip is a subtitle (shared player code).** At full screen it was drawn inside the zoomed picture, so a pixel-art game's CSS zoom took it to about 10 px on a phone (844x390): one unboxed italic line. It is now drawn outside the picture in the top band as the game's own subtitle panel (its `subtitle_style`, the subtitle size, the same backing), up to two lines balanced with `text-wrap: balance`, so no lone "on." at 1920 (measured: 16 px in a 416x68 box on two lines at 844x390, 32 px on one line at 1920x1080). Placed as a top line is, it sits beside Follow the Water's Water and Energy meters on a phone instead of over them (its panel's "meters over item tip 72x34 px"; now tip x 334-706, meters x 87-320 at 844x390); `overlaps()` already checks the tip against the meters.
+- **The tip's voice is heard whole (shared).** A hint asked as the tip was said cut its voice 0.75 s in, and it never came back. Now the voice plays only while the tip's words are up; a line that hides the tip stops it, and it starts again from the top when the tip returns (checked in both games at 844x390: Amos's `amos_001` and Nell's tip stopped by the hint, then played to the end after it).
+- **A selected item is announced once (shared).** Taking an item in hand no longer says its description as a line, and the verb chip never says "Use X on..." (`hideItemLabel` in both layouts): "Using X" alone names it at full screen, the item strip's own line in the framed layout. A Look on the item still says its description.
+- **The right-click badge steps aside at once (shared).** While a line sits in the top band or the item tip shows, a `:has()` rule takes the badge to nothing with no fade (it overlapped a phone's top box by 3 px through its 0.9 s fade, and one frame late). `tools/playthrough/common.cjs` `overlaps()` checks the shown badge too, any overlap over 1 px.
+- **Commodore's Look in two lines**, cut at the pause after "which box it is." in its one take (`amos_150a`/`b`, 10.73 s), as the notice was: the same words, no new take.
+- **The window warning is staged**: the lower sash lifted an inch as he reaches (`sprites/prop_sash_ajar.png`, drawn in code by `build_deeds.py`, its panes clear so the schooner shows through), the gale's spray in through the gap from "Spray comes" (room particles), and the sash banged down on "shut" with a slam made in code (`make_audio.py` `sash_slam`) and a small shake (marks in `audio/voice/marks.json`; `WARNED` takes `shown=` and `deeds=`). Tour stops `window-warning-spray` and `window-warning-slam`.
+- **The leak drips**: a drop off the ceiling boards onto the coat hook every few seconds, and one off the nail now and then (two `sparks` emitters, on the game grid). Tour stop `coat-hook-drip`.
+- **The opening's beam falls off**, 0.55 at the lantern to 0.15 at the frame's edge in eight dithered steps on the game grid (`build_intro.py`), and the third scene (the dark tower and the schooner) pushes slowly in toward the ledge instead of repeating the first scene's framing; the timing is unchanged. `build_intro.py` itself stops on a residue in the schooner's fill on this machine before it reaches the beam (the committed script does the same: a library difference in the fill, not this change), so the new beam was laid on the shipped picture by the same formula, exactly: in the beam's pixels the lit shot is the dark shot blended with the fogged beam colour, and the 37 rail pixels in front of it were kept as shipped. The card's cover, cut from that shot, was rebuilt; the hover loop (`covers/cover_live.*`) still shows the old beam until it is filmed again.
+- **Talk lines of their own** for the notice, the table and the plate (while the kipper is on it), in Amos's voice ("Grampa Werthers - Old & Cranky", Eleven v4 through the API, one generation each): 3 takes, **122 credits** by the responses' Character-Cost. Still fully voiced (`voice.py --report`: 564 of 564).
+- **The About's credits** are four plain sentences: the agent's foundation, the people's rounds, Gemini and ElevenLabs, the two voices. The bracketed list of the owner's fixes is here in the history.
+
+Not changed: the item tip still comes once the four wake lines have been said.
+
 ## Dec 27 2026: four fixes from the first playtest outside the family (shared player)
 
 A playtester outside the family played Follow the Water and reported four things that got in the way. All four were in the shared player, so the fixes help every game:
@@ -33,7 +50,6 @@ A playtester outside the family played Follow the Water and reported four things
 - **Nell blocked clicks.** A hero you can click (placement `object_id`) took every click on her body, so the fruit at the Falls could not be clicked while she stood in front of it. Now a click on the hero goes to whatever is behind her, and the hover name shows that thing. She keeps the click only with an item in hand that her own object answers (`client/src/heroClick.ts`, `thingBehindHero` in GameView).
 - **Asked questions weren't marked.** Don Tito's nine questions looked the same before and after being asked. A returning conversation now shows each choice already picked dimmed, with a ✓. This is presentation only. It is saved in snapshots, but no condition reads it, co-op's state check leaves it out, and the soft-lock search never sees it. `setting.dialogue_mark_asked: false` turns it off.
 - **Short lines were easy to miss.** A voiced caption left 0.5 s after its clip ended, with a floor of 30 ms a character. The next `sequence` beat or timed line then took the screen as soon as the clip ended. Now a line, and its turn in the engine, lasts at least its reading time from when its clip was heard starting: 2.8 words a second plus 0.6 s, never under 1.8 s (`lineFloorSeconds`, `voicedFloorMs`). A skip or a new action still cuts it, and a co-op guest still follows the host.
-
 
 ## Dec 27 2026: Follow the Water: the snake-time floor ends at the heap's middle
 

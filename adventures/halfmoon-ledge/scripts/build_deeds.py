@@ -99,3 +99,30 @@ wood(0, H2 - 1, WX1 - WX0, WY1 - WY0)                # the lower sash thrown up 
 S.save_sheet([sash], 'sprites/prop_sash_up.png', scale=2.0,
              anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((WY1 + 1) * 8 / 3, 1)])
 print('wrote sprites/prop_sash_up.png', sash.shape[1], 'x', sash.shape[0])
+
+# First-room panel round 2 (the Director: "I get the sash up an inch ... Spray comes across the floor like thrown
+# gravel. I slam it shut" played over a reach with no sash and no spray): the window's two sashes in their closed place,
+# the lower one lifted an inch off the sill, with the gale's white water showing through the gap. Shown from the
+# warning's start; the spray comes on "Spray comes" and the sash drops back on "shut" (build_adventure.py WINDOW_GALE).
+AY0, AY1 = 88, 142                                   # the spring line down to the sill's top (the stone starts at 143)
+LIFT = 3                                             # an inch, in game pixels
+ajar = np.zeros((AY1 - AY0 + 1, WX1 - WX0 + 1, 4), np.uint8)
+glass = room[AY0:AY1 + 1, WX0:WX1 + 1].astype(int)
+glass = np.clip(glass + (np.array([214, 232, 226]) - glass) * 0.22, 0, 255)
+ajar[..., :3] = glass.astype(np.uint8)
+ajar[..., 3] = 255
+sash = ajar                                          # wood() draws into `sash`
+half = (AY1 - AY0 - LIFT) // 2
+wood(0, 0, WX1 - WX0, half + 1)                      # the upper sash, in its place under the arch
+wood(0, half - 1, WX1 - WX0, AY1 - AY0 - LIFT)       # the lower sash, lifted LIFT pixels
+# the panes clear (the schooner in the window shows through them; only the frames and their glints are drawn)
+pane = (ajar[..., :3].astype(int) == glass.astype(np.uint8).astype(int)).all(-1)
+ajar[pane, 3] = 0
+# the gap under it: the gale's white water and spray, dithered over the dark sea
+FOAM, FOAM_LO = (226, 242, 238), (150, 196, 190)
+for gy in range(AY1 - AY0 - LIFT + 1, AY1 - AY0 + 1):
+    for gx in range(WX1 - WX0 + 1):
+        ajar[gy, gx] = (*(FOAM if (gx * 3 + gy * 5) % 4 else FOAM_LO), 255)
+S.save_sheet([ajar], 'sprites/prop_sash_ajar.png', scale=2.0,
+             anchor=[round((WX0 + WX1 + 1) / 2 * 2, 1), round((AY1 + 1) * 8 / 3, 1)])
+print('wrote sprites/prop_sash_ajar.png', ajar.shape[1], 'x', ajar.shape[0])

@@ -2498,16 +2498,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       } else if (selectedItem === itemId) {
         setSelectedItem(null);
       } else {
+        // taken in hand: announced once, by the "Using X" label (full screen) or the strip's own line (framed); no
+        // caption of its description beside it (first-room panel round 2: three announcements at once). A Look on the
+        // item (right-click, or Look as the verb) still says its `examine`/description.
         setSelectedItem(itemId);
         tutorialEvent('item_selected');
-        const item = engine.getInventory().find((it) => it.id === itemId);
-        if (item) {
-          engine.showMessage(item.description);
-          bump();
-        }
       }
     },
-    [engine, selectedItem, bump, tutorialEvent, combineNow],
+    [engine, selectedItem, tutorialEvent, combineNow],
   );
 
   const handleItemExamine = useCallback(
@@ -3040,16 +3038,28 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const bonusText = (won: boolean): string | null => endBonusLine(adventure.setting, engine.getBonus(), won);
   // item_tip `{text, voice}`: said out loud as it shows (once)
   const itemTipVoice = typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.voice : undefined;
-  useEffect(() => {
-    if (itemTip === 'shown' && itemTipVoice) playSound(itemTipVoice);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemTip]);
   // A line said while the tip shows (a Look straight after it) hides the tip until the line has gone: the two never
   // share the screen (on a phone the tip sat clipped against the subtitle box: Halfmoon's first-room panel). Its 9 s
   // count only while it is on screen.
   const itemTipHeld = messages.length > 0;
   const itemTipHeldRef = useRef(itemTipHeld);
   itemTipHeldRef.current = itemTipHeld;
+  // its voice is said only while its words are up, and heard whole: a line that cuts it off (a hint asked straight
+  // after it: Follow the Water's first-room panel heard 0.3 s of it) hides the tip, and the voice starts again from the
+  // top when the tip comes back; once it has played to its end it is never said again
+  const itemTipVoiceDone = useRef(false);
+  useEffect(() => {
+    if (itemTip !== 'shown' || !itemTipVoice || itemTipHeld || itemTipVoiceDone.current) return;
+    const audio = playSound(itemTipVoice);
+    if (!audio) { itemTipVoiceDone.current = true; return; }
+    audio.addEventListener('ended', () => { itemTipVoiceDone.current = true; });
+    // an unvoiced line hides the tip too: its voice stops with its words (and starts over when they come back)
+    return () => {
+      if (!itemTipHeldRef.current || itemTipVoiceDone.current || audio.paused) return;
+      if (voiceRef.current === audio) stopVoice(); else audio.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemTip, itemTipHeld]);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     let shownMs = 0;
@@ -4008,6 +4018,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           </button>
         </div>
   );
+  // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
+  const itemTipText = typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
+    : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
+    : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
+    : 'Click an item to use it on something, or on another item to combine. Right-click it to look.';
+  const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>
       {/* Game viewport with HUD overlays */}
@@ -4062,7 +4078,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
-          hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
+          // the selected item is named once, by "Using X" (full screen) or the item strip (framed), never also on the verb chip
+          hideItemLabel
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
           scriptedWalk={!!walkRef.current?.locked}
@@ -4122,13 +4139,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget && (
-          <div data-item-tip aria-hidden style={{ ...styles.itemTip, ...(fullscreen ? { fontSize: Math.max(15, Math.round(hudPx * 1.3)), maxWidth: Math.max(320, Math.round(0.7 * 960 * stageScale)) } : null) }}>
-            {typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
-              : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
-              : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
-              : 'Click an item to use it on something, or on another item to combine. Right-click it to look.'}
-          </div>
+        {/* framed layout only: full screen draws the tip outside the zoomed picture, as a subtitle (itemTipFs below) */}
+        {!fullscreen && itemTipUp && (
+          <div data-item-tip aria-hidden style={styles.itemTip}>{itemTipText}</div>
         )}
         <style>{'@keyframes ae-lock-ping { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; } }'}</style>
 
@@ -4470,7 +4483,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'
           // an open puzzle widget owns the screen: the HUD under it is hidden, not just dimmed behind its backdrop (on a
           // phone the Marguerite's Morse panel ran under the Items tab, ☰, hint and room name: polish round 8)
-          + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'}</style>
+          + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'
+          // the right-click badge is gone at once (no 0.9 s fade, no frame late) while a line or the item tip is in the top
+          // band: on a phone the band starts about 35 px down and the badge's foot is at 38 (first-room panel round 2)
+          + ' [data-fullscreen]:has([data-lines-top], [data-item-tip]) [data-verb-nudge] { opacity: 0 !important; transition: none !important; pointer-events: none !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
@@ -4642,6 +4658,21 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             <div data-using-label aria-hidden style={{ ...styles.fsUsing, fontSize: Math.max(13, Math.round(fsLine * 0.8)), ...(linesTop ? { top: 'auto', bottom: '6%' } : {}) }}>
               Using <b style={{ color: '#f0d060' }}>{it.name}</b>
             </div>) : null; })()}
+          {/* setting.item_tip at full screen: drawn as a subtitle (the game's own subtitle style, size and backing, up to
+              two balanced lines) in the top band, outside the zoomed picture, so a phone reads it at subtitle size
+              (first-room panel round 2: at 844x390 it was one unboxed italic line about 10 px tall). No line is up
+              while it shows (itemTipHeld), so it never shares the band. */}
+          {itemTipUp && !endCardUp && (
+            <div data-item-tip aria-hidden style={{ ...styles.fsLines, ...styles.fsLinesTop, top: `${(topAt * 100).toFixed(1)}%`, zIndex: 64,
+              ...(topShift ? { left: `${(topShift.x0 * 100).toFixed(1)}%`, right: `${((1 - topShift.x1) * 100).toFixed(1)}%` } : null) }}>
+              <div style={{ ...styles.messagePanel, ...styles.fsMessagePanel, padding: `${Math.round(fsLine * 0.45)}px ${Math.round(fsLine * 0.8)}px`,
+                ...(softSubs ? { ...styles.fsSoftPanel, width: 'auto', maxWidth: '100%', margin: '0 auto' } : { width: '100%' }),
+                ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * 0.5)}px ${Math.round(fsLine * 0.8)}px`,
+                  ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null) }}>
+                <p style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
+              </div>
+            </div>
+          )}
           {/* while a puzzle widget is open its panel sits in the middle: the line moves to the left of it, so it never covers the widget's buttons */}
           {hasLine && (() => { const top = linesTop, avoid = linesAvoid; return (
             <div data-lines data-lines-beside={activeWidget ? '' : undefined} data-lines-aside={!activeWidget && lineAside ? '' : undefined} data-lines-top={top ? '' : undefined} data-lines-avoid={avoid ? '' : undefined}
