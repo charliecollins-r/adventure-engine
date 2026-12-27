@@ -12,6 +12,17 @@ https://github.com/user-attachments/assets/179bd33d-d0ea-4c9d-8753-542c27f03c41
   <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
 </p>
 
+## Free, forever
+
+Adventure Engine is free, and it stays free:
+
+- **Playing** every adventure, the ones that ship with it and the ones players make.
+- **Building** with the engine, the tools and the guides. What you build is yours.
+- **Sharing** on the Steam Workshop, and subscribing to anything there.
+- **Playing together.** Co-op is never behind a paywall.
+
+No paid adventures, no pay-to-win, nothing held back. To help with what it costs to keep going, the desktop app may offer optional cosmetics: the first, a cursor set, is being built, and other looks for the interface may follow. They change how things look for you and nothing else. No adventure, puzzle, multiplayer advantage or engine feature will ever be for sale.
+
 ## The adventures
 
 Eight ship with the engine, all free, each a different kind of game. All but Tilly are pitched at grown-up adventure players: real puzzles and fair deaths, each warned first, with Undo or a checkpoint back.
@@ -93,6 +104,22 @@ node tools/softlock-search.mjs adventures/my-adventure/adventure.json --goal win
 A finished adventure packs into one `.zip` and publishes to the Steam Workshop behind the same checks; players browse and subscribe to it inside the desktop app.
 
 **Guides:** [Builder's guide](ADVENTURE_BUILDER.md) · [JSON reference](docs/ADVENTURE_SCHEMA.md) · [Art guide](docs/ART_GUIDE.md) · [Agent guide](.claude/skills/adventure-builder/SKILL.md) · [Tools](tools/README.md) · [All guides](ADVENTURE_BUILDER.md#the-guides). Each also reads inside the app (`?docs=builder`).
+
+## Why I'm building this
+
+I grew up on these games, and I want there to be many more of them. I also want making one to be within reach of anyone with a story to tell, whether or not they write code. Adventure Engine is funded by me, independently. It's not a business plan; it's the thing I most want to build.
+
+It's also a test of how far one engineer can go by pairing solid engineering with AI agents. Agents do a great deal of the work here: engine features, first drafts of adventures, pictures and sound to iterate on, the tests and proofs that check every build, and much of these docs. But the product is the engine and the community around it, not a game generator. An agent lays the foundation; people make each adventure worth playing.
+
+Where I'd like it to go, with no dates promised:
+
+- A large library of free adventures, hundreds in time, from me and from independent builders, each credited to the people who made it.
+- The Steam Workshop at the centre of it, now in testing, with co-op for every adventure on it.
+- Where I can, paying independent builders to make more.
+- Building tools that keep getting easier to pick up.
+- A project that pays its own way without ever charging for play.
+
+Charlie
 
 ## Run it
 
