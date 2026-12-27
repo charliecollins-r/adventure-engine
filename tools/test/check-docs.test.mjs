@@ -190,3 +190,11 @@ test('a stale README score, round, play time or order is caught', () => {
   // A table with no scores column at all is fine (the README); one score row present still needs the rest.
   assert.deepEqual(readmeDrift({ root, readme: good.replace(/^\| Tower \| \[2\].*\n/m, '').replace(/^\| River \| \[4\].*\n/m, '') }).filter((l) => /scores table has no row/.test(l)), []);
 });
+
+test('public copy never calls the engine open source, but may say it is not', async () => {
+  const { openSourceClaims } = await import('../check-docs.mjs');
+  const out = openSourceClaims({ texts: { 'x.tsx': "A free, open-source engine.\nFree to build with doesn't mean open source.\nThe engine itself is not open source." } });
+  assert.equal(out.length, 1);
+  assert.match(out[0], /^x\.tsx:1:/);
+  assert.deepEqual(openSourceClaims(), []);
+});

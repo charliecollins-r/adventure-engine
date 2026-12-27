@@ -407,8 +407,36 @@ export function readmeDrift({ root = ROOT, readme, file = 'README.md' } = {}) {
   return out;
 }
 
+/** The engine is not open source (owner, Dec 27 2026; README → License): free to play, build with and publish, but the
+ *  engine, tools and app aren't free to copy or redistribute. No public copy may call it open source: the README, the
+ *  builder docs, the menu and card components (the menu's Credits said "open-source") and every adventure's card words.
+ *  A line that says it is NOT open source ("doesn't mean open source", "is not open source") is fine. */
+export const OPEN_SOURCE = /\bopen[- ]source\b/i;
+export const OPEN_SOURCE_NEGATED = /\b(?:not|isn't|isn’t|doesn't|doesn’t|never|no)\b[^.]{0,40}\bopen[- ]source\b/i;
+export const OPEN_SOURCE_FILES = [...ONE_SHOT_FILES, 'client/src/components/CursorPanel.tsx', 'desktop/main.cjs'];
+export function openSourceClaims({ root = ROOT, texts } = {}) {
+  const out = [];
+  const check = (where, text) => { if (OPEN_SOURCE.test(text) && !OPEN_SOURCE_NEGATED.test(text)) out.push(`${where}: calls the engine open source; it isn't (README → License): say "free to play and build with"`); };
+  const docs = texts ?? Object.fromEntries(OPEN_SOURCE_FILES.filter((f) => existsSync(join(root, f))).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
+  for (const [f, text] of Object.entries(docs)) text.split('\n').forEach((line, i) => check(`${f}:${i + 1}`, line));
+  const dir = join(root, 'adventures');
+  if (!texts && existsSync(dir)) for (const id of readdirSync(dir)) {
+    const f = join(dir, id, 'adventure.json');
+    if (!existsSync(f)) continue;
+    let md;
+    try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
+    const walk = (x, path) => {
+      if (typeof x === 'string') check(`adventures/${id}: metadata.${path}`, x);
+      else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
+      else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint') walk(v, path ? `${path}.${k}` : k);
+    };
+    walk(md, '');
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames(), shots = oneShotClaims(), facts = README_FACT_FILES.flatMap((file) => readmeDrift({ file }));
+  const hits = findRetired(), drift = schemaDrift(), nums = buildNumbersDrift(), repo = repoDrift(), secs = promptSectionsDrift(), feats = featuresDrift(), names = publicNames(), shots = oneShotClaims(), oss = openSourceClaims(), facts = README_FACT_FILES.flatMap((file) => readmeDrift({ file }));
   for (const h of hits) console.log(h);
   for (const d of drift) console.log(d);
   for (const d of nums) console.log(d);
@@ -418,6 +446,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const d of names.errors) console.log(d);
   for (const d of names.notes) console.log(`note: ${d}`);
   for (const d of shots) console.log(d);
+  for (const d of oss) console.log(d);
   for (const d of facts) console.log(d);
   console.log(hits.length ? `\n${hits.length} retired fact(s) in the docs` : 'docs: no retired facts');
   console.log(drift.length ? `${drift.length} place(s) where the schema docs and types.ts disagree` : 'schema docs: in step with types.ts');
@@ -427,6 +456,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log(feats.length ? `${feats.length} FEATURES.md row(s) name a module that doesn't build the id` : 'FEATURES.md: every "Built by" module holds the ids its row names');
   console.log(names.errors.length ? `${names.errors.length} studio or console name(s) in public copy` : `public copy: no studio or console names${names.notes.length ? ` in the README (${names.notes.length} in card words, notes above)` : ''}`);
   console.log(shots.length ? `${shots.length} place(s) in public copy that claim a game from one prompt` : 'public copy: no one-prompt claims (an agent lays the foundation; people make it lovable)');
+  console.log(oss.length ? `${oss.length} place(s) in public copy that call the engine open source` : 'public copy: never calls the engine open source (README → License)');
   console.log(facts.length ? `${facts.length} README fact(s) out of step with the adventures or the reviews` : "README and adventures/README.md: the adventures in the Play page's order, play times, newest rounds and panel averages as the data has them");
-  process.exit(facts.length || hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length ? 1 : 0);
+  process.exit(facts.length || hits.length || drift.length || nums.length || repo.length || secs.length || feats.length || names.errors.length || shots.length || oss.length ? 1 : 0);
 }
