@@ -24,6 +24,72 @@ Voices: one take in Amos's voice ("Grampa Werthers - Old & Cranky", Eleven v4 th
 
 ---
 
+## Dec 27 2026: the Marguerite's first-room panel, round 2 (the launch)
+
+Round 2 of the first-room panel on the launch scored 8.80, and the owner wants every reviewer at 9 or more. The fixes:
+
+- **Hand and item answers in the deck's own words.** The deck's Hand catch-all named the boat ("Teo's boat, Teo's things") and answered for Odile, for Ida herself, for the island and for the Corbetts' launch. The hammer's catch-all ("Hitting that won't say anything useful.") was said of people. Now the catch-all names nothing. Teo and Odile have their own Hand answers. An item on either of them gets their reaction frames and Ida's line about it: an object `fallbacks` line may carry a `react`, and `advkit.adventure.fallback_pools` accepts it (tested). Ida has her own Talk, Hand and hammer lines on deck. Talk on her used to give Teo's radio answer from four metres off. The island and the far launch have their own Hand lines.
+- **Ida no longer stands on Odile.** Coming from the left or from the pump, the talk stopped a pace short of Odile's spot, about (557, 575), and Ida's figure covered her for the whole conversation. Odile's talk range is now 4 (`ODILE_TALK_PACE`), so Ida walks all the way to her spot. The tools are taken from the bench's right, facing left, so Ida's helmet is no longer at Odile's shoulder. New tour stops: `launch-talk-odile-from-pump`, `launch-talk-odile-from-ladder` and `launch-bench-grab`, each with a `hero_near` expect.
+- **The riddle gate names what is missing.** Ida at the ladder now says "I never asked Odile what her mother remembered." Teo says "Ask Miss Marchand what her mother remembered." There are new hint rungs for holding the tools without the riddle, and the riddle without the tools.
+- **Esc on Teo's talk is a goodbye.** The way out was "I'm going down.", so once she was ready, Esc took her over the side. Now the way out (and Esc) is "That's all for now.", which keeps her on deck. "I'm going down." is a listed choice only (`make_route.py` picks the goodbye).
+- **The room's name is off the sack.** `view.name_corner: "left"` (new, presentation only; `AdventurePlayer`, `cornerCovers` mirrored, tested) puts the launch's name in the bottom-left corner.
+- **The bag tip names no side.** The item tray moves now, so "My bag is on the right" was false. The tip is now "Whatever I pick up goes in my bag: …".
+- **Batch v16:** 16 takes in the cast's voices (Ida "Emese", Teo "Géza" with his tag, Odile "Nathalie"), with the ids read from `voice_takes.json`. They were recorded through the HTTP API with eleven_v4, one generation each, for 334 credits by the responses' character cost (288 for the launch's 15 lines, 46 for the bag tip). The five takes they replace are removed. Every line is voiced: 1,382 of 1,382 (`voice.py --report`).
+
+Not done (needs the owner): the deck's warned death (it needs a go and a re-proof). The soft-lock proof's four segments read stale under `make.py check` (logic, engine and tool changes). Proofs were out of scope for this pass.
+
+## Dec 27 2026: the Marguerite's polish round 11 (the hose on the game grid)
+
+The Polish Lead's round 11 (9.56) found the hose wrong in five places. The fixes:
+
+- **Tethers are drawn on the game grid in pixel-art games** (engine, `client/src/engine/pixelTether.ts`, tested in `pixelTether.test.ts`). `TetherLine` used to draw a smooth anti-aliased SVG line, which read as drawn on top of the pixel art. Under `setting.pixel_art` the same path is now sampled, brushed onto the game grid in whole cells and drawn as three crisp layers: a dark one-pixel outline, the body in the tether's colour, and a lit top edge in that colour toward white. The `bob` moves in whole-pixel steps. Follow the Water's gully hand line is drawn the same way; The Harvest is painted and unchanged.
+- **The launch:** the hose stood straight up in open air beside her helmet, and it was the deep rooms' near-black beside Teo's grey coil. Topside the line is now the coil's own grey (`HOSE_TOPSIDE`, sampled from `launch.webp`), and it hangs from the back of her helmet behind her to the planks (`rest_side` 4, `rest_behind` 8).
+- **The music salon from the purser's office:** the rise fell in a ruled vertical and turned a square corner on the floor. A hose rise under 80 units now leans too (`RISE_MIN` in `tetherPath.ts`, was 160), the lean point sits halfway toward her, and the salon has slack (`HOSE_SLACK`). There is a new tour stop, `music-from-purser`.
+- **Cabin 14:** a straight taut span over the bunk, and the hose's cut end showed outside the doorway. It now comes out of the doorway's dark (`HOSE_FROM`), has an afloat via on the boards (`HOSE_IN_VIA`) and slack.
+- **The wireless room, afloat:** the line ran along the underside of her legs. It now climbs over the wall's corner onto the receiver's top and rises to her belly from below.
+- **`react-sully-shove`:** the tour stop is now 9 s (was 6), so the shot lands on his jab.
+
+Files: `client/src/engine/pixelTether.ts` (+ test), `client/src/components/TetherLine.tsx`, `client/src/engine/tetherPath.ts`, the Marguerite's `scripts/build_adventure.py` and `scripts/make.py`, `docs/ADVENTURE_SCHEMA.md`, `TECHNICAL_DEEP_DIVE.md`, `CLAUDE.md`. No paid generation.
+## Dec 27 2026: Follow the Water's first room, round 2 of the first-impression panel
+
+Round 2 (one reviewer playing the six, on 57ae2d3) scored the crash 9.15, all six ready. Its top items, done:
+
+- **Talk's catch-all.** `setting.fallbacks.talk` was one line, "The jungle doesn't answer. Something in it might.", said on the tin, the big tree, the canopy hole, the fire ring and the fallen tops. It is a pool of four ("I'm not that lost yet.", "Pruitt said talk to yourself out here. Not to the scenery.", "Hello? No. Nothing."), and the tin ("You had one job: hold the chocolate.") and the big tree ("Four hundred years standing here, and now a plane on your toes. Sorry.") have their own Talk.
+- **The machete's catch-all.** "Not everything needs chopping." answered four of eight tries in the crash. The item's `fallback` is a pool of three ("Save the edge for something in my way.", "Swinging at that would only dull the blade."), and the Cub ("She's taken enough cuts for one day.") and the tin ("It's open already, and empty. Chopping won't fill it.") answer it in their own words.
+- **The lane's pill before the cut** (shared engine). `exitHint` already followed a `set_view` inside `traverse.then`, `play_pose.then` and `delay_then`; the lane showed no pill because a way out that is shut names its room only once the player has been there (Blackmarsh's grille, round 25). An object can now say the player sees where it goes: `exit_known: true` (types.ts, ADVENTURE_SCHEMA → Objects and Exit hints, `tools/schema-keys.json`), and the tops set it, so they read "↓ The Swath" before the chop. Tested in `AdventureEngine.exits.test.ts` (through a traverse, a pose and a delay; a plain shut way still waits for a visit). No other game sets it, so no other exit changes; route-check wins on all seven shipped games but Wren.
+- **Labels on a phone** (shared player). The exit pill, the hover name and the verb chip are drawn in picture px, so at 844x390 (stage scale 0.72) their 13 px came out about 9. GameView takes the stage scale (`uiScale`) and keeps them at least 12.5 screen px (the pill measured 17.3 picture px, 12.5 on screen, at 844x390; unchanged at 1920).
+- **Item icons over the painting** (shared player). The full-screen strip's icons get a dark rim (`drop-shadow`) and a darker slot (0.7), so the grey Lighter reads on the crash's pale bark at 1920.
+
+The suggested lint for one-line catch-all pools was not built. Voices: batch v10, nine takes in Nell's voice ("Jessica Anne Bogart", no tag), eleven_v4 through the API, one generation each, never retried, 166 credits by the character-cost headers; still fully voiced. No Gemini. No soft-lock proof (lines only, and an exit pill's name: nothing a move reads changed).
+
+---
+
+## Dec 27 2026: Blackmarsh, the first-room panel's round 2 (the cell)
+
+The cell's panel (round 2, average 9.17, Polish 8.9) asked for six things; the owner wants all six reviewers at 9+.
+
+- **Preacher has no face through the wall.** Knocking on the left wall (and talking to it) showed Preacher's portrait and name before he introduces himself down the pipe. The two lines are said by their own speaker, "Voice next door", which has no portrait (`WALL_VOICE` in `parts/cell.py`, listed in `metadata.lint.no_portrait`); after `met_preacher` the wall's Talk answers as Preacher. The reveals lint (`tools/lint/reveals.mjs`) now reads each line's caption too (its portrait's name, else its speaker's, each `setting.speakers` variant on its own `when`), with a test; Blackmarsh doesn't turn `metadata.lint.reveals` on (189 lines name Preacher on paths the lint can't prove: Gus's own looks at the chess set, the hints).
+- **After Undo** (shared player): the first-pickup item tip counts as shown once a death comes with items in hand, so it no longer surfaces late in italics over the caged light; a hero the death left facing away is turned to face us (`handleUndo`).
+- **Shoes's second question**: "Who had this cell before me?" (until `met_preacher`) → "Old Preacher. Six years. Still next door, if you've got the ears for it." Gus says the question aloud (the spoken-choice pass, `ch_shoes_who_had_this_cell`).
+- **Catch-alls that fit**: the cell's two `{object}` lines ("On the cockroach? This cell has enough broken stuff in it.", "showing the furniture my things" at the food slot) are replaced by two name-free lines true of anything in the cell, so they are said, and the roach has its own `fallbacks.use_item`.
+- **A longer cell theme**: `music_cell.mp3` is 120 s, the 40 s chorus of the existing take three times with the middle one heard down the tier (`make_audio.py` `hushed_passes()`: low-passed at 1.4 kHz, 5 dB quieter, eased over 3 s; zero phase, so nothing combs). No new recording. Wrap -15.4 dB, -27.2 LUFS through the small-speaker filter against -22.4 whole.
+- **Smaller**: "See you, Shoes." is the menu's way out (`leave: true`; the engine's Esc now takes a `leave` choice in a one-off menu too); Lights Out holds Gus down 1.5 s in the dimmed room before the fade (it began as he landed). Not changed: the reach (the death's own `reach_jab` already hops the spork into the cage; the reviewer's frames came from the warning's reach), and the card's cover, which stands Gus front and centre on the red floor because the owner asked for exactly that on Dec 22 2026 (`build_cover.py`), over the general rule.
+- **Voices**: batch 12, five takes in the cast's voices (Shoes "Nate", Gus "Jerry B.", ids from `scripts/voice_cues.json`), one generation each, Eleven v4 through the API with the environment's key, 185 credits by the character-cost headers (`audio/voice/source/b12_credits.log`); installed by `install_voice.py` at -16 LUFS. No Gemini.
+
+## Dec 27 2026: Blackmarsh, polish round 11
+
+Polish Lead 9.57 against a 9.6 goal; the fixes:
+
+- **The saw** (`gus_saw`, both "Flush, saw" beats and the Kroll near miss): the blade floated apart from his fist, pointing down-left, and barely moved. It is drawn in code now (`build_deeds.py` `saw_stroke()`): rooted in the lower fist, angled up into the grille's lower-left bolt, pushed in and drawn back four game pixels a stroke with the forearm (push, pull, push, pull at 4 fps); `build_back_patch.py` restamps D-14 after it.
+- **Ruiz's table**: the CO's head sat on Gus's. Gus stands 20 units further left along the floor's notch (`AT_RUIZ` 745) and the CO 20 units right at the detector (784); after Gus says his choice aloud he turns back to Ruiz for the answer (`_ruiz_ch`: his line, then `set_character` facing right in the answer's first beat).
+- **Tank's portrait** stood over the CO for every line (it went to the right, away from Gus): his portrait names `side: "left"`, and the player keeps a portrait's own side whenever that side is clear of the hero (`subtitleBand.portraitPlace`, with a test).
+- **The marsh's drone** passed its rotors over Gus's head on the loop's lower leg: that leg is flattened to y 156-160, at least 30 units over his head (`parts/chase.py` `DRONE_LOOP`).
+- **The win card's patch of painting** (one run's screenshot: a block of the marsh over the card's lower left) is a raster tile the headless software renderer didn't repaint under load (the block is a tile's rectangle, and the tour's own card is clean); no code change. **The chase's steam blot** is painted shading in the steam (a pipe's shadow) with no clean whole-pixel fix; left as is.
+- **Exit arrows** (after the shared player began picking them from the box, `exitHint.ts`): the cell's grille, low in the back wall, read ↑ for the way down into the tunnels and the chase's iron gate ↑ for the way out on the left; they name `exit_arrow` "down" and "left" (`parts/sound.py`). Every other way out reads right from its box: the cell door →, the hole in the wall ↓, the yard gate ←, the shower bars →, the detector →, the chase's way back ←.
+- New tour stops: `r11-saw-stroke` (filmed), `r11-tank-portrait`, `r11-ruiz-answer`, `fr2-wall-knock`.
+
+---
+
 ## Dec 27 2026: Follow the Water's first room after its first-impression panel
 
 The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:

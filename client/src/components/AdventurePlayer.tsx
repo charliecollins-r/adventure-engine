@@ -2536,6 +2536,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
+    // back from a death with his back to us (the reach that killed him), he turns to the camera where he stands, as he
+    // idles (Blackmarsh's first-room panel, round 2: Gus stood back to camera under the light after Undo)
+    const at = engine.getCharacterPosition();
+    if (at?.facing === 'up' && !engine.isHiding()) engine.setCharacterPosition({ ...at, facing: 'down' });
     stopAllAudio({ oneShotsOnly: true });   // the death sting stops; the room's ambience and music carry on
     setSelectedItem(null);
     bump();
@@ -2985,6 +2989,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const [hintPulse, setHintPulse] = useState(false);
   // an exit hint's label in the bottom-right corner hides the room's name meanwhile (exitHintOverName, GameView)
   const [exitPillOverName, setExitPillOverName] = useState(false);
+  const nameLeft = engine.getCurrentView().name_corner === 'left';
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
     setHintPulse(false);
@@ -2994,7 +2999,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // setting.item_tip: the first item of a game brings a one-time tip on how items work. It shows once, the first
   // time the player holds an item with nothing else on screen (no cinematic, no death screen), and never again
   // this session: not on other screens, not after Undo, a checkpoint or a restart (the state lives here, not in the
-  // engine's snapshots).
+  // engine's snapshots), and never late: a death while it waits retires it.
   const itemTipOn = adventure.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
   const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
   const itemTipBlocked = cinematicUp || engine.isGameOver();
@@ -3017,6 +3022,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
   useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
+  // a death before it ever came to rest: its moment (the first pickup) has passed, so it never turns up after Undo
+  // (Blackmarsh's first-room panel, round 2: the tip surfaced for the first time after the Lights Out death)
+  const deadNow = engine.isGameOver();
+  useEffect(() => { if (deadNow && itemTip !== 'done' && inventory.length > 0) setItemTip('done'); }, [deadNow, itemTip, inventory.length]);
   // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
   const itemTipView = useRef<string | null>(null);
   useEffect(() => {
@@ -4073,6 +4082,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
+          uiScale={fullscreen ? stageScale : 1}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
           hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
@@ -4150,13 +4160,19 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <div style={{ ...styles.bottomHud, ...(endCardUp ? { display: 'none' } : {}) }} data-bottom-hud>
           <style>{'@keyframes ae-hint-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.0); } 50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.65); } }'}</style>
           <div style={styles.tabRow}>
-            <div />
+            {/* view.name_corner "left": the room's name in the bottom-left corner, for a room whose bottom right holds a
+                thing to click (the Marguerite's launch sack) */}
+            <div style={styles.hintCorner}>
+            {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet(), undefined, undefined, 'left') && !exitPillOverName && (
+              <span data-room-name style={{ ...styles.roomName, marginLeft: '8px', ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
+            )}
+            </div>
             <div data-hud-blackout style={styles.hintCorner}>
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
             {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
-            {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
+            {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button
@@ -4343,7 +4359,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide)
   const sideEdge = Math.max(0.1, trayBox ? 1 - trayBox.x0 + 0.01 : 0);
   const portraitPlaced = hasLine && !activeWidget && linePortrait
-    ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }) : null;
+    ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }, linePortrait.side !== undefined) : null;
   const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
   // one side per speaker for the whole scene, so the face never jumps across between his lines (stickyPortraitSide)
   const portraitKept = portraitLow && linePortrait

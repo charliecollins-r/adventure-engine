@@ -536,7 +536,7 @@ App
     │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
 │       ├── ObjectRunner (a move_object run: the sprite drawn along its path) and ObjectLineEl (object.line, the rope traverse.along follows)
     │       ├── CctvFeed (view.cctv) and ScreenFeedEl (object.screen_feed)
-    │       ├── Exit hint pill (setting.exit_hints), back button (view.back_label)
+    │       ├── Exit hint pill (setting.exit_hints; `engine.exitHint()`: a shut way names its room once visited, or at once with `object.exit_known`; the pill, hover name and verb chip keep at least ~12.5 screen px on a short stage through GameView's `uiScale`), back button (view.back_label)
     │       └── EyeOpenTransition (setting.wake: black, eyes opening, the standup set)
     ├── HUD pop-overs: clock and meters (top left), status_line chip, actions and ☰ menu (top right), VerbNudge, TutorialCoach,
     │   Items tab and InventoryPanel strip (right edge), hint "?" and room name (bottom right)
@@ -660,7 +660,7 @@ The main menu:
 
 **The dither wipe** (`components/DitherWipe.tsx`): an ordered dither (Bayer 8x8) on a 480x270 canvas drawn pixelated over everything, sweeping left to right in 0.3 s to cover and 0.3 s to clear. `App.tsx` runs it (`withWipe`) only when a game is started alone from the menu and when a game played alone goes back to the menu: the screen is swapped under full cover. A lobby game (co-op) never starts through it (the lobby's `onStart` is untouched, so `CoopWaiting`'s start gate and every timing stay as they were); leaving a co-op game only plays the clearing half. `?play=<id>` on a first visit starts at once (the test harness relies on it), and reduced motion makes it a cut. Tests: `DitherWipe.test.ts`; `tools/playthrough/menu.cjs` checks a game opened and closed through it, and the cut under reduced motion.
 
-**Undo last move.** `AdventureEngine.snapshot()` returns every piece of state a player action can change as plain data, and `restore(snap)` puts it back (delayed `delay_then` effects scheduled before the undo are dropped through an epoch counter). `AdventurePlayer` takes a snapshot before each interaction, combination, dialogue choice and keypad entry. A lose screen offers **Undo last move** (unless `setting.allow_undo` is false), **Restart** and **Main menu**; a win screen offers **Play again** and **Main menu**. Tests: `AdventureEngine.undo.test.ts`.
+**Undo last move.** `AdventureEngine.snapshot()` returns every piece of state a player action can change as plain data, and `restore(snap)` puts it back (delayed `delay_then` effects scheduled before the undo are dropped through an epoch counter). `AdventurePlayer` takes a snapshot before each interaction, combination, dialogue choice and keypad entry. A lose screen offers **Undo last move** (unless `setting.allow_undo` is false), **Restart** and **Main menu**; a win screen offers **Play again** and **Main menu**. After an Undo, a hero the death left facing away (a reach up into a light, say) is turned to face us unless he is hiding (`handleUndo`), and the first-pickup item tip counts as shown once a death has come with items in hand, so it never surfaces late over the restored room (Blackmarsh's first-room panel, round 2). Tests: `AdventureEngine.undo.test.ts`.
 
 ### Data Flow Summary
 
@@ -1188,6 +1188,7 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator a
 | `client/src/screenPower.ts` | `powerOnLook(elapsed, seconds)`: the CRT warm-up of a `screen_feed.power_on` (a line across the glass, static, the picture fading in), pure and tested |
 | `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
 | `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
+| `client/src/engine/pixelTether.ts` | A tether's path laid on the game grid in pixel-art games (outline, body, lit edge as cell rectangles; `TetherLine` draws them crisp, its bob in whole-pixel steps) |
 | `client/src/components/ObjectRunner.tsx` | `move_object` runs: a sprite object drawn along its path |
 | `client/src/clickAction.ts` | What counts as the same click (skipping talk line by line) |
 | `client/src/engine/hotspotReveal.ts`, `music.ts` | Hotspot reveal markers; which music plays (see [Events and Small Systems](#events-and-small-systems)) |

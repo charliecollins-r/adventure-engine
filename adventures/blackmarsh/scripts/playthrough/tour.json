@@ -3537,5 +3537,172 @@
    "heroes": 1
   },
   "clicks": true
+ },
+ {
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "start_hiding",
+    "object": "gus_saw"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_saw"
+   }
+  ],
+  "expect": {
+   "pose": "gus_saw",
+   "heroes": 1
+  },
+  "name": "r11-saw-stroke",
+  "film": {
+   "every": 0.25,
+   "max": 2
+  }
+ },
+ {
+  "name": "r11-tank-portrait",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "your cornbread"
+   }
+  ],
+  "clicks": true,
+  "wait": 11000,
+  "expect": {
+   "clear_of": {
+    "chow_guard": 0.1
+   }
+  }
+ },
+ {
+  "name": "r11-ruiz-answer",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ruiz",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "birds"
+   }
+  ],
+  "clicks": true,
+  "wait": 4500,
+  "expect": {
+   "clear_of": {
+    "hero": 0.1
+   }
+  }
+ },
+ {
+  "name": "fr2-wall-knock",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_wall",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "wait": 7000,
+  "expect": {
+   "visible": [
+    "gus_lie_back"
+   ]
+  }
  }
 ]

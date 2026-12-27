@@ -241,6 +241,18 @@
         {
           "text": "The jungle doesn't answer. Something in it might.",
           "voice": "audio/voice/nell_4e02f491.mp3"
+        },
+        {
+          "text": "I'm not that lost yet.",
+          "voice": "audio/voice/nell_4663a90b.mp3"
+        },
+        {
+          "text": "Pruitt said talk to yourself out here. Not to the scenery.",
+          "voice": "audio/voice/nell_86073831.mp3"
+        },
+        {
+          "text": "Hello? No. Nothing.",
+          "voice": "audio/voice/nell_0dd9fd85.mp3"
         }
       ],
       "move": [
@@ -4591,6 +4603,14 @@
         {
           "text": "Not everything needs chopping.",
           "voice": "audio/voice/nell_e0a6e7fd.mp3"
+        },
+        {
+          "text": "Save the edge for something in my way.",
+          "voice": "audio/voice/nell_5dd72df0.mp3"
+        },
+        {
+          "text": "Swinging at that would only dull the blade.",
+          "voice": "audio/voice/nell_38d496c2.mp3"
         }
       ]
     },
@@ -5404,6 +5424,18 @@
         },
         {
           "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's taken enough cuts for one day.",
+              "voice": "audio/voice/nell_6fdfb6ef.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "lighter",
           "when": [],
           "then": [
@@ -6200,6 +6232,29 @@
               "voice": "audio/voice/nell_6be905a3.mp3"
             }
           ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You had one job: hold the chocolate.",
+              "voice": "audio/voice/nell_85c68ff5.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's open already, and empty. Chopping won't fill it.",
+              "voice": "audio/voice/nell_93459907.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -6361,6 +6416,17 @@
               "type": "message",
               "text": "Smooth, hard bark. Nothing to climb on.",
               "voice": "audio/voice/nell_dcd520c1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Four hundred years standing here, and now a plane on your toes. Sorry.",
+              "voice": "audio/voice/nell_0fc93318.mp3"
             }
           ]
         },
@@ -6807,7 +6873,8 @@
           "flag": "lane_cut",
           "value": "true"
         }
-      ]
+      ],
+      "exit_known": true
     },
     {
       "id": "crash_to_swath",

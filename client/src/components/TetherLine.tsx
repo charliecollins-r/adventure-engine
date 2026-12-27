@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef } from 'react';
-import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
+import { useContext, useLayoutEffect, useRef } from 'react';
+import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, RISE_MIN, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
+import { PixelGrid } from '../pixelArt';
+import { pixelTether, rimColor } from '../engine/pixelTether';
 
 /**
  * A safety tether (a character placement's or a sprite object's `tether`): a loose line from a fixed point in the room
@@ -28,6 +30,8 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   trail?: [number, number][];
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  // setting.pixel_art: one game pixel in this picture's px (the line is drawn on that grid, never smooth)
+  const grid = useContext(PixelGrid);
   // the end's bob on the same clock as the figure's (bobClock.ts), every render, so it never drifts off him
   useLayoutEffect(() => { if (bob?.amount) lockSvgBob(svgRef.current, bob.period); });
   const [fx, fy] = attach ?? tether.attach ?? [0.5, 0.55];
@@ -73,14 +77,18 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
     // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
     const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, top, 25 * scaleX);
     // an L (along the floor, then up) leaves the corner along the rise, never sagging under the floor line first
-    const lift = turn.length === 1 ? liftPoint(corner, shift ? [corner[0], top[1]] : top, 22 * scaleX) : null;
-    const lean: [number, number] | null = shift && lift ? [corner[0], top[1] + 0.4 * (lift[1] - top[1])] : null;
+    // (polish round 11: the lean point stood straight above the corner, so a short rise still left the floor in a
+    // ruled vertical with a square corner; it now sits half the shift back toward the figure, and the line leaves
+    // the floor toward it at a slant)
+    const leanX = corner[0] + 0.5 * (top[0] - corner[0]);
+    const lift = turn.length === 1 ? liftPoint(corner, shift ? [leanX, top[1]] : top, 22 * scaleX) : null;
+    const lean: [number, number] | null = shift && lift ? [leanX, top[1] + 0.4 * (lift[1] - top[1])] : null;
     return { turn, lift, lean };
   };
   // decided at rest, so the bob's two paths keep the same points
   const shift = tether.rest && !fromBehind && direct < 0 ? (() => {
     const r = restParts(y2, 0);
-    return r.lift ? riseShift(r.lift, tr0[0] ?? [x2, y2], tether.slack, toward, 160 * scaleY) : 0;
+    return r.lift ? riseShift(r.lift, tr0[0] ?? [x2, y2], tether.slack, toward, RISE_MIN * scaleY) : 0;
   })() : 0;
   const d = (y: number) => {
     if (direct >= 0) return tetherPath([x1, y1], sag, via.slice(0, direct), [x2, y]);
@@ -100,6 +108,27 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const [r, g, b] = tether.color ?? [225, 205, 150];
   const k = 0.4 + 0.6 * depth;   // follows his size most of the way, never down to a hairline
   const w = (tether.width ?? 2) * scaleX * k;
+  if (grid) {
+    // pixel art: whole game pixels, a dark one-cell outline, the hose's colour and a lit edge (engine/pixelTether.ts);
+    // a bobbing end steps through eight heights on the bob's clock (discrete, so each frame stays on the grid)
+    const layers = (y: number) => pixelTether(d(y), grid, w);
+    const rest = layers(y2);
+    const steps = bob && bob.amount ? Array.from({ length: 9 }, (_, i) => layers(y2 - bob.amount * (1 - Math.cos((2 * Math.PI * i) / 8)) / 2)) : null;
+    const [hr, hg, hb] = rimColor([r, g, b]);
+    const layer = (name: 'outline' | 'body' | 'rim', fill: string) => (
+      <path d={rest[name]} fill={fill} shapeRendering="crispEdges">
+        {steps && <animate attributeName="d" dur={`${bob!.period}s`} repeatCount="indefinite" calcMode="discrete"
+          keyTimes={steps.map((_, i) => (i / 8).toFixed(3)).join(';')} values={steps.map((l) => l[name]).join(';')} />}
+      </path>
+    );
+    return (
+      <svg ref={svgRef} data-tether data-pixel-tether style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex, opacity }}>
+        {layer('outline', 'rgb(15,10,6)')}
+        {layer('body', `rgb(${r},${g},${b})`)}
+        {layer('rim', `rgb(${hr},${hg},${hb})`)}
+      </svg>
+    );
+  }
   const anim = bob && bob.amount ? (
     <animate attributeName="d" dur={`${bob.period}s`} repeatCount="indefinite" calcMode="spline"
       keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" values={`${d(y2)};${d(y2 - bob.amount)};${d(y2)}`} />

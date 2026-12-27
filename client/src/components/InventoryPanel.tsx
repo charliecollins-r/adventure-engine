@@ -108,7 +108,7 @@ export function InventoryPanel({
             data-item-id={item.id}
             style={{ ...itemStyle(selectedItem === item.id, hovered === item.id, combineTarget), ...(vertical ? {
               position: 'relative', pointerEvents: 'auto', flexDirection: 'column', justifyContent: 'flex-start', width: Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18), padding: '4px 3px 3px', gap: 2,
-              backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.55)',
+              backgroundColor: selectedItem === item.id ? 'rgba(90, 70, 24, 0.85)' : hovered === item.id ? 'rgba(40, 32, 18, 0.8)' : 'rgba(10, 9, 7, 0.7)',
             } : {}) }}
             onClick={() => onItemSelect(item.id)}
             onDoubleClick={() => onItemExamine(item.id)}
@@ -132,7 +132,9 @@ export function InventoryPanel({
                   marginRight: vertical ? 0 : '6px',
                   verticalAlign: 'middle',
                   imageRendering: 'auto',
-                  filter: selectedItem === item.id ? 'brightness(1.3)' : 'none',
+                  // the strip's icons sit over the painting: a dark rim round each keeps a grey icon (the Lighter) off
+                  // pale bark or a lit wall (Follow the Water's first-room panel, round 2: it nearly vanished at 1920)
+                  filter: [selectedItem === item.id ? 'brightness(1.3)' : '', vertical ? STRIP_ICON_RIM : ''].filter(Boolean).join(' ') || 'none',
                 }}
               />
             ) : (
@@ -160,6 +162,8 @@ export function InventoryPanel({
     </div>
   );
 }
+
+const STRIP_ICON_RIM = 'drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8))';
 
 const STRIP_CSS =
   '[data-item-strip] { opacity: 0.85; transition: opacity 0.3s ease; }' +

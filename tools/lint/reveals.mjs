@@ -3,7 +3,8 @@
 // deaths, dialogue prompts and choices, hints, patrol warnings, status lines, combination lines, cutscene lines) is
 // walked with the conditions on its path (interaction `when`, conditional_effect, dialogue choice `when`, event
 // trigger, hint `when`, and a set_flag earlier on the same path), and a line that names it where the path doesn't
-// require the flag is reported.
+// require the flag is reported. A line's caption counts as its words: its portrait's name, else its speaker's
+// (setting.speakers, a variant on its own `when`), else the speaker id.
 import { list } from './util.mjs';
 
 const truthy = (v) => v === undefined || v === true || v === 'true';
@@ -53,16 +54,30 @@ export function texts(s) {
   let views = [];   // the rooms the current source sits in
   const say = (text, where, path, set) => { if (typeof text === 'string' && text) out.push({ text, where, path, set: new Set(set), views }); };
   const cut = s.setting?.cutscenes || {};
+  // the caption a line is framed with (its own portrait's name, else its speaker's: setting.speakers, each variant on
+  // its own condition): a name on the portrait reveals as much as one in the words (Blackmarsh's first-room panel,
+  // round 2: Preacher's face and name came up on a knock through the wall)
+  const speakers = s.setting?.speakers || {};
+  const caption = (e, where, path, set) => {
+    const own = e.portrait && typeof e.portrait === 'object' ? e.portrait.name : undefined;
+    if (own) { say(own, `${where} (portrait)`, path, set); return; }
+    if (typeof e.speaker !== 'string' || !e.speaker) return;
+    const def = speakers[e.speaker];
+    const nameOf = (p) => (p && typeof p === 'object' && p.name) || def?.name || e.speaker;
+    if (!def) { say(e.speaker, `${where} (speaker)`, path, set); return; }
+    for (const v of def.variants || []) say(nameOf(v.portrait), `${where} (speaker)`, [...path, ...(v.when || [])], set);
+    say(nameOf(def.portrait), `${where} (speaker)`, path, set);
+  };
   const effs = (es, where, path, set) => {
     set = new Set(set);
     for (const e of es || []) {
       if (!e || typeof e !== 'object') continue;
       switch (e.type) {
-        case 'message': say(e.text, where, path, set); break;
+        case 'message': say(e.text, where, path, set); caption(e, where, path, set); break;
         case 'random_message': for (const m of e.messages || []) say(m, where, path, set); break;
         case 'game_over': say(e.reason, where, path, set); say(e.title, where, path, set); break;
         case 'show_dialogue':
-          say(e.prompt, where, path, set);
+          say(e.prompt, where, path, set); caption(e, where, path, set);
           for (const ch of e.choices || []) { const p = [...path, ...(ch.when || [])]; say(ch.label, where, p, set); effs(ch.then, where, p, set); }
           break;
         case 'conditional_effect': effs(e.then, where, [...path, ...(e.when || [])], set); effs(e.else, where, path, set); break;

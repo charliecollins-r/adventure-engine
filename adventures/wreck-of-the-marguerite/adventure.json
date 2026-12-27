@@ -117,7 +117,8 @@
       },
       "design_opening": true,
       "sound_words": {
-        "deep_first": "the pump's thump in her helmet is the hold's own loop, playing as she comes in"
+        "deep_first": "the pump's thump in her helmet is the hold's own loop, playing as she comes in",
+        "ida": "'Not on my own helmet. It rings like a bell in here.' is a refusal: nothing is struck, so nothing rings"
       },
       "told_deed": {
         "ghost_net": "afloat at the net she has no cutting frames; the cut net sags and drifts off along the hull on screen (move_object)",
@@ -2113,16 +2114,16 @@
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
-            30,
-            32,
-            34
+            90,
+            94,
+            97
           ],
           "width": 3,
           "slack": 0.05,
           "via": [],
           "rest": true,
-          "rest_behind": 30,
-          "rest_side": 40
+          "rest_behind": 8,
+          "rest_side": 4
         }
       },
       "walk_area": {
@@ -2179,6 +2180,42 @@
           "nudge": "Teo and Odile both have something for me.",
           "voice": "audio/voice/ida_e0aa80ce.mp3",
           "nudge_voice": "audio/voice/ida_44aaeaa3.mp3"
+        },
+        {
+          "text": "I never asked Odile what her mother remembered.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tools",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "riddle",
+              "value": "true"
+            }
+          ],
+          "nudge": "Her mother remembered one thing.",
+          "voice": "audio/voice/ida_80b7b819.mp3",
+          "nudge_voice": "audio/voice/ida_499b9b0a.mp3"
+        },
+        {
+          "text": "Not without my hammer and knife. They're on the bench.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "riddle",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tools",
+              "value": "true"
+            }
+          ],
+          "nudge": "Not down there empty-handed.",
+          "voice": "audio/voice/ida_c7ab42e6.mp3",
+          "nudge_voice": "audio/voice/ida_1e35593e.mp3"
         },
         {
           "text": "I should go down the ladder.",
@@ -2291,8 +2328,8 @@
         ],
         "hand": [
           {
-            "text": "Teo's boat, Teo's things. I keep my hands to myself up here.",
-            "voice": "audio/voice/ida_82500268.mp3"
+            "text": "Not mine to fiddle with. Hands to myself up here.",
+            "voice": "audio/voice/ida_607ef3ff.mp3"
           }
         ],
         "talk": [
@@ -2328,6 +2365,7 @@
           ]
         }
       },
+      "name_corner": "left",
       "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
@@ -5242,7 +5280,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [95, 525],
+          "from": [90, 485],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -5253,9 +5291,19 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
-            [165, 562]
+            [165, 562],
+            {
+              "at": [185, 602],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
           ],
           "rest": true,
           "rest_behind": 60,
@@ -6645,7 +6693,7 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
             [130, 540],
             {
@@ -7689,7 +7737,17 @@
               ]
             },
             {
-              "at": [234, 262],
+              "at": [238, 300],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [330, 282],
               "when": [
                 {
                   "type": "flag_is",
@@ -11113,10 +11171,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'm right here, love. Talk to me face to face.",
-              "speaker": "teo",
-              "style": "radio",
-              "voice": "audio/voice/teo_57ec8133.mp3"
+              "text": "Talking to myself already. Down there, Teo's on the line.",
+              "voice": "audio/voice/ida_d5adbcdb.mp3"
             }
           ]
         },
@@ -11667,6 +11723,23 @@
               "voice": "audio/voice/ida_b247d688.mp3"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "launch"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cuffs tight, weights on. Ready as I'll ever be.",
+              "voice": "audio/voice/ida_bb842f28.mp3"
+            }
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -12329,6 +12402,19 @@
               "voice": "audio/voice/ida_5d8fdaee.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not on my own helmet. It rings like a bell in here.",
+              "voice": "audio/voice/ida_d0faa928.mp3"
+            }
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -13074,8 +13160,8 @@
                                       "then": [
                                         {
                                           "type": "message",
-                                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
-                                          "voice": "audio/voice/ida_980bbf89.mp3"
+                                          "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
+                                          "voice": "audio/voice/ida_f2133e94.mp3"
                                         }
                                       ]
                                     }
@@ -13220,7 +13306,7 @@
                       "value": "true"
                     }
                   ],
-                  "leave": true
+                  "ends": true
                 },
                 {
                   "label": "I'm going down.",
@@ -13258,8 +13344,7 @@
                       "flag": "tools",
                       "value": "true"
                     }
-                  ],
-                  "leave": true
+                  ]
                 },
                 {
                   "label": "I'm going down.",
@@ -13281,9 +13366,9 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Miss Marchand wants a word with you first. Go on.",
+                              "text": "Ask Miss Marchand what her mother remembered.",
                               "speaker": "teo",
-                              "voice": "audio/voice/teo_f0f01a68.mp3"
+                              "voice": "audio/voice/teo_503cae7b.mp3"
                             }
                           ]
                         }
@@ -13301,6 +13386,26 @@
                       "type": "flag_not",
                       "flag": "riddle",
                       "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "That's all for now.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "That's all for now.",
+                              "voice": "audio/voice/ida_3f86a0cb.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ],
                   "leave": true
@@ -13501,6 +13606,32 @@
               "voice": "audio/voice/teo_ecf2d038.mp3"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "teo",
+              "frames": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "message",
+              "text": "Hands off the help, love. I've a pump to turn.",
+              "speaker": "teo",
+              "voice": "audio/voice/teo_bb3a63a7.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -13531,6 +13662,27 @@
             [18, 20]
           ]
         }
+      },
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "Teo glances at it, and back to his pump.",
+            "react": {
+              "object": "teo",
+              "frames": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                0
+              ],
+              "fps": 4
+            },
+            "voice": "audio/voice/ida_4ec2e94d.mp3"
+          }
+        ]
       },
       "look_range": false,
       "talk_range": 40,
@@ -13831,8 +13983,8 @@
                                       "then": [
                                         {
                                           "type": "message",
-                                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
-                                          "voice": "audio/voice/ida_980bbf89.mp3"
+                                          "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
+                                          "voice": "audio/voice/ida_f2133e94.mp3"
                                         }
                                       ]
                                     }
@@ -14259,6 +14411,54 @@
               "voice": "audio/voice/odile_83abd0c0.mp3"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "pomme_home",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_plain",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_doll",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I'm all right, Miss Varga. It's you going down, not me.",
+              "speaker": "odile",
+              "voice": "audio/voice/odile_b34a469f.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -14266,8 +14466,26 @@
         "y": 560,
         "facing": "right"
       },
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "Odile shakes her head at it, kindly.",
+            "react": {
+              "object": "odile_plain",
+              "frames": [
+                2,
+                0,
+                2,
+                0
+              ],
+              "fps": 4
+            },
+            "voice": "audio/voice/ida_45d55919.mp3"
+          }
+        ]
+      },
       "look_range": false,
-      "talk_range": 40
+      "talk_range": 4
     },
     {
       "id": "odile_plain",
@@ -14510,6 +14728,17 @@
               "voice": "audio/voice/ida_0e7fcaa9.mp3"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Out of reach, and I'd keep it so.",
+              "voice": "audio/voice/ida_ada2afed.mp3"
+            }
+          ]
         }
       ],
       "walk_to": false,
@@ -14542,6 +14771,17 @@
               "type": "message",
               "text": "Saint Ilse. Home, if a salvage launch has a home.",
               "voice": "audio/voice/ida_1de05adf.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's a mile off. My arms aren't.",
+              "voice": "audio/voice/ida_26eda458.mp3"
             }
           ]
         }
@@ -14590,7 +14830,7 @@
                   "effects": [
                     {
                       "type": "play_pose",
-                      "facing": "right",
+                      "facing": "left",
                       "steps": [
                         {
                           "sprite_set": "grab_high",
@@ -14656,8 +14896,8 @@
                       "then": [
                         {
                           "type": "message",
-                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
-                          "voice": "audio/voice/ida_980bbf89.mp3"
+                          "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
+                          "voice": "audio/voice/ida_f2133e94.mp3"
                         }
                       ]
                     }
@@ -14670,9 +14910,9 @@
         }
       ],
       "walk_to": {
-        "x": 648,
-        "y": 618,
-        "facing": "right"
+        "x": 764,
+        "y": 622,
+        "facing": "left"
       },
       "sprite": {
         "file": "sprites/prop_tools.png",
@@ -14771,8 +15011,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile wants a word before I go. I owe her that.",
-              "voice": "audio/voice/ida_60ce10d0.mp3"
+              "text": "I never asked Odile what her mother remembered.",
+              "voice": "audio/voice/ida_80b7b819.mp3"
             }
           ]
         },
@@ -14788,8 +15028,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Odile wants a word before I go. I owe her that.",
-              "voice": "audio/voice/ida_60ce10d0.mp3"
+              "text": "I never asked Odile what her mother remembered.",
+              "voice": "audio/voice/ida_80b7b819.mp3"
             }
           ]
         },

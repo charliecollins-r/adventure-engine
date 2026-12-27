@@ -32,6 +32,9 @@ describe('subtitle band', () => {
   it('hides the room name while a pose kneels in the bottom-right corner', () => {
     expect(cornerCovers([{ x: 787, y: 704 }])).toBe(true);    // Tilly petting Biscuit on the pouf
     expect(cornerCovers([{ x: 423, y: 627 }])).toBe(false);   // fishing at the crack
+    // view.name_corner "left" (the Marguerite's launch): the same corner mirrored
+    expect(cornerCovers([{ x: 120, y: 700 }], undefined, undefined, 'left')).toBe(true);
+    expect(cornerCovers([{ x: 787, y: 704 }], undefined, undefined, 'left')).toBe(false);
     expect(cornerCovers([{ x: 812, y: 510 }])).toBe(false);   // sitting up in the chair
     expect(cornerCovers([])).toBe(false);
   });
@@ -51,6 +54,13 @@ describe('a speaker portrait beside the line', () => {
   it('goes up with the line when he is low and wide enough to be under either side', () => {
     const wide = { x0: 0.25, x1: 0.75, y0: 0.6, y1: 0.98 };   // a pose lying across the floor
     expect(portraitPlace(wide, 'left')).toEqual({ side: 'left', top: true });
+  });
+  it("keeps to a side the portrait names itself while it is clear of him, else the side away", () => {
+    // Gus left of the middle at Tank's table: away would be right (over the CO); Tank's portrait asks for left
+    const gus = { x0: 0.33, x1: 0.46, y0: 0.5, y1: 0.95 };
+    expect(portraitPlace(gus, 'left', true)).toEqual({ side: 'right', top: true });
+    expect(portraitPlace(gus, 'left', true, undefined, undefined, true)).toEqual({ side: 'left', top: true });
+    expect(portraitPlace(gusLeft, 'left', false, undefined, undefined, true)).toEqual({ side: 'right', top: false });
   });
   it('picks the clear side when the line is already up', () => {
     const highLeft = { x0: 0.2, x1: 0.3, y0: 0.05, y1: 0.4 };

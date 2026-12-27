@@ -938,5 +938,10 @@
   "Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank.": "audio/voice/b11_hint_68.mp3",
   "Read the map in your items: left or right?": "audio/voice/b11_hint_69.mp3",
   "You made it. Nothing left to do but stand in the water and watch the sun come up.": "audio/voice/b11_hint_70.mp3",
-  "\"Who's the man in the corner?\"": "audio/voice/ch_tank_who_corner.mp3"
+  "\"Who's the man in the corner?\"": "audio/voice/ch_tank_who_corner.mp3",
+  "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\"": "audio/voice/b12_shoes_preacher.mp3",
+  "I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.": "audio/voice/b12_gus_cell_try.mp3",
+  "No. Nothing in this cell needs that, and nothing in this cell gets it.": "audio/voice/b12_gus_cell_no.mp3",
+  "I hold it out to the roach. It waves an antenna and walks on. Not buying.": "audio/voice/b12_gus_roach.mp3",
+  "\"Who had this cell before me?\"": "audio/voice/ch_shoes_who_had_this_cell.mp3"
 }
