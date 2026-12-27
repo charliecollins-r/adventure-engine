@@ -294,6 +294,11 @@
   "verb": "move"
  },
  {
+  "do": "closewidget",
+  "within": 9000,
+  "text": "Move on the locked door opens the colour lock once her line is said: she steps away to hold up the drawing"
+ },
+ {
   "do": "interact",
   "obj": "round_door",
   "verb": "use_item",
