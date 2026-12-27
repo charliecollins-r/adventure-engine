@@ -1848,7 +1848,7 @@ Two more get an adventure started and reviewed:
 
 ```bash
 # Start an adventure: a one-room adventure that validates and can be won, design.md and the manifest entry
-node tools/new-adventure.mjs my-adventure --title "My Adventure"            # add --generated for a script-built package
+node tools/new-adventure.mjs my-adventure --title "My Adventure"            # add --generated for a script-built package in the house style
 
 # Play it like a player, with a screenshot per step; a picture tour of every state (dev server running)
 node tools/playthrough/play.cjs my-adventure /tmp/my/play                # route: adventures/my-adventure/scripts/playthrough/route.json
@@ -2235,16 +2235,23 @@ proves it ([ART_GUIDE → Pixel-Art Games](docs/ART_GUIDE.md#pixel-art-games)). 
 node tools/new-adventure.mjs the-haunted-lighthouse --title "The Haunted Lighthouse" --generated
 ```
 
-This writes `adventures/the-haunted-lighthouse/` with a one-room adventure that already validates and can be won (a
-drawer, a key, a locked door). It also writes `design.md`, the manifest entry and, with `--generated`, the files below.
-Without `--generated` you get just `adventure.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint over, for editing by hand. `--author "Your Name"` puts your name on the card; `--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the
-adventure somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
-one. `--force` writes into an existing folder, overwriting its files.
+With `--generated` (the same as `--template showcase`) this writes `adventures/the-haunted-lighthouse/` in the house
+style: four rooms on 480x270 pixel-art stand-ins, a hero who talks to camera, a narrated opening, a warned death,
+secrets, a password, and a route that wins; it validates, and the showcase checklist passes all but the card's hover
+loop. You replace its rooms, puzzles, words, pictures and voices with your own. Without `--generated` you get a
+one-room `adventure.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint
+over, for editing by hand. Play it at `http://localhost:5173/?play=the-haunted-lighthouse` on the dev server: it is
+not added to the Play page (that list is the shipped adventures; `--register` adds it if you maintain your own copy),
+and you share it as a package (Packaging and Sharing below). `--author "Your Name"` puts your name in the credits;
+`--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the adventure
+somewhere else, so you can try it in a scratch folder first. `--force` writes into an existing folder, overwriting
+its files.
 
 | File | What it is |
 | --- | --- |
 | `scripts/build_adventure.py` | the generator, on advkit: grow the game here |
-| `scripts/make.py` | one command per job: `adventure`, `audio`, `check`, `check --strict`, `play` |
+| `scripts/make.py` | one command per job: `art`, `pictures` (Gemini, within `caps.json`), `voices` (ElevenLabs, within `caps.json`), `audio`, `adventure`, `check`, `showcase`, `prove`, `play`, `capture`, `pack` |
+| `scripts/runbook.json`, `caps.json`, `prompts/slots.json` | every picture and voice still a stand-in, each a complete prompt; the spending caps; the theme's words for the prompts |
 | `scripts/make_audio.py` | stand-in effects, a room bed and a tune from `tools/sfx.py` and `tools/chiptune.py` |
 | `scripts/playthrough/route.json`, `tour.json` | the winning route and the picture tour, for the shared harness |
 | `scripts/README.md`, `requirements.txt` | what each script does; the Python packages |

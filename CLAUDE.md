@@ -132,7 +132,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── stage-pages.mjs           ← The GitHub Pages site: the Pages build, client/public without the adventures link, each manifest adventure as its package has it (pages.yml runs it)
 │   ├── publish-workshop.mjs      ← Publish to the Steam Workshop behind gates: validator --strict, the soft-lock proof (milestones with the proof cache), pack, the desktop app's own folder check; uploads only the staged package + proof.json (private first, workshop.json keeps the item id); --dry-run (+ tools/test/)
 │   ├── adventure-files.mjs        ← Which files an adventure references (shared by pack and validator)
-│   ├── new-adventure.mjs          ← Scaffold a winnable one-room adventure (--generated: a script-built package)
+│   ├── new-adventure.mjs          ← Scaffold an adventure (--template showcase: the house style, four pixel-art rooms on stand-ins, a narrated opening; never added to the manifest unless --register)
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
 │   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --walks (ghosts along every walk), --clean; --check [--mask] proves a floor)
 │   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not); warns on a sprite drawn coarser than the grid (`metadata.lint.coarse_sprites`)
@@ -746,7 +746,7 @@ node tools/playthrough/menu.cjs out --base http://localhost:5179/adventure-engin
 
 ### New adventure, package, puzzle graph
 ```bash
-node tools/new-adventure.mjs <id> --title "My Adventure" [--generated]   # scaffold (+ manifest entry)
+node tools/new-adventure.mjs <id> --title "My Adventure" [--template showcase] [--register]   # scaffold (--register: + manifest entry)
 node tools/pack-adventure.mjs adventures/tilly-and-the-attic-door         # packages/<id>.zip; --lossy, --compact-audio (voices mono 48 kbps; --voice-kbps N), --report --list, --budget N
 node tools/pack-adventure.mjs adventures/the-harvest --views act1 --budget 100
 node tools/puzzle-graph.mjs adventures/<id>/adventure.json --out puzzle-graph.md   # --all for every step
