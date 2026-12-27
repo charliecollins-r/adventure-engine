@@ -911,6 +911,7 @@
             "columns": 12,
             "frame_rate": 6,
             "scale": 2.0,
+            "flip": true,
             "at": [359, 627]
           },
           {
