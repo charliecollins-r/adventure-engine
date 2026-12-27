@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Tilly's route steps away from the lock before the drawing
+
+`play.cjs tilly-and-the-attic-door --mouse` won with one route error at step 060: the drawing couldn't be clicked onto the round door because the keypad covered it. Not a player or engine regression, and not Tilly's generator: a Move on the locked door has opened the colour lock once her line is said since the generator's first version (`OPEN_LOCK_AFTER`, as Look and Hand do), and the route (unchanged since Dec 2) went straight from the Move to the drawing. Through the engine and the player's clicks the step acts on the door by id, so only the real mouse sees the open lock in the way: `play.cjs` waits for rest before each step, by which time the after-voice beat has opened the lock, so the real click lands on the keypad. A player sees the same thing, so the route was wrong: it now steps away from the lock (`closewidget`, as after the earlier Look) and then holds the drawing up to the door, which opens the lock with Grandpa's balloons beside it. No puzzle or word changed; `tour.json` (the unlocked door) is unaffected. Files: `adventures/tilly-and-the-attic-door/scripts/playthrough/route.json`.
+
 ## Dec 26 2026: Follow the Water, polish round 10 fixes
 
 The independent Polish Lead scored Follow the Water 9.6, ready, with four small findings; all four fixed and filmed on the dev server with real clicks (`__playerClick`, frames every 0.08-0.15 s). No Gemini, no ElevenLabs ($0), no voiced line reworded; Nell's dotted outline and the removed launch motor stay as the owner chose.
