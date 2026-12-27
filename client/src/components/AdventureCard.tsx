@@ -647,7 +647,10 @@ const s: Record<string, CSSProperties> = {
   panelTitle: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '20px', lineHeight: 1.1, color: INK },
   panelMaker: { fontSize: '12.5px', color: DIM },
   panelTagline: { margin: 0, fontFamily: DISPLAY, fontWeight: 600, fontSize: '15px', color: '#f3e4c2', lineHeight: 1.4 },
-  panelMoreHint: { position: 'absolute', right: '4px', bottom: '18px', fontSize: '11px', fontWeight: 600, color: DIM },
+  // on a solid pill of the panel's own dark, so the cue never sits on a line of text (first-impression panel, Dec 27
+  // 2026: on a phone it read "next d↓more")
+  panelMoreHint: { position: 'absolute', right: '0', bottom: '16px', fontSize: '11px', fontWeight: 600, color: DIM, background: '#100c08',
+    padding: '1px 4px 1px 8px', borderRadius: '8px', boxShadow: '-10px 0 8px #100c08' },
   panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '48px', marginTop: '-48px', marginBottom: '-16px', pointerEvents: 'none',
     background: 'linear-gradient(180deg, rgba(16,12,8,0), #100c08 85%)' },
   desc: { margin: 0, fontSize: '13.5px', color: '#e2d8c4', lineHeight: 1.55 },

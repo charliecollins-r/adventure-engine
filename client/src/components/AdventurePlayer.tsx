@@ -41,6 +41,7 @@ import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { clickableBoxes, nudgeSpot, NUDGE_BOX } from '../nudgePlace';
+import { statusPx } from '../hudType';
 import { captionDue, captionReadingMs, watchCaption, endCardDue, watchEndCard } from '../captionTime';
 import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { inDeathHold, isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
@@ -3802,7 +3803,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             <span style={styles.score} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</span>
           )}
           {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
-            <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
+            <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${statusPx(stageScale)}px` } : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
           )}
           {adventure.setting.clock?.show && !prologueActive && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
