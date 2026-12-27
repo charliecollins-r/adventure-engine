@@ -45,8 +45,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "849",
-        "label": "of 850 different lines voiced (2,098 of 2,106 counting repeats)"
+        "n": "852",
+        "label": "of 853 different lines voiced (2,107 of 2,115 counting repeats)"
       },
       {
         "n": "11",
@@ -62,7 +62,8 @@
       "reactions_strict": true,
       "no_portrait": [
         "Gus",
-        "CO"
+        "CO",
+        "Voice next door"
       ],
       "pose_fit": {
         "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
@@ -12344,8 +12345,14 @@
       ],
       "fallbacks": {
         "use_item": [
-          "I hold it up to the {object}. Nothing. Give it a month and I'll be showing the furniture my things anyway.",
-          "On the {object}? This cell has enough broken stuff in it.",
+          {
+            "text": "I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.",
+            "voice": "audio/voice/b12_gus_cell_try.mp3"
+          },
+          {
+            "text": "No. Nothing in this cell needs that, and nothing in this cell gets it.",
+            "voice": "audio/voice/b12_gus_cell_no.mp3"
+          },
           {
             "text": "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
             "voice": "audio/voice/b11_gus_64.mp3"
@@ -27252,6 +27259,49 @@
                   ]
                 },
                 {
+                  "label": "Who had this cell before me?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Who had this cell before me?\"",
+                              "voice": "audio/voice/ch_shoes_who_had_this_cell.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\"",
+                              "speaker": "Shoes",
+                              "voice": "audio/voice/b12_shoes_preacher.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "met_preacher",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
                   "label": "See you, Shoes.",
                   "then": [
                     {
@@ -27281,7 +27331,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Shoes",
@@ -28583,6 +28634,49 @@
                   ]
                 },
                 {
+                  "label": "Who had this cell before me?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Who had this cell before me?\"",
+                              "voice": "audio/voice/ch_shoes_who_had_this_cell.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\"",
+                              "speaker": "Shoes",
+                              "voice": "audio/voice/b12_shoes_preacher.mp3"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "slot_clank"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "met_preacher",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
                   "label": "See you, Shoes.",
                   "then": [
                     {
@@ -28612,7 +28706,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Shoes",
@@ -58580,6 +58675,10 @@
                     },
                     {
                       "sprite_set": "flat_spork",
+                      "seconds": 1.5
+                    },
+                    {
+                      "sprite_set": "flat_spork",
                       "seconds": 1.4,
                       "effects": [
                         {
@@ -58720,6 +58819,10 @@
                         }
                       ],
                       "at_frame": 1
+                    },
+                    {
+                      "sprite_set": "flat_spork",
+                      "seconds": 1.5
                     },
                     {
                       "sprite_set": "flat_spork",
@@ -58882,7 +58985,7 @@
                     {
                       "type": "message",
                       "text": "\"Use the phone, son. Bail your bowl.\"",
-                      "speaker": "Preacher",
+                      "speaker": "Voice next door",
                       "voice": "audio/voice/wall_knock.mp3"
                     }
                   ]
@@ -59022,12 +59125,51 @@
                     {
                       "type": "message",
                       "text": "\"Use the phone, son. Bail your bowl.\"",
-                      "speaker": "Preacher",
+                      "speaker": "Voice next door",
                       "voice": "audio/voice/wall_knock.mp3"
                     }
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"Hello?\"",
+                      "voice": "audio/voice/c_left_wall_2.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "\"...bowl...\"",
+                      "speaker": "Voice next door",
+                      "voice": "audio/voice/c_left_wall_2b.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -84550,7 +84692,15 @@
           "flag": "time",
           "value": "evening"
         }
-      ]
+      ],
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "I hold it out to the roach. It waves an antenna and walks on. Not buying.",
+            "voice": "audio/voice/b12_gus_roach.mp3"
+          }
+        ]
+      }
     },
     {
       "id": "yard_crow",

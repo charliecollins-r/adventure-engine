@@ -126,6 +126,8 @@ adventure["setting"]["speakers"] = {
     "Dunleavy": {"portrait": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}},
     "Kroll": {"portrait": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
+    # before the pipe talk he is a voice through the wall, no face and no name (first-room panel, round 2): the knock's
+    # lines name WALL_VOICE as their speaker (cell.py), which has no portrait
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
     # his sheet's head and shoulders (build_props.py tank_portrait); top left (polish round 11: on the right, away from
@@ -229,6 +231,8 @@ PEOPLE_FALLBACKS = {
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
     "left_wall": {"use_item": ["I tap the wall with it. Somebody taps back. Neither of us knows what it means."]},
+    # a creature isn't furniture (first-room panel, round 2)
+    "cell_roach": {"use_item": ["I hold it out to the roach. It waves an antenna and walks on. Not buying."]},
 }
 for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
@@ -273,6 +277,7 @@ for _it in adventure["items"]:
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
+adventure["metadata"]["lint"]["no_portrait"] += [WALL_VOICE]   # Preacher through the wall before he names himself (cell.py)
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 # lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure

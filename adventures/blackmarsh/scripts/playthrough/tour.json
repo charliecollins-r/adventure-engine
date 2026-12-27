@@ -3674,5 +3674,35 @@
     "hero": 0.1
    }
   }
+ },
+ {
+  "name": "fr2-wall-knock",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_wall",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "wait": 7000,
+  "expect": {
+   "visible": [
+    "gus_lie_back"
+   ]
+  }
  }
 ]

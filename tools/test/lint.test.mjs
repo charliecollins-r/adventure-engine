@@ -192,6 +192,20 @@ test('reveals: a name said before its flag, with the flag on the path, after a s
   assert.deepEqual(reveals.check(s), []);   // opt-in
 });
 
+test("reveals: a line's caption (its speaker's portrait name) names him as much as its words", () => {
+  const s = clone(BASE);
+  s.metadata.lint = { reveals: { Preacher: 'met_preacher' } };
+  s.setting.speakers = { Preacher: { portrait: { image: 'p.png', name: 'Preacher' } } };
+  s.objects[3].interactions = [
+    { verb: 'hand', when: [], then: [{ type: 'message', text: '"Bail your bowl."', speaker: 'Preacher' }] },                   // early, by its caption
+    { verb: 'talk', when: [], then: [{ type: 'message', text: '"...bowl..."', speaker: 'Voice next door' }] },                 // nobody yet
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'met_preacher' }], then: [{ type: 'message', text: '"Count."', speaker: 'Preacher' }] },
+  ];
+  const w = reveals.check(s);
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.ok(/1 line\(s\) name "Preacher"/.test(w[0]) && /lamp \[hand\] \(speaker\)/.test(w[0]), w[0]);
+});
+
 test('pose fit: a pose drawn at the wrong size, and one anchored away from the walk_to', () => {
   const s = clone(BASE);
   s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };

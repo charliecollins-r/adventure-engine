@@ -191,6 +191,7 @@ add(obj("door_window", "Door Window", "A narrow pane of wired glass.", 816, 141,
     *copy.deepcopy(SAW_THE_DOOR),
 ], walk_to_variants=PAY_STAND))
 
+SHOES_PREACHER = "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\""
 add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food cart.", 835, 288, 10, 123, [
     # one-time mornings: his radio went to Ruiz; the morning after the sock
     I("talk", [M("\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"", sfx="slot_clank"),
@@ -219,7 +220,10 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
             "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
             "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
             "\"Old man next door to you, Preacher? Knows this building better than the architect did.\"")])]),
-        CH("See you, Shoes.", [M("\"Keep your head up, D-14.\"")]),
+        # who had the cell (first-room panel, round 2): a second question on day one, and a pointer at the wall
+        CH("Who had this cell before me?", [M(SHOES_PREACHER, speaker="Shoes", sfx="slot_clank")], [NF("met_preacher")]),
+        # the way out: Esc picks it (the engine's leave choice, in a one-time menu too)
+        CH("See you, Shoes.", [M("\"Keep your head up, D-14.\"")], leave=True),
     ])], [MORNING]),
     I("use_item", one_hero_pose("gus_slot", 3) + shoes_return(), item="fixed_radio"),
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
@@ -953,6 +957,9 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
                     {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
+                    # first-room panel, round 2: the fade began as he landed, so he was down under a second before
+                    # the card: he lies still 1.5 s in the dimmed room, then the dark comes, then the card
+                    STEP_(1.5, set_="flat_spork"),
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat_spork"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
@@ -992,13 +999,17 @@ def WALL_KNOCK(then, lying=False):
 
 
 KNOCK_BACK = "I knock twice. Two knocks come back. Preacher's still there. So am I."
-KNOCK_PHONE = [SF("knocked"), DELAY(1.2, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]
+# Before the pipe talk names him, the voice through the wall is nobody yet (first-room panel, round 2: Preacher's face
+# and name came up on the knock, through a wall, before "They call me Preacher"): its own speaker, with no portrait
+WALL_VOICE = "Voice next door"
+KNOCK_PHONE = [SF("knocked"), DELAY(1.2, [M("\"Use the phone, son. Bail your bowl.\"", speaker=WALL_VOICE)])]
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
     I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)], lying=True)], [LYING, F("met_preacher")], in_place=True),
     I("hand", [WALL_KNOCK(KNOCK_PHONE, lying=True)], [LYING], in_place=True),
     I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])], [F("met_preacher")]),
     I("hand", [WALL_KNOCK(KNOCK_PHONE)]),
+    I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker=WALL_VOICE)], [NF("met_preacher")]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
 ], color=NAV, walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 

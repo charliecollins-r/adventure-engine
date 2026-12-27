@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log). Dec 25 2026 batch 10 (b10_*, the owner's ask): the four lines Gus said the British way re-recorded in US English ('math', 'aluminum' twice, 'jewelry'), the rest of each line word for word; 4 takes, one each, Eleven v4 through the API with the environment's key, 224 credits (audio/voice/source/b10_credits.log). The old takes stay in audio/voice/source/. Dec 27 2026 batch 11 (b11_*, the owner's go: \"Yes, hints as narrator\"): every line still silent but the {item}/{object} catch-alls, 231 lines: the 70 hints (six of them the rooms' first, with no nudge, which voice.py --report doesn't count) and 64 nudges in the narrator David's voice (second person, steering the player), and in the cast's voices Gus's 97 others (the catch-alls, the 11 item-combination misses, the creatures, the chase's wheels and gauge, the chow hall's lines), Tank's two, Preacher's four in the yard, and the people's catch-all answers, whose quoted words are said by Shoes, Kroll, Dunleavy, Ruiz and the CO (a line in two or three parts, Gus's narration between). 23 takes, one per voice and a dozen or so lines, one tag each, cut apart at the take's own character timings (the with-timestamps alignment) snapped to the middle of the pause between lines; one hint whose parenthesis the take skipped re-recorded alone (b11_narrator_10). Eleven v4 through the API with the environment's key, 7,975 credits by the character-cost headers (audio/voice/source/b11_credits.log).",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log). Dec 25 2026 batch 10 (b10_*, the owner's ask): the four lines Gus said the British way re-recorded in US English ('math', 'aluminum' twice, 'jewelry'), the rest of each line word for word; 4 takes, one each, Eleven v4 through the API with the environment's key, 224 credits (audio/voice/source/b10_credits.log). The old takes stay in audio/voice/source/. Dec 27 2026 batch 11 (b11_*, the owner's go: \"Yes, hints as narrator\"): every line still silent but the {item}/{object} catch-alls, 231 lines: the 70 hints (six of them the rooms' first, with no nudge, which voice.py --report doesn't count) and 64 nudges in the narrator David's voice (second person, steering the player), and in the cast's voices Gus's 97 others (the catch-alls, the 11 item-combination misses, the creatures, the chase's wheels and gauge, the chow hall's lines), Tank's two, Preacher's four in the yard, and the people's catch-all answers, whose quoted words are said by Shoes, Kroll, Dunleavy, Ruiz and the CO (a line in two or three parts, Gus's narration between). 23 takes, one per voice and a dozen or so lines, one tag each, cut apart at the take's own character timings (the with-timestamps alignment) snapped to the middle of the pause between lines; one hint whose parenthesis the take skipped re-recorded alone (b11_narrator_10). Eleven v4 through the API with the environment's key, 7,975 credits by the character-cost headers (audio/voice/source/b11_credits.log). Dec 27 2026 batch 12 (b12_*, the first-room panel's round 2): Shoes's answer to the new \"Who had this cell before me?\", the cell's two catch-alls for an item that fits nothing there (name-free, so said) and the roach's own, and Gus saying the new question aloud; 5 takes, one each, Eleven v4 through the API with the environment's key, 185 credits (audio/voice/source/b12_credits.log).",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -11592,6 +11592,61 @@
           "voice": "gus",
           "take": "b11_gus_07",
           "prompt": "[low, quiet, curious] Who's the man in the corner?"
+        }
+      ]
+    },
+    "b12_shoes_preacher": {
+      "text": "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\"",
+      "file": "audio/voice/b12_shoes_preacher.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "b12_shoes_01",
+          "prompt": "[easygoing, low] Old Preacher. Six years. Still next door, if you've got the ears for it."
+        }
+      ]
+    },
+    "b12_gus_cell_try": {
+      "text": "I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.",
+      "file": "audio/voice/b12_gus_cell_try.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_01",
+          "prompt": "[low, tired, dry] I try it there. Nothing. Give it sixty days and I'll have tried everything on everything."
+        }
+      ]
+    },
+    "b12_gus_cell_no": {
+      "text": "No. Nothing in this cell needs that, and nothing in this cell gets it.",
+      "file": "audio/voice/b12_gus_cell_no.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_02",
+          "prompt": "[low, tired, dry] No. Nothing in this cell needs that, and nothing in this cell gets it."
+        }
+      ]
+    },
+    "b12_gus_roach": {
+      "text": "I hold it out to the roach. It waves an antenna and walks on. Not buying.",
+      "file": "audio/voice/b12_gus_roach.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_03",
+          "prompt": "[low, tired, dry] I hold it out to the roach. It waves an antenna and walks on. Not buying."
+        }
+      ]
+    },
+    "ch_shoes_who_had_this_cell": {
+      "text": "\"Who had this cell before me?\"",
+      "file": "audio/voice/ch_shoes_who_had_this_cell.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_04",
+          "prompt": "[quiet, friendly] Who had this cell before me?"
         }
       ]
     }
