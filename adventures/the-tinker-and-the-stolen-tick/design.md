@@ -177,3 +177,5 @@ None so far.
 
 - Design review 1 (independent Designer, on paper): 8.7, not ready. All 14 improvements adopted: the skillet's missing clue, the witch at her window, one rule for what she notices, the standoff, the frozen fair table and the smaller lines.
 - Design review 2 (a fresh Designer): 9.1, ready to build. All eight items adopted.
+- Script pass (an independent script editor, before any batch was recorded): 8.0 as written; all of its roughly 80 fixes taken (lines that contradicted the picture or the state, numb-mouth spellings a voice can't read, "not X, it's Y", repeats).
+- First self-pass in the running game (no score): every death, the grab, the standoff, the lure and the ending filmed and restaged; the troll's arm drawn for the grab; Jory wakes on open grass clear of the captions; a password start lacked his pliers and snips (found by route-check, fixed); the numb troll stayed under the happy one (fixed).

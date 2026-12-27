@@ -216,7 +216,7 @@ put('bell_jar_empty', dome(False, (0, 0)), 176, MT - 33)
 fire = low('parlour')[134:196, 146:200]; ff = []
 def flames(k):
     """The painted fire breathes: its bright cells sway a pixel and lick up, row by row."""
-    f = np.dstack([fire, np.zeros(fire.shape[:2], np.uint8)]); hot = (fire[..., 0].astype(int) > 225) & (fire[..., 1].astype(int) > 110); hot = ndimage.binary_dilation(hot); out = blank(54, 62)
+    f = np.dstack([fire, np.zeros(fire.shape[:2], np.uint8)]); hot = (fire[..., 0].astype(int) > 225) & (fire[..., 1].astype(int) > 110); hot = ndimage.binary_dilation(hot); hot[:, 45:] = False; out = blank(54, 62)     # not the lit bricks at its side
     for y in range(62):
         s = int(round(math.sin(y * .55 + k * 1.57) * (1 - y / 62) * 2.4)); u = 1 if (y // 6 + k) % 3 == 0 else 0
         for x in range(54):
@@ -247,7 +247,7 @@ def thread(k):
     return f
 put('green_thread', [thread(k) for k in range(4)], 0, 0, 9)
 sh = blank(18, 10); bt = icon('mandrake', 6)
-boot = S.crop_to_content(np.array(Image.open('sprites/jory_aging.png').convert('RGBA'))[-22:, -30:]); put('boot_tossed', boot, 0, 0)
+boot = S.crop_to_content(np.array(Image.open('sprites/jory_aging.png').convert('RGBA'))[-22:, -30:]); pale = boot[..., :3].astype(int).min(2) > 104; pale |= (boot[..., 2].astype(int) > boot[..., 0].astype(int) + 40); pale[:, 14:] = False; boot[pale, 3] = 0; boot = S.crop_to_content(boot[:, 7:]); put('boot_tossed', boot, 0, 0)
 
 # ── close-ups, lettered on the grid ──────────────────────────────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)

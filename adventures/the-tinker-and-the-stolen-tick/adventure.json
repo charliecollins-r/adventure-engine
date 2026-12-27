@@ -101,7 +101,11 @@
         "ladder"
       ]
     },
-    "cover": "covers/cover.webp"
+    "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ]
   },
   "setting": {
     "initial_view": "green",
@@ -469,7 +473,7 @@
           {
             "file": "sprites/tick.png",
             "frame_width": 20,
-            "frame_height": 16,
+            "frame_height": 18,
             "columns": 2,
             "frame_rate": 8,
             "scale": 2.0,
@@ -481,7 +485,7 @@
           {
             "file": "sprites/tick.png",
             "frame_width": 20,
-            "frame_height": 16,
+            "frame_height": 18,
             "columns": 2,
             "frame_rate": 10,
             "scale": 2.0,
@@ -16749,8 +16753,8 @@
       },
       "sprite": {
         "file": "sprites/boot_tossed.png",
-        "frame_width": 30,
-        "frame_height": 19,
+        "frame_width": 22,
+        "frame_height": 16,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -27719,7 +27723,7 @@
       "sprite": {
         "file": "sprites/tick.png",
         "frame_width": 20,
-        "frame_height": 16,
+        "frame_height": 18,
         "columns": 2,
         "rows": 1,
         "frame_rate": 8,
@@ -27906,7 +27910,7 @@
       "sprite": {
         "file": "sprites/tick.png",
         "frame_width": 20,
-        "frame_height": 16,
+        "frame_height": 18,
         "columns": 2,
         "rows": 1,
         "frame_rate": 8,

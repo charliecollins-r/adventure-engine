@@ -135,7 +135,9 @@
     "ghost",
     "stone_clean"
    ]
-  }
+  },
+  "wait_for": "sprite:stone_clean",
+  "wait_for_ms": 40000
  },
  {
   "name": "cross-fetched",
@@ -163,7 +165,9 @@
    "visible": [
     "grisle_sulk"
    ]
-  }
+  },
+  "wait_for": "sprite:grisle_sulk",
+  "wait_for_ms": 40000
  },
  {
   "name": "bridge-numb",
@@ -191,7 +195,9 @@
    "visible": [
     "troll_numb"
    ]
-  }
+  },
+  "wait_for": "sprite:troll_numb",
+  "wait_for_ms": 40000
  },
  {
   "name": "loft-trade",
@@ -219,7 +225,9 @@
    "visible": [
     "glint_near"
    ]
-  }
+  },
+  "wait_for": "sprite:glint_near",
+  "wait_for_ms": 40000
  },
  {
   "name": "garden-counting",
@@ -259,7 +267,9 @@
    "visible": [
     "cat_happy"
    ]
-  }
+  },
+  "wait_for": "sprite:cat_happy",
+  "wait_for_ms": 40000
  },
  {
   "name": "parlour-tick",
@@ -297,7 +307,9 @@
    "visible": [
     "tick"
    ]
-  }
+  },
+  "wait_for": "sprite:tick",
+  "wait_for_ms": 40000
  },
  {
   "name": "garden-standoff",
@@ -330,7 +342,9 @@
    "visible": [
     "witch_hold"
    ]
-  }
+  },
+  "wait_for": "sprite:witch_hold",
+  "wait_for_ms": 40000
  },
  {
   "name": "garden-curse-home",

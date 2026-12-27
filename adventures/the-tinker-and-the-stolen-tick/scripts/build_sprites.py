@@ -371,6 +371,8 @@ def no_rosette(c):
     m = ndimage.binary_closing(ndimage.binary_dilation(m, np.ones((3, 3))), iterations=1) & ndimage.binary_erosion(c[..., 3] > 0, iterations=1); m[:12] = False
     yy, xx = np.nonzero(m)
     for y, x in zip(yy, xx): c[y, x, :3] = (232, 226, 226) if (x + y) % 2 and x > c.shape[1] * .42 else (250, 246, 236)
+    r, g, b = (c[..., i].astype(int) for i in range(3)); left = (c[..., 3] > 0) & (r > g + 34) & (b > g - 20); left[:12] = False; left[int(c.shape[0] * .78):] = False
+    c[left, :3] = (62, 54, 84)                                             # the ribbon's last cells, on her outline
     return c
 def talking(name, columns, opens, fps=0, at=None, **kw):
     """A sheet and its talking twin (sprite.talk: rows closed, open, open), so a person's own drawn open mouth moves
@@ -390,7 +392,20 @@ wd = lambda b, h, tall, **k: grab('wonders', b, tall / h, **k)
 tk = [wd(b, 34, 226) for b in ((26, 20, 200, 256), (255, 20, 484, 256), (502, 18, 702, 256), (728, 16, 984, 246))]
 def seat(c): r = c[int(c.shape[0] * .25):int(c.shape[0] * .6), :, 3] > 0; return None
 body = [87, 87, 87, 142]; tk_at = [(b - 4) * 34 / 226 for b in (94, 93, 95, 128)]; tfr = boxed(tk, tk_at); S.save_sheet([tfr[0], tfr[3]], 'sprites/tock.png', frame_rate=0, scale=SCALE); S.save(np.vstack([np.hstack([tfr[0], tfr[3]]), np.hstack([tfr[1], tfr[3]]), np.hstack([tfr[2], tfr[3]])]), 'sprites/tock_talk.png')
-tick = wd((1080, 50, 1284, 220), 16, 164); other('tick', [tick, shift(tick, (0, 11), dy=-1)], fps=8, at=[tick.shape[1] * .6] * 2)
+tick = wd((1080, 50, 1284, 220), 16, 164)
+def tick_frame(k):
+    """Sixteen cells is too few for his drawn face and legs: the brass ball is Gemini's, the rest set by hand. Two strides."""
+    f = np.zeros((17, 18, 4), np.uint8); ball = tick[:11].copy(); xs = np.nonzero((ball[5, :, 3] > 0))[0]; ball = ball[:, xs.min() - 0:xs.max() + 1]; w = ball.shape[1]; x0 = 9 - w // 2; f[1 + k:12 + k, x0:x0 + w] = ball
+    yel, dk, leg = (255, 214, 92), (56, 30, 30), (92, 56, 34); cy = 6 + k
+    for y in range(cy - 3, cy + 5):
+        for x in range(9 - 3, 9 + 4):
+            if f[y, x, 3]: f[y, x, :3] = yel
+    for x in (7, 11): f[cy - 1:cy + 1, x, :3] = dk
+    for x, y in ((8, cy + 2), (9, cy + 3), (10, cy + 2)): f[y, x, :3] = dk
+    for pts in ((((7, 12), (6, 13), (5, 14), (4, 15), (3, 15)), ((11, 12), (12, 13), (12, 14), (13, 15), (14, 15))) if k == 0 else (((8, 13), (8, 14), (7, 15), (6, 15)), ((10, 13), (11, 14), (12, 14), (13, 13)))):
+        for i, (x, y) in enumerate(pts): f[y, x] = (*(leg if i < len(pts) - 1 else dk), 255)
+    return f
+other('tick', [tick_frame(0), tick_frame(1)], fps=8, at=[9, 9])
 def ghost(c):
     """The old sexton fades out below the knee in dithered steps, with no feet, and is lilac all through."""
     c = np.array(c, copy=True); H, W = c.shape[:2]

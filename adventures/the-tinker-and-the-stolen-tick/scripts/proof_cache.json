@@ -1,0 +1,74 @@
+{
+  "about": "tools/softlock-search.mjs --milestones --cache: segments proven exhaustive with no soft-lock, by logic fingerprint (see the tool's header)",
+  "segments": {
+    "89596ea0f5af7ea7": {
+      "label": "the start → 0: Over the Bridge",
+      "goal": "skip:0",
+      "proved": "2026-12-27T22:59:47.665Z",
+      "parts": {
+        "logic": "d4f42b73efc657be",
+        "engine": "990ee0594119f105",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "start",
+        "goal": "skip:ff711e42929cc887"
+      },
+      "result": {
+        "states": 837792,
+        "shortest": 9,
+        "seconds": 347.249,
+        "locked": 0,
+        "deaths": 4,
+        "transitions": 2309136,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "9fe4e031d9b53443": {
+      "label": "1: The Witch Is Counting → 2: Homeward",
+      "goal": "skip:2",
+      "proved": "2026-12-27T23:00:14.606Z",
+      "parts": {
+        "logic": "d4f42b73efc657be",
+        "engine": "990ee0594119f105",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "efb6ab713a115a81",
+        "goal": "skip:ca1cf1bb78304357"
+      },
+      "result": {
+        "states": 55552,
+        "shortest": 7,
+        "seconds": 22.9,
+        "locked": 0,
+        "deaths": 2,
+        "transitions": 127824,
+        "canWin": true,
+        "capped": false
+      }
+    },
+    "0a02d1a1a8cf113d": {
+      "label": "2: Homeward → win",
+      "goal": "win",
+      "proved": "2026-12-27T23:00:26.595Z",
+      "parts": {
+        "logic": "d4f42b73efc657be",
+        "engine": "990ee0594119f105",
+        "tool": "d66f74730b3ffc58",
+        "options": "93561d057a936df8",
+        "start": "ca1cf1bb78304357",
+        "goal": "win"
+      },
+      "result": {
+        "states": 15361,
+        "shortest": 6,
+        "seconds": 7.933,
+        "locked": 0,
+        "deaths": 0,
+        "transitions": 37728,
+        "canWin": true,
+        "capped": false
+      }
+    }
+  }
+}
