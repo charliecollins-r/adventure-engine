@@ -8,6 +8,24 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's first room (Teo's launch) answers in its own world
+
+A six-reviewer panel on the launch alone (the first room of every top adventure should be 9+) scored it 8.77. Its fixes:
+
+- **Shared: catch-alls turn the hero to camera** (`AdventureEngine.interact()`, `fallbackEntry()` now says which pool answered, `from`): a click answered by the setting's, a view's or an item's catch-all, or a Look answered by the object's `description`, is the hero's own line, so `talk_facing: "camera"` turns her for it as it does for a message effect's; an object's own `fallbacks` (a person answering in his own voice) leave her be. A knife on Odile was said side-on and a Hand on the island with her back to us. Test in `AdventureEngine.speakers.test.ts`; `tour.cjs` can `expect` `facing`, and three new launch stops expect her facing down (`launch-knife-odile`, `launch-hand-island`, `launch-gull`).
+- **Deck catch-alls**: the launch has its own `view.fallbacks` (`LAUNCH_FALLBACKS`, look, hand, talk, move, use_item, empty look and hand), so the seabed's lines ("I'll leave that to the fish.") no longer answer on a sunny deck.
+- **The gulls** answer Look, Hand and Talk where she stands, and a Hand sends one off on the wind, back next visit (`advkit.adventure.creature`, stateless); they said only "Gull.".
+- **Odile's landing line** is about Pomme and her papa's promise (`ODILE_LANDING`); the inquiry's blame was said three times in the first minute.
+- **"I'm going down."** walks her to the ladder and over the side once she has the tools and the riddle; before that Teo says what's missing (two new lines) as the talk ends.
+- **The bag tip on deck**: its first sentence is said as her first item lands on deck (the tools, or the photograph if it comes first); the reef's landing keeps only "Talk to me to talk to Teo on the line." Both are cut from the one v4 take.
+- **Talk spot and scenery**: Teo and Odile have a `talk_range` (a Talk from further off walks her to their side); the island, the Corbetts' boat and the wheelhouse are `walk_to: false`, answered where she stands.
+- **The hose on deck**: a tether from the coil's free end along the planks to her helmet (`HOSE_FROM['launch']`, rest close beside her).
+- **The About**: no maker line in its header (`made_by` dropped, so it reads "Made with Adventure Engine"), and the credits no longer list internal fixes.
+
+Voices: batch v15, 13 takes (Ida's ten, Teo's two, Odile's one), eleven_v4, one generation each, 341 credits by the responses' character cost; the old landing take and the whole bag-tip clip removed; still fully voiced, 1,369 of 1,369. No Gemini. The proof cache is stale (the new choice and the gulls' visits), as it already was for engine and tool changes; no proof run (paused by the owner).
+
+---
+
 ## Dec 27 2026: the menu's Credits no longer call the engine open source
 
 The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.
