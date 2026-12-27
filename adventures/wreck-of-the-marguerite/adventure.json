@@ -5242,7 +5242,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [85, 470],
+          "from": [95, 525],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -5254,6 +5254,9 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "via": [
+            [165, 562]
+          ],
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -5706,7 +5709,7 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
             [150, 525],
             {
@@ -6631,7 +6634,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [70, 402],
+          "from": [0, 470],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -6644,7 +6647,7 @@
           "width": 3,
           "slack": 0.05,
           "via": [
-            [110, 560],
+            [130, 540],
             {
               "at": [300, 662],
               "when": [
@@ -8163,7 +8166,17 @@
           "slack": 0.05,
           "via": [
             {
-              "at": [95, 500],
+              "at": [105, 505],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [130, 545],
               "when": [
                 {
                   "type": "flag_is",
@@ -33892,10 +33905,6 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "add_item",
-                          "item": "log_page"
-                        },
-                        {
                           "type": "set_flag",
                           "flag": "log_taken",
                           "value": "true"
@@ -34831,6 +34840,10 @@
                     {
                       "type": "hide_object",
                       "object": "log_page_held_boot"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "log_page"
                     }
                   ],
                   "replay_speed": 1
@@ -34846,10 +34859,6 @@
                       "seconds": 2.5,
                       "at_frame": 3,
                       "effects": [
-                        {
-                          "type": "add_item",
-                          "item": "log_page"
-                        },
                         {
                           "type": "set_flag",
                           "flag": "log_taken",
@@ -35786,6 +35795,10 @@
                     {
                       "type": "hide_object",
                       "object": "log_page_held_float"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "log_page"
                     }
                   ],
                   "replay_speed": 1
@@ -52348,7 +52361,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "swim": {
@@ -52439,7 +52452,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "rope": {
@@ -52800,7 +52813,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "grab_high": {
@@ -52856,7 +52869,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ],
         "shadow": {
           "width": 132,
@@ -52919,7 +52932,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "saw_float": {
@@ -52954,7 +52967,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ],
         "shadow": {
           "width": 132,

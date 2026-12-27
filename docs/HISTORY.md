@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's polish round 10 fixes (the hose afloat, the log page)
+
+The Polish Lead's round 10 (9.55) found the prone hose still wrong in a few rooms. All in the generator, no paid generation ($0):
+
+- **Afloat the hose hangs from under her belly** (`PRONE_TRAIL` [[32, 4], [50, 106]] on every prone set): its far point was at her hip's lower edge, so a line running on behind her lay along the underside of her legs and showed again at her stocking toe (cabin 14, the teacup, the wireless room, the music salon), as if tied to her foot. Now it drops about 20 game pixels under her belly first, and her legs lie clear of it.
+- **Cabin 14**: the hose comes in at the door's foot (95, 525) and onto the boards (`HOSE_IN_VIA`), not across the room at waist height.
+- **The bridge arrival**: just inside the door, right of the fallen bell (never over it), along the back of the boards and up to her in a U (`HOSE_IN_VIA['bridge']`, afloat), not one ruled diagonal with a hard corner.
+- **The teacup**: more slack in the dining saloon (`HOSE_SLACK`, 0.14), so the drop under her leans into its floor run.
+- **The music salon**: the hose comes in at the left edge's floor and past the music stand's foot, never over its top.
+- **The log page** reaches Items as it leaves her glove (`GRAB`: with a held prop the `add_item` moves to the pose's `then`), not while it still shows in her hand.
+
+Filmed through the tour (cabin 14's seahorse film, cabin14-empty, dining-teacup, music, wireless, bridge, pose-log-page). No proof run (paused; the hose is presentation only).
+
+---
+
 ## Dec 27 2026: The Marguerite's first room (Teo's launch) answers in its own world
 
 A six-reviewer panel on the launch alone (the first room of every top adventure should be 9+) scored it 8.77. Its fixes:

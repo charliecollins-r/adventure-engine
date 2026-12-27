@@ -301,7 +301,12 @@ def hero_set(name, **kw):
 # polish round 9 (at rest in the music salon the line ran from her back over her stocking foot, out past its sole):
 # the far point under her hip, inside her silhouette, so the line goes behind her back and drops from under her
 # thigh, never across her legs
-PRONE_TRAIL = [[32, 4], [62, 64]]
+# polish round 10 (cabin 14, the teacup, the wireless room, the music salon: from a far point at her hip's lower edge
+# the line ran on along the underside of her legs and showed again at her stocking toe, as if tied to her foot): the
+# far point a few game pixels below her body at the hip (frame (44, 58) on the float sheet, her body's foot there is
+# about 50), and on down about 20 game pixels under her belly, so the line hangs from under her and her legs lie
+# clear of it, whichever side it then runs to
+PRONE_TRAIL = [[32, 4], [50, 106]]
 character = {
     'name': 'Ida',
     'sprite_sets': {
@@ -528,9 +533,13 @@ def GRAB(sset, deeds, facing='right', held=None):
     # round 18 (the panel: the log page wasn't seen in her glove): `held` names a prop drawn at her glove (layer
     # front) shown with the deed and gone as the pose ends; the reach is held a little longer to see it
     show = [SHOW(held)] if held else []
+    # polish round 10 (the log page was in Items while it still showed in her glove): with a held prop the thing
+    # reaches the bag as the prop leaves her glove, in the pose's `then`; the rest of the deed lands on the frame
+    gets = [e for e in deeds if e.get('type') == 'add_item'] if held else []
+    deeds = [e for e in deeds if e not in gets]
     # polish round 1: a reach seen before in the room (the same set) replayed at twice the speed, so the page was in
     # her glove for 0.6 s and the shot missed it: a held pickup always plays at full length
-    then = {'then': [HIDE(held)], 'replay_speed': 1} if held else {}
+    then = {'then': [HIDE(held), *gets], 'replay_speed': 1} if held else {}
     if sset == 'grab_float':
         return {'type': 'play_pose', 'facing': facing,
                 'steps': [{'sprite_set': sset, 'seconds': 2.5 if held else 1.9, 'at_frame': 3, 'effects': deeds + show}],
@@ -2551,10 +2560,11 @@ HOSE_FROM = {
     'stern': (0, 668),          # from the funnel
     'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
-    'cabin14': (85, 470),       # the cabin door's sill, from the ballroom
+    'cabin14': (95, 525),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470)
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
     'galley': (280, 500),       # the arch's foot, from the dining saloon
-    'music': (70, 402),         # the doorway's foot, from the stair hall
+    'music': (0, 470),          # the left edge's floor, from the stair hall (polish round 10: at (70, 402), the
+                                # music stand's top, it looped up over the stand)
     'purser': (25, 600),        # the arch's foot, from the music salon: along the boards in front of the desk
     'wireless': (215, 655),     # up out of the shaft's hole in the floor
     'bridge': (35, 482),        # the door's foot, from the wireless room: under the wheel, never across it
@@ -2599,6 +2609,9 @@ HOSE_REST_FLOOR = {'staircase': 664, 'ballroom': 650, 'cabin14': 630, 'dining': 
 # lantern (at 620 the run from the door crossed the lantern's top on its way to the hatch)
 HOSE_SEABED = {'promenade': 668}     # outside: the sand at the hull's foot (polish round 8)
 HOSE_IN_VIA = {
+    # polish round 10 (afloat the line crossed the cabin to the door as one taut span at waist height): off the door's
+    # foot onto the boards between the hatbox and her boots, so it rests on the floor and rises to her from there
+    'cabin14': [(165, 562)],
     'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
     # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
     # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
@@ -2606,7 +2619,7 @@ HOSE_IN_VIA = {
     # off the doorway's foot, in front of the piano's legs (polish round 8: in boots only; afloat at the keys' front
     # that point, right of her, laid the line along the boards and back in a U: from the doorway's foot it comes
     # down behind her and rises to her back, clear of the piano)
-    'music': [(110, 560), {'at': [300, 662], 'when': [BOOTED]}],
+    'music': [(130, 540), {'at': [300, 662], 'when': [BOOTED]}],   # polish round 10: on the boards past the stand's foot
     # polish round 6: afloat she rests high above the sets (FLOAT_AT); out of the hole the hose climbs the left wall,
     # clear of the desk's face, and over to her back
     # polish round 7 (that point was the open lid's top edge: on both arrivals the hose came out over the lid and, from
@@ -2631,10 +2644,16 @@ HOSE_IN_VIA = {
     # log it rose to her in one long taut stretch): out of the doorway onto the boards just inside it, right of the
     # fallen bell's crown, so at the door it rises from the floor behind her legs and at the log it lies along the
     # boards and comes up under her
-    'bridge': [{'at': [95, 500], 'when': [AFLOAT]}],
+    # polish round 10 (arriving, it still dropped from her hip to the threshold in one ruled diagonal with a hard
+    # corner there): just inside the door, right of the fallen bell's crown (never over the bell), then on along the
+    # back of the boards to under her, and up to her belly
+    'bridge': [{'at': p, 'when': [AFLOAT]} for p in ([105, 505], [130, 545])],
 }
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float', 'dip_float')
+# polish round 10 (the teacup tap: from the floor under her the line still rose some 300 px near-vertical in front of
+# the iron door): more slack in the dining saloon, so the long rise leans well into its floor run (riseShift)
+HOSE_SLACK = {'dining': 0.14}
 HOSE_SAG = dict.fromkeys(('purser', 'engine', 'boiler', 'cabin14', 'dining', 'galley', 'music', 'bridge', 'hold'), 120)
 
 
@@ -2652,7 +2671,7 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         'sag': 6 if id in HOSE_VIA else HOSE_SAG.get(id, 60),
                                         'color': list(HOSE), 'width': 3,
                                         # polish round 8: a long run over the floor lies slack, never ruled straight
-                                        'slack': 0.05,
+                                        'slack': HOSE_SLACK.get(id, 0.05),
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
                                             # round 13: up her back side-on (round 14: 26 behind, 14 rose hidden behind her);
                                             # facing us or away, down beside her, not out between her legs
