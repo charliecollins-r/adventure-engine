@@ -7,7 +7,7 @@ import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBu
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
-import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
+import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick, moveOnThing } from '../clickAction';
@@ -68,6 +68,7 @@ import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
+import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -438,7 +439,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the meters panel's and the items tray's drawn boxes (CSS px, in the stage), so a top caption keeps clear of them
   // (subtitleBand.topBandAt) and a line slid aside stops short of the tray
   const [meterRect, meterRef] = useBoxRef();
-  const [trayRect, trayRef] = useBoxRef();
+  const [trayRect, trayBoxRef] = useBoxRef();
+  const trayRef = useCallback((el: HTMLDivElement | null) => { trayEl.current = el; trayBoxRef(el); }, [trayBoxRef]);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -490,6 +492,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // ?dev (and ?framed) keep the framed layout with the title bar and panels, which the dev panel and the test suites use.
   const fullscreen = !dev.isDev && !new URLSearchParams(window.location.search).has('framed');
   const [stageScale, setStageScale] = useState(1);
+  // the window's size in full screen: the item tray goes in the bars around the picture when they have room (itemTray.ts)
+  const [fsWin, setFsWin] = useState(() => ({ w: typeof window !== 'undefined' ? window.innerWidth : 960, h: typeof window !== 'undefined' ? window.innerHeight : 540 }));
   // setting.pixel_art: hard, square pixels everywhere in the game while it is on screen
   useEffect(() => {
     if (!adventure.setting.pixel_art) return;
@@ -595,6 +599,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // The strip starts pinned open. Once it holds more than five items (a second column would grow over the room), it
   // folds itself to its tab while the mouse is away, unless the player pinned it open himself (tab click or I).
   const playerPinned = useRef(false);
+  /** The room (coverKey) where the pinned tray folded itself because it covered a thing there (itemTray.ts). */
+  const [coverFolded, setCoverFolded] = useState<string | null>(null);
+  /** The closed tab's spot (px from the picture's top, and the edge), clear of the room's things; null: its usual spot. */
+  const [tabTop, setTabTop] = useState<{ top: number; side: 'left' | 'right' } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trayEl = useRef<HTMLDivElement | null>(null);
   const trayFoldRef = useRef(TRAY_FOLD_START);
   const overItems = useRef(false);
   const itemsCloseTimer = useRef(0);
@@ -663,6 +673,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const fit = () => {
       const w = Math.min(window.innerWidth, (window.innerHeight * 16) / 9);
       setStageScale(pa ? pixelStageScale(pa, w, window.devicePixelRatio || 1) : w / 960);
+      setFsWin((o) => (o.w === window.innerWidth && o.h === window.innerHeight ? o : { w: window.innerWidth, h: window.innerHeight }));
     };
     fit();
     window.addEventListener('resize', fit);
@@ -933,7 +944,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
-    const watch = watchCaption(performance.now(), lineKey.length);
+    const watch = watchCaption(performance.now(), lineKey.length, wordCount(lineKey));
     const t = window.setInterval(() => {
       const a = voiceRef.current;
       // these lines' own clip (playPendingSounds marks it), really sounding here, and still being said as the game
@@ -3747,6 +3758,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           suggested={coopOn ? marked('choose') : undefined}
           leave={dialogue.leave}
           escape={dialogue.escape}
+          asked={dialogue.asked}
         />
       )}
 
@@ -4242,7 +4254,54 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // fifth of the picture and the radio line at the Marguerite's bow (polish round 8). There it stays folded to its
   // tab unless the player opens it (hover, a tap on the tab, I); a column the player pinned stays theirs.
   const shortStage = fullscreen && stageScale < 0.85;
-  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current));
+  // Where the tray goes (itemTray.ts): in the bar under or beside the picture when the window leaves room for every
+  // item there (always open: it covers nothing), else in the picture's right edge, where it folds to its tab while it
+  // would cover something the player can click, and the tab moves down the edge to a spot clear of the room's things
+  // (a playtester, Dec 27 2026: at 1016x900 Follow the Water's right-hand ways out lay under the items)
+  const trayFit: TrayPlace = fullscreen ? trayPlacement(fsWin, { w: 960 * stageScale, h: 540 * stageScale }, inventory.length, hudPx) : { place: 'inside' };
+  const trayInside = trayFit.place === 'inside';
+  const coverKey = `${engine.currentViewId}|${engine.getVisibleObjects().map((o) => o.id).join(',')}|${inventoryKey}|${stageScale}|${fsWin.w}x${fsWin.h}`;
+  const coverFold = trayInside && coverFolded === coverKey;
+  const itemsOpen = !trayInside || itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current) && !coverFold);
+  // the room's hotspots settle after this render (a room's fade, an outgoing layer, a sprite that walks in): measure
+  // again a moment later, so the fold and the tab never go by the room before
+  const [, setTrayTick] = useState(0);
+  useEffect(() => {
+    if (!fullscreen || !trayInside) return;
+    const t = [500, 1400].map((ms) => window.setTimeout(() => setTrayTick((n) => n + 1), ms));
+    return () => t.forEach((x) => window.clearTimeout(x));
+  }, [coverKey, fullscreen, trayInside]);
+  useLayoutEffect(() => {
+    if (!fullscreen || !trayInside) return;
+    const stage = stageRef.current, tray = trayEl.current;
+    if (!stage || !tray) return;
+    const sr = stage.getBoundingClientRect();
+    const rel = (r: DOMRect): PxBox => ({ x0: r.left - sr.left, y0: r.top - sr.top, x1: r.right - sr.left, y1: r.bottom - sr.top });
+    // what a click in the room can reach: hotspots, sprites and hit pads that take clicks (never the hero)
+    const things: { box: PxBox; exit: boolean }[] = [];
+    for (const el of Array.from(stage.querySelectorAll<HTMLElement>('[data-object-id], [data-object-hit-pad]'))) {
+      if (tray.contains(el) || el.closest('[data-character]')) continue;
+      const id = el.getAttribute('data-object-id') ?? el.getAttribute('data-object-hit-pad') ?? '';
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || getComputedStyle(el).pointerEvents === 'none') continue;
+      things.push({ box: rel(r), exit: engine.isExit(id) });
+    }
+    if (itemsOpen && !itemsOpenRaw) {
+      // open because it is pinned: fold it while any of its buttons covers a thing
+      const btns = Array.from(tray.querySelectorAll('button')).map((b) => rel(b.getBoundingClientRect()));
+      if (coversAny(btns, things.map((t) => t.box))) setCoverFolded(coverKey);
+    } else if (!itemsOpen) {
+      const tab = tray.querySelector('[data-items-tab]');
+      if (!tab) return;
+      const tb = rel(tab.getBoundingClientRect());
+      const picH = 540 * stageScale, picW = sr.width, tabH = tb.y1 - tb.y0;
+      const top0 = prologueActive && !cinematic ? 0.22 * picH : Math.max(0.14 * picH, Math.ceil(50 + 26 * stageScale));
+      // the HUD that lives on the left edge: the tab keeps off it there
+      const leftHud = Array.from(stage.querySelectorAll('[data-meters], [data-prominent-actions], [data-back-button]')).map((el) => rel(el.getBoundingClientRect()));
+      const spot = tabSide(tabCandidates(top0, 0.86 * picH, tabH), tb.x1 - tb.x0, tabH, picW, 6, things, leftHud);
+      setTabTop((was) => (was && was.top === spot.top && was.side === spot.side ? was : spot));
+    }
+  });
   // the band moves to the top while a play_pose figure stands under it (by default), and with
   // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
   const avoid = adventure.setting.subtitle_avoid;
@@ -4432,7 +4491,26 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
-        <div style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage}>
+        {/* the tray in the bar under (or beside) the picture, when the window has room for it there (itemTray.ts) */}
+        {!trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
+          <div data-items-tray data-items-open data-items-place={trayFit.place} data-hud-dim style={trayFit.place === 'below'
+            ? { position: 'absolute', left: 8, right: 8, top: `calc(50% + ${Math.round(270 * stageScale) + 8}px)`, zIndex: 70, pointerEvents: 'none', display: 'flex', justifyContent: 'center' }
+            : { position: 'absolute', left: `calc(50% + ${Math.round(480 * stageScale) + 8}px)`, top: `calc(50% - ${Math.round(270 * stageScale) - 8}px)`, height: Math.round(540 * stageScale) - 16, width: trayFit.place === 'right' ? trayFit.width + 12 : undefined, zIndex: 70, pointerEvents: 'none' }}>
+            <InventoryPanel
+              items={inventory}
+              selectedItem={selectedItem}
+              adventureId={adventure.metadata.id}
+              onItemSelect={onItemSelectUI}
+              onItemExamine={onItemExamineUI}
+              showCombineTip={!combinedOnce && itemTip !== 'done'}
+              vertical
+              outside={trayFit.place === 'below' ? 'row' : 'column'}
+              iconPx={trayFit.iconPx}
+              labelPx={hudPx}
+            />
+          </div>
+        )}
+        <div ref={stageRef} style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage}>
           <div data-viewport style={adventure.setting.pixel_art
             // pixel art: CSS zoom lays the picture out at its final size, so the browser draws every game pixel hard;
             // a transform scale is drawn small and then stretched (smoothly) by the GPU on many machines
@@ -4542,10 +4620,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               Not while a conversation is open, as the meters aren't: no choice takes an item, and on a phone the column lay over
               the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
               before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
-          {inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
-            <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim={itemsSeen || undefined} style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+          {trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
+            <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-items-covered={coverFold || undefined} data-hud-dim={itemsSeen || undefined} style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null),
+              // the tab (and the column a hover opens from it) moved down the edge, clear of the room's things
+              ...(tabTop !== null && (!itemsOpen || itemsOpenRaw) ? { top: tabTop.top, ...(tabTop.side === 'left' ? { right: 'auto', left: 6, alignItems: 'flex-start' } : null) } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={{ ...styles.fsItemsTab, ...(itemsSeen ? null : styles.fsItemsTabNew), ...(itemTabPulse ? { animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : null) }} onMouseEnter={openItems} onClick={() => { setItemsSeen(true); playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={{ ...styles.fsItemsTab, ...(itemsSeen ? null : styles.fsItemsTabNew), ...(itemTabPulse ? { animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : null) }} onMouseEnter={openItems} onClick={() => { setItemsSeen(true); if (coverFold) { openItems(); return; } playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(adventure.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />

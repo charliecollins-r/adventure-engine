@@ -17,6 +17,10 @@ interface InventoryPanelProps {
   iconPx?: number;
   /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
   labelPx?: number;
+  /** With `vertical` (the full-screen strip's buttons): lay them out in a row that wraps, centred, its names flying out
+   *  above (the tray in the bar under the picture, itemTray.ts); `"column"`: a column in the bar right of the picture,
+   *  wrapping to the right, away from the picture. */
+  outside?: 'row' | 'column';
 }
 
 function itemStyle(selected: boolean, hovered: boolean, combineTarget = false): CSSProperties {
@@ -51,6 +55,7 @@ export function InventoryPanel({
   vertical,
   labelPx = 12,
   iconPx,
+  outside,
 }: InventoryPanelProps) {
   // full-screen strip: icons grow with the picture (about 4x the label size, 48 px at a 12 px label); the strip folds away
   const stripIcon = iconPx ?? Math.max(44, Math.round(labelPx * 4));
@@ -71,6 +76,8 @@ export function InventoryPanel({
         ...(vertical ? { flexDirection: 'column' as const, flexWrap: 'wrap-reverse' as const, alignContent: 'flex-end', alignItems: 'stretch', padding: '6px', gap: '4px', maxHeight: '100%',
           // the strip's box can be wider than its columns of items: only the items themselves take clicks, the room behind stays clickable
           pointerEvents: 'none' as const } : {}),
+        ...(vertical && outside === 'row' ? { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', alignContent: 'flex-start', alignItems: 'stretch', maxHeight: 'none' } : {}),
+        ...(vertical && outside === 'column' ? { flexWrap: 'wrap' as const, alignContent: 'flex-start', maxHeight: 'none', height: '100%' } : {}),
       }}
     >
       {/* the strip sits over the picture's right edge: partly see-through until the mouse is on it, so people standing there show through */}
@@ -138,7 +145,7 @@ export function InventoryPanel({
                 "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
             {/* the selected item has no flyout: its "Using X" is already at the top centre (one label, never two) */}
             {vertical && hovered === item.id && selectedItem !== item.id && (
-              <span data-item-label style={{ ...styles.flyout, fontSize: `${Math.round(labelPx * 1.3)}px` }}>
+              <span data-item-label style={{ ...styles.flyout, ...(outside === 'row' ? styles.flyoutUp : null), fontSize: `${Math.round(labelPx * 1.3)}px` }}>
                 {combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
               </span>
             )}
@@ -166,6 +173,8 @@ const styles: Record<string, CSSProperties> = {
     background: 'rgba(10, 9, 7, 0.9)', border: '1px solid rgba(120, 100, 60, 0.5)', borderRadius: '4px', padding: '4px 10px',
     fontSize: '13px', fontFamily: '"Georgia", serif', color: '#e0c060',
   },
+  // the tray under the picture: the name flies out above the button (a column right of the picture keeps the left)
+  flyoutUp: { right: 'auto', left: '50%', top: 'auto', bottom: 'calc(100% + 6px)', transform: 'translateX(-50%)' },
   stripName: {
     display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis',
     width: '100%', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, wordBreak: 'break-word',

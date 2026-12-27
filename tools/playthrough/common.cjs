@@ -140,4 +140,46 @@ function overlaps(page) {
   });
 }
 
-module.exports = { ROOT, parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps };
+/** The item tray over the room's clickable things (a playtester, Dec 27 2026: at 1016x900 Follow the Water's right-hand
+ *  ways out lay under the items, so a click on the way out picked up the bananas). Returns `{ errors, notes }`: an
+ *  error for an open tray's button (not one the mouse is over: a peek opened from the tab covers on purpose) over
+ *  any hotspot, sprite or hit pad that takes clicks, or the closed tab blocking a way out (across more than half its
+ *  width: itemTray.ts blocksExit); a note for the tab over any other thing or the edge of a wide way out (it moves to
+ *  the first clear spot on the edge, client/src/itemTray.ts, and some rooms have none). */
+function itemsCover(page) {
+  return page.evaluate(() => {
+    const e = window.__engine;
+    const tray = document.querySelector('[data-items-tray]');
+    const errors = [], notes = [];
+    if (!tray || !e) return { errors, notes };
+    const seen = (el) => { for (let x = el; x && x !== document.body; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false; } return true; };
+    if (!seen(tray)) return { errors, notes };
+    const things = [];
+    for (const el of document.querySelectorAll('[data-game-view] [data-object-id], [data-game-view] [data-object-hit-pad]')) {
+      if (tray.contains(el) || el.closest('[data-character]')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || getComputedStyle(el).pointerEvents === 'none' || !seen(el)) continue;
+      const id = el.getAttribute('data-object-id') || el.getAttribute('data-object-hit-pad');
+      things.push({ id, r, exit: !!e.isExit(id) });
+    }
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+    const peek = tray.matches(':hover');
+    const open = tray.hasAttribute('data-items-open');
+    for (const b of tray.querySelectorAll('button')) {
+      const r = b.getBoundingClientRect();
+      if (r.width < 2) continue;
+      const name = b.getAttribute('data-item-id') || (b.hasAttribute('data-items-tab') ? 'items tab' : 'items button');
+      for (const t of things) {
+        if (!over(r, t.r)) continue;
+        const line = `${name} over \`${t.id}\`${t.exit ? ' (a way out)' : ''}`;
+        const blocks = Math.min(r.right, t.r.right) - Math.max(r.left, t.r.left) > 0.5 * t.r.width;
+        if (open && !peek) errors.push(line);
+        else if (!open && t.exit && blocks) errors.push(line);
+        else if (!open) notes.push(line);
+      }
+    }
+    return { errors, notes };
+  });
+}
+
+module.exports = { ROOT, parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps, itemsCover };

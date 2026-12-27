@@ -111,6 +111,7 @@ describe('at_voice then after_voice', () => {
     vi.advanceTimersByTime(2100);
     expect(f(e, 'clink')).toBe(true);
     expect(f(e, 'after')).toBe(false);
+    vi.setSystemTime(Date.now() + 15000);                 // the clip plays on, long enough to read its line
     e.voiceEnded(CLIP);
     expect(f(e, 'after')).toBe(true);
   });

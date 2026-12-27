@@ -6,7 +6,7 @@
  */
 import type { EngineSnapshot } from '../engine/AdventureEngine';
 
-const LEFT_OUT = new Set(['characterPos', 'posHistory', 'clock', 'patrolStarted', 'patrolShift', 'journal', 'journalPinned', 'journalSeq', 'hintsNudged', 'noise']);
+const LEFT_OUT = new Set(['characterPos', 'posHistory', 'clock', 'patrolStarted', 'patrolShift', 'journal', 'journalPinned', 'journalSeq', 'hintsNudged', 'noise', 'dialogueAsked']);
 
 /** JSON with object keys sorted, so the same state always gives the same text. */
 export function stableStringify(v: unknown): string {

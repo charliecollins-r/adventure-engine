@@ -24,6 +24,7 @@ import { roomFadeSeconds } from '../quickExit';
 import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
+import { heroWins } from '../heroClick';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
@@ -384,13 +385,29 @@ export function GameView({
     el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
     el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
   };
+  /** The room's thing under a screen point if the hero weren't drawn there: the first element under it that takes
+   *  clicks and isn't part of him, if it is a thing of this view (a hotspot, a sprite, a hit pad). */
+  const thingBehindHero = (x: number, y: number): string | null => {
+    const view = viewRef.current;
+    if (!view || typeof document.elementsFromPoint !== 'function') return null;
+    for (const n of document.elementsFromPoint(x, y)) {
+      if (!view.contains(n)) return null;   // past the room (the HUD, the page): nothing behind him
+      if ((n as HTMLElement).closest('[data-character]')) continue;
+      const t = (n as HTMLElement).closest('[data-object-id], [data-object-hit-pad]');
+      if (!t || !view.contains(t)) return null;   // the floor or the painting: nothing behind him
+      return t.getAttribute('data-object-id') ?? t.getAttribute('data-object-hit-pad');
+    }
+    return null;
+  };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
     const r = e.currentTarget.getBoundingClientRect();
     if (r.width && r.height) hoverAt.current = { x: ((e.clientX - r.left) / r.width) * 960, y: ((e.clientY - r.top) / r.height) * 540 };
     placeHoverLabel();
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
-    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? null;
+    // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
+    const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
+    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
     setHoveredObject((was) => (was === id ? was : id));
   };
   const hoverText = hoverName(engine, hoveredObject);
@@ -474,7 +491,12 @@ export function GameView({
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
   // a finger's tap on the hero where he stands in a way out's touch pad (he arrives on the doorway) is a tap on the way
   // out: he is never what a player taps on a doorway for (touchExits.ts). A mouse click on him is his own, as ever.
-  const heroClick = (id: string) => {
+  const heroClick = (id: string, e?: React.MouseEvent) => {
+    // A click on him where a thing of the room is behind him goes to that thing (a playtester, Dec 27 2026: at the
+    // Falls Nell stood in front of the fruit, and every click on it was a click on her): he is what the player
+    // clicks only where nothing else is under the cursor, or with an item he answers himself (heroWins, heroClick.ts)
+    const behind = e ? thingBehindHero(e.clientX, e.clientY) : null;
+    if (behind && !heroWins(engine.getAdventure(), id, selectedItem ?? null)) { onObjectClick(behind); return; }
     const at = tapRef.current;
     const pad = TOUCH_SCREEN && lastPointerWasTouch() && at
       ? touchExits.find(({ box }) => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h) : undefined;

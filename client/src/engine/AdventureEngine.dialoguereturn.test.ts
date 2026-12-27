@@ -85,4 +85,22 @@ describe('returning conversations', () => {
     e.selectDialogueChoice(d.escape!);
     expect(e.hasDialogueReturn()).toBe(false);
   });
+  it('marks the choices already asked, kept in a snapshot, never the way out, and not with dialogue_mark_asked false', () => {
+    const e = make();
+    e.interact('teo', 'talk');
+    expect(e.getDialogue()?.asked).toBeUndefined();   // nothing asked yet
+    e.selectDialogueChoice(0);
+    expect(e.reopenDialogue()).toBe(true);
+    expect(e.getDialogue()?.asked).toEqual([true, false, false, false]);
+    const snap = e.snapshot();
+    const fresh = make();
+    fresh.restore(snap);
+    fresh.interact('teo', 'talk');
+    expect(fresh.getDialogue()?.asked?.[0]).toBe(true);
+    const off = make(talk(), { dialogue_mark_asked: false });
+    off.interact('teo', 'talk');
+    off.selectDialogueChoice(0);
+    off.reopenDialogue();
+    expect(off.getDialogue()?.asked).toBeUndefined();
+  });
 });

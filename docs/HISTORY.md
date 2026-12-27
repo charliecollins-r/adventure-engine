@@ -25,7 +25,14 @@ The second first-room panel scored the keeper's room 9.10, every reviewer ready 
 
 Not changed: the item tip still comes once the four wake lines have been said.
 
----
+## Dec 27 2026: four fixes from the first playtest outside the family (shared player)
+
+A playtester outside the family played Follow the Water and reported four things that got in the way. All four were in the shared player, so the fixes help every game:
+
+- **The item bar covered exits.** In a 1016x900 window, the item column pinned to the picture's right edge lay over the right-hand way out at the Crash, the Strangler Fig and the Chicle Grove. Clicking the exit picked up the bananas instead. Now, when the window is not 16:9 and has room for every item, the tray goes in the black bar below the picture (or beside it on an ultrawide screen), always open and covering nothing. Otherwise, inside the picture, it folds to its tab in any room where a button would cover a hotspot, sprite or hit pad. The tab moves down the edge to a clear spot, or to the left edge when a way out fills the right one, as in Wren's rooms and Halfmoon's stair (`client/src/itemTray.ts`). New check: `tools/playthrough/items-cover.cjs` opens every room of every shipped game at 1016x900, 1280x720, 1366x768, 1920x1080, 844x390 and 900x1000, with 3 and with 9 items. play.cjs and tour.cjs now also fail any shot where the tray covers something (`itemsCover()` in common.cjs).
+- **Nell blocked clicks.** A hero you can click (placement `object_id`) took every click on her body, so the fruit at the Falls could not be clicked while she stood in front of it. Now a click on the hero goes to whatever is behind her, and the hover name shows that thing. She keeps the click only with an item in hand that her own object answers (`client/src/heroClick.ts`, `thingBehindHero` in GameView).
+- **Asked questions weren't marked.** Don Tito's nine questions looked the same before and after being asked. A returning conversation now shows each choice already picked dimmed, with a ✓. This is presentation only. It is saved in snapshots, but no condition reads it, co-op's state check leaves it out, and the soft-lock search never sees it. `setting.dialogue_mark_asked: false` turns it off.
+- **Short lines were easy to miss.** A voiced caption left 0.5 s after its clip ended, with a floor of 30 ms a character. The next `sequence` beat or timed line then took the screen as soon as the clip ended. Now a line, and its turn in the engine, lasts at least its reading time from when its clip was heard starting: 2.8 words a second plus 0.6 s, never under 1.8 s (`lineFloorSeconds`, `voicedFloorMs`). A skip or a new action still cuts it, and a co-op guest still follows the host.
 
 ## Dec 27 2026: Follow the Water: the snake-time floor ends at the heap's middle
 

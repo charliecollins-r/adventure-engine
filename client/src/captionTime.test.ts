@@ -26,8 +26,18 @@ describe('captionTime', () => {
   it('a voiced line stays until its voice ends, then a short tail', () => {
     // 80 characters read slowly: the old timer (5.6 s) dropped the words 3 s before the voice ended
     expect(leavesAt(80, 100, 8600)).toBe(8600 + VOICE_TAIL_MS);
-    // a quick read of a long line: gone a beat after the voice, well before its 14 s reading time
-    expect(leavesAt(200, 0, 9000)).toBe(9000 + VOICE_TAIL_MS);
+    // a quick read of a long line: not gone a beat after the voice, but once its words could be read (about 33 words
+    // at 2.8 a second plus a beat: 12.4 s), still before its 14 s unvoiced reading time
+    expect(leavesAt(200, 0, 9000)).toBe(12400);
+  });
+
+  it('a quick voice never takes its words away before they can be read (a playtester, Dec 27 2026)', () => {
+    // 20 words said in 4 s: the old floor (30 ms a character) let them go at 4.5 s; now 20 / 2.8 + 0.6 = 7.74 s
+    const w = watchCaption(0, 150, 20);
+    let at = 0;
+    for (let t = 0; t <= 20000; t += 100) if (captionDue(w, t, t < 4000)) { at = t; break; }
+    expect(at).toBe(7800);
+    expect(voicedFloorMs(150, 20)).toBeCloseTo(7742.9, 0);
   });
 
   it('a clip that starts late (still loading) is waited for once it sounds', () => {
@@ -40,9 +50,10 @@ describe('captionTime', () => {
 
   it('a clip cut off as it began still leaves time to see the words', () => {
     expect(voicedFloorMs(3)).toBe(VOICED_MIN_MS);
-    expect(voicedFloorMs(150)).toBe(4500);
-    expect(voicedFloorMs(400)).toBe(12000);
-    expect(leavesAt(150, 0, 200)).toBe(4500);
+    expect(voicedFloorMs(150, 25)).toBeCloseTo(9528.6, 0);        // 25 words at 2.8 a second, plus a beat
+    expect(voicedFloorMs(150, 10)).toBe(4500);                     // few long words: 30 ms a character
+    expect(voicedFloorMs(30, 40)).toBe(captionReadingMs(30));      // never past the unvoiced reading time
+    expect(leavesAt(150, 0, 200)).toBe(9600);
   });
 
   it('a clip that never reports its end lets go after a minute', () => {
