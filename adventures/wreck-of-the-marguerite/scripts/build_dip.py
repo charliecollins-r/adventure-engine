@@ -11,7 +11,8 @@ down 1.4 pixels per column (rounded to whole pixels), so the forearm runs down a
 helmet, body and legs are untouched, so the float sheet's hose anchors, hitbox and shadow hold as they are.
 
 Reads:  sprites/ida_float.png (+ .json)
-Writes: sprites/ida_dip_float.png (+ .json): the `dip_float` sprite set (build_adventure.py)
+Writes: sprites/ida_dip_float.png (+ .json): the `dip_float` sprite set (build_adventure.py); the sleeve runs on to a
+        cuff just short of the hand (polish round 9)
 Run after build_sprites.py and before build_talk.py, which draws its bubbles (make.py art does).
 """
 import json
@@ -26,7 +27,42 @@ SHOULDER_ROW = 26     # the arm's top row under the helmet's chin
 SLOPE = 1.4           # pixels down per column past the edge: about 55 degrees
 
 
+# polish round 9 (the glove ran from the elbow: the float frame's arm past the helmet is mostly pink glove, and
+# angled down it read as a bare forearm): before the arm is angled, the sleeve is run on in the suit's tan over the
+# glove's back part, the brass cuff moved down to just short of the hand, and only the last HAND columns stay glove
+HAND = 4
+TAN = [(0xc0, 0xaf, 0x8f), (0x9e, 0x8f, 0x72), (0x6c, 0x60, 0x4a)]    # the sleeve's light, mid and shade
+
+
+def sleeve_on(cell):
+    c = cell.copy()
+    r, g, b, a = (c[..., i].astype(int) for i in range(4))
+    pink = (a > 0) & (r > 110) & (r > g + 22) & (r > b + 10)
+    pink[:, :HELMET_EDGE + 4] = False
+    xs = np.nonzero(pink.any(0))[0]
+    if not len(xs):
+        return c
+    last = xs.max()
+    cuff_cols = [x for x in (HELMET_EDGE + 4, HELMET_EDGE + 5)]
+    cuff = c[:, cuff_cols].copy()
+    for y, x in zip(*np.nonzero(pink)):
+        if x <= last - HAND:
+            lum = (r[y, x] + g[y, x] + b[y, x]) / 3
+            c[y, x, :3] = TAN[0] if lum > 170 else TAN[1] if lum > 120 else TAN[2]
+    for x in cuff_cols:                       # the old cuff becomes sleeve
+        col = c[:, x]
+        on = col[:, 3] > 0
+        bright = col[:, :3].astype(int).mean(1)
+        for y in np.nonzero(on & (bright > 90))[0]:
+            col[y, :3] = TAN[0] if bright[y] > 170 else TAN[1]
+    for i, x in enumerate((last - HAND - 1, last - HAND)):
+        m = cuff[:, i, 3] > 0
+        c[m, x] = cuff[m, i]
+    return c
+
+
 def dip(cell):
+    cell = sleeve_on(cell)
     out = cell.copy()
     h, w = cell.shape[:2]
     out[SHOULDER_ROW:, HELMET_EDGE + 1:] = 0

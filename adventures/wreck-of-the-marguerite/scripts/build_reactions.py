@@ -184,16 +184,27 @@ raise_[RAISE_Y0:RAISE_Y0 + _rch, RAISE_X0:RAISE_X0 + _rcw][_m] = _cr[_m]
 _fist = wide(P)[RAISE_Y0 + _rch - 1:RAISE_Y0 + _rch + 4, SIDE + 3:SIDE + 11]
 _m = _fist[..., 3] > 0
 raise_[RAISE_Y0 + _rch - 1:RAISE_Y0 + _rch + 4, SIDE + 3:SIDE + 11][_m] = _fist[_m]
+# polish round 9 (he popped from his kneel to full height in one frame, and dropped back the same way): a half-rise
+# between them, from his standing frame in whole pixels: the coat and everything above it lowered half the rise
+# (HALF rows), the legs under it squeezed into the rows left by keeping every other row from the hem down, so the
+# knees read bent, and the firing box laid back in front
+HEM, HALF = 70, 11
+half = np.zeros_like(down)
+half[HALF:HEM + HALF] = down[:HEM]
+_legs = down[HEM:][::2]                       # 11 of the 22 leg rows: shins shorter, the boots kept at the bottom
+_legs = np.concatenate([_legs[:-1], down[-1:]])
+half[_h - len(_legs):] = np.where(_legs[..., 3:4] > 0, _legs, half[_h - len(_legs):])
 sully = [wide(sully[0]), wide(sully[1]), wide(lay_crate(P)), wide(lay_crate(down)), knock, wide(over), wide(lay_crate(hold)),
-         raise_]
+         raise_, wide(lay_crate(half))]
 # frames: 0 kneeling, 1 turned to her, 2 pointing up the line, 3 standing, 4 arm out at her, 5 arm over to the
-# charge, 6 holding the charge, 7 the charge raised to the line. At REACT_FPS 4, from 0.5 s into the line (the shove
+# charge, 6 holding the charge, 7 the charge raised to the line, 8 halfway up off his knee. At REACT_FPS 4, from 0.5 s into the line (the shove
 # pose's second step):
 # polish round 8 (he stood before her glove got there, so it landed on his chest and no knock showed): he stays
 # kneeling at the charge while her glove goes out past his shoulder to the wire, then swats it away standing (frame 4)
-SULLY_KNOCK = [0] * 6 + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] * 2   # "knocks my glove" 2.1 s, "jabs a finger
+# polish round 9: through the half-rise (frame 8) both ways, a frame each, the knock still landing at 2.1 s
+SULLY_KNOCK = [0] * 5 + [8] + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] + [8]   # "knocks my glove" 2.1 s, "jabs a finger
 #                                                     at the charge" ~5.4 s, "then at me" ~7.5 s (ida_14e63cff)
-SULLY_HAND_UP = [0] * 7 + [3] * 4 + [5] * 6 + [3] * 2 + [4] * 5 + [3] * 2   # "comes up off the charge" 2.2 s,
+SULLY_HAND_UP = [0] * 6 + [8] + [3] * 4 + [5] * 6 + [3] * 2 + [4] * 5 + [3] + [8]   # "comes up off the charge" 2.2 s,
 #                                                     "at it" ~3.5 s, "then at me" ~5.3 s (ida_79358f95)
 save('sully_stern', sully, [0], 0, {
     'turn': [1] * 10,                       # a Talk, an item: his faceplate turned her way for a few seconds, then back
@@ -201,7 +212,7 @@ save('sully_stern', sully, [0], 0, {
     'knock': SULLY_KNOCK,                   # the warning: her glove knocked away, the charge, then her
     # the climax: he stands, reaches up to the charge, holds it (from 1.5 s), raises it to the line (from 2.75 s); the
     # generator swaps him to pointing as the charge goes up the line at 4.0 s (polish round 3)
-    'lift': [3] * 2 + [5] * 4 + [6] * 5 + [7] * 5,
+    'lift': [8] + [3] + [5] * 4 + [6] * 5 + [7] * 5,
 }, anchor_from='sully_charge')
 
 # ── Sully after the climax: pointing up the line, a re-point and a firmer jab ───────────────────────────────────

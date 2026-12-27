@@ -298,7 +298,10 @@ def hero_set(name, **kw):
 # polish round 6 (the -6 lifted it into a handle over her back, and a far point past her boots made it double back in
 # big U's wherever the hose's next point lay ahead): never above the clip, and the engine keeps only the points short
 # of the line's next fixed point (tetherPath.ts trailPoints `toward`), one short point when that is ahead of her
-PRONE_TRAIL = [[32, 4], [130, 66]]    # the far point at her boots' height: along her back, not over it
+# polish round 9 (at rest in the music salon the line ran from her back over her stocking foot, out past its sole):
+# the far point under her hip, inside her silhouette, so the line goes behind her back and drops from under her
+# thigh, never across her legs
+PRONE_TRAIL = [[32, 4], [62, 64]]
 character = {
     'name': 'Ida',
     'sprite_sets': {
@@ -1283,6 +1286,11 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
 # up off the charge as it arrives; afloat the reaction plays alone
 SULLY_SHOULDER = (617, 475)          # his near shoulder, kneeling at the charge (sully_stern frame 0, (15, 45))
 SULLY_SPOT = grab_at(SULLY_SHOULDER, 'grab_high')
+# polish round 9 ("I reach for the firing wire" landed her glove on his shoulder and held it there): at the charge her
+# glove goes over his shoulder, above the back of his helmet, toward the wire on the crate beyond him, from a step
+# nearer and a little further back
+WIRE_REACH = (620, 440)
+WIRE_SPOT = grab_at(WIRE_REACH, 'grab_high')
 def sully_shove(reaction, after, then=None):
     """Her glove reaching for him or the wire while he comes up off the charge with his `reaction` frames."""
     return [IF([SHOWN('sully_charge')],
@@ -1302,7 +1310,7 @@ SULLY_SHOVE = sully_shove('shove', [{'sprite_set': 'idle', 'seconds': 0.3}])
 # past his shoulder, swats it at 2.0 s (build_reactions.py SULLY_KNOCK), and she is carried back a stride on her
 # recoil (`knocked`) before turning round once at 8 fps (`spin`), then faces him again
 SULLY_KNOCK = sully_shove('knock', [{'sprite_set': 'grab_high', 'seconds': 0.8}],
-                          then=[TRAVERSE([SULLY_SPOT, (SULLY_SPOT[0] - 26, SULLY_SPOT[1])], 0.3, 'knocked', facing='right',
+                          then=[TRAVERSE([WIRE_SPOT, (WIRE_SPOT[0] - 26, WIRE_SPOT[1])], 0.3, 'knocked', facing='right',
                                          then=[{'type': 'play_pose', 'facing': 'right', 'replay_speed': 1, 'steps': [
                                              {'sprite_set': 'spin', 'seconds': 0.6},
                                              {'sprite_set': 'idle', 'seconds': 0.3}]}])])
@@ -1391,7 +1399,7 @@ stern_objs = [
         I('hand', CHARGE_GRAB),
         U('knife', CHARGE_CUT),
         U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
-    ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(*SULLY_SPOT, 'right'), look_range=False),
+    ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(*WIRE_SPOT, 'right'), look_range=False),
     # Sully at the charge answers too (Dec 21 2026): a Talk or an item turns his faceplate her way, a Hand shoves her
     # off as the charge's warning does, never a death (the charge keeps the danger)
     obj('sully_charge', 'Sully Corbett', 'Sully Corbett, kneeling at the charge.', 0, 0, 1, 1, [
@@ -1499,7 +1507,7 @@ UP_SHAFT = [TRAVERSE([(485, 300), SHAFT_TOP], 2.0, then=[
         # polish round 6: up the left wall clear of the desk's face, then over to her spot above the sets
         TRAVERSE([WIRELESS_HOLE, WIRELESS_RISE, (WIRELESS_RISE[0], FLOAT_AT['wireless'][1]), FLOAT_AT['wireless'][:2]],
                  3.0, facing='right')])])]
-DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
+DOWN_SHAFT = [SF('hose_bridge', 'false'), TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
                        then=[IF([BOOTED], [VIEW('staircase', at=(485, 650), walk_in=False),
                                            TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
                                 [VIEW('staircase', at=FLOAT_AT['staircase'][:2], walk_in=False),
@@ -1934,7 +1942,7 @@ wireless_objs = [
     exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (70, 600, 270, 105),
              (380, 640, 'left'), DOWN_SHAFT, "The shaft I came up, down to the stair hall."),
     exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (815, 80, 120, 520), (878, 690, 'right'),
-             [VIEW('bridge', at=(330, 640))], "Forward, the bridge."),   # round 11: on open boards, clear of the wheel
+             [SF('hose_bridge'), VIEW('bridge', at=(330, 640))], "Forward, the bridge."),   # round 11: on open boards, clear of the wheel
 ]
 
 LOG_TAKEN = [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *KEEP_NOTE, *SFX('paper')]
@@ -1943,13 +1951,17 @@ LOG_TAKEN = [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True),
 # polish round 8 (her stocking feet lay over the wheel's lower rim while the telegraph stood in front of her: two
 # fixtures at one depth, drawn two ways): afloat 24 units right and 4 higher, her boots clear of the wheel's rim and
 # pedestal, so only the telegraph (view.foreground) crosses her, and her glove still on the book's near half
-LOG_SPOTS = ((550, 545, 'right'), (540, 538, 'right'))
+# polish round 9 (the telegraph's column, drawn in front of her, still cut her in two at the waist): afloat she comes
+# from the table's right, facing left, her glove on the book's middle and her body over the table's far end, wholly
+# right of the column (the float column ends at x 658 down there)
+LOG_SPOTS = ((650, 545, 'left'), (540, 538, 'right'))
 # the engine telegraph's dial and column in the bridge painting (960x720), drawn in front of her afloat: she floats at
 # mid-height between it and the windows (in boots she walks the boards in front of its foot)
 TELEGRAPH_SHAPE = [[452, 232], [473, 222], [494, 232], [512, 262], [506, 296], [490, 314], [491, 462], [456, 462],
                    [456, 314], [440, 296], [434, 262]]
 # the loose page in her glove on the grab's deed frame, one at each spot's hand (advkit.anchors: spot + hand offset)
-LOG_PAGE_AT = {k: (round(LOG_SPOTS[i][0] + GRAB_HAND[g][0]) + 3, round(LOG_SPOTS[i][1] + GRAB_HAND[g][1]) + 6)
+LOG_PAGE_AT = {k: (round(LOG_SPOTS[i][0] + (GRAB_HAND[g][0] + 3) * (-1 if LOG_SPOTS[i][2] == 'left' else 1)),
+                    round(LOG_SPOTS[i][1] + GRAB_HAND[g][1]) + 6)
                for k, i, g in (('float', 0, 'grab_float'), ('boot', 1, 'grab_high'))}
 LOG_LINE = SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never looked.")
 # ── the bridge: the telegraph, the log, the Master's door ───────────────────────────────────────────────────────
@@ -1971,7 +1983,8 @@ bridge_objs = [
         # telegraph's dial and column stand in front of her (TELEGRAPH_SHAPE, view.foreground), so she reaches from
         # behind it across to the table, and floats behind it as she says her line
         I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN + [LOG_LINE], held='log_page_held_boot')],
-                      [GRAB('grab_float', LOG_TAKEN + [LOG_LINE], held='log_page_held_float')])], [NF('log_taken')]),
+                      [GRAB('grab_float', LOG_TAKEN + [LOG_LINE], facing=LOG_SPOTS[0][2],
+                            held='log_page_held_float')])], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
     ], walk_to=(600, 620, 'up')),
     obj('master_door', "Master's door", "A door with a brass plate.", 780, 50, 130, 420, [
@@ -2546,7 +2559,9 @@ HOSE_VIA = {
 # comes down to the boards under her (tether `rest_floor`, this y, 960x720: about the middle of the room's clear floor)
 # and rises to the back of her helmet; HOSE_IN_VIA lays it from the opening down to that floor first.
 HOSE_REST_FLOOR = {'staircase': 664, 'ballroom': 650, 'cabin14': 630, 'dining': 612, 'galley': 650, 'music': 640,
-                   'purser': 650, 'wireless': 660, 'bridge': 620, 'hold': 640, 'engine': 668}
+                   'purser': 650, 'wireless': 660, 'bridge': 548, 'hold': 640, 'engine': 668}
+# polish round 9: the bridge's boards at 548, in front of the telegraph's and the table's feet and above the fallen
+# lantern (at 620 the run from the door crossed the lantern's top on its way to the hatch)
 HOSE_SEABED = {'promenade': 668}     # outside: the sand at the hull's foot (polish round 8)
 HOSE_IN_VIA = {
     'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
@@ -2565,11 +2580,23 @@ HOSE_IN_VIA = {
     # polish round 8 (up the shaft that point laid the line in a J at the lip and one taut diagonal across the
     # receiver's face): out over the hole's back rim at the bench's left leg, up the leg to the bench's end, up the
     # wall left of the receiver to above its corner, then over to her
-    'wireless': [{'at': p, 'when': [AFLOAT]} for p in ([212, 606], [200, 452], [234, 262])],
+    # polish round 9 (back from the bridge the hose still ran only up out of the hatch, as if she had never gone
+    # through the door): once she has been on the bridge (`hose_bridge`, cleared as she goes down the shaft) it lies
+    # out of the hatch's right lip along the front of the boards to the bridge door's foot, comes back along the back
+    # under the bench to its left leg, and climbs the wall there as on the way up (never through the water over the
+    # sets' faces)
+    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [858, 612], [700, 562],
+                                                                  [400, 562])]
+                + [{'at': p, 'when': [AFLOAT]} for p in ([212, 606], [200, 452], [234, 262])],
     # polish round 7 (afloat arriving, the hose arced from her back down across the ledger's open pages): from the
     # arch's foot behind the waste basket, along the boards in front of the desk's leg and the inkwell, and up past
     # the desk's right-hand pedestal, clear of the book
     'purser': [{'at': p, 'when': [AFLOAT]} for p in ([180, 622], [345, 632], [446, 602])],
+    # polish round 9 (afloat at the door the line fell from her belt to the door's foot in one diagonal, and at the
+    # log it rose to her in one long taut stretch): out of the doorway onto the boards just inside it, right of the
+    # fallen bell's crown, so at the door it rises from the floor behind her legs and at the log it lies along the
+    # boards and comes up under her
+    'bridge': [{'at': [95, 500], 'when': [AFLOAT]}],
 }
 # the prone sets inside: no shadow (the water column takes in the painted wall, so it hung on the wall)
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float', 'dip_float')

@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's polish round 9 fixes
+
+The Polish Lead's round 9 on the Marguerite found the hose and the boxes still wrong in places, and two shared layout faults on a phone. Every fix is in code (no paid generation, $0), filmed through real clicks:
+
+- **Shared: a top line's words sit level with its portrait's top** (`AdventurePlayer.tsx`, the `data-line-portrait` row: `alignItems` `flex-start` for a top line, `flex-end` at the foot). The row always aligned to the face's foot, so a top line was drawn a portrait's height lower than `subtitleBand.portraitBandBoxes()` placed it: on a phone Teo's radio line hung over Ida's helmet at the bow, and on the launch his first line covered the Corbetts' launch on the horizon, though the edge test had seen both clear. The words now hug the picture's edge at either end, as the test assumes.
+- **Shared: a crisp keypad reference never spills out of its box** (`KeypadWidget.tsx`): its box takes the picture's own size when the crisp step's 8% slack makes it bigger (the Morse card touched the Clear button on a phone), and the "Tap to read" badge sits beside the card, never on it (it covered the J and S rows). Painted games (Tilly) don't take this path.
+- **Shared: a long steep rise from a resting hose leans** (`engine/tetherPath.ts` `riseShift()`, used by `TetherLine.tsx`): where the line rises 160 or more from its floor corner to a point steeper than wide, the corner moves toward the source by twice the slack times the rise and a lean point is added, so it reads as a slack L instead of a ruled rod (the teacup crab's hose).
+- **The bridge**: the log is reached from its right, facing left, clear of the telegraph (`LOG_SPOTS`, the page held from the mirrored hand); the hose's floor at the bridge is 548 (on the boards, off the fallen lantern) and comes in low through the door afloat (`HOSE_IN_VIA`); back in the wireless room from the bridge (`hose_bridge`, set by the bridge door, cleared down the shaft) it runs from the hatch along the front of the floor to the bridge door and back under the bench to the wall.
+- **Afloat at rest the hose leaves under her hip** (`PRONE_TRAIL`'s far point inside her silhouette), never over her stocking feet (the music salon).
+- **The charge warning**: her glove goes out toward the charge and stops in open water short of Sully's helmet (`WIRE_REACH`, `WIRE_SPOT`), not on his shoulder; Sully rises through a half-rise frame and drops back through it (`sully_stern` frame 8, `build_reactions.py`: his standing frame's coat lowered 11 rows and his legs squeezed, whole pixels; in `knock`, `shove` and `lift`).
+- **The seahorse dip** (`build_dip.py`): the sleeve runs on in the suit's tan to a brass cuff just short of the hand; it read as a bare pink forearm.
+- **Phone tour stops** at the bow, the promenade and cabin 14 expect `clear_of` `hero` 0.1 as well as the items column.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check (the Marguerite, Follow the Water, Blackmarsh, Tilly), check-docs, the build clips, tsc, vitest, the tool tests, and `play.cjs --mouse` to a win for the four. Not run: the soft-lock proof (its four segments were already stale).
+
 ## Dec 27 2026: Recorded stone footsteps for Follow the Water and Wren
 
 The owner: "please rerecord a stone-stepping sound for like the cave scene and stuff or wherever else you used it. needs to be more real sounding." The stone steps were made in code (`tools/sfx.py` `footstep('stone')`: a synthetic thud, 0.30 s, most of its energy under 200 Hz) in Follow the Water (the ruin's plaza and stair, the cave mouth, the falls' ledge, the Old Steps) and Wren (the Warm House's flagstones).

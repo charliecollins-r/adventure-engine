@@ -316,6 +316,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -2071,6 +2076,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -2370,6 +2380,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -2751,6 +2766,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -3063,6 +3083,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3469,6 +3494,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -3869,6 +3899,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4281,7 +4316,8 @@
     "wait": 4000,
     "expect": {
       "clear_of": {
-        "items": 0
+        "items": 0,
+        "hero": 0.1
       }
     },
     "viewport": "844x390",
@@ -4372,7 +4408,8 @@
     "wait": 1500,
     "expect": {
       "clear_of": {
-        "items": 0
+        "items": 0,
+        "hero": 0.1
       }
     },
     "viewport": "844x390"
@@ -4553,7 +4590,8 @@
     "expect": {
       "sprite_set": "float",
       "clear_of": {
-        "items": 0
+        "items": 0,
+        "hero": 0.1
       }
     },
     "viewport": "844x390"
@@ -4629,6 +4667,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5038,6 +5081,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5457,6 +5505,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -5869,6 +5922,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6289,6 +6347,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -6705,6 +6768,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -7115,6 +7183,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -7521,6 +7594,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8202,7 +8280,7 @@
                                 "type": "play_animation",
                                 "object": "sully_charge",
                                 "frames": [
-                                  3,
+                                  8,
                                   3,
                                   5,
                                   5,
@@ -8356,7 +8434,7 @@
                             "type": "play_animation",
                             "object": "sully_charge",
                             "frames": [
-                              3,
+                              8,
                               3,
                               5,
                               5,
@@ -8544,6 +8622,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8959,6 +9042,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -9364,6 +9452,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -9751,6 +9844,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -10044,6 +10142,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10797,6 +10900,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -11093,6 +11201,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -11381,6 +11494,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -11633,6 +11751,11 @@
       {
         "type": "set_flag",
         "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
         "value": "true"
       },
       {
@@ -13786,6 +13909,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -14032,6 +14160,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -14291,6 +14424,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -14537,6 +14675,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -14794,6 +14937,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15057,6 +15205,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15324,6 +15477,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16089,6 +16247,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -16329,6 +16492,11 @@
       {
         "type": "set_flag",
         "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
         "value": "true"
       },
       {
@@ -16580,6 +16748,11 @@
       {
         "type": "set_flag",
         "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
         "value": "true"
       },
       {
@@ -16836,6 +17009,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -17046,7 +17224,7 @@
         "log_page_held_float"
       ],
       "hero_near": [
-        550,
+        650,
         545,
         30
       ]
@@ -17093,6 +17271,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17361,6 +17544,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17650,6 +17838,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -17934,6 +18127,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18235,6 +18433,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18560,6 +18763,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18889,6 +19097,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -19213,6 +19426,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19544,6 +19762,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19909,6 +20132,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20301,6 +20529,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20709,6 +20942,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -21113,6 +21351,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -21508,6 +21751,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -21865,6 +22113,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -22398,6 +22651,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -22859,6 +23117,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -23153,6 +23416,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -23399,6 +23667,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -23801,6 +24074,11 @@
         "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -24670,6 +24948,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -25035,6 +25318,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -25428,6 +25716,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -25738,6 +26031,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -26156,6 +26454,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "inside_said",
         "value": "true"
       },
@@ -26556,6 +26859,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -26969,6 +27277,11 @@
         "type": "set_flag",
         "flag": "hatch_greased",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hose_bridge",
+        "value": "false"
       },
       {
         "type": "set_flag",
