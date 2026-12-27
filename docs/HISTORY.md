@@ -7,6 +7,21 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Lit foreground masks without the frame-rate cost
+
+The round-6 fix that lights every `view.foreground` mask like its room (bafadf7) gave each mask its own full-size lighting canvas, so every frame drew each room light over the whole 960x540 canvas once per mask, and composited one more full-screen layer per mask. In headless Chromium (software rendering) Follow the Water's trail fell from about 40 fps to 18, the falls from 56 to 45 and the Marguerite's launch at dusk from 56 to 48.
+
+The look is kept, and the cost is gone:
+
+- **A mask's light canvas is the size of the mask.** `client/src/engine/foregroundLight.ts` (new, pure, `foregroundLight.test.ts`) gives the mask's whole-pixel box on the lighting canvas (`maskBox`), the clip-path in percent of that box (`boxClipPath`) and the room's lights that can land on it at their largest pulse (`lightingForBox`, radius × 1.08; a light that follows the hero always may). `AmbientCanvas` takes the `box`, places the canvas over it and draws in the room canvas's own pixels, so its pixels are the room canvas's there. With no light in reach there is no canvas (the trail's third fern, the launch by day).
+- **Every lighting canvas fills only each light's own square** within it and skips a light whose circle misses it this frame (past its radius the gradient is transparent, so the picture is the same). This is what makes the room's own canvas cheaper than before bafadf7.
+- **Flicker comes from the clock** (`flickerAt(t)`, the same rate as 0.1 a frame at 60 fps), not a frame count kept by each canvas, so the room's light and a mask's light flicker in step (they drifted a frame apart on Blackmarsh's chow-hall rail).
+
+Frames a second, headless Chromium at 1280x720, the median of three to six 5 s runs per room, old (before bafadf7) / bafadf7 / now: trail 40 / 18 / 57; falls 56 / 45 / 58; Blackmarsh's chow hall 45 / 45 / 53; the launch by day 53 / 57 / 58; the launch at dusk 56 / 48 / 58. Screenshots on a paused clock against bafadf7: the trail at most 2 levels off anywhere, the launch at dusk the same to the pixel, the falls and the launch by day different only in particles and gulls outside the masks; the chow-hall rail differs inside the mask by up to 20 levels where the two flickers used to drift, and its seam against the wall is no wider than before.
+
+Files: `client/src/engine/foregroundLight.ts`, `foregroundLight.test.ts` (new); `client/src/components/AmbientCanvas.tsx`, `GameView.tsx`; `TECHNICAL_DEEP_DIVE.md` (engine-drawn art); `docs/ADVENTURE_SCHEMA.md` (view.foreground).
+
+---
 ## Dec 27 2026: The Marguerite's first-room panel round 6: lit cut-outs, an open deck, down behind the hull
 
 Round 6 on the launch was red at 8.90 (Polish 8.6, Director 8.8, Player 8.9, Critic and Designer 9.0, Builder 9.1). Its fixes:
