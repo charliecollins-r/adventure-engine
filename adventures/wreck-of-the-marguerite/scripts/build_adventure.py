@@ -2275,7 +2275,7 @@ boiler_objs = [
              visible_when=[OFF_LEDGE]),
     # round 7: forward past the boilers' end, the stokehold (a scenic room, never on the way to the win)
     exit_obj('boiler_to_stokehold', 'Forward, to the stokehold', 'Forward past the boilers, to the stokehold.',
-             (900, 380, 60, 200), (860, 650, 'right'), [VIEW('stokehold', at=(380, 600))],
+             (900, 130, 60, 450), (860, 650, 'right'), [VIEW('stokehold', at=(380, 600))],
              "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers "
              "worked.", visible_when=[OFF_LEDGE]),
 ]

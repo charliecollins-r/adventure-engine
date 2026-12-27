@@ -7,6 +7,18 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+
+## Dec 27 2026: The other adventures' exits audited against their paintings
+
+The owner's exit audit, carried on in menu order after Follow the Water (The Harvest left out). Every way out of the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond and Wren was drawn on its painting (`preview-hotspots.mjs`). Most already cover their painted door, gate, stair or edge; three games had boxes short of what is painted (boxes only, in each generator: no walk spot, line or puzzle changed).
+
+- The Marguerite: the boiler room's way forward to the stokehold (900,380,60,200 → 900,130,60,450): the bulkhead doorway is painted from above the air pocket's silver ceiling down to the floor, and only its lower part answered.
+- The Millpond: its four edge paths were 46-48 units wide, a thin target on the frame's edge: the pond's way to the garden (0,632,46,88 → 0,632,64,88) and round the mill (914,598,46,122 → 896,590,64,130), the garden's way back (912,470,48,170 → 896,460,64,190), the race's way back (0,600,48,120 → 0,590,64,130).
+- Left as they are: Halfmoon's keeper's-room stair box covers its centre post and right-hand treads but not the left treads above the oil butt (a box that reached them would also cover the floor in front of the butt, where he walks to the tap; one box can't take that shape), Blackmarsh's chow hall door below the detector's box (the CO and Ruiz stand over it and answer as the way out), As Big's walnut boat (the box is the boat, not a way out of its own).
+
+Checks: `make.py check --strict` for both, the validator `--showcase --strict`, route-check, `play.cjs moon-in-the-millpond --mouse` to a win. Not run: the soft-lock proofs (paused; no puzzle change).
+
+---
 ## Dec 27 2026: the splash has no line under its title
 
 The owner asked to rethink the splash's subtitle and take it out ("can still maybe have the click anywhere to begin"). The typed line ("Point-and-click adventures by yourself or with your friends - plus some modern conveniences!") and its typing cursor are gone; the reveal is now the dissolve, the title's wipe, and "Click anywhere to begin" fading in 1.25 s in (`GO_START_MS` in `client/src/components/AdventureLoader.tsx`, a beat after the 1.0 s wipe), at once after a click, a key or under reduced motion. `tools/playthrough/menu.cjs` checks the new order (the prompt never before the title has settled, and fails if a line under the title comes back); CLAUDE.md, TECHNICAL_DEEP_DIVE.md and tools/README.md say the same.
