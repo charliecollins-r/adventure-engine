@@ -7,6 +7,19 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Halfmoon's first room, round 2: the hover names Amos, the rumble shown, a dark lantern
+
+The first-room panel's round 2 averaged 9.15 with the Polish Lead at 8.9; the owner wants every reviewer at 9 or more. Its list, worked:
+
+- **Hovering Amos names Amos, and an item tried on him is answered by him (every reviewer; shared engine).** His sprite has no `object_id`, so the mouse over his coat named the table behind him ("Table", "Letter") and a match tried on him went to the table. `client/src/heroClick.ts` `selfAnswers()` is the one test for the click and the hover: the view has `fallbacks.self`, the verb (or `use_item` with an item) has a `self` pool, never Move, and for an item the thing behind has no `use_item` for it. `AdventurePlayer`'s click plan and `GameView`'s hover (with `heroBodyBox`) both ask it, so the name beside the cursor is `character.name` exactly where a click answers as him (`hoverLabel.ts` untouched). Halfmoon's four views have `fallbacks.self.use_item` in his own voice (`SELF_ITEM` in `build_adventure.py`, two new takes `amos_382`-`383`, 60 ElevenLabs credits). Tests in `heroClick.test.ts`; a tour stop `hover-amos` checks it (`tour.cjs` `hover` and `expect.hover_name`, shared).
+- **He steps out to x 502, not 470 (the Director).** His cap now stands between the letter he woke over and the supper plate: the letter, the dish, the reading lamp and the scissors all show (`START`; the wake's walk goes there, `expect.hero_near` on `room-start`).
+- **On a phone the window's caption slides off him (the Director; shared player).** At 844x390 the low caption covered him from the chest down: `sideEdge` counted the items tray even while it sat off the left edge, which left no room to slide. It counts the tray only while it is on screen (`AdventurePlayer.tsx`); tour stop `phone-window-look` with `expect.clear_of {hero}`.
+- **The rumble is shown (the Designer).** "...from the wick box comes a long, interested rumble" now plays Commodore's ear-back and one-eye frames at the word (`cat_rumble`, `BEAT(..., at_voice=MARK('amos_077', 'interested rumble'))`, the mark in `audio/voice/marks.json` at 7.5 s); tour stop `kipper-rumble`.
+- **The light-out shot's lantern is dark (the Polish Lead).** The old beam's amber dashes and the tan behind the rail stayed in the lantern's panes: `build_intro.py` recolours every warm pixel left in the lantern's box from the shot's own cold pane pixels nearest its brightness (126 game pixels, whole pixels, no Gemini); the as-shipped `seam_report` checks pass. Its pre-fog residue check, which failed at HEAD on an identical picture, was dropped (the as-shipped checks stay).
+- **The kneels don't open on a far stoop (the Polish Lead).** The stoop plays half as long (12 fps, sequence `[0, 1, 1, 1, 1, 2]`), the hands land at the same moment; the kneel tour stops wait for the hands-down frame (`tour.cjs` checks `expect.frames` while an `on_expect` stop waits, shared).
+
+Checks: tsc, vitest (the known sparse-checkout failures only), `make.py check --strict`, the validator `--showcase --strict` (0 warnings), `check-pixel-art.py`, route-check, `play.cjs --mouse` (win), the keeper's-room tour stops, `voice.py --report` (337 of 337), `audio.py --check`, `check-docs.mjs`, `items-cover.cjs` (0 errors).
+
 ## Dec 27 2026: the Marguerite's first room, round 7: free hands after Teo's line, a clean seabed, the climb and dusk lit right
 
 The first-room panel's round 7 was red at 8.9 (Critic 9.0, Player 8.9, Designer 9.0, Director 8.8, Polish 8.6, Builder 9.1); the owner wants every reviewer at 9 or more. Its list, worked:

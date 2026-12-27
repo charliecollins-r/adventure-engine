@@ -26,8 +26,12 @@ import { roomFadeSeconds } from '../quickExit';
 import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
-import { heroWins } from '../heroClick';
+import { heroWins, selfAnswers } from '../heroClick';
+import { heroBodyBox, inBox } from '../engine/hitbox';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
+
+/** hoveredObject while the mouse is on the hero where a click answers as him (`selfAnswers`): his name shows. */
+const HERO_HOVER = '@hero';   // no object id starts with @: data-hover-name reads it
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
  *  the verb (with a mouse, the auto verb has no chip: a right-click changes it). */
@@ -423,6 +427,14 @@ export function GameView({
     }
     return null;
   };
+  /** Is this picture point (960x540) on the hero's body, over `objectId`, where a click answers as him? */
+  const overSelf = (at: { x: number; y: number }, objectId: string): boolean => {
+    const pl = engine.getCharacterPlacement();
+    const verb = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;   // the verb the click would run
+    if (!pl || !selfAnswers(engine.getAdventure(), engine.getCurrentView(), verb, objectId, selectedItem)) return false;
+    const area = engine.getWalkArea();
+    return inBox(heroBodyBox(engine.getAdventure().character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), { x: at.x, y: (at.y * 720) / 540 });
+  };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
     const r = e.currentTarget.getBoundingClientRect();
@@ -431,10 +443,16 @@ export function GameView({
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
     // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
     const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
-    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    let id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    // ...unless a click there answers as him (a view's `fallbacks.self`: heroClick.ts `selfAnswers`, as the click asks
+    // it, on the same body box): then he is what the name says (Halfmoon's first-room panel round 2: "Table" over
+    // Amos's coat). Over the bare floor nothing is named, as before.
+    if (id && overSelf(hoverAt.current, id)) id = HERO_HOVER;
     setHoveredObject((was) => (was === id ? was : id));
   };
-  const hoverText = hoverName(engine, hoveredObject);
+  const hoverText = hoveredObject === HERO_HOVER
+    ? (engine.getAdventure().setting.hover_names === false ? null : engine.getAdventure().character?.name?.trim() || null)
+    : hoverName(engine, hoveredObject);
   // a way out with setting.exit_hints names the room it leads to instead (the hint below)
   const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
   // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
