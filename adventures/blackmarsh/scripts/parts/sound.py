@@ -80,6 +80,13 @@ EXIT_STANDS = {
 }
 for _oid, (_x, _y, _f) in EXIT_STANDS.items():
     the(_oid)["walk_to"] = {"x": _x, "y": _y, "facing": _f}
+# exit pills whose box's place points them wrong (the shared player picks the arrow from the box since Dec 27 2026,
+# exitHint.ts): the grille low in the cell's back wall read ↑, but it is the way down into the tunnels; the chase's
+# iron gate, set in the back wall on the left, read ↑ for the way out on the left (the room's own words: "the gate on
+# the left"). Every other way out reads right from its box: the doors and bars on their walls, the yard gate ←, the hole
+# in the cell's wall ↓, the chase's way back ←.
+for _oid, _arrow in {"vent_grille": "down", "left_gate": "left"}.items():
+    the(_oid)["exit_arrow"] = _arrow
 adventure["character"]["footsteps"] = steps("sandal")
 for v in views:
     bed, music = ROOM_SOUND[v["id"]]

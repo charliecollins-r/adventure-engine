@@ -55047,7 +55047,8 @@
         "x": 484,
         "y": 660,
         "facing": "up"
-      }
+      },
+      "exit_arrow": "down"
     },
     {
       "id": "grille_hole_only",
@@ -67461,7 +67462,8 @@
         "x": 345,
         "y": 714,
         "facing": "up"
-      }
+      },
+      "exit_arrow": "left"
     },
     {
       "id": "valve_wheel",

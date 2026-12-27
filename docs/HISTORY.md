@@ -29,7 +29,9 @@ Polish Lead 9.57 against a 9.6 goal; the fixes:
 - **Tank's portrait** stood over the CO for every line (it went to the right, away from Gus): his portrait names `side: "left"`, and the player keeps a portrait's own side whenever that side is clear of the hero (`subtitleBand.portraitPlace`, with a test).
 - **The marsh's drone** passed its rotors over Gus's head on the loop's lower leg: that leg is flattened to y 156-160, at least 30 units over his head (`parts/chase.py` `DRONE_LOOP`).
 - **The win card's patch of painting** (one run's screenshot: a block of the marsh over the card's lower left) is a raster tile the headless software renderer didn't repaint under load (the block is a tile's rectangle, and the tour's own card is clean); no code change. **The chase's steam blot** is painted shading in the steam (a pipe's shadow) with no clean whole-pixel fix; left as is.
+- **Exit arrows** (after the shared player began picking them from the box, `exitHint.ts`): the cell's grille, low in the back wall, read ↑ for the way down into the tunnels and the chase's iron gate ↑ for the way out on the left; they name `exit_arrow` "down" and "left" (`parts/sound.py`). Every other way out reads right from its box: the cell door →, the hole in the wall ↓, the yard gate ←, the shower bars →, the detector →, the chase's way back ←.
 - New tour stops: `r11-saw-stroke` (filmed), `r11-tank-portrait`, `r11-ruiz-answer`, `fr2-wall-knock`.
+
 ## Dec 27 2026: Follow the Water's first room after its first-impression panel
 
 The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:
