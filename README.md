@@ -90,7 +90,7 @@ node tools/validate-adventure.mjs adventures/my-adventure/adventure.json
 node tools/softlock-search.mjs adventures/my-adventure/adventure.json --goal win
 ```
 
-A finished adventure packs into one `.zip` and publishes to the Steam Workshop behind the same checks.
+A finished adventure packs into one `.zip` and publishes to the Steam Workshop behind the same checks; players browse and subscribe to it inside the desktop app.
 
 **Guides:** [Builder's guide](ADVENTURE_BUILDER.md) · [JSON reference](docs/ADVENTURE_SCHEMA.md) · [Art guide](docs/ART_GUIDE.md) · [Agent guide](.claude/skills/adventure-builder/SKILL.md) · [Tools](tools/README.md) · [All guides](ADVENTURE_BUILDER.md#the-guides). Each also reads inside the app (`?docs=builder`).
 

@@ -31,10 +31,13 @@ cd desktop && xvfb-run -a npm run smoke
 
 `npm test` runs the plain-Node suites (CI runs them): `test/steam-*.cjs` (steam.cjs against a fake Steam: who may
 open a session, whose packets reach the game, where sends go, which lobbies may be joined), `test/preload-unit.cjs`
-(the bridge's argument checks and answers) and `test/workshop-unit.cjs` (workshop.cjs against a fake Workshop and
-real folders: download states, unsubscribe, and every way a stranger's folder could try to get out). `npm run smoke`
+(the bridge's argument checks and answers), `test/workshop-unit.cjs` (workshop.cjs against a fake Workshop and
+real folders: download states, unsubscribe, every way a stranger's folder could try to get out, and hostile words
+cleaned) and `test/workshop-browse-unit.cjs` (the browse panel's bridge: arguments, text, preview hosts, redirects,
+sizes and types, pacing, subscribing only to a listed item). `npm run smoke`
 adds `test/smoke.cjs` and `test/bridge.cjs` in real Electron (the menu, a showcase, a local folder, a stand-in
-Workshop item listed, carded and played and one with a script refused; the bridge with Steam off, the CSP,
+Workshop item listed, carded and played and one with a script refused, the browse panel listing, previewing and
+subscribing; the bridge with Steam off, the CSP,
 permissions and navigation locked down).
 
 The smoke test launches the real app and checks the menu, a showcase (Tilly) and a local adventure folder, with no
@@ -64,7 +67,7 @@ as before and `window.adventureSteam.available()` answers `{ ok: false }`.
   response (scripts only from `app://game`, no inline or remote scripts, no `eval`, no remote origins at all; blob: and
   data: for pictures, sound, fonts, fetches and fflate's unzip worker; inline styles allowed); every permission denied;
   no `<webview>`, new windows, downloads or navigation off `app://game` (https links open in the system browser).
-- **The bridge** (`preload.cjs`): exposes only the ten `SteamBridge` functions and the three Workshop ones, never `ipcRenderer`, over named
+- **The bridge** (`preload.cjs`): exposes only the ten `SteamBridge` functions, the Workshop ones and the store's, never `ipcRenderer`, over named
   channels; every argument is checked there and again in main (Steam and lobby ids as decimal strings, a lobby id
   must be a Steam chat id, adventure ids and hashes by pattern, messages text of at most 900,000 UTF-8 bytes). Main
   answers only the main window's top frame on `app://game/`.
@@ -81,8 +84,18 @@ package from a stranger (`checkFolder`: no links, no scripts, pages or programs,
 `adventure.json` that is an adventure) and serves it as the adventure `ws-<item id>`, with its adventure.json's
 `metadata.id` pinned to that and the shipped-only fields removed. The game reaches it through
 `window.adventureSteam.workshopList()`, `workshopUnsubscribe(item)` and `workshopOpen(item | null, 'overlay' | 'steam')`.
+Every string in an item's adventure.json is cleaned before it is served (`cleanPackage`: no control, bidi or
+zero-width characters, lengths capped), and the page shows it only as text (docs/STEAM.md → Untrusted builders).
+
+The browse panel (`workshop-browse.cjs`): `workshopBrowse({ sort, tags?, page })` lists this app's items only
+(steamworks.js `getAllItems`, creator and consumer our App ID), each reduced to checked fields; `workshopSubscribe(item)`
+subscribes only to an item a browse answer listed; `workshopPreview(item)` fetches the preview in main, only from
+Steam's picture hosts, at most 1 MB, sniffed as PNG, JPEG, GIF or WebP, and hands the page a `data:` URL (the page's
+CSP is unchanged). Queries are paced (one at a time, 30 a minute, 30 s cache), every Steam call bounded, every answer
+a plain value.
 `ADVENTURE_WORKSHOP_FAKE=<folder>` stands in for Steam's Workshop (each sub-folder named by digits is a subscribed,
-installed item). Publishing is `tools/publish-workshop.mjs`; the owner's test steps and the whole security model are
+installed item; each under `available/` is on the Workshop but not subscribed; the browse catalog is made from both,
+`catalog.json` overriding any field). Publishing is `tools/publish-workshop.mjs`; the owner's test steps and the whole security model are
 in [docs/STEAM.md](../docs/STEAM.md) → "Testing the Workshop".
 
 ## Build for Windows

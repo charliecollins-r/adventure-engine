@@ -43,7 +43,7 @@ check(connectLobbyArg(['x', '+connect_lobby']) === null && connectLobbyArg(null)
 
   check(await page.evaluate(() => typeof window.adventureSteam === 'object'), 'window.adventureSteam is exposed');
   const keys = await page.evaluate(() => Object.keys(window.adventureSteam).sort().join(','));
-  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopFetch,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge, store and Workshop functions (${keys})`);
+  check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopBrowse,workshopFetch,workshopList,workshopOpen,workshopPreview,workshopSubscribe,workshopUnsubscribe', `only the SteamBridge, store and Workshop functions (${keys})`);
   check(await page.evaluate(() => typeof require === 'undefined' && typeof process === 'undefined' && typeof ipcRenderer === 'undefined'), 'no require, process or ipcRenderer in the page');
 
   const avail = await page.evaluate(() => window.adventureSteam.available());

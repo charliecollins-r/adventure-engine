@@ -44,6 +44,105 @@ export interface WorkshopBridge {
   /** A lobby guest gets its host's Workshop pick (subscribe, download); only an item the joined lobby names. Absent in
    * an older app. */
   workshopFetch?(item: string): Promise<WorkshopFetch>;
+  /** The browse panel (absent in an older app): a page of this app's Workshop items. */
+  workshopBrowse?(q: BrowseQuery): Promise<BrowseResult>;
+  /** Subscribe to an item the browse panel was shown (Steam then downloads it). */
+  workshopSubscribe?(item: string): Promise<{ ok: true } | { ok: false; reason: SubscribeReason }>;
+  /** A shown item's preview picture as a data: URL (fetched by the app from Steam's image hosts), or null. */
+  workshopPreview?(item: string): Promise<string | null>;
+}
+
+// ---- the browse panel (WorkshopBrowser.tsx) ----
+
+export type BrowseSort = 'popular' | 'newest' | 'trending' | 'subscribed';
+export const BROWSE_SORTS: { id: BrowseSort; label: string }[] = [
+  { id: 'popular', label: 'Most popular' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'trending', label: 'Trending' },
+  { id: 'subscribed', label: 'Subscribed' },
+];
+export interface BrowseQuery { sort: BrowseSort; tags?: string[]; page?: number }
+
+/** One item from the browse panel's query: a stranger's words, cleaned by the app (desktop/workshop-browse.cjs). */
+export interface BrowseItem {
+  item: string;
+  title: string;
+  description?: string;
+  tags: string[];
+  /** a preview picture can be asked for (workshopPreview) */
+  preview: boolean;
+  subscribers?: number;
+  upvotes?: number;
+  downvotes?: number;
+  /** seconds since 1970 */
+  updated?: number;
+}
+export type BrowseReason = 'bad-request' | 'no-steam' | 'busy' | 'failed';
+export type SubscribeReason = 'bad-item' | 'not-listed' | 'no-steam' | 'busy' | 'failed';
+export type BrowseResult =
+  | { ok: true; sort: BrowseSort; tags: string[]; page: number; pages: number; total: number; items: BrowseItem[]; tagList: string[] }
+  | { ok: false; reason: BrowseReason };
+
+/** The words for a browse that failed. */
+export function browseProblem(reason: BrowseReason | string): string {
+  if (reason === 'no-steam') return 'Start Steam (signed in), then try again: the Workshop needs it.';
+  if (reason === 'busy') return 'That was a lot of asking. Wait a few seconds, then try again.';
+  return "Steam didn't answer. Try again in a moment, or open the Workshop in Steam.";
+}
+
+/** The words for a subscription that failed. */
+export function subscribeProblem(reason: SubscribeReason | string): string {
+  if (reason === 'no-steam') return 'Start Steam (signed in) to subscribe.';
+  if (reason === 'busy') return 'Too many subscriptions at once. Wait a moment, then try again.';
+  return "Steam didn't subscribe to it. Try again, or subscribe on its Workshop page.";
+}
+
+/** Whether the app can browse (the bridge has the panel's three functions). */
+export function canBrowse(b: WorkshopBrowser | WorkshopBridge | null): b is WorkshopBrowser {
+  return !!b && typeof b.workshopBrowse === 'function' && typeof b.workshopSubscribe === 'function' && typeof b.workshopPreview === 'function';
+}
+export type WorkshopBrowser = WorkshopBridge & Required<Pick<WorkshopBridge, 'workshopBrowse' | 'workshopSubscribe' | 'workshopPreview'>>;
+
+/** What a browsed item's card says and does, from what this machine has of it (useWorkshop's list). */
+export type BrowseCardState =
+  | { kind: 'available' }
+  | { kind: 'subscribing' }
+  | { kind: 'queued' }
+  | { kind: 'downloading'; progress?: number }
+  | { kind: 'installed'; id: string }
+  | { kind: 'invalid'; reason?: string };
+
+export function browseCardState(item: string, mine: WorkshopItem[], subscribing: boolean): BrowseCardState {
+  const it = mine.find((x) => x.item === item);
+  if (!it) return subscribing ? { kind: 'subscribing' } : { kind: 'available' };
+  if (it.state === 'installed') return { kind: 'installed', id: it.id };
+  if (it.state === 'invalid') return { kind: 'invalid', reason: it.reason };
+  if (it.state === 'downloading') return { kind: 'downloading', progress: it.progress };
+  return { kind: 'queued' };
+}
+
+/** The card's button for that state. */
+export function browseButton(st: BrowseCardState, together = false): { label: string; kind: 'gold' | 'glass'; disabled: boolean } {
+  switch (st.kind) {
+    case 'available': return { label: 'Subscribe', kind: 'gold', disabled: false };
+    case 'subscribing': return { label: 'Subscribing…', kind: 'glass', disabled: true };
+    case 'queued': return { label: 'Subscribed ✓', kind: 'glass', disabled: true };
+    case 'downloading': return { label: typeof st.progress === 'number' ? `Downloading ${Math.floor(st.progress * 100)}%` : 'Downloading…', kind: 'glass', disabled: true };
+    case 'installed': return together ? { label: 'Subscribed ✓', kind: 'glass', disabled: false } : { label: '▶ Play', kind: 'gold', disabled: false };
+    case 'invalid': return { label: "Can't be played", kind: 'glass', disabled: true };
+  }
+}
+
+/** A short line of a browsed item's numbers: "1,234 subscribers · 92% liked · updated 3 Dec 2026". */
+export function browseStats(it: Pick<BrowseItem, 'subscribers' | 'upvotes' | 'downvotes' | 'updated'>, locale?: string): string {
+  const parts: string[] = [];
+  if (typeof it.subscribers === 'number') parts.push(`${it.subscribers.toLocaleString(locale)} ${it.subscribers === 1 ? 'subscriber' : 'subscribers'}`);
+  const up = it.upvotes ?? 0, down = it.downvotes ?? 0;
+  if (up + down > 0) parts.push(`${Math.round((up / (up + down)) * 100)}% liked`);
+  if (typeof it.updated === 'number') {
+    try { parts.push(`updated ${new Date(it.updated * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`); } catch { /* skip */ }
+  }
+  return parts.join(' · ');
 }
 
 /** The desktop app's Workshop bridge, or null (a browser, or an app without it). */
@@ -96,6 +195,10 @@ export interface WorkshopView {
   items: WorkshopItem[];
   unsubscribe(item: string): Promise<boolean>;
   open(item: string | null, how: 'overlay' | 'steam'): Promise<boolean>;
+  /** ask Steam again now (after a subscribe) */
+  refresh(): void;
+  /** the bridge, for the browse panel (null in a browser) */
+  bridge: WorkshopBridge | null;
 }
 
 /** The subscribed Workshop items, asked for while `active` (the Play page is open) and kept fresh by polling. */
@@ -137,5 +240,7 @@ export function useWorkshop(active: boolean): WorkshopView {
   }, [bridge]);
   const open = useCallback((item: string | null, how: 'overlay' | 'steam') => (bridge ? bridge.workshopOpen(item, how) : Promise.resolve(false)), [bridge]);
 
-  return { present: !!bridge, ready, reason, items, unsubscribe, open };
+  const refresh = useCallback(() => setNudge((n) => n + 1), []);
+
+  return { present: !!bridge, ready, reason, items, unsubscribe, open, refresh, bridge };
 }

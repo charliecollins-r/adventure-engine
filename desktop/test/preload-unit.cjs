@@ -61,7 +61,7 @@ const H = HOST.toString();
     const p = loadPreload();
     check(Object.keys(p.exposed).join() === 'adventureSteam', 'exactly one global is exposed: adventureSteam');
     const keys = Object.keys(p.api).sort().join(',');
-    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopFetch,workshopList,workshopOpen,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
+    check(keys === 'available,hostLobby,invite,joinLobby,leaveLobby,onJoinRequest,onMembers,onMessage,send,setLobbyAdventure,setLobbyPick,storeBuy,storeOwned,workshopBrowse,workshopFetch,workshopList,workshopOpen,workshopPreview,workshopSubscribe,workshopUnsubscribe', `only the SteamBridge functions (${keys})`);
     check(Object.values(p.api).every((f) => typeof f === 'function'), 'every member is a function (no ipcRenderer, no objects)');
     check(JSON.stringify(Object.keys(p.on).sort()) === JSON.stringify(['steam:join-request', 'steam:members', 'steam:message']), 'it listens on exactly three event channels');
     check(p.invoked.length === 0 && p.sent.length === 0, 'loading it calls nothing in main');
@@ -326,6 +326,49 @@ const H = HOST.toString();
     check(await q.api.workshopUnsubscribe('1') === false && await q.api.workshopOpen(null, 'steam') === false, 'unsubscribe and open never reject');
     const z = loadPreload(() => ({ ok: true, items: 'nope' }));
     check((await z.api.workshopList()).ok === false, 'a list answer without an items array is not ok');
+  }
+
+  // ---- browsing the Workshop: the request checked, the answer reshaped, the preview a data: URL or null ----
+  {
+    const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+    const p = loadPreload((channel, args) => {
+      if (channel === 'workshop:browse') return {
+        ok: true, sort: args[0].sort, page: 2, pages: 9, total: 410, tags: ['Cozy'], tagList: ['Cozy', 'Pixel art', 'bad\u0007tag'],
+        items: [
+          { item: '9001', title: 'A'.repeat(400), description: 'D'.repeat(900), tags: ['Cozy', 'x'.repeat(40), 7, 'Bell\u0007'], preview: true, subscribers: 12, upvotes: 3, downvotes: 1, updated: 1766000000, previewUrl: 'https://evil.example/', html: '<b>' },
+          { item: '../9', title: 'bad id' }, null, 'x',
+          { item: '9002', title: 'Ctrl\u0000char', subscribers: -1, upvotes: 1.5, updated: 'soon', preview: 'yes' },
+        ],
+      };
+      if (channel === 'workshop:subscribe') return args[0] === '9001' ? { ok: true, extra: 1 } : { ok: false, reason: 'not-listed' };
+      if (channel === 'workshop:preview') return args[0] === '9001' ? PNG : args[0] === '9002' ? 'javascript:alert(1)' : 'data:image/svg+xml;base64,PHN2Zz4=';
+      return undefined;
+    });
+    const r = await p.api.workshopBrowse({ sort: 'popular', tags: ['Cozy'], page: 2 });
+    check(r.ok === true && r.items.length === 2 && r.page === 2 && r.pages === 9 && r.total === 410, `workshopBrowse keeps well-formed items (${JSON.stringify(r.items && r.items.map((x) => x.item))})`);
+    const a = r.items[0], b = r.items[1];
+    check(a.title.length === 128 && a.description.length === 300 && JSON.stringify(a.tags) === JSON.stringify(['Cozy', 'x'.repeat(24)]), `text and tags are cut, odd tags dropped (${JSON.stringify(a.tags)})`);
+    check(!('previewUrl' in a) && !('html' in a) && a.preview === true, 'no URL and no unknown field reaches the page');
+    check(b.title === 'Workshop adventure 9002' && !('subscribers' in b) && !('upvotes' in b) && !('updated' in b) && b.preview === false, 'a title with a control character falls back; bad numbers are left off');
+    check(JSON.stringify(r.tagList) === '["Cozy","Pixel art"]', 'the tag list keeps only plain tags');
+    p.invoked.length = 0;
+    for (const bad of [undefined, null, 'popular', { sort: 'evil' }, { sort: 'popular', page: 0 }, { sort: 'popular', page: 201 }, { sort: 'popular', page: 1.5 },
+      { sort: 'popular', tags: 'Cozy' }, { sort: 'popular', tags: ['a', 'b', 'c', 'd', 'e', 'f'] }, { sort: 'popular', tags: ['x'.repeat(25)] }, { sort: 'popular', tags: [{}] }]) {
+      const res = await p.api.workshopBrowse(bad);
+      check(res.ok === false && res.reason === 'bad-request', `workshopBrowse(${JSON.stringify(bad)}) is refused in the preload`);
+    }
+    for (const bad of [undefined, 5, 'abc', '-1', '1'.repeat(21)]) {
+      check((await p.api.workshopSubscribe(bad)).reason === 'bad-item', `workshopSubscribe(${JSON.stringify(bad)}) is refused`);
+      check(await p.api.workshopPreview(bad) === null, `workshopPreview(${JSON.stringify(bad)}) is refused`);
+    }
+    check(p.invoked.length === 0, 'no bad browse call reaches main');
+    check(JSON.stringify(await p.api.workshopSubscribe('9001')) === '{"ok":true}' && (await p.api.workshopSubscribe('9003')).reason === 'not-listed', 'workshopSubscribe answers ok or a known reason');
+    check(await p.api.workshopPreview('9001') === PNG, 'a preview is a data: URL of a picture');
+    check(await p.api.workshopPreview('9002') === null && await p.api.workshopPreview('9003') === null, 'anything else (a script URL, an SVG) is null');
+    const q = loadPreload(() => { throw new Error('main gone'); });
+    check((await q.api.workshopBrowse({ sort: 'newest' })).reason === 'failed' && (await q.api.workshopSubscribe('1')).reason === 'failed' && await q.api.workshopPreview('1') === null, 'browse, subscribe and preview never reject');
+    const big = loadPreload(() => `data:image/png;base64,${'A'.repeat(1_600_000)}`);
+    check(await big.api.workshopPreview('1') === null, 'a preview over the size cap is null');
   }
 
   // ---- the store (store.cjs) ----

@@ -25,6 +25,8 @@ const source = pos[0] || 'halfmoon-ledge';
 const shots = process.env.LOBBY_SHOTS || null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const UPDATED = 1765000000;
+// a builder's title is hostile (docs/STEAM.md → Untrusted builders): it must show as text in both tabs, never run
+const BROKEN = 'A Broken Upload <img src=x onerror="window.__pwned=1;alert(1)">';
 
 async function until(what, fn, ms = 20000) {
   const end = Date.now() + ms;
@@ -80,7 +82,7 @@ function fakeBridge({ installed, catalog }) {
   const copy = (id, title) => JSON.stringify({ ...original, metadata: { ...original.metadata, id, title, showcase: undefined, highlight: undefined } });
   await ctx.route(/\/adventures\/ws-(4242|5151)\/(.*)$/, async (route) => {
     const m = /\/adventures\/ws-(4242|5151)\/([^?#]*)/.exec(route.request().url());
-    if (m[2] === 'adventure.json') return route.fulfill({ contentType: 'application/json', body: copy(`ws-${m[1]}`, m[1] === '4242' ? 'The Workshop Lighthouse' : 'A Broken Upload') });
+    if (m[2] === 'adventure.json') return route.fulfill({ contentType: 'application/json', body: copy(`ws-${m[1]}`, m[1] === '4242' ? 'The Workshop Lighthouse' : BROKEN) });
     return route.continue({ url: `${base}/adventures/${source}/${m[2]}` });
   });
   const errors = [];
@@ -88,6 +90,7 @@ function fakeBridge({ installed, catalog }) {
     const p = await ctx.newPage();
     await p.addInitScript(fakeBridge, bridge);
     p.on('pageerror', (e) => errors.push(`${q}: ${e.message}`));
+    p.on('dialog', (d) => { errors.push(`${q}: a dialog opened (${d.message()})`); d.dismiss().catch(() => {}); });
     await p.goto(`${base}/?noPatrols&framed&lobby=${q}&room=${room}`);
     return p;
   };
@@ -96,8 +99,8 @@ function fakeBridge({ installed, catalog }) {
     try { await fn(); console.log(`  ok  ${name}`); } catch (e) { ok = false; console.log(`  FAIL ${name}: ${e.message}`); throw e; }
   };
   try {
-    const host = await open('host&name=Ann', { installed: [{ item: '4242', title: 'The Workshop Lighthouse', updated: UPDATED }, { item: '5151', title: 'A Broken Upload', updated: UPDATED }], catalog: {} });
-    const guest = await open('join&name=Bo', { installed: [], catalog: { 4242: { title: 'The Workshop Lighthouse', ms: 4000, updated: UPDATED }, 5151: { title: 'A Broken Upload', refused: 'it holds a script or program (evil.js); an adventure is data only' } } });
+    const host = await open('host&name=Ann', { installed: [{ item: '4242', title: 'The Workshop Lighthouse', updated: UPDATED }, { item: '5151', title: BROKEN, updated: UPDATED }], catalog: {} });
+    const guest = await open('join&name=Bo', { installed: [], catalog: { 4242: { title: 'The Workshop Lighthouse', ms: 4000, updated: UPDATED }, 5151: { title: BROKEN, refused: 'it holds a script or program (evil.js); an adventure is data only' } } });
     await step('the guest takes a seat in the host lobby', () => until('two seats', async () => {
       const [h, g] = [await lob(host), await lob(guest)];
       return h && g && h.seats.length === 2 && g.seats.length === 2 && g.role === 'guest';
@@ -151,6 +154,13 @@ function fakeBridge({ installed, catalog }) {
       await shot(guest, 'workshop-guest-cant.png');
       const asked = await guest.evaluate(() => [...new Set(window.__wsAsked)]);
       if (JSON.stringify(asked) !== '["4242","5151"]') throw new Error(`the guest's app was asked for ${JSON.stringify(asked)}`);
+    });
+    await step('the hostile title showed as text and ran nothing', async () => {
+      for (const [p, who] of [[host, 'host'], [guest, 'guest']]) {
+        const r = await p.evaluate(() => ({ pwned: !!window.__pwned, imgs: document.querySelectorAll('img[src="x"]').length, text: document.body.textContent.includes('<img src=x') }));
+        if (r.pwned || r.imgs) throw new Error(`${who}: ${JSON.stringify(r)}`);
+      }
+      if (!(await guest.evaluate(() => document.body.textContent.includes('A Broken Upload <img src=x')))) throw new Error('the guest never showed the title as text');
     });
     await step('no page errors', () => { if (errors.length) throw new Error(errors.join('; ')); });
   } catch { ok = false; }
