@@ -2641,9 +2641,11 @@ HOSE_FROM = {
     'stern': (0, 668),          # from the funnel
     'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
-    'cabin14': (90, 485),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470;
+    'cabin14': (96, 446),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470;
                                 # polish round 11: at (95, 525) its cut end lay on the boards outside the doorway's
-                                # dark, in front of the hatbox: now inside the dark, so it comes in through the door)
+                                # dark, in front of the hatbox: now inside the dark, so it comes in through the door;
+                                # polish round 13: at (90, 485) its drawn tip still showed on the threshold's boards,
+                                # so it starts higher in the dark and its dark stretch (HOSE_FROM_DARK) ends inside it)
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
     'galley': (280, 500),       # the arch's foot, from the dining saloon
     'music': (0, 470),          # the left edge's floor, from the stair hall (polish round 10: at (70, 402), the
@@ -2678,8 +2680,10 @@ HOSE_VIA = {
     # polish round 6 (it ran along the deck's front face at 326, her feet line, and sagged to the waterline before
     # rising to her): onto the boards' top at 314, and the floor corner leaves along the rise (tetherPath liftPoint);
     # the point at 606 went (at the tin, a step right of the ladder, the line ran on past her boots to it and back)
-    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 352], 'when': [F('on_ledge')]},
-               {'at': [496, 314], 'when': [F('on_ledge')]}],
+    # polish round 13 (the riser climbed plumb over the ladder's rungs, between its rails at 457-512): up beside the
+    # ladder's left rail instead, then over the lip onto the deck
+    'boiler': [(255, 668), {'at': [446, 604], 'when': [F('on_ledge')]}, {'at': [446, 352], 'when': [F('on_ledge')]},
+               {'at': [458, 316], 'when': [F('on_ledge')]}, {'at': [496, 314], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
     'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
@@ -2702,7 +2706,9 @@ HOSE_IN_VIA = {
     # on along the boards toward the rug, so it lies on the floor and rises to her from there, slack (HOSE_SLACK);
     # no further right: she arrives afloat by the photograph, and a point past her laid the line out and back in a U
     'cabin14': [(165, 562), {'at': [185, 602], 'when': [AFLOAT]}],
-    'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
+    # down the wainscot under the porthole to the boards, clear of the banister; polish round 13 (it fell from the rim in
+    # a ruled vertical, a rod at 200%): a slack bow out to the left and back in to the boards
+    'staircase': [(324, 506), (306, 590), (312, 654)],
     # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
     # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
     'dining': [(150, 525), {'at': [330, 600], 'when': [BOOTED]}],
@@ -2723,8 +2729,11 @@ HOSE_IN_VIA = {
     # out of the hatch's right lip along the front of the boards to the bridge door's foot, comes back along the back
     # under the bench to its left leg, and climbs the wall there as on the way up (never through the water over the
     # sets' faces)
-    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [858, 612], [700, 562],
-                                                                  [400, 562])]
+    # polish round 13 (the turn hairpinned on the boards behind the stool, a few cells short of the door's dark): out
+    # along the front past the stool's foot, up into the bridge doorway's dark and back out of it, so both strands meet
+    # at the door, the line going out to the bridge and coming back
+    'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [876, 630], [884, 522],
+                                                                  [852, 520], [700, 560], [400, 562])]
                 # polish round 11 (from that arc's top at (234, 262), level with her shins, the line ran on along
                 # the underside of her legs to her belly, strapped to them): over the wall's corner onto the
                 # receiver's top and along it, so it rises to her belly from below, clear of her legs
@@ -4278,6 +4287,10 @@ TWO_SPOTS = {
     # glove 170 px from him): afloat she floats up level with the keys, in front of the piano; polish round 8: from
     # his left, along the keyboard's front edge (CUTTLE_GLOVE)
     'tenant_cuttlefish': ((*float_at(CUTTLE_GLOVE, 'right'), 'right'), (380, 620, 'left')),
+    # polish round 13 (afloat at the photograph her helmet covered the frame's left half and her glove his chest while
+    # the line read his face and moustache): afloat at the room's float spot (build_floors.FLOAT_AT), her helmet under
+    # the frame's foot, so she reads it from below; booted where the floor's left edge kept her
+    'anton_photo': ((*FLOAT_AT['cabin14'][:2], 'right'), (260, 564, 'up')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 

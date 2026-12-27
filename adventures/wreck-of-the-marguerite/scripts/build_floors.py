@@ -151,7 +151,9 @@ FLOAT_AT = {
     'music': (610, 686, 'right'),
     'galley': (368, 414, 'right'),       # by the arch, at the pans' height
     'dining': (288, 394, 'right'),
-    'cabin14': (272, 424, 'right'),
+    # polish round 13 (at (272, 424) she floated in front of the photograph: her helmet over the frame's left half, her
+    # glove on his chest while a Look read his face): lower and a little left, her helmet under the frame's foot
+    'cabin14': (236, 540, 'right'),
     'purser': (483, 424, 'right'),
     'ballroom': (300, 464, 'right'),
 }

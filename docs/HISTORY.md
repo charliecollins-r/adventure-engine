@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's polish round 13 leftovers: the hose at the doors, the photograph, the phone's room name
+
+The Polish Lead's round 13 (9.6, its goal reached) left seven small things; these are the ones in the game's own files or the shared player.
+
+- **The wireless room from the bridge.** The hose hairpinned on the boards behind the stool, a few cells short of the bridge door. Its turn now runs out past the stool's foot and up into the doorway's dark and back, so both strands meet at the door (`HOSE_IN_VIA['wireless']`).
+- **No rods.** The stair hall's drop from the porthole rim has a slack bow out to the left and back to the boards (`HOSE_IN_VIA['staircase']`); the boiler room's riser climbs beside the ladder's left rail (x 446), not over its rungs (`HOSE_VIA['boiler']`).
+- **Cabin 14.** The hose starts higher in the doorway's dark (`HOSE_FROM['cabin14']` (96, 446)), so its dark stretch ends inside the doorway, not as a tip on the threshold's boards. Afloat she rests lower and a little left (`FLOAT_AT['cabin14']` (236, 540)), her helmet under the photograph's frame, and her Hand spot for the photograph afloat is the same (`TWO_SPOTS['anton_photo']`).
+- **The item column through a dip (shared, every game).** The items tray (`data-items-tray`) goes down with the HUD's `fade_to_black` keyframes whether or not it has been seen yet (before, only a seen tray, `data-hud-dim`, went down), and the whole HUD stays at 0 while the room that came in under the black is still held black for its picture (`[data-room-fade="hold"]`). Measured in a browser on the climb back up the shot line: the tray at 0 from the dip to the reef's fade-up, then up with the room. The tour's `launch-over-the-side-climb` stop waits 11 s and expects her on the reef.
+- **The room name on a phone (shared).** On a short stage it reads at 13.5 screen px at least, in full-strength cream on a 72% dark backing, lifted off the picture's foot (`roomNameFit`).
+- **`react-charge-warning`.** A film ends when the game rests, so its closing expect landed after the line had gone on a busy machine: the line is now checked in its own stop as it shows (`capture: "on_expect"`), and `react-charge-warning-film` films the knock and the spin.
+- **The Items tab at 1366x768 in the dining saloon** was measured clear of the galley exit (the tab at y 540-594, the exit's box ending at 544: a 4 px touch, under the tray's slack): no change.
+
+No new picture, no recording. Checks: the same as the entry below.
+
+---
+
 ## Dec 27 2026: The Marguerite's first-room panel round 4: off the strip behind Teo, every Move answered, a leg over the rail
 
 The first-room panel's round 4 on Teo's launch (9.05; only the Polish Lead under 9, 8.9) found one blocker: Move on Ida walked her to the floor point under her own helmet, (354, 498), wedged behind Teo with the pump's wheel across her, and a floor click at (590, 500) drew her over Odile.

@@ -346,8 +346,10 @@ TOUR = [
           ('launch-hammer-gull', 'launch_gull_1', 'use_item', ('hammer',), "It's a gull. It'd only take it."))],
     dict(name='launch-over-the-side', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=200, expect={'sprite_set': 'grab_high'}),
+    # polish round 13 (at 1 s, under load, its shot landed in the dip: a black frame with only the item tray on it):
+    # shot once she is down the line on the reef, past the dip (her climb onto the ladder: launch-over-the-rail)
     dict(name='launch-over-the-side-climb', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('ladder', 'move')], wait=1000, expect={'facing': 'right'}),
+         steps=[I('ladder', 'move')], wait=11000, expect={'facing': 'right', 'hero_near': [548, 664, 24]}),
     # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py)
     dict(name='launch-over-the-rail', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=1650, expect={'sprite_set': 'over_rail'}),
@@ -444,9 +446,13 @@ TOUR = [
     # frame 5 (at the charge) and 4 (at her)
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
+    # polish round 13 (the slowed turn: a film ends when the game rests or at its cap, so its closing expect landed
+    # after the line had gone): the line is checked as soon as it shows (capture "on_expect"), and the knock and spin
+    # are filmed in their own stop with nothing to expect at its end but the turn back to him
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
-         # polish round 9: the film ends at 9 s so the shot lands inside the line even on a loaded machine
-         film={'every': 0.25, 'max': 9}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+         clicks=True, capture='on_expect', wait=6000, expect={'line': 'jabs a finger at the charge'}),
+    dict(name='react-charge-warning-film', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
+         film={'every': 0.25, 'max': 9}, wait=500),
     dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
