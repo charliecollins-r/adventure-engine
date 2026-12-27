@@ -55193,13 +55193,47 @@
               "voice": "audio/voice/c_toilet_8.mp3"
             },
             {
-              "type": "play_sound",
-              "sound": "flush"
-            },
-            {
-              "type": "set_state",
-              "object": "toilet",
-              "state": "full"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.8,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "toilet",
+                      "state": "full"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -55213,8 +55247,42 @@
               "voice": "audio/voice/c_toilet_9.mp3"
             },
             {
-              "type": "play_sound",
-              "sound": "flush"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.8,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -55348,6 +55416,17 @@
                         {
                           "sprite_set": "rise",
                           "seconds": 0.45
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "from_here": true,
+                          "path": [
+                            [572, 664]
+                          ],
+                          "sprite_set": "walk",
+                          "facing": "down"
                         }
                       ]
                     },
