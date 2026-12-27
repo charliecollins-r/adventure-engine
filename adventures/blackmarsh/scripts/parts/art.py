@@ -205,8 +205,11 @@ _GENERAL_USE = ["That doesn't go with that. Twenty years a mechanic, and I know 
 ROOM_USE = {
     # (round 17: no {item} here, since the engine writes names in lower case and "the letter to danny" reads as a
     # template; every line true on any day, to what the room shows; ", Gus." in one room only)
-    "cell": ["I hold it up to the {object}. Nothing. Give it a month and I'll be showing the furniture my things anyway.",
-             "On the {object}? This cell has enough broken stuff in it."],
+    # (first-room panel, round 2: "On the cockroach? This cell has enough broken stuff in it." and "showing the
+    # furniture my things" at the food slot: two lines that fit anything in the cell, the roach and the mirror too,
+    # with no name in them, so they're said)
+    "cell": ["I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.",
+             "No. Nothing in this cell needs that, and nothing in this cell gets it."],
     "cell_night": ["That and the {object}, in the dark, with Kroll walking? No.",
                    "I feel it against the {object}. Nothing catches. I put it away before the light comes round."],
     "yard": ["Waving that at the {object}, under a camera. Smart.",
@@ -232,7 +235,8 @@ ROOM_EMPTY = {
 for _v, _pools in ROOM_EMPTY.items():
     V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
-add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 152, 308, answers_as("metal_detector"), color=PERSON,
+# polish round 11: 20 units right, nearer the detector arch's middle, so his head is clear of Gus's at Ruiz's table
+add(obj("chow_guard", "Guard", "The CO at the detector.", 784, 512, 152, 308, answers_as("metal_detector"), color=PERSON,
         sprite=sp("chow_guard", 86, 116, 15, 1.5, **mouth("chow_guard", "CO"))))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [

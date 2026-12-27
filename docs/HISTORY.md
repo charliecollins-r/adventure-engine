@@ -22,6 +22,30 @@ The suggested lint for one-line catch-all pools was not built. Voices: batch v10
 
 ---
 
+## Dec 27 2026: Blackmarsh, the first-room panel's round 2 (the cell)
+
+The cell's panel (round 2, average 9.17, Polish 8.9) asked for six things; the owner wants all six reviewers at 9+.
+
+- **Preacher has no face through the wall.** Knocking on the left wall (and talking to it) showed Preacher's portrait and name before he introduces himself down the pipe. The two lines are said by their own speaker, "Voice next door", which has no portrait (`WALL_VOICE` in `parts/cell.py`, listed in `metadata.lint.no_portrait`); after `met_preacher` the wall's Talk answers as Preacher. The reveals lint (`tools/lint/reveals.mjs`) now reads each line's caption too (its portrait's name, else its speaker's, each `setting.speakers` variant on its own `when`), with a test; Blackmarsh doesn't turn `metadata.lint.reveals` on (189 lines name Preacher on paths the lint can't prove: Gus's own looks at the chess set, the hints).
+- **After Undo** (shared player): the first-pickup item tip counts as shown once a death comes with items in hand, so it no longer surfaces late in italics over the caged light; a hero the death left facing away is turned to face us (`handleUndo`).
+- **Shoes's second question**: "Who had this cell before me?" (until `met_preacher`) → "Old Preacher. Six years. Still next door, if you've got the ears for it." Gus says the question aloud (the spoken-choice pass, `ch_shoes_who_had_this_cell`).
+- **Catch-alls that fit**: the cell's two `{object}` lines ("On the cockroach? This cell has enough broken stuff in it.", "showing the furniture my things" at the food slot) are replaced by two name-free lines true of anything in the cell, so they are said, and the roach has its own `fallbacks.use_item`.
+- **A longer cell theme**: `music_cell.mp3` is 120 s, the 40 s chorus of the existing take three times with the middle one heard down the tier (`make_audio.py` `hushed_passes()`: low-passed at 1.4 kHz, 5 dB quieter, eased over 3 s; zero phase, so nothing combs). No new recording. Wrap -15.4 dB, -27.2 LUFS through the small-speaker filter against -22.4 whole.
+- **Smaller**: "See you, Shoes." is the menu's way out (`leave: true`; the engine's Esc now takes a `leave` choice in a one-off menu too); Lights Out holds Gus down 1.5 s in the dimmed room before the fade (it began as he landed). Not changed: the reach (the death's own `reach_jab` already hops the spork into the cage; the reviewer's frames came from the warning's reach), and the card's cover, which stands Gus front and centre on the red floor because the owner asked for exactly that on Dec 22 2026 (`build_cover.py`), over the general rule.
+- **Voices**: batch 12, five takes in the cast's voices (Shoes "Nate", Gus "Jerry B.", ids from `scripts/voice_cues.json`), one generation each, Eleven v4 through the API with the environment's key, 185 credits by the character-cost headers (`audio/voice/source/b12_credits.log`); installed by `install_voice.py` at -16 LUFS. No Gemini.
+
+## Dec 27 2026: Blackmarsh, polish round 11
+
+Polish Lead 9.57 against a 9.6 goal; the fixes:
+
+- **The saw** (`gus_saw`, both "Flush, saw" beats and the Kroll near miss): the blade floated apart from his fist, pointing down-left, and barely moved. It is drawn in code now (`build_deeds.py` `saw_stroke()`): rooted in the lower fist, angled up into the grille's lower-left bolt, pushed in and drawn back four game pixels a stroke with the forearm (push, pull, push, pull at 4 fps); `build_back_patch.py` restamps D-14 after it.
+- **Ruiz's table**: the CO's head sat on Gus's. Gus stands 20 units further left along the floor's notch (`AT_RUIZ` 745) and the CO 20 units right at the detector (784); after Gus says his choice aloud he turns back to Ruiz for the answer (`_ruiz_ch`: his line, then `set_character` facing right in the answer's first beat).
+- **Tank's portrait** stood over the CO for every line (it went to the right, away from Gus): his portrait names `side: "left"`, and the player keeps a portrait's own side whenever that side is clear of the hero (`subtitleBand.portraitPlace`, with a test).
+- **The marsh's drone** passed its rotors over Gus's head on the loop's lower leg: that leg is flattened to y 156-160, at least 30 units over his head (`parts/chase.py` `DRONE_LOOP`).
+- **The win card's patch of painting** (one run's screenshot: a block of the marsh over the card's lower left) is a raster tile the headless software renderer didn't repaint under load (the block is a tile's rectangle, and the tour's own card is clean); no code change. **The chase's steam blot** is painted shading in the steam (a pipe's shadow) with no clean whole-pixel fix; left as is.
+- **Exit arrows** (after the shared player began picking them from the box, `exitHint.ts`): the cell's grille, low in the back wall, read ↑ for the way down into the tunnels and the chase's iron gate ↑ for the way out on the left; they name `exit_arrow` "down" and "left" (`parts/sound.py`). Every other way out reads right from its box: the cell door →, the hole in the wall ↓, the yard gate ←, the shower bars →, the detector →, the chase's way back ←.
+- New tour stops: `r11-saw-stroke` (filmed), `r11-tank-portrait`, `r11-ruiz-answer`, `fr2-wall-knock`.
+
 ## Dec 27 2026: Follow the Water's first room after its first-impression panel
 
 The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:

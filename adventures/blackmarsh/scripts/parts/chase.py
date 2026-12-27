@@ -97,7 +97,10 @@ LINES_AFTER = [IF([HAS("white_king")],
 # round 29: it ends low over him, and its light comes on; Dec 24 2026: round him where he now wades in, left of the
 # wall, its dip in front of him and clear of the king he raises (build_marsh.py DRONE_DIP), the loop as long as the line
 # that says it ("the drone circles me once and dips")
-DRONE_LOOP = [(374, 150), (424, 128), (529, 118), (634, 130), (679, 160), (629, 192), (529, 204), (426, 190), (520, 222), MARSH_ART.DRONE_DIP]
+# Polish round 11 (the independent panel: its rotors sat on his crown for a frame or two as he walked the flat, about
+# 5.9-6.3 s in, on the loop's lower leg at y 192-204): the lower leg flattened to y 156-160, so it passes at least 30
+# units over his head (about 11 game px) while he walks under it; the dip in front of him at the end is kept
+DRONE_LOOP = [(374, 150), (424, 128), (529, 118), (634, 130), (679, 150), (629, 160), (529, 158), (426, 156), (520, 222), MARSH_ART.DRONE_DIP]
 DRONE_LIGHT = [SHOW("marsh_drone_cone")] if MARSH else []
 # Owner, Dec 24 2026: "have him crawling out of the pipe in an animation and then face away with the dialog and hold up
 # the king stuff". As the marsh comes up he edges out of the outfall pipe on his knees (gus_emerge, its frames held by

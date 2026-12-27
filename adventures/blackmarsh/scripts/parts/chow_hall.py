@@ -6,7 +6,7 @@ from .chase import *  # noqa: F401,F403  (everything the parts before this one d
 # ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
 KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
 # Beep Beep: he walks off the floor's right edge into the arch (the walk to a death leaves the floor), and the CO
-# steps round from his post (art.py chow_guard, feet at 764, 512) to stand behind him
+# steps round from his post (art.py chow_guard, feet at 784, 512) to stand behind him
 # polish round 5: Gus ended in the arch with his feet at the top of Ruiz's table (it is painted across the arch's foot),
 # and the CO, stepped aside to the far post and in from there, stood on the table over Ruiz's head. Now nobody leaves
 # the floor: the CO steps off his post to the left, in front of the serving line, as Gus starts for the arch; Gus stops
@@ -213,7 +213,23 @@ def ruiz_radio_confirm():
         CH("Give Ruiz the radio.", ruiz_takes_radio()),
         CH("Not yet. Shoes first, maybe.", [M("I keep the radio in my pocket. Ruiz doesn't even look up.")])])
 
+def _ruiz_ch(label, then, when=None):
+    """A choice Gus says aloud to Ruiz, built as its own talk (polish round 11: the automatic talk left him turned to
+    camera, where his own line turned him, through Ruiz's answer): his words with the deeds, then each of Ruiz's lines
+    after the voice before it, the first turning him back to face Ruiz across the table."""
+    quoted = '"' + label.strip().strip('"') + '"'
+    lines = [e for e in then if e.get("type") == "message"]
+    if not lines or not VOICES.get(quoted, "").startswith("audio/voice/ch_"):
+        return CH(label, then, when)
+    state = [e for e in then if e.get("type") != "message"]
+    beats = [BEAT_(*state, M(quoted, speaker="Gus"))]
+    beats += [BEAT_(*([FACE_RUIZ] if i == 0 else []), m, after_voice=True, wait=0.5) for i, m in enumerate(lines)]
+    return CH_SAID(label, [SEQ(*beats)], when)
+
+FACE_RUIZ = {"type": "set_character", "facing": "right"}
+
 def ruiz_choices():
+    CH = _ruiz_ch   # noqa: N806
     return [
         CH("\"Any of the guards on your books?\"", [M("\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"", speaker="Ruiz"), SF("knows_debt"), SCORE("debt", 2)], [NF("knows_debt")]),
         CH("\"What would it take to clear Dunleavy's marker?\"", [M("\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"", speaker="Ruiz"),
@@ -240,7 +256,9 @@ def ruiz_choices():
 # Polish round 10 (the independent panel: clear of the baton, but his face a hand from the CO's chest and Ruiz about
 # 170 units off, so the talk read as Gus at the guard): in front of the CO, the CO behind him, on the notch run on
 # between the two stools (build_floors.py), facing Ruiz across the table's end about 120 units off
-AT_RUIZ = (765, 594, "right")
+# Polish round 11 (the independent panel: the CO's head sat straight above his, chin on his crown, a two-headed stack):
+# 20 units left along the notch, and the CO 20 units right at the detector (art.py), so their heads sit side by side
+AT_RUIZ = (745, 594, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),

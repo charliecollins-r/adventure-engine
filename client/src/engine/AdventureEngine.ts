@@ -3119,18 +3119,20 @@ export class AdventureEngine {
     this._closeupImage = null;
   }
 
-  /** The open dialogue: its prompt, the choices that show, and for a returning conversation (show_dialogue.return) its
-   *  way out: `escape`, the index Esc picks (an author's own `leave` choice, else one past the last choice), and `leave`,
-   *  the generic way out's label when the author gave none. */
+  /** The open dialogue: its prompt, the choices that show, and its way out: `escape`, the index Esc picks (an author's
+   *  own `leave` choice in any dialogue; in a returning conversation (show_dialogue.return) with none, one past the last
+   *  choice), and `leave`, a returning conversation's generic way out's label when the author gave none. */
   getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number; asked?: boolean[] } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
     const ret = !!this._dialogueSpec?.return;
-    const own = ret ? available.findIndex((c) => c.leave) : -1;
+    // an author's own way out (`leave`) is what Esc picks in any dialogue, a one-time menu too (Blackmarsh's first-room
+    // panel, round 2: Esc did nothing in Shoes's menu, whose only way out was "See you, Shoes.")
+    const own = available.findIndex((c) => c.leave);
     const leave = ret && own < 0 ? this.leaveLabel(this._dialogueSpec!) : null;
-    const escape = !ret ? undefined : own >= 0 ? own : available.length;
+    const escape = own >= 0 ? own : ret ? available.length : undefined;
     // a returning conversation marks the choices already picked (a playtester, Dec 27 2026: Don Tito's nine questions
     // looked the same after they were asked), unless setting.dialogue_mark_asked is false; never its way out
     const marks = ret && this.adventure.setting.dialogue_mark_asked !== false
