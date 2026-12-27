@@ -421,7 +421,7 @@ export function GameView({
     if (!obj || !name) return null;
     const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
     const label = { w: 30 + name.length * 7, h: 22 };
-    return { name, box, label, at: exitHintPlace(box, label, heroBox ?? null) };
+    return { name, box, label, arrow: exitArrow(box, 960, 540, 40, obj.exit_arrow), at: exitHintPlace(box, label, heroBox ?? null) };
   })();
   const pillOverName = !!exitPill && exitHintOverName(exitPill.at, exitPill.label);
   useEffect(() => { onExitHintOverName?.(pillOverName); }, [pillOverName, onExitHintOverName]);
@@ -909,14 +909,14 @@ export function GameView({
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
       {exitPill && (() => {
-        const { name, box, label, at } = exitPill;
+        const { name, label, arrow, at } = exitPill;
         return (
-          <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
+          <div data-exit-hint data-exit-arrow={arrow} style={{
             position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',
             padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
             color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
             textShadow: '0 1px 2px #000',
-          }}>{exitArrow(box)} {name}</div>
+          }}>{arrow} {name}</div>
         );
       })()}
 

@@ -1612,6 +1612,10 @@ export interface AdventureObject {
    *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
    *  See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
+  /** setting.exit_hints: which way the way-out label's arrow points ("left", "right", "up", "down"). Unset, it
+   *  follows the box: the stage edge it lies on, or ↑/↓ for a way on through the picture (exitHint.ts). See
+   *  ADVENTURE_SCHEMA → Exit hints. */
+  exit_arrow?: 'left' | 'right' | 'up' | 'down';
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver

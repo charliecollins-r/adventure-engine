@@ -314,6 +314,7 @@ async function desktop(browser) {
       .map((e) => e.querySelector('[data-adventure-card]')?.getAttribute('data-adventure-card')));
     const before = await inView();
     check(before.length === 3, `three adventures in view, the next one faded (${before.length})`);
+    check(!(await page.$('[data-carousel-prev]')), 'no ‹ arrow on the first page (first-room panel, Dec 27 2026)');
     await page.click('[data-carousel-next]');
     await page.waitForTimeout(1500);
     const after = await inView();
@@ -373,6 +374,9 @@ async function desktop(browser) {
   await page.waitForTimeout(400);
   const panelBg = await page.$eval('[data-made-panel]', (e) => getComputedStyle(e).backgroundColor);
   check(/rgb\(/.test(panelBg) && !/rgba/.test(panelBg), 'the About panel is opaque', panelBg);
+  // first-room panel (Dec 27 2026): at 1920 the carousel's ‹ sat over the open About's difficulty
+  const arrowsShown = await page.$$eval('.ae-carousel-arrow', (els) => els.filter((e) => getComputedStyle(e).visibility !== 'hidden').length);
+  check(arrowsShown === 0, "the carousel's arrows hide while a card's About is open", `${arrowsShown} shown`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await shot(page, '04_adventures');

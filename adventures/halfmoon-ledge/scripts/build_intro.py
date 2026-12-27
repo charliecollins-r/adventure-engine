@@ -13,7 +13,8 @@ time, game pixel by game pixel:
   - the beam is taken out of the sky, from the lantern's outline on (advkit.edits.patch_fill: whole pixels copied from
     clear sky at the same height, the border first, so the clouds carry on under it with no ghost and no seam);
   - the lantern's glass goes dark (the lamp is out), and a band of sea fog is dithered over the horizon;
-  - the payoff's lit shot draws the beam back as a wedge, its lower edge sloping to the frame's edge above the fog.
+  - the payoff's lit shot draws the beam back as a wedge, its lower edge sloping to the frame's edge above the fog,
+    fading from the lantern out (0.55 to 0.15, eight dithered steps).
 
 Writes:
     backgrounds/intro_sea.webp     the tower dark in the fog, no ship (drawn back 4x with hard pixels)
@@ -167,7 +168,14 @@ cv2.fillPoly(cone, [np.array([BEAM_TOP[0], BEAM_TOP[1], BEAM_BOT[1], BEAM_BOT[0]
 cone = cone.astype(bool) & (yy < HORIZON - 1) & (xx >= ROOT) & ~(rail & ~core)   # the rail stays in front
 rim = cone & ~ndimage.binary_erosion(cone, iterations=2)
 BEAM_RGB = np.array([250, 216, 150])
-a = np.where(rim, np.where((xx + yy) % 2 == 0, 0.5, 0.0), np.where(cone, 0.55, 0.0))[..., None]   # a dithered edge
+# First-room panel round 2 (the Critic and the Director: one even band to the frame's edge read as an overlay on the
+# painting): the beam falls off from about 0.55 at the lantern to 0.15 at the frame's edge, in eight steps dithered
+# between on the game grid (the fog's 4x4 Bayer), so every pixel is still one whole game pixel of one colour
+BEAM_NEAR, BEAM_FAR, BEAM_STEPS = 0.55, 0.15, 8
+reach = np.clip((xx - ROOT) / float(W - 1 - ROOT), 0, 1)
+level = np.floor(reach * BEAM_STEPS + BAYER[yy % 4, xx % 4]) / BEAM_STEPS        # 0..1 in eighths, dithered
+fall = BEAM_NEAR + (BEAM_FAR - BEAM_NEAR) * np.clip(level, 0, 1)
+a = np.where(rim, np.where((xx + yy) % 2 == 0, fall * 0.9, 0.0), np.where(cone, fall, 0.0))[..., None]   # a dithered edge
 lit_out = (clean * (1 - a) + BEAM_RGB * a).round().astype(np.uint8)
 sea_lit = fog(lit_out)
 # both shots checked as shipped (fog and all): the lit one with the drawn beam left out, its edges are meant

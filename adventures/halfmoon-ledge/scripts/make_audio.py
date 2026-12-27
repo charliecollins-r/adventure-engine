@@ -109,7 +109,22 @@ def grumble(secs=0.9):
     env = np.sin(np.pi * np.clip(tt / secs, 0, 1)) ** 1.5
     return sfx.norm(sfx.band(voice * rough + 0.2 * sfx.noise(secs, 200, 1500), 80, 1800) * env)
 
+def sash_slam(secs=0.9):
+    """A window's lower sash banged down in its frame (the window warning, first-room panel round 2): a hard wooden
+    knock, the panes rattling in their putty a moment after."""
+    tt = sfx.t(secs)
+    knock = np.sin(2 * np.pi * np.cumsum(150 + 90 * np.exp(-tt / 0.02)) / SR) * np.exp(-tt / 0.06)
+    crack = sfx.noise(secs, 600, 4000) * np.exp(-tt / 0.015)
+    r = np.random.default_rng(3)
+    rattle = np.zeros_like(tt)
+    for k in range(7):                                    # the glass ticking in the frame, dying away
+        at = 0.05 + k * 0.045 + r.uniform(0, 0.012)
+        on = tt >= at
+        rattle[on] += (0.55 ** k) * np.sin(2 * np.pi * r.uniform(2600, 4200) * (tt[on] - at)) * np.exp(-(tt[on] - at) / 0.012)
+    return sfx.norm(knock + 0.45 * crack + 0.35 * rattle)
+
 # the effects, each where it happens
+sfx.save(sash_slam(), os.path.join(A, 'sash_slam.mp3'), lufs=-19)
 sfx.save(grumble(), os.path.join(A, 'cat_grumble.mp3'), lufs=-20)
 sfx.save(pour(), os.path.join(A, 'pour.mp3'), lufs=-20)
 sfx.save(sfx.clunk(0.6), os.path.join(A, 'padlock.mp3'), lufs=-20)
