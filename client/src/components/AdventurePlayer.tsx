@@ -2990,6 +2990,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // an exit hint's label in the bottom-right corner hides the room's name meanwhile (exitHintOverName, GameView)
   const [exitPillOverName, setExitPillOverName] = useState(false);
   const nameLeft = engine.getCurrentView().name_corner === 'left';
+  // the room's name is drawn inside the scaled stage: on a phone its 13 px came out about 7 screen px, unreadable over
+  // the Marguerite's rope coil (first-room panel round 3). Like the hover names (GameView labelPx), it never reads
+  // under 12.5 screen px, and on a short stage it sits on a soft dark backing, so a busy floor never swallows it.
+  const roomNameK = fullscreen && stageScale < 0.96 ? 12.5 / 13 / stageScale : 1;
+  const roomNameFit = roomNameK > 1
+    ? { fontSize: `${Math.round(13 * roomNameK * 10) / 10}px`, lineHeight: `${Math.round(17 * roomNameK)}px`, maxWidth: '30vw',
+        padding: '0 6px', borderRadius: 4, background: 'rgba(13,13,10,0.55)' }
+    : null;
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
     setHintPulse(false);
@@ -4164,7 +4172,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 thing to click (the Marguerite's launch sack) */}
             <div style={styles.hintCorner}>
             {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet(), undefined, undefined, 'left') && !exitPillOverName && (
-              <span data-room-name style={{ ...styles.roomName, marginLeft: '8px', ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
+              <span data-room-name style={{ ...styles.roomName, marginLeft: '8px', ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             </div>
             <div data-hud-blackout style={styles.hintCorner}>
@@ -4173,7 +4181,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
             {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
             {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
-              <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
+              <span data-room-name style={{ ...styles.roomName, ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
@@ -4279,6 +4287,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const coverKey = `${engine.currentViewId}|${engine.getVisibleObjects().map((o) => o.id).join(',')}|${inventoryKey}|${stageScale}|${fsWin.w}x${fsWin.h}`;
   const coverFold = trayInside && coverFolded === coverKey;
   const itemsOpen = !trayInside || itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current) && !coverFold);
+  // On a short stage the open column in the picture's edge folds back to its tab once an item is picked from it (the
+  // item stays in hand, "Using X" says so): left open it lay over the Marguerite's ladder and the bench while she held
+  // the hammer, so a held item couldn't be tried on them (first-room panel round 3). A tap on the tab opens it again
+  // (to combine). Presentation only.
+  const onTrayItemSelect = (itemId: string) => {
+    onItemSelectUI(itemId);
+    if (shortStage && trayInside) { playerPinned.current = false; setItemsPinned(false); setItemsOpen(false); }
+  };
   // the room's hotspots settle after this render (a room's fade, an outgoing layer, a sprite that walks in): measure
   // again a moment later, so the fold and the tab never go by the room before
   const [, setTrayTick] = useState(0);
@@ -4662,7 +4678,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 items={inventory}
                 selectedItem={selectedItem}
                 adventureId={adventure.metadata.id}
-                onItemSelect={onItemSelectUI}
+                onItemSelect={onTrayItemSelect}
                 onItemExamine={onItemExamineUI}
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical

@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's first-room panel round 3: the launch's corners, the strike, over the side
+
+The first-room panel's round 3 on Teo's launch (8.95; Designer 8.8, Director 8.8, Polish 8.9) found Move on far scenery walking Ida into the deck's back corners (wedged by the pump's wheel, her helmet in the phonograph's horn), a strike that was a speck in a wide night sea, a cheerful reef under "Thirty-one drowned", a cut from the rail straight to the splash, the open item tray over the ladder on a phone while an item is held, the room name unreadable on the rope coil, and two catch-alls. Fixed:
+
+- **Move on far things.** The island, the Corbetts' launch, the wheelhouse and the two gulls answer Move where she stands, with the launch's own voiced Move line; the pump, the bench, the phonograph, Teo and Odile walk her to their stand spot and stop (`LAUNCH_FAR` in `build_adventure.py`). Chosen over cutting the floor, which is already proved and still right for every other walk. New tour stops `launch-move-island`, `launch-move-corbetts`.
+- **The opening.** The wide shot holds while the liner steams in, then pushes in to about 1.4x on her as she strikes (`camera.delay`, `SEA_CAM_END`), cropping the empty sea; the bow under water opens under a cold, dim grade that lifts through the toll (a `shade` from 0.5 to 0 over 9.5 s). `intro.cjs` all passed, 28.9 s.
+- **Over the side.** At the ladder her glove goes to the rail (`grab_high`), she steps up onto it on her climbing frame (`rope`, to `LADDER_TOP`), and only then the dip and the splash (`OVER_THE_SIDE`, both ways down: the ladder and "I'm going down."). No new pictures. Tour stops `launch-over-the-side`, `launch-over-the-side-climb`.
+- **The tray with an item held (shared).** On a short stage, picking an item from the open column folds it back to its tab, so the ladder and the bench are clickable with the hammer in hand; a tap on the tab opens it again. Checked with touch taps at 844x390 in the Marguerite, Follow the Water, Halfmoon and Blackmarsh.
+- **The room name (shared).** On a short stage it never reads under 12.5 screen px (the hover names' size) and sits on a soft dark backing, so the launch's rope coil can't swallow it. Tour stop `phone-launch-room-name`.
+- **Two catch-alls in her own words.** The knife on herself on deck: "My knife stays sheathed till there's a net to cut."; any item on a gull: "It's a gull. It'd only take it." (an object `fallbacks` on each gull). Batch v17: 2 takes in Emese's voice (from `voice_takes.json`), eleven_v4, one generation each, 36 credits by the responses' character cost, through the API; installed by `tools/advkit/voice.py`. `voice.py --report`: 1,390 of 1,390 lines voiced.
+
+Not now (the brief): the deck's warned death.
+
+Checks: `tsc -b`; Vitest 1,126 passed (the same four suites can't load in a sparse worktree); `make.py check --strict`; validator `--showcase --strict`; `check-pixel-art.py`; `route-check.mjs` in all seven shipped games but Wren; `play.cjs wreck-of-the-marguerite --mouse`; the launch and phone tour stops; `intro.cjs`; `voice.py --report`; `audio.py --check`; `check-docs.mjs`; `node --test tools/test/*.test.mjs`; `make-build-clips.mjs --check`. Spend: 36 ElevenLabs credits, no Gemini. No soft-lock proof (no puzzle change).
+
 ## Dec 27 2026: The Marguerite's polish round 12: the hose drawn round, one route, a turn you can see
 
 The Polish Lead's round 12 (9.55, goal 9.6) found the afloat hose still square in five rooms, three strands in the wireless room, no hose at all in the stair hall after the porthole, the Items tab over the Morse row's last slot on a phone, the hose's cut end on cabin 14's hatbox, and a warning that says Sully "spins me round" while she never seems to turn. Fixed:

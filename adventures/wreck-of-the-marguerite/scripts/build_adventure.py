@@ -640,6 +640,9 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     U('photograph', SAY("Odile at seven, in the doorway of cabin 14. I've looked at it so often I could draw it.")),
     # first-room panel round 2 (the hammer's catch-all, "Hitting that won't say anything useful.", said of herself)
     U('hammer', SAY(IDA_SELF_HAMMER), in_place=True),
+    # first-room panel round 3 (the knife's catch-all, "Nothing there that needs cutting.", said of herself on deck;
+    # batch v17)
+    U('knife', SAY("My knife stays sheathed till there's a net to cut."), [INV('launch')], in_place=True),
     U('lamp', SAY("It's clipped to my breastplate already, shining on whatever I look at.")),
 ], color='transparent', label='', walk_to=False, look_range=False)
 
@@ -717,6 +720,14 @@ DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
                      seconds=0.5, hold=0.5, back=1.0)
 DOWN_THE_LINE = [*SFX('intro_splash'), *DOWN_THE_LINE]
 LADDER_SPOT = (790, 640, 'right')     # where she stands to go over the side (the ladder's walk_to)
+# first-room panel round 3 (the director: she stood at the rail and the screen dipped to the splash): she goes over the
+# side on screen first, from frames she has: her glove up to the ladder's rail (grab_high), then up onto it, hands on
+# the rail (her rope frame), and only then the dip and the splash. Presentation only.
+LADDER_TOP = (846, 600)               # her boots on the ladder's first rung over the gunwale
+OVER_THE_SIDE = [{'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
+                  'steps': [{'sprite_set': 'grab_high', 'seconds': 0.6}],
+                  'then': [TRAVERSE([LADDER_SPOT[:2], LADDER_TOP], 0.8, 'rope', facing='right',
+                                    then=DOWN_THE_LINE)]}]
 UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
                          then=FADE([VIEW('launch', at=(760, 640), walk_in=False), SET_CHAR(facing='left'),
                                     MSET('air', 10)], seconds=0.4, hold=0.4, back=0.8))]
@@ -752,7 +763,7 @@ TEO_TALK = DLG("Teo leans on the pump.", [
     # first-room panel round 2 (Esc, the usual "close this", picked the goodbye, so once she was ready Esc took her
     # over the side): "I'm going down." is a listed choice only, and the way out (Esc too) is a plain goodbye that
     # stays on deck; not ready, Teo names the missing thing, the riddle as Odile's question
-    ASK("I'm going down.", [TRAVERSE([LADDER_SPOT[:2]], from_here=True, facing=LADDER_SPOT[2], then=DOWN_THE_LINE),
+    ASK("I'm going down.", [TRAVERSE([LADDER_SPOT[:2]], from_here=True, facing=LADDER_SPOT[2], then=OVER_THE_SIDE),
                             TEO_HERE("Mind your hose on the coral. I'll be pumping.")],
         when=[F('tools'), F('riddle')], ends=True),
     ASK("I'm going down.", [TEO_HERE("Not without your hammer and knife, you're not. They're on the bench.")],
@@ -883,7 +894,7 @@ launch_objs = [
     ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(*TOOLS_SPOT, 'left'), visible_when=[NF('tools')],
         look_range=False),
     exit_obj('ladder', 'Diving ladder', 'The ladder over the side.', (820, 360, 100, 270), LADDER_SPOT,
-             DOWN_THE_LINE,
+             OVER_THE_SIDE,
              "The diving ladder, and below it fifteen fathoms of blue.",
              blocked=[([NF('tools')], "Not without my hammer and knife. They're on the bench."),
                       ([NF('riddle')], LADDER_RIDDLE_GATE)]),
@@ -3648,7 +3659,7 @@ def NARR(text, clip, **kw):
 LINER_L, LINER_D, REEF = S('liner_lit'), S('liner_dark'), S('intro_reef')
 TURTLE = S('turtle')
 WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
-SEA_CAM_END = {'zoom': 1.2, 'x': 30, 'y': -40}
+SEA_CAM_END = {'zoom': 1.4, 'x': 45, 'y': 10}   # on the liner at the strike (LINER_X, WATERLINE_Y), pan inside its clamp
 BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
 # The strike (round 8): she steams in until her bow is over the reef's humps (her bow is 81 units ahead of her
 # anchor at scale 2, the humps at 547-603), sinks there in about 3.6 s, and the shot dissolves half a second after
@@ -3663,7 +3674,10 @@ INTRO = [
      # David); it plays on over her bow on the bottom, and the launch's shot turns to the folk band, which is handed
      # to the launch still playing
      **({'music': MUSIC_FILE['wreck'], 'music_volume': INTRO_MUSIC} if have(MUSIC_FILE['wreck']) else {}),
-     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'seconds': 10},
+     # first-room panel round 3 (the critic and the director: the strike was a speck in a wide night sea): the wide
+     # shot holds while she steams in, then pushes in on her as she strikes, about 1.4x on her bow over the humps,
+     # so the sea she isn't in is cropped away by the time she goes under
+     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'delay': 3.2, 'seconds': 2.2},
      # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"): the lit liner and the reef's surf
      # are sprites, drawn over the shade, so they stand out of the dark
      'effects': [{'type': 'shade', 'color': [3, 7, 30], 'from': 0.84, 'to': 0.84, 'seconds': 1, 'direction': 'none'},
@@ -3696,7 +3710,10 @@ INTRO = [
     {'background': 'backgrounds/bow.webp',
      **({'loop': 'audio/ambient_reef.mp3'} if have('audio/ambient_reef.mp3') else {}),
      'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 11.0},
-     'effects': [{'type': 'particles', 'motion': 'rise', 'area': [80, 120, 800, 520], 'count': 14,
+     # first-room panel round 3 (the critic: a cheerful sunlit reef under "Thirty-one drowned"): a cold, dim grade
+     # over the bow through the toll, lifting as the shot goes on to "Twenty-one years on"
+     'effects': [{'type': 'shade', 'color': [6, 18, 48], 'from': 0.5, 'to': 0.0, 'seconds': 9.5, 'direction': 'none'},
+                 {'type': 'particles', 'motion': 'rise', 'area': [80, 120, 800, 520], 'count': 14,
                   'color': [220, 245, 255], 'size': 2, 'alpha': 0.55, 'speed': 22},
                  {'type': 'particles', 'motion': 'drift', 'area': [200, 0, 560, 520], 'count': 16,
                   'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
