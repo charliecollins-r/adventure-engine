@@ -8,12 +8,20 @@ const ORDER = ['look', 'move', 'hand', 'talk'];
  * right button glowing next to the verb icon turning through look → move → hand → talk. It says "right-click
  * changes what you do" without a word, and fades once the player has plainly learnt it (two different verbs used, or
  * three changes: verbInput.ts verbsLearnt). While it shows, a click on it changes the verb too (`onCycle`); hidden, it
- * takes no clicks.
+ * takes no clicks. It sits at the top of the picture where it covers no clickable thing (nudgePlace.ts: the middle,
+ * else out from it); if every spot covers one, it lets the clicks through.
  * If the player hasn't right-clicked for CALL_AFTER_MS while it shows, it swells and glows once to catch the eye
  * (and again every CALL_AFTER_MS after that). `cycles` (verb changes so far) restarts that wait.
  */
 const CALL_AFTER_MS = 8000;
-export function VerbNudge({ visible, cycles = 0, onCycle }: { visible: boolean; cycles?: number; onCycle?: () => void }) {
+export function VerbNudge({ visible, cycles = 0, onCycle, left = 0.5, passThrough = false }: {
+  visible: boolean; cycles?: number; onCycle?: () => void;
+  /** The badge's centre across the picture (0..1): nudgePlace.nudgeSpot keeps it off the room's hotspots. */
+  left?: number;
+  /** It covers a hotspot wherever it goes: let every click through to the room (no click-to-cycle). */
+  passThrough?: boolean;
+}) {
+  const takesClicks = visible && !!onCycle && !passThrough;
   const [i, setI] = useState(0);
   const [calls, setCalls] = useState(0);
   const icons = useCursors().icons; // the worn cursor set
@@ -28,12 +36,12 @@ export function VerbNudge({ visible, cycles = 0, onCycle }: { visible: boolean; 
     return () => clearInterval(t);
   }, [visible, cycles]);
   return (
-    <div key={calls} style={{ ...styles.badge, opacity: visible ? 0.88 : 0, ...(visible && calls ? styles.call : {}),
-        ...(visible && onCycle ? { pointerEvents: 'auto', cursor: 'pointer' } : {}) }}
-      title={visible && onCycle ? 'Right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
-      onClick={visible && onCycle ? (e) => { e.stopPropagation(); onCycle(); } : undefined}
-      onContextMenu={visible && onCycle ? (e) => { e.preventDefault(); e.stopPropagation(); onCycle(); } : undefined}
-      data-verb-nudge={visible ? 'shown' : 'hidden'} data-nudge-calls={calls} aria-hidden>
+    <div key={calls} style={{ ...styles.badge, left: `${left * 100}%`, opacity: visible ? 0.88 : 0, ...(visible && calls ? styles.call : {}),
+        ...(takesClicks ? { pointerEvents: 'auto', cursor: 'pointer' } : {}) }}
+      title={takesClicks ? 'Right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
+      onClick={takesClicks ? (e) => { e.stopPropagation(); onCycle!(); } : undefined}
+      onContextMenu={takesClicks ? (e) => { e.preventDefault(); e.stopPropagation(); onCycle!(); } : undefined}
+      data-verb-nudge={visible ? 'shown' : 'hidden'} data-nudge-left={left.toFixed(2)} data-nudge-calls={calls} aria-hidden>
       <svg width="22" height="30" viewBox="0 0 22 30" style={{ display: 'block' }}>
         <rect x="1" y="1" width="20" height="28" rx="10" fill="#1a140c" stroke="#c0a030" strokeWidth="1.5" />
         <line x1="11" y1="1.5" x2="11" y2="12" stroke="#c0a030" strokeWidth="1.2" />

@@ -69,12 +69,13 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Amos (\"Grampa Werthers - Old & Cranky\") in 350 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects and three rooms' storms by ElevenLabs sound generation (scripts/recorded_sfx.json); the rest made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and choosing the voices and the music. Pictures by Google Gemini. Voices from ElevenLabs, cast by a person: Amos, an old and cranky Down East voice, in 357 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person. Sound effects and three rooms' storms recorded with ElevenLabs sound generation; the rest made for the game, with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
       "covers/cover_live.mp4"
-    ]
+    ],
+    "cover_focus": 10
   },
   "setting": {
     "initial_view": "room",
@@ -111,6 +112,18 @@
         {
           "text": "I've talked to worse on this rock, but not tonight.",
           "voice": "audio/voice/amos_297.mp3"
+        },
+        {
+          "text": "Talking to the furniture. The Board would call that a symptom.",
+          "voice": "audio/voice/amos_347.mp3"
+        },
+        {
+          "text": "It doesn't answer. Neither does the Board.",
+          "voice": "audio/voice/amos_348.mp3"
+        },
+        {
+          "text": "Nineteen years alone out here, and I still wait for an answer.",
+          "voice": "audio/voice/amos_349.mp3"
         }
       ],
       "move": [
@@ -249,18 +262,149 @@
           {
             "text": "The coast of Maine, November 1891.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 1.6
+            "pause": 0.8
           },
           {
             "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
             "voice": "audio/voice/intro_narr_02.mp3",
-            "pause": 0.5
+            "pause": 0.2
           }
         ],
         "hold": 11.0,
-        "tail": 0.6,
+        "tail": 0.2,
         "transition": "dissolve",
-        "transition_seconds": 2.2
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/room.webp",
+        "loop": "audio/ambient_room.mp3",
+        "sprites": [
+          {
+            "file": "sprites/prop_shelf_books.png",
+            "frame_width": 20,
+            "frame_height": 31,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [648, 229],
+            "fade": 0
+          },
+          {
+            "file": "sprites/idle/schooner_light.png",
+            "frame_width": 5,
+            "frame_height": 5,
+            "columns": 12,
+            "frame_rate": 3,
+            "scale": 2.0,
+            "at": [297.0, 298.7],
+            "fade": 0
+          },
+          {
+            "file": "sprites/idle/lamp_flame.png",
+            "frame_width": 19,
+            "frame_height": 24,
+            "columns": 20,
+            "frame_rate": 7,
+            "scale": 2.0,
+            "at": [425.0, 352.0],
+            "fade": 0
+          },
+          {
+            "file": "sprites/prop_scissors.png",
+            "frame_width": 11,
+            "frame_height": 5,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [407, 424],
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
+          },
+          {
+            "file": "sprites/cat_loaf.png",
+            "frame_width": 43,
+            "frame_height": 26,
+            "columns": 3,
+            "frame_rate": 2,
+            "frames": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              2,
+              1,
+              1,
+              1,
+              0
+            ],
+            "scale": 2.0,
+            "at": [638, 480],
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
+          },
+          {
+            "file": "sprites/prop_padlock.png",
+            "frame_width": 11,
+            "frame_height": 14,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [702, 571],
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
+          },
+          {
+            "file": "sprites/idle/stove_fire.png",
+            "frame_width": 26,
+            "frame_height": 32,
+            "columns": 8,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [194.0, 576.0],
+            "fade": 0
+          },
+          {
+            "file": "sprites/keeper_doze.png",
+            "frame_width": 75,
+            "frame_height": 90,
+            "columns": 3,
+            "frame_rate": 0,
+            "frames": [
+              0
+            ],
+            "scale": 2.0,
+            "at": [361, 576],
+            "filter": "brightness(0.72) saturate(0.9) sepia(0.18)",
+            "fade": 0
+          }
+        ],
+        "camera": {
+          "from": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "to": {
+            "zoom": 1.18,
+            "x": -70,
+            "y": 50
+          },
+          "seconds": 5.0
+        },
+        "lines": [
+          {
+            "text": "Tonight he dozed off halfway through a complaint.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 0.2
+          }
+        ],
+        "hold": 3.6,
+        "tail": 0.1,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
       },
       {
         "background": "backgrounds/intro_sea.webp",
@@ -276,8 +420,8 @@
             "at": [1010, 562.667],
             "move": {
               "to": [700, 562.667],
-              "seconds": 9.0,
-              "delay": 0.6
+              "seconds": 5.2,
+              "delay": 0.2
             },
             "bob": {
               "amount": 2,
@@ -297,12 +441,12 @@
         "sounds": [
           {
             "file": "audio/intro_foghorn.mp3",
-            "delay": 2.4,
+            "delay": 0.8,
             "volume": 0.8
           },
           {
             "file": "audio/intro_thunder.mp3",
-            "delay": 9.1
+            "delay": 5.0
           }
         ],
         "effects": [
@@ -328,23 +472,18 @@
           {
             "type": "shake",
             "amount": 4,
-            "delay": 9.1,
-            "until": 9.6
+            "delay": 5.0,
+            "until": 5.5
           }
         ],
         "lines": [
           {
-            "text": "Tonight he dozed off halfway through a complaint.",
-            "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 1.4
-          },
-          {
             "text": "The lamp did not wait up for him.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.9
+            "pause": 0.5
           }
         ],
-        "hold": 9.5,
+        "hold": 5.4,
         "tail": 0.1,
         "transition": "flash"
       },
@@ -4924,6 +5063,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep it up. You and the cat are the only two in this tower who earn your keep.",
+              "voice": "audio/voice/amos_350.mp3"
+            }
+          ]
+        },
+        {
           "verb": "hand",
           "when": [
             {
@@ -6395,11 +6545,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
-              "voice": "audio/voice/amos_122.mp3"
-            },
-            {
               "type": "set_flag",
               "flag": "read_notice",
               "value": "true"
@@ -6408,6 +6553,31 @@
               "type": "add_score",
               "id": "notice",
               "points": 2
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers.'",
+                      "voice": "audio/voice/amos_122a.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 10.8,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
+                      "voice": "audio/voice/amos_122b.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -7534,6 +7704,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've asked it nicely for the oil before. Haskell's padlock does the answering.",
+              "voice": "audio/voice/amos_351.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "dry_matches",
           "when": [
@@ -8257,6 +8438,17 @@
               "type": "message",
               "text": "Cold iron. It'll be colder at the top.",
               "voice": "audio/voice/amos_183.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tell them I'm coming up. My knees tell them first.",
+              "voice": "audio/voice/amos_352.mp3"
             }
           ]
         },

@@ -2,7 +2,7 @@ import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverFocus, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
@@ -130,6 +130,7 @@ function metaFrom(m: AdventureMeta, data: unknown): AdventureMeta {
     playTime: str(md.play_time) ?? (minutes ? `about ${minutes} min` : undefined),
     cover: str(md.cover) ?? str(views?.[0]?.background_file),
     coverVideo: coverVideos(md.cover_video),
+    coverFocus: coverFocus(md.cover_focus),
     menuAudio: str(md.menu_audio),
     menuVolume: num(md.menu_audio_volume),
     status: str(md.status),
@@ -140,7 +141,6 @@ function metaFrom(m: AdventureMeta, data: unknown): AdventureMeta {
 }
 
 /** The line under the title: what this is, for the person deciding what to click. */
-const MENU_SUBTITLE = 'Point-and-click adventures by yourself or with your friends - plus some modern conveniences!';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
 const doorTilt = tiltHandlers(5);
@@ -279,18 +279,19 @@ const AI_GUIDES = [
 /**
  * The splash's reveal, in the manner of a late-80s/early-90s adventure title screen (generic techniques only): the
  * painting comes in through a coarse block dissolve while its colours step up like a palette fade, the name is unveiled
- * left to right in steps and glows straight on the painting (no box), the line under it types out, and the glass
- * "Click anywhere to begin" pill fades in last. Faint scanlines fade away over it (the modern touch). The title is
+ * left to right in steps and glows straight on the painting (no box), and the glass "Click anywhere to begin" pill
+ * fades in last (no line under the title since Dec 27 2026, the owner's call). Faint scanlines fade away over it (the modern touch). The title is
  * readable within the first second (the panel review: the first second and a half used to be near black); about 3 s in
  * all; a click or key finishes it at once (the next one begins). Silent: no sound may play before the first gesture.
  * prefers-reduced-motion: no reveal at all.
  */
-/** The reveal is strictly in order: the box and title, then the typed line, and only once the line has finished typing
- *  (its own completion, not a timer) "Click anywhere to begin" fades in from nothing over GO_FADE_MS; the reveal ends
- *  when that fade has. REVEAL_MS is only a safety net in case typing never reports back. */
+/** The reveal is strictly in order: the box and title, and only once the title's wipe has finished (GO_START_MS)
+ *  "Click anywhere to begin" fades in from nothing over GO_FADE_MS; the reveal ends when that fade has. REVEAL_MS is
+ *  only a safety net in case the prompt never reports back. */
 export const REVEAL_MS = 6000;
 export const GO_FADE_MS = 900;
-const TYPE_START_MS = 1250, TYPE_MS_PER_CHAR = 12;
+/** the title's wipe ends at 1.0 s (0.4 s delay + 0.6 s): the prompt starts a beat after it */
+const GO_START_MS = 1250;
 const SPLASH_CSS = `
 @property --kq-wipe { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
 @keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0); } 45% { filter: brightness(0.38) saturate(0.3); } 100% { filter: brightness(0.78) saturate(0.95); } }
@@ -313,7 +314,7 @@ const SPLASH_CSS = `
 [data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.25s steps(4, end) 0.25s both; }
 /* the name is unveiled left to right, in steps, then glows on the painting */
 [data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.6s steps(12, end) 0.4s both; }
-/* the prompt is invisible until the typed line has finished (data-go, set from the typing itself), then fades in from
+/* the prompt is invisible until the title is up (data-go, set GO_START_MS into the reveal), then fades in from
    nothing and starts its pulse; a click that finishes the reveal early shows it with a quick fade. data-go is set once
    and stays, so the reveal ending never restarts the fade. */
 [data-splash-go] { opacity: 0; }
@@ -321,7 +322,6 @@ const SPLASH_CSS = `
 [data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-go-breathe 2.8s ease-in-out 0.3s infinite; }
 [data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
 [data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
-[data-splash-cursor] { color: #f2c86b; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
 [data-splash="leaving"] { animation: kq-palette-out 0.3s steps(4, end) both; }
 [data-palette-in] { animation: kq-palette-in 0.45s steps(5, end) backwards; }
 [data-palette-in="late"] { animation-delay: 0.3s; }
@@ -369,7 +369,6 @@ const MENU_SHELL_CSS = `
 @keyframes kq-sheen { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(230%) skewX(-18deg); opacity: 0; } }
 @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } }
 @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } }
-@keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 /* the living gallery behind the doors: a picture blurred once (tools/make-menu-layers.py), never a live blur filter,
    drifting very slowly (still under reduced motion and on the cheap path) */
 @keyframes kq-bg-drift { 0%, 100% { transform: scale(1.08) translate3d(-1%, -0.6%, 0); } 50% { transform: scale(1.12) translate3d(1%, 0.6%, 0); } }
@@ -569,28 +568,23 @@ function useSplashParallax(ref: React.RefObject<HTMLDivElement | null>) {
 }
 
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
-function Splash({ reveal, skipped, leaving, art, front, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; front: string; onClick: () => void; onTyped: () => void }) {
+function Splash({ reveal, skipped, leaving, art, front, onClick, onGoShown }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; front: string; onClick: () => void; onGoShown: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   useSplashParallax(stageRef);
-  // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
-  const [typed, setTyped] = useState(reveal === 'done' ? MENU_SUBTITLE.length : 0);
+  // the prompt waits for the title's wipe, then fades in (at once when the reveal is done: a click, a key, reduced motion)
+  const [goReady, setGoReady] = useState(reveal === 'done');
   useEffect(() => {
-    if (reveal === 'done') { setTyped(MENU_SUBTITLE.length); return; }
-    setTyped(0);
-    let n = 0, iv = 0;
-    const start = window.setTimeout(() => {
-      iv = window.setInterval(() => { n++; setTyped(n); if (n >= MENU_SUBTITLE.length) clearInterval(iv); }, TYPE_MS_PER_CHAR);
-    }, TYPE_START_MS);
-    return () => { clearTimeout(start); clearInterval(iv); };
+    if (reveal === 'done') { setGoReady(true); return; }
+    setGoReady(false);
+    const t = window.setTimeout(() => setGoReady(true), GO_START_MS);
+    return () => clearTimeout(t);
   }, [reveal]);
-  const typing = reveal === 'playing' && typed < MENU_SUBTITLE.length;
-  const typedDone = typed >= MENU_SUBTITLE.length;
   const artPos = usePortrait() ? SPLASH_ART_POSITION_PORTRAIT : SPLASH_ART_POSITION;
-  const typedRef = useRef(onTyped);
-  typedRef.current = onTyped;
-  useEffect(() => { if (typedDone) typedRef.current(); }, [typedDone]);
+  const goRef = useRef(onGoShown);
+  goRef.current = onGoShown;
+  useEffect(() => { if (goReady) goRef.current(); }, [goReady]);
   return (
-    <div ref={stageRef} data-splash={leaving ? 'leaving' : ''} data-lowfx={lowFx() ? '' : undefined} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
+    <div ref={stageRef} data-splash={leaving ? 'leaving' : ''} data-lowfx={lowFx() ? '' : undefined} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={goReady ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
       <div data-splash-stage aria-hidden="true">
         {/* the cheap path shows the whole painting as one layer (nothing moves, so the front layer would only cost a
             full-screen composite) */}
@@ -604,11 +598,6 @@ function Splash({ reveal, skipped, leaving, art, front, onClick, onTyped }: { re
         <div data-splash-hair aria-hidden="true"><b /></div>
         <h1 data-title-name className="ae-display" style={styles.title}>Adventure Engine</h1>
         <div data-splash-hair aria-hidden="true"><b /></div>
-        <div data-menu-question style={styles.tagline} aria-label={MENU_SUBTITLE}>
-          <span aria-hidden="true">{MENU_SUBTITLE.slice(0, typed)}</span>
-          {typing && typed > 0 && <span data-splash-cursor aria-hidden="true">▌</span>}
-          <span aria-hidden="true" style={{ visibility: 'hidden' }}>{MENU_SUBTITLE.slice(typed)}</span>
-        </div>
         <div data-splash-go className="ae-glass" style={styles.splashGo}>{TOUCH ? 'Tap' : 'Click'} anywhere to begin{!TOUCH && <span aria-hidden="true" style={styles.key}>↵</span>}</div>
       </div>
       <div data-splash-scan aria-hidden="true" />
@@ -680,7 +669,6 @@ const styles: Record<string, CSSProperties> = {
   // and never wider than its box (11.6cqi: the name is about 8.4 em wide, so it fits the box's inner width with room
   // to spare; it once ran 72 px past a 1920 window's box, off to the right only, and took the ornaments with it)
   title: { margin: 0, fontSize: 'min(clamp(40px, min(8vw, 14vh), 160px), 11.6cqi)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#f8f1e3', whiteSpace: 'nowrap' },
-  tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
   // the splash: the name over the gallery painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
   // the splash painting fills the screen (cover), sharp; a phone's tall crop is centred a little right of the middle,
@@ -1169,9 +1157,9 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     const t = window.setTimeout(() => setReveal('done'), REVEAL_MS);
     return () => { clearTimeout(t); clearTimeout(goTimer.current); };
   }, [splash]);
-  // the typed line has finished: the prompt is fading in; the reveal is over when it has
+  // the title is up: the prompt is fading in; the reveal is over when it has
   const goTimer = useRef<number | undefined>(undefined);
-  const onTyped = () => { clearTimeout(goTimer.current); goTimer.current = window.setTimeout(() => setReveal('done'), GO_FADE_MS); };
+  const onGoShown = () => { clearTimeout(goTimer.current); goTimer.current = window.setTimeout(() => setReveal('done'), GO_FADE_MS); };
   const leaveSplash = () => {
     if (splash !== 'on') return;
     // a browser goes full screen only on a click or key, so the splash's first one takes it (not under ?dev or ?framed)
@@ -1334,7 +1322,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       {creditsOpen && <MenuCredits onClose={closeCredits} />}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
 
-      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(lowFx() ? ART.splash : ART.splashPlate)} front={`url(${ART.splashFront.file})`} onClick={leaveSplash} onTyped={onTyped} />}
+      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(lowFx() ? ART.splash : ART.splashPlate)} front={`url(${ART.splashFront.file})`} onClick={leaveSplash} onGoShown={onGoShown} />}
 
       {section === 'community' && (
         <div data-menu-page="community" data-palette-in className="ae-ui ae-lobby" data-lobby-role={lobby.role} data-together={together ? '' : undefined} style={styles.page} {...dropHandlers}>

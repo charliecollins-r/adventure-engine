@@ -4733,7 +4733,7 @@
         "y": 632
       },
       "size": {
-        "width": 46,
+        "width": 64,
         "height": 88
       },
       "visual": {
@@ -4793,12 +4793,12 @@
       "name": "Round the mill",
       "description": "The way round the side of the mill to the race.",
       "position": {
-        "x": 914,
-        "y": 598
+        "x": 896,
+        "y": 590
       },
       "size": {
-        "width": 46,
-        "height": 122
+        "width": 64,
+        "height": 130
       },
       "visual": {
         "color": "rgba(120,170,255,0.25)",
@@ -8246,12 +8246,12 @@
       "name": "Path to the pond",
       "description": "The flagstone path back to the millpond.",
       "position": {
-        "x": 912,
-        "y": 470
+        "x": 896,
+        "y": 460
       },
       "size": {
-        "width": 48,
-        "height": 170
+        "width": 64,
+        "height": 190
       },
       "visual": {
         "color": "rgba(120,170,255,0.25)",
@@ -9146,11 +9146,11 @@
       "description": "The path back round the mill to the millpond.",
       "position": {
         "x": 0,
-        "y": 600
+        "y": 590
       },
       "size": {
-        "width": 48,
-        "height": 120
+        "width": 64,
+        "height": 130
       },
       "visual": {
         "color": "rgba(120,170,255,0.25)",

@@ -856,8 +856,9 @@ export class AdventureEngine {
 
   /**
    * Is this object a way out (a door, a vent)? True if any of its Move interactions can change the
-   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction;
-   * Move on anything else just walks to the clicked spot.
+   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction; Move on anything
+   * else walks to its stand spot and runs its own Move if one holds now (`interactionNow`), or else just walks to the
+   * clicked spot (client/src/clickAction.ts `moveOnThing`).
    */
   isExit(objectId: string): boolean {
     const obj = this.adventure.objects.find((o) => o.id === objectId);
@@ -1686,12 +1687,19 @@ export class AdventureEngine {
     if (!matched) {
       if (verb === 'look') {
         this._messages = [obj.description];
+        this.turnToTalk({ type: 'message', text: obj.description } as Effect);   // his own words: said to us
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
       const item = itemId ? this.itemIndex.get(itemId) : undefined;
       const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, item?.name, obj.fallbacks,
         { objectInLine: obj.name_in_line, itemInLine: item?.name_in_line, itemFallback: item?.fallback });
       const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
+      // a catch-all is the hero's own line (setting, view and item fallbacks are written in his voice): he turns to
+      // say it as he turns for a message effect's (character.talk_facing). An object's own `fallbacks` may be that
+      // person answering in his own voice, so those leave him as he stands. Run by the click's command on every
+      // screen, so co-op games turn him alike. (The Marguerite's first room: a knife on Odile was said side-on, a
+      // Hand on the island with her back to us.)
+      if (own?.from !== 'object') this.turnToTalk({ type: 'message', text: msg } as Effect);
       // the line's own reaction (presentation only): the person who answers plays those frames of his sheet once
       if (own?.react?.frames?.length) {
         this.applyEffects([{ type: 'play_animation', object: own.react.object ?? obj.id, frames: own.react.frames,
@@ -4319,7 +4327,7 @@ export class AdventureEngine {
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
@@ -4329,18 +4337,20 @@ export class AdventureEngine {
       this.adventure.setting.fallbacks,
     ];
     let pool: { text: string; voice?: string; react?: FallbackReact }[] | undefined;
-    for (const fb of fbs) {
+    let from: 'object' | 'item' | 'view' | 'setting' = 'setting';
+    const levels = ['object', 'item', 'view', 'setting'] as const;
+    for (const [i, fb] of fbs.entries()) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
-      if (usable?.length) { pool = usable; break; }
+      if (usable?.length) { pool = usable; from = levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     const got = this.pick(pool);
     const text = got.text
       .replace(/\{object\}/g, AdventureEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, AdventureEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
-    return { text, ...(got.voice ? { voice: got.voice } : {}), ...(got.react ? { react: got.react } : {}) };
+    return { text, from, ...(got.voice ? { voice: got.voice } : {}), ...(got.react ? { react: got.react } : {}) };
   }
 
   private defaultFailLine(verb: string, name: string): string {

@@ -586,11 +586,11 @@ pond_objects = [
         I('look', SAY("The mill door. Inside, Mister Hob is asleep in his chair by the fire.")),
         *same_as(I('move', [VIEW('mill', at=(840, 668))]), 'hand'),
     ], walk_to=(830, 640, 'up')),
-    obj('to_garden', 'Garden path', 'The path round the willow to the bee garden.', 0, 632, 46, 88, [
+    obj('to_garden', 'Garden path', 'The path round the willow to the bee garden.', 0, 632, 64, 88, [
         I('look', SAY("The path round the willow to Mister Hob's bee garden.")),
         *same_as(I('move', [VIEW('garden', at=GARDEN_IN)]), 'hand'),
     ], walk_to=(28, 676, 'left'), color=NAV),
-    obj('to_race', 'Round the mill', 'The way round the side of the mill to the race.', 914, 598, 46, 122, [
+    obj('to_race', 'Round the mill', 'The way round the side of the mill to the race.', 896, 590, 64, 130, [
         I('look', SAY("Round the side of the mill to the race that turns the wheel. I can hear it running.")),
         *same_as(I('move', [VIEW('race', at=RACE_IN)]), 'hand'),
     ], walk_to=(932, 676, 'right'), color=NAV),
@@ -982,7 +982,7 @@ garden_objects = [
                       "tasting.")),
         I('hand', SAY("Look, don't taste. I keep my hands to myself.")),
     ], walk_to=(320, 650, 'left'), look_range=False),
-    obj('garden_exit', 'Path to the pond', 'The flagstone path back to the millpond.', 912, 470, 48, 170, [
+    obj('garden_exit', 'Path to the pond', 'The flagstone path back to the millpond.', 896, 460, 64, 190, [
         I('look', SAY("The flagstones lead back round the hedge to the millpond, and the Moon.")),
         *same_as(I('move', [VIEW('pond', at=POND_FROM_GARDEN)]), 'hand'),
     ], walk_to=(934, 600, 'right'), color=NAV),
@@ -1070,7 +1070,7 @@ race_objects = [
         I('look', SAY("Alders on the far bank, black against the sky. In the daytime the kingfisher sits in them and "
                       "laughs at Sir Gideon.")),
     ], look_range=False),
-    obj('race_exit', 'Path to the pond', 'The path back round the mill to the millpond.', 0, 600, 48, 120, [
+    obj('race_exit', 'Path to the pond', 'The path back round the mill to the millpond.', 0, 590, 64, 130, [
         I('look', SAY("The path back round the mill to the millpond.")),
         *same_as(I('move', [VIEW('pond', at=POND_FROM_RACE)]), 'hand'),
     ], walk_to=(26, 668, 'left'), color=NAV),

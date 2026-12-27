@@ -27,7 +27,7 @@ export function coversAny(boxes: PxBox[], things: PxBox[], slack = 4): boolean {
 /** One full-screen item button's size (InventoryPanel's strip buttons: the icon, two lines of name, padding). */
 export function trayButtonSize(labelPx: number, iconPx = Math.max(44, Math.round(labelPx * 4))): { w: number; h: number; icon: number } {
   const w = Math.max(78, Math.round(labelPx * 6.6), iconPx + 18);
-  const name = Math.round(labelPx * 1.25) * 1.15 * 2 + 2;
+  const name = Math.round(labelPx * 1.45) * 1.15 * 2 + 2; // InventoryPanel stripName: two lines at labelPx × 1.45
   return { w, h: Math.ceil(iconPx + name + 9), icon: iconPx };
 }
 

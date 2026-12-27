@@ -249,6 +249,63 @@
     "clicks": true
   },
   {
+    "name": "creek-bananas-hand-cuts",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "One swipe and a hand of bananas",
+      "visible": [
+        "bananas_cut"
+      ]
+    }
+  },
+  {
+    "name": "creek-bananas-hand-held",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
+        "item": "bananas"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "I have some already"
+    }
+  },
+  {
     "name": "falls",
     "effects": [
       {
@@ -799,6 +856,42 @@
     "expect": {
       "visible": [
         "snake"
+      ]
+    }
+  },
+  {
+    "name": "river-snake-keeps-clear",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          520
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "snake",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ],
+      "line": "A fer-de-lance",
+      "hero_near": [
+        535,
+        640,
+        30
       ]
     }
   },

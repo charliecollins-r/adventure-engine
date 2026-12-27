@@ -3371,13 +3371,18 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 3000,
+  "wait": 9000,
   "expect": {
    "frames": {
     "chow_shoes": [
      4
     ]
-   }
+   },
+   "hero_near": [
+    490,
+    526,
+    24
+   ]
   },
   "clicks": true
  },
@@ -3408,7 +3413,7 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 1200,
+  "wait": 9000,
   "expect": {
    "visible": [
     "preacher_palm"
@@ -3416,7 +3421,12 @@
    "hidden": [
     "preacher_yard"
    ],
-   "sprite_set": "palm"
+   "sprite_set": "palm",
+   "hero_near": [
+    736,
+    608,
+    24
+   ]
   },
   "clicks": true
  },
@@ -3455,5 +3465,77 @@
     ]
    }
   }
+ },
+ {
+  "name": "flush-shown",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "hand"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 8000,
+  "expect": {
+   "pose": "gus_kneel_reach",
+   "heroes": 1
+  },
+  "clicks": true
+ },
+ {
+  "name": "pipe-first-end",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_state",
+    "object": "toilet",
+    "state": "dry"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "talk"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 80000,
+  "expect": {
+   "hidden": [
+    "gus_kneel_talk"
+   ],
+   "hero_near": [
+    572,
+    664,
+    24
+   ],
+   "heroes": 1
+  },
+  "clicks": true
  }
 ]

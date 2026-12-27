@@ -42,6 +42,10 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
     I("use_item", M("Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."), item="stamp_book"),
 ], color=NAV, label="Detector (back)"))
 
+# Polish round 10 (a tour stop filmed after his walk): from the floor point nearest the counter's middle (600, 522) he
+# stood square in front of Shoes and hid him, ladle and all, while Shoes served him: he takes his tray from the
+# counter's left, side-on to Shoes, so the ladle plays beside him
+AT_SHOES = (490, 526, "right")
 add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.", 331, 298, 412, 204, [
     I("look", M("The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.")),
     I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumor.", sfx="tray_clank")),
@@ -56,7 +60,7 @@ add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.",
     I("use_item", M("\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""), item="steel_spoon"),
     I("use_item", M("Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""), item="broken_radio"),
     I("use_item", M("Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""), item="cleaned_radio"),
-]))
+], walk_to=AT_SHOES))
 
 add(obj("kitchen_door", "Kitchen Door", "A swinging door with a porthole.", 75, 169, 126, 300, [
     I("look", M("The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera.")),
@@ -152,9 +156,12 @@ def tank_talk():
         CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_rising"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.35), STEP_(0.5, SF("tank_standing")), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45), MOVE_OBJ("tank_stand_legs", [TANK_LEGS_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
+        # since batch 11 every line here is voiced, Gus's question too: one voiced line a branch, so the "Manners
+        # first." branch is two IFs (chain_all says each after the one before)
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
-            [M("\"Manners first.\"", speaker="Tank"), M("He taps the bare spot beside his tray where my cornbread ought to be.")],
-            [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")])]),
+            [M("\"Manners first.\"", speaker="Tank")],
+            [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")]),
+            IF([F("chow_left", "2")], [M("He taps the bare spot beside his tray where my cornbread ought to be.")])]),
     ])
 
 add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 156, [
@@ -230,7 +237,10 @@ def ruiz_choices():
 # CO's legs and baton): 29 units further left, so his chest and fist (about 33 units in front of his feet, measured
 # on the shot) end short of the CO's baton (from about x 728; the CO's feet at 764, 512); the box keeps off his head
 # on its own (DialogueOverlay roomBeside)
-AT_RUIZ = (690, 576, "right")
+# Polish round 10 (the independent panel: clear of the baton, but his face a hand from the CO's chest and Ruiz about
+# 170 units off, so the talk read as Gus at the guard): in front of the CO, the CO behind him, on the notch run on
+# between the two stools (build_floors.py), facing Ruiz across the table's end about 120 units off
+AT_RUIZ = (765, 594, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),

@@ -23,6 +23,9 @@ export interface Metadata {
    *  .mp4) the card plays over `cover` while the pointer is on it or it has focus. Same framing as the cover; made by
    *  tools/cover-video.mjs. Never downloaded before a hover; never played for players who prefer reduced motion. */
   cover_video?: string | string[];
+  /** Where the card holds a cover it has to crop (a tall cover on a wide phone card): the cover's subject, as a
+   *  percentage of its height from the top (0-100; default 50, the middle). The cover video is cropped the same way. */
+  cover_focus?: number;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */

@@ -11,7 +11,7 @@ audio/songs/). Real recordings replace any stand-in file by file, at the same pa
 are never written to; credits are in audio/CREDITS.md and metadata.credits.
 
 Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
-song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the win jingle -16 (an effect).
+song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the recorded win jingle -16 (an effect).
 
 The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3), two of them recorded since Dec 24 2026:
     music_cell      the cell by day: RECORDED (ElevenLabs Music, recorded() below), a 40 s loop of a minor blues
@@ -23,7 +23,8 @@ The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3)
     music_dawn      the marsh at first light (the ending): RECORDED (recorded() below), the sax over organ and strings
                     turning to A major, 37 s to a held chord (a view's music loops, so it starts again from its quiet
                     opening if the card stays up)
-    win_jingle      the win sound (setting.sounds.win): the six-second fanfare alone, over the dawn cue (no applause)
+    win_jingle      the win sound (setting.sounds.win): RECORDED since Dec 27 2026 (recorded() below), a short sting in the
+                    dawn cue's band, a sax phrase turning from A minor to a held A major chord, over the dawn cue
 """
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
@@ -340,13 +341,16 @@ def recorded():
     small speaker), so its tune is lifted before the cut (polish round 7: harder, the low shelf at 400 Hz and -24 dB
     and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The chow hall's boogie was then
     the bassiest (6.7 dB under; polish round 8): a gentler lift, the low shelf at 300 Hz and -8 dB, about 3 dB under. The dawn cue for the marsh ending is played once to its
-    held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
+    held chord (cut at 37 s). The win jingle (Dec 27 2026): a 10 s sting in the dawn cue's band, the sax's rising phrase
+    landing on a held A major chord that dies away by about 8 s; cut at 8.5 s with a 1 s fade and mastered as an effect
+    (-16 LUFS, the death sting's level), the last chiptune cue in play (its old song file, audio/songs/win_jingle.json, is gone)."""
     recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
     recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
     recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
     recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48, eq=dict(low_shelf=(300, -8)))
     recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(400, -24), bell=(1500, 10, 5)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
+    recorded_cue('win_sting.mp3', 'win_jingle.mp3', 8.5, fade=1.0, lufs=-16.0)
 
 def intro():
     """The opening cinematic (parts/intro.py): rain on the marsh, the prison bus's diesel coming along the causeway and
@@ -369,7 +373,12 @@ def intro():
     eng *= np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
     air = sfx.np.zeros(len(tt)); h = sfx.hiss(1.0, swells=1) * sfx.decay(1.0, 0.35) * 1.4
     s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
-    sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
+    # what a laptop or phone speaker plays (first-impression panel, Dec 27 2026: the engine alone read 15.6 dB down
+    # through a 200 Hz high-pass, close to silent on small speakers): the body's rattle and the tyres on the causeway's
+    # gravel, on the same pulses and fades, then the low end shelved down and the rattle's band lifted
+    rattle = sfx.band(sfx.noise(secs), 500, 3200) * (0.4 + 0.6 * pulse) * np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
+    bus = audio.eq(sfx.band(eng, 30, 1500) + 0.6 * rattle, sfx.SR, low_shelf=(180, -9), bell=(1000, 6, 2))
+    sfx.save(bus + air, 'audio/intro_bus.mp3', lufs=-21)
     # the gate: a chain-link gate rolled shut and a steel slam, far across the water
     gate = np.concatenate([sfx.load(FENCE, 0.6, 1.7, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
     slam = sfx.slam()
