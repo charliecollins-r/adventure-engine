@@ -1014,7 +1014,7 @@ adventure = {
         'audience': 'all',
         # tools/check-edge-copies.py: the valley's left third is open sky, which the lane's and the doorstep's
         # skies match pixel for pixel (flat blue, no copied art)
-        'lint': {'edge_copies': {'lane|valley': 'the same flat blue sky, no copied art',
+        'lint': {'hud_words': True, 'edge_copies': {'lane|valley': 'the same flat blue sky, no copied art',
                                  'doorstep|valley': 'the same flat blue sky, no copied art'},
                  'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
                                          '(drawn on the floor layer, under her feet)'},
@@ -1077,7 +1077,7 @@ adventure = {
         'wake': {'hold_seconds': 0, 'fade_seconds': 0.6},
         'intro_scenes': INTRO_SCENES,
         'intro_title': False,
-        'item_tip': "My satchel's on the right: click an item, then the thing to use it on.",
+        'item_tip': "Whatever I carry goes in my satchel: click an item, then the thing to use it on.",  # no side: the tray moves
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'music': 'audio/music_lane.mp3', 'music_volume': 0.28} if have('audio/music_lane.mp3') else {}),
         'music_variants': [*([{'when': [F('climax')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),

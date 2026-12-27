@@ -3436,7 +3436,7 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'accept': {'unused-files': {'count': 7, 'why': (
+        'lint': {'hud_words': True, 'accept': {'unused-files': {'count': 7, 'why': (
                      "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it; since polish "
                      "round 10 also the two lighter kneels) are the sources build_reactions.py and build_machete.py "
                      "draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the "

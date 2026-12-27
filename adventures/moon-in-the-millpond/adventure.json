@@ -23,6 +23,7 @@
     ],
     "version": "1.0",
     "lint": {
+      "hud_words": true,
       "locale": "en-GB",
       "pickups": true,
       "voice_pending": {
@@ -710,7 +711,7 @@
       }
     ],
     "intro_title": false,
-    "item_tip": "My pockets are on the right: click an item, then the thing to use it on.",
+    "item_tip": "Whatever I carry goes in my pockets: click an item, then the thing to use it on.",
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
       "combine": "audio/combine.mp3",

@@ -13,7 +13,7 @@ Only the opening, the receipt, the cure and the win are voiced (a budget under 5
 ```text
 ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprentice in a storybook English village: bright, quick, wry and warm, a clear young British voice (the voice of the recorded lines, scripts/voice_takes.json). One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
-1. [bright, wry] My pockets are on the right: click an item, then the thing to use it on.
+1. [bright, wry] Whatever I carry goes in my pockets: click an item, then the thing to use it on.
 2. [bright, wry] The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.
 3. [bright, wry] I should talk to the Moon and ask how to get her up.
 4. [bright, wry] Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.
@@ -216,9 +216,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 ```json
 [
  {
-  "take": "audio/voice/source/hero_v2/my_pockets_are_on.mp3",
-  "clip": "my_pockets_are_on",
-  "text": "My pockets are on the right: click an item, then the thing to use it on."
+  "take": "audio/voice/source/hero_v2/whatever_i_carry_goes.mp3",
+  "clip": "whatever_i_carry_goes",
+  "text": "Whatever I carry goes in my pockets: click an item, then the thing to use it on."
  },
  {
   "take": "audio/voice/source/hero_v2/the_moon_told_me.mp3",

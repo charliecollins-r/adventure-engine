@@ -3902,7 +3902,7 @@ adventure = {
                  'feature: air meter', 'feature: Morse code', 'feature: safe combination',
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
-        'lint': {'locale': 'en-GB', 'secrets_off_route': True,
+        'lint': {'hud_words': True, 'locale': 'en-GB', 'secrets_off_route': True,
                  # polish round 1: every pose she speaks from moves her mouth (or her bubbles), but these: the
                  # reach standing (on the launch's deck in the open air, and side-on, the face behind the side
                  # port), the pry and the tin kneels in the boiler room's dry air pocket (side-on: no face, no water)

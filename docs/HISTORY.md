@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: No item tip names a side of the screen
+
+The Items tray moves (into the letterbox under the picture, or folded to a tab on either edge), so a tip that says where it is can point the wrong way. Follow the Water, Halfmoon and the Marguerite were reworded earlier; the last three, each in its generator (`scripts/build_adventure.py`) and in the hero's own voice:
+
+- **As Big as It Looks** (Dot): "My satchel's on the right: …" → "Whatever I carry goes in my satchel: click an item, then the thing to use it on."
+- **The Moon Fell in the Millpond** (Tamsin): "My pockets are on the right: …" → "Whatever I carry goes in my pockets: click an item, then the thing to use it on." (`RUNBOOK.md` rebuilt: the optional voice step lists the new line.)
+- **Tilly and the Attic Door**: "Ooh, that went in my Items, up in the corner on the right! …" → "Ooh, that went in my Items! I click one, then click something in the room to try it." (also in `scripts/runbook.json`'s item-tip voice step, `RUNBOOK.md` rebuilt).
+
+All three were captions, so they stay captions: no take recorded, no clip to remove. `metadata.lint.hud_words: true` is on in all six games with a tip of their own words (those three, Follow the Water, Halfmoon, the Marguerite), so the `hud words` lint now counts under `--strict` there; each passes. Blackmarsh has no `item_tip` of its own (the engine's default wording names no side): nothing to flag, left as is.
+
+Checks: `make.py check --strict` passes in all six; `route-check.mjs`, `audio.py --check` and `voice.py --report` (no voiced line lost) pass in all six. Spend: no ElevenLabs credits, no Gemini. No soft-lock proof (words only).
+
+---
+
 ## Dec 27 2026: Halfmoon Ledge's first room after round 3 of the first-impression panel
 
 The third first-room panel (one reviewer playing the six) scored the keeper's room 9.20, all six ready (Critic 9.2, Player 9.2, Designer 9.3, Director 9.2, Polish 9.0, Builder 9.3). Its top items, fixed:

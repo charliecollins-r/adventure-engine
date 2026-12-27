@@ -23,6 +23,7 @@
     ],
     "version": "1.0",
     "lint": {
+      "hud_words": true,
       "locale": "en-GB",
       "secrets_off_route": true,
       "pose_mouth": {

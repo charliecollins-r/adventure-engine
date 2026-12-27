@@ -2200,7 +2200,7 @@ adventure = {
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
-        "lint": {"pose_hands": POSE_HANDS, "secrets_off_route": True, "locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
+        "lint": {"hud_words": True, "pose_hands": POSE_HANDS, "secrets_off_route": True, "locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
                  "told_deed": True,   # round 24: every first-person deed shown on him (the sash, the pour, the lean)
                  "climax_hold": True,   # round 24: his mouth on every pose; the climax held
                  # polish round 7: Over the Rail's sheet (build_rail.py) draws him shouting, his mouth already open on

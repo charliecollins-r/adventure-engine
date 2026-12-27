@@ -24,6 +24,7 @@
     "version": "1.0",
     "audience": "all",
     "lint": {
+      "hud_words": true,
       "edge_copies": {
         "lane|valley": "the same flat blue sky, no copied art",
         "doorstep|valley": "the same flat blue sky, no copied art"
@@ -1350,7 +1351,7 @@
       }
     ],
     "intro_title": false,
-    "item_tip": "My satchel's on the right: click an item, then the thing to use it on.",
+    "item_tip": "Whatever I carry goes in my satchel: click an item, then the thing to use it on.",
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
       "combine": "audio/combine.mp3",
