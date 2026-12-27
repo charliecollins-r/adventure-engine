@@ -105,6 +105,21 @@ export function lineReadingSeconds(text: string): number {
   return Math.min(14, 1.2 + text.length * 0.07);
 }
 
+/** How many words a line has (for its reading floor). */
+export function wordCount(text: string): number {
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/**
+ * The least time a line stays up, voiced or not: about 2.8 words a second plus a beat to find it, 1.8 s at the least
+ * (a playtester, Dec 27 2026: some replies had gone within seconds, read only later in the journal). A quick voice
+ * holds its caption (captionTime.ts) and the next timed line or sequence beat (`after_voice`, the line queue) until
+ * then; a skip or a new action still cuts it.
+ */
+export function lineFloorSeconds(text: string): number {
+  return Math.max(1.8, wordCount(text) / 2.8 + 0.6);
+}
+
 /** traverse: a route shorter than this (960x720 units) is no walk: he stays put and turns (see the traverse case). */
 export const TRAVERSE_MIN_LENGTH = 4;
 
@@ -266,6 +281,14 @@ export class AdventureEngine {
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
+  /** How long the lines on screen take to read at the least (lineFloorSeconds), counted from when their voice was
+   *  heard starting: a voiced line's turn doesn't end before then. */
+  private talkFloorMs = 0;
+  /** skipLine is running: the beats it lets go don't wait out a line's reading floor. */
+  private skipping = false;
+  /** When each voice clip was last heard starting (voiceStarted): a sequence beat after it waits out its line's
+   *  reading floor from then. */
+  private voiceHeardAt = new Map<string, number>();
   private talkVoice: string | null = null;
   /** The voice clip the UI says is playing now (voiceStarted / voiceEnded), and since when. */
   private voicePlaying: { file: string; at: number } | null = null;
@@ -1232,7 +1255,9 @@ export class AdventureEngine {
   private noteNewLines(lines: string[], after: boolean): void {
     const now = Date.now();
     const read = lineReadingSeconds(lines.join(' ')) * 1000;
-    this.talkUntil = (after ? Math.max(this.talkUntil, now) : now) + read;
+    const start = after ? Math.max(this.talkUntil, now) : now;
+    this.talkUntil = start + read;
+    this.talkFloorMs = lineFloorSeconds(lines.join(' ')) * 1000;
     this.talkVoice = null;   // a message effect sets its voice right after
     this.lineChain = this.talkChain;
   }
@@ -1314,7 +1339,8 @@ export class AdventureEngine {
     // an unvoiced line on screen: a beat waiting out its reading time goes on, as a voiced one does when its clip ends
     const read = this.readingWaiters.filter((w) => w.lines.some((l) => shown.has(l)));
     this._messages = [];
-    for (const v of voices) this.voiceEnded(v);
+    this.skipping = true;
+    try { for (const v of voices) this.voiceEnded(v); } finally { this.skipping = false; }
     for (const w of read) w.run();
     for (const h of hurry) h.run();
   }
@@ -2289,6 +2315,8 @@ export class AdventureEngine {
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
   voiceStarted(voice: string): void {
     this.voicePlaying = { file: voice, at: Date.now() };
+    this.voiceHeardAt.set(voice, Date.now());
+    if (this.voiceHeardAt.size > 32) this.voiceHeardAt.delete(this.voiceHeardAt.keys().next().value!);
     const due = this.voiceStarters.filter((w) => w.voice === voice);
     if (!due.length) return;
     this.voiceStarters = this.voiceStarters.filter((w) => !due.includes(w));
@@ -2299,7 +2327,13 @@ export class AdventureEngine {
    *  sequence beat waiting for it (`after_voice`) still waits (for its reading time). The line it belongs to is done. */
   voiceStopped(voice?: string): void {
     if (this.voicePlaying && (!voice || voice === this.voicePlaying.file)) this.voicePlaying = null;
-    if (this.talkVoice && (!voice || voice === this.talkVoice)) { this.talkUntil = Math.min(this.talkUntil, Date.now()); this.talkVoice = null; }
+    // the line's turn ends with its voice, but not before its words could be read (lineFloorSeconds); lines put away
+    // (a skip, a new action) have no turn left (talkUntil is 0)
+    if (this.talkVoice && (!voice || voice === this.talkVoice)) {
+      const heard = this.voiceHeardAt.get(this.talkVoice);
+      this.talkUntil = Math.min(this.talkUntil, Math.max(Date.now(), heard === undefined ? 0 : heard + this.talkFloorMs));
+      this.talkVoice = null;
+    }
     this.scheduleLineFlush();
   }
 
@@ -2416,11 +2450,21 @@ export class AdventureEngine {
             // following: the host's voice has ended, so the line has here too, whatever this screen's clip is doing
             // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
             if (this.timing === 'follow') this.voiceStopped(voice!);
-            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
+            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== ended);
             this.pendingWork--; work(-1); afterWait();
           });
           const once = () => g.trigger();
-          this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
+          // the clip ended: the next beat still waits until the words could be read (lineFloorSeconds: a quick voice
+          // never takes its caption away before then; a playtester, Dec 27 2026, found replies gone too soon). A skip,
+          // a new action (cutTalk's `now`) and a game following the host's word don't wait.
+          // from when its clip was heard starting (voiceStarted); a clip never heard to start doesn't hold anything
+          const ended = () => {
+            const heard = this.voiceHeardAt.get(voice!);
+            const left = heard === undefined ? 0 : heard + lineFloorSeconds(said) * 1000 - Date.now();
+            if (left > 20 && !this.skipping && this.timing !== 'follow' && !hushed() && !this.immediateDelays) setTimeout(once, left);
+            else once();
+          };
+          this.voiceWaiters.push({ voice: voice!, run: ended, chain, now: () => g.now() });
           const readSeconds = lineReadingSeconds(said);
           setTimeout(once, readSeconds * 1000);
         } else if (forReading) {

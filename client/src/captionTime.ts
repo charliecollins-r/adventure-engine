@@ -14,12 +14,13 @@ export function captionReadingMs(chars: number): number {
 
 /** A voiced caption leaves this long after its clip ends… */
 export const VOICE_TAIL_MS = 500;
-/** …but is never on screen for less than this, or than 30 ms a character (nobody reads a clip faster than that:
- *  a clip cut off at once, or one that failed as it began, still leaves time to see the words), up to the line's
- *  reading time. */
+/** …but is never on screen for less than this, or than its words take to read (the engine's lineFloorSeconds: about
+ *  2.8 words a second plus a beat; a playtester, Dec 27 2026, found quick replies gone before they could be read, and
+ *  30 ms a character, the old floor, was a fast reader's pace), up to the line's unvoiced reading time. A clip cut
+ *  off at once, or one that failed as it began, still leaves time to see the words. */
 export const VOICED_MIN_MS = 1800;
-export function voicedFloorMs(chars: number): number {
-  return Math.min(captionReadingMs(chars), Math.max(VOICED_MIN_MS, chars * 30));
+export function voicedFloorMs(chars: number, words = Math.round(chars / 6)): number {
+  return Math.min(captionReadingMs(chars), Math.max(VOICED_MIN_MS, chars * 30, (words / 2.8 + 0.6) * 1000));
 }
 /** A clip that never reports its end holds a caption no longer than this (the engine's own limit for a voice). */
 export const CAPTION_MAX_MS = 60000;
@@ -28,13 +29,15 @@ export interface CaptionWatch {
   /** When the lines came on screen (ms, any monotonic clock) and how many characters they are. */
   shownAt: number;
   chars: number;
+  /** How many words (the reading floor); unset: reckoned from the characters. */
+  words?: number;
   /** When the line's clip was first heard sounding, and when it was first found silent again. */
   heardAt: number | null;
   endedAt: number | null;
 }
 
-export function watchCaption(now: number, chars: number): CaptionWatch {
-  return { shownAt: now, chars, heardAt: null, endedAt: null };
+export function watchCaption(now: number, chars: number, words?: number): CaptionWatch {
+  return { shownAt: now, chars, ...(words !== undefined ? { words } : {}), heardAt: null, endedAt: null };
 }
 
 /**
@@ -49,7 +52,7 @@ export function captionDue(w: CaptionWatch, now: number, sounding: boolean): boo
   }
   if (w.heardAt !== null) {
     if (w.endedAt === null) w.endedAt = now;
-    return now >= Math.max(w.shownAt + voicedFloorMs(w.chars), w.endedAt + VOICE_TAIL_MS);
+    return now >= Math.max(w.shownAt + voicedFloorMs(w.chars, w.words), w.endedAt + VOICE_TAIL_MS);
   }
   return now - w.shownAt >= captionReadingMs(w.chars);
 }

@@ -7,7 +7,7 @@ import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBu
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
-import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
+import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
@@ -936,7 +936,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
-    const watch = watchCaption(performance.now(), lineKey.length);
+    const watch = watchCaption(performance.now(), lineKey.length, wordCount(lineKey));
     const t = window.setInterval(() => {
       const a = voiceRef.current;
       // these lines' own clip (playPendingSounds marks it), really sounding here, and still being said as the game

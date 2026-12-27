@@ -200,6 +200,7 @@ describe('skipping talk', () => {
     const e = new AdventureEngine(adventure());
     e.interact('staged', 'look');
     play(e, V1);
+    vi.setSystemTime(Date.now() + 15000);
     e.voiceEnded(V1);                                          // heard to the end
     e.cutTalk();                                               // a click in the breath before "This matters."
     e.interact('bunk', 'look');
