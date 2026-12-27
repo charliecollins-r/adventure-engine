@@ -7,6 +7,24 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: the Marguerite's first room, round 7: free hands after Teo's line, a clean seabed, the climb and dusk lit right
+
+The first-room panel's round 7 was red at 8.9 (Critic 9.0, Player 8.9, Designer 9.0, Director 8.8, Polish 8.6, Builder 9.1); the owner wants every reviewer at 9 or more. Its list, worked:
+
+- **The seabed's box is gone (Polish).** Right of the shot line on the descent, the one-ship edit's box had left a lighter, straight-edged patch of sand with dots in it (game pixels about 312-362 by 197-250). `build_rooms.py` `debris_sand()` puts the room's own sand back inside that box east of the line, fills the old pipe's footprint from the room's unchanged sand (`advkit.edits.patch_fill`), each outline cell from the run left of it on its row, and the lone specks. The holes it filled go to `backgrounds/source/descent_holes.npy`, and `make.py check` now runs `advkit.edits.seam_report` over them (`SEAMS`, as Halfmoon does): the old picture fails it, the new one passes.
+- **Clicks count from the end of Teo's line (Player, Critic).** The opening held clicks for about 21.6 s: a sequence that says a `lock_input` line holds every beat still to come, and Odile's back story was chained after Teo's. The opening is now two beats, Teo's locked line and Ida's plain "Tools from Teo, a word with Odile…" on his voice's end. Odile's back story (her two recorded lines) is said the first time she is talked to, before her questions (`odile_told`).
+- **The climb casts no shadow; dusk lights the people (Director, Polish).** The `rope` and `over_rail` sets have `shadow: false` (her hands are on the ladder and the line, not on the deck). The launch's dusk variant has its own `sprite_filter`, so Teo, Odile and Ida take the dusk light.
+- **Teo's bench line (Player).** It has his speaker and portrait in the data; at 1920x1080 and 1366x768 his portrait shows beside it (a tour stop shot the moment it is said). The frame without it was not reproduced.
+- **The tobacco tin reads at 1x (Polish).** `build_tin.py` draws it 12x13 game pixels: a lit lid edge, an oval picture, a brass hinge, the tobacco showing.
+- **The hose no longer jumps at the cut (Director, Polish).** An intro scene draws no tether, so the opening's last shot had only the painted coil and play began with the hose running to her boots. `build_hose_landing.py` reads the hose the game draws at the start (the pixel tether's own squares, in whole game pixels, from the running game) into `sprites/hose_landing.png`, and `landing_sprites()` lays it under Ida in the last scene.
+- **Far things answer an item in her words (Designer).** Saint Ilse, the Corbetts' launch and the wheelhouse each have their own `use_item` line, not the hammer's "Hitting that won't say anything useful." (batch v21: three takes in Emese's voice, eleven_v4, one generation each, 98 credits by the responses' character cost). Two tour stops check them.
+- **The tour's climb stop (Builder).** `launch-over-the-rail` is shot as soon as she is on the `over_rail` frame (`capture: "on_expect"`, up to 6 s), not at a fixed 1.55 s.
+- **A Talk on nothing (the new showcase-checklist row).** `setting.fallbacks.empty.talk` is her recorded helmet line, and the launch's own `empty.talk` her recorded "Nobody out there can hear me over the pump." No new takes.
+- **Skipped:** the builder's optional lint for a shadow under a traverse off the floor (M effort, not needed once the climb sets drop their shadow).
+
+Checked on the phone at 844x390 with the new shared HUD: the reef's touch way out is a chevron at the right edge, clear of Ida and the turtle; the Air panel is compact; the launch has no plain way out to mark (the ladder is a scripted climb). No soft-lock proof (lines, a first-talk flag and art; the proof cache was already stale). No Gemini.
+
+---
 ## Dec 27 2026: Follow the Water's first room, confirm round: the scabbard side-on, an item on bare ground, the phone's markers and meters
 
 The first-room panel's confirm round was green at 9.13 (Critic 9.1, Player 9.2, Designer 9.2, Director 9.1, Polish 9.0, Builder 9.2); the owner wants the crash at 9.5. Its list, worked:
