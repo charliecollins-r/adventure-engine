@@ -151,7 +151,7 @@ adventure = {
     'events': [{'id': 'all_the_lore', 'trigger': ALL(F('lore_seeds'), F('lore_mirror'), F('lore_cat')), 'one_shot': True, 'effects': [SF('lore_done')]}],
     'phases': [{'id': 'start', 'name': 'One minute to seven', 'on_enter': [ADD('pliers'), ADD('snips'), ADD('skillet'), opening.OPENING]}],
 }
-ROUTE_F = os.path.join(HERE, 'playthrough', 'route.json')
+ROUTE_F = os.path.join(SCRIPTS, 'playthrough', 'route.json')
 def upto(note):
     r = json.load(open(ROUTE_F, encoding='utf-8')); return r[:next(i for i, s in enumerate(r) if s.get('do') == 'note' and s.get('text') == note)]
 if __name__ == '__main__':

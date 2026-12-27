@@ -1782,6 +1782,1797 @@
           }
         ]
       }
+    ],
+    "passwords": [
+      {
+        "id": "over_the_bridge",
+        "title": "Over the Bridge",
+        "code": "OVERBRIDGE",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_item",
+            "item": "jar"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "gold_tooth"
+          },
+          {
+            "type": "set_view",
+            "view": "bridge"
+          }
+        ],
+        "seen_views": [
+          "green",
+          "tower",
+          "cross"
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "toll_paid",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "witch_counting",
+        "title": "The Witch Is Counting",
+        "code": "COUNTING",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "ghost_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_cat",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_ghost",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_glint",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_witch",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "seeds_down",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "stone_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_counting",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "show_object",
+            "object": "ghost"
+          },
+          {
+            "type": "hide_object",
+            "object": "ghost_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "glint"
+          },
+          {
+            "type": "show_object",
+            "object": "glint_near"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "show_object",
+            "object": "seeds_spilled"
+          },
+          {
+            "type": "show_object",
+            "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "show_object",
+            "object": "witch_count"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "sand",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "stone",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "seeds",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "skillet",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "catmint",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "spill",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lure",
+            "points": 3
+          },
+          {
+            "type": "remove_item",
+            "item": "skillet"
+          },
+          {
+            "type": "add_item",
+            "item": "jar"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "sand"
+          },
+          {
+            "type": "add_item",
+            "item": "winding_key"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet_bright"
+          },
+          {
+            "type": "add_item",
+            "item": "catmint"
+          },
+          {
+            "type": "set_view",
+            "view": "garden"
+          }
+        ],
+        "seen_views": [
+          "green",
+          "tower",
+          "cross",
+          "bridge",
+          "loft",
+          "church"
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "witch_counting",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "homeward",
+        "title": "Homeward",
+        "code": "HOMEWARD",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_happy",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "door_ready",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "ghost_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "have_tick",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hold_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "jar_open",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_cat",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_ghost",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_glint",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirrors",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_witch",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "seeds_down",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "standoff",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "stone_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_counting",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_gone",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "bell_jar"
+          },
+          {
+            "type": "show_object",
+            "object": "bell_jar_empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "cat"
+          },
+          {
+            "type": "show_object",
+            "object": "cat_happy"
+          },
+          {
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "show_object",
+            "object": "ghost"
+          },
+          {
+            "type": "hide_object",
+            "object": "ghost_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "glint"
+          },
+          {
+            "type": "show_object",
+            "object": "glint_near"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "show_object",
+            "object": "seeds_spilled"
+          },
+          {
+            "type": "show_object",
+            "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "sand",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "stone",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "seeds",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "skillet",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "catmint",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "spill",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lure",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "cat",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lift",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "tick",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "curse",
+            "points": 2
+          },
+          {
+            "type": "remove_item",
+            "item": "skillet"
+          },
+          {
+            "type": "add_item",
+            "item": "jar_tick"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "sand"
+          },
+          {
+            "type": "add_item",
+            "item": "winding_key"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet_bright"
+          },
+          {
+            "type": "set_view",
+            "view": "garden"
+          }
+        ],
+        "seen_views": [
+          "green",
+          "tower",
+          "cross",
+          "bridge",
+          "loft",
+          "church",
+          "parlour"
+        ],
+        "reveal_when": [
+          {
+            "type": "flag_is",
+            "flag": "witch_gone",
+            "value": "true"
+          }
+        ]
+      }
+    ],
+    "dev_skip": [
+      {
+        "label": "Skip: Over the Bridge",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_item",
+            "item": "jar"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "gold_tooth"
+          },
+          {
+            "type": "set_view",
+            "view": "bridge"
+          }
+        ]
+      },
+      {
+        "label": "Skip: The Witch Is Counting",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "ghost_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_cat",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_ghost",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_glint",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_witch",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "seeds_down",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "stone_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_counting",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "show_object",
+            "object": "ghost"
+          },
+          {
+            "type": "hide_object",
+            "object": "ghost_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "glint"
+          },
+          {
+            "type": "show_object",
+            "object": "glint_near"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "show_object",
+            "object": "seeds_spilled"
+          },
+          {
+            "type": "show_object",
+            "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "show_object",
+            "object": "witch_count"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "sand",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "stone",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "seeds",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "skillet",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "catmint",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "spill",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lure",
+            "points": 3
+          },
+          {
+            "type": "remove_item",
+            "item": "skillet"
+          },
+          {
+            "type": "add_item",
+            "item": "jar"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "sand"
+          },
+          {
+            "type": "add_item",
+            "item": "winding_key"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet_bright"
+          },
+          {
+            "type": "add_item",
+            "item": "catmint"
+          },
+          {
+            "type": "set_view",
+            "view": "garden"
+          }
+        ]
+      },
+      {
+        "label": "Skip: Homeward",
+        "effects": [
+          {
+            "type": "set_flag",
+            "flag": "ball_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "cat_happy",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "door_ready",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "ghost_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "goose_free",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "have_tick",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "heard_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "hold_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "jar_open",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_cat",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_done",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lore_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_ghost",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_glint",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_tock",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_troll",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_wolf",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_sign",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirror",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_mirrors",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_witch",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "seeds_down",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "standoff",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "stone_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_cider",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_jam",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_seeds",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_look_1",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_numb",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_counting",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "witch_gone",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "hide_object",
+            "object": "bell_jar"
+          },
+          {
+            "type": "show_object",
+            "object": "bell_jar_empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "cat"
+          },
+          {
+            "type": "show_object",
+            "object": "cat_happy"
+          },
+          {
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "show_object",
+            "object": "ghost"
+          },
+          {
+            "type": "hide_object",
+            "object": "ghost_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "glint"
+          },
+          {
+            "type": "show_object",
+            "object": "glint_near"
+          },
+          {
+            "type": "hide_object",
+            "object": "goose"
+          },
+          {
+            "type": "show_object",
+            "object": "goose_free"
+          },
+          {
+            "type": "hide_object",
+            "object": "grisle"
+          },
+          {
+            "type": "show_object",
+            "object": "grisle_sulk"
+          },
+          {
+            "type": "hide_object",
+            "object": "jar_stall"
+          },
+          {
+            "type": "hide_object",
+            "object": "low_ball"
+          },
+          {
+            "type": "hide_object",
+            "object": "ribbon"
+          },
+          {
+            "type": "show_object",
+            "object": "seeds_spilled"
+          },
+          {
+            "type": "show_object",
+            "object": "stone_clean"
+          },
+          {
+            "type": "hide_object",
+            "object": "troll"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_free"
+          },
+          {
+            "type": "show_object",
+            "object": "troll_numb"
+          },
+          {
+            "type": "add_score",
+            "id": "ball",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "met_tock",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "goose",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "cloves",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "wolf",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "tooth",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "sand",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "key",
+            "points": 4
+          },
+          {
+            "type": "add_score",
+            "id": "stone",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "seeds",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "skillet",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "catmint",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "spill",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lure",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "cat",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "lift",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "tick",
+            "points": 1
+          },
+          {
+            "type": "add_score",
+            "id": "curse",
+            "points": 2
+          },
+          {
+            "type": "remove_item",
+            "item": "skillet"
+          },
+          {
+            "type": "add_item",
+            "item": "jar_tick"
+          },
+          {
+            "type": "add_item",
+            "item": "wax"
+          },
+          {
+            "type": "add_item",
+            "item": "ball"
+          },
+          {
+            "type": "add_item",
+            "item": "sand"
+          },
+          {
+            "type": "add_item",
+            "item": "winding_key"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet_bright"
+          },
+          {
+            "type": "set_view",
+            "view": "garden"
+          }
+        ]
+      }
     ]
   },
   "views": [
