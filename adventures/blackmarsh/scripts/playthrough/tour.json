@@ -3184,6 +3184,51 @@
   }
  },
  {
+  "name": "phone-ruiz-choices",
+  "viewport": "844x390",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "add_item",
+    "item": "spork"
+   },
+   {
+    "type": "add_item",
+    "item": "styrofoam_cup"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ruiz",
+    "verb": "talk"
+   }
+  ],
+  "clicks": true,
+  "wait_for": "dialogue",
+  "wait": 800,
+  "wait_for_ms": 20000,
+  "expect": {
+   "clear_of": {
+    "items": 0
+   }
+  }
+ },
+ {
   "name": "react-shoes-ladle",
   "effects": [
    {

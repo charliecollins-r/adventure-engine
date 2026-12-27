@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, roundTurn, tetherPath, trailPoints } from '../engine/tetherPath';
+import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -79,7 +79,7 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
       pts.push(bendPoint(lastPt, tr0[0], 40 * scaleX));
     }
     pts.push(...tr);
-    return tetherPath([x1, y1], sag, pts, [x2, y]);
+    return tetherPath([x1, y1], sag, slackPoints(pts, tether.slack, 160 * scaleX), [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];
   const k = 0.4 + 0.6 * depth;   // follows his size most of the way, never down to a hairline

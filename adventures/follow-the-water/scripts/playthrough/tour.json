@@ -63,9 +63,9 @@
         "item": "lighter"
       }
     ],
-    "wait": 300,
+    "wait": 600,
     "expect": {
-      "pose": "fire_pit_kneel",
+      "pose": "fire_pit_kneel_lighter",
       "hidden": [
         "machete_tin"
       ]
@@ -509,7 +509,11 @@
     "expect": {
       "clear_of": {
         "items": 0
-      }
+      },
+      "in_view": [
+        "[data-choice-leave]",
+        "[data-dialogue-more-cue]"
+      ]
     }
   },
   {

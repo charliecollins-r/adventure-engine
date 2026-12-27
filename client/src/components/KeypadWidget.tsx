@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { KeypadKey, PuzzleWidget, WidgetSubmitResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
+import { crispStep } from '../crispScale';
 
 interface KeypadWidgetProps {
   widget: PuzzleWidget;
@@ -12,6 +13,9 @@ interface KeypadWidgetProps {
   playSound?: (sound: string) => void;
   /** config.reference's picture when its conditions hold (the player has the clue with them). */
   referenceImage?: string;
+  /** Pixel art (setting.pixel_art): the reference picture is drawn only at a crisp step of its file (1x, 1/2 …, never
+   *  in between: crispScale.ts), and a tap shows it as big as the window allows (a phone's panel is too small to read it). */
+  crispReference?: boolean;
   /**
    * Co-op: one entry for everyone. Keys go to the host, which orders them (two players pressing at once both count, in
    * the order they reached it) and every screen shows the same entry, each glyph ringed in its presser's colour. The
@@ -46,7 +50,7 @@ export function keypadLength(w: PuzzleWidget): number {
   return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
 }
 
-export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, shared }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, crispReference, shared }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = keypadKeys(widget);
   const length = keypadLength(widget);
@@ -64,11 +68,12 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
   const [lit, setLit] = useState<{ value: string; seq: number } | null>(null);   // keys sharing the pressed key's value glow together
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (enlargedRef.current) setEnlarged(false); else onClose(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  const enlargedRef = useRef(false);
   const byValue = (v: string) => keys.find((k) => k.value === v);
 
   // The whole panel always fits the window: with a reference picture on a landscape screen it sits beside the keys
@@ -93,6 +98,31 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
     return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
   }, [referenceImage]);
   const side = !!referenceImage && wide;
+
+  // Crisp reference (pixel art): its box is sized from the window (beside the keys: up to 38% of the width), the picture
+  // inside it drawn at the largest crisp step that fits the box as the panel is finally drawn (its fit scale and the
+  // screen's pixel ratio included), and the box shrinks to it while the panel needs no scaling
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const [enlarged, setEnlarged] = useState(false);
+  enlargedRef.current = enlarged;
+  const [win, setWin] = useState(() => ({ w: typeof window !== 'undefined' ? window.innerWidth : 1280, h: typeof window !== 'undefined' ? window.innerHeight : 720 }));
+  useEffect(() => {
+    if (!crispReference) return;
+    const on = () => setWin({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [crispReference]);
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const crisp = (() => {
+    if (!crispReference || !natural) return null;
+    const asp = natural.h / natural.w;
+    const nominal = Math.max(160, side ? Math.min(win.w * 0.38, (win.h - 280) / asp, natural.w * 2 / dpr) : Math.min(win.w * 0.7, 360));
+    const step = crispStep(natural.w, natural.h, nominal * fit * dpr, nominal * asp * fit * dpr, 1.08);
+    const imgW = (natural.w * step) / (dpr * fit);   // its css width under the panel's fit scale: exactly step x the file on screen
+    const boxW = fit >= 0.999 ? imgW : nominal;
+    const big = crispStep(natural.w, natural.h, (win.w - 24) * dpr, (win.h - 24) * dpr);
+    return { step, imgW, imgH: imgW * asp, boxW, boxH: boxW * asp, big, bigW: (natural.w * big) / dpr, bigH: (natural.h * big) / dpr };
+  })();
 
   // co-op: the last press (anyone's) lights its twin keys, as a press of your own does
   const lastShared = shared?.entry[shared.entry.length - 1];
@@ -137,8 +167,33 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
       <span style={{ fontSize: size * 0.45 }}>{k?.label ?? k?.value}</span>
     );
 
-  const reference = referenceImage && (
-    <img data-keypad-reference src={resolveAsset(adventureId, referenceImage)} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+  const refSrc = referenceImage ? resolveAsset(adventureId, referenceImage) : '';
+  const reference = referenceImage && (crispReference ? (
+    // a box that holds the picture's place in the layout; the picture drawn at its crisp size inside it, and a tap
+    // (when the window can show it bigger) opens it as big as the window allows
+    <div data-keypad-reference-box style={{ ...(side ? { alignSelf: 'center' } : { margin: '2px 0 12px' }), position: 'relative', flex: 'none',
+      width: crisp ? crisp.boxW : (side ? 360 : 230), height: crisp ? crisp.boxH : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <img data-keypad-reference data-crisp-step={crisp ? String(+crisp.step.toFixed(3)) : undefined} src={refSrc} alt=""
+        onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth) setNatural({ w: im.naturalWidth, h: im.naturalHeight }); }}
+        onClick={(e) => { e.stopPropagation(); if (crisp && crisp.step < 1 && crisp.big > crisp.step) setEnlarged(true); }}
+        title={crisp && crisp.step < 1 && crisp.big > crisp.step ? 'Tap to read it closer' : undefined}
+        style={{ display: 'block', flex: 'none', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.4)',
+          width: crisp ? crisp.imgW : '100%', height: crisp ? crisp.imgH : 'auto', visibility: crisp ? 'visible' : 'hidden',
+          imageRendering: crisp && crisp.step >= 1 ? 'pixelated' : 'auto', cursor: crisp && crisp.step < 1 && crisp.big > crisp.step ? 'zoom-in' : 'default' }} />
+      {/* drawn under 1x (a laptop, a phone): a tap shows it bigger; the badge in the card's blank top right corner */}
+      {crisp && crisp.step < 1 && crisp.big > crisp.step && (
+        <span data-keypad-reference-zoom aria-hidden style={{ position: 'absolute', right: 4, top: 4, pointerEvents: 'none', font: '600 11px/1 system-ui, sans-serif',
+          color: '#1a1208', background: 'rgba(240, 220, 160, 0.92)', borderRadius: 3, padding: '3px 5px' }}>Tap to read</span>
+      )}
+    </div>
+  ) : (
+    <img data-keypad-reference src={refSrc} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+  ));
+  const enlargedCard = enlarged && crisp && (
+    <div data-keypad-reference-enlarged onClick={(e) => { e.stopPropagation(); setEnlarged(false); }}
+      style={{ position: 'fixed', inset: 0, zIndex: 2, background: 'rgba(0,0,0,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
+      <img src={refSrc} alt="" style={{ width: crisp.bigW, height: crisp.bigH, imageRendering: crisp.big >= 1 ? 'pixelated' : 'auto', borderRadius: 4 }} />
+    </div>
   );
   const slots = (
     <>
@@ -200,6 +255,7 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
 
   return (
     <div style={styles.backdrop} onClick={onClose}>
+      {enlargedCard}
       <div ref={panelRef} data-keypad-look={wood ? 'wood' : 'console'} data-keypad-layout={side ? 'side' : 'stack'} data-keypad-fit={fit.toFixed(2)}
         style={{ ...styles.panel, ...(wood ? woodStyles.panel : {}), ...(fit < 1 ? { transform: `scale(${fit})` } : {}) }} onClick={(e) => e.stopPropagation()}>
         {cfg.title && <div style={{ ...styles.title, ...(wood ? woodStyles.title : {}) }}>{cfg.title}</div>}
@@ -247,6 +303,7 @@ const styles: Record<string, CSSProperties> = {
     border: '2px solid #2f4a42', borderRadius: '14px', padding: '22px 28px 18px',
     boxShadow: '0 0 50px rgba(80, 220, 190, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.6)',
     display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '380px',
+    width: 'max-content', flex: 'none',   // its own size, so the fit scale is measured right (13 Morse slots ran past a phone's panel)
   },
   title: { fontFamily: 'Georgia, serif', color: '#c0a030', letterSpacing: '3px', fontSize: '15px', textTransform: 'uppercase' },
   prompt: { color: '#9fb3ab', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '14px', margin: '6px 0 14px', maxWidth: '340px', textAlign: 'center' },

@@ -156,7 +156,7 @@ def HIP_POSE(name, st):
 # the deaths' own sets (owner, Dec 19 2026: "those little one-off animations are what give these games their charm"):
 # eating something bad, sickening, slipping, tumbling, sliding, lying where she landed, pulled under by the river or
 # the mud, the snake's strike, the torch dying in bad air, and a vulture for the second dry-out
-DEATH_SETS = ('poisoned', 'sicken', 'slip', 'tumbling', 'slide', 'landed', 'swept', 'mired', 'bitten', 'dead_air',
+DEATH_SETS = ('poisoned', 'sicken', 'slip', 'tumbling', 'tumble_over', 'slide', 'landed', 'swept', 'mired', 'bitten', 'dead_air',
               'dry_out')
 
 
@@ -759,7 +759,10 @@ falls_objs = [
                       # first into the subtitle band): she goes over where the creek does, 30-40 units left of the
                       # old line, down into the white water behind the lip's fern and flowers (FALLS_FRONT, the
                       # view's foreground), and is gone there, well above the band
-                      then_go=([(470, 498), (432, 506), (398, 538), (376, 576)], 1.2, 'tumbling'),
+                      # polish round 10 (the Polish Lead: the upright tumbling frame stood on the fern for a beat, and she went in a
+                      # little right of the white water): end over end, never upright (`tumble_over`), and the last
+                      # two points 12 units left, onto the water's line
+                      then_go=([(470, 498), (432, 506), (386, 538), (364, 576)], 1.2, 'tumble_over'),
                       # polish round 1: she slips on "goes first" (3.6 s into the take; its pauses end at 2.5 and
                       # 4.7 s) and is over the lip as the line ends, the card straight after
                       # polish round 7 (the Polish Lead: she stood at idle on the lip for about 2.5 s through "I edge
@@ -2845,8 +2848,8 @@ def _plane_scene():
         # the metal crunch were overdone): a putt-putt, a pop, a slide whistle, a leafy thunk (make_intro_audio.py),
         # quieter than the old ones (heard about -27 and -29 LUFS at these gains; advkit/audio.py --check)
         'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.6},
-                   {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
-                   {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
+                   {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5}],
+        # no flock of birds after the thunk (owner, Dec 26 2026: the screech was too much; keep it light)
         'effects': [
             # polish round 7 (the Polish Lead: a 16-unit shake for 0.7 s, a 70% cream flash and orange fire sparks read
             # as a violent crash under the owner's light, comic landing sound): a small bump for 0.3 s and a faint
@@ -2966,6 +2969,9 @@ def _stage(objs, ids):
     for i in ids:
         o, sp = by[i], by[i]['sprite']
         out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate', 'scale')},
+                    # a flipped room sprite stays flipped in the opening (owner, Dec 26 2026: the machete mirrored
+                    # itself at the cut from the opening into the crash room)
+                    **({'flip': True} if sp.get('flip') else {}),
                     'at': [o['position']['x'], o['position']['y']]})
     return out
 
@@ -2978,7 +2984,7 @@ INTRO = [
     _mountains_scene(),
     _valley,
     {'background': 'backgrounds/crash.webp',
-     'sound': 'audio/intro_tick.mp3',
+     # no sound of its own: the cooling engine's ticks are gone (owner, Dec 26 2026: a loud, isolated 3 s motor sound)
      **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
      # the smoke off the cowling rises left of her head (she sits by the propeller): the room's own emitter, so the cut
      # into the room keeps the same puffs (round 12)
@@ -3356,10 +3362,11 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'accept': {'unused-files': {'count': 5, 'why': (
-                     "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it) are the sources "
-                     "build_reactions.py and build_machete.py draw from; the game plays their _worn copies, the "
-                     "scabbard baked in, and the pack leaves the plain ones out")}},
+        'lint': {'accept': {'unused-files': {'count': 7, 'why': (
+                     "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it; since polish "
+                     "round 10 also the two lighter kneels) are the sources build_reactions.py and build_machete.py "
+                     "draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the "
+                     "plain ones out")}},
                  'locale': 'en-US', 'told_deed': True, 'pickups': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
                  # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
                  # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
@@ -3377,7 +3384,8 @@ adventure = {
                      'maya_wall': ['square stone blocks on the far bank']},
                  'pose_fit': {**{k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel',
                                                                                                       'driftwood_kneel_torch', 'driftwood_kneel_leaves',
-                                                                                                      'fire_pit_kneel_ocote', 'fire_pit_kneel_ocote_lit')},
+                                                                                                      'fire_pit_kneel_ocote', 'fire_pit_kneel_ocote_lit',
+                                                                                                      'fire_pit_kneel_lighter', 'fire_pit_kneel_lighter_spark')},
                               # polish round 4: struck from the far bank's ledge, out over the stones (STRIKE_FROM)
                               'bamboo_chop_up': 'struck from the far bank at the clump\'s foot: a ford walk takes her there from bamboo\'s walk_to first (STRIKE_FROM)',
                               # round 19: her reach-high figure at her own size, the blade raised 18 rows over her head
@@ -3391,7 +3399,7 @@ adventure = {
                               **{f'{k}_crouch': 'her half crouch into and out of the kneel: the frame is cropped to the crouching figure'
                                  for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel', 'driftwood_kneel_torch',
                                            'driftwood_kneel_leaves', 'termite_nest_kneel', 'lianas_kneel',
-                                           'fire_pit_kneel_ocote')}},
+                                           'fire_pit_kneel_ocote', 'fire_pit_kneel_lighter')}},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
@@ -3713,13 +3721,32 @@ HIT_EFFECTS = {'lianas': LIANA_FALL, 'termite_nest': NEST_CRUMBS}
 IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves',
            # polish round 4 (the Polish Lead: she knelt at the fire empty-handed, then stood up with a lit torch): the
            # ocote held into the flames unlit ...
-           ('fire_pit', 'ocote'): 'kneel_ocote'}
+           ('fire_pit', 'ocote'): 'kneel_ocote',
+           # polish round 10: the lighter in her fist over the crumbs, then its sparks as the fire takes
+           ('fire_pit', 'lighter'): 'kneel_lighter'}
 # ... and the frame the deed lands on, when it isn't the plain kneel: the resin caught in the fire, flame on its end,
 # a black curl of smoke lifting off it (build_reactions.py smoke_curl) as the line says
-DEED_POSE = {('fire_pit', 'ocote'): 'kneel_ocote_lit'}
+DEED_POSE = {('fire_pit', 'ocote'): 'kneel_ocote_lit', ('fire_pit', 'lighter'): 'kneel_lighter_spark'}
 DEED_SHOWS = {('fire_pit', 'ocote'): [SHOW('ocote_smoke'),
                                       MOVE_OBJ('ocote_smoke', [OCOTE_SMOKE_AT, (OCOTE_SMOKE_AT[0] - 8, OCOTE_SMOKE_AT[1] - 70)],
                                                1.6, hide_at_end=True, fade_out=0.9)]}
+# polish round 10 (the Polish Lead: lighting the fire, her hands rested on the dirt at the ring's outer stones, about
+# 20 game px short of the crumbs, with nothing in them): her floor stops short of the ring (the roots and stones are
+# cut out of it, rule 16), so the kneel itself reaches in: drawn 20 game px right and 3 up of her stand spot, her back
+# boot about where she stood and her hands over the near stones, the lighter in her fist; the crouch on the way down
+# goes half as far, so the reach reads as a lunge, not a jump. The tinder laid, the lighter and the boil (pose id ->
+# (dx, dy) in units); the ocote's kneel keeps its place (its stick reaches the flames from there)
+POSE_SHIFT = {**{k: (40, -6) for k in ('fire_pit_kneel', 'fire_pit_kneel_lighter', 'fire_pit_kneel_lighter_spark')},
+              **{f'{k}_crouch': (20, -3) for k in ('fire_pit_kneel', 'fire_pit_kneel_lighter', 'fire_pit_kneel_lighter_spark')}}
+
+
+def pose_shift(adventure):
+    for o in adventure['objects']:
+        if o['id'] in POSE_SHIFT:
+            dx, dy = POSE_SHIFT[o['id']]
+            o['position'] = {'x': o['position']['x'] + dx, 'y': o['position']['y'] + dy}
+
+
 # round 23 (the panel: she filled the bamboo with an empty hand): the tube in her fist, dipped in the riffle, shown for
 # the whole kneel (`also`; build_reactions.py cuts it out at her kneel's hand, `tube_in_hand_at.json`)
 HELD_PROP = {('creek_water', 'bamboo_tube'): 'creek_tube'}
@@ -4405,7 +4432,8 @@ def kneel_props_worn(adventure):
         sp = o.get('sprite') or {}
         base, ext = os.path.splitext(sp.get('file', ''))
         if os.path.basename(base) in ('nell_kneel_r', 'nell_kneel_torch_r', 'nell_kneel_leaves_r', 'nell_kneel_ocote_r',
-                                      'nell_kneel_ocote_lit_r', 'nell_crouch_r') and have(f'{base}_worn{ext}'):
+                                      'nell_kneel_ocote_lit_r', 'nell_kneel_lighter_r', 'nell_kneel_lighter_spark_r',
+                                      'nell_crouch_r') and have(f'{base}_worn{ext}'):
             assert o['id'].startswith(('fire_pit_', 'creek_water_', 'lianas_', 'termite_nest_', 'driftwood_')), o['id']
             sp['file'] = f'{base}_worn{ext}'
             n += 1
@@ -4426,6 +4454,7 @@ if __name__ == '__main__':
     ease_poses(adventure)
     pose_mouths(adventure)
     kneel_props_worn(adventure)
+    pose_shift(adventure)
     food_flags(adventure)
     named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)

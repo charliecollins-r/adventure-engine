@@ -42,7 +42,9 @@ MOUTHS = {
     'nell_kneel_torch_r': (76, [(KX + 6, KY)]),      # the kneel's own head, six pixels right (an exact match)
     'nell_kneel_ocote_r': (104, [(KX + 20, KY)]),    # polish round 4: the ocote held into the fire (20 pixels right)
     'nell_kneel_ocote_lit_r': (104, [(KX + 20, KY)]),  # ... and lit
-    'nell_kneel_leaves_r': (96, [(KX + 16, KY)]),    # ... and the armful of leaves (16 pixels right)
+    'nell_kneel_leaves_r': (96, [(KX + 16, KY)]),
+    'nell_kneel_lighter_r': (76, [(KX + 6, KY)]),    # polish round 10: the lighter in her fist (six pixels right)
+    'nell_kneel_lighter_spark_r': (76, [(KX + 6, KY)]),  # ... and its sparks    # ... and the armful of leaves (16 pixels right)
     'nell_chop_low_up_r': (106, [(61, 17)]),
     'nell_chop_low_r': (80, [(48, 17)]),
     'nell_chop_up_r': (73, [(43, 21)]),

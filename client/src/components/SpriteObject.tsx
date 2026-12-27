@@ -6,6 +6,7 @@ import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
 import { withGrain } from '../spriteGrain';
 import { TetherLine } from './TetherLine';
+import { objectBehind } from '../engine/tetherPath';
 
 interface SpriteObjectProps {
   sprite: ObjectSprite;
@@ -296,7 +297,8 @@ export function SpriteObject({
       })()}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}
-          frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />
+          frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1}
+          behind={objectBehind(sprite)} />
       )}
       {passThrough
         ? <div data-patrol={patrolId} data-sprite-object={objectId} data-frame={shownFrame} data-glowing={glow ? 'true' : undefined} style={style}>{mouthLayer}</div>

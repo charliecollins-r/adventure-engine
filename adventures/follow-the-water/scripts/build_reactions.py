@@ -257,7 +257,7 @@ json.dump(_d, open('sprites/nell_torch_lean_r.json', 'w'), indent=2)
 # green cane leaves, before the frame that sets the fire or the smoke going; the kneel canvas widened on both sides
 # by the same so her knees stay put
 def kneel_with(cell, thing):
-    pad = 6 if thing in ('torch', 'bamboo') else 20 if thing.startswith('ocote') else 16
+    pad = 6 if thing in ('torch', 'bamboo') or thing.startswith('lighter') else 20 if thing.startswith('ocote') else 16
     H, W = cell.shape[:2]
     out = np.zeros((H, W + 2 * pad, 4), np.uint8)
     out[:, pad:pad + W] = cell
@@ -300,6 +300,21 @@ def kneel_with(cell, thing):
             y, x = hy + 11, hx - 1 + 16 // 4 + dx
             if 0 <= y < H:
                 out[y, x] = (20, 30, 14, 255)
+    elif thing.startswith('lighter'):                 # polish round 10 (the Polish Lead: "I spin the wheel over the
+        # crumbs" with nothing in her hand): the survival tin's steel lighter upright in her fist, its wheel on top,
+        # and on the deed frame three sparks and a thread of orange off the wheel, whole pixels
+        ol, steel, shine, wheel = (24, 20, 30, 255), (150, 154, 162, 255), (214, 218, 224, 255), (70, 66, 70, 255)
+        bx, by = hx - 2, hy + 3                       # its foot in her fingers (the kneel's hand hangs under the fist point)
+        for y in range(by - 5, by):
+            for x in range(bx - 1, bx + 3):
+                edge = y == by - 5 or x in (bx - 1, bx + 2)
+                out[y, x] = ol if edge else (shine if x == bx else steel)
+        out[by - 6, bx:bx + 2] = wheel
+        if thing == 'lighter_spark':
+            for (dx, dy), c in (((1, -8), (255, 236, 140, 255)), ((3, -9), (250, 180, 70, 255)),
+                                ((-1, -10), (250, 180, 70, 255)), ((2, -11), (255, 236, 140, 255)), ((1, -7), (240, 120, 40, 255))):
+                if 0 <= by + dy < H:
+                    out[by + dy, bx + dx] = c
     else:                                             # green cane leaves: long blades fanned out of her fist
         greens = [(34, 56, 22), (48, 74, 28), (66, 92, 36), (24, 40, 16)]
         for k, (ang, ln) in enumerate([(-15, 15), (-35, 17), (-55, 14), (-75, 11), (-25, 12), (-2, 13), (10, 9)]):
@@ -315,10 +330,19 @@ def kneel_with(cell, thing):
 
 
 # polish round 4: the ocote at the fire ring, held into the flames unlit, before the kneel_torch frame that lights it
-for thing in ('torch', 'leaves', 'ocote', 'ocote_lit'):
+for thing in ('torch', 'leaves', 'ocote', 'ocote_lit', 'lighter', 'lighter_spark'):
     save([kneel_with(kneel, thing)], f'nell_kneel_{thing}_r', 0)
     _d = json.load(open(f'sprites/nell_kneel_{thing}_r.json')); _d.pop('loop', None); _d.pop('directions', None)
     json.dump(_d, open(f'sprites/nell_kneel_{thing}_r.json', 'w'), indent=2)
+
+# polish round 10 (the Polish Lead: over the falls her upright, arms-up tumbling frame came just as she met the lip's
+# fern, so for a frame she stood on it): the drop over the falls turns end over end, upside down, falling back, then
+# upside down into the water, never upright (`nell_tumble_over`, the tumbling sheet's frames 0, 2, 0; the stair keeps
+# the whole tumble)
+_tu = np.array(Image.open('sprites/nell_tumbling.png').convert('RGBA'))
+_tw = json.load(open('sprites/nell_tumbling.json'))['frame_width']
+_tf = [_tu[:, i * _tw:(i + 1) * _tw] for i in range(_tu.shape[1] // _tw)]
+save([_tf[0], _tf[2], _tf[0]], 'nell_tumble_over', 6, directions=['right'])
 
 # polish round 4 (the Polish Lead: "a black curl of smoke" never seen): the curl off the ocote's resin as it catches,
 # a few dark grey puffs climbing into a hook, whole pixels; build_adventure.py lifts it off the flame and fades it

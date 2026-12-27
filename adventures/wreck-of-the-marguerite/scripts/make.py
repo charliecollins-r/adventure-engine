@@ -68,9 +68,10 @@ def py(script, *args):
 # reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
-# build_talk.py after build_payoff.py: it draws mouths on the payoff's press and faceplate sheets (polish round 1)
+# build_talk.py after build_payoff.py: it draws mouths on the payoff's press and faceplate sheets (polish round 1), and
+# after build_dip.py, whose arm-down glide gets its bubbles too (polish round 8)
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_payoff.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_payoff.py', 'build_dip.py', 'build_talk.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -338,6 +339,17 @@ TOUR = [
          steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
+    # polish round 8, on a phone (844x390, shared player code): the Morse widget draws the card at a crisp quarter with
+    # "Tap to read", and the HUD (items tab, menu, hint, room name, verb) is hidden while it is open (no overlaps); the
+    # items column folds to its tab on a short stage, so Teo's radio line and her words are never under it
+    dict(name='phone-stern-morse-widget', at=('after', 'funnel_to_stern', 'move'), viewport='844x390',
+         steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
+    dict(name='phone-bow-basket-down', at=('after', 'descent_to_bow', 'move'), viewport='844x390',
+         steps=[I('basket_line', 'hand')], wait=4000, expect={'clear_of': {'items': 0}}),
+    dict(name='phone-promenade-boots-down', at=('after', 'bow_to_promenade', 'move'), viewport='844x390', clicks=True,
+         steps=[I('ida', 'hand')], wait=1500, expect={'clear_of': {'items': 0}}),
+    dict(name='phone-cabin14-photo', at=('after', 'to_cabin14', 'move'), viewport='844x390',
+         steps=[I('anton_photo', 'look')], wait=1500, expect={'clear_of': {'items': 0}}),
     dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000,
          expect={'visible': ['sully_point', 'lashings_slack']}),
     # round 20: after the lift every line shows on screen: Sully re-points on Talk (Ida lifts her glove at him) and
@@ -370,7 +382,7 @@ TOUR = [
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
-         film={'every': 0.5, 'max': 6}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+         film={'every': 0.25, 'max': 10}, wait=500, expect={'line': 'jabs a finger at the charge'}),
     dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
@@ -437,7 +449,7 @@ TOUR = [
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
     # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=1300, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float'], 'hero_near': [526, 549, 30]}),
+         wait=1300, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float'], 'hero_near': [550, 545, 30]}),
     # polish round 2 (the shot showed the reach by the wheel: `capture: on_expect` runs the steps without the clicks,
     # so she reached from where she arrived, not from the log): clicked, so she swims to the log first, then shot
     # 1.3 s after she arrives, the page in her glove; hero_near holds her at the log's spot
@@ -483,6 +495,9 @@ TOUR = [
          steps=[I('tenant_seahorse', 'hand')], film={'every': 0.75, 'max': 6}, wait=300),
     dict(name='music-cuttlefish-afloat-film', clicks=True, at=('after', 'to_music', 'move'),
          steps=[I('tenant_cuttlefish', 'hand')], film={'every': 0.75, 'max': 6}, wait=300),
+    # polish round 8: the hose's slack run over the dining saloon's floor to the teacup (filmed through her clicks)
+    dict(name='dining-teacup-film', clicks=True, at=('after', 'to_dining', 'move'), steps=[I('tenant_teacup', 'hand')],
+         film={'every': 0.75, 'max': 5}, wait=300),
     dict(name='engine-eel-kneel-film', clicks=True, at=('after', 'hold_to_engine', 'move'),
          steps=[I('tenant_eel', 'hand')], film={'every': 0.4, 'max': 8}, wait=300),
     # polish round 7, the hose on arrival: into the wireless room from the bridge, it comes up out of the hatch over
@@ -629,7 +644,7 @@ def tourjson():
         eff, drawn = _drawn(eff, t.get('steps', []))
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
         for k in ('steps', 'film', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
-                  'expect', 'dark'):
+                  'expect', 'dark', 'viewport'):
             if k in t:
                 stop[k] = t[k]
         if drawn and 'kind' not in t:

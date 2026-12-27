@@ -329,12 +329,13 @@ def recorded():
     loping 84 BPM blues with a dobro, 40 beats. The chow hall: a 92 BPM boogie shuffle with low sax honks, 48 beats.
     The pipe chase: 100 BPM, a bass ostinato and a muted tom, 56 beats; it came back mostly bass (15 dB under on a
     small speaker), so its tune is lifted before the cut (polish round 7: harder, the low shelf at 400 Hz and -24 dB
-    and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The dawn cue for the marsh ending is played once to its
+    and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The chow hall's boogie was then
+    the bassiest (6.7 dB under; polish round 8): a gentler lift, the low shelf at 300 Hz and -8 dB, about 3 dB under. The dawn cue for the marsh ending is played once to its
     held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
     recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
     recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
     recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
-    recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48)
+    recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48, eq=dict(low_shelf=(300, -8)))
     recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(400, -24), bell=(1500, 10, 5)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
 

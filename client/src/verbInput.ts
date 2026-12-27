@@ -57,3 +57,10 @@ export function wheelVerbStep(s: WheelState, deltaY: number, deltaMode: number, 
 export function verbsLearnt(verbsUsed: number, verbChanges: number): boolean {
   return verbsUsed >= 2 || verbChanges >= 3;
 }
+
+/** A death is on screen (the game is over, or a death is being staged before its card): the verb chip, the item
+ *  column and the right-click tutorial badge all stay hidden, so no HUD comes back over her lying still (Follow the
+ *  Water's polish round 10: the badge alone ignored the hold and cycled its icons through the crocodile death). */
+export function inDeathHold(engine: { isGameOver(): boolean; isDeathStaged(): boolean }): boolean {
+  return engine.isGameOver() || engine.isDeathStaged();
+}

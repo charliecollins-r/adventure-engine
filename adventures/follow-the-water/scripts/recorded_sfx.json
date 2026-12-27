@@ -260,22 +260,6 @@
       "prompt": "A small single-engine propeller plane droning steadily far off at altitude over mountains at dawn, wind over the ridges, the engine slowly fading into the distance, a few dawn birds below, no music"
     },
     {
-      "name": "intro_birds",
-      "out": "audio/intro_birds.mp3",
-      "seconds": 2.4,
-      "lufs": -21,
-      "fade": 0.3,
-      "prompt": "A flock of tropical birds bursting up out of a rainforest canopy in alarm: a rush of flapping wings and squawking calls, no music"
-    },
-    {
-      "name": "intro_tick",
-      "out": "audio/intro_tick.mp3",
-      "seconds": 3,
-      "lufs": -21,
-      "fade": 0.4,
-      "prompt": "The hot engine of a small crashed plane ticking and pinging as the metal cools, a quiet rainforest around it, no music"
-    },
-    {
       "name": "leaf_ticks",
       "out": "audio/leaf_ticks.mp3",
       "seconds": 0.6,
