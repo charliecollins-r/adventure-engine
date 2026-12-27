@@ -206,7 +206,40 @@ idle_back = her(fb_rgb, fb[4], k_fb)
 # frame), since three of the four drawn toward us turned three-quarters to the right
 walk_d = straight_walk(idle_front, toward=True)
 walk_u = straight_walk(idle_back, toward=False)
-stand_r = W2
+
+
+def planted(cell, dx=-4, far=0.82, band=12):
+    """Her side stance, both clogs on the ground (Dec 27 2026: the idle's side row was walk frame W2 as drawn, its back
+    clog lifted, so she stood frozen mid-step facing right, and facing left after every walk left since left mirrors
+    it). Whole game pixels only, from her own: in the bottom `band` rows the piece standing on the baseline is the near
+    leg; every other piece there (the lifted leg) is cleared, its shin top under the hem becomes the hem's outline,
+    and the near leg is copied `dx` pixels behind as the far leg, `far` a shade darker, drawn only where nothing is."""
+    out = cell.copy()
+    al = out[..., 3] > 0
+    base = np.nonzero(al.any(1))[0][-1]
+    r0 = base - band
+    lab, _ = ndimage.label(al[r0:], structure=np.ones((3, 3)))
+    near = set(lab[-1][lab[-1] > 0])
+    assert len(near) == 1, near                  # one foot on the baseline
+    lifted = (lab > 0) & ~np.isin(lab, list(near))
+    assert lifted.any(), 'no lifted leg'
+    lx = np.nonzero(lifted)[1]
+    out[r0:][lifted] = 0
+    for x in range(lx.min(), lx.max() + 1):
+        if out[r0 - 1, x, 3]:
+            if out[r0 - 2, x, 3]:
+                out[r0 - 1, x, :3] = OUTLINE
+            else:
+                out[r0 - 1, x] = 0
+    for y, x in zip(*np.nonzero(np.isin(lab, list(near)))):
+        y += r0
+        if 0 <= x + dx < out.shape[1] and out[y, x + dx, 3] == 0:
+            out[y, x + dx, :3] = (cell[y, x, :3] * far).astype(np.uint8)
+            out[y, x + dx, 3] = cell[y, x, 3]
+    return out
+
+
+stand_r = planted(W2)                            # the pass frame, its lifted back clog set down beside the near one
 
 all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand_r), idle_back, breath(idle_back),
                            *walk_r, *walk_d, *walk_u], anchor='head', pad=1)
