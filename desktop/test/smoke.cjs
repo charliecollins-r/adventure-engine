@@ -3,7 +3,8 @@
  *  1. the splash and menu load from app://game with no failed requests,
  *  2. a showcase plays (?play=tilly-and-the-attic-door: the room painting draws),
  *  3. a local adventure folder dropped into the adventures folder is in the menu's manifest and plays,
- *  4. the Workshop (a stand-in folder, ADVENTURE_WORKSHOP_FAKE): a good item is listed as ws-<item>, served with its
+ *  4. the Workshop (a stand-in folder, ADVENTURE_WORKSHOP_FAKE): browsing it through the bridge and the panel (previews
+ *     as data: URLs, subscribing only to a listed item); a good item is listed as ws-<item>, served with its
  *     id pinned and a sandboxing CSP, shows a card with a Workshop badge, and plays; an item holding a script is
  *     refused; files of other types are never served,
  *  5. the store (store.cjs, ADVENTURE_STEAM_FAKE_DLC standing in for Steam): the Supporter Pack's banner before and
@@ -42,6 +43,13 @@ function workshopDir() {
     s.metadata.title = id === '4242' ? 'Workshop Observatory' : 'Bad Item';
     s.metadata.id = 'tilly-and-the-attic-door';
     s.metadata.showcase = true;
+    if (id === '4242') {
+      s.metadata.tagline = '\u202Eevil\u200B <img src=x onerror="alert(1)">'; // a builder's words are hostile: cleaned, then shown as text
+      // a cover, which the stand-in Workshop also offers as the item's preview in the browse panel
+      s.metadata.cover = 'covers/c.png';
+      fs.mkdirSync(path.join(dir, id, 'covers'));
+      fs.writeFileSync(path.join(dir, id, 'covers', 'c.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+    }
     fs.writeFileSync(path.join(dir, id, 'adventure.json'), JSON.stringify(s));
   }
   fs.writeFileSync(path.join(dir, '6666', 'evil.js'), 'alert(1)');
@@ -143,11 +151,14 @@ async function toPlayPage(page) {
 
   {
     const { app, page, bad: seen, settle } = await launch(dir, '');
+    let dialogs = 0;
+    page.on('dialog', (d) => { dialogs++; d.dismiss().catch(() => {}); });
     await page.waitForLoadState('load');
     const manifest = await page.evaluate(() => fetch('/adventures/manifest.json').then((r) => r.json()));
     check(manifest.includes('ws-4242') && !manifest.includes('ws-6666'), `the Workshop: the good item is listed, the one with a script is not (${manifest.filter((x) => x.startsWith('ws-')).join(', ')})`);
     const sj = await page.evaluate(() => fetch('/adventures/ws-4242/adventure.json').then(async (r) => ({ csp: r.headers.get('content-security-policy'), s: await r.json() })));
     check(sj.s.metadata.id === 'ws-4242' && !sj.s.metadata.showcase, 'its adventure.json is served with its own id and no showcase flag');
+    check(sj.s.metadata.tagline === 'evil <img src=x onerror="alert(1)">', `its words are cleaned (no bidi override or zero-width), markup left as plain text (${JSON.stringify(sj.s.metadata.tagline)})`);
     check(/sandbox/.test(sj.csp || ''), `under a sandboxing CSP (${sj.csp})`);
     const statuses = await page.evaluate(() => Promise.all(['/adventures/ws-6666/adventure.json', '/adventures/ws-6666/evil.js', '/adventures/snowbound-observatory/page.html', '/adventures/ws-4242/..%2F6666%2Fadventure.json']
       .map((u) => fetch(u).then((r) => r.status))));
@@ -159,6 +170,15 @@ async function toPlayPage(page) {
     const fetched = await page.evaluate(() => Promise.all([window.adventureSteam.workshopFetch('5555'), window.adventureSteam.workshopFetch('4242'), window.adventureSteam.workshopList()]));
     check(fetched[0].ok === false && fetched[0].reason === 'not-named' && fetched[1].reason === 'not-named' && !fetched[2].items.some((x) => x.item === '5555'),
       `no lobby: workshopFetch refuses (not-named) and subscribes to nothing (${JSON.stringify(fetched.slice(0, 2))})`);
+    // browsing: this app's items through the bridge, a preview as a data: URL, subscribing only to a listed item
+    const br = await page.evaluate(() => window.adventureSteam.workshopBrowse({ sort: 'popular' }));
+    check(br.ok && ['4242', '5555'].every((x) => br.items.some((y) => y.item === x)) && br.items.every((x) => !('previewUrl' in x)), `workshopBrowse lists the stand-in's items, no URLs (${JSON.stringify(br.ok ? br.items.map((x) => x.item) : br)})`);
+    const pv = await page.evaluate(() => Promise.all([window.adventureSteam.workshopPreview('4242'), window.adventureSteam.workshopPreview('987654')]));
+    check(typeof pv[0] === 'string' && pv[0].startsWith('data:image/png;base64,') && pv[1] === null, 'a listed item’s preview is a data: URL; an unknown item’s is null');
+    const sb = await page.evaluate(() => Promise.all([window.adventureSteam.workshopSubscribe('987654'), window.adventureSteam.workshopSubscribe('5555')]));
+    check(sb[0].ok === false && sb[0].reason === 'not-listed' && sb[1].ok === true, `workshopSubscribe: an item never listed is refused, a listed one subscribed (${JSON.stringify(sb)})`);
+    const got = await page.waitForFunction(() => window.adventureSteam.workshopList().then((r) => r.ok && r.items.some((x) => x.item === '5555')), null, { timeout: 8000, polling: 300 }).then(() => true, () => false);
+    check(got, 'the subscribed item joins the list (and downloads)');
     // the Play page: the item's card has the Workshop badge
     await page.mouse.click(400, 300); await page.waitForTimeout(800); await page.mouse.click(400, 300);
     const door = await page.waitForSelector('[data-door="community"]', { timeout: 10000 }).then(() => true, () => false);
@@ -179,7 +199,18 @@ async function toPlayPage(page) {
       await page.waitForTimeout(300);
       check(!!(await page.$('[data-adventure-card="ws-4242"] [data-workshop-unsubscribe]')), 'About on a Workshop card offers Unsubscribe');
       await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-workshop-about.png') });
+      await page.keyboard.press('Escape');
+      // the tile opens the browse panel: the same cards, with previews
+      await page.click('[data-workshop-browse]');
+      const panel = await page.waitForSelector('[data-workshop-browser] [data-browse-item="4242"]', { timeout: 10000 }).then(() => true, () => false);
+      check(panel, 'the Workshop tile opens the browse panel with the stand-in’s items');
+      const pic = await page.waitForFunction(() => (document.querySelector('[data-workshop-browser] [data-browse-item="4242"] [data-card-art]')?.style.backgroundImage || '').startsWith('url("data:image/png'), null, { timeout: 8000 }).then(() => true, () => false);
+      check(pic, 'its card shows the preview');
+      await page.screenshot({ path: path.join(os.tmpdir(), 'desktop-workshop-browse.png') });
+      await page.keyboard.press('Escape');
+      check(await page.waitForSelector('[data-workshop-browser]', { state: 'detached', timeout: 3000 }).then(() => true, () => false), 'Esc closes the panel');
     } else check(false, 'the Play door shows');
+    check(dialogs === 0 && !(await page.$('img[src="x"]')), 'the hostile tagline ran nothing (no dialog, no element made from it)');
     const bad = await settle();
     check(bad.length === 0, `no failed requests on the Play page${bad.length ? ': ' + bad.slice(0, 5).join('; ') : ''}`);
     await app.close();

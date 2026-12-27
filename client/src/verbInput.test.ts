@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep, WHEEL_GAP_MS } from './verbInput';
+import { inDeathHold, isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep, WHEEL_GAP_MS } from './verbInput';
 
 const ORDER = ['look', 'move', 'hand', 'talk'];
 const SIMPLE = ['auto', 'look', 'move', 'hand', 'talk'];
@@ -76,5 +76,14 @@ describe('verbInput', () => {
     expect(verbsLearnt(2, 1)).toBe(true);
     expect(verbsLearnt(1, 3)).toBe(true);
     expect(verbsLearnt(0, 3)).toBe(true);
+  });
+});
+
+describe('inDeathHold', () => {
+  it('holds the HUD back while a death is staged and after the game ends, never otherwise', () => {
+    const e = (over: boolean, staged: boolean) => ({ isGameOver: () => over, isDeathStaged: () => staged });
+    expect(inDeathHold(e(false, false))).toBe(false);
+    expect(inDeathHold(e(false, true))).toBe(true);
+    expect(inDeathHold(e(true, false))).toBe(true);
   });
 });

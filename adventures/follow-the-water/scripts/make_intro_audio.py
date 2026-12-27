@@ -9,8 +9,6 @@ Writes, each mastered for the intro player (one-shots play at 0.9, loops at 0.7;
                              its first 1.6 s carry the mountains' recorded drone (intro_cruise.mp3) fading out under
                              low putts, so the plane sounds the same across the dissolve (polish round 7)
     audio/intro_crash.mp3    1.3 s: a leafy rustle and one soft cartoon thunk (no crunch)
-    audio/intro_birds.mp3    2.4 s: a flock flushed out of the canopy: wings and alarm calls
-    audio/intro_tick.mp3     3 s: the hot engine ticking as it cools, under the jungle bed (the last scene)
     audio/intro_takeoff.mp3  7.5 s: the first scene, Flores at dawn: the Cub's engine run up, the roll and the climb out
     audio/intro_cruise.mp3   17 s: the second scene, over the Maya Mountains: the engine steady and far off, wind
                              to the east, fading as she goes, with a few dawn birds (made last, so the four above are
@@ -200,8 +198,8 @@ def takeoff(secs=7.5, roll=1.4, lift=3.6):
 
 # inside the effects band of the loudness table (advkit.audio: -23 to -15 LUFS); the flight and the landing are
 # quiet and light since Dec 26 2026 (the owner: the grind and crunch were overdone)
-for name, x, lufs in [('intro_flight', flight(), -24), ('intro_crash', crash(), -23), ('intro_birds', birds(), -21),
-                      ('intro_tick', tick(), -21), ('intro_takeoff', takeoff(), -22),
+for name, x, lufs in [('intro_flight', flight(), -24), ('intro_crash', crash(), -23), 
+                      ('intro_takeoff', takeoff(), -22),
                       ('intro_cruise', cruise(), -23)]:     # last, so the seeded noise of the others is unchanged
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
     print(f'audio/{name}.mp3')

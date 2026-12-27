@@ -145,15 +145,23 @@ the tool prints the Workshop legal agreement link: the item stays hidden until t
   our own app declares its list (milestone 5).
 - **Description**: `metadata.description`, `tagline`, `made_note`, `credits` (repeats dropped) and a last line with
   the engine version it needs; title at most 128 characters, description and change note at most 8,000.
-- **Not built yet**: the desktop Build page's Publish button (the gate runs the validator and the search, which the
-  app doesn't ship), and step 4 of the old plan (a headless launch of the package; `check-package-in-browser.cjs`
-  needs the dev server, so it stays a builder's own check).
+- **Not built yet**: step 4 of the old plan (a headless launch of the package; `check-package-in-browser.cjs` needs
+  the dev server, so it stays a builder's own check), and the desktop Build page's **Publish** button. The plan for
+  the button: the gate is the point, so the app must run the same gate, not a lighter one. The validator and the
+  soft-lock search are plain Node over the engine; ship them in the desktop app as a bundled script run by Electron's
+  own Node (`utilityProcess`, its own process, a heap cap and a time budget, killed when the window closes), never in
+  the page. The button picks a folder, runs validate → prove (with the folder's proof cache) → pack → `checkFolder()`
+  with live progress, shows the first failure in plain words with a link to the guide's section, and only then asks
+  for the title, tags (our list) and visibility (private first) and uploads with the same code as
+  `publish-workshop.mjs` (moved into a shared module the tool and the app both use). A proof bigger than the budget
+  says so and points to the command line; it never uploads unproven.
 
 ### Subscribe to play (built, Dec 17 2026)
 
-1. The player subscribes on the Workshop page: the Play page's **Steam Workshop** tile opens the app's Workshop in
-   the Steam overlay ("Browse the Workshop"), or in Steam's own window ("In Steam", `steam://openurl/…`, for when the
-   overlay doesn't show over the game). An in-app browse panel (by tag, most subscribed, newest) is not built.
+1. The player subscribes in our own browse panel (below): the Play page's **Steam Workshop** tile opens it (Browse
+   the Workshop). Steam's own Workshop page is still there for ratings, comments, collections and reports: **Open in
+   Steam** in the panel's header (and in an item's About) opens it in the Steam overlay; the tile's **In Steam** opens
+   it in Steam's own window (`steam://openurl/…`, for when the overlay doesn't show over the game).
 2. Steam downloads the folder (the app asks with `download()` for a subscribed item not on disk); while it downloads,
    the item has a card with a progress bar. Once installed, the app checks the folder (below) and lists it in the
    manifest as `ws-<item id>`; the Play page adds it after the shipped adventures with the same `AdventureCard`, a
@@ -180,11 +188,60 @@ Workshop part of `test/smoke.cjs`). An item is a stranger's data, never code:
   (`SERVE_TYPES`: never sniffed), and with `Content-Security-Policy: default-src 'none'; …; sandbox`, so nothing in
   it could ever run as a page. The page's own CSP (no remote origins, no inline scripts) is unchanged. Local
   adventure folders (`ADVENTURE_DIR`) are served by the same rules now.
-- The page reaches the Workshop through three checked calls on `window.adventureSteam`: `workshopList()`,
-  `workshopUnsubscribe(item)` (only an item Steam lists as subscribed) and `workshopOpen(item | null, 'overlay' |
-  'steam')` (URLs built by the app, never by the page). Main answers only the game's top frame on `app://game/`.
+- The page reaches the Workshop through checked calls on `window.adventureSteam`: `workshopList()`,
+  `workshopUnsubscribe(item)` (only an item Steam lists as subscribed), `workshopOpen(item | null, 'overlay' |
+  'steam')` (URLs built by the app from a numeric id, never by the page; an item only if subscribed or listed by the
+  browse panel), `workshopFetch(item)` (a lobby host's pick, milestone 8) and the browse panel's three
+  (`workshopBrowse`, `workshopSubscribe`, `workshopPreview`, below). Main answers only the game's top frame on
+  `app://game/`; every answer is a plain value, none ever rejects.
 - `ADVENTURE_WORKSHOP_FAKE=<folder>` stands in for Steam's Workshop: each sub-folder named by digits is a subscribed,
-  installed item (the smoke test uses it; so can a builder testing without Steam).
+  installed item, and each under `available/` is on the Workshop but not subscribed (the smoke test uses it; so can a
+  builder testing without Steam). The browse panel's catalog is made from both: titles, taglines and tags from each
+  adventure.json, the cover as the preview, and `<folder>/catalog.json` (keyed by item id) to override any field (a
+  title, `banned`, another app's `creatorAppId`, a `previewUrl`) for testing.
+
+### The browse panel (built, Dec 27 2026)
+
+Our own UI over Steam's backend: browsing, sorting, tags and subscribing happen in the app, in the menu's look, with
+every item shown as the same `AdventureCard`; ratings, comments, collections and reports stay on Steam's page, one
+click away (**Open in Steam**).
+
+- **What the player sees** (`client/src/components/WorkshopBrowser.tsx`, opened from the Workshop tile): sort tabs
+  (Most popular, Newest, Trending: the last week's, Subscribed), tag chips (all of them must match; at most five; not on
+  Subscribed), pages of 50, and a card per item with its Workshop badge, its preview, its tagline and tags, and one
+  button: **Subscribe**, then Subscribing…, Downloading n%, and **▶ Play** once it is checked and installed (with
+  friends in the lobby it says Subscribed ✓, and the item is chosen from the Play page). About shows its subscribers,
+  how liked it is and when it was updated, and **Open in Steam** for its page. Keyboard: the arrow keys move between
+  tabs, Tab stays inside the panel, Esc closes About first, then the panel, and focus goes back to the tile. It fits a
+  landscape phone (844x390: one scrolling line of controls), and is still under reduced motion. In a plain browser the
+  tile says the Workshop is in the desktop app, as before.
+- **The bridge** (`desktop/workshop-browse.cjs`, wired in `desktop/workshop.cjs`, exposed by `desktop/preload.cjs`):
+  `workshopBrowse({ sort, tags?, page })` asks Steam's `getAllItems` for **this app's items only** (creator and consumer
+  both our App ID; anything else Steam returns, or a banned item, is dropped), `workshopSubscribe(item)` subscribes and
+  starts the download, `workshopPreview(item)` gives the item's preview picture. Every argument is checked in the
+  preload and again in main (a sort from the list, at most five tags from our list of names, a page 1-200, an item id
+  of digits); every Steam call is bounded (20 s); every answer is a plain value (`{ ok: false, reason }` with a reason
+  from a fixed list: no-steam, busy, bad-request, not-listed, failed), never a rejection.
+- **Pacing**: one query at a time, 250 ms apart, at most 30 a minute, the same answer kept 30 s (not for Subscribed);
+  at most 10 subscribes a minute; four previews at a time, 200 waiting at most, the last 150 (48 MB) kept.
+- **Subscribing is narrow**: only an item a browse answer listed in this run (so a page can't subscribe the player to
+  an arbitrary id), and `workshopOpen` opens only an item that is subscribed or was listed.
+- **Each item is reduced** to checked fields before the page sees it: the id (digits), title (128), short description
+  (300), tags (10 of 24), subscriber count, votes and update time as whole numbers in range, and whether it has a
+  preview. Owner names and file sizes aren't given (steamworks.js 0.4.0 doesn't return them). Its words are cleaned
+  as builders' words always are (Untrusted builders, below), plus BBCode and links taken out.
+- **Previews never widen the page's CSP**: the page never gets a URL. Main fetches the preview itself (Node's
+  `fetch`, no cookies, redirects followed by hand, at most two) only from Steam's own picture hosts
+  (`images.steamusercontent.com`, `steamuserimages-a.akamaihd.net`; https, exact names, every redirect checked again),
+  at most 1 MB in 15 s, keeps it only if its first bytes are a PNG, JPEG, GIF or WebP (never SVG, never what the
+  server says it is), and hands the page a `data:image/…;base64` URL, which `img-src data:` already allows. The page
+  asks by item id only, and the card takes a cover only if it is such a `data:` URL (`safeCoverSrc`).
+- Tests: `desktop/test/workshop-browse-unit.cjs` (arguments, text, hosts, redirects, sizes, types, pacing, the
+  narrow subscribe, the IPC never rejecting), the browse part of `preload-unit.cjs` and `test/smoke.cjs` (the real
+  Electron app with the stand-in Workshop: listed, previewed, subscribed, the panel opened and closed), Vitest
+  (`client/src/workshop.test.ts`, `WorkshopBrowser.test.ts`: each state and button), and
+  `tools/playthrough/workshop-browse.cjs` (the dev server and a stand-in bridge: sorts, tags, pages, subscribe to
+  play, keyboard, desktop and phone screenshots, a plain browser, and every hostile fixture shown as text).
 
 ### Versions and updates
 
@@ -214,8 +271,10 @@ id in `desktop/steam.cjs` `APP_ID`). Spacewar's Workshop is shared by every deve
    Python with Pillow on the PATH makes the preview picture (the cover is WebP); without it the item has no preview.
 2. **The app before anything is subscribed**: `cd desktop && npm start`. Steam shows you as playing Spacewar. Play an
    adventure → the row ends with the **Steam Workshop** tile reading "Subscribe, then play here". Its **Browse the
-   Workshop** opens Spacewar's Workshop in the overlay (Shift+Tab); if no overlay shows over the game, **In Steam**
-   opens it in Steam. Quit the app.
+   Workshop** opens our browse panel: on Spacewar it lists Spacewar's own items only if they were made for app 480
+   (others' test uploads; many have no adventure in them and are refused when subscribed). **Open in Steam** in its
+   header opens Spacewar's Workshop in the overlay (Shift+Tab); if no overlay shows over the game, the tile's **In
+   Steam** opens it in Steam. Quit the app.
 3. **Publish Tilly** from the repository root (the app closed, Steam running):
    `node tools/publish-workshop.mjs adventures/tilly-and-the-attic-door --dry-run` → four gates "ok" and what would
    go up (title, the seven tags, private, about 237 files). Then the same without `--dry-run`: it creates the item,
@@ -223,13 +282,14 @@ id in `desktop/steam.cjs` `APP_ID`). Spacewar's Workshop is shared by every deve
    writes `adventures/tilly-and-the-attic-door/workshop.json` (the item id; commit it or not, it only decides which item
    later runs update). If it says to accept the Workshop legal agreement, open the printed link signed in as the same
    account and accept, or the item stays hidden.
-4. **Subscribe** with the same account: open the printed item link (in Steam, or a browser signed in) and press
-   **Subscribe**. A private item is visible only to its uploader; to try a second account, publish again with
+4. **Subscribe** with the same account: in the app, Browse the Workshop → **Subscribed**/**Newest** (a private item is
+   listed only to its uploader) → **Subscribe** on its card; or open the printed item link (in Steam, or a browser
+   signed in) and press **Subscribe** there. A private item is visible only to its uploader; to try a second account, publish again with
    `--visibility unlisted` (anyone with the link) and subscribe from that account on the other PC.
 5. **Play it**: `cd desktop && npm start` → Play an adventure. The Tilly item shows a card with a progress bar while
    Steam downloads it (often too quick to see), then the normal Tilly card with a small blue **Workshop** badge (the
    shipped Tilly is beside it: the item is its own adventure, `ws-<id>`, with its own saves). Play it: it should play
-   exactly as the shipped one. In its "i" (About): **Workshop page** opens the item's page; **Unsubscribe** (press it
+   exactly as the shipped one. In its "i" (About): **Open in Steam** opens the item's page; **Unsubscribe** (press it
    twice) takes the card away at once, and Steam deletes the files when the app quits.
 6. **Update it**: change something small (e.g. `--change-note "test update"`) and run step 3 again without
    `--dry-run`: the same item is updated (no new item), and the app picks up the new version after Steam downloads it.
@@ -482,6 +542,37 @@ Messages from other players are input, never instructions:
   the set changes nothing a player can do, and the worst case is a free look at a pointer. What a player wears on
   their **own** screen is decided only by their own app asking Steam.
 
+### Untrusted builders
+
+The owner's rule (Dec 27 2026): "never trust text from developers. assume its malicious even in titles". Everything a
+Workshop builder controls is hostile: every field Steam gives (title, description, tags, owner name, preview URL,
+metadata) and every string inside a package (adventure.json's metadata, titles, taglines, credits, object and item
+names, lines, dialogue choices, journal text, speaker names, password titles, secrets), and every file name and path.
+
+- **Shown only as text**: React text nodes or `textContent`. Never `innerHTML`, `dangerouslySetInnerHTML`, markdown
+  (`marked`), an HTML or SVG string, or an `href`, `src`, `style` or `url()` built from it. The one place the client
+  renders HTML is the guide reader (`DocsViewer.tsx`), and it only fetches our own shipped guides by a fixed list
+  (`GUIDES`); no package or Steam text can reach it.
+- **No link or address from item text**: nothing a builder wrote is ever followed (no `javascript:`, `data:`, `file:` or
+  `steam://` with arguments). **Open in Steam** builds its URL from a numeric item id and our App ID only.
+- **Cleaned first**: before the page sees a package (`desktop/workshop.cjs` `cleanPackage`, for a Workshop item or a
+  local folder; `client/src/untrustedText.ts` for a dropped .zip), every string, keys too, loses control characters
+  but newline and tab, bidi overrides and isolates, zero-width and other format characters (the zero-width joiner
+  stays, for emoji), lone surrogates, line and paragraph separators and combining marks past three, and is cut to
+  4,000 characters (a title to 128, a tagline to 300); a `__proto__` key is dropped. Steam's fields get the same plus
+  BBCode and links removed (`desktop/workshop-browse.cjs` `cleanText`). A lobby host's title for a pick is cleaned
+  too (`coop/lobby.ts` `cleanTitle`).
+- **Paths stay inside**: a package's asset paths only ever become URLs under `/adventures/<id>/` (the app serves them
+  from inside the item's real folder, media types only, under a sandboxing CSP), and `resolveAsset()` percent-encodes
+  quotes, parentheses, backslashes and whitespace, so a path can't close a CSS `url(…)` and load something else.
+- **Tests with hostile fixtures** (`<img src=x onerror=…>`, `<script>`, `javascript:alert(1)`, `"><svg onload=…>`,
+  `{{constructor.constructor('…')()}}`, an RTL override and zero-width text, a 1 MB title): `desktop/test/workshop-unit.cjs`
+  and `test/smoke.cjs` (cleaned as served), `client/src/untrustedText.test.ts`, `engine/assetResolver.test.ts`,
+  `components/WorkshopBrowser.test.ts`, and in the browser `tools/playthrough/workshop-browse.cjs` (a Workshop item and a
+  package's adventure.json through the browse panel, the card, About, the hover name, a subtitle, a dialogue and the
+  end card) and `lobby-workshop.cjs` (a hostile pick title in both tabs): any dialog, page error, `window.__pwned` or an
+  element the markup would make fails them.
+
 ### The adventure's say
 
 `setting.coop`: absent means co-op is on for up to four players. `false` turns it off (the card says single player).
@@ -631,7 +722,7 @@ choice.
 | 3 | **Co-op on one machine.** Loopback transport, four cursors, own verb and item, credit, pings, the shared-play rules, joining mid-game, leaving. | The four-page Playwright suite, with delay and jitter. | Agent |
 | 4 | **Steamworks in the shell.** Init, overlay, presence; the Steam transport behind the same interface; lobby create, invite, join (both ways in). | On Spacewar: two accounts on two machines play Tilly together. | Agent builds; owner plays the test |
 | 5 | **Our app id.** Steam Direct, the Steamworks settings (Workshop on, tag categories, presence strings, achievements, Cloud quota). | The app starts under its own id. | Owner (with a checklist from the agent) |
-| 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
+| 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; the browse panel built Dec 27 2026 (`desktop/workshop-browse.cjs`, `WorkshopBrowser.tsx`: sorts, tags, pages, Subscribe to Play, previews fetched by the app; tested with fakes, not yet against Valve's servers); not built: save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
 | 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on every shipped adventure; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. Built Dec 17 2026 (the guest's app fetches only what the joined lobby's host names; Begin waits for everyone; honest failures), tested with fakes and two tabs. | Two machines, one without the item, start together. | Agent; owner tests |
 | 8b | **Play together mid-game.** ☰ Play together turns a game played alone into a lobby game it hosts, already on; friends join it late. Built Dec 20 2026 (`useLobby.hostGame`, `coop/hostMidGame.ts`), tested in two tabs (`midgame-join.cjs`). | On Spacewar: one player alone in Tilly invites a friend partway through; both screens match. | Agent; owner tests |
@@ -649,6 +740,16 @@ Milestones 1-3 need nothing from Steam and can start now; 4 needs only Spacewar.
 - Two Steam accounts on two machines for the co-op tests (the owner and a friend).
 - The store page's art and words (the agent drafts; the owner chooses) and the AI disclosure.
 - The first Workshop upload under the owner's account.
+- **The browse panel on our own App ID** (the code is ready; these are Steamworks steps once the App ID is approved):
+  1. Put the App ID in `desktop/steam.cjs` → `APP_ID` (replacing 480);
+     the lobbies, the browse panel, subscribe and Open in Steam all follow it (they list only items made for that app).
+  2. In Steamworks → Workshop: enable the Workshop (`ISteamUGC`) and set a Steam Cloud quota for user-generated files.
+  3. Declare the tag list, exactly as the panel's chips name them (`BROWSE_TAGS` in `desktop/workshop-browse.cjs`):
+     Pixel art, Painterly, Cozy, Fairy tale, Mystery, Sci-fi horror, Survival, Prison break, One-room escape, Fair
+     deaths, No deaths, Fully voiced. A tag Steamworks doesn't know matches nothing.
+  4. Publish one item with `node tools/publish-workshop.mjs <adventure> --app-id <ours>` (private), then in the app:
+     Browse the Workshop → Newest or Subscribed shows it with its preview → Subscribe → Downloading → ▶ Play; About →
+     Open in Steam opens its page in the overlay. A second account sees it only once it is unlisted or public.
 - The Workshop-in-a-lobby test (milestone 8): two machines, the host subscribed to a private item the guest is not;
   the host chooses it: the guest's seat counts up to Ready, Begin opens it on both. Then update the item on the host's
   side only (publish again): the guest's seat waits for Steam's update, then says Ready.

@@ -1377,6 +1377,10 @@ export interface Tether {
    *  polish round 4: strung like a clothesline over a banister and a piano). Lower feet win (he stands in front of
    *  it). `{y, when}` uses it only while the conditions hold (afloat); presentation only. */
   rest_floor?: number | { y: number; when?: Condition[] };
+  /** With `via` or `rest`: how slack the line lies between its points. Every run 160 units or more across (not the
+   *  first stretch, which has `sag`) bows down through its middle by this fraction of its width, so a hose laid a long
+   *  way over the floor isn't ruled straight (the Marguerite: 0.05). Default 0. Presentation only. */
+  slack?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
@@ -1396,6 +1400,10 @@ export interface ObjectSprite {
   loop?: boolean;
   /** true: draw the sheet mirrored left-to-right (a figure drawn facing right then faces left). Default false. */
   flip?: boolean;
+  /** true: a figure seen side-on, drawn facing right (`flip` faces it left): its `tether`'s `rest_behind` lays the line
+   *  down behind it, on the side its back is, as the hero's side-on frames do. A pose prop standing in for a hero with a
+   *  hose (the Marguerite's kneel to the conger, facing left, had the line run into her faceplate). Default false. */
+  side_on?: boolean;
   /** true: a figure standing on the floor: in a room with walk_area.depth_scale it is drawn smaller farther back,
    *  like the hero. `scale` is its size at its authored `position`; anywhere else (a move_object run, a moved spot)
    *  it is multiplied by the floor's depth there over the depth at that position. Default false (a fixed size). */

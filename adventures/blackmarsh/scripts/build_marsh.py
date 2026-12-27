@@ -248,6 +248,39 @@ OUTLINE = (40, 30, 38, 255)
 TURN_FRAMES = {"front": 3, "front_king": 4, "turn": 5, "turn_king": 6}   # parts/chow_hall.py frame_when
 
 
+DELTOID = (2, 5, 8)  # polish round 8: the raised sleeve ended in a flat, squared edge standing off the body line;
+                     # below it, rows stepping in this far from its left end round it into the shoulder
+
+
+def deltoid(f, edge):
+    """Round the raised arm's sleeve into the torso (in place): under the sleeve's flat bottom edge, a few rows of the
+    torso's own shadow orange stepping in towards the body (DELTOID), outlined on the left; the sleeve's underside row
+    a step darker too."""
+    left = f[:, :edge - 1, 3] > 0
+    yb = int(np.nonzero(left.any(1))[0].max())            # the sleeve's bottom row
+    xl = int(np.nonzero(left[yb])[0].min())
+    def body_x(y):
+        xs = np.nonzero(f[y, xl:, 3])[0]
+        return xl + int(xs[0]) if len(xs) else None
+    bx = body_x(yb + len(DELTOID) + 3)
+    if bx is None:
+        return
+    shade = f[yb + len(DELTOID) + 3, bx + 1].copy()       # the torso's shadow down its near edge
+    for x in range(xl + 1, edge - 1):                     # the underside a step darker
+        if f[yb, x, 3] and tuple(f[yb, x, :3]) != tuple(OUTLINE[:3]):
+            f[yb, x, :3] = (f[yb, x, :3].astype(int) * 3 // 4).astype(np.uint8)
+    for k, step in enumerate(DELTOID, 1):
+        y = yb + k
+        b = body_x(y)
+        if b is None:
+            break
+        x_from = xl + step
+        if x_from >= b:
+            break
+        f[y, x_from + 1:b] = shade
+        f[y, x_from] = OUTLINE
+
+
 def raise_near_arm(fig, edge, take):
     """A figure facing us (or three-quarter) with its near arm (his right, the viewer's left) raised, the fist at his
     head: everything left of `edge` below ARM_TOP cleared (the hanging forearm and hand) and outlined where it met the
@@ -265,6 +298,7 @@ def raise_near_arm(fig, edge, take):
                 f[y, xs[0]] = OUTLINE
     x0 = edge - TAKE_EDGE
     B.paste(f, arm, x0, 0)
+    deltoid(f, edge)
     fy = int(np.nonzero(arm[..., 3].any(1))[0].min())
     fx = x0 + int(round(np.nonzero(arm[fy + 2, :, 3])[0].mean()))
     return f, fy, fx

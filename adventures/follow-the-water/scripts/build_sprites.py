@@ -3132,7 +3132,7 @@ print(f'nell {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px}, m
 # the hair test, which then takes her cheek for the back of her head; checked by eye at 8x (she faces right, her face
 # over her reaching hand), so the kneel and the sheets built on it are left out
 FACING_BY_EYE = ('nell_kneel_r.png', 'nell_kneel_torch_r.png', 'nell_kneel_leaves_r.png', 'nell_kneel_ocote_r.png',
-                 'nell_kneel_ocote_lit_r.png')
+                 'nell_kneel_ocote_lit_r.png', 'nell_kneel_lighter_r.png', 'nell_kneel_lighter_spark_r.png')
 for _f in sorted(os.listdir(os.path.join(SCN, 'sprites'))):
     if _f.startswith('nell_') and _f[-6:] in ('_l.png', '_r.png') and _f not in FACING_BY_EYE:
         _j = json.load(open(os.path.join(SCN, 'sprites', _f[:-4] + '.json')))

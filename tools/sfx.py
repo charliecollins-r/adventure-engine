@@ -172,7 +172,8 @@ BOOT_SURFACES = ('leaf', 'gravel', 'sand', 'stone')
 SURFACES = ('concrete', 'tile', 'brick', 'wood', 'grating', 'plate') + BOOT_SURFACES
 
 def recorded_steps(path, n=6, secs=0.45):
-    """Footsteps cut from one recording of someone walking (Follow the Water's audio/steps/source/jungle_steps.mp3):
+    """Footsteps cut from one recording of someone walking (Follow the Water's audio/steps/source/jungle_steps.mp3, and
+    its audio/source/sfx/stone_steps.mp3, boots on bare stone, which Wren's Warm House plays too):
     each step from just before its onset, `secs` long with a fade, the `n` whose peaks are nearest the median (the
     most even set). Returns mono arrays at SR, in the recording's order; fewer than `n` if it has fewer steps."""
     with tempfile.TemporaryDirectory() as tmp:

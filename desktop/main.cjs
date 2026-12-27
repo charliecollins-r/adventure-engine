@@ -25,7 +25,7 @@ const { app, BrowserWindow, protocol, net, session, shell, ipcMain } = require('
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
-const { createSteam, connectLobbyArg } = require('./steam.cjs');
+const { createSteam, connectLobbyArg, APP_ID } = require('./steam.cjs');
 const { createWorkshop, fileType, realFileInside } = require('./workshop.cjs');
 const { createStore } = require('./store.cjs');
 
@@ -201,6 +201,11 @@ const workshop = createWorkshop({
   openExternal: (url) => { if (/^steam:\/\/openurl\/https:\/\/steamcommunity\.com\/[^\s]*$/.test(url)) shell.openExternal(url); else throw new Error('not a Workshop link'); },
   log: (m) => console.log(m),
   fakeDir: process.env.ADVENTURE_WORKSHOP_FAKE || null,
+  // the Workshop browse panel asks only for this app's items
+  appId: APP_ID,
+  // preview pictures are fetched here (Node's fetch: no cookies, no page origin), only from Steam's image hosts, and
+  // handed to the page as data: URLs (workshop-browse.cjs), so the page's CSP never names a remote origin
+  fetchImpl: typeof fetch === 'function' ? (url, init) => fetch(url, init) : null,
   // a lobby's guest subscribes only to an item the lobby it joined names, in data its host wrote (milestone 8)
   lobbyNames: (id) => steam.lobbyNames(id),
 });

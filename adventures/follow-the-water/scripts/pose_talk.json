@@ -202,6 +202,32 @@
       ]
     ]
   },
+  "nell_kneel_lighter_r": {
+    "file": "sprites/nell_kneel_lighter_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        55,
+        14
+      ]
+    ]
+  },
+  "nell_kneel_lighter_spark_r": {
+    "file": "sprites/nell_kneel_lighter_spark_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        55,
+        14
+      ]
+    ]
+  },
   "nell_chop_low_up_r": {
     "file": "sprites/nell_chop_low_up_r_mouth.png",
     "frame_width": 2,

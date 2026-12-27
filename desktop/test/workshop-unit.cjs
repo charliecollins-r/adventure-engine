@@ -276,7 +276,7 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     const handlers = {};
     const ipc = { handle: (c, fn) => { if (handlers[c]) throw new Error('twice'); handlers[c] = fn; } };
     m.ws.listen(ipc); m.ws.listen(ipc);
-    check(JSON.stringify(Object.keys(handlers).sort()) === '["workshop:fetch","workshop:list","workshop:open","workshop:unsubscribe"]', 'four IPC channels, registered once');
+    check(JSON.stringify(Object.keys(handlers).sort()) === '["workshop:browse","workshop:fetch","workshop:list","workshop:open","workshop:preview","workshop:subscribe","workshop:unsubscribe"]', 'seven IPC channels, registered once');
     const good = { sender: wc, senderFrame: mainFrame };
     const r = await handlers['workshop:list'](good);
     check(r.ok && r.items[0].id === 'ws-1001', 'the game’s main frame lists the items');
@@ -384,6 +384,28 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
     const r = W.checkFolder(item('8001'), 'ws-8001');
     check(r.ok && r.files === 5 && r.bytes > 0, `checkFolder answers counts for a good folder (${r.files} files)`);
     check(W.checkFolder(path.join(tmp, 'missing'), 'ws-1').ok === false && W.checkFolder(SAMPLE, 'ws-1').ok === false && W.checkFolder(5, 'ws-1').ok === false, 'a missing folder, a file, or no path is refused');
+  }
+
+  // a stranger's words are hostile (docs/STEAM.md → Untrusted builders): cleaned before the page sees them
+  {
+    const HOSTILE = ['<img src=x onerror=alert(1)>', '<script>alert(1)</script>', 'javascript:alert(1)', '"><svg onload=alert(1)>', "{{constructor.constructor('alert(1)')()}}"];
+    const src = JSON.parse(fs.readFileSync(SAMPLE, 'utf8'));
+    src.metadata.title = `\u202E${'T'.repeat(1_000_000)}`;
+    src.metadata.tagline = `zero\u200Bwidth\u2066 ${HOSTILE[0]}`;
+    src.metadata.credits = HOSTILE;
+    src.views[0].name = `\u0007${HOSTILE[3]}\u2028`;
+    const r = W.adventureFor(JSON.stringify(src), 'ws-77', true);
+    const out = JSON.parse(r.json);
+    check(Array.from(out.metadata.title).length === W.PACKAGE_TEXT.title && !out.metadata.title.includes('\u202E') && r.title.length <= 128, 'a megabyte title with a bidi override is cut to the card’s 128 and loses the override');
+    check(out.metadata.tagline === `zerowidth ${HOSTILE[0]}`, `zero-width and isolate characters go; markup stays as plain characters (${JSON.stringify(out.metadata.tagline)})`);
+    check(JSON.stringify(out.metadata.credits) === JSON.stringify(HOSTILE), 'hostile strings are kept as text (the page only ever shows text)');
+    check(out.views[0].name === HOSTILE[3], 'control and separator characters go in every string, not only metadata');
+    const proto = JSON.parse(W.adventureFor('{"metadata":{"title":"t"},"views":[{"id":"v"}],"x":{"__proto__":{"polluted":1}}}', 'ws-78', true).json);
+    check(!Object.keys(proto.x).length && ({}).polluted === undefined, 'a __proto__ key is dropped');
+    const ok = JSON.parse(W.adventureFor(fs.readFileSync(SAMPLE, 'utf8'), 'ws-79', true).json);
+    const plain = JSON.parse(fs.readFileSync(SAMPLE, 'utf8'));
+    plain.metadata.id = 'ws-79';
+    check(JSON.stringify(ok.views) === JSON.stringify(plain.views), 'an ordinary adventure’s rooms come through unchanged');
   }
 
   fs.rmSync(tmp, { recursive: true, force: true });

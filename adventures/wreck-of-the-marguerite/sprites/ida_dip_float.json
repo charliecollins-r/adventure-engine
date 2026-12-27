@@ -1,0 +1,52 @@
+{
+  "file": "sprites/ida_dip_float.png",
+  "frame_width": 162,
+  "frame_height": 98,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "anchors": {
+    "hose": [
+      [
+        [
+          71,
+          15
+        ],
+        [
+          71,
+          15
+        ]
+      ]
+    ],
+    "hose_front": [
+      [
+        [
+          46,
+          47
+        ],
+        [
+          46,
+          47
+        ]
+      ]
+    ]
+  },
+  "hitbox": {
+    "x": 2,
+    "y": 3,
+    "width": 106,
+    "height": 49
+  },
+  "shadow": {
+    "width": 132,
+    "height": 12,
+    "offset_x": -52,
+    "offset_y": -62,
+    "color": "rgba(10,30,50,0.6)",
+    "opacity": 0.62
+  }
+}

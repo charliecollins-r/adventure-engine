@@ -88,7 +88,11 @@ ROOMS = {
         layout="raw/chow_hall_original.webp",
         seeds=[(540, 620), (540, 700), (420, 580), (700, 560)],
         exclude=[[0, 511, 328, 209],         # the left table and its stools
-                 [745, 510, 215, 210]],      # the right table and its stools
+                 # the right table and its stools, but for a notch of open tile between the table's end and the
+                 # near stool, so Gus talks to Ruiz from beside the table, not from the aisle (polish round 8: the
+                 # notch 745-777 x 520-600, the walk area 40 units inside it reaching x 737)
+                 [[777, 510], [960, 510], [960, 720], [745, 720], [745, 600], [777, 600]]],
+        include=[[745, 520, 32, 80]],        # that notch (its shadow under the table would stop the fill)
     ),
     "chase": dict(
         painting="chase.webp",

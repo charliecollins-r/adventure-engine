@@ -216,6 +216,30 @@ describe('character.talk_facing', () => {
       expect(e.getCharacterPlacement()?.facing).toBe('right');
     } finally { vi.useRealTimers(); }
   });
+  it('"camera": a pose whose `then` goes on into another (by a traverse) turns him only once the last has played', () => {
+    vi.useFakeTimers();
+    try {
+      const sets = { idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'], talk: 'talk' },
+        talk: { file: 't.png', columns: 4, rows: 1, directions: ['down'] },
+        reach: { file: 'r.png', columns: 1, frame_rate: 0, directions: ['right'] },
+        spin: { file: 's.png', columns: 1, frame_rate: 0, directions: ['right'] } };
+      const e = make({ talk_facing: 'camera', sprite_sets: sets });
+      e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+      // the Marguerite's polish round 8: her glove out to the wire, knocked back a stride, spun round, then told to us
+      e.runEffects([{ type: 'play_pose', facing: 'right', steps: [{ sprite_set: 'reach', seconds: 1 }], then: [
+        { type: 'traverse', path: [[300, 600], [274, 600]], seconds: 0.3, sprite_set: 'reach', facing: 'right', then: [
+          { type: 'play_pose', facing: 'right', steps: [{ sprite_set: 'spin', seconds: 1 }] }] }] } as never,
+      { type: 'message', text: 'I reach for the firing wire, and he knocks my glove away hard enough to spin me round and round and round.' }]);
+      vi.advanceTimersByTime(1100);                             // the reach is over, the knock goes on
+      expect(e.getCharacterPlacement()?.facing).toBe('right');
+      vi.advanceTimersByTime(400);                              // knocked back, now spinning
+      expect(e.getCharacterPlacement()?.sprite_set).toBe('spin');
+      expect(e.getCharacterPlacement()?.facing).toBe('right');
+      vi.advanceTimersByTime(1100);                             // spun round: now she tells it to us
+      expect(e.isTalking()).toBe(true);
+      expect(e.getCharacterPlacement()?.facing).toBe('down');
+    } finally { vi.useRealTimers(); }
+  });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });
     e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });

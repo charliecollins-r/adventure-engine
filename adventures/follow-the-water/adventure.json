@@ -30,8 +30,8 @@
     "lint": {
       "accept": {
         "unused-files": {
-          "count": 5,
-          "why": "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it) are the sources build_reactions.py and build_machete.py draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the plain ones out"
+          "count": 7,
+          "why": "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it; since polish round 10 also the two lighter kneels) are the sources build_reactions.py and build_machete.py draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the plain ones out"
         }
       },
       "locale": "en-US",
@@ -89,6 +89,8 @@
         "driftwood_kneel_leaves": "she kneels: the frame is cropped to the kneeling figure",
         "fire_pit_kneel_ocote": "she kneels: the frame is cropped to the kneeling figure",
         "fire_pit_kneel_ocote_lit": "she kneels: the frame is cropped to the kneeling figure",
+        "fire_pit_kneel_lighter": "she kneels: the frame is cropped to the kneeling figure",
+        "fire_pit_kneel_lighter_spark": "she kneels: the frame is cropped to the kneeling figure",
         "bamboo_chop_up": "struck from the far bank at the clump's foot: a ford walk takes her there from bamboo's walk_to first (STRIKE_FROM)",
         "bananas_plant_chop_high": "the machete raised over her head: her own size, the blade above it",
         "lianas_chop_high": "the machete raised over her head: her own size, the blade above it",
@@ -102,7 +104,8 @@
         "driftwood_kneel_leaves_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
         "termite_nest_kneel_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
         "lianas_kneel_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
-        "fire_pit_kneel_ocote_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure"
+        "fire_pit_kneel_ocote_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure",
+        "fire_pit_kneel_lighter_crouch": "her half crouch into and out of the kneel: the frame is cropped to the crouching figure"
       },
       "pop_in": {
         "croc": "swapped back in for croc_glide as the swim back ends on its own spot (round 25)",
@@ -169,7 +172,7 @@
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (Nell waking under her plane's wing, her walk, real danger for grown-up players, five more places off the trail, an opening told like a film), and choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Jessica Anne Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; every room bed, the opening's sounds, the chimes and the other effects made with ElevenLabs sound generation; only the footsteps on gravel, sand and stone made by code (tools/sfx.py); full list in audio/CREDITS.md.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (Nell waking under her plane's wing, her walk, real danger for grown-up players, five more places off the trail, an opening told like a film), and choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Jessica Anne Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; every room bed, the opening's sounds, the chimes and the other effects made with ElevenLabs sound generation, the footsteps on leaf litter and stone cut from its takes; only the footsteps on gravel and sand made by code (tools/sfx.py); full list in audio/CREDITS.md.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -661,10 +664,6 @@
             "file": "audio/intro_crash.mp3",
             "delay": 6.9,
             "volume": 0.5
-          },
-          {
-            "file": "audio/intro_birds.mp3",
-            "delay": 7.15
           }
         ],
         "effects": [
@@ -802,7 +801,6 @@
       },
       {
         "background": "backgrounds/crash.webp",
-        "sound": "audio/intro_tick.mp3",
         "loop": "audio/ambient_jungle.mp3",
         "effects": [
           {
@@ -913,6 +911,7 @@
             "columns": 12,
             "frame_rate": 6,
             "scale": 2.0,
+            "flip": true,
             "at": [359, 627]
           },
           {
@@ -1249,6 +1248,8 @@
         "crash_hummingbird",
         "nell",
         "fire_pit_kneel",
+        "fire_pit_kneel_lighter",
+        "fire_pit_kneel_lighter_spark",
         "fire_pit_kneel_ocote",
         "fire_pit_kneel_ocote_lit",
         "lane_brush_chop_low_up",
@@ -1256,6 +1257,8 @@
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk",
         "fire_pit_kneel_crouch",
+        "fire_pit_kneel_lighter_crouch",
+        "fire_pit_kneel_lighter_spark_crouch",
         "fire_pit_kneel_ocote_crouch",
         "fire_pit_kneel_ocote_lit_crouch"
       ],
@@ -5536,15 +5539,15 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "fire_pit_kneel_crouch",
+                  "object": "fire_pit_kneel_lighter_crouch",
                   "seconds": 0.15
                 },
                 {
-                  "object": "fire_pit_kneel",
+                  "object": "fire_pit_kneel_lighter",
                   "seconds": 0.9
                 },
                 {
-                  "object": "fire_pit_kneel",
+                  "object": "fire_pit_kneel_lighter_spark",
                   "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
@@ -5565,7 +5568,7 @@
                   ]
                 },
                 {
-                  "object": "fire_pit_kneel_crouch",
+                  "object": "fire_pit_kneel_lighter_spark_crouch",
                   "seconds": 0.15
                 }
               ]
@@ -8275,11 +8278,11 @@
                           "path": [
                             [470, 498],
                             [432, 506],
-                            [398, 538],
-                            [376, 576]
+                            [386, 538],
+                            [364, 576]
                           ],
                           "seconds": 1.2,
-                          "sprite_set": "tumbling",
+                          "sprite_set": "tumble_over",
                           "hide_at_end": true,
                           "then": [
                             {
@@ -31451,8 +31454,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 559,
-        "y": 507
+        "x": 599,
+        "y": 501
       },
       "size": {
         "width": 10,
@@ -31479,6 +31482,84 @@
           "columns": 1,
           "anchor": [
             [49, 14]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_lighter",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 599,
+        "y": 501
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_lighter_r_worn.png",
+        "frame_width": 76,
+        "frame_height": 47,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_lighter_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [55, 14]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_lighter_spark",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 599,
+        "y": 501
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_lighter_spark_r_worn.png",
+        "frame_width": 76,
+        "frame_height": 47,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_lighter_spark_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [55, 14]
           ]
         }
       },
@@ -34707,8 +34788,86 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 559,
-        "y": 507
+        "x": 579,
+        "y": 504
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_crouch_r_worn.png",
+        "frame_width": 35,
+        "frame_height": 70,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_crouch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 13]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_lighter_crouch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 579,
+        "y": 504
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_crouch_r_worn.png",
+        "frame_width": 35,
+        "frame_height": 70,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_crouch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 13]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fire_pit_kneel_lighter_spark_crouch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 579,
+        "y": 504
       },
       "size": {
         "width": 10,
@@ -35566,6 +35725,19 @@
       },
       "tumbling": {
         "file": "sprites/nell_tumbling.png",
+        "frame_width": 64,
+        "frame_height": 96,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "tumble_over": {
+        "file": "sprites/nell_tumble_over.png",
         "frame_width": 64,
         "frame_height": 96,
         "columns": 3,

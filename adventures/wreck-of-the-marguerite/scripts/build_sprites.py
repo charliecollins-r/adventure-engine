@@ -815,8 +815,12 @@ for name, frames in DEATH_SETS.items():
 # polish round 2 (the charge's warning said Sully's knock spins her round, over her standing idle): knocked back off
 # his arm (the recoil), then round once on the spot, her own idle rows in turn (her back, her left side mirrored, her
 # front) and back to face him; not a death: one row, played once
+# polish round 8 (the warning still read as a reach and a plain turn): the recoil alone is its own set, `knocked`,
+# drawn as she is carried back a stride off his swat (a traverse), and the turn plays at 8 fps, round in 0.6 s
 SPIN = [[D['recoil'], D_IDLE[2], np.ascontiguousarray(D_IDLE[0][:, ::-1]), D_IDLE[1], D_IDLE[0]]]
-save(SPIN, 'ida_spin', frame_rate=5, directions=['right'], loop=False, anchors=hoses(SPIN))
+save(SPIN, 'ida_spin', frame_rate=8, directions=['right'], loop=False, anchors=hoses(SPIN))
+KNOCKED = [[D['recoil']]]
+save(KNOCKED, 'ida_knocked', frame_rate=1, directions=['right'], loop=False, anchors=hoses(KNOCKED))
 # carried off: one frame each, for a traverse (up like a cork, boots off; hauled up the hose by Sully's line)
 for name in ('cork', 'hauled'):
     (cr,), _, _ = S.cells([D[name]], anchor='feet', pad=1)

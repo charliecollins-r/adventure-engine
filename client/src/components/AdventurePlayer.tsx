@@ -42,7 +42,7 @@ import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { captionDue, captionReadingMs, watchCaption, endCardDue, watchEndCard } from '../captionTime';
 import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
-import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
+import { inDeathHold, isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
@@ -528,15 +528,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const codeScreenOpenRef = useRef(false);
   codeScreenOpenRef.current = codeScreenOpen;   // the game clock stops while it is open, like the journal
   const [codeToast, setCodeToast] = useState<string | null>(() => (startPw && !startPw.id.startsWith('dev_skip:') ? `Code accepted · ${startPw.title}` : startSv ? `Game restored · ${startSv.room}` : null));
-  // The room name fades while the subtitle band runs into it (measured after each render: the band's size depends on
-  // its words, the screen and where it sits); opacity only, so the name keeps its box and the measure stays stable
+  // The room name fades while the subtitle band or a speaker's portrait runs into it (measured after each render: the
+  // band's size depends on its words, the screen and where it sits; a portrait framed in the bottom-right corner sat
+  // over "Cell D-14, Night", Blackmarsh polish round 8); opacity only, so the name keeps its box and the measure
+  // stays stable
   const [nameUnderLine, setNameUnderLine] = useState(false);
   const measureNameUnderLine = useCallback(() => {
     const name = document.querySelector('[data-room-name]');
     let hit = false;
     if (name) {
       const a = name.getBoundingClientRect();
-      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style]'))) {
+      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style], [data-portrait]'))) {
         const r = b.getBoundingClientRect();
         if (r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) hit = true;
       }
@@ -3711,6 +3713,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onClose={onWidgetCloseUI}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
+          crispReference={!!adventure.setting.pixel_art}
           shared={coopOn ? {
             ...(pad.wid === activeWidget.id ? pad : { entry: [], flash: null, feedback: null, seq: pad.seq }),
             onPress: (i) => send({ k: 'wkey', i }),
@@ -4006,7 +4009,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           labelRight={fullscreen ? 16 : 8}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || engine.isGameOver() || engine.isDeathStaged() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
@@ -4059,7 +4062,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
         {nudgeMode && (
           <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
-            && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
+            && !inDeathHold(engine) && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
           <img key={verbFlash.n} data-verb-flash={activeVerb} src={cursorSet.icons[activeVerb]} alt="" aria-hidden width={56} height={56}
@@ -4067,7 +4070,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               filter: 'drop-shadow(0 0 6px rgba(240,200,90,0.7)) drop-shadow(0 2px 3px #000)', animation: 'ae-verb-flash 1s ease-out forwards' }} />, document.body,
         )}
         {verbFlash && <style>{'@keyframes ae-verb-flash { 0% { opacity: 0; transform: scale(0.6); } 15% { opacity: 1; transform: scale(1.08); } 30% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }'}</style>}
-        {tipVisible && tutIndex !== null && !wakeBlack && (
+        {tipVisible && tutIndex !== null && !wakeBlack && !inDeathHold(engine) && (
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
@@ -4091,7 +4094,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
             {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
-            {/* and faded while the subtitle band runs into it (a two-line line at the bottom, 1920x1080), back after */}
+            {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
             {engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
@@ -4183,10 +4186,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
-  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
   const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, adventure.setting.subtitle_max_lines ?? 1)) : messages;
   // Full screen: where the line goes (the top or the bottom of the picture) and its portrait's side
   const hasLine = fullscreen && !cinematicUp && !wakeQuiet && messages.length > 0;
+  // A short stage (a phone held sideways, stageScale under 0.85): the items column, opened by default, covered a
+  // fifth of the picture and the radio line at the Marguerite's bow (polish round 8). There it stays folded to its
+  // tab unless the player opens it (hover, a tap on the tab, I); a column the player pinned stays theirs.
+  const shortStage = fullscreen && stageScale < 0.85;
+  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current));
   // the band moves to the top while a play_pose figure stands under it (by default), and with
   // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
   const avoid = adventure.setting.subtitle_avoid;
@@ -4353,7 +4360,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   if (fullscreen) {
     return (
-      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}
+      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} data-widget-open={activeWidget ? '' : undefined} style={styles.fsContainer}
         onClickCapture={closeMenuOnOutside} onContextMenuCapture={closeMenuOnOutside}>
         {/* while a visual_cue fade_to_black runs, the HUD (top row, meters, items, the hint corner) goes down to black
             and back with it, so nothing hangs over the black (Follow the Water's polish round 7: the fig climb's fade);
@@ -4362,7 +4369,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           const { total, a, b } = fadeStops(screenCue.fade);
           return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] [data-hud-fade], [data-fullscreen] [data-hud-dim], [data-fullscreen] [data-hud-blackout] { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`}</style>;
         })()}
-        <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
+        <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'
+          // an open puzzle widget owns the screen: the HUD under it is hidden, not just dimmed behind its backdrop (on a
+          // phone the Marguerite's Morse panel ran under the Items tab, ☰, hint and room name: polish round 8)
+          + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
@@ -4477,10 +4487,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               Not while a conversation is open, as the meters aren't: no choice takes an item, and on a phone the column lay over
               the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
               before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
-          {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !engine.isDeathStaged() && !cinematicUp && !wakeBlack && !dialogue && (
+          {inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
             <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(adventure.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
