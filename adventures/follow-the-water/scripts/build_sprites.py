@@ -714,7 +714,13 @@ json.dump({'nest_cut': {'x': int(NEST_CUT_AT[0]), 'y': int(NEST_CUT_AT[1]), 'w':
 # chop_down's own steel (`draw_machete`: spine, steel, a pale edge, the ink outline), never a resampled copy, so it
 # reads as one machete at every angle (build_adventure.py CHOP_SMEAR / CHOP_HIT / CHOP_RECOVER).
 BLADE_C = {'ink': OUTLINE, 'steel': (0x5e, 0x68, 0x69), 'spine': (0x7d, 0x8a, 0x90), 'edge': (0xbd, 0xcd, 0xc2),
-           'smear': (0x8e, 0x9a, 0x98), 'smear_in': (0x6c, 0x78, 0x77)}   # in the shade's own value
+           'smear': (0x8e, 0x9a, 0x98), 'smear_in': (0x6c, 0x78, 0x77),   # in the shade's own value
+           'grip': (0x55, 0x30, 0x27), 'grip_lit': (0x7a, 0x4a, 0x34)}   # chop_down's own grip browns
+# Dec 27 2026 (the owner: "the machete still looks like it has a hinge almost at the handle"): the blade used to be
+# drawn from her fist's rightmost skin column at its new angle while chop_down's own grip end (the pommel poking out
+# under her fist, down and back at the old -18 degrees) stayed on the body, so grip and blade met at a bend in her hand.
+# Now the whole tool is one rigid piece on one axis through the middle of her fist: the old grip is taken off the body
+# (`bare_grip`), and the pommel, the grip and the blade are drawn along that axis, the fist drawn over the grip.
 
 
 def fist_of(cell):
@@ -723,6 +729,44 @@ def fist_of(cell):
     skin = (cell[..., 3] > 0) & (rgb[..., 0] > rgb[..., 1] + 30)
     xf = int(np.nonzero(skin.any(0))[0].max())
     return xf, float(np.nonzero(skin[:, xf - 2:xf + 1].any(1))[0].mean())
+
+
+def fist_centre(cell):
+    """The middle of her fist (the skin in its last six columns), in pixel coordinates (a pixel's centre is +0.5):
+    the point the machete's axis passes through."""
+    rgb = cell[..., :3].astype(int)
+    skin = (cell[..., 3] > 0) & (rgb[..., 0] > rgb[..., 1] + 30)
+    xf = int(np.nonzero(skin.any(0))[0].max())
+    ys, xs = np.nonzero(skin[:, xf - 5:xf + 1])
+    return xs.mean() + xf - 5 + 0.5, ys.mean() + 0.5
+
+
+def bare_grip(cell):
+    """chop_down with its drawn machete off: every column past the fist, and the grip's brown end showing under and
+    behind the fist (its pommel) with the ink round it; the fist's own dark-red outline kept."""
+    out = np.array(cell, copy=True)
+    xf, fy = fist_of(out)
+    out[:, xf + 1:] = 0
+    rgb = out[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    op = out[..., 3] > 0
+    ink = op & (np.abs(rgb - np.array(OUTLINE)).sum(-1) < 12)
+    box = np.zeros(op.shape, bool)
+    box[int(fy) - 3:int(fy) + 6, xf - 9:xf + 1] = True
+    grip = box & op & ~ink & (r > 35) & (r < 110) & (g >= 0.45 * r) & (b < r + 5) & ~(r > g + 30)
+    out[grip] = 0
+    for _ in range(2):                         # the ink that ringed the pommel, now touching nothing of hers
+        op = out[..., 3] > 0
+        solid = op & ~(np.abs(out[..., :3].astype(int) - np.array(OUTLINE)).sum(-1) < 12)
+        near = np.zeros_like(solid)
+        near[1:] |= solid[:-1]
+        near[:-1] |= solid[1:]
+        near[:, 1:] |= solid[:, :-1]
+        near[:, :-1] |= solid[:, 1:]
+        lone = box & op & ~solid & ~near
+        lone[:, xf - 4:] = False
+        out[lone] = 0
+    return out
 
 
 def drop_body(cell, k, knee):
@@ -734,51 +778,61 @@ def drop_body(cell, k, knee):
 
 
 BLADE_PAD = 10
+GRIP = (-5.0, 4.0)   # the grip along the axis from the fist's middle (pommel end, blade end), game pixels
 
 
 def draw_machete(cell, deg, length=27, smear=None, pad=BLADE_PAD):
-    """`cell` with its blade taken off and a machete drawn from her fist at `deg` degrees (0 level forward, + down):
-    a spine with a slight droop, the blade widening to the belly and sweeping up to the tip, a pale edge row on the
-    cutting side, an ink ring round it where nothing of her is. `smear` (a0, a1): an arc of pale whole pixels behind
-    her, the blade's path from a0 to a1 degrees at the outer third of its length, solid at the leading end and
+    """`cell` (her body, its own machete taken off by `bare_grip`) with a machete in her fist at `deg` degrees (0 level
+    forward, + down), one rigid piece on one axis through the fist's middle: a pommel knob and a two-pixel grip (lit
+    along its top) that pass under her fingers, then the blade from the grip's end, its spine running on from the
+    grip's top line with a slight droop, widening to the belly and sweeping up to the tip, a pale edge row on the
+    cutting side, an ink ring round it all where nothing of her is. The tip is `length` + 3 from the fist's middle
+    (the reach the blade had when it started at the fist's front). `smear` (a0, a1): an arc of pale whole pixels
+    behind her, the blade's path from a0 to a1 degrees at the outer third of its length, solid at the leading end and
     dithered out behind."""
-    xf, fy = fist_of(cell)
-    body = np.array(cell, copy=True)
-    body[:, xf + 1:] = 0
-    h, w = body.shape[:2]
+    fx, fy = fist_centre(cell)
+    h, w = cell.shape[:2]
     out = np.zeros((h + 2 * pad, w + 2 * pad, 4), np.uint8)
-    out[pad:pad + h, pad:pad + w] = body
-    px, py = xf + pad + 0.2, fy + pad + 0.5
+    out[pad:pad + h, pad:pad + w] = cell
+    px, py = fx + pad, fy + pad
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     H, W = out.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
     X, Y = xx + 0.5 - px, yy + 0.5 - py
     u, v = c * X + s * Y, -s * X + c * Y
-    belly = 0.78 * length
-    wd = np.where(u < belly, 2.4 + 1.8 * u / belly, np.maximum(0.0, 4.2 * (length - u) / (length - belly)))
-    sp = -1.0 + 0.0008 * u * u
-    blade = (u >= 0.5) & (u <= length) & (v >= sp) & (v <= sp + wd)
+    g0, g1 = GRIP
+    tip = length + 3.0
+    bl = tip - g1                                       # the blade's own length, from the grip's end
+    ub = u - g1
+    belly = 0.78 * bl
+    wd = np.where(ub < belly, 2.2 + 2.0 * ub / belly, np.maximum(0.0, 4.2 * (bl - ub) / (bl - belly)))
+    sp = -1.0 + 0.0008 * ub * ub
+    blade = (ub >= 0) & (ub <= bl) & (v >= sp) & (v <= sp + wd)
+    grip = (u >= g0 + 1.2) & (u < g1) & (v >= -1.0) & (v <= 1.0)
+    knob = (u >= g0) & (u < g0 + 1.2) & (v >= -1.4) & (v <= 1.4)
+    handle = grip | knob
     mine = out[..., 3] > 0
     if smear:
         a0, a1 = smear
         r, a = np.hypot(X, Y), np.degrees(np.arctan2(Y, X))
         t = (a - a0) / (a1 - a0)
-        outer = r > 0.84 * length
-        arc = (r >= 0.68 * length) & (r <= length - 0.6) & (t >= 0) & (t <= 1) & ~mine & ~blade
+        outer = r > 0.84 * tip
+        arc = (r >= 0.68 * tip) & (r <= tip - 0.6) & (t >= 0) & (t <= 1) & ~mine & ~blade & ~handle
         arc &= (t > 0.75) | (outer & (t > 0.6)) | (outer & (t > 0.3) & ((xx + yy) % 2 == 0))
         out[arc & outer] = (*BLADE_C['smear'], 255)
         out[arc & ~outer] = (*BLADE_C['smear_in'], 255)
+    tool = blade | handle
     edge = blade & (v > sp + wd - 1.0)
-    spine = blade & ~edge & (v < sp + 0.9) & (u > 4)
-    out[blade] = (*BLADE_C['steel'], 255)
-    out[spine] = (*BLADE_C['spine'], 255)
-    out[edge] = (*BLADE_C['edge'], 255)
-    ring = np.zeros_like(blade)
-    ring[1:] |= blade[:-1]
-    ring[:-1] |= blade[1:]
-    ring[:, 1:] |= blade[:, :-1]
-    ring[:, :-1] |= blade[:, 1:]
-    out[ring & ~blade & ~mine] = (*BLADE_C['ink'], 255)
+    spine = blade & ~edge & (v < sp + 0.9) & (ub > 3)
+    lit = handle & (v < 0.0)
+    for m, col in ((blade, 'steel'), (spine, 'spine'), (edge, 'edge'), (handle, 'grip'), (lit, 'grip_lit')):
+        out[m & ~mine] = (*BLADE_C[col], 255)
+    ring = np.zeros_like(tool)
+    ring[1:] |= tool[:-1]
+    ring[:-1] |= tool[1:]
+    ring[:, 1:] |= tool[:, :-1]
+    ring[:, :-1] |= tool[:, 1:]
+    out[ring & ~tool & ~mine] = (*BLADE_C['ink'], 255)
     return out
 
 
@@ -799,14 +853,16 @@ def lean_body(cell, dx, dy, waist=38, arm=(62, 52)):
 # the strike first drew the blade from her upright fist, and its tip stopped seven game pixels over the tops' leaves:
 # her stand spot is the floor's edge there (rule 16: the tops are cut out of the floor), so she reaches instead: on
 # the smear she is a pixel lower and leaning one, on the strike two lower and leaning three right and four down, the
-# blade at 66 degrees, its tip in the leaves' top row (build_adventure.py LANE_TIP)
+# blade at 66 degrees, its tip in the leaves' top row (build_adventure.py LANE_TIP). Dec 27 2026: she ends on her own
+# drawn machete too (`nell_chop_low_recover_r`, the smear's body, the blade lifted out of the tops at 24 degrees), not
+# chop_down's painted blade, whose shape and grip differ from the drawn one: 8, 66, 24, every frame the same tool.
 CHOP_KNEE = 56   # chop_down's knees (rows above give; its 84 rows from the crown)
-_bare = np.array(POSE_CROPS['chop_down'], copy=True)
-_bare[:, fist_of(_bare)[0] + 1:] = 0                     # her own drawn blade off, before she moves
+_bare = bare_grip(POSE_CROPS['chop_down'])             # her own drawn machete off, grip and all, before she moves
 for nm, cell in (('chop_low_smear', draw_machete(lean_body(drop_body(_bare, 1, CHOP_KNEE), 1, 2), 8,
                                                  smear=(-105, 4))),
                  ('chop_low', draw_machete(lean_body(drop_body(_bare, 2, CHOP_KNEE), 3, 4), 66,
-                                           length=29))):
+                                           length=29)),
+                 ('chop_low_recover', draw_machete(lean_body(drop_body(_bare, 1, CHOP_KNEE), 1, 2), 24))):
     # cut back to chop_down's own frame (106x84), so her boots stand on the same pixels on every frame of the swing
     # (S.cells re-centres on the content and moved her two pixels on the strike)
     ph, pw = POSE_CROPS['chop_down'].shape[:2]
