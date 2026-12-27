@@ -108,10 +108,13 @@ def fetch(take, voice_id, root, model=MODEL):
     return int(logged.lstrip("~"))
 
 
-def record(spec_path, budget=None, clips=None, dry_run=False, root=None, fetch_fn=fetch):
+def record(spec_path, budget=None, clips=None, dry_run=False, root=None, fetch_fn=None):
     """Record every missing take of the takes file at `spec_path` (root: the adventure folder, default the file's
     folder's parent). A take that would take the logged spend over `budget` stops the run before it is sent.
     Returns (takes recorded, credits)."""
+    # looked up at call time, so a test's fake fetch (patched on the module) is the one that runs
+    if fetch_fn is None:
+        fetch_fn = globals()['fetch']
     spec = json.load(open(spec_path, encoding="utf-8"))
     root = root or os.path.dirname(os.path.dirname(os.path.abspath(spec_path)))
     todo = missing(spec, root, clips)

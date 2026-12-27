@@ -55,6 +55,20 @@ class VoiceGen(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 voicegen.record(spec, budget=100, fetch_fn=lambda *a: self.fail("sent over budget"))
 
+    def test_a_patched_module_fetch_is_the_one_called(self):
+        # record() must look fetch up when it runs: a default bound at definition time once sent real takes
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = _adventure(tmp, [{"take": "audio/voice/source/v1/a.mp3", "clip": "a", "text": "Hi."}],
+                              voice_id="hero")
+            calls = []
+            real = voicegen.fetch
+            voicegen.fetch = lambda take, voice_id, root, model: calls.append(take["clip"]) or 0
+            try:
+                voicegen.record(spec)
+            finally:
+                voicegen.fetch = real
+            self.assertEqual(calls, ["a"])
+
     def test_no_voice_id_refuses(self):
         with tempfile.TemporaryDirectory() as tmp:
             spec = _adventure(tmp, [{"take": "audio/voice/source/v1/a.mp3", "clip": "a", "text": "Hi."}])
