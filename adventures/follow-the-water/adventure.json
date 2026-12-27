@@ -31941,7 +31941,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -31955,7 +31955,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32019,7 +32019,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32033,7 +32033,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
@@ -32175,7 +32175,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_high_r.png",
-        "frame_width": 63,
+        "frame_width": 57,
         "frame_height": 110,
         "columns": 1,
         "rows": 1,
@@ -32190,7 +32190,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [34, 40]
+            [31, 40]
           ]
         }
       },
