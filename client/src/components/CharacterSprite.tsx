@@ -27,7 +27,8 @@ interface CharacterSpriteProps {
   scaleX: number;
   scaleY: number;
   cursor?: string;
-  onObjectClick?: (objectId: string) => void;
+  /** A click on him: his placement's object id, and the click (GameView sends it on to a thing behind him). */
+  onObjectClick?: (objectId: string, e?: React.MouseEvent) => void;
   equippedOverlays?: EquippedOverlay[];
   /** Walking views: z-index in the shared depth layer (sprite objects and character sorted by feet). */
   layerZ?: number;
@@ -228,7 +229,7 @@ export function CharacterSprite({
   };
 
   const handleClick = interactive
-    ? (e: React.MouseEvent) => { e.stopPropagation(); onObjectClick!(placement.object_id!); }
+    ? (e: React.MouseEvent) => { e.stopPropagation(); onObjectClick!(placement.object_id!, e); }
     : undefined;
 
   const shadow = hanging ? undefined : heroShadow(config, placement, baseSet, baseSetName);
