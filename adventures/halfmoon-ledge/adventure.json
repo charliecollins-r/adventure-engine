@@ -69,7 +69,7 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and choosing the voices and the music. Pictures by Google Gemini. Voices from ElevenLabs, cast by a person: Amos, an old and cranky Down East voice, in 357 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person. Sound effects and three rooms' storms recorded with ElevenLabs sound generation; the rest made for the game, with the platform's shared death sting.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. People then played it over many rounds, judged the art and the staging, and chose the voices and the music. Pictures by Google Gemini. Voices, music and sound effects from ElevenLabs: Amos, an old and cranky Down East voice, and David, the platform narrator.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -476,6 +476,19 @@
             "until": 5.5
           }
         ],
+        "camera": {
+          "from": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "to": {
+            "zoom": 1.12,
+            "x": 50,
+            "y": 30
+          },
+          "seconds": 5.4
+        },
         "lines": [
           {
             "text": "The lamp did not wait up for him.",
@@ -754,6 +767,7 @@
         "kneel_box",
         "kneel_reach",
         "sash_up",
+        "sash_ajar",
         "wick_box_open",
         "chair",
         "doze_asleep",
@@ -1370,6 +1384,86 @@
             {
               "type": "flag_is",
               "flag": "sash_open",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 184,
+            "y": 70,
+            "width": 4,
+            "height": 3
+          },
+          "count": 1,
+          "every": [2.2, 4.0],
+          "first": 0.6,
+          "angle": 90,
+          "spread": 0,
+          "speed": 10,
+          "gravity": 300,
+          "period": [1.08, 1.14],
+          "size": 3,
+          "opacity": 0.9,
+          "color": [
+            176,
+            204,
+            226
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 186,
+            "y": 268,
+            "width": 3,
+            "height": 2
+          },
+          "count": 1,
+          "every": [4.5, 8.0],
+          "first": 2.5,
+          "angle": 90,
+          "spread": 0,
+          "speed": 20,
+          "gravity": 300,
+          "period": [0.5, 0.6],
+          "size": 2,
+          "opacity": 0.8,
+          "color": [
+            176,
+            204,
+            226
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 256,
+            "y": 366,
+            "width": 84,
+            "height": 8
+          },
+          "count": 9,
+          "every": [0.12, 0.28],
+          "first": 0,
+          "angle": 25,
+          "spread": 30,
+          "speed": 230,
+          "gravity": 430,
+          "period": [0.45, 0.8],
+          "size": [3, 5],
+          "opacity": 0.95,
+          "color": [
+            222,
+            240,
+            236
+          ],
+          "layer": "front",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "window_spray",
               "value": "true"
             }
           ]
@@ -4793,20 +4887,70 @@
               "value": "true"
             },
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "reach_up",
-                  "seconds": 14.0
-                }
-              ],
-              "facing": "left",
-              "ends_with_line": true
+              "type": "set_flag",
+              "flag": "sash_ajar",
+              "value": "true"
             },
             {
-              "type": "message",
-              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.",
-              "voice": "audio/voice/amos_061.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "reach_up",
+                          "seconds": 14.0
+                        }
+                      ],
+                      "facing": "left",
+                      "ends_with_line": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.",
+                      "voice": "audio/voice/amos_061.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 4.45,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "window_spray",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "wait": 4.0,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "sash_ajar",
+                      "value": "false"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "window_spray",
+                      "value": "false"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sash_slam.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "seconds": 0.3
+                    }
+                  ]
+                }
+              ],
+              "in_view": false
             }
           ]
         },
@@ -5918,6 +6062,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nineteen years of suppers at this table, and it's never once asked how my day went.",
+              "voice": "audio/voice/amos_354.mp3"
+            }
+          ]
+        },
+        {
           "verb": "move",
           "when": [],
           "then": [
@@ -6478,6 +6633,23 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "kipper_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tell the kipper it's spoken for. Commodore heard every word.",
+              "voice": "audio/voice/amos_355.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "wick_scissors",
           "when": [],
@@ -6589,6 +6761,17 @@
               "type": "message",
               "text": "He nailed it up himself. It's the only nail in this house he's ever driven.",
               "voice": "audio/voice/amos_123.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've said worse to Haskell's face. Well. To his notice. It listens better than he does.",
+              "voice": "audio/voice/amos_353.mp3"
             }
           ]
         },
@@ -7127,9 +7310,29 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
-              "voice": "audio/voice/amos_150.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is.",
+                      "voice": "audio/voice/amos_150a.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 11.3,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
+                      "voice": "audio/voice/amos_150b.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -9474,6 +9677,43 @@
         {
           "type": "flag_is",
           "flag": "sash_open",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "sash_ajar",
+      "name": "The window, ajar",
+      "description": "The window, ajar.",
+      "position": {
+        "x": 296,
+        "y": 381
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_sash_ajar.png",
+        "frame_width": 44,
+        "frame_height": 55,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "sash_ajar",
           "value": "true"
         }
       ]
