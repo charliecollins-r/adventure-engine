@@ -1379,7 +1379,7 @@ A **double-click on a way out** (any object whose Move leads to another room) le
 - Not with an item in hand, not while he hides, not while a patrol is near or in the room (danger keeps its walk), not mid-crossing, and not in a shared game (the walk's end is the host's to time).
 - `quick_exit: false` on a view keeps the walk in that room; on `setting`, everywhere.
 
-A room fades up from black in 0.9 s unless its view sets `enter_fade`.
+A room fades up from black in 0.9 s unless its view sets `enter_fade`. The black waits for the new room's picture: the fade starts once the painting is decoded (at most 2.5 s), so the room he left never shows through it, and the pictures of the rooms one door away are loaded ahead. A `visual_cue` `fade_to_black` around a `set_view` comes back up onto the new room, never the last one.
 
 ### Hover names
 

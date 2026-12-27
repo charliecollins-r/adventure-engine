@@ -42,6 +42,10 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
     I("use_item", M("Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."), item="stamp_book"),
 ], color=NAV, label="Detector (back)"))
 
+# Polish round 10 (a tour stop filmed after his walk): from the floor point nearest the counter's middle (600, 522) he
+# stood square in front of Shoes and hid him, ladle and all, while Shoes served him: he takes his tray from the
+# counter's left, side-on to Shoes, so the ladle plays beside him
+AT_SHOES = (490, 526, "right")
 add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.", 331, 298, 412, 204, [
     I("look", M("The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.")),
     I("hand", M("I take a tray. Chili mac. It's mostly mac. The chili is a rumor.", sfx="tray_clank")),
@@ -56,7 +60,7 @@ add(obj("serving_line", "Serving Line", "The steam table, and Shoes behind it.",
     I("use_item", M("\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""), item="steel_spoon"),
     I("use_item", M("Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""), item="broken_radio"),
     I("use_item", M("Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""), item="cleaned_radio"),
-]))
+], walk_to=AT_SHOES))
 
 add(obj("kitchen_door", "Kitchen Door", "A swinging door with a porthole.", 75, 169, 126, 300, [
     I("look", M("The kitchen door, with a porthole window greasy enough to fry on. Through it: steam, knives on chains, and a cook singing opera.")),
@@ -230,7 +234,10 @@ def ruiz_choices():
 # CO's legs and baton): 29 units further left, so his chest and fist (about 33 units in front of his feet, measured
 # on the shot) end short of the CO's baton (from about x 728; the CO's feet at 764, 512); the box keeps off his head
 # on its own (DialogueOverlay roomBeside)
-AT_RUIZ = (690, 576, "right")
+# Polish round 10 (the independent panel: clear of the baton, but his face a hand from the CO's chest and Ruiz about
+# 170 units off, so the talk read as Gus at the guard): in front of the CO, the CO behind him, on the notch run on
+# between the two stools (build_floors.py), facing Ruiz across the table's end about 120 units off
+AT_RUIZ = (765, 594, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),

@@ -10802,7 +10802,7 @@
       },
       "collapse_spork": {
         "file": "sprites/gus_collapse_spork.png",
-        "frame_width": 125,
+        "frame_width": 181,
         "frame_height": 129,
         "columns": 2,
         "rows": 1,
@@ -10811,6 +10811,17 @@
           "down"
         ],
         "loop": false
+      },
+      "flat_spork": {
+        "file": "sprites/gus_flat_spork.png",
+        "frame_width": 181,
+        "frame_height": 129,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ]
       },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
@@ -13612,14 +13623,17 @@
       "id": "chow_hall",
       "walk_area": {
         "floor": [
+          [775, 594],
+          [750, 591],
+          [734, 580],
           [733, 522],
           [374, 523],
           [370, 531],
           [370, 719],
           [701, 719],
-          [699, 602],
-          [709, 591],
-          [733, 584]
+          [700, 611],
+          [709, 603],
+          [724, 598]
         ]
       },
       "character": {
@@ -57709,12 +57723,12 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 378,
+        "x": 434,
         "y": 570
       },
       "size": {
         "width": 32,
-        "height": 10
+        "height": 14
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -57726,7 +57740,7 @@
       "sprite": {
         "file": "sprites/dropped_spork.png",
         "frame_width": 16,
-        "frame_height": 5,
+        "frame_height": 7,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -57902,7 +57916,7 @@
                       "at_frame": 1
                     },
                     {
-                      "sprite_set": "flat",
+                      "sprite_set": "flat_spork",
                       "seconds": 1.4,
                       "effects": [
                         {
@@ -58045,7 +58059,7 @@
                       "at_frame": 1
                     },
                     {
-                      "sprite_set": "flat",
+                      "sprite_set": "flat_spork",
                       "seconds": 1.4,
                       "effects": [
                         {
@@ -68312,7 +68326,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 490,
+        "y": 526,
+        "facing": "right"
+      }
     },
     {
       "id": "kitchen_door",
@@ -71528,8 +71547,8 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 576,
+        "x": 765,
+        "y": 594,
         "facing": "right"
       },
       "sprite": {
@@ -74175,8 +74194,8 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 576,
+        "x": 765,
+        "y": 594,
         "facing": "right"
       },
       "sprite": {
@@ -79114,6 +79133,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 490,
+        "y": 526,
+        "facing": "right"
+      },
       "sprite": {
         "file": "sprites/chow_shoes.png",
         "frame_width": 56,
