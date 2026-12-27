@@ -3,7 +3,181 @@
 > Build a complete, plug-and-play adventure package for the Adventure Engine.
 > This skill teaches you everything needed to create background images, sprite sheets, JSON adventure definitions, and all supporting assets from scratch.
 
-**Your first ten minutes:** read the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (what every review panel has caught so far), [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-adventure.mjs <id> --title "…" --template showcase` and run `python3 adventures/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-six-reviewers-three-rounds).
+**Your first ten minutes:** handed a theme to build on your own, start with the [Dark Factory](#dark-factory-from-one-line-to-a-94-game-with-no-human) (the bars, the phases and their gates, the review loop and its copy-ready templates). Then read the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (its [At a glance](#at-a-glance-the-classes-every-panel-finds) list first: every class of mistake the panels have found), [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-adventure.mjs <id> --title "…" --template showcase` and run `python3 adventures/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-six-reviewers-three-panels).
+
+---
+
+## Dark Factory: from one line to a 9.4+ game with no human
+
+The job: a builder hands you a one-line theme ("a haunted lighthouse in 1890s Maine") and says "run it on your own". You build the adventure **and iterate it in isolation** until independent reviewers rate it like our best games, before any person plays it. The first time a person plays it, it must be remarkably functional and beautiful: the bar is **Follow the Water** and **The Light at Halfmoon Ledge**. That is the foundation arriving ready for the builder's taste, not a replacement for it: their rounds of play still follow, and they go on taste, not on bugs.
+
+Everything here is how the shipped games actually got to 9.4+ (December 2026, `docs/HISTORY.md`, `reviews/<id>/`). Follow it in order; don't skip a gate.
+
+### The bars (all on one commit, all from reviewers who did none of the work)
+
+| Gate | Who | Bar |
+| --- | --- | --- |
+| Whole game | six reviewers: Critic, Player, Designer, Director and Builder on shared material, plus the Polish Lead's own whole-game pass | average **≥ 9.4**, nobody under 9.0, all six ready |
+| Polish | the Polish Lead alone, every frame of every room at 100% and 200% | **≥ 9.5**, ready |
+| First room | the six again, judging only the opening and the first room as a new player meets them | average **≥ 9.0**, nobody under 9.0 |
+| Machines | the tools | `make.py check showcase prove --strict` clean (validator 0 errors, every checklist row passing, the soft-lock proof exhaustive with 0 soft-locked), `route-check.mjs` and `play.cjs --mouse` win, `tour.cjs` 0 page errors, `intro.cjs` passes, `items-cover.cjs` 0 errors, `audio.py --check` 0 clips off the table, `check-pixel-art.py` clean |
+
+### The models: open them before you design
+
+| Model | Why you open it |
+| --- | --- |
+| `adventures/halfmoon-ledge/` | Four screens, one voice, a tight chain on screen, five warned deaths, a 24 s opening: the size to aim for on a first factory run |
+| `adventures/follow-the-water/` | Fifteen screens, meters, people, creatures in every room, food, thirteen staged deaths: the living world at its richest |
+| `adventures/wreck-of-the-marguerite/` | Nineteen rooms, two ways of moving (walking and afloat), a tether, a cast of five |
+| `adventures/blackmarsh/` | A day loop, a forced schedule, a milestone proof |
+| `adventures/tilly-and-the-attic-door/` | Only for a game for young children (no deaths, simple verbs) |
+
+For each: `design.md`, `scripts/build_adventure.py` (or `parts/`), `scripts/playthrough/route.json` and `tour.json`, `reviews/<id>/latest.json`, and its newest `docs/HISTORY.md` entries. Every fix in the history is a mistake a first build made; the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) has them as rules. Other folders (As Big as It Looks, the Millpond, Wren, The Harvest) are not models.
+
+### Kickoff: one message, then silence
+
+Ask the builder once, in one message, and write the answers at the top of `design.md` and in `scripts/progress.json`:
+- the theme in one line, the audience (`all`, the default: real danger; or `young`), the size (default: four to six screens, 20-40 minutes), the hero and their pronouns, the spelling (`en-US`/`en-GB`);
+- **the caps**: picture dollars (Gemini) and voice credits (ElevenLabs), and the narrow cases where you must still ask (CLAUDE.md: a voice batch over about 1,000 credits unless the cap covers it; any spend over a cap);
+- **casting**: may you pick the voices (clear diction, a casting page left for them to overrule), or do they want to pick from a casting page before the batch?
+
+Then work without them until the hand-off. Anything only a person can give (a recording you can't make, a choice they reserved) goes in the hand-off report, batched, never as a mid-build question.
+
+**Budget guidance.** Spend where a player sees and hears it most: the anchor room, the hero's sheets, the opening, the payoffs and the hero's voice. A picture is roughly $0.04-0.13 (`imagegen.py --budget`, `spent`); a four-screen game in the house style takes about 25-40 pictures with retries, a fifteen-screen one twice that. Voicing a whole game is thousands of credits (estimate from `voice.py --report` at the game's own credits per character). No test or exploratory pictures; one picture at a time, evaluated before the next; many things per sheet; the cheapest model that does the job, except the house style's model for rooms and sheets (ART_GUIDE → The House Style). Small flaws in a good picture are fixed in code; a wrong picture is re-prompted.
+
+### The phases and their exit gates
+
+| # | Phase | What | Exit gate |
+| --- | --- | --- | --- |
+| 1 | Plan | `design.md`: the pitch, a room map (every room's job: clue, joke, danger, vista or payoff; four screens at least), the puzzle chain (each step an idea), 4-8 warned deaths, 3-5 secrets, one creature or mover per room, the opening (two or three scenes, 3-6 narrator lines), the staged ending, a `## Rulings` list (the builder's calls, which no later fix may undo). Read the First-Try Checklist's [At a glance](#at-a-glance-the-classes-every-panel-finds) against it. | One independent Designer sub-agent reviews `design.md` alone: ≥ 9 on setup and payoff, fairness, room jobs, the first foothold |
+| 2 | Foundation | `new-adventure.mjs <id> --template showcase …`; the generator, stand-in art and sound, route and tour that win | `make.py check showcase` with 0 errors; `softlock-search --goal win` 0 soft-locked; `route-check.mjs` wins |
+| 3 | Art | The whole art list at once; the anchor room from text, every other picture with it attached; the hero's sheets (idle, walk, talk, a pose for every deed, a fall per death); creatures; floor masks; hotspots refit to each painting | `check-pixel-art.py`; for every walking room `preview-hotspots.mjs … --check --mask <mask> --clean --ghosts --walks`; `check-edge-copies.py`; `seam_report` on every filled hole; each room screenshotted in the game and looked at at 200% |
+| 4 | Sound and voice | Stand-in music and beds from day one; the three-way script audit, then freeze the words; casting; voices payoffs first, then every line; recorded music per area; footsteps by floor | `audio.py --check` (small-speaker reading included); `voice.py --report`: every line voiced but the `{item}`/`{object}` catch-alls, 0 reworded |
+| 5 | Staging | Every deed on the hero's body, every death a scene, the climax in the room, creatures `enter`/`leave`, the 20-30 s opening, secrets, passwords, the card and its hover loop | `validate-adventure.mjs --showcase --strict` (death staging, told deeds, words vs picture, stand spots, end cards…); `intro.cjs`; tour stops with `expect` for every pose, death and the win; `footsteps.cjs` |
+| 6 | Self-audit | The [At a glance](#at-a-glance-the-classes-every-panel-finds) list read line by line against the running game; `items-cover.cjs`; `play.cjs --mouse`; every tour shot at 200% | A pass/fail per line written in the round folder, nothing failing |
+| 7 | Whole-game loop | The loop below with the six | ≥ 9.4 average, all ≥ 9.0 |
+| 8 | Polish loop | The loop below with the Polish Lead alone | ≥ 9.5 |
+| 9 | First-room loop | The loop below with the six, scoped to the opening and the first room | ≥ 9.0, all ≥ 9.0 |
+| 10 | Confirm and hand off | One fresh round of all three on the final commit, with no fixes between them; the proof re-run if the logic changed; the hand-off report | All three bars and the machine gates at once |
+
+Loops 7-9 may overlap (different reviewers, one fixer per game), but the confirm round is one commit. A fix after the confirm reopens every gate whose area it touches.
+
+### The loop
+
+1. **Capture** (one agent, nothing else running in the browser): a folder `playthrough-out/<id>/round-N/` with `play.cjs --mouse` (log and a shot per step), `tour.cjs` (every room in every state, every person, pose, death and the win), `intro.cjs`, `script_dump.py`, `audio_facts.py`, `voice.py --report`, the validator's `--showcase` output, `items-cover.cjs`, `route-check.mjs`, and the previous round's review JSONs. Never the fixer's notes, the commit messages or your own opinion of the game.
+2. **Review**: independent, review-only sub-agents in parallel (templates below), each writing only its JSON.
+3. **Merge**: one list, duplicates joined, biggest `gain` first; owner-only items set aside for the hand-off.
+4. **Fix**: one fixer per game (the fixer brief below). A reviewer never fixes; a fixer never scores.
+5. **Verify the push**: the fixer's checks, then a fresh capture, with every previous item marked fixed, partly, not fixed or regressed against the running game.
+6. **Fresh panel**: new sub-agents every round (never one that reviewed or fixed this game before), told the round number and handed last round's items to check, not what the fixer did. Re-review only reviewers under the bar or whose area changed (carry the others, `"carried": true`), a full panel at least every third round and always for the confirm.
+
+**Independence rules.** Reviewers judge only what a player sees, hears and clicks (the Builder alone also reads the package and the docs). Scores are calibrated against the models: a 9 is "as good as Halfmoon or Follow the Water at their latest round", a 9.5 polish means a full pass at 200% found nothing a player would screenshot and mock. No grade inflation, and no score raised because the fixer worked hard. A first-room reviewer judges only the opening and the first room (about the first 10-15 minutes): later rooms are out of scope even when broken.
+
+**The stall rule.** If two rounds in a row move the average by less than 0.1, or the same item comes back "partly" twice, stop grinding and change approach: re-prompt the picture instead of patching it, restage or redesign the beat, cut the thing, or (on the project, not as a builder) build the check or engine feature that removes the class. Six rounds of one loop without the bar: stop and put the blocker at the top of the hand-off.
+
+**The busy-machine rules.** One browser suite at a time per dev server; parallel games each get their own dev server port and `--base http://localhost:<port>`. A single timing miss in a tour on a loaded machine is load: re-run that stop alone before calling it a bug (`capture: "on_expect"` for short poses). Never two long proofs at once (`free -g`, `pgrep -f softlock-search`); run them detached, only when the logic changed (`--cache-status`), and always before the confirm. Stop only the servers you started.
+
+### Template: a whole-game reviewer
+
+Hand one to each of the five (Critic, Player, Designer, Director, Builder), filling the brackets; the lenses are in `.claude/skills/review-dashboard/SKILL.md`.
+
+```text
+You are the [PERSONA] on an independent review panel for the adventure "[TITLE]" (adventures/[ID]/), round [N].
+You review only; you change nothing in the repository. You did none of the work and owe the builder nothing.
+Read your persona and its lenses in .claude/skills/review-dashboard/SKILL.md, section 3.
+Material (read all of it; take one more look in the running game, http://localhost:[PORT]/?play=[ID], only for what it lacks):
+  [ROUND FOLDER]: the playthrough log and shots, the tour, the opening check, the script dump, the audio facts,
+  the voice report, the validator's --showcase output, items-cover, route-check; last round's JSON: [PATHS].
+Judge only what a player sees, hears and clicks [Builder: and the package and docs a builder would get].
+Calibrate: 9.0 = as good as Follow the Water or Halfmoon Ledge at their latest rounds (reviews/<id>/latest.json); 9.5 = nothing left a
+picky player would notice. For each item in last round's list say fixed, partly, not fixed or regressed, with a screenshot path.
+List every improvement you would want before you sign, biggest gain first, each with where, the exact fix and a screenshot.
+One browser at a time on this machine; a single timing miss under load is load, re-run that stop alone before reporting it.
+Write ONLY the JSON (schema: the agent guide, "Template: the review JSON") to [OUT PATH].
+```
+
+### Template: the Polish Lead's whole-game pass
+
+```text
+You are the Polish Lead, reviewing "[TITLE]" (adventures/[ID]/) alone, round [N]. Review only; change nothing.
+Open every tour and playthrough shot at full size and every sprite at 200%; film every staged beat (tour `film` stops) you
+can't judge from stills; play a stretch at 1016x900 and at 844x390 clicking the ways out, things behind the hero and every
+question. Check, room by room: feet on the painted floor and contact shadows; size against depth and against every other
+character; draw order and occlusion at every spot he can reach; light and palette like the room (sprite_filter), keying
+fringes, the pixel grid; each pose's first frame against the frame before it, every deed's hands on the thing, props
+carried through turns; every room change played; mouths moving on every speaker's lines; tethers and lines at both ends;
+the HUD, captions, tips and portraits never over what matters, at every window size; typos; every filled hole's rim.
+Material: [ROUND FOLDER]; last round's polish JSON: [PATH]. Mark each of its items fixed, partly, not fixed or regressed.
+Score 9.5 only if a full 200% pass found nothing a player would screenshot and mock. Write ONLY the JSON to [OUT PATH].
+```
+
+### Template: the first-room panel
+
+```text
+You are the [PERSONA] on a first-impression panel for "[TITLE]" (adventures/[ID]/), round [N]. Review only.
+Scope: the card, the opening cinematic, and the first room as a new player meets them (about the first 10-15 minutes:
+everything reachable before the first way out of that room is taken). Later rooms are OUT of scope, even if broken.
+Play it fresh in the browser at 1920x1080, 1366x768 and 844x390 (touch), off the route as a curious stranger would:
+every verb on every thing, every item on every thing, clicks on nothing and on the hero, Esc in every prompt, the first
+death's warning. Ask: do I know what to do next within a minute; does every click answer in this world's words; is
+anything ugly, silent, repeated, covered or slow; would I keep playing?
+Material: [ROUND FOLDER] (the opening check, the first room's tour stops, the script dump for that room); last round: [PATH].
+Write ONLY the JSON to [OUT PATH], with "scope": "first room".
+```
+
+### Template: the review JSON
+
+The same shape as `reviews/<id>/round-N.json`'s persona objects, so the rounds can be saved and charted as they are:
+
+```json
+{
+  "persona": "polish",
+  "scope": "whole game",
+  "round": 3,
+  "commit": "abc1234",
+  "score": 9.3,
+  "potential": 9.6,
+  "ready": false,
+  "verdict": "One line: would I put my name to it today, and why not.",
+  "to_9_5": "What stands between this and 9.5, in a sentence or two (empty when it is there).",
+  "previous_items": [ { "item": "…", "status": "fixed|partly|not fixed|regressed", "note": "…", "screenshot": "…" } ],
+  "improvements": [ { "title": "…", "summary": "What is wrong, as a player sees it.", "where": "room, object, frame or file",
+                      "fix": "The exact change.", "gain": 0.1, "effort": "S|M|L", "needs_owner": false, "screenshot": "…" } ],
+  "gathered": { "play": "…", "tour": "…", "intro": "…", "validator": "…" }
+}
+```
+
+An item only a person can supply (`needs_owner: true`) carries `prompt`, `attach` (the pictures, in order) and `result`, as the review-dashboard skill's card format says.
+
+### Template: the fixer
+
+```text
+You are the fixer for "[TITLE]" (adventures/[ID]/) after review round [N]. You never score the game.
+The merged list: [PATH] (biggest gain first). Work every item: fixed, skipped with a reason, or an owner ask with its full prompt.
+You own adventures/[ID]/ only [project maintainers: plus the shared files named here: …]. Edit the generator, never adventure.json.
+Rules:
+- Never undo a ruling: CLAUDE.md → User Preferences and design.md → Rulings. If a finding asks for one, skip it and say why.
+- Fix the class, not the instance: search the generator for the same pattern in every room and fix them all.
+- Look at every frame you changed at 200% in the running game; re-run the ghosts and tour stops of every room you touched.
+- A fix can add a slip: re-run the validator (--showcase --strict), route-check, the tour stops for the change, intro.cjs if
+  the opening changed, and the soft-lock search if any logic changed (or say why not).
+- Shared engine change (maintainers only): call it out, and run route-check and the affected tour stops of every shipped game.
+- Write each lesson a future game could repeat into the agent guide's First-Try Checklist; log the round in docs/HISTORY.md
+  (a builder working alone: in design.md → Rounds).
+- No paid generation beyond [CAPS]; one picture at a time, looked at before the next.
+- One browser suite at a time; commit small, with the project's commit format.
+Report: commits, each item's status, the checks you ran with their results, and owner asks in full.
+```
+
+### The hand-off report
+
+One page for the builder; the first line is the verdict.
+1. 🟢 **Ready for your first play** (all three bars and the machine gates on commit `abc1234`), or 🔴 with the blocker.
+2. The scores: each panel's reviewers by round, the last column the confirm round.
+3. The machine gates, one line each with its result.
+4. The spend against the caps (pictures, voice credits) and what's still a stand-in.
+5. What only they can give: each ask complete and inline (CLAUDE.md: the pictures to attach embedded in order, one copy-ready prompt, what to do with the result), plus the taste questions you could not settle (a voice, a joke, the music).
+6. How to play it (the link, how long, the codes for a jump ahead) and, folded at the bottom, a spoiler walkthrough.
 
 ---
 
@@ -11,7 +185,7 @@
 
 An adventure is a self-contained folder that the engine auto-discovers. No code changes needed. You produce:
 
-1. **Background images** — one per view, in the early-90s painted adventure style
+1. **Background images** — one per view: VGA pixel art on a 480x270 grid in the house style by default (painted gouache only if the builder asks)
 2. **An `adventure.json`** — the entire game: views, objects, items, puzzles, interactions
 3. **Sprite sheets** (optional) — animated characters/objects
 4. **Audio** (optional) — ambient tracks, sound effects
@@ -37,7 +211,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-adventure --showcase` |
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
-| 11 | The First-Try Checklist read line by line against the game, then the six-reviewer panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
+| 11 | The First-Try Checklist's At a glance list read line by line against the game, then the review loop: the whole game, polish and the first room | First-Try Checklist; Dark Factory; The Review Panel | 🟢: whole game ≥ 9.4 (nobody under 9), polish ≥ 9.5, first room ≥ 9, all on one commit |
 
 From the first step to the last, keep the builder's **one-page progress dashboard** current (Progress Dashboard, below): it is how the person follows the build without asking.
 
@@ -46,6 +220,76 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 ### First-Try Checklist: what every panel has caught
 
 Every line below is a mistake a review panel found in a shipped adventure (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge, As Big as It Looks; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
+
+#### At a glance: the classes every panel finds
+
+Every finding of every panel round on the shipped games (December 2026) falls into one of these. Read them before the design, check each against the running game before every review round (Dark Factory, phase 6), and when a reviewer finds one, fix the whole class, not the one instance. The finds themselves, newest first, follow this list.
+
+**1. Words and picture agree**
+- Every line that describes the picture is true in it (counts, colours, what is open, lit, held or gone), in every state and after every change; a line about something changing shows it change as it is said. Check: `--showcase` `words-picture`, `reactions`, `cctv-count`; read the script dump against the tour.
+- Every reaction a line names (nods, flinches, steams, creaks) is drawn or played on its words (`play_animation`, a pose, a sound). Check: `reactions`, `told deed`, `body deed told`.
+- Answers gated on state: a line that says what the hero holds or what is true now is gated on it; after a climax, the room says what is true now.
+- No contradictions between lines, or between a line and the card, the hint or the end card (`end cards` reads every end card whole).
+
+**2. Every deed is shown on the body**
+- Every deed the words tell (takes, pours, winds, strikes, drinks, climbs, hands over) is a pose on the hero, hands on the thing on the frame where it lands, the line starting with the reach and the deed on its word; the thing answers. Check: `told deed`, `deed-before-pose`, `deed-before-words`, tour `expect`.
+- A pose is the hero's size and starts on the frame he shows; props go with the hand through turns and falls, never blink out, and a taken thing leaves the painting.
+- A held pose lasts its line (`play_pose.ends_with_line`); beats hang off a pose's `then`, never a `delay_then` timed to it (`delay-after-pose`).
+- Every room change and crossing is played both ways (a stair, a rope, a boat), never cut; one walk to a staged spot along the floor's own path.
+
+**3. The hero on the floor**
+- Floors are open floor only: nothing painted in the foreground is walkable, the strip behind people is not floor, a seen danger keeps the floor short of it. Check: `preview-hotspots … --check --mask --clean --ghosts --walks`.
+- Stand spots are chosen, mid-room, facing the thing, clear of every sprite and of the person who answers (for every verb, every movement mode, after Undo). Check: `--stands`, `stand-spot`.
+- Arrivals from the side he came in, facing into the room, walking in; scripted walks stay on the floor (`traverse off the floor`).
+- Ways out: the box covers the whole painted way out generously, reads as a direction, and its arrow matches (`exit_arrow`); small things listed after the big thing they sit on (`covered hotspot`).
+
+**4. Sprites in their space**
+- Lit like the room (`sprite_filter`, lighting variants' own filter), one palette per character, contact shadows, feet on the painted floor, size against depth and against every other character.
+- Draw order: what is in front is in front at every spot (`view.foreground`, the floor layer for furniture nobody walks behind); a body never falls over the foreground or into the captions.
+- Pixel art on one grid, whole steps only (`check-pixel-art.py`); fills leave no box, ghost or scrap (`seam_report`, its rim and `residue`); no room shares a copied edge strip (`check-edge-copies.py`).
+- Creatures read as themselves at 1x, at real size, in the room's colours; a swap that changes under 2% reads as nothing (`invisible swap`).
+
+**5. Talking and voice**
+- The hero turns to camera and moves their mouth on every line (`lip_sync: "always"`, `talk_facing: "camera"`), every pose they speak from included; every person seen speaking moves theirs (`npc-mouth`).
+- Every line voiced except the `{item}`/`{object}` catch-alls; a reworded line is re-recorded (`voice.py --report`); a narrator's words never come from the hero's mouth.
+- Lines wait for their voice (`sequence`, `after_voice`); never time a beat to a clip's length; the end card follows the last word by a beat.
+
+**6. Every click answers, in this world's words**
+- Every verb on every near thing and far scenery answers where the hero stands; Move on the hero and on things says something; clicks on nothing and on the hero have their own lines (`fallbacks.empty`, `self`, the showcase "Clicks on nothing" row).
+- Catch-all pools of three or four lines, said through before one repeats, never naming a state they can't know, fitting everything they land on; every item has its own `fallback`; every person answers a Hand and an item their own way (`item-coverage`).
+- No tics: a reflex joke once per object, a motif three times at most (`repetition`, `repeated sentence`, `said twice`).
+
+**7. Danger and fairness**
+- Several fair deaths for grown-up games: warned where met, the first careless try warns, the second kills (unless the story set it up), each a staged scene before a card with a punchline title (`death staging`); Undo or a checkpoint back.
+- Clues before the need, a Look carries every fact a step needs, hints nudge then answer in the hero's voice and are checked on the route (`--hint-trail`); no timing or reflex puzzles; a button offered is safe to press.
+- No soft-locks: the proof exhaustive after every logic change; secrets off the winning route and never read by a condition.
+
+**8. The first fifteen minutes**
+- One clear first foothold: the first must-have item a sprite that reads as a pickup; pressure systems start generous.
+- A locked opening is one locked line, then free hands; back story waits for a Talk; an early click of any verb waits for the opening, never dropped silently.
+- Tips (item tip, verb badge) come when they become useful, name no side of the screen, and never over a line; hover names on.
+- The first room's life answers (creatures, movers), its catch-alls are its own, and nothing in it is ugly at 200%: it is what every first-room panel scores.
+
+**9. Opening, climax and ending**
+- A 20-30 s narrated opening in two or three scenes that blend (a dissolve on a matching shape), its last shot drawing everything play draws at its first frame (`intro.cjs`, `design opening`).
+- The climax plays in the room, locked, beat by beat, tested the impatient way; a threat on a clock is seen coming stage by stage.
+- The win card is the last shot, follows the last word by a beat, and its words name nothing more than twice (`end cards`); the narrator closes it.
+
+**10. A living world**
+- Two moving things in every walking room; no creature a statue; creatures come and go with `object.enter`/`leave` and go somewhere you can see; every addition is a clue, joke, danger, vista or payoff.
+
+**11. The player's frame**
+- Every window size you ship, a phone held sideways too: the HUD, item tray, captions, portraits and tips never cover a way out, a danger, a death hold or the thing a line is about. Check: `items-cover.cjs <id>`, `play.cjs` and `tour.cjs` overlap failures, a stretch played at 1016x900 and 844x390.
+
+**12. Sound**
+- Never silent: a bed and music in every room from the first build, a sound for every deed, footsteps by floor at their level, recorded music read through a small-speaker filter (`audio.py --check`); a line that says a sound happens plays it.
+
+**13. Fix rounds**
+- What the owner or builder ruled stays ruled (CLAUDE.md User Preferences, `design.md` → Rulings): a later fix never brings a cut thing back in another form.
+- A fix can add a slip: look at every changed frame at 200%, re-run the ghosts and tour stops of every room touched, and the proof if logic changed; a fix to one class is checked against the others (plants, props, hazards, zones).
+- Fix the class across every room, then write the rule here.
+
+#### The finds, newest first
 
 **The hero under the cursor (Halfmoon's first room, round 2, Dec 27 2026)**
 - **Hovering the hero names the hero, and an item tried on him is answered by him.** With no `object_id` on him, the mouse over his coat named the table behind him and a match on him went to the table. Give every walking view `fallbacks.self` with a `use_item` pool in his own voice (recorded), and check with a tour stop: `"hover": "hero"`, `expect.hover_name` his name. The engine's `selfAnswers()` makes the click and the hover agree.
@@ -74,6 +318,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 - (the Marguerite's polish round 12, Dec 27 2026) **Check a line where it starts and ends, in every way in.** A hose clipped where the hero lands (her helmet on the porthole's rim) has no length and vanishes; a hose with a fixed end in open view shows a cut tip; a room with a via set per way in draws them all at once. Land the hero clear of the line's source, start it in the dark it leaves (`tether.from_dark`), give each way in one via with a `when`, and film every arrival, not only the tour's state jumps (`play.cjs --mouse --film N`). A move the words name ("spins me round") lasts long enough to read: five frames at 8 fps is gone before the eye finds it.
 - (the Marguerite's polish round 11, Dec 27 2026) **A tether is a drawn thing: its colour and its shape come from the painting around it.** Topside, the hose was the deep rooms' near-black beside Teo's grey coil, and it stood up in open air beside her helmet. Sample a line's colour from the painted coil in each area (`HOSE_TOPSIDE`). Hang it from behind the figure, never standing up beside it (`rest_side`/`rest_behind`). Give every room where it falls a lean or slack, so no rise is ruled vertical and no turn is square. In pixel-art games the engine draws it on the grid with an outline and a lit edge (`engine/pixelTether.ts`). Check every hose room afloat and booted, from every door.
 - (Follow the Water's first-room panel round 2, Dec 27 2026) **Every catch-all pool a first room falls through to more than twice has three or four lines, and the things tried first answer in their own words; a shut way the player can see where it goes says so.** One Talk line on five things and one machete line on four of eight tries read as filler on stream: give `setting.fallbacks` and each tool item's `fallback` a pool, and give the room's big things (the tin, the big tree) their own Talk and tool answers, name-free so they can be voiced. A shut way out names its room only once visited (no spoiler for a bolted grille); a lane with daylight at its end sets `exit_known: true` so its pill names the room before it opens.
+- (Follow the Water's first-room panel round 3, Dec 27 2026) **What a thing's words ask for, it takes; what lies on a thing, a click on it answers as; a deed the line counts is shown as counted.** The lane strip said "I'd have to cut my way through" and the machete on it said "Save the edge for something in my way"; a Hand on the tin, with the machete lying across its lid, said "Nothing left in it"; "Low strokes" played one swing under a 9 s line. Give every thing whose Look, Hand or Move asks for an item a `use_item` for it (the validator's `item promise advisory` lists them: `tools/lint/item-promise.mjs`); let the thing under a pickup answer as the pickup (an `in_place` copy of its interaction that opens with a `traverse` `from_here` to its spot, so the pose plays where it was drawn); time a counted deed's strokes to the take's own pauses, the deed on the word that says it (Follow the Water's `STROKE_PLAN`); and give each item tried everywhere a pool of three or four catch-alls with its own lines where a line can set something up (`advkit.adventure.item(fallback=[...])`, `thin_pools()`). Say "tap" on a touch screen (`setting.item_tip.touch_text`), keep a one-time tip one time, and never let a hover label cover the pickup it names (both shared now).
 - (Blackmarsh's first-room panel round 2 and polish round 11, Dec 27 2026) **A name reveals through the caption too, and a catch-all must fit everything it can land on.** A voice heard through a wall before it introduces itself is its own speaker with no portrait ("Voice next door"), never the character's speaker with his face and name; the reveals lint now reads captions (`metadata.lint.reveals`). A room's item catch-all lands on a cockroach and a mirror as often as on a broken pipe: "On the {object}? This cell has enough broken stuff in it." misfired on both, so write name-free lines true of anything in the room (they can be voiced, too) and give a creature its own `fallbacks.use_item`. A portrait that covers a person standing in the room names its own `side`. A one-off menu's goodbye is `leave: true`, so Esc takes it. In a staged tool use, the tool is rooted in the fist and moves with the arm each stroke (drawn in code from the hand point), or it reads as floating.
 - (Follow the Water's first-room panel, Dec 27 2026) **A catch-all never names a state; a way out's arrow and box follow what the player sees.** The fire ring's second Hand, "It's laid. Now a spark.", had no condition, so the bare ring, one of the first things anyone touches, said it was laid; gate a line that says "laid", "lit" or "open" on that state and give the first state its own line (the validator's `state line with no state`, `tools/lint/state-line.mjs`, warns on a catch-all that names a state and can be reached in the object's initial state). Fit a hotspot to its painted thing (`preview-hotspots.mjs --image`; the ring's sat 20 units left). The exit pill's arrow comes from its box (`client/src/exitHint.ts`): a box on two edges takes the one it runs along, a path climbing the middle reads ↑; where that still reads wrong give the object `exit_arrow`. A way out that opens up (the lane once the tops are cut) gets a box over all of what opened (two exits, one `visible_when` each), and a deed that hides one sprite and shows another does both on the strike frame, the new one with `sprite.fade_in` as the old one's `fade_out` runs, so they cross-fade instead of popping. A voiced tip never names a side of the screen (the item tray sits right of the picture or under it). And About carries no maker line; credits say who did what, the agent's foundation once.
 - (Halfmoon Ledge's first-room panel round 2, Dec 27 2026) **What a warning says happens, the room shows as it is said; what the hero blames, drips.** "I get the sash up an inch… Spray comes across the floor… I slam it shut" played over a reach with nothing moving: give `WARNED`-style warnings their own deeds at marks in the take (`audio/voice/marks.json`, `SEQ` beats with `at_voice`), here a lifted sash drawn in code shown from the start, spray particles from "Spray comes", the sash dropped with a slam on "shut"; the flags they set are cleared in the last beat (a skip runs the beats at once, so nothing stays up). A Look or a letter that blames a leak, a draught or a smell gets its particle (a drip off the ceiling onto the coat hook). An opening that frames the same shot twice gets a camera move on the second; a beam or glow drawn in code falls off from its source (dithered steps on the game grid), never one flat band to the frame's edge. Keep the card's credits to three or four plain sentences: the story of the owner's fixes belongs in docs/HISTORY.md.
@@ -572,7 +817,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 | Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
 | Card | `difficulty_rating` 1 to 3 | Honest |
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the six-reviewer review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the review loop (Dark Factory; The Review Panel) until its three bars hold: the whole game at a 9.4 average with nobody under 9, polish at 9.5, the first room at 9 for every reviewer; report with a 🟢/🔴 verdict at the top. The older gates (an 8.0 average before the owner's first play, near 9 before release) are floors, not targets.
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -594,55 +839,28 @@ You lay the foundation fast, and you make it solid: the human brings an idea, th
 
 **Ask the human only for what only a human can give:** pictures and recordings from the tools they have access to, choices of taste (a voice, a tone, an ending), and their reaction. Never ask them to find a bug, check a layout, or test whether a puzzle works. If you are unsure, test it yourself. When something only a human can judge is still open (does the music feel right, is the joke funny), say so plainly, and say what you checked instead.
 
-### The Review Panel: Six Reviewers, Three Rounds
+### The Review Panel: Six Reviewers, Three Panels
 
-The panel takes your foundation as far as it can go before a person spends any time on it: a loose idea goes in, and a winnable, checked, already polished adventure comes out. To get there on your own, **review your work through a panel of six reviewers, fix what they find, and do it three times.** Only then report to the human. The panel doesn't replace the human's play: it makes sure their rounds go on taste, not on bugs.
-
-**The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
-
-**Five reviewers since Dec 22 2026 (owner: "consolidate it down to that 5-person panel")**: Critic, Player, Designer, Director and Builder. The Polish Lead is folded into the Director, who now also runs its checklist (every frame at 100% and 200%: feet on the floor, contact shadows, scale, draw order, light, palette). Where this file says six reviewers, read five; a round's average is over the five. The four targets (Blackmarsh, the Marguerite, Follow the Water, Halfmoon Ledge) go to a 9.5 average one game at a time, lowest score first: fix, check, prove, panel, repeat.
+The panel takes your foundation as far as it can go before a person spends any time on it: a loose idea goes in, and a winnable, checked, already polished adventure comes out. It doesn't replace the person's play: it makes sure their rounds go on taste, not on bugs. **The method, the bars and the copy-ready reviewer, polish, first-room and fixer prompts are in the [Dark Factory](#dark-factory-from-one-line-to-a-94-game-with-no-human); the personas' full checklists (their lenses) are in `.claude/skills/review-dashboard/SKILL.md`.** This section says who the six are and what each is given.
 
 | Reviewer | Folds in | What they judge |
 | --- | --- | --- |
 | **The Critic** | Critic, AI Skeptic, Streamer | Is it actually good (story, characters, writing, humour, pacing, the ending; no grade inflation), and would a player who distrusts AI-made games, or a streamer's chat that just read "made by an AI agent", find reasons to dismiss it: art, writing and voice tells, padding, sloppiness, no point of view, every clip-able flaw, and what feels hand-made. |
-| **The Player** | Casual Player, Adventure Veteran | The first ten to fifteen minutes (knowing what to do next, hints, frustration, would they come back tomorrow) and puzzle logic and fairness (clues before the need, deaths warned first, no pixel hunts or moon logic, every obvious action answered). Drives the game off the main route in Playwright. |
-| **The Designer** | Game Designer, World Builder | Setup and payoff, the engagement curve (something new every few minutes, no dead stretch), onboarding and the difficulty ramp, the core loop, agency and feedback, and the living world (Ground Rule 25): each room's balance and purpose, life on every screen, creatures that answer, small characters with one purpose; it proposes the costed batch of new rooms and creature interactions. |
-| **The Director** | Film Director, Art and Sound Director | Composition and staging of every shot, the setting before the action, rhythm and transitions, voice performance and timing, the emotional arc; one consistent look, animation, sound in every room, loudness, placeholders, music, and above all whether every sprite looks natural in its space (size, perspective, contact, light, occlusion, legibility). Missing sprites and music are owner asks with complete prompts. |
-| **The Polish Lead** | Polish Lead | Every frame at 200%: feet on the painted floor, contact shadows, scale against depth, draw order and occlusion, light and palette match, keying fringes, pixel grid, poses lining up with the walk, every room change played, life on every screen, hotspots not covered, subtitles never over what matters, typos. |
-| **The Builder** | Builder, AI Agent | Does it showcase the engine, is the package clean (scripts, docs, runbooks), could a builder make something like it, and how close an AI agent with one prompt and a few pictures and sounds would get first try: missing or ambiguous docs, mistakes the tools don't catch, and the engine, schema, advkit or validator changes that would make the next adventure easier. |
+| **The Player** | Casual Player, Adventure Veteran | The first ten to fifteen minutes (knowing what to do next, hints, frustration, would they come back tomorrow) and puzzle logic and fairness (clues before the need, deaths warned first, no pixel hunts or moon logic, every obvious action answered). Drives the game off the main route. |
+| **The Designer** | Game Designer, World Builder | Setup and payoff, the engagement curve (something new every few minutes, no dead stretch), onboarding and the difficulty ramp, the core loop, agency and feedback, and the living world (Ground Rule 25): each room's job and life, creatures that answer; it proposes costed new rooms and creature interactions. |
+| **The Director** | Film Director, Art and Sound Director | Composition and staging of every shot, the setting before the action, rhythm and transitions, voice performance and timing, the emotional arc; one consistent look, animation, sound in every room, loudness, music, and whether every sprite looks natural in its space. |
+| **The Polish Lead** | Polish Lead | Every frame at 100% and 200%: feet on the painted floor, contact shadows, scale against depth, draw order, light and palette, keying fringes, the pixel grid, poses against the walk, props in hand, every room change played, mouths, tethers, the HUD at every window size, typos. Runs alone over the whole game (it catches what the others don't), and its score is the panel's sixth. |
+| **The Builder** | Builder, AI Agent | Does it showcase the engine, is the package clean (generator, scripts, docs, runbooks), could a builder make something like it, and how close an agent with the docs would get first try: missing or ambiguous docs, mistakes the tools don't catch, and the changes that would make the next adventure easier. |
 
-Six reviewers since Dec 20 2026 (the owner: twelve overlapped and cost twice the time). Each one that folds in older personas runs all of their checklists (the review-dashboard skill keeps them as lenses), so nothing they caught is dropped. Gather the material once per round and hand the same folder to all six; after a fix round re-review only those under the goal or whose area the fixes touched, and carry the others' scores forward (a full panel at least every third round).
+**Three panels, three bars** (Dark Factory → The bars): the **whole game** (the six: average 9.4 or more, nobody under 9), the **polish** pass (the Polish Lead alone: 9.5 or more) and the **first room** (the six, scoped to the card, the opening and the first room as a new player meets them: 9 or more each). Add a reviewer when a game needs one (a family player for a gentle game), but never drop the Critic, which carries the AI Skeptic.
 
-Add a reviewer when an adventure needs one (a family player for a gentle game, a horror fan for a horror game), but never drop the Critic, which carries the AI Skeptic.
+**What each reviewer gets** (gathered once per round by one capture agent, the same folder for all): the playthrough (`play.cjs --mouse`: every action, its line and a screenshot), the tour (every room in every state, every pose, person, death and the win; `film` stops for staged beats), the opening check (`intro.cjs`), the script dump and `design.md`, the audio facts and the voice report, the validator's `--showcase` output, `items-cover.cjs`, and the previous round's JSON to check item by item. They may drive the running game for what the material lacks. **The Builder** also gets the package as a builder would (the generator and `scripts/`, the runbooks, the assets), the docs it would read cold (this guide, `docs/ADVENTURE_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `docs/ART_GUIDE.md`, `tools/README.md`, `tools/advkit/README.md`) and the build log: every fix needed while building is a place the docs or tools let an agent down. Never your own opinion of the game, the fixer's notes or the commit messages.
 
-**What each persona gets.** They review what a player sees, so give them the playthrough, not just the code:
-- **The playthrough log:** a Playwright run of the winning route through the real game. Every action, the line it printed, and a screenshot after each step.
-- **A tour:** a screenshot of every room in every state (day and night, before and after each change), every pose and person, every death screen and the win.
-- **The script dump:** every line with its location and conditions. The adventure's design doc goes in too.
-- **The game itself**, running locally: they may drive it in Playwright to try things off the main route. The Veteran and the Casual Player should.
-- **The audio:** the file list, and the loudness and length of each file. A persona can't hear, so the Art and Sound Director judges from that list.
-- **For the AI Agent:** the package as a builder gets it (the generator and `scripts/`, `design.md`, the runbooks, the asset folders), the docs it would have to read cold (this guide, `docs/ADVENTURE_SCHEMA.md`, `ADVENTURE_BUILDER.md`, `docs/ART_GUIDE.md`, `tools/README.md`, `tools/advkit/README.md`), the validator's output, and the build log (`docs/HISTORY.md`, the adventure's commit history): every fix that was needed while building is a place the docs or tools let an agent down.
+**Rounds.** Review, merge into one list, fix (one fixer, never a reviewer), verify, then a fresh panel of new sub-agents told the round number but not what changed. After a fix round re-review only reviewers under the bar or whose area changed and carry the others; a full panel at least every third round. If two rounds move the average by less than 0.1, change approach (the stall rule). Three rounds is the least, not the most: loop until the bars hold on one commit.
 
-Ask each persona for a score out of 10, its top five problems with exact locations and fixes, and a one-line verdict: "ready for a human" or "not yet".
+**Write each round's lessons down before the next round.** A fix that lives only in the adventure teaches the next agent nothing. Add each fix a future game could repeat to the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (one line: the rule and the feature or tool that keeps it; a new class goes in its At a glance list), and log the round at the top of `docs/HISTORY.md`. `node tools/review-check.mjs reviews/<id>/round-N.json` says which of a round's quoted word fixes (`Cut 'X'`, `'old' → "new"`) are kept in adventure.json and which are still open (a rewrite of a voiced line stays open until its take is re-recorded).
 
-**The three rounds.**
-1. **Round 1:** the panel reviews. Merge the six reports into one list, and drop duplicates. Fix everything you can (script, logic, sprites, sound, hints). Re-run the validator and the soft-lock search.
-2. **Round 2:** regenerate the playthrough and the tour, and run the panel again with the new material. Tell them it is a second round, but not what changed: they find whether the fixes landed. Fix again.
-3. **Round 3:** the same. By now the scores should be up, and the panel should be arguing over taste, not finding bugs.
-
-**Write each round's lessons down before the next round.** A fix that lives only in the adventure teaches the next agent nothing: Halfmoon's round 1 fixes (the climax on screen, a threat seen coming, stand spots from hand points, a warned death) reached no guide, and round 2's AI Agent caught it. After fixing, add each fix that a future game could repeat to the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (one line: the rule and the feature or tool that keeps it) or to the section it belongs in, and log the round at the top of `docs/HISTORY.md`.
-
-**Check the promises before the next round.** `node tools/review-check.mjs reviews/<id>/round-N.json` reads every agent row's quoted word fixes (`Cut 'X'`, `'old' → "new"`) and says which are kept and which are still open in adventure.json; a rewrite of a voiced line stays open until its take is re-recorded, which is right: it is not done.
-
-Keep the human out of these rounds. The only things to ask for are the ones you cannot make yourself: a picture that must be re-generated (give the complete runbook step), or a recording. Batch those asks into the final report rather than stopping to ask.
-
-**The report.** One doc for the human, with the verdict as its first line:
-- 🟢 **Ready for your first look**, or 🔴 **Not ready yet** (🟡 if it is playable but held back by something only the human can supply).
-- Under it: why, in two or three sentences, and each persona's score in round 1, 2 and 3.
-- Then what the human must provide, if anything: each item as a complete runbook step.
-- Then what changed across the rounds, and what is still a stand-in.
-
-Give a green light only when every persona says "ready for a human" **and every persona scores 9 or more** (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; anti-AI players will judge the showcases harshly). The bar is that a hostile stranger plays it and is impressed, not that it works.
+**The report** is the Dark Factory's hand-off report: the verdict first (🟢 ready for a first play, 🔴 not yet, 🟡 playable but held back by something only a person can supply), each panel's scores by round, the machine gates, the spend, what is still a stand-in, and every ask complete and inline. Green only when every reviewer says ready and the three bars hold (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; anti-AI players judge the showcases harshly). The bar is that a hostile stranger plays it and is impressed, not that it works.
 
 **Pixel-art check without eyes.** Headless browsers draw in software and hide GPU smoothing: a pixel-art game that looks crisp in your screenshots can look blurry on a player's Windows/Chrome machine. Use `setting.pixel_art` (the engine then scales with CSS `zoom`, not a transform), read every picture on its own grid (`advkit.pixgrid`), and prove it with `python3 tools/check-pixel-art.py <adventure.json>`: every background and sheet drawn in whole, flat game pixels, every sprite scale on the grid. That catches the common causes (averaging, fractional scales, soft edits); a screenshot from the human's own screen is the last check for the rest.
 
@@ -702,7 +920,7 @@ If your environment lets you start sub-agents, use them from the start, without 
 - Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
 
 **A pipeline, not batches.**
-1. Start the nine panel reviewers together. Each returns JSON: score, potential score, ready, verdict, and improvements with title, detail, gain, effort and whether the human is needed.
+1. Start the six reviewers together (the Polish Lead on its own whole-game pass). Each returns the review JSON (Dark Factory → Template: the review JSON).
 2. As soon as two or three reviews agree on something, start a fix agent on it. Forward each later review to that fix agent as it lands.
 3. When the fixes land, a capture agent re-records the playthrough, the tour, the script dump and the audio facts for the next round. It also writes a list of each earlier finding as fixed, not fixed, or needs the human, checked against the running game.
 4. Meanwhile, start the jobs nobody is waiting on: a soft-lock proof, a tool the reviews asked for, a docs chapter, the human's runbook with its pictures inline.
@@ -749,7 +967,7 @@ Cold-start agents following this path have built validated, provably winnable on
 
 Every item below that a machine can check is checked by `node tools/validate-adventure.mjs <adventure.json> --showcase` (pass, fail or by eye, with how; `tools/lint/showcase-checklist.mjs`): run it after each pass.
 
-Tilly and the Attic Door (`adventures/tilly-and-the-attic-door/`) went from one sentence to a polished showcase with **about 2 to 4 hours of a person's time** (an estimate from the git history: 23 free Gemini pictures and about 8 rounds of feedback) and **under a free month of ElevenLabs credits** (about 4,200 of the 10,000, logged per batch; the voices were made on a paid plan for the licence), with free music and sounds. The agent built the playable foundation in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way over those rounds of a person playing it. Follow it and the human's time goes where only a human can help: answering a few questions, making the pictures, and playing it and saying what feels off.
+The quality to aim for is Follow the Water and Halfmoon Ledge (Dark Factory → The models); this recipe's story is the first showcase's. Tilly and the Attic Door (`adventures/tilly-and-the-attic-door/`) went from one sentence to a polished showcase with **about 2 to 4 hours of a person's time** (an estimate from the git history: 23 free Gemini pictures and about 8 rounds of feedback) and **under a free month of ElevenLabs credits** (about 4,200 of the 10,000, logged per batch; the voices were made on a paid plan for the licence), with free music and sounds. The agent built the playable foundation in under 2 minutes; everything below is what it took to make it *charming*, learned the hard way over those rounds of a person playing it. Follow it and the human's time goes where only a human can help: answering a few questions, making the pictures, and playing it and saying what feels off.
 
 **The shape of the work (plan it with the human in this order):**
 1. **Build it playable first** (the Fast path above): JSON, no art, validated and provably winnable. Show them it running.
