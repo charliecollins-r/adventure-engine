@@ -1813,6 +1813,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "over_side",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
             "flag": "pomme_home",
             "value": "true"
           },
@@ -2120,6 +2125,7 @@
         "odile_doll",
         "pump",
         "wheelhouse",
+        "teo_tin_sprite",
         "corbett_launch",
         "island",
         "tools_bench",
@@ -2147,7 +2153,18 @@
           ],
           "width": 3,
           "slack": 0.05,
-          "via": [],
+          "via": [
+            {
+              "at": [852, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "over_side",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
           "rest": true,
           "rest_behind": 8,
           "rest_side": 4
@@ -2160,12 +2177,9 @@
           [800, 719],
           [804, 644],
           [787, 616],
-          [755, 616],
-          [735, 645],
-          [716, 657],
-          [549, 656],
-          [535, 647],
-          [510, 603],
+          [554, 614],
+          [529, 595],
+          [514, 577],
           [520, 475]
         ],
         "footsteps": {
@@ -2733,6 +2747,33 @@
             ]
           },
           "sprite_filter": "brightness(0.8) sepia(0.3) saturate(1.15) hue-rotate(-8deg)"
+        }
+      ],
+      "foreground": [
+        {
+          "polygon": [
+            [350, 0],
+            [642, 0],
+            [628, 24],
+            [626, 40],
+            [620, 56],
+            [614, 68],
+            [606, 82],
+            [600, 90],
+            [590, 100],
+            [580, 104],
+            [572, 110],
+            [560, 115],
+            [406, 115],
+            [394, 110],
+            [384, 104],
+            [376, 96],
+            [368, 85],
+            [362, 72],
+            [358, 56],
+            [356, 40],
+            [354, 24]
+          ]
         }
       ],
       "ambient_audio": "audio/ambient_reef.mp3"
@@ -13408,7 +13449,14 @@
                                           "steps": [
                                             {
                                               "sprite_set": "over_rail",
-                                              "seconds": 0.5
+                                              "seconds": 0.5,
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "over_side",
+                                                  "value": "true"
+                                                }
+                                              ]
                                             }
                                           ],
                                           "then": [
@@ -13437,6 +13485,11 @@
                                                   "type": "delay_then",
                                                   "seconds": 0.6,
                                                   "effects": [
+                                                    {
+                                                      "type": "set_flag",
+                                                      "flag": "over_side",
+                                                      "value": "false"
+                                                    },
                                                     {
                                                       "type": "set_view",
                                                       "view": "descent",
@@ -14074,7 +14127,7 @@
         }
       ],
       "walk_to": {
-        "x": 500,
+        "x": 520,
         "y": 600,
         "facing": "up"
       },
@@ -15175,7 +15228,7 @@
       },
       "size": {
         "width": 145,
-        "height": 380
+        "height": 340
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -15249,6 +15302,42 @@
       "look_range": false
     },
     {
+      "id": "teo_tin_sprite",
+      "name": "Teo's tobacco tin",
+      "description": "Teo's tobacco tin.",
+      "position": {
+        "x": 478,
+        "y": 240
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/teo_tin.png",
+        "frame_width": 10,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "teo_tin",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "corbett_launch",
       "name": "The Corbetts' launch",
       "description": "A black steam launch across the water.",
@@ -15295,8 +15384,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's staying put, and in lead boots so am I.",
-              "voice": "audio/voice/ida_d75d807e.mp3"
+              "text": "If I could shove the Corbetts' launch out to sea from here, I would.",
+              "voice": "audio/voice/ida_41419960.mp3"
             }
           ]
         }
@@ -15646,7 +15735,14 @@
                       "steps": [
                         {
                           "sprite_set": "over_rail",
-                          "seconds": 0.5
+                          "seconds": 0.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "over_side",
+                              "value": "true"
+                            }
+                          ]
                         }
                       ],
                       "then": [
@@ -15675,6 +15771,11 @@
                               "type": "delay_then",
                               "seconds": 0.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "over_side",
+                                  "value": "false"
+                                },
                                 {
                                   "type": "set_view",
                                   "view": "descent",
@@ -15772,7 +15873,14 @@
                       "steps": [
                         {
                           "sprite_set": "over_rail",
-                          "seconds": 0.5
+                          "seconds": 0.5,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "over_side",
+                              "value": "true"
+                            }
+                          ]
                         }
                       ],
                       "then": [
@@ -15801,6 +15909,11 @@
                               "type": "delay_then",
                               "seconds": 0.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "over_side",
+                                  "value": "false"
+                                },
                                 {
                                   "type": "set_view",
                                   "view": "descent",
@@ -41308,8 +41421,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's staying put, and in lead boots so am I.",
-              "voice": "audio/voice/ida_d75d807e.mp3"
+              "text": "A gull goes where the wind and the fish say. Not where I say.",
+              "voice": "audio/voice/ida_83c3759c.mp3"
             }
           ]
         }
@@ -41405,8 +41518,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's staying put, and in lead boots so am I.",
-              "voice": "audio/voice/ida_d75d807e.mp3"
+              "text": "A gull goes where the wind and the fish say. Not where I say.",
+              "voice": "audio/voice/ida_83c3759c.mp3"
             }
           ]
         }
@@ -56453,9 +56566,9 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever he left down there, bring it up before they blast.",
+                  "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came.",
                   "speaker": "odile",
-                  "voice": "audio/voice/odile_d4ad26c1.mp3"
+                  "voice": "audio/voice/odile_d4ad26c1_came.mp3"
                 }
               ]
             },

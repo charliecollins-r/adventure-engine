@@ -115,7 +115,10 @@
     ],
     "wait": 1500,
     "expect": {
-      "line": "Teo's tobacco tin"
+      "line": "Teo's tobacco tin",
+      "visible": [
+        "teo_tin_sprite"
+      ]
     }
   },
   {
@@ -204,6 +207,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -472,6 +480,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -755,6 +768,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -819,6 +837,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -879,6 +902,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1148,6 +1176,38 @@
     }
   },
   {
+    "name": "launch-floor-middle",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          560
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        700,
+        614,
+        24
+      ]
+    }
+  },
+  {
     "name": "launch-move-teo",
     "effects": [
       {
@@ -1219,6 +1279,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1282,6 +1347,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1322,7 +1392,75 @@
     "clicks": true,
     "wait": 900,
     "expect": {
-      "line": "That's staying put, and in lead boots so am I."
+      "line": "If I could shove the Corbetts' launch out to sea"
+    }
+  },
+  {
+    "name": "launch-move-gull",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_0",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "A gull goes where the wind and the fish say."
     }
   },
   {
@@ -1341,6 +1479,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1409,6 +1552,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1473,6 +1621,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1532,6 +1685,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1604,6 +1762,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1663,6 +1826,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1727,6 +1895,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1775,6 +1948,71 @@
     }
   },
   {
+    "name": "launch-under-the-keel",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ladder",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 6400
+  },
+  {
     "name": "phone-launch-room-name",
     "effects": [
       {
@@ -1790,6 +2028,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -1878,6 +2121,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -1944,6 +2192,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -2006,6 +2259,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2080,6 +2338,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2208,6 +2471,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -2359,6 +2627,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -2433,6 +2706,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2514,6 +2792,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2618,6 +2901,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2738,6 +3026,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -2870,6 +3163,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -2991,6 +3289,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -3133,6 +3436,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -3336,6 +3644,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3647,6 +3960,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -4029,6 +4347,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -4350,6 +4673,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -4762,6 +5090,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -5170,6 +5503,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -5470,6 +5808,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -5547,6 +5890,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -5677,6 +6025,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -5939,6 +6292,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -6353,6 +6711,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -6778,6 +7141,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -7194,6 +7562,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -7620,6 +7993,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -8041,6 +8419,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -8456,6 +8839,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -8866,6 +9254,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -9893,6 +10286,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -10310,6 +10708,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -10716,6 +11119,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -11129,6 +11537,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -11513,6 +11926,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -11814,6 +12232,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -12047,6 +12470,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -12185,6 +12613,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -12350,6 +12783,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -12566,6 +13004,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -12870,6 +13313,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -13158,6 +13606,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -13419,6 +13872,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -13644,6 +14102,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -13860,6 +14323,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -13989,6 +14457,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14124,6 +14597,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14279,6 +14757,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14441,6 +14924,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14618,6 +15106,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -14791,6 +15284,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -14981,6 +15479,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -15160,6 +15663,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -15351,6 +15859,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -15570,6 +16083,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15824,6 +16342,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16088,6 +16611,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -16339,6 +16867,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16601,6 +17134,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16869,6 +17407,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17149,6 +17692,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -17423,6 +17971,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -17656,6 +18209,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17911,6 +18469,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -18157,6 +18720,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18416,6 +18984,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -18670,6 +19243,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18943,6 +19521,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -19213,6 +19796,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -19507,6 +20095,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -19796,6 +20389,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20102,6 +20700,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20432,6 +21035,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -20766,6 +21374,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -21095,6 +21708,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -21436,6 +22054,11 @@
         "type": "set_flag",
         "flag": "on_ledge",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -21805,6 +22428,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -22202,6 +22830,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -22616,6 +23249,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -23025,6 +23663,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -23425,6 +24068,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -23790,6 +24438,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -24098,6 +24751,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "porthole_known",
         "value": "true"
       },
@@ -24312,6 +24970,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -24542,6 +25205,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -24783,6 +25451,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -25080,6 +25753,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -25331,6 +26009,11 @@
         "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -25593,6 +26276,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "pomme_home",
         "value": "true"
       },
@@ -25789,6 +26477,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26002,6 +26695,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -26221,6 +26919,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -26302,6 +27005,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26397,6 +27105,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26520,6 +27233,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26664,6 +27382,11 @@
       {
         "type": "set_flag",
         "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -26873,6 +27596,11 @@
         "type": "set_flag",
         "flag": "oilskin_taken",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -27250,6 +27978,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -27644,6 +28377,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -27963,6 +28701,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -28392,6 +29135,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
@@ -28796,6 +29544,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {
@@ -29214,6 +29967,11 @@
       {
         "type": "set_flag",
         "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
         "value": "false"
       },
       {

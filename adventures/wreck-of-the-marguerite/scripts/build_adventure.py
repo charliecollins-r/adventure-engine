@@ -733,7 +733,7 @@ TIP_BAG_DECK = "Whatever I pick up goes in my bag: click an item, then the thing
 TIP_LINE = "If I need Teo, I only have to talk to myself. The line's in my hose."
 DECK_BAG_TIP = lambda first_of: IF([NF(first_of)], [SAY(TIP_BAG_DECK)])
 LANDING_TIP = IF([NF('tips_said')], [SF('tips_said'), SAY(TIP_LINE, lock=True)])
-DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
+DOWN_THE_LINE = FADE([SF('over_side', 'false'), VIEW('descent', at=LINE_FOOT, walk_in=False),
                       TRAVERSE([(LINE_FOOT[0], -12), LINE_FOOT], 4.6, 'rope',
                                then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right', then=[LANDING_TIP])])],
                      seconds=0.5, hold=0.5, back=1.0)
@@ -752,12 +752,18 @@ LADDER_SPOT = (790, 640, 'right')     # where she stands to go over the side (th
 LADDER_TOP = (882, 592)               # her boots on the sill, in the gap, hands on the ladder's hooks
 LADDER_BELOW = (882, 900)             # down the outboard side, all of her under the sill
 LADDER_SILL = [[840, 593], [960, 593], [960, 720], [840, 720]]
+# First-room panel round 6 (the director: once she was over the sill the hose on deck ran from the coil off the frame's
+# foot, laid down to her feet line far below the picture): from the moment she swings a leg over the sill until she is
+# on the reef (`over_side`, set by the over_rail step, cleared as the descent opens, so never true at rest), the hose
+# runs from the coil across the planks to the gap and over it (HOSE_VIA's `when` point, hidden behind LADDER_SILL)
+LADDER_GAP_HOSE = (852, 604)
 OVER_RAIL_HOLD = 0.5
 OVER_THE_SIDE = [CHAIN({'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
                         'steps': [{'sprite_set': 'grab_high', 'seconds': 0.6}]},
                        TRAVERSE([LADDER_SPOT[:2], LADDER_TOP], 0.7, 'rope', facing='right'),
                        {'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
-                        'steps': [{'sprite_set': 'over_rail', 'seconds': OVER_RAIL_HOLD}]},
+                        'steps': [{'sprite_set': 'over_rail', 'seconds': OVER_RAIL_HOLD,
+                                   'effects': [SF('over_side')]}]},
                        TRAVERSE([LADDER_TOP, LADDER_BELOW], 1.1, 'rope', facing='right'),
                        then=DOWN_THE_LINE)]
 UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
@@ -917,7 +923,9 @@ launch_objs = [
     ], walk_to=(520, 600, 'up'), look_range=False),
     # first-room panel (Dec 27 2026: a Hand on the wheelhouse, the far boat or the island marched her across the deck,
     # behind the pump): the scenery answers where she stands (walk_to False: never walked to, for any verb)
-    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 380, [
+    # First-room panel round 6 (the player and the polish lead: the box ran to y 460, so the deck in front of the cabin,
+    # and her chest standing there, said "Wheelhouse"): down to the cabin's painted base, about y 420
+    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 340, [
         # first-room panel round 5 (the designer: off the two must-dos the deck was all one-time Look lines, nothing
         # for a curious player): a second look finds Teo's tobacco tin and the picture in its lid, a secret
         # (`teo_tin`, read by nothing but the secret, so the search never sees it; the first look's flag only picks
@@ -926,6 +934,10 @@ launch_objs = [
         I('look', [SF('wheelhouse_looked'), SAY("The wheelhouse, which Teo calls the bridge to annoy me.")]),
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
     ], look_range=False, walk_to=False),
+    # First-room panel round 6 (the designer: the second Look found a tin and a picture nothing drew): Teo's tobacco
+    # tin stands open in the wheelhouse window from that Look on, the picture in its lid (build_tin.py; shown by the
+    # flag the Look already sets, so nothing new for the saves or the search; the wheelhouse answers its clicks)
+    prop('teo_tin_sprite', "Teo's tobacco tin", 478, 240, S('teo_tin', pass_through=True), visible_when=[F('teo_tin')]),
     obj('corbett_launch', "The Corbetts' launch", 'A black steam launch across the water.', 780, 170, 80, 60, [
         I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
                       "watching us through a glass.")),
@@ -2702,7 +2714,8 @@ HOSE_FROM = {
 # sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
 # up her back; in the boiler room, up the ladder with her while she is on the ledge (a `via` point with `when`).
 HOSE_VIA = {
-    'launch': [],               # straight off the coil's end onto the planks (rest)
+    'launch': [{'at': list(LADDER_GAP_HOSE), 'when': [F('over_side')]}],   # straight off the coil's end onto the
+                                # planks (rest); going over the side, to the gap in the bulwark (LADDER_GAP_HOSE)
     'hold': [(150, 200), (180, 400), (206, 588), (300, 640)],   # down the ladder's right rail to its foot, then past
                                 # the mail sacks along the plates (round 12)
     # polish round 12 (it started on the toolbox, ran ruled past the oil can and turned a right angle at her heel):
@@ -3198,6 +3211,14 @@ next(v for v in views if v['id'] == 'launch')['name_corner'] = 'left'
 # the deck in front of the ladder's gap stands in front of her, so going over the side she sinks behind the sill
 # (OVER_THE_SIDE); no floor reaches it, so on deck she is never behind it
 next(v for v in views if v['id'] == 'launch')['foreground'] = [{'polygon': LADDER_SILL}]
+# First-room panel round 6 (the director: coming down the line she was drawn over the launch's hull as if through its
+# keel, the line painted down the hull's face): the hull, seen from below, stands in front of her, so she comes down
+# its far side and onto the line under the keel (the painted line's run over the hull is filled in by build_rooms.py);
+# going up she goes behind it. Read off backgrounds/source/descent_low.png (game pixels x2, y x2.667), to the frame's top
+DESCENT_HULL = [[350, 0], [642, 0], [628, 24], [626, 40], [620, 56], [614, 68], [606, 82], [600, 90], [590, 100],
+                [580, 104], [572, 110], [560, 115], [406, 115], [394, 110], [384, 104], [376, 96], [368, 85],
+                [362, 72], [358, 56], [356, 40], [354, 24]]
+next(v for v in views if v['id'] == 'descent')['foreground'] = [{'polygon': DESCENT_HULL}]
 # The launch's two gulls (first-room panel, Dec 27 2026: they showed a name and said only "Gull."): things, like the
 # reef's creatures, answering where she stands; a Hand sends that one off on the wind, back next visit (stateless).
 GULL_LINES = ("A gull, waiting to see whether I'm lunch.",
@@ -3319,9 +3340,16 @@ LAUNCH_NEAR_MOVE = {
     'pump': "That pump's bolted down, and Teo with it.",
     'tools_bench': "They're coming down with me, not across the deck.",
 }
+# First-room panel round 6 (the critic: "That's staying put" on a gull, which flies, and on a launch under way): the
+# gulls and the Corbetts' launch answer Move in their own words, still where she stands (batch v20, Emese)
+LAUNCH_FAR_MOVE = {
+    'gull': "A gull goes where the wind and the fish say. Not where I say.",
+    'corbett_launch': "If I could shove the Corbetts' launch out to sea from here, I would.",
+}
 for _o in [*launch_objs, *LIFE_OBJS]:
     if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
-        _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(LAUNCH_FALLBACKS['move'][0])]})
+        _far = LAUNCH_FAR_MOVE.get('gull' if _o['id'].startswith('launch_gull_') else _o['id'], LAUNCH_FALLBACKS['move'][0])
+        _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(_far)]})
     elif _o['id'] in LAUNCH_NEAR_MOVE:
         _o['interactions'].append({'verb': 'move', 'then': [SAY(LAUNCH_NEAR_MOVE[_o['id']])]})
     # first-room panel round 3: the hammer on a gull answered with the generic "Hitting that won't say anything
@@ -3844,8 +3872,10 @@ def landing_sprites(adventure, view_id='launch'):
     return out
 
 
-ODILE_LANDING = ("Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever "
-                 "he left down there, bring it up before they blast.")
+# First-room panel round 6 (the critic: about 25 s of three people talking before the first click counts): her last
+# sentence ("Whatever he left down there, bring it up before they blast.") cut, the same take ending at "never came."
+# (voice_takes.json `end`); the blast is Teo's line just before, and what she wants is her "Why did you come?" answer
+ODILE_LANDING = "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came."
 opening = SEQ(
     # who she is, what she wants, the clock, the first step (owner, Dec 19 2026: "Please. Before they do." told a new
     # player nothing); captioned until the coordinator's takes are installed

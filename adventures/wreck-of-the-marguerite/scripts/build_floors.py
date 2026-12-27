@@ -46,7 +46,11 @@ FLOORS = {
     # ladder to the phonograph ran along the old edge with her helmet over Odile's shoulder and the crate), right of it
     # only as far as x 830 (the ladder's gap, LADDER_SILL in build_adventure.py, is drawn over her from x 840), and
     # the front strip runs to the frame's foot (a click there under Look answered from where she stood)
-    'launch': ([(392, 485), (548, 452), (536, 600), (560, 642), (708, 642), (738, 600), (805, 600), (830, 640),
+    # First-room panel round 6 (the player: the open deck between the strip and the bench was not floor, so a click on it
+    # walked her to the frame's foot): the middle deck is open in front of Odile from y 600 (she stands more than 100
+    # units nearer than Odile's feet, at 500, so she passes in front of her, never beside her), the strip's right edge
+    # still left of Odile's knees above that
+    'launch': ([(392, 485), (548, 452), (540, 575), (566, 600), (805, 600), (830, 640),
                 (826, 730), (392, 730)],
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],

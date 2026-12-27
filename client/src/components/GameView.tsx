@@ -621,12 +621,20 @@ export function GameView({
   ));
 
   // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
-  const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
-    <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
-        pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
-        zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
-  )) : [];
+  // and the room's ambient light again over each mask (the same light, clipped to it), so a lit or dusk room's
+  // foreground is lit as the painting under it is, never a box of the unlit painting (the Marguerite, round 6)
+  const roomLight = engine.getLighting(view);
+  const foregroundEls = bgFile ? engine.getForeground().flatMap((m, i) => {
+    const clip = `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`;
+    const z = layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7;
+    return [
+      <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
+          pointerEvents: 'none', clipPath: clip, zIndex: z }} />,
+      ...(roomLight ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
+        heroRef={heroLightRef} clipPath={clip} zIndex={z} />] : []),
+    ];
+  }) : [];
 
   // Patrol units walking through this room (adventure.patrols), scaled by the floor's depth like the character.
   const patrolEls = engine.getPatrolSightings().filter((p) => p.sprite).map((p) => (

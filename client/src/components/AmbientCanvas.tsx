@@ -8,9 +8,14 @@ interface AmbientCanvasProps {
   height: number;
   /** The hero's feet on the canvas (px), read every frame: lights with `follow: "hero"` are drawn there. */
   heroRef?: { current: { x: number; y: number } | null };
+  /** A copy of the room's light drawn over a view.foreground mask: the mask's clip-path and its z-index, so the
+   *  painting redrawn in front of the hero is lit as the painting under it is (a dusk room's foreground no longer
+   *  shows as a box of daylight). Both canvases draw from the same clock, so they match frame for frame. */
+  clipPath?: string;
+  zIndex?: number;
 }
 
-export function AmbientCanvas({ lighting, width, height, heroRef }: AmbientCanvasProps) {
+export function AmbientCanvas({ lighting, width, height, heroRef, clipPath, zIndex = 1 }: AmbientCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
 
@@ -82,7 +87,8 @@ export function AmbientCanvas({ lighting, width, height, heroRef }: AmbientCanva
         width: '100%',
         height: '100%',
         pointerEvents: 'none',
-        zIndex: 1,
+        zIndex,
+        clipPath,
         mixBlendMode: lighting.blend === 'screen' ? 'screen' : undefined,
       }}
     />

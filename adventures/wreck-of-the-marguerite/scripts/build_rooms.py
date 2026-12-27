@@ -425,7 +425,8 @@ def dedrip(low, room):
     return patch_fill(low, target, source, half=2, row_window=3 if kind != 'navy' else 4)
 
 
-for room in ROOMS:
+# `build_rooms.py descent bow` remakes only the rooms named (default: every room)
+for room in [r for r in ROOMS if r in sys.argv[1:]] or ROOMS:
     if not os.path.exists(os.path.join(SCN, f'backgrounds/raw/{room}.png')):
         print(f'{room}: no picture yet'); continue
     raw = P.load(os.path.join(SCN, f'backgrounds/raw/{room}.png'))
@@ -487,6 +488,19 @@ for room in ROOMS:
         target[121:135, 0:118] = True
         source[100:121, 0:118] = True; source[135:160, 0:118] = True
         low = patch_fill(low, target, source, half=3, row_window=16)
+    if room == 'descent':
+        # First-room panel round 6 (the director: the shot line ran down the face of the launch's hull, and coming down
+        # it she was drawn across the planks as if through the keel): the line's run over the hull (game columns
+        # 244-247, the gunwale's row 5 to the keel's row 42) is filled from the hull's own planks either side (whole
+        # pixels, advkit.edits.patch_fill, each row from its own row), so the line hangs from under the keel; the hull
+        # is drawn over her as she comes down (build_adventure.py DESCENT_HULL, a view.foreground), so she comes down
+        # the far side of the launch and onto the line below it
+        import numpy as np
+        from advkit.edits import patch_fill
+        target = np.zeros(low.shape[:2], bool); source = np.zeros(low.shape[:2], bool)
+        target[5:43, 244:248] = True
+        source[5:43, 200:244] = True; source[5:43, 248:300] = True
+        low = patch_fill(low, target, source, half=2, row_window=1)
     low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp

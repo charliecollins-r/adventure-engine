@@ -3071,8 +3071,9 @@
   },
   {
    "take": "audio/voice/source/v15/odile_d4ad26c1.mp3",
-   "clip": "odile_d4ad26c1",
-   "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever he left down there, bring it up before they blast."
+   "clip": "odile_d4ad26c1_came",
+   "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came.",
+   "end": 6.15
   },
   {
    "take": "audio/voice/source/v16/ida_d5adbcdb.mp3",
@@ -3223,6 +3224,16 @@
    "clip": "ida_ab505f6c",
    "take": "audio/voice/source/v19/ida_ab505f6c.mp3",
    "text": "A second look: Teo's tobacco tin, a woman's picture in its lid. He's never mentioned her."
+  },
+  {
+   "take": "audio/voice/source/v20/ida_83c3759c.mp3",
+   "clip": "ida_83c3759c",
+   "text": "A gull goes where the wind and the fish say. Not where I say."
+  },
+  {
+   "take": "audio/voice/source/v20/ida_41419960.mp3",
+   "clip": "ida_41419960",
+   "text": "If I could shove the Corbetts' launch out to sea from here, I would."
   }
  ]
 }
