@@ -1322,7 +1322,9 @@ export interface Effect {
    *  can be read again after its subtitle fades. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;
   /** message: where the line's full-screen subtitle sits: "bottom" (default) or "top" of the picture, for a moment
-   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). */
+   *  whose action happens in the bottom third (kneeling at a crack, a pickup under the subtitle band). Written out,
+   *  "bottom" holds the line at the foot even while setting.subtitle_avoid would lift it off the hero (a line about
+   *  something high in the room, which a top box would cover on a phone). */
   position?: 'top' | 'bottom';
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;

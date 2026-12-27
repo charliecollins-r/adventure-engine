@@ -368,6 +368,9 @@ export class AdventureEngine {
   private _dialogueVoice: string | null = null;
   /** message.position: lines whose subtitle sits at the top of the picture (by text). */
   private topLines = new Set<string>();
+  /** Lines given `position: "bottom"` in so many words: held at the foot even while setting.subtitle_avoid would lift
+   *  them for the hero (a line about something high in the room, Halfmoon's window). */
+  private bottomLines = new Set<string>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -1221,6 +1224,12 @@ export class AdventureEngine {
     return this.topLines.has(text) ? 'top' : 'bottom';
   }
 
+  /** A line written with `position: "bottom"` (not just left at the default): its subtitle stays at the foot of the
+   *  picture even while setting.subtitle_avoid would lift it off the hero, as a view's subtitle_position "bottom" does. */
+  isLineHeldLow(text: string): boolean {
+    return this.bottomLines.has(text);
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1445,6 +1454,7 @@ export class AdventureEngine {
     if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
     if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
+    if (e.position === 'bottom') this.bottomLines.add(e.text); else this.bottomLines.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
       if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -4288,6 +4298,28 @@ export class AdventureEngine {
     return pool[Math.floor(this.random() * pool.length)];
   }
 
+  /** The lines of each catch-all pool said since it last ran through (keyed by the pool's words), and the last one. */
+  private fallbackSaid = new Map<string, { said: Set<string>; last?: string }>();
+  /** A catch-all from its pool without repeats: a line comes back only once every other line of that pool has been
+   *  said, and never twice running (a three-line pool on nine things came round within the minute: Halfmoon's
+   *  first-room panel). One roll of the dice either way, so co-op's seeded engines stay in step; presentation only:
+   *  not in snapshot(), so a save, Undo or the soft-lock search never sees it. */
+  private pickFresh<T extends { text: string }>(pool: T[]): T {
+    const key = pool.map((l) => l.text).join('\u0001');
+    const rec = this.fallbackSaid.get(key) ?? { said: new Set<string>() };
+    let fresh = pool.filter((l) => !rec.said.has(l.text));
+    if (!fresh.length) {
+      rec.said.clear();
+      fresh = pool.filter((l) => l.text !== rec.last);
+      if (!fresh.length) fresh = pool;
+    }
+    const got = this.pick(fresh);
+    rec.said.add(got.text);
+    rec.last = got.text;
+    this.fallbackSaid.set(key, rec);
+    return got;
+  }
+
   /** An engine line in the adventure's voice: setting.narration "first_person" turns "You can't..." into "I can't...". */
   private static lockedLineCache = new WeakMap<object, boolean>();
   /** Sequences marked `lock_input: true` (and the remainders runSequence makes of them): staged moments even when no
@@ -4357,7 +4389,7 @@ export class AdventureEngine {
       if (usable?.length) { pool = usable; from = levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
-    const got = this.pick(pool);
+    const got = this.pickFresh(pool);
     const text = got.text
       .replace(/\{object\}/g, AdventureEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, AdventureEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);

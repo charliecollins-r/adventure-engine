@@ -133,22 +133,41 @@ CRATE_LOOK = ("Spare chimneys for the lamp, packed in straw. The Board sends a d
 TUBE_EMPTY = "Nothing down there now but the weight, and it can stay down there and think about what it did."
 NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."   # recorded catch-alls
 ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the right things."
+# Lines about things high in the keeper's room hold their talk box at the picture's foot (message position "bottom",
+# first-room confirmation panel, Dec 27 2026, the Polish Lead: on a phone, 844x390, a three-line box lifted off his
+# boots by subtitle_avoid covered the window and the schooner the line was about, the shelf and the notice): his boots
+# under the box for one line, the thing he names in view
+LOW = {'position': 'bottom'}
 NOTICE_A = SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, "
-               "Instructions to Light-Keepers.'")
+               "Instructions to Light-Keepers.'", **LOW)
 NOTICE_B = SAY("'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp "
-               "oil. E. Haskell, Inspector.'")
+               "oil. E. Haskell, Inspector.'", **LOW)
 
 # Talk lines of their own (first-room panel round 2, the Player: the notice, the table and the plate drew from the
 # name-free Talk pool); recorded in Amos's voice (voice_takes.json amos_talk_*)
 NOTICE_TALK = "I've said worse to Haskell's face. Well. To his notice. It listens better than he does."
 TABLE_TALK = "Nineteen years of suppers at this table, and it's never once asked how my day went."
 PLATE_TALK = "I tell the kipper it's spoken for. Commodore heard every word."
+# First-room confirmation panel (Dec 27 2026, the Critic and the Designer: a Talk on the dish, the reading lamp and the
+# shelf all came back "Nineteen years alone out here..."): every thing in the keeper's room answers Talk in its own
+# words, so the name-free pool is left for the rooms upstairs (voice_takes.json amos_357 on)
+OWN_TALK = {
+    'dish': "I don't talk to his dish. He does, at four in the morning, when it's empty.",
+    'reading_lamp': "I tell the little lamp it has the easy job. It's never once argued.",
+    'ledger': "I read it aloud to hear how it sounds. It sounds like a man the Board will ignore.",
+    'shelf': "The whale book and I have had words. It always gets the last one.",
+    'scissors': "I don't talk to sharp things. It only encourages them.",
+    'wick_box': "A hundred wicks in there, and not one of them a talker.",
+    'oil_tap': "Kerosene doesn't come for being asked. It comes for a key.",
+    'coat_hook': "That hook's heard all I have to say about the leak. So has the Board. Neither one fixed it.",
+    'matches_spot': "Talking to a matchbox. That's what this night has come to.",
+}
 CAT_LOOK_A = SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick "
                  "box, and he knows exactly which box it is.")
 CAT_LOOK_B = SAY("The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.")
 
-def ASIDE(text, id):
-    line = SAY(text)
+def ASIDE(text, id, **kw):
+    line = SAY(text, **kw)
     return [SCORE(id, 1, bonus=True),
             IF([NF('aside_heard')], [SF('aside_heard'), SEQ(BEAT(line), after_line(line, SAY(ASIDE_CUE), gap=0.3))],
                [line])]
@@ -353,9 +372,11 @@ WINDOW_SPOT = (360, 616)        # polish round 5 (the reviewer's film: from (352
                                 # middle of the sash's foot. Before: right of the window, facing it (round 24: the sash
                                 # warning and death played on him; from (300, 630) under it he faced the wall), his
                                 # head left of the reading lamp
-START = (366, 672)              # where play begins: on the open boards between the window and the table, his boots
-                                # clear of Commodore's dish (round 10: he started standing on it), his head left of the
-                                # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
+START = (470, 672)              # where play begins: on the open boards in front of the table, right of the reading
+                                # lamp (first-room confirmation panel, Dec 27 2026: from x 366 his coat hid Commodore's
+                                # dish, half of the kipper puzzle, but for its rim): his body clear of the dish, his cap
+                                # clear of the lamp's glass and base and of the wick scissors (round 13: at x 404 his cap
+                                # hid the room's warmest light; round 10: he started standing on the dish)
 START_FACING = 'right'
 DOZE_AT = tuple(sheet('sprites/keeper_doze.png', root=R, at=True)[1].values())   # the chair (build_sprites.py:
                                 # his fingertips asleep on the tabletop by his letter, the chair at the table's end)
@@ -781,6 +802,16 @@ def CAT_SEEN(react, hero=None, hero_seconds=None):
 def TO_TAP(then):
     """The tap's deeds (the padlock, the can filled) kneel at TAP_SPOT: he walks on there from BARREL_SPOT first."""
     return TRAVERSE([TAP_SPOT], None, 'walk', from_here=True, facing='right', then=list(then))
+NO_HAND = "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat."
+CAT_SCISSORS = "One eye, and his ears flat. He knows what scissors are for, and he's decided it isn't him."
+def CAT_OFFERED():
+    """The kipper held out to Commodore at BOX_SPOT, in both fists at his chest (his `reach_kipper` frame, the plate's
+    pickup) for the whole line, Commodore's snub on the loaf, then a step back to CAT_SPOT, as the Hand does
+    (first-room confirmation panel, Dec 27 2026: said standing mid-room, hands at his sides)."""
+    e = {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'also': ['cat_snub'], 'instead_of': ['cat'],
+         'steps': [{'sprite_set': 'reach_kipper', 'seconds': clip_seconds(NO_HAND)}],
+         'then': [TRAVERSE([CAT_SPOT], None, 'walk', from_here=True, facing='right', then=[SET_CHAR(facing='right')])]}
+    return [TRAVERSE([BOX_SPOT[:2]], None, 'walk', from_here=True, facing='right', then=[e, SAY(NO_HAND)])]
 def CAT_REACHED(react):
     """His reach at the cat from BOX_SPOT, Commodore's `react`, then a step back to CAT_SPOT (first-room panel round 3,
     the Director: left at BOX_SPOT his coat hid the cat's head for whatever came next)."""
@@ -1026,15 +1057,15 @@ def WARM_KIPPER():
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
     obj('window', 'Window', 'The window over the sea.', *U2(126, 63), 88, 213, [
-        I('look', SAY("She's in the broken water now, white all round her. One more sea."), [F('schooner_4'), NF('lamp_lit')]),
-        I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me."),
+        I('look', SAY("She's in the broken water now, white all round her. One more sea.", **LOW), [F('schooner_4'), NF('lamp_lit')]),
+        I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me.", **LOW),
           [F('schooner_3')]),
         I('look', SAY("Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past "
-                      "this ledge for twenty years."), [F('schooner_2')]),
-        I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge."),
+                      "this ledge for twenty years.", **LOW), [F('schooner_2')]),
+        I('look', SAY("Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.", **LOW),
           [F('schooner_1')]),
         I('look', SAY("She's still coming. A schooner's lantern, past the ledge, holding course for my light. "
-                      "From out there this tower is a rock with no light on it, same as the ledge.")),
+                      "From out there this tower is a rock with no light on it, same as the ledge.", **LOW)),
         *WINDOW_GALE,
         I('talk', SAY("I could shout. She'd hear the sea and nothing else.")),
     ], walk_to=(*WINDOW_SPOT, 'left'), look_range=60),
@@ -1068,6 +1099,7 @@ down = [
         I('look', SAY("Commodore, eating my supper with his eyes shut.")),
         I('hand', SAY("Empty. He'll want something in it before he takes an interest."), [cat_on_box]),
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
+        I('talk', SAY(OWN_TALK['dish'])),
         # kneeling at the dish with the kipper for the whole line (round 19: he said it standing, hands empty)
         U('kipper', [*SFX('cat_grumble'), CAT_SEEN('cat_sniff', 'kneel_dish_hold', clip_seconds(COLD_KIPPER)),
                      SAY(COLD_KIPPER)]),
@@ -1084,8 +1116,9 @@ down = [
     ], walk_to=(480, 640, 'up')),
     obj('reading_lamp', 'Reading Lamp', 'The little reading lamp.', *U2(202, 106), 40, 124, [
         I('look', SAY("My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top "
-                      "drinks a gallon a night.")),
+                      "drinks a gallon a night.", **LOW)),
         I('hand', SAY("It's the only light down here. It stays where it is.")),
+        I('talk', SAY(OWN_TALK['reading_lamp'])),
         U('dry_matches', SAY("It's lit already. The one up top isn't.")),
         *LAMP_OIL,
     ], walk_to=(*LAMP_POUR_SPOT, 'left')),
@@ -1095,6 +1128,7 @@ down = [
         I('look', ASIDE("My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your "
                         "Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.", 'b_letter')),
         I('hand', SAY("I'll finish it in the morning. If there's a morning worth reporting.")),
+        I('talk', SAY(OWN_TALK['ledger'])),
     ], walk_to=(476, 640, 'up')),
     obj('plate', 'Supper Plate', 'The supper plate.', *U2(254, 142), 74, 46, [
         I('look', SAY("My supper. A kippered herring, cold. Commodore has been watching it since six o'clock."),
@@ -1120,14 +1154,16 @@ down = [
     obj('shelf', 'Shelf', 'The bookshelf.', *U2(252, 56), 116, 120, [
         # the green Instructions live upstairs now (owner, Dec 21 2026: the meaningful book on the watch room's shelf)
         I('look', ASIDE("Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The "
-                        "Instructions are up on the watch shelf.", 'b_whales')),
+                        "Instructions are up on the watch shelf.", 'b_whales', **LOW)),
         I('hand', SAY("Nothing up there is going to fill a lamp.")),
+        I('talk', SAY(OWN_TALK['shelf'])),
     ], walk_to=(560, 640, 'up')),
     obj('scissors', 'Wick Scissors', 'My wick scissors, on the table.', *SCISSORS_AT, 22, 10, [
         I('look', SAY("My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.")),
         I('hand', REACH('right', [ADD('wick_scissors'), SF('scissors_taken'), HIDE('scissors')],
                         [SAY("The wick scissors. The lamp up top will want them, and so might a book.")],
                         sets=('reach', 'reach_scissors'))),
+        I('talk', SAY(OWN_TALK['scissors'])),
     ], sprite=S('prop_scissors'), walk_to=(*SCISSORS_SPOT, 'right'), look_range=150),
     obj('wick_box', 'Wick Box', 'The box of spare wicks.', *U2(295, 170), 88, 116, [
         I('look', SAY("The wick box. New wicks in there, a hundred of them. And on top, Commodore."), [cat_on_box]),
@@ -1140,6 +1176,7 @@ down = [
                              then=[SCORE('wick', 2), SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])])],
           [NHAS('lamp_wick'), NF('wick_fitted')], in_place=True),
         I('hand', SAY("One wick will do. The Board counts them.")),
+        I('talk', SAY(OWN_TALK['wick_box'])),
     ], walk_to=(*BARREL_SPOT, 'right')),
     obj('cat', 'Commodore', 'Commodore, the cat.', *CAT_AT, 86, 42, [
         # in two lines, cut at the pause after 'which box it is.' in its one take (first-room panel round 2, the Polish
@@ -1154,11 +1191,12 @@ down = [
         I('move', [*SFX('cat_grumble'), TRAVERSE([BOX_SPOT[:2]], None, 'walk', from_here=True, facing='right', then=[
                    CAT_REACHED('cat_heavy'),
                    SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")])], in_place=True),
-        U('kipper', [CAT_SEEN('cat_snub'),
-                     SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
-        U('warm_kipper', [CAT_SEEN('cat_snub'),
-                          SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
-        U('wick_scissors', [CAT_SEEN('cat_growl'), SAY("I'm desperate, not foolish.")]),
+        # held out to him at the box (first-room confirmation panel: said standing mid-room, hands at his sides)
+        U('kipper', CAT_OFFERED(), in_place=True),
+        U('warm_kipper', CAT_OFFERED(), in_place=True),
+        # his own line for the glare (first-room confirmation panel: "I'm desperate, not foolish." came round three
+        # times in a minute, the scissors' catch-all too)
+        U('wick_scissors', [CAT_SEEN('cat_growl'), SAY(CAT_SCISSORS)]),
     ], sprite=S('cat_loaf'), walk_to=(*CAT_SPOT, 'right'), name_in_line='Commodore'),
     obj('barrel', 'Oil Butt', 'The oil butt.', *U2(338, 160), 112, 172, [
         I('look', SAY("The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no "
@@ -1174,6 +1212,7 @@ down = [
         I('look', SAY("The tap, unlocked. The padlock hangs open on its hasp.")),
         I('hand', SAY("Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently."), [tap_locked]),
         I('hand', SAY("Kerosene all over the floor won't light anything. It wants the can under it.")),
+        I('talk', SAY(OWN_TALK['oil_tap'])),
         # the padlock drops open on its word (round 21, the Player: it opened before he said so): the kneel held for
         # the line, the shackle's fall at the mark in his take (audio/voice/marks.json, measured from the take's pauses)
         U('oil_key', [TO_TAP([SS('oil_tap', 'open'), REM('oil_key'),
@@ -1203,7 +1242,10 @@ down = [
         I('hand', SAY("Cold iron. It'll be colder at the top.")),
         I('talk', SAY("I tell them I'm coming up. My knees tell them first.")),
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
-    ], walk_to=(*STAIR_FOOT, 'up')),
+    ], walk_to=(*STAIR_FOOT, 'up'),
+        # the stair's arrow says up on desktop and touch alike (Dec 27 2026: its box on the right edge put a "›" over
+        # the rail on a phone; every stair way out names its way, exit_arrow)
+        exit_arrow='up'),
     # what shows and hides: props laid over the painting (no clicks of their own)
     # the painted green book on this shelf in the shelf's brown (the green Instructions are upstairs now)
     prop('shelf_books', 'Books on the shelf', *BOOKS_AT.values(), BOOKS_SHEET, layer='floor'),
@@ -1255,12 +1297,14 @@ down = [
         I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
                       "where the matches got their soaking.")),
         I('hand', SAY("Nothing on it. Everything that hangs there ends up wet.")),
+        I('talk', SAY(OWN_TALK['coat_hook'])),
     ], walk_to=(*STOVE_FLANK, 'left'), look_range=150),
     obj('matches_spot', 'Matchbox', 'The matchbox drying on the stove.', MATCHBOX_AT[0] - 20, MATCHBOX_AT[1] - 30, 40, 34, [
         I('look', SAY("Still steaming. Wet matches only crumble when you strike them."), [NF('matches_dry')]),
         I('look', SAY("Dry. The box is warm, the heads are hard.")),
         I('hand', SAY("Not yet. They're still damp, and a damp match just smears."), [NF('matches_dry')]),
         I('hand', TAKE_MATCHES),
+        I('talk', SAY(OWN_TALK['matches_spot'])),
     ], visible=False, walk_to=(*MATCHES_SPOT, 'left')),
 ]
 
@@ -1374,7 +1418,7 @@ up = [
         I('look', SAY("The hatch, and the stair going down to the stove's warm. The light comes up it orange.")),
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
-    ], walk_to=(452, 696, 'left')),   # on the boards at the hatch's rail (it was the arrival spot, round 20)
+    ], walk_to=(452, 696, 'left'), exit_arrow='down'),   # on the boards at the hatch's rail (it was the arrival spot, round 20)
     # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
     obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 448, 432, 80, 76, [
         I('look', SAY(WIND_LINE), [F('clock_wound')]),
@@ -1452,13 +1496,13 @@ mid = [
         I('look', SAY("On up to the lamp room. Forty-three more steps. The last ten are the steep ones.")),
         I('move', UP_TO_LAMP()),
         I('hand', SAY("The rail's cold this high. Colder at the top.")),
-    ], walk_to=(*WATCH_FOOT, 'right')),
+    ], walk_to=(*WATCH_FOOT, 'right'), exit_arrow='up'),
     obj('stairwell', 'Stairwell', 'The stair going down to the keeper’s room.', *U2(323, 212), 258, 120, [
         I('look', SAY("The stairwell, and the stove's light coming up it orange. Down there's the oil, the cat and my "
                       "supper.")),
         I('move', DOWN_TO_ROOM()),
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
-    ], walk_to=(*WATCH_FOOT, 'right')),
+    ], walk_to=(*WATCH_FOOT, 'right'), exit_arrow='down'),   # on touch its foot-right corner read "›" (Dec 27 2026)
     kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
     # the low oak bookcase under the window, by the fog desk, painted into the room (build_room.py), and at the right
     # end of its upper shelf the Board's green Instructions (the oil key's book; owner, Dec 21 2026: up here, where a
@@ -1833,14 +1877,14 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
     # Round 18: the two shared lines filled 10 of 16 slots, so trying things sounded like two answers. Each pool now
     # leads with two recorded lines about the item itself that hold in any of the four rooms (none says "up there" or
     # "down here", none names a thing she isn't pointing at), and ends on one shared line: 8 of 23 slots.
+    # First-room confirmation panel (Dec 27 2026): an item's Look said as a try ("My supper, a kippered herring...")
+    # read as a Look, not an answer, so a recorded OWN line takes its place in the first room's items' pools
     'wet_matches': ("Wet matches won't do a thing there. They won't do a thing at all.",
                     ["Wet matches. They'd smear on the box and I'd be striking till Easter.", NOT_TONIGHT]),
     'dry_matches': ("Not there. One match, one lamp, at the top of the tower.",
-                    ["Dry matches. One strike's all I'll need, and I've got a dozen.",
-                     "Dry, and warm from the stove. Not near the oil, mind.", NOT_TONIGHT]),
+                    ["Dry matches. One strike's all I'll need, and I've got a dozen.", NOT_TONIGHT]),
     'wick_scissors': ("Nothing there needs trimming tonight.",
-                      ["I'm desperate, not foolish.",
-                       "They've trimmed every wick on this rock. Tonight they might cut paper too.", STAYS]),
+                      ["I'm desperate, not foolish.", STAYS]),
     'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
                 ["The padlock's on the tap, down at the front.", "A brass key, and a padlock on the tap.", STAYS]),
     'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
@@ -1850,11 +1894,9 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
                      ["Set it down and I'll forget it's there. It comes with me.",
                       "A full can. Enough to burn till sunrise.", NOT_TONIGHT]),
     'kipper': ("Nothing there eats herring. Commodore does.",
-               ["My supper, a kippered herring. Commodore has strong views on who should eat it.",
-                "Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+               ["Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
     'warm_kipper': ("Nothing there eats herring. Commodore does.",
-                    ["My supper, a kippered herring. Commodore has strong views on who should eat it.",
-                     "Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+                    ["Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
     'iron_hook': ("A hook wants a line, and something to catch.", [HOOK_TAKE, NOT_TONIGHT]),
     'twine': ("Twine won't help there, not without something on the end.", [TWINE_TAKE, STAYS]),
     'hook_line': ("Nothing to fish for there.", [LINE_MADE, NOT_TONIGHT]),
@@ -1863,19 +1905,27 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
                   ["A new wick, still warm from the cat. Fair trade for a kipper.",
                    "Flat cotton wick, a hand's width, and warm, because a cat slept on it.", STAYS]),
 }
-def said(own, reuse):
-    """The lines to use: `own` once it has a take, else the recorded lines in `reuse` (each must have a take: a
-    reworded one would go silent, so the build stops instead)."""
-    if own in VOICES:
-        return [own]
+# A second name-free line of its own for each item the keeper's room hands him (first-room confirmation panel, Dec 27
+# 2026: a three-line pool came round within the minute), said with OWN once both have takes
+ITEM_MORE = {
+    'wet_matches': "Soaked. They'd only sulk there, same as they sulk everywhere.",
+    'dry_matches': "A dozen dry matches and one lamp to light. I'll not waste one there.",
+    'wick_scissors': "Sharp enough to part a hair, and nothing there wants parting.",
+    'kipper': "That's supper. Supper goes in somebody, not on that.",
+    'warm_kipper': "It's hot, and it's his, if I put it where he eats.",
+}
+def said(own, reuse, more=None):
+    """The lines to use: `own` and `more` once each has a take, and the recorded lines in `reuse` (each must have a
+    take: a reworded one would go silent, so the build stops instead). The engine says a pool through before it
+    repeats a line (ADVENTURE_SCHEMA → Fallbacks), so a wider pool is heard as more answers, not as a shuffle."""
     missing = [t for t in reuse if t not in VOICES]
     if VOICES and missing:
         sys.exit(f'a reused catch-all has no take (audio/voice/voices.json): {missing}')
-    return list(reuse)
+    return [t for t in (own, more) if t and t in VOICES] + list(reuse)
 for it in items:
     it['icon_file'] = f'items/{it["id"]}.png'
     del it['icon']
-    it['fallback'] = said(*ITEM_FALLBACK[it['id']])
+    it['fallback'] = said(*ITEM_FALLBACK[it['id']], ITEM_MORE.get(it['id']))
 
 # What a player tries with two items in hand: answers only (nothing made, nothing used up). Each is said when its
 # words have a take (voices.json, by exact text); two whose own line has none yet say a recorded line that means the
@@ -1902,7 +1952,7 @@ COMBOS.append(combo('iron_hook', 'twine', 'hook_line', LINE_MADE, consumes=True,
 # combination lines that are still captions, then each line whose place a recorded one is keeping
 STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c and c['message'] != LINE_MADE]
 TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] not in VOICES] + \
-    [own for own in dict.fromkeys(own for own, _ in ITEM_FALLBACK.values()) if own not in VOICES]
+    [own for own in dict.fromkeys([*(own for own, _ in ITEM_FALLBACK.values()), *ITEM_MORE.values()]) if own not in VOICES]
 
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 # The three recorded lines set the stakes; what the lamp needs is found upstairs, from the lamp and the log.
@@ -2274,9 +2324,16 @@ adventure = {
             # no item reaches these (each has its own pool, ITEM_FALLBACK), but if one ever does it is still said
             "use_item": [NOT_TONIGHT, STAYS],
             "combine": ["Those two have nothing to say to each other."],
-            "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."]},
+            # a Talk on nothing and a Hand or Talk on Amos in his own words (first-room confirmation panel, Dec 27
+            # 2026: the showcase checklist's hero-words row; a Hand on him said the empty-ground line): empty.talk
+            # reuses a recorded talk line, self.hand and self.talk are their own takes (amos_380, amos_381)
+            "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."],
+                      "talk": ["Nineteen years alone out here, and I still wait for an answer."]},
             "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
-                              "the Mary Pell; when she was sold, her cat came ashore with me."]},
+                              "the Mary Pell; when she was sold, her cat came ashore with me."],
+                     "hand": ["Still all here. Cold hands, wet socks, and a lamp up top that won't light itself."],
+                     "talk": ["Talking to myself again. Nineteen years on this rock, and I'm still the best company "
+                              "out here."]},
         },
         'max_score': 26,
         'max_bonus': 10,        # the asides (ASIDE_CUE says ten; check_asides() counts them)

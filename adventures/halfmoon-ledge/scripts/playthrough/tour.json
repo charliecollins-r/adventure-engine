@@ -115,13 +115,13 @@
         "item": "wick_scissors"
       }
     ],
-    "wait": 4300,
+    "wait": 30000,
     "capture": "on_expect",
     "expect": {
       "sprite_set": "book_key"
     },
     "clicks": true,
-    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\""
+    "note": "polish round 3: the key seen lying in the slit fold on \"a brass key\"; first-room confirmation panel: polled after the walk to the bookcase starts, so the wait covers the walk and the 3.5 s to the key (it stops as soon as book_key shows)"
   },
   {
     "name": "pose-kneel-tap",
@@ -581,14 +581,14 @@
   },
   {
     "name": "matches-dried",
-    "wait": 24000,
+    "wait": 4000,
     "expect": {
       "visible": [
         "matches_prop"
       ],
       "line": "stopped steaming"
     },
-    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21)",
+    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21); first-room confirmation panel: the 14 s dry waited out with the game running (wait_for), then polled for the line (a polled wait runs the game only 100 ms a check)",
     "steps": [
       {
         "do": "interact",
@@ -598,7 +598,9 @@
       }
     ],
     "capture": "on_expect",
-    "clicks": true
+    "clicks": true,
+    "wait_for": "sprite:matches_prop",
+    "wait_for_ms": 40000
   },
   {
     "name": "matches-dry-upstairs",
