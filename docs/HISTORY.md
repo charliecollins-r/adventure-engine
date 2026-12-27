@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water's exits cover the whole painted way out
+
+The owner: "generally audit the exits and make sure they are BIG ENOUGH to cover each exit properly. for example the one in the fig on the left side is not tall enough...same with in the crash the left exit isn't tall enough." Every way out of the fourteen walking views was drawn on its painting (`preview-hotspots.mjs`) and checked against the painted path, stair or gap. Eighteen were short of what is painted; each is now drawn from above the opening's top (the light gap a trail disappears into) to the frame's foot and as wide as the path, still off the floor and off the other hotspots (`build_adventure.py`, boxes only: no walk spot, arrival, line or puzzle changed).
+
+- The crash: the creek path (0,470,100,230 → 0,340,100,380), the fig path (840,380,120,200 → 830,330,130,350), the game trail's stair (415,190,80,180 → 425,180,115,220, its right-hand steps were outside), the lane (520,688,160,32 → 510,684,180,36).
+- The fig: back to the crash (0,470,80,230 → 0,300,95,420, the trail's bend and the light gap above it), on east (880,400,80,220 → 870,360,90,320).
+- The creek: downstream (0,380,110,180 → 0,350,120,330), back to the crash (880,470,80,230 → 850,420,110,280). The falls: the stone steps down to the right (870,450,90,250 → 790,450,170,270). The trail: behind the shelter (0,420,100,230 → 0,360,110,320), back down (160,650,280,70 → 140,600,320,120). The ridge: the path down (80,380,170,90 → 70,350,190,115). The cave: the stair up (0,520,120,180 → 0,400,195,300). The swath: the lane up (420,385,140,75 → 410,375,160,165). The chicle grove: back to camp (890,420,70,200 → 860,380,100,320). The ruin: to the fig (0,420,90,200 → 0,380,100,300), on (900,400,60,180 → 880,360,80,260). The reservoir: back to the ruin (0,440,90,200 → 0,400,110,300).
+- Right-hand exits now run lower, below where the item column hangs (a playtester's report: at the crash, the fig and the chicle grove the column lay over the way out; the column itself is being fixed in the player).
+- First-Try Checklist: an exit's box covers the whole painted way out.
+
+Checks: `make.py check --strict` (`FTW_NO_TOUR=1`), the validator `--showcase --strict` (no covered hotspot), route-check, `play.cjs --mouse`. Not run: the soft-lock proof (paused; no puzzle change).
+
+---
+
 ## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
 
 The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.
