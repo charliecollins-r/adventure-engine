@@ -17,6 +17,22 @@ The independent Polish Lead scored Follow the Water 9.6, ready, with four small 
 - **Lighting the fire, her hands rested short of the crumbs with nothing in them**: her floor stops short of the ring (rule 16), so the kneel reaches in: the tinder, lighter and boil kneels are drawn 40 units right and 6 up of her stand spot, their crouch half as far (`POSE_SHIFT`, `pose_shift()` in `build_adventure.py`), and the lighter deed plays two new kneels drawn in code: the steel lighter in her fist, then three sparks off its wheel as the fire takes (`nell_kneel_lighter_r`, `nell_kneel_lighter_spark_r`, `kneel_with()` in `build_reactions.py`; `IN_HAND`/`DEED_POSE`; with the scabbard by `build_machete.py` and mouths by `build_pose_talk.py`). The ocote's kneel keeps its place. The plain sheets join the accepted unused files (5 → 7).
 - **The falls tumble's upright, arms-up frame stood on the fern for a beat**: the drop plays `nell_tumble_over` (the tumbling sheet's frames upside down, falling back, upside down; `build_reactions.py`), never upright, and its last two points moved 12 units left onto the white water. The stair death keeps the whole tumble.
 
+---
+
+## Dec 26 2026: Blackmarsh, polish round 8 fixes
+
+The independent Polish Lead scored Blackmarsh 9.4 (bar 9.6) and listed seven things. Each is fixed and was checked in the dev server; no new pictures and no new takes, $0 spent; no voiced line reworded.
+
+- **Dunleavy's cigarette** (`build_props.py`). The drag drawing held the stick at chest height with his hand hidden behind the gate's post, so it floated for about a quarter of the loop: that drawing is out of the paid loop. The cigarette is in his fingers at his lips or in his lips on every paid frame, the watch included. The hand-to-mouth drawing is its own head and raised hand over the drag drawing's body, so he wears the same pocketed shirt throughout (`one_jacket`, joined under the gate's middle rail, which hides the seam). Unpaid, he stands on duty with no cigarette on a 21st column (`DUN_ON_DUTY`, `frame_when`); the paid loop is a `sprite.sequence` of the first 20. His talk overlay follows (`build_mouths.py`).
+- **The room name under a portrait** (shared player code, `AdventurePlayer.tsx`). Kroll's portrait at the door covered "Cell D-14, Night" (play.cjs `--mouse`'s one route error). The name now fades while any `[data-portrait]` runs into it, as it already did for the subtitle band. This covers every game.
+- **Lights Out reads as a jump** (`build_reactions.py`, `parts/cell.py`, `parts/reactions.py`). In the air his calves fold back, with the soles of his sandals turned up to us over the backs of his thighs (`SOLE`, `JAB_CALF`), and there is clear wall between him and the vent. His shadow is drawn into the sheet in dithered pixels: full under the standing frames, small and faint under the hop. The set's engine shadow is off. He lands in the crouch (held 0.3 s), then turns on one frame of his three-quarter figure (`gus_jab_turn.png`, the `jab_turn` set, 0.2 s) before the front-facing collapse.
+- **The phone's items over Ruiz's choices**: already fixed on the tip by Follow the Water's round 9 (the items column hides while a conversation is open). A new tour stop, `phone-ruiz-choices` (844x390, `clear_of: {"items": 0}`), proves it for Blackmarsh.
+- **Ruiz's talk spot** (`build_floors.py`, `parts/chow_hall.py`). The right table's cut is now a polygon that leaves a notch of tile between the table's end and the near stool (745-777 x 520-600; the walk area reaches x 733). He stands in it at (730, 580), about 50 units from the table's end; it was 115. The floor is re-proved with `preview-hotspots --check --mask`, and its stand spots are unchanged otherwise.
+- **The king frames' shoulder** (`build_marsh.py`). `deltoid()` rounds the raised sleeve's flat bottom edge into the shoulder in three stepped rows of the torso's shadow orange, with the underside a step darker, on both raised frames.
+- **The chow theme** (`make_audio.py`). It is lifted gently before the cut (`low_shelf` 300 Hz -8 dB): about 3 dB under through the small-speaker filter, down from 6.7. The loop still wraps cleanly.
+
+---
+
 ## Dec 26 2026: Follow the Water, polish round 9 fixes
 
 The independent Polish Lead scored Follow the Water 9.55 (bar 9.6). Every finding fixed and checked on the dev server with real clicks; no Gemini, no ElevenLabs ($0), no voiced line reworded, Nell's dotted outline left as the owner chose, and the launch's motor sound stays removed.

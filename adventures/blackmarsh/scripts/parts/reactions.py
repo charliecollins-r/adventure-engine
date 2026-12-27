@@ -201,7 +201,9 @@ def react_pass(adventure, voices):
                               # the Lights Out warning: up on his toes under the cage, the hand up (build_reactions.py)
                               ("reach_up", ["up"], {"loop": False}),
                               # the Lights Out death: the same reach, then a hop that puts the spork in the cage (round 30)
-                              ("reach_jab", ["up"], {"loop": False}),
+                              # (its shadow is drawn into the sheet: small under the hop, polish round 8), then the
+                              # one frame turning toward us before the collapse
+                              ("reach_jab", ["up"], {"loop": False, "shadow": False}), ("jab_turn", ["down"], {"loop": False}),
                               # the hair out of the drain and the padlock sawn standing (build_deeds.py)
                               ("crouch_down", ["right"], {"loop": False}), ("saw_up", ["up"], {"loop": False}),
                               # at floor level, a thing in his hand, and halfway up again (build_floor.py: polish round 5)
