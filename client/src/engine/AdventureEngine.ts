@@ -910,7 +910,8 @@ export class AdventureEngine {
    * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment. A way out that
    * is shut for now (boots on, a locked hour) names its room only if the player has been there (`viewHistory`): a
    * known door keeps its name, and a way out not yet open never names a room still to come (Blackmarsh's bolted grille
-   * said "→ The Pipe Chase" on day one: the independent panel's round 25).
+   * said "→ The Pipe Chase" on day one: the independent panel's round 25), unless the object says the player can see
+   * where it goes (`exit_known`: Follow the Water's lane, blocked by the Cub's fallen tops, daylight at its end).
    */
   exitHint(objectId: string): string | null {
     const obj = this.objectIndex.get(objectId);
@@ -941,7 +942,7 @@ export class AdventureEngine {
     // only when the player has already been there, so the hint never gives away a room the game hasn't opened yet.
     const now = moves.find((i) => this.evaluateConditions(i.when));
     let viewId = now ? dest(now.then) : null;
-    const seen = (id: string | null) => !!id && this.viewHistory.includes(id);
+    const seen = (id: string | null) => !!id && (obj.exit_known === true || this.viewHistory.includes(id));
     for (const m of moves) {
       if (viewId) break;
       const d = dest(m.then);

@@ -52,6 +52,32 @@ describe('exitHint', () => {
   });
 });
 
+describe('exitHint on a shut way the player can see (exit_known)', () => {
+  // Follow the Water's lane: the Cub's fallen tops lie across it until cut; its open Move is a carried walk (traverse)
+  // with the room change in its `then`. The room behind is plain to see (daylight at the end), so it names it shut.
+  const blocked = { verb: 'move', when: [{ type: 'flag_not', flag: 'open', value: 'true' }], then: [{ type: 'message', text: 'Trees across it.' }] };
+  const lane = (id: string, known: boolean, then: unknown) => ({ ...obj(id, [blocked, { verb: 'move', when: [], then: [then] }]), ...(known ? { exit_known: true } : {}) });
+  const walk = { type: 'traverse', path: [[0, 0], [0, 50]], seconds: 1, then: [{ type: 'set_view', view: 'yard' }] };
+  const pose = { type: 'play_pose', steps: [{ object: 'x', seconds: 1 }], then: [{ type: 'set_view', view: 'yard' }] };
+  const later = { type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'yard' }] };
+  const build = () => new AdventureEngine({
+    schema_version: '1.0', metadata: { id: 'lane', title: 'Lane' }, setting: { initial_view: 'crash', exit_hints: true },
+    flags: { open: 'false' }, items: [],
+    views: [{ id: 'crash', name: 'Crash', background_key: 'c', objects: ['lane', 'pose_lane', 'late_lane', 'grille'] },
+      { id: 'yard', name: 'The Swath', background_key: 'y', objects: [] }],
+    objects: [lane('lane', true, walk), lane('pose_lane', true, pose), lane('late_lane', true, later), lane('grille', false, walk)],
+  } as unknown as Adventure);
+  it('names the room behind a shut way through a traverse, pose or delay; a plain shut way still waits for a visit', () => {
+    const e = build();
+    expect(e.exitHint('lane')).toBe('The Swath');        // shut, never visited, but the player can see where it goes
+    expect(e.exitHint('pose_lane')).toBe('The Swath');   // after a pose (play_pose.then)
+    expect(e.exitHint('late_lane')).toBe('The Swath');   // after a beat (delay_then)
+    expect(e.exitHint('grille')).toBeNull();             // without exit_known: no spoiler
+    (e as unknown as { flags: Record<string, string> }).flags.open = 'true';
+    expect(e.exitHint('grille')).toBe('The Swath');      // open: the Move that holds names it
+  });
+});
+
 describe('exitHint after a code start (seen_views)', () => {
   it('names a shut way out\'s room once the milestone seeds it as visited, as after playing there', () => {
     const e = make();

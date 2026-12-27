@@ -64,6 +64,10 @@ interface GameViewProps {
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
   labelTop?: number;
+  /** How many screen px one picture px is (full-screen play's stage scale; 1 framed). The labels drawn in the picture
+   *  (the hover name, the exit pill, the verb chip) keep at least about 12 screen px on a short stage: at 844x390 the
+   *  picture is drawn at 0.72 and their 13 px came out about 9 (Follow the Water's first-room panel, round 2). */
+  uiScale?: number;
   /** Screen px from the picture's right edge for the verb label (default 8). */
   labelRight?: number;
   /** "Show me what I can click" (setting.hotspot_reveal): while true, every clickable thing gets a soft marker. */
@@ -257,6 +261,7 @@ export function GameView({
   fadeRooms = true,
   labelTop = 6,
   labelRight = 8,
+  uiScale = 1,
   hideItemLabel = false,
   hideVerbLabel = false,
   heroBox,
@@ -266,6 +271,9 @@ export function GameView({
   scriptedWalk = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
+  // a picture label's font size in picture px: its own size, or larger on a short stage so it reads at 12.5 screen px
+  const labelPx = (px: number) => Math.max(px, Math.round((12.5 / (uiScale || 1)) * 10) / 10);
+  const labelK = labelPx(13) / 13;
   const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
   const verbCursors = wornCursors.verbs;
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
@@ -420,7 +428,7 @@ export function GameView({
     const name = obj ? engine.exitHint(obj.id) : null;
     if (!obj || !name) return null;
     const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
-    const label = { w: 30 + name.length * 7, h: 22 };
+    const label = { w: (30 + name.length * 7) * labelK, h: 22 * labelK };
     return { name, box, label, arrow: exitArrow(box, 960, 540, 40, obj.exit_arrow), at: exitHintPlace(box, label, heroBox ?? null) };
   })();
   const pillOverName = !!exitPill && exitHintOverName(exitPill.at, exitPill.label);
@@ -742,7 +750,7 @@ export function GameView({
           right: `${labelRight}px`,
           whiteSpace: 'nowrap',
           display: hideVerbLabel || (hideItemLabel && selectedItem) ? 'none' : cursorLabel ? undefined : 'none',
-          fontSize: '14px',
+          fontSize: `${labelPx(14)}px`,
           fontFamily: '"Georgia", serif',
           letterSpacing: '0.5px',
           color: '#f0d27a',
@@ -902,7 +910,7 @@ export function GameView({
       {hoverText && !exitHinted && !hideVerbLabel && !stagedMoment(engine, scriptedWalk) && !engine.getDialogue() && !engine.getActiveWidget() && (
         <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
           position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
-          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',
+          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: `${labelPx(13)}px`,
           whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 17, textShadow: '0 1px 2px #000',
         }}>{hoverText}</div>
       )}
@@ -914,7 +922,7 @@ export function GameView({
           <div data-exit-hint data-exit-arrow={arrow} style={{
             position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',
             padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
-            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
+            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: `${labelPx(13)}px`, whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
             textShadow: '0 1px 2px #000',
           }}>{arrow} {name}</div>
         );

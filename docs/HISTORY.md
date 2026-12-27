@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water's first room, round 2 of the first-impression panel
+
+Round 2 (one reviewer playing the six, on 57ae2d3) scored the crash 9.15, all six ready. Its top items, done:
+
+- **Talk's catch-all.** `setting.fallbacks.talk` was one line, "The jungle doesn't answer. Something in it might.", said on the tin, the big tree, the canopy hole, the fire ring and the fallen tops. It is a pool of four ("I'm not that lost yet.", "Pruitt said talk to yourself out here. Not to the scenery.", "Hello? No. Nothing."), and the tin ("You had one job: hold the chocolate.") and the big tree ("Four hundred years standing here, and now a plane on your toes. Sorry.") have their own Talk.
+- **The machete's catch-all.** "Not everything needs chopping." answered four of eight tries in the crash. The item's `fallback` is a pool of three ("Save the edge for something in my way.", "Swinging at that would only dull the blade."), and the Cub ("She's taken enough cuts for one day.") and the tin ("It's open already, and empty. Chopping won't fill it.") answer it in their own words.
+- **The lane's pill before the cut** (shared engine). `exitHint` already followed a `set_view` inside `traverse.then`, `play_pose.then` and `delay_then`; the lane showed no pill because a way out that is shut names its room only once the player has been there (Blackmarsh's grille, round 25). An object can now say the player sees where it goes: `exit_known: true` (types.ts, ADVENTURE_SCHEMA → Objects and Exit hints, `tools/schema-keys.json`), and the tops set it, so they read "↓ The Swath" before the chop. Tested in `AdventureEngine.exits.test.ts` (through a traverse, a pose and a delay; a plain shut way still waits for a visit). No other game sets it, so no other exit changes; route-check wins on all seven shipped games but Wren.
+- **Labels on a phone** (shared player). The exit pill, the hover name and the verb chip are drawn in picture px, so at 844x390 (stage scale 0.72) their 13 px came out about 9. GameView takes the stage scale (`uiScale`) and keeps them at least 12.5 screen px (the pill measured 17.3 picture px, 12.5 on screen, at 844x390; unchanged at 1920).
+- **Item icons over the painting** (shared player). The full-screen strip's icons get a dark rim (`drop-shadow`) and a darker slot (0.7), so the grey Lighter reads on the crash's pale bark at 1920.
+
+The suggested lint for one-line catch-all pools was not built. Voices: batch v10, nine takes in Nell's voice ("Jessica Anne Bogart", no tag), eleven_v4 through the API, one generation each, never retried, 166 credits by the character-cost headers; still fully voiced. No Gemini. No soft-lock proof (lines only, and an exit pill's name: nothing a move reads changed).
+
+---
+
 ## Dec 27 2026: Follow the Water's first room after its first-impression panel
 
 The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:

@@ -1614,6 +1614,10 @@ export interface AdventureObject {
    *  follows the box: the stage edge it lies on, or ↑/↓ for a way on through the picture (exitHint.ts). See
    *  ADVENTURE_SCHEMA → Exit hints. */
   exit_arrow?: 'left' | 'right' | 'up' | 'down';
+  /** setting.exit_hints: true = a way out the player can already see leads somewhere (daylight down a lane blocked by
+   *  fallen trees) names its later room while it is shut, before the player has been there. Unset, a shut way out
+   *  names its room only once visited (exitHint: no spoiler for a bolted grille). See ADVENTURE_SCHEMA → Exit hints. */
+  exit_known?: boolean;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver

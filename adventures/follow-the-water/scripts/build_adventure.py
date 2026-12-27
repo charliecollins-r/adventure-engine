@@ -590,6 +590,8 @@ crash_objs = [
           [F('machete_taken')]),
         I('hand', SAY("Nothing more in her I can use. My machete's over on the tin.")),
         I('talk', SAY("Thanks, old girl.")),
+        # first-room panel round 2 (the machete's one catch-all said on four of eight tries here): her own answer
+        U('machete', SAY("She's taken enough cuts for one day.")),
         U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
     ], walk_to=(340, 530, 'left')),
     # the box fitted to the painted stones (first-room panel, Dec 27 2026: it sat 20 units left of the ring)
@@ -658,6 +660,9 @@ crash_objs = [
                       "Small muddy hand prints on the lid. Not a thief who wears shoes."), [NF('mirror_taken')]),
         I('look', SAY("Empty. I have the mirror back, and the monkey has my chocolate for good.")),
         I('hand', SAY("Nothing left in it but the smell of chocolate.")),
+        # first-room panel round 2: Talk and the machete fell through to the catch-alls here, the things tried first
+        I('talk', SAY("You had one job: hold the chocolate.")),
+        U('machete', SAY("It's open already, and empty. Chopping won't fill it.")),
     ], walk_to=(450, 600, 'left')),
     # the machete, lying across the open tin where she dropped it (owner, Dec 19 2026: the first thing a player needs,
     # in plain sight and drawn to be picked up; it used to be strapped out of sight behind the Cub's seat). Listed after
@@ -674,6 +679,7 @@ crash_objs = [
         I('look', SAY("A giant with buttress roots taller than I am. The ground under them is the only dry ground "
                       "in this clearing.")),
         I('hand', SAY("Smooth, hard bark. Nothing to climb on.")),
+        I('talk', SAY("Four hundred years standing here, and now a plane on your toes. Sorry.")),
         U('machete', SAY("Ironwood, or near enough. The machete would bounce.")),
     ], look_range=False),
     obj('canopy_hole', 'Hole in the canopy', 'The hole my wing tore in the canopy.', 320, 0, 230, 190, [
@@ -694,7 +700,10 @@ crash_objs = [
     top_lines(exit_obj('crash_lane_tops', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
              (510, 684, 180, 36), LANE_HEAD, LANE_WALK,
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
-                                              "cut my way through.")]), visible_when=[NF('lane_cut')]),
+                                              "cut my way through.")]), visible_when=[NF('lane_cut')],
+             # first-room panel round 2: daylight at its end says where it goes, so its pill names the Swath before the
+             # chop (a shut way otherwise names only a room already visited: exitHint)
+             exit_known=True),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
              (530, 628, 170, 92), LANE_HEAD, LANE_WALK), visible_when=[F('lane_cut')]),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
@@ -2725,7 +2734,9 @@ objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs,
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEM_FALLBACK = {
     'lighter': "Sparks won't do anything there.",
-    'machete': "Not everything needs chopping.",
+    # first-room panel round 2 (the one line on four of eight tries in the crash): a pool of three
+    'machete': ["Not everything needs chopping.", "Save the edge for something in my way.",
+                "Swinging at that would only dull the blade."],
     'tinder': "The crumbs are for a fire.",
     'bamboo_tube': "It's a pot, and it's empty. Creek water goes in it.",
     'tube_creek': "That water's for boiling, not pouring around.",
@@ -2783,7 +2794,8 @@ for it in items:
         it['wearable'] = MACHETE['wearable']
     it['icon_file'] = f'items/{it["id"]}.png'
     it.pop('icon', None)
-    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+    fb = ITEM_FALLBACK[it['id']]
+    it['fallback'] = list(fb) if isinstance(fb, list) else [fb]
 
 COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
     ('lighter', 'tinder', "Not in my pocket. Tinder goes in a fire ring, on dry ground."),
@@ -3562,7 +3574,9 @@ adventure = {
             'look': ["Green, and more green, and something calling in it.", "Leaves. A whole world of leaves."],
             'hand': ["I'll leave that be. In the jungle, what you touch touches back.",
                      "Not that. I want my hands for the things that matter."],
-            'talk': ["The jungle doesn't answer. Something in it might."],
+            # first-room panel round 2 (one line said on five things in the first room): a pool of four
+            'talk': ["The jungle doesn't answer. Something in it might.", "I'm not that lost yet.",
+                     "Pruitt said talk to yourself out here. Not to the scenery.", "Hello? No. Nothing."],
             'move': ["That's not going anywhere, and neither am I that way."],
             'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
             'combine': ["Those two don't go together."],
