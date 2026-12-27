@@ -366,8 +366,13 @@ async function desktop(browser) {
     const r = c.querySelectorAll('[data-card-construction]'), band = r[0]?.querySelector('.ae-uc-band');
     return { n: r.length, label: r[0]?.getAttribute('aria-label'), wide: band ? band.scrollWidth <= band.clientWidth + 1 : false };
   }));
-  check(ribbons.length > 0 && ribbons.every((x) => x.n === 1 && x.label === 'Still being built' && x.wide),
-    'an under-construction cover carries one corner ribbon, labelled, its words uncut (owner, Dec 22 2026: much more pronounced)', JSON.stringify(ribbons));
+  // none of the five shipped adventures is under construction since Dec 27 2026 (the two that were left the menu):
+  // the ribbon is checked whenever a card on the page carries one
+  const ucCards = await page.$$eval('[data-under-construction]', (els) => els.length);
+  check(ucCards === 0 || (ribbons.length > 0 && ribbons.every((x) => x.n === 1 && x.label === 'Still being built' && x.wide)),
+    ucCards ? 'an under-construction cover carries one corner ribbon, labelled, its words uncut (owner, Dec 22 2026: much more pronounced)' : 'no card is under construction (none to give a ribbon)', JSON.stringify(ribbons));
+  // the Play page shows exactly the manifest's adventures (owner, Dec 27 2026: five ship; the rest are Workshop candidates)
+  check(order.length === manifest.length && manifest.every((id) => order.includes(id)), `the Play page shows the manifest's ${manifest.length} adventures and no others`, JSON.stringify(order));
   check(!/New here/.test(await page.$eval('[data-menu-page="community"]', (e) => e.textContent).catch(() => '')), '"New here?" is said on the door only, not again over the grid (round 8)');
   // the About panel hides the card under it (round 2: the card ghosted through)
   await page.click('[data-adventure-card] [data-made-toggle]');

@@ -107,7 +107,7 @@
         "pattern 3",
         "The fork"
       ],
-      "what": "Three needs open at once, met in any order: the heron's toll, a dreamer to sing, and a cure for the Moon's hiccups (here, a ladle of warm honey).",
+      "what": "Two needs met in either order: the lamp lit and the lens's clockwork wound. Wound first, the clock waits for a flame; lit first, the light stands fixed until he winds it.",
       "doc": "design-patterns",
       "kind": "clip",
       "demo": "pattern",
@@ -116,25 +116,22 @@
         "glyph": "fork",
         "rows": [
           [
-            "the heron's toll"
+            "oil, a wick, a match: the flame"
           ],
           [
-            "a dreamer to sing"
-          ],
-          [
-            "cure the hiccups"
+            "the crank: wind the clockwork"
           ]
         ],
-        "end": "the Rising Song",
+        "end": "the beam turns",
         "alt": false
       },
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"honey_ladle\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"honey_ladle\" },\n    { \"type\": \"set_flag\", \"flag\": \"hiccups_cured\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cured\", \"points\": 3 },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"winding_crank\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"winding_crank\" },\n    { \"type\": \"set_flag\", \"flag\": \"clock_seen\", \"value\": \"true\" },\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"flame_lit\", \"value\": \"true\" }],\n      \"then\": [\n        {\n          \"type\": \"sequence\",\n          \"beats\": […],\n          \"lock_input\": true,\n          \"in_view\": false\n        }\n      ],\n  …",
         "note": false,
-        "from": "The Moon Fell in the Millpond · The Millpond"
+        "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
       "webm": "/menu/clips/p_3.webm",
       "mp4": "/menu/clips/p_3.mp4",
@@ -151,7 +148,7 @@
         "pattern 4",
         "Progressive reveal"
       ],
-      "what": "Look again once you know more: after the warm milk, the same Look at the hoard finds the frosty dent (a Look gated on a flag).",
+      "what": "Look again once you know more: with the weight tube's little door open, the same Look finds the lost crank down on the weight (a Look gated on a flag).",
       "doc": "design-patterns",
       "kind": "clip",
       "demo": "pattern",
@@ -160,22 +157,22 @@
         "glyph": "eye",
         "rows": [
           [
-            "the milk is warm"
+            "open the tube's little door"
           ],
           [
-            "look at the hoard again"
+            "look at the tube again"
           ]
         ],
-        "end": "she swallowed it",
+        "end": "the crank, out of reach",
         "alt": false
       },
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Den",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Watch Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"stone_missing\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, { \"wait\": 8.1, \"effects\": […] }],\n      \"in_view\": true\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"tube_open\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The crank's down on the weight, four feet past my arm.\",\n      \"voice\": \"audio/voice/amos_316.mp3\"\n    }\n  ]\n}",
         "note": false,
-        "from": "Wren and the Frozen Flame · The Den"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_4.webm",
       "mp4": "/menu/clips/p_4.mp4",
@@ -389,36 +386,33 @@
         "pattern 10",
         "Cross-reference"
       ],
-      "what": "Two clues from two places make the answer: the den's plaques say who hatched when, the cabinet's note says eldest first.",
+      "what": "Two clues from two places make the answer: one gives the digits, the other the order, and neither alone opens the lock.",
       "doc": "design-patterns",
-      "kind": "clip",
+      "kind": "demo",
       "demo": "pattern",
       "data": {
         "n": 10,
         "glyph": "pages",
         "rows": [
           [
-            "the plaques: who hatched when"
+            "the portrait: the year"
           ],
           [
-            "the note: eldest first"
+            "the diary: read it backwards"
           ]
         ],
-        "end": "the egg lock",
+        "end": "the cellar lock",
         "alt": false
       },
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "Oda's Workshop",
+      "adventure": null,
+      "showcase": "Example",
+      "room": "a short example",
       "snippet": {
-        "text": "{\n  \"id\": \"herb_lock\",\n  \"widget_type\": \"keypad\",\n  \"prompt\": \"Four painted eggs: red, green, gold, blue. Oda's note: \\\"Eggs in…\",\n  \"solution\": [\"green\", \"blue\", \"gold\", … 1 more]\n}",
-        "note": false,
-        "from": "Wren and the Frozen Flame"
+        "text": "{\n  \"id\": \"cellar_lock\",\n  \"widget_type\": \"keypad\",\n  \"config\": { \"prompt\": \"Four brass dials.\", \"code_length\": 4, \"solution\": \"1847\" }\n}",
+        "note": true,
+        "from": "An example (no game uses it yet)"
       },
-      "webm": "/menu/clips/p_10.webm",
-      "mp4": "/menu/clips/p_10.mp4",
-      "poster": "/menu/clips/p_10.webp",
-      "look": "p_10"
+      "example": true
     },
     {
       "key": "p_11",
@@ -702,33 +696,30 @@
         "pattern 18",
         "Red herring"
       ],
-      "what": "A shiny thing that leads nowhere: Oda's bee smoker sits right by the hive, burned out, and there is no fire in the barn to light it.",
+      "what": "A shiny thing that leads nowhere: it answers every verb with its own line and opens nothing. Keep them rare, and let the words say so.",
       "doc": "design-patterns",
-      "kind": "clip",
+      "kind": "demo",
       "demo": "pattern",
       "data": {
         "n": 18,
         "glyph": "fish",
         "rows": [
           [
-            "the bee smoker: burned out"
+            "a lantern: no wick, no oil"
           ]
         ],
-        "end": "no fire to light it",
+        "end": "nothing to light",
         "alt": false
       },
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Warm House",
+      "adventure": null,
+      "showcase": "Example",
+      "room": "a short example",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Burned out. Just ash and that one sad wisp. Not enough to calm…\"\n    }\n  ]\n}",
-        "note": false,
-        "from": "Wren and the Frozen Flame · The Warm House"
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"A lantern with no wick and no oil. Pretty, and no use to anyone.\"\n    }\n  ]\n}",
+        "note": true,
+        "from": "An example (no game uses it yet)"
       },
-      "webm": "/menu/clips/p_18.webm",
-      "mp4": "/menu/clips/p_18.mp4",
-      "poster": "/menu/clips/p_18.webp",
-      "look": "p_18"
+      "example": true
     },
     {
       "key": "p_19",
@@ -740,7 +731,7 @@
         "pattern 19",
         "Emergent combination"
       ],
-      "what": "Two odd things make a useful third: a combination joins the mortar and the fire-pepper, with its own line.",
+      "what": "Two odd things make a useful third: a combination ties the iron hook to the twine, with its own line.",
       "doc": "design-patterns",
       "kind": "clip",
       "demo": "pattern",
@@ -749,22 +740,22 @@
         "glyph": "spark",
         "rows": [
           [
-            "a mortar"
+            "an iron hook"
           ],
           [
-            "a fire-pepper"
+            "tarred twine"
           ]
         ],
-        "end": "a peppered mortar",
+        "end": "a hook and line",
         "alt": false
       },
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "Oda's Workshop",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Watch Room",
       "snippet": {
-        "text": "{\n  \"items\": [\"mortar\", \"fire_pepper\"],\n  \"result\": \"pepper_mortar\",\n  \"consumes\": true,\n  \"message\": \"I drop the fire-pepper in and grind. My eyes are watering alrea…\",\n  \"then\": [{ \"type\": \"play_sound\", \"sound\": \"audio/grind.mp3\" }]\n}",
+        "text": "{\n  \"items\": [\"iron_hook\", \"twine\"],\n  \"result\": \"hook_line\",\n  \"consumes\": true,\n  \"message\": \"Twine on the hook, a clinch knot. A hook and line, like a boy o…\",\n  \"then\": [{ \"type\": \"add_score\", \"id\": \"line\", \"points\": 1 }],\n  \"voice\": \"audio/voice/amos_305.mp3\"\n}",
         "note": false,
-        "from": "Wren and the Frozen Flame"
+        "from": "The Light at Halfmoon Ledge"
       },
       "webm": "/menu/clips/p_19.webm",
       "mp4": "/menu/clips/p_19.mp4",
@@ -822,34 +813,31 @@
         "pattern 21",
         "Rule subversion"
       ],
-      "what": "Break the rule the game taught you: smoke needs fire, and there is none, but a sneezing dragon makes smoke without it. Catch it in a jar.",
+      "what": "Break the rule the game taught you: fire needs matches and there are none left, but the sun through a reading glass makes a flame.",
       "doc": "design-patterns",
-      "kind": "clip",
+      "kind": "demo",
       "demo": "pattern",
       "data": {
         "n": 21,
         "glyph": "moon",
         "rows": [
           [
-            "no fire for the smoker",
-            "catch her sneeze"
+            "no matches left",
+            "the sun through a lens"
           ]
         ],
-        "end": "a jar of smoke",
+        "end": "the fuse lit",
         "alt": false
       },
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Den",
+      "adventure": null,
+      "showcase": "Example",
+      "room": "a short example",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"empty_jar\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"object\": \"pose_jar_1\", \"seconds\": 1.2 },\n        {\n          \"object\": \"pose_jar_2\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/sneeze.mp3\"\n        },\n        { \"object\": \"pose_jar_3\", \"seconds\": 1 },\n        … 1 more\n      ],\n      \"then\": [\n  …",
-        "note": false,
-        "from": "Wren and the Frozen Flame · The Den"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"reading_glass\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"sun_out\" }],\n  \"then\": [\n    { \"type\": \"set_state\", \"object\": \"fuse\", \"state\": \"lit\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"No matches, no flame. But the sun is out, and the glass makes o…\"\n    }\n  ]\n}",
+        "note": true,
+        "from": "An example (no game uses it yet)"
       },
-      "webm": "/menu/clips/p_21.webm",
-      "mp4": "/menu/clips/p_21.mp4",
-      "poster": "/menu/clips/p_21.webp",
-      "look": "p_21"
+      "example": true
     },
     {
       "key": "p_22",
@@ -940,9 +928,9 @@
         "pattern 24",
         "Perspective alignment"
       ],
-      "what": "See it from the right spot: from the front of the lane the far apple looks cherry-sized, so she pinches it (where she stands, a floor zone, says how big things look).",
+      "what": "See it from the right spot: a floor zone (walk_area.zones) sets a flag where the hero stands, and from there the far thing looks small enough to pinch.",
       "doc": "design-patterns",
-      "kind": "clip",
+      "kind": "demo",
       "demo": "pattern",
       "data": {
         "n": 24,
@@ -952,21 +940,18 @@
             "stand where it looks small"
           ]
         ],
-        "end": "pinch the apple",
+        "end": "pinch the far thing",
         "alt": false
       },
-      "adventure": "as-big-as-it-looks",
-      "showcase": "As Big as It Looks",
-      "room": "The Lane",
+      "adventure": null,
+      "showcase": "Example",
+      "room": "a short example",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"sprite_set\": \"pinch\",\n          \"seconds\": 1.4,\n          \"facing\": \"right\"\n        },\n        { \"type\": \"add_item\", \"item\": \"apple\" },\n  …",
-        "note": false,
-        "from": "As Big as It Looks · The Lane"
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"at_window\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"far_bell\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"From the window the bell tower is no bigger than my thumb. I pi…\"\n    }\n  ]\n}",
+        "note": true,
+        "from": "An example (no game uses it yet)"
       },
-      "webm": "/menu/clips/p_24.webm",
-      "mp4": "/menu/clips/p_24.mp4",
-      "poster": "/menu/clips/p_24.webp",
-      "look": "p_24"
+      "example": true
     },
     {
       "key": "p_25",
@@ -1016,7 +1001,7 @@
         "pattern 26",
         "The accomplice"
       ],
-      "what": "Someone who helps if you help them: Sir Gideon takes his toll in minnows and writes his receipt with a feather, the very thing the next step needs.",
+      "what": "Someone who helps if you help them: Shoes gets his radio back working and pays twenty stamps, the very thing the next deal needs.",
       "doc": "design-patterns",
       "kind": "clip",
       "demo": "pattern",
@@ -1025,20 +1010,20 @@
         "glyph": "pair",
         "rows": [
           [
-            "a minnow for his toll",
-            "his receipt: a feather"
+            "fix his radio",
+            "twenty stamps"
           ]
         ],
-        "end": "the dreamer's sneeze",
+        "end": "money for the next deal",
         "alt": false
       },
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "adventure": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Chow Hall",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"minnow_bucket\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"toll_paid\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"transform_item\",\n      \"item\": \"minnow_bucket\",\n      \"into\": \"bucket\"\n    },\n    { \"type\": \"add_item\", \"item\": \"heron_feather\" },\n    { \"type\": \"set_flag\", \"flag\": \"toll_paid\", \"value\": \"true\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"fixed_radio\",\n  \"then\": [\n    {\n      \"type\": \"play_animation\",\n      \"object\": \"chow_shoes\",\n      \"frames\": [11, 12, 12, … 6 more],\n      \"fps\": 4\n    },\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n  …",
         "note": false,
-        "from": "The Moon Fell in the Millpond · The Millpond"
+        "from": "Blackmarsh Supermax · Chow Hall"
       },
       "webm": "/menu/clips/p_26.webm",
       "mp4": "/menu/clips/p_26.mp4",
@@ -1205,27 +1190,27 @@
       "doc": "atomic-conditions",
       "sub": "A remembered fact is true.",
       "what": "A remembered fact is true.",
-      "adventure": "as-big-as-it-looks",
-      "showcase": "As Big as It Looks",
-      "room": "The Lane",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Lamp Room",
       "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "flag_is dot_size = big",
-        "verb": "hand",
-        "obj": "Red apple",
-        "yes": "I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. A whole apple, apple-sized.",
-        "no": "I jump. My hand gets nowhere near it: up close, the apple is six of me up the tree. From the front of the lane it looked like a cherry by my thumb."
+        "cond": "flag_is clock_wound",
+        "verb": "look",
+        "obj": "Clockwork",
+        "yes": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+        "no": "The clockwork that turns the lens. Run down, and its crank's gone off the shaft. Something rattled down the weight tube at noon."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"sprite_set\": \"pinch\",\n          \"seconds\": 1.4,\n          \"facing\": \"right\"\n        },\n        { \"type\": \"add_item\", \"item\": \"apple\" },\n  …",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"clock_wound\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Ninety turns, and she ticks. It'll turn the lens the minute the…\",\n      \"voice\": \"audio/voice/amos_310.mp3\"\n    }\n  ]\n}",
         "note": false,
-        "from": "As Big as It Looks · The Lane"
+        "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
-      "webm": "/menu/clips/p_24.webm",
-      "mp4": "/menu/clips/p_24.mp4",
-      "poster": "/menu/clips/p_24.webp",
-      "look": "p_24"
+      "webm": "/menu/clips/p_3.webm",
+      "mp4": "/menu/clips/p_3.mp4",
+      "poster": "/menu/clips/p_3.webp",
+      "look": "p_3"
     },
     {
       "key": "c_flag_not",
@@ -1477,22 +1462,22 @@
       "doc": "atomic-conditions",
       "sub": "A lock has been solved.",
       "what": "A lock has been solved.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "the whole game",
+      "adventure": null,
+      "showcase": "Example",
+      "room": "a short example",
+      "from": "An example (no game uses it yet)",
+      "example": true,
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "widget_solved rising_song",
-        "verb": null,
-        "obj": null,
-        "yes": "I sang the Rising Song right through the first time. The frogs say I was flat on the last one.",
-        "no": null
+        "cond": "widget_solved cellar_lock",
+        "yes": "The cellar door swings open on oiled hinges.",
+        "no": "The dials sit tight."
       },
       "snippet": {
-        "text": "{\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"rising_song\" }, … 1 more],\n  \"text\": \"I sang the Rising Song right through the first time. The frogs…\"\n}",
-        "note": false,
-        "from": "The Moon Fell in the Millpond"
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"cellar_lock\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The cellar door swings open on oiled hinges.\"\n    }\n  ]\n}",
+        "note": true,
+        "from": "An example (no game uses it yet)"
       }
     },
     {
@@ -1944,23 +1929,23 @@
       "doc": "effect-types",
       "sub": "Say one of several lines, picked at random.",
       "what": "Say one of several lines, picked at random.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "Inside the Mill",
+      "adventure": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14",
       "kind": "demo",
       "demo": "fx",
       "data": {
         "type": "random_message",
         "verb": "talk",
-        "obj": "Mister Hob",
+        "obj": "Door Window",
         "item": null,
-        "args": "messages: [3], speaker: \"Mister Hob\"",
-        "line": "Mmf. Hands off... a man's cap is his castle..."
+        "args": "messages: [3], voices: [3], speaker: \"Shoes\"",
+        "line": "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\""
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"then\": [\n    {\n      \"type\": \"random_message\",\n      \"messages\": [\n        \"Mmf. Hands off... a man's cap is his castle...\",\n        \"Honey's gone hard as a hob-nail again... every blessed winter...\",\n        \"Mind the heron... he'll want his fish... he always wants his fi…\"\n      ],\n      \"speaker\": \"Mister Hob\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [\n    { \"type\": \"object_visible\", \"object\": \"shoes_face\" },\n    { \"type\": \"flag_is\", \"flag\": \"time\", \"value\": \"morning\" }\n  ],\n  \"then\": [\n    … 1 before,\n    {\n      \"type\": \"show_dialogue\",\n      \"prompt\": \"\\\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest…\",\n      \"choices\": [\n        … 3 before,\n        { \"label\": \"Any news on the tier?\", \"then\": […] },\n        … 2 more\n      ],\n      \"return\": true,\n  …",
         "note": false,
-        "from": "The Moon Fell in the Millpond · Inside the Mill"
+        "from": "Blackmarsh Supermax · Cell D-14"
       }
     },
     {
@@ -2042,40 +2027,40 @@
       ],
       "title": "add_item",
       "what": "add_item puts a thing in the inventory; selecting it and clicking the world runs use_item with that item's id, and has_item gates what follows.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Warm House",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
       "doc": "items",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"smoke_jar\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"pose_hive_2\",\n          \"seconds\": 1.4,\n          \"sound\": \"audio/buzz.mp3\"\n        },\n        { \"object\": \"pose_hive_3\", \"seconds\": 1.5 },\n        { \"object\": \"pose_hive_4\", \"seconds\": 1.6 }\n      ],\n      \"then\": [\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"sprite_set\": \"reach_low_matches\", \"seconds\": 0.6 },\n        { \"sprite_set\": \"reach_low\", \"seconds\": 0.8, \"effects\": […] }\n      ],\n      \"facing\": \"left\",\n      \"then\": [{ \"type\": \"delay_then\", \"seconds\": 13.6, \"effects\": […] }]\n    },\n    { \"type\": \"set_flag\", \"flag\": \"matches_drying\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n  …",
         "note": false,
-        "from": "Wren and the Frozen Flame · The Warm House"
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
       "demo": "items",
       "data": {
-        "line": "I open the jar under the hive. The smoke curls in, and the buzzing slows to a drowsy hum. I lift out a dripping piece of honeycomb.",
-        "target": "Beehive"
+        "line": "The matchbox on the stove has stopped steaming.",
+        "target": "Stove"
       },
       "icons": [
         {
-          "id": "smoke_jar",
-          "name": "Jar of Smoke",
-          "src": "/adventures/wren-and-the-frozen-flame/items/smoke_jar.png"
+          "id": "wet_matches",
+          "name": "Wet Matches",
+          "src": "/adventures/halfmoon-ledge/items/wet_matches.png"
         },
         {
-          "id": "mortar",
-          "name": "Mortar and Pestle",
-          "src": "/adventures/wren-and-the-frozen-flame/items/mortar.png"
+          "id": "dry_matches",
+          "name": "Dry Matches",
+          "src": "/adventures/halfmoon-ledge/items/dry_matches.png"
         },
         {
-          "id": "fire_pepper",
-          "name": "Fire-Pepper",
-          "src": "/adventures/wren-and-the-frozen-flame/items/fire_pepper.png"
+          "id": "oil_can_full",
+          "name": "Full Oil Can",
+          "src": "/adventures/halfmoon-ledge/items/oil_can_full.png"
         },
         {
-          "id": "honeycomb",
-          "name": "Honeycomb",
-          "src": "/adventures/wren-and-the-frozen-flame/items/honeycomb.png"
+          "id": "kipper",
+          "name": "Kipper",
+          "src": "/adventures/halfmoon-ledge/items/kipper.png"
         }
       ],
       "sub": "Pick it up, use it on something",
@@ -2124,28 +2109,24 @@
       "doc": "effect-types",
       "sub": "Turn one item into another.",
       "what": "Turn one item into another.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
-      "kind": "clip",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "kind": "demo",
       "demo": "fx",
       "data": {
         "type": "transform_item",
         "verb": "use_item",
-        "obj": "Sir Gideon",
-        "item": "Minnow in a Bucket",
-        "args": "item: \"minnow_bucket\", into: \"bucket\"",
-        "line": "Toll received: one fish. Your receipt, madam. The Moon is released from salvage."
+        "obj": "Stove",
+        "item": "Kipper",
+        "args": "item: \"kipper\", into: \"warm_kipper\"",
+        "line": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"minnow_bucket\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"toll_paid\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"transform_item\",\n      \"item\": \"minnow_bucket\",\n      \"into\": \"bucket\"\n    },\n    … 5 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 1 before, { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }],\n      \"lock_input\": true,\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
-        "from": "The Moon Fell in the Millpond · The Millpond"
-      },
-      "webm": "/menu/clips/p_26.webm",
-      "mp4": "/menu/clips/p_26.mp4",
-      "poster": "/menu/clips/p_26.webp",
-      "look": "p_26"
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      }
     },
     {
       "key": "e_equip_item",
@@ -2216,28 +2197,24 @@
       "doc": "effect-types",
       "sub": "Make something disappear.",
       "what": "Make something disappear.",
-      "adventure": "as-big-as-it-looks",
-      "showcase": "As Big as It Looks",
-      "room": "The Lane",
-      "kind": "clip",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Watch Room",
+      "kind": "demo",
       "demo": "fx",
       "data": {
         "type": "hide_object",
         "verb": "hand",
-        "obj": "Red apple",
+        "obj": "Twine",
         "item": null,
-        "args": "object: \"apple\"",
-        "line": "I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. A whole apple, apple-sized."
+        "args": "object: \"twine\"",
+        "line": "Ten feet of tarred twine. A sailor always finds a use."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [… 2 before, { \"type\": \"hide_object\", \"object\": \"apple\" }, … 3 more]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        … 1 before,\n        { \"sprite_set\": \"reach_twine\", \"seconds\": 0.55, \"effects\": […] }\n      ],\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"message\",\n          \"text\": \"Ten feet of tarred twine. A sailor always finds a use.\",\n          \"voice\": \"audio/voice/amos_304.mp3\"\n        }\n      ]\n  …",
         "note": false,
-        "from": "As Big as It Looks · The Lane"
-      },
-      "webm": "/menu/clips/p_24.webm",
-      "mp4": "/menu/clips/p_24.mp4",
-      "poster": "/menu/clips/p_24.webp",
-      "look": "p_24"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
+      }
     },
     {
       "key": "e_move_object",
@@ -2306,23 +2283,23 @@
       "doc": "effect-types",
       "sub": "Play a one-shot animation on a sprite.",
       "what": "Play a one-shot animation on a sprite.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Crash",
       "kind": "demo",
       "demo": "fx",
       "data": {
         "type": "play_animation",
-        "verb": "move",
-        "obj": "Shallows",
+        "verb": "hand",
+        "obj": "Fallen tops",
         "item": null,
-        "args": "object: \"splash_shallows\"",
-        "line": null
+        "args": "object: \"lane_brush\", frames: [4], fps: 10",
+        "line": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"wade_warned\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[541, 631], [490, 570]],\n      \"seconds\": 1.4,\n      \"sprite_set\": \"walk\",\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_animation\", \"object\": \"splash_shallows\" },\n        … 3 more\n      ]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"play_animation\",\n      \"object\": \"lane_brush\",\n      \"frames\": [1, 0, 2, … 1 more],\n      \"fps\": 10\n    },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "The Moon Fell in the Millpond · The Millpond"
+        "from": "Follow the Water · The Crash"
       }
     },
     {
@@ -2337,14 +2314,14 @@
       ],
       "title": "set_view",
       "what": "An exit is a Move that runs set_view; he walks to the door, the room changes, and walk_in walks him in from the edge.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "Oda's Workshop",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Creek",
       "doc": "views",
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [],\n  \"then\": [\n    {\n      \"type\": \"set_view\",\n      \"view\": \"warmhouse\",\n      \"at\": { \"x\": 830, \"y\": 640, \"facing\": \"left\" }\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [],\n  \"then\": [{ \"type\": \"set_view\", \"view\": \"falls\", \"at\": { \"x\": 727, \"y\": 521 } }]\n}",
         "note": false,
-        "from": "Wren and the Frozen Flame · Oda's Workshop"
+        "from": "Follow the Water · The Creek"
       },
       "webm": "/menu/clips/exits.webm",
       "mp4": "/menu/clips/exits.mp4",
@@ -3456,33 +3433,33 @@
       ],
       "title": "Every click gets an answer",
       "what": "fallbacks are the catch-all lines in the hero's own voice, for anything a builder didn't answer: an object, an item, a room or the whole game.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
       "room": "the whole game",
       "doc": "setting--views",
       "snippet": {
-        "text": "\"fallbacks\": {\n  \"look\": [\"Just the {object}. Nothing new there.\"],\n  \"hand\": [\n    \"I poke the {object}. It doesn't help Cinder.\",\n    \"Fiddling with the {object} won't cure anybody.\"\n  ],\n  \"talk\": [\n    \"The {object} has nothing to say. Unlike me.\",\n    \"I talk to the {object}. It's a good listener.\"\n  ],\n  \"move\": [\"The {object} isn't going anywhere, and neither am I.\"],\n  \"use_item\": [\n    \"The {item} and the {object}? I can't see how.\",\n    \"That won't help Cinder.\"\n  ],\n  \"combine\": [\n    \"The {a} and the {b}? That's not in any recipe I know.\",\n  …",
+        "text": "\"fallbacks\": {\n  \"look\": [\n    {\n      \"text\": \"Granite and damp. The Board's finest.\",\n      \"voice\": \"audio/voice/amos_293.mp3\"\n    },\n    {\n      \"text\": \"Nothing there I haven't looked at a thousand times.\",\n      \"voice\": \"audio/voice/amos_294.mp3\"\n    }\n  ],\n  \"hand\": [\n    {\n      \"text\": \"That can stay where it is.\",\n      \"voice\": \"audio/voice/amos_295.mp3\"\n    },\n    {\n  …",
         "note": false,
-        "from": "Wren and the Frozen Flame"
+        "from": "The Light at Halfmoon Ledge"
       },
       "demo": "fallbacks",
       "data": {
         "lines": [
           {
             "verb": "hand",
-            "line": "I poke the milk crock. It doesn't help Cinder."
+            "line": "That can stay where it is."
           },
           {
             "verb": "talk",
-            "line": "The hearth has nothing to say. Unlike me."
+            "line": "I've talked to worse on this rock, but not tonight."
           },
           {
             "verb": "use_item",
-            "line": "The oven mitts and the beehive? I can't see how."
+            "line": "Not tonight. I've a lamp to light."
           },
           {
             "verb": "look",
-            "line": "Just the stall plaques. Nothing new there."
+            "line": "Granite and damp. The Board's finest."
           }
         ]
       }
@@ -3687,15 +3664,15 @@
         "loop"
       ],
       "title": "A room that is alive",
-      "what": "Object sprites loop their own frames: steam off the hot spring, a bee at the hive, all placed in the room's JSON.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Warm House",
+      "what": "Object sprites loop their own frames: an agouti nosing the fallen fruit, a butterfly on the flowers, each placed in the room's JSON.",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Chicle Grove",
       "doc": "object-sprites",
       "snippet": {
-        "text": "\"sprite\": {\n  \"file\": \"sprites/idle/spring_steam.png\",\n  \"frame_width\": 136,\n  \"frame_height\": 52,\n  \"columns\": 12,\n  \"rows\": 1,\n  \"frame_rate\": 6,\n  \"scale\": 2,\n  \"pass_through\": true\n}",
+        "text": "\"sprite\": {\n  \"file\": \"sprites/agouti.png\",\n  \"frame_width\": 23,\n  \"frame_height\": 12,\n  \"columns\": 2,\n  \"rows\": 1,\n  \"frame_rate\": 4,\n  \"scale\": 2,\n  \"pass_through\": false,\n  \"hit_min\": 26,\n  \"flip\": true,\n  \"sequence\": [0, 0, 0, … 27 more]\n}",
         "note": false,
-        "from": "Wren and the Frozen Flame · The Warm House"
+        "from": "Follow the Water · The Chicle Grove"
       },
       "webm": "/menu/clips/idle.webm",
       "mp4": "/menu/clips/idle.mp4",
@@ -3958,14 +3935,14 @@
       ],
       "title": "Save and restore",
       "what": "setting.saves (on by default): five slots and an autosave on every room change, Restore on a death card, Continue on the adventure's card.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
-      "room": "The Den",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
       "doc": "saved-games-settingsaves",
       "snippet": {
         "text": "\"setting\": {\n  \"saves\": true\n}\n\nOn by default: every adventure saves,\nwith nothing to write. false turns it off.",
         "note": true,
-        "from": "Wren and the Frozen Flame"
+        "from": "The Light at Halfmoon Ledge"
       },
       "poster": "/menu/clips/saves.webp"
     },
@@ -3979,14 +3956,14 @@
       ],
       "title": "Play together",
       "what": "Up to four players share one game: the host's engine decides, every screen follows, and each player's cursor shows its verb and what a click would do.",
-      "adventure": "wren-and-the-frozen-flame",
-      "showcase": "Wren and the Frozen Flame",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
       "room": "the whole game",
       "doc": null,
       "snippet": {
         "text": "Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.",
         "note": true,
-        "from": "Wren and the Frozen Flame"
+        "from": "The Light at Halfmoon Ledge"
       },
       "demo": "coop",
       "poster": "/menu/clips/exits.webp"
