@@ -7553,6 +7553,56 @@
           "slack": 0.05,
           "via": [
             {
+              "at": [400, 668],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [720, 676],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [858, 612],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [700, 562],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [400, 562],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "hose_bridge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
               "at": [212, 606],
               "when": [
                 {
@@ -8048,11 +8098,23 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "via": [
+            {
+              "at": [95, 500],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
           "rest_floor": {
-            "y": 620,
+            "y": 548,
             "when": [
               {
                 "type": "flag_is",
@@ -21009,7 +21071,7 @@
                                               "type": "play_animation",
                                               "object": "sully_charge",
                                               "frames": [
-                                                3,
+                                                8,
                                                 3,
                                                 5,
                                                 5,
@@ -21151,7 +21213,7 @@
                                           "type": "play_animation",
                                           "object": "sully_charge",
                                           "frames": [
-                                            3,
+                                            8,
                                             3,
                                             5,
                                             5,
@@ -21583,7 +21645,7 @@
                                     0,
                                     0,
                                     0,
-                                    0,
+                                    8,
                                     4,
                                     4,
                                     4,
@@ -21614,7 +21676,7 @@
                                     4,
                                     4,
                                     3,
-                                    3
+                                    8
                                   ],
                                   "fps": 4
                                 }
@@ -21629,8 +21691,8 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [559, 643],
-                                [533, 643]
+                                [562, 608],
+                                [536, 608]
                               ],
                               "seconds": 0.3,
                               "sprite_set": "knocked",
@@ -21666,7 +21728,7 @@
                             0,
                             0,
                             0,
-                            0,
+                            8,
                             4,
                             4,
                             4,
@@ -21697,7 +21759,7 @@
                             4,
                             4,
                             3,
-                            3
+                            8
                           ],
                           "fps": 4
                         }
@@ -21874,7 +21936,7 @@
                                     0,
                                     0,
                                     0,
-                                    0,
+                                    8,
                                     4,
                                     4,
                                     4,
@@ -21905,7 +21967,7 @@
                                     4,
                                     4,
                                     3,
-                                    3
+                                    8
                                   ],
                                   "fps": 4
                                 }
@@ -21920,8 +21982,8 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [559, 643],
-                                [533, 643]
+                                [562, 608],
+                                [536, 608]
                               ],
                               "seconds": 0.3,
                               "sprite_set": "knocked",
@@ -21957,7 +22019,7 @@
                             0,
                             0,
                             0,
-                            0,
+                            8,
                             4,
                             4,
                             4,
@@ -21988,7 +22050,7 @@
                             4,
                             4,
                             3,
-                            3
+                            8
                           ],
                           "fps": 4
                         }
@@ -22119,8 +22181,8 @@
         }
       ],
       "walk_to": {
-        "x": 559,
-        "y": 643,
+        "x": 562,
+        "y": 608,
         "facing": "right"
       },
       "sprite": {
@@ -22251,7 +22313,7 @@
                                 0,
                                 0,
                                 0,
-                                0,
+                                8,
                                 3,
                                 3,
                                 3,
@@ -22270,7 +22332,7 @@
                                 4,
                                 4,
                                 3,
-                                3
+                                8
                               ],
                               "fps": 4
                             }
@@ -22294,7 +22356,7 @@
                         0,
                         0,
                         0,
-                        0,
+                        8,
                         3,
                         3,
                         3,
@@ -22313,7 +22375,7 @@
                         4,
                         4,
                         3,
-                        3
+                        8
                       ],
                       "fps": 4
                     }
@@ -23178,7 +23240,7 @@
         "file": "sprites/sully_stern.png",
         "frame_width": 105,
         "frame_height": 92,
-        "columns": 8,
+        "columns": 9,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
@@ -33042,6 +33104,11 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "hose_bridge",
+              "value": "false"
+            },
+            {
               "type": "traverse",
               "path": [
                 [408, 640],
@@ -33108,6 +33175,11 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "hose_bridge",
+              "value": "false"
+            },
             {
               "type": "traverse",
               "path": [
@@ -33214,6 +33286,11 @@
           "when": [],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "hose_bridge",
+              "value": "true"
+            },
+            {
               "type": "conditional_effect",
               "when": [
                 {
@@ -33251,6 +33328,11 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "hose_bridge",
+              "value": "true"
+            },
             {
               "type": "conditional_effect",
               "when": [
@@ -33298,7 +33380,7 @@
       "name": "The loose page",
       "description": "The loose page.",
       "position": {
-        "x": 599,
+        "x": 601,
         "y": 328
       },
       "size": {
@@ -34425,7 +34507,7 @@
               "else": [
                 {
                   "type": "play_pose",
-                  "facing": "right",
+                  "facing": "left",
                   "steps": [
                     {
                       "sprite_set": "grab_float",
@@ -35393,9 +35475,9 @@
         }
       ],
       "walk_to": {
-        "x": 550,
+        "x": 646,
         "y": 545,
-        "facing": "right"
+        "facing": "left"
       },
       "walk_to_variants": [
         {
@@ -51836,7 +51918,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ]
       },
       "swim": {
@@ -51927,7 +52009,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ]
       },
       "rope": {
@@ -52288,7 +52370,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ]
       },
       "grab_high": {
@@ -52344,7 +52426,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ],
         "shadow": {
           "width": 132,
@@ -52407,7 +52489,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ]
       },
       "saw_float": {
@@ -52442,7 +52524,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [130, 66]
+          [62, 64]
         ],
         "shadow": {
           "width": 132,
@@ -53822,7 +53904,7 @@
                                   "type": "play_animation",
                                   "object": "sully_charge",
                                   "frames": [
-                                    3,
+                                    8,
                                     3,
                                     5,
                                     5,
@@ -53964,7 +54046,7 @@
                               "type": "play_animation",
                               "object": "sully_charge",
                               "frames": [
-                                3,
+                                8,
                                 3,
                                 5,
                                 5,

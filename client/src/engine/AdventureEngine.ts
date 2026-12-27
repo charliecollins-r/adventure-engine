@@ -691,15 +691,25 @@ export class AdventureEngine {
     const d = this._deathStaged;
     return !!d && d.epoch === this.epoch && d.view === this._currentViewId && !this._gameOver;
   }
-  private _deathStaged: { epoch: number; view: string } | null = null;
+  private _deathStaged: { epoch: number; view: string; action: number } | null = null;
+  /** The player action (asAction's chain number) the running timer was scheduled under, inherited by the timers it
+   *  schedules in turn; -1 outside any timer. A timed line from an earlier action is not said over a death staged by
+   *  a later one (Blackmarsh's polish round 9: Dunleavy's "Twenty minutes. I smoke slow.", 1.6 s after the yard's
+   *  door, came up over the Lights, Camera, Lockdown death when the mirror was flashed at once). */
+  private timerAction = -1;
+  private currentAction(): number { return this.timerAction >= 0 ? this.timerAction : this.playerChain; }
+  /** A timed line that belongs to an earlier action than the death being staged now: dropped to the journal. */
+  private overDeath(action: number): boolean {
+    return this.isDeathStaged() && this._deathStaged!.action !== action;
+  }
   /** Mark a death staged by this pose or walk if its `then` ends the game; returns the mark to clear when `then` has
    *  run without ending it (a conditional card that didn't come), or null. A load, an undo or another room drops it. */
-  private stageDeath(then: Effect[] | undefined): { epoch: number; view: string } | null {
+  private stageDeath(then: Effect[] | undefined): { epoch: number; view: string; action: number } | null {
     if (!then?.length || !JSON.stringify(then).includes('"game_over"')) return null;
-    this._deathStaged = { epoch: this.epoch, view: this._currentViewId };
+    this._deathStaged = { epoch: this.epoch, view: this._currentViewId, action: this.currentAction() };
     return this._deathStaged;
   }
-  private unstageDeath(mark: { epoch: number; view: string } | null): void {
+  private unstageDeath(mark: { epoch: number; view: string; action: number } | null): void {
     if (mark && this._deathStaged === mark && !this._gameOver) this._deathStaged = null;
   }
   /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
@@ -1348,7 +1358,8 @@ export class AdventureEngine {
     const epoch = this.epoch;
     const stale = this.timedStale;
     const chain = this.talkChain;
-    const q: (typeof this.lineQueue)[number] = { effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) };
+    const act = this.currentAction();
+    const q: (typeof this.lineQueue)[number] = { effect: e, chain, stale: () => epoch !== this.epoch || !!this._gameOver || stale() || this.hushedChains.has(chain) || this.overDeath(act) };
     if (g) { q.g = g; holder.q = q; }
     this.lineQueue.push(q);
     while (this.lineQueue.length > MAX_QUEUED_LINES) this.lineQueue.shift()!.g?.skip();
@@ -2223,7 +2234,13 @@ export class AdventureEngine {
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     this.pendingWork++;
-    const g = this.gate('later', () => { this.pendingWork--; fn(); });
+    const act = this.currentAction();
+    const g = this.gate('later', () => {
+      this.pendingWork--;
+      const was = this.timerAction;
+      this.timerAction = act;
+      try { fn(); } finally { this.timerAction = was; }
+    });
     return setTimeout(() => g.trigger(), ms);
   }
 
@@ -3417,6 +3434,8 @@ export class AdventureEngine {
     if (!e.text) return;
     // cut off by a new action (cutTalk): the words go to the journal unsaid; a line that ends the game is said
     if (!ending && this.isHushed()) { this.logLine(e.text, e.journal); return; }
+    // a timer's line from an earlier action than a death being staged: not said over the death (overDeath)
+    if (!ending && this.timedDepth > 0 && this.overDeath(this.currentAction())) { this.logLine(e.text, e.journal); return; }
     if (e.voice) this.beatSaid = { voice: e.voice, text: e.text };
     else this.beatUnvoiced.push(e.text);
     // A line a timer fired waits for the line being said (and any already waiting), unless it must interrupt

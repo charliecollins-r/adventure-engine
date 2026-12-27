@@ -341,15 +341,17 @@ TOUR = [
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     # polish round 8, on a phone (844x390, shared player code): the Morse widget draws the card at a crisp quarter with
     # "Tap to read", and the HUD (items tab, menu, hint, room name, verb) is hidden while it is open (no overlaps); the
-    # items column folds to its tab on a short stage, so Teo's radio line and her words are never under it
+    # items column folds to its tab on a short stage, so Teo's radio line and her words are never under it; polish
+    # round 9: a line with a portrait is tested where the row draws it (on the portrait's foot), so on a phone Teo's
+    # radio line goes to the foot over her boots, not over the helmet it is about (clear_of hero)
     dict(name='phone-stern-morse-widget', at=('after', 'funnel_to_stern', 'move'), viewport='844x390',
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='phone-bow-basket-down', at=('after', 'descent_to_bow', 'move'), viewport='844x390',
-         steps=[I('basket_line', 'hand')], wait=4000, expect={'clear_of': {'items': 0}}),
+         steps=[I('basket_line', 'hand')], wait=4000, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
     dict(name='phone-promenade-boots-down', at=('after', 'bow_to_promenade', 'move'), viewport='844x390', clicks=True,
-         steps=[I('ida', 'hand')], wait=1500, expect={'clear_of': {'items': 0}}),
+         steps=[I('ida', 'hand')], wait=1500, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
     dict(name='phone-cabin14-photo', at=('after', 'to_cabin14', 'move'), viewport='844x390',
-         steps=[I('anton_photo', 'look')], wait=1500, expect={'clear_of': {'items': 0}}),
+         steps=[I('anton_photo', 'look')], wait=1500, expect={'clear_of': {'items': 0, 'hero': 0.1}}),
     dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000,
          expect={'visible': ['sully_point', 'lashings_slack']}),
     # round 20: after the lift every line shows on screen: Sully re-points on Talk (Ida lifts her glove at him) and
@@ -382,7 +384,8 @@ TOUR = [
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
-         film={'every': 0.25, 'max': 10}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+         # polish round 9: the film ends at 9 s so the shot lands inside the line even on a loaded machine
+         film={'every': 0.25, 'max': 9}, wait=500, expect={'line': 'jabs a finger at the charge'}),
     dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
@@ -449,7 +452,7 @@ TOUR = [
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
     # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=1300, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float'], 'hero_near': [550, 545, 30]}),
+         wait=1300, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float'], 'hero_near': [650, 545, 30]}),
     # polish round 2 (the shot showed the reach by the wheel: `capture: on_expect` runs the steps without the clicks,
     # so she reached from where she arrived, not from the log): clicked, so she swims to the log first, then shot
     # 1.3 s after she arrives, the page in her glove; hero_near holds her at the log's spot

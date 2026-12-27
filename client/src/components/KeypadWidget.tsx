@@ -119,7 +119,9 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
     const nominal = Math.max(160, side ? Math.min(win.w * 0.38, (win.h - 280) / asp, natural.w * 2 / dpr) : Math.min(win.w * 0.7, 360));
     const step = crispStep(natural.w, natural.h, nominal * fit * dpr, nominal * asp * fit * dpr, 1.08);
     const imgW = (natural.w * step) / (dpr * fit);   // its css width under the panel's fit scale: exactly step x the file on screen
-    const boxW = fit >= 0.999 ? imgW : nominal;
+    // never smaller than the picture: the step's 8% slack let it spill out of a nominal box, over the Clear row below
+    // (the Marguerite's Morse card on a phone, polish round 9)
+    const boxW = fit >= 0.999 ? imgW : Math.max(nominal, imgW);
     const big = crispStep(natural.w, natural.h, (win.w - 24) * dpr, (win.h - 24) * dpr);
     return { step, imgW, imgH: imgW * asp, boxW, boxH: boxW * asp, big, bigW: (natural.w * big) / dpr, bigH: (natural.h * big) / dpr };
   })();
@@ -180,9 +182,12 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
         style={{ display: 'block', flex: 'none', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.4)',
           width: crisp ? crisp.imgW : '100%', height: crisp ? crisp.imgH : 'auto', visibility: crisp ? 'visible' : 'hidden',
           imageRendering: crisp && crisp.step >= 1 ? 'pixelated' : 'auto', cursor: crisp && crisp.step < 1 && crisp.big > crisp.step ? 'zoom-in' : 'default' }} />
-      {/* drawn under 1x (a laptop, a phone): a tap shows it bigger; the badge in the card's blank top right corner */}
+      {/* drawn under 1x (a laptop, a phone): a tap shows it bigger; the badge beside the card, never on it (on the
+          Marguerite's Morse card a corner badge covered two rows of letters, polish round 9): to its left when it sits
+          beside the keys, to its right above them */}
       {crisp && crisp.step < 1 && crisp.big > crisp.step && (
-        <span data-keypad-reference-zoom aria-hidden style={{ position: 'absolute', right: 4, top: 4, pointerEvents: 'none', font: '600 11px/1 system-ui, sans-serif',
+        <span data-keypad-reference-zoom aria-hidden style={{ position: 'absolute', top: 4, whiteSpace: 'nowrap',
+          ...(side ? { right: 'calc(100% + 6px)' } : { left: 'calc(100% + 6px)' }), pointerEvents: 'none', font: '600 11px/1 system-ui, sans-serif',
           color: '#1a1208', background: 'rgba(240, 220, 160, 0.92)', borderRadius: 3, padding: '3px 5px' }}>Tap to read</span>
       )}
     </div>

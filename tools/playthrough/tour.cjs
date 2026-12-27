@@ -22,7 +22,9 @@
 //   (an expect may also say "in_front": [["cat_eating", "chair"]]: where the two sprites overlap, the first is on top)
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float",
-//   "hero_near": [x, y, within] (where she stands, 960x720; within defaults to 24) }
+//   "hero_near": [x, y, within] (where she stands, 960x720; within defaults to 24), "hero_sheet": "tumble_over" (a
+//   substring of the sheet her figure is drawn from), "foreground_over_hero": false (no view.foreground mask drawn over
+//   her box) }
 //   (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
@@ -50,7 +52,8 @@
 //   other before any stop, settle 0 excepted),
 //   expect "clear_of": {"hero" | object id: share} (the line's words and portrait cover at most that share of the
 //   figure's box; the key "items" turns it round: the items column covers at most that share of the line, the
-//   portrait and an open conversation panel, and passes when the column isn't drawn), "viewport": "844x390" (the stop shot in a window that size: a phone),
+//   portrait and an open conversation panel, and passes when the column isn't drawn; "chip" the same for the status
+//   chip, passing while it is faded out under them), "viewport": "844x390" (the stop shot in a window that size: a phone),
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
@@ -429,6 +432,28 @@ async function main(argv) {
         const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
         if (set !== x.sprite_set) miss.push(`the hero is drawn in "${set}", expected "${x.sprite_set}"`);
       }
+      // hero_sheet: a substring of the sheet the hero is drawn from at the shot ([data-character]'s picture): a carry
+      // drawn with a pose set (the falls' `tumble_over`), which the placement's sprite_set doesn't name
+      const heroEl = document.querySelector('[data-character]');
+      if (x.hero_sheet) {
+        const sheets = heroEl ? [heroEl, ...heroEl.querySelectorAll('*')].map((n) => (n.getAttribute('src') || '') + n.style.backgroundImage).join(' ') : '';
+        if (!sheets.includes(x.hero_sheet)) miss.push(`the hero is not drawn from "${x.hero_sheet}"`);
+      }
+      // foreground_over_hero: false: no view.foreground mask drawn now whose polygon's box meets the hero's box (the
+      // falls' fern cut Nell in two as she went over the lip, Dec 27 2026)
+      if (x.foreground_over_hero === false) {
+        const masks = e.getForeground();
+        const hr = heroEl && heroEl.getBoundingClientRect();
+        for (const img of document.querySelectorAll('[data-foreground]')) {
+          const m = masks[Number(img.getAttribute('data-foreground'))];
+          if (!m || !hr) continue;
+          const r = img.getBoundingClientRect();
+          const xs = m.polygon.map(([px]) => r.left + (px / 960) * r.width), ys = m.polygon.map(([, py]) => r.top + (py / 720) * r.height);
+          if (Math.min(hr.right, Math.max(...xs)) > Math.max(hr.left, Math.min(...xs)) && Math.min(hr.bottom, Math.max(...ys)) > Math.max(hr.top, Math.min(...ys))) {
+            miss.push(`foreground mask ${img.getAttribute('data-foreground')} is drawn over the hero`);
+          }
+        }
+      }
       // hero_near: [x, y, within]: where she stands at the shot (960x720), so a reach can't play a room away from
       // what it reaches for (the Marguerite's log page, polish round 2)
       if (Array.isArray(x.hero_near)) {
@@ -465,8 +490,11 @@ async function main(argv) {
         const got = await page.evaluate(([w]) => {
           // "items": the items column must keep off the words, the portrait and an open conversation panel (Follow the
           // Water's polish round 9: on a phone 'Items ›' and the Lighter lay over Don Tito's questions)
-          if (w === 'items') {
-            const tray = document.querySelector('[data-items-tray]');
+          if (w === 'items' || w === 'chip') {
+            // "chip": the status chip, which fades out under them (Blackmarsh's polish round 9: on a phone it drew
+            // over the top-left corner of Ruiz's dialogue panel); faded, it covers nothing
+            const tray = document.querySelector(w === 'chip' ? '[data-status-line]' : '[data-items-tray]');
+            if (tray && w === 'chip' && Number(getComputedStyle(tray).opacity) < 0.05) return 0;
             const t = tray && tray.getBoundingClientRect();
             if (!t || t.width < 1) return 0;
             let worst = 0;
@@ -489,6 +517,7 @@ async function main(argv) {
           return hid / Math.max(1, f.width * f.height);
         }, [who]);
         if (got === null) miss.push(`expect: clear_of: ${who} is not drawn`);
+        else if (got > most && who === 'chip') miss.push(`expect: clear_of: the status chip covers ${(got * 100).toFixed(0)}% of the line or the conversation panel (at most ${(most * 100).toFixed(0)}%)`);
         else if (got > most && who === 'items') miss.push(`expect: clear_of: the items column covers ${(got * 100).toFixed(0)}% of the line or the conversation panel (at most ${(most * 100).toFixed(0)}%)`);
         else if (got > most) miss.push(`expect: clear_of: the line covers ${(got * 100).toFixed(0)}% of ${who} (at most ${(most * 100).toFixed(0)}%)`);
       }

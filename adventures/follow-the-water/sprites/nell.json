@@ -63,6 +63,10 @@
       "frame_width": 106,
       "frame_height": 84
     },
+    "chop_low_recover": {
+      "frame_width": 106,
+      "frame_height": 84
+    },
     "wave": {
       "frame_width": 51,
       "frame_height": 92

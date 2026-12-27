@@ -93,10 +93,11 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
   // Subtitles are 540 x scale x 2.2%; never smaller than a comfortable 15px.
   const font = Math.max(15, Math.round(540 * scale * 0.022));
   const width = Math.round(960 * scale * 0.55);
+  const beside = avoid ? roomBeside(avoid, scale, typeof window === 'undefined' ? 960 * scale : window.innerWidth) : null;
 
   return (
     <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
-      <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: '96vw' }}>
+      <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: beside === null ? '96vw' : `min(96vw, ${beside}px)` }}>
       {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} maxHeight={Math.round(540 * scale * 0.42)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; } @keyframes ae-dialogue-more { 0%,100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, 3px) } } @media (prefers-reduced-motion: reduce) { [data-dialogue-more-cue] { animation: none !important } }'}</style>
       {/* never taller than the screen (the backdrop's 6vh padding each side): on a phone held sideways (844x390) nine
@@ -176,6 +177,22 @@ export function sideOf(at: { x: number; y: number }): 'left' | 'right' | 'centre
 export function portraitSide(side: 'left' | 'right' | undefined, avoid?: { x: number; y: number } | null): 'left' | 'right' {
   const away = avoid ? sideOf(avoid) : 'centre';
   return away === 'centre' ? side ?? 'left' : away;
+}
+
+/** How wide (CSS px) the box and its portrait may be when it moves aside from the hero (sideOf: left or right), so it
+ *  stops short of his figure instead of running over his head and back (Blackmarsh's polish round 9: Gus at Ruiz's
+ *  table, x 0.76, talked headless under a box and portrait that reached 0.8 of the picture). The picture is `960 *
+ *  scale` wide, centred in a viewport `vw` wide; his figure is kept HERO_HALF of the picture each side of his feet,
+ *  and the backdrop's 3vw padding is counted. Never under ROOM_MIN of the picture (the words stay readable); null when
+ *  the box is centred (he stands mid-picture: it goes up or down instead). */
+export const HERO_HALF = 0.07;
+export const ROOM_MIN = 0.45;
+export function roomBeside(at: { x: number; y: number }, scale: number, vw: number): number | null {
+  const side = sideOf(at);
+  if (side === 'centre') return null;
+  const picW = 960 * scale, off = (vw - picW) / 2, hero = off + at.x * picW;
+  const room = side === 'left' ? hero - HERO_HALF * picW - 0.03 * vw : vw - hero - HERO_HALF * picW - 0.03 * vw;
+  return Math.round(Math.max(ROOM_MIN * picW, room));
 }
 
 function clearOf(at?: { x: number; y: number } | null): CSSProperties {

@@ -62,6 +62,20 @@ export function slackPoints(points: Pt[], slack: number | undefined, minRun: num
   return out;
 }
 
+/** A resting line's rise from the floor up to the figure (`from`, the floor corner, to `to`, the first trail point or
+ *  the clip) at least `minRun` screen px tall and steeper than it is wide hangs slack: the corner moves `2 * slack`
+ *  times the rise's height toward the side the line comes from (`toward`: -1 left, 1 right) and the rise leans into
+ *  it, so a long drop under a swimmer bends down into the floor run like slack hose, not a ruled rod (the
+ *  Marguerite's polish round 9: the teacup crab's three hundred pixels of straight line down past her suit). Returns
+ *  that shift (signed, screen px), or 0 when there is no slack or the rise is short or shallow. Decide it with the
+ *  figure at rest, so a bob keeps its points. */
+export function riseShift(from: Pt, to: Pt, slack: number | undefined, toward: -1 | 1, minRun: number): number {
+  if (!slack) return 0;
+  const dx = to[0] - from[0], dy = from[1] - to[1];
+  if (dy < minRun || Math.abs(dx) > dy) return 0;
+  return toward * 2 * slack * dy;
+}
+
 /** Where a resting line meets the floor (screen px): under the clip `x`, or `restBehind` (960x720 units, times `scaleX`)
  *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. On a
  *  front or back frame (`behind` 0), `restSide` units to the side the line comes from (`toward` -1 left, 1 right), so

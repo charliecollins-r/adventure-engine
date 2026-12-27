@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
+import { bendNeeded, bendPoint, directIndex, liftPoint, restClamp, restPastTarget, restX, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -61,20 +61,36 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   // a resting line whose fixed point (`from` or a `via`) is right beside her goes to her in one short sag from it,
   // never down to the floor and back up beside itself (engine/tetherPath.ts directIndex)
   const direct = tether.rest ? directIndex([[x1, y1], ...via], [x2, y2], scaleX, scaleY, Math.max(feetY, y2, floorY)) : -1;
+  // the rest's corner and its lift point; a long steep rise up to her leans into the floor run (its corner moved toward
+  // the line's source by `shift`, a point partway up straight above it: engine/tetherPath.ts riseShift)
+  const restParts = (y: number, shift: number) => {
+    const tr = trailAt(y);
+    // with a trail the line comes down under its farthest point; without, behind or beside the clip
+    const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward);
+    const corner: [number, number] = [restPastTarget(restClamp(rx, lastFixed, x2), lastFixed, (tr[0] ?? [x2])[0]) + shift,
+      Math.max(feetY, y, floorY)];
+    const top = tr[0] ?? [x2, y];
+    // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
+    const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, top, 25 * scaleX);
+    // an L (along the floor, then up) leaves the corner along the rise, never sagging under the floor line first
+    const lift = turn.length === 1 ? liftPoint(corner, shift ? [corner[0], top[1]] : top, 22 * scaleX) : null;
+    const lean: [number, number] | null = shift && lift ? [corner[0], top[1] + 0.4 * (lift[1] - top[1])] : null;
+    return { turn, lift, lean };
+  };
+  // decided at rest, so the bob's two paths keep the same points
+  const shift = tether.rest && !fromBehind && direct < 0 ? (() => {
+    const r = restParts(y2, 0);
+    return r.lift ? riseShift(r.lift, tr0[0] ?? [x2, y2], tether.slack, toward, 160 * scaleY) : 0;
+  })() : 0;
   const d = (y: number) => {
     if (direct >= 0) return tetherPath([x1, y1], sag, via.slice(0, direct), [x2, y]);
     const pts: [number, number][] = [...via];
     const tr = trailAt(y);
     if (tether.rest && !fromBehind) {
-      // with a trail the line comes down under its farthest point; without, behind or beside the clip
-      const rx = tr.length ? tr[0][0] : restX(x2, behind, tether.rest_behind, scaleX, tether.rest_side, toward);
-      const corner: [number, number] = [restPastTarget(restClamp(rx, lastFixed, x2), lastFixed, (tr[0] ?? [x2])[0]),
-        Math.max(feetY, y, floorY)];
-      // a line that turns back on itself on the floor rounds the turn (a U, never a V: at least 25 units across)
-      const turn = roundTurn(via.length ? via[via.length - 1] : [x1, y1], corner, tr[0] ?? [x2, y], 25 * scaleX);
-      pts.push(...turn);
-      // an L (along the floor, then up) leaves the corner along the rise, never sagging under the floor line first
-      if (turn.length === 1) pts.push(liftPoint(corner, tr[0] ?? [x2, y], 22 * scaleX));
+      const r = restParts(y, shift);
+      pts.push(...r.turn);
+      if (r.lift) pts.push(r.lift);
+      if (r.lean) pts.push(r.lean);
     } else if (bend && lastPt) {
       pts.push(bendPoint(lastPt, tr0[0], 40 * scaleX));
     }

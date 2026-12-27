@@ -8,6 +8,46 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
+
+The owner, on the warned death at the falls: "slipping off the moss at the end of the animation the plant is on top of the main character. otherwise looks good." The lip's fern and red flowers are `FALLS_FRONT`, the falls' `view.foreground` (polish round 9 put them there so the drop went behind them into the white water, not over them). With no baseline a foreground mask is drawn over everything, so on the last two frames of the `tumble_over` carry the fern cut her body in two: an arm out to the left of it and her hair under it.
+
+- `FALLS_FRONT`'s three masks now carry `when: [flag_not falls_going_over]`, and `DEATH(going=…)` sets that flag as the carry starts (`build_adventure.py`), so she stays whole in front of the plants as she goes over; nothing else reads the flag, the death card follows and Undo puts it back.
+- The carry fades her out over its last 0.4 s (`then_go`'s fade), so she goes into the spray rather than vanishing on the fern. The slip, the crouch, the path and the timing are unchanged. The falls has no other death or pose near the lip.
+- `tour.cjs` has two new expect keys, `hero_sheet` (a substring of the sheet her figure is drawn from) and `foreground_over_hero: false` (no foreground mask drawn over her box), and the tour has a stop for the moment, `pose-falls-over-the-lip` (`capture: "on_expect"`): on the old build it never holds, on the new one it passes on the first tumble frame.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check, `play.cjs --mouse` to a win, the falls tour stops, check-docs, the tool tests, the build clips. Not run: the soft-lock proof (no puzzle change; the flag is read only by a picture).
+
+---
+
+## Dec 27 2026: Follow the Water's lane chop: the machete is one rigid piece
+
+The owner, on the crash room's chop at the fallen tops: "the machete still looks like it has a hinge almost at the handle". The cause: `draw_machete()` (build_sprites.py) took off chop_down's painted blade only to the right of her fist, so chop_down's own grip end (a brown pommel poking out under and behind the fist at its old angle, about -18 degrees) stayed on the body, and the new blade was drawn from the fist's rightmost skin column at its new angle (66 degrees on the strike, 8 on the smear). On the strike the grip pointed back up-left level while the blade dropped steeply out of the fist's top-front corner: a bend at the hand, like a hinge.
+
+Now the whole tool is one rigid piece on one axis through the middle of her fist (`fist_centre()`): `bare_grip()` takes chop_down's whole machete off the body first (every column past the fist, then the grip's browns under and behind the fist and the ink that ringed them, the fist's own dark-red outline kept), and `draw_machete()` draws a pommel knob, a two-pixel grip lit along its top and the blade on from the grip's end along that one axis, the blade's spine running on from the grip's top line, the fist drawn over the grip, one ink ring round the lot; the tip stays where it was (`length` + 3 from the fist's middle, so `LANE_TIP` holds). The swing also ends on its own drawn frame, `nell_chop_low_recover_r` (the smear's body, the blade lifted out at 24 degrees; `CHOP_RECOVER` in build_adventure.py, a mouth point in build_pose_talk.py), instead of chop_down's painted blade, whose shape and grip differ from the drawn one: the lane's frames are the wind-up, then 8, 66 and 24 degrees, every one the same tool. Checked on a 400% contact sheet of every frame and filmed in the game (the tour's `crash-lane-chop`). No paid generation.
+
+---
+
+## Dec 27 2026: the menu's Credits no longer call the engine open source
+
+The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.
+
+---
+
+## Dec 27 2026: The Marguerite's polish round 9 fixes
+
+The Polish Lead's round 9 on the Marguerite found the hose and the boxes still wrong in places, and two shared layout faults on a phone. Every fix is in code (no paid generation, $0), filmed through real clicks:
+
+- **Shared: a top line's words sit level with its portrait's top** (`AdventurePlayer.tsx`, the `data-line-portrait` row: `alignItems` `flex-start` for a top line, `flex-end` at the foot). The row always aligned to the face's foot, so a top line was drawn a portrait's height lower than `subtitleBand.portraitBandBoxes()` placed it: on a phone Teo's radio line hung over Ida's helmet at the bow, and on the launch his first line covered the Corbetts' launch on the horizon, though the edge test had seen both clear. The words now hug the picture's edge at either end, as the test assumes.
+- **Shared: a crisp keypad reference never spills out of its box** (`KeypadWidget.tsx`): its box takes the picture's own size when the crisp step's 8% slack makes it bigger (the Morse card touched the Clear button on a phone), and the "Tap to read" badge sits beside the card, never on it (it covered the J and S rows). Painted games (Tilly) don't take this path.
+- **Shared: a long steep rise from a resting hose leans** (`engine/tetherPath.ts` `riseShift()`, used by `TetherLine.tsx`): where the line rises 160 or more from its floor corner to a point steeper than wide, the corner moves toward the source by twice the slack times the rise and a lean point is added, so it reads as a slack L instead of a ruled rod (the teacup crab's hose).
+- **The bridge**: the log is reached from its right, facing left, clear of the telegraph (`LOG_SPOTS`, the page held from the mirrored hand); the hose's floor at the bridge is 548 (on the boards, off the fallen lantern) and comes in low through the door afloat (`HOSE_IN_VIA`); back in the wireless room from the bridge (`hose_bridge`, set by the bridge door, cleared down the shaft) it runs from the hatch along the front of the floor to the bridge door and back under the bench to the wall.
+- **Afloat at rest the hose leaves under her hip** (`PRONE_TRAIL`'s far point inside her silhouette), never over her stocking feet (the music salon).
+- **The charge warning**: her glove goes out toward the charge and stops in open water short of Sully's helmet (`WIRE_REACH`, `WIRE_SPOT`), not on his shoulder; Sully rises through a half-rise frame and drops back through it (`sully_stern` frame 8, `build_reactions.py`: his standing frame's coat lowered 11 rows and his legs squeezed, whole pixels; in `knock`, `shove` and `lift`).
+- **The seahorse dip** (`build_dip.py`): the sleeve runs on in the suit's tan to a brass cuff just short of the hand; it read as a bare pink forearm.
+- **Phone tour stops** at the bow, the promenade and cabin 14 expect `clear_of` `hero` 0.1 as well as the items column.
+
+Checks: `make.py check --strict`, the validator `--showcase --strict`, pixel art, route-check (the Marguerite, Follow the Water, Blackmarsh, Tilly), check-docs, the build clips, tsc, vitest, the tool tests, and `play.cjs --mouse` to a win for the four. Not run: the soft-lock proof (its four segments were already stale).
 ## Dec 27 2026: the README's promise up front, the founder's note after How it was made, the proof's scope
 
 From the owner's second round of outside notes: "Free, forever" now leads with one bold sentence ("Playing, creating, publishing and sharing adventures will always be free. We will never sell gameplay advantages or put adventures behind a paywall."), a line that free to build with and publish isn't open source (pointing to the License), and that anything ever sold will be cosmetic only. "Why I'm building this" moved to directly after "How it was made". The soft-lock search is described within its scope: it walks every state reachable under the engine's own rules and checks each can still be won, exhaustive within its stated assumptions (patrols and pursuers off, timed cycles on their first phase), not a proof of every conceivable playthrough.
@@ -25,6 +65,21 @@ On the owner's ask (from another agent's notes), the README gains two sections. 
 The owner: "the machete on the brush blocking the swath - animation looks weird lol". Filmed with real clicks at 80 ms a frame, the chop at the fallen tops (`lane_brush`) had four faults. Nothing of Nell moved: rounds 20-21 had sheared (`low_stroke()`) and then turned (`turn_blade()`) chop_down's own blade about her fist, so the "wind-up" was a stretched, ragged stick tilted up from her hip and the "strike" a hooked blade hanging straight down, flapping between the two. The tip stopped about seven game pixels over the leaves, in the air: her stand spot is the floor's edge (the tops are cut out of the floor, rule 16), 28 units short of `LANE_SPOT`. The tops did nothing when struck, then vanished on the second blow. And her body never came into the stroke.
 
 Now each stroke is a swing (`build_sprites.py`, whole pixels, no new pictures): the wind-up is her drawn chop with the blade back over her shoulder (`nell_chop_up_r`, as every other chop); then one 0.07 s frame of the blade coming through level with a smear behind it (`nell_chop_low_smear_r`); then the strike, leant into the stroke and the blade down in the leaves' top row (`nell_chop_low_r`); after the second, chop_down's level blade as she lifts it out. The two new frames are chop_down's body with her own blade taken off, dropped one and two pixels from the knees up (`drop_body()`) and her upper body and arms moved one and three right, two and four down over her hips (`lean_body()`), cut back to chop_down's 106x84 frame so her boots never move; the blade is drawn pixel by pixel in chop_down's own steel (`draw_machete()`: spine, steel, a pale edge row, the ink ring), one machete at every angle. On each strike the tops shake (their sheet's frames 1 and 2 sway the crowns two pixels each way, `sway()`, played 1, 2, 1, 0 at 14 fps) and a burst of torn leaves and one ochre chip flies up off the blade and fades (`lane_scraps`, `leaf_scraps()`, `LANE_HIT`); the chop's sound and the deed are on the strike steps, and the tops fade out over 0.35 s when cut. `CHOP_SMEAR`, `CHOP_RECOVER` and `HIT_EACH` in `build_adventure.py`; the sheared `nell_chop_low_up_r` is deleted. A tour stop, `crash-lane-chop`, films the two swings on the running clock from the walk up. Words, voices, floors and the proof's state are unchanged (the scraps' run ends hidden, as the liana's fall does).
+
+---
+
+## Dec 27 2026: Blackmarsh polish round 9 fixes
+
+The Polish Lead's round 9 on Blackmarsh, fixed with code-drawn art only (no paid generation, no voiced line reworded).
+
+- **Lights Out**: the bent spork stays in Gus's fist on the turn frame (`gus_jab_turn.png`) and on the first frame of the collapse (a Lights Out-only set, `gus_collapse_spork`); on the collapse's second frame (`at_frame` 1) a code-drawn `dropped_spork` lies by his hand on the floor with a tink (`audio/spork_tink.mp3`, `make_audio.py`) (`build_reactions.py`, `parts/cell.py`, `parts/reactions.py`).
+- **Dunleavy's smoke loop**: one head for the loop (the hand-to-mouth drawing pasted 2 columns over so its crown is the profile's; the arms-crossed watch and the on-duty column wear the profile's head above the collar, `one_head`), and each cigarette is placed from a lip point measured per drawing (`STICK`), so it meets the lip on every frame; the mouth overlay's points follow (`build_props.py`, `build_mouths.py`).
+- **The king's raised arm** has a short sleeve with a hem and an elbow crease on the front and three-quarter frames (`build_marsh.py` `sleeve()`).
+- **Ruiz's talk spot** moved to (690, 576): his chest and fist end short of the standing CO's baton; a conversation panel moved aside is now held short of the hero's figure (`roomBeside()` in `DialogueOverlay.tsx`), so his head is never under it.
+- **The status chip** fades under a conversation panel, a line or a portrait as the room name does (`chipUnderLine` in `AdventurePlayer.tsx`; tour `clear_of: {"chip": 0}`, `tour.cjs`); at 844x390 it drew over Ruiz's panel.
+- **Engine**: a timed line scheduled by an earlier action is not said over a death staged since (`timerAction`, `overDeath()` in `AdventureEngine.ts`): Dunleavy's "Twenty minutes. I smoke slow." no longer comes up over Lights, Camera, Lockdown; tested in `AdventureEngine.heropose.test.ts`; ADVENTURE_SCHEMA → Timed lines wait their turn.
+- **The ☰ menu's buttons** use border longhands instead of the `border` shorthand under `borderColor` (no visual change); React's warning made `menu.cjs` fail now and then.
+- **Tour**: `react-ruiz-talk` plays by clicks and waits for the dialogue (its old `capture: on_expect` turned clicks off); both Ruiz stops are set in the evening (the chip said "Yard day" in the chow hall); `win-marsh-film` gives the route's 34 points (its card said 0 of 34).
 
 ---
 

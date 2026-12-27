@@ -931,9 +931,12 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # collapse): in the air his calves fold back with the soles to us, clear wall under him and a small faint shadow on the
 # floor (build_reactions.py JAB_CALF, SOLE, the shadow drawn into the sheet); after the crouch, one frame turning
 # toward us (jab_turn, his three-quarter figure, 0.2 s) before he falls
+# Polish round 9 (the spork blinked out of his fist on the turn frame and never landed): it stays in his fist on the
+# turn and the collapse's first frame (build_reactions.py collapse_spork), and as he goes down (the collapse's second
+# frame, at_frame 1) it lies on the floor in front of him with a tink (dropped_spork, drawn in code; audio/spork_tink)
 LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
-                    STEP_(1.1, set_="collapse"),
+                    {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
                     STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
@@ -942,6 +945,11 @@ def lights_out(die):
 # the spark where the jab's tines meet the cage's foot (the hop frame's spork tip, about (480, 57); bottom centre), shown for the hit
 add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
         sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
+# the spork where it fell as he went down (Lights Out): on the floor in front of his right hand, shown only in the death's
+# collapse (16 x 5 game pixels; a sprite object stands on its position, bottom centre)
+DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46, UNDER_CAGE[1] + 14)
+add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 10, [], visible=False,
+        sprite=sp("dropped_spork", 16, 5, 1, 0, pass_through=True, filter="none")))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
@@ -980,7 +988,7 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
 CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crouch_dark", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach", "gus_kneel_grille",
              "gus_lie_back", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
-             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "cage_spark", "left_wall"]
+             "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "dropped_spork", "ceiling_light", "cage_spark", "left_wall"]
 SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # The fishing line's two parts drawn where the Hands find them (build_idle_life.py), so the first pickups are things on
 # screen, not lines hidden in a big painted thing: the white pawn at the front of the board and the loose thread off
