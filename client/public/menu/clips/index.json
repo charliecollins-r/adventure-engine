@@ -2413,7 +2413,7 @@
       "room": "Grandpa's Attic",
       "doc": "win--lose-conditions",
       "snippet": {
-        "text": "{\n  \"type\": \"game_over\",\n  \"result\": \"win\",\n  \"title\": \"Hooray, Tilly!\",\n  \"reason\": \"Cocoa time! Down the twisty stairs I go, with Biscuit right beh…\",\n  \"image\": \"closeups/win_cocoa.webp\",\n  \"voice\": \"audio/voice/win_cocoa.mp3\",\n  \"voice_parts\": true,\n  \"epilogue\": [\n    {\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"I check the cookies first. Chocolate chips, not raisins. Phew!\"\n    },\n    {\n      \"when\": [{ \"type\": \"flag_not\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"She gets her own chair, right next to mine.\"\n    },\n  …",
+        "text": "{\n  \"type\": \"game_over\",\n  \"result\": \"win\",\n  \"title\": \"Hooray, Tilly!\",\n  \"reason\": \"Cocoa time! Down the twisty stairs I go, with Biscuit right beh…\",\n  \"image\": \"closeups/win_cocoa.webp\",\n  \"voice\": \"audio/voice/win_cocoa.mp3\",\n  \"voice_parts\": true,\n  \"epilogue\": [\n    {\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"I check the cookies first. Chocolate chips, not raisins. Phew!\",\n      \"voice\": \"audio/voice/win_raisin.mp3\"\n    },\n    {\n      \"when\": [{ \"type\": \"flag_not\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n      \"text\": \"She gets her own chair, right next to mine.\",\n  …",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
       },
@@ -2435,21 +2435,21 @@
       ],
       "title": "add_score",
       "what": "add_score awards points once each; bonus points sit outside max_score, and the end card counts them on a line of their own.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
+      "adventure": "wreck-of-the-marguerite",
+      "showcase": "The Wreck of the Marguerite",
       "room": "the whole game",
       "doc": "setting--views",
       "snippet": {
-        "text": "{\n  \"max_score\": 20,\n  \"score_format\": \"{score} of {max} stars!\",\n  \"max_bonus\": 6,\n  \"bonus_format\": \"Secret giggles: {bonus} of {max_bonus}\"\n}",
+        "text": "{\n  \"max_score\": 37,\n  \"max_bonus\": 5,\n  \"bonus_format\": \"Keepsakes brought up: {bonus} of {max_bonus}\"\n}",
         "note": false,
-        "from": "Tilly and the Attic Door"
+        "from": "The Wreck of the Marguerite"
       },
       "demo": "score",
       "data": {
-        "max": 20,
-        "bonus": 6,
-        "score_format": "{score} of {max} stars!",
-        "bonus_format": "Secret giggles: {bonus} of {max_bonus}"
+        "max": 37,
+        "bonus": 5,
+        "score_format": "Score: {score} of {max}",
+        "bonus_format": "Keepsakes brought up: {bonus} of {max_bonus}"
       },
       "sub": "Points and secret bonuses",
       "from": "score"
@@ -2616,7 +2616,7 @@
         "line": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[400, 532], [398, 500], [394, 474], … 1 more],\n      \"seconds\": 1.8,\n      \"sprite_set\": \"walk_away\",\n      \"fade_out\": 0.9,\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_sound\", \"sound\": \"audio/sfx/stair_creak.mp3\" },\n        … 1 more\n      ]\n    },\n    … 4 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }],\n      \"lock_input\": true,\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
       }
