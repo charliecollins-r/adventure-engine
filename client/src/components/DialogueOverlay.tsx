@@ -95,10 +95,11 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
   // Subtitles are 540 x scale x 2.2%; never smaller than a comfortable 15px.
   const font = Math.max(15, Math.round(540 * scale * 0.022));
   const width = Math.round(960 * scale * 0.55);
-  const beside = avoid ? roomBeside(avoid, scale, typeof window === 'undefined' ? 960 * scale : window.innerWidth) : null;
+  const vw = typeof window === 'undefined' ? 960 * scale : window.innerWidth;
+  const beside = avoid ? roomBeside(avoid, scale, vw) : null;
 
   return (
-    <div style={{ ...styles.backdrop, ...clearOf(avoid) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
+    <div style={{ ...styles.backdrop, ...clearOf(avoid, edgePad(scale, vw)) }} data-dialogue data-dialogue-side={avoid ? sideOf(avoid) : 'centre'}>
       <div data-dialogue-portrait-side={portrait ? portraitSide(portrait.side, avoid) : undefined} style={{ display: 'flex', alignItems: 'flex-end', gap: Math.round(font * 0.8), flexDirection: portrait && portraitSide(portrait.side, avoid) === 'right' ? 'row-reverse' : 'row', maxWidth: beside === null ? '96vw' : `min(96vw, ${beside}px)` }}>
       {portrait && adventureId && <PortraitFrame portrait={portrait} adventureId={adventureId} height={Math.round(540 * scale * 0.36)} maxHeight={Math.round(540 * scale * 0.42)} pixelArt={pixelArt} />}
       <style>{'[data-choice-num]::before { content: attr(data-choice-num); display: inline-block; min-width: 1.2em; margin-right: 0.35em; font-family: monospace; font-size: 0.8em; opacity: 0.6; text-align: right; } [data-dialogue] button:focus { outline: none; } @keyframes ae-dialogue-more { 0%,100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, 3px) } } @media (prefers-reduced-motion: reduce) { [data-dialogue-more-cue] { animation: none !important } }'}</style>
@@ -199,19 +200,27 @@ export const ROOM_MIN = 0.45;
 export function roomBeside(at: { x: number; y: number }, scale: number, vw: number): number | null {
   const side = sideOf(at);
   if (side === 'centre') return null;
-  const picW = 960 * scale, off = (vw - picW) / 2, hero = off + at.x * picW;
-  const room = side === 'left' ? hero - HERO_HALF * picW - 0.03 * vw : vw - hero - HERO_HALF * picW - 0.03 * vw;
+  const picW = 960 * scale, off = (vw - picW) / 2, hero = off + at.x * picW, pad = edgePad(scale, vw);
+  const room = side === 'left' ? hero - HERO_HALF * picW - pad : vw - hero - HERO_HALF * picW - pad;
   return Math.round(Math.max(ROOM_MIN * picW, room));
 }
 
-function clearOf(at?: { x: number; y: number } | null): CSSProperties {
+/** How far (CSS px) a box moved aside keeps from the screen's side: 3vw, or inside the picture when it is pillarboxed
+ *  (a 1.5% margin past the picture's edge), so neither the box nor its portrait sits in the black side bar
+ *  (Blackmarsh's first-room panel: on an 844x390 phone Shoes's portrait stood in the left bar beside the box). */
+export function edgePad(scale: number, vw: number): number {
+  const picW = 960 * scale;
+  return Math.max(0.03 * vw, (vw - picW) / 2 + 0.015 * picW);
+}
+
+function clearOf(at: { x: number; y: number } | null | undefined, pad: number): CSSProperties {
   if (!at) return {};
   const side = sideOf(at);
   return {
     justifyContent: side === 'right' ? 'flex-end' : side === 'left' ? 'flex-start' : 'center',
     // up top while he is in the lower half (his figure rises from his feet); centred on him otherwise
     alignItems: at.y > 0.45 ? 'flex-start' : 'center',
-    padding: '6vh 3vw',
+    padding: `6vh ${Math.round(pad)}px`,
     boxSizing: 'border-box',
   };
 }

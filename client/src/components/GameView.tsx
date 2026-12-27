@@ -4,7 +4,7 @@ import { labelOverlaps } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
-import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
+import { exitIsThing, hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, AdventureObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
@@ -435,8 +435,10 @@ export function GameView({
     setHoveredObject((was) => (was === id ? was : id));
   };
   const hoverText = hoverName(engine, hoveredObject);
-  // a way out with setting.exit_hints names the room it leads to instead (the hint below)
-  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  // a way out with setting.exit_hints names the room it leads to instead (the hint below); a way out that is also a
+  // thing you talk at or use items on (a cell door) keeps its own name too (exitIsThing)
+  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject)
+    && !exitIsThing(objects.find((o) => o.id === hoveredObject));
   // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
   const exitPill = (() => {
     // never while there is nothing to click (hideVerbLabel: a lock_input line, a dip to black, a widget, a death's hold),

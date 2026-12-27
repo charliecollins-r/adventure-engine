@@ -6,6 +6,7 @@ describe('HUD type sizes', () => {
   it('keep the old sizes on a small stage and grow at 1080p', () => {
     expect(statusPx(1)).toBe(13);
     expect(statusPx(0.88)).toBe(13);
+    expect(statusPx(1366 / 960)).toBe(14);   // a laptop
     expect(statusPx(2)).toBe(15);
     expect(statusPx(4)).toBe(18);
     expect(deathButtonPx(1)).toBe(18);

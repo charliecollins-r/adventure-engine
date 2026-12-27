@@ -7,6 +7,36 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Blackmarsh's first-room confirmation fixes: a shorter opening, Kroll seen at Extended Stay, the breakfast taken on screen
+
+The first-room confirmation panel on the cell was green at 9.18. The owner wanted more margin, so these are its findings (`scripts/parts/`):
+
+- **The opening has margin under its length check.** It measured 32.5-34 s on a loaded machine, against `intro.cjs`'s 30 s plus 2. Changes:
+  - David's five clips are tightened by `scripts/tighten_intro_narr.py`: every pause inside a line held to 0.15 s, read 5% faster with the pitch kept, at the clip's own loudness. The sources are the clips as first installed, in `audio/voice/source/narrator/mastered/`. Lines 3.60→3.34, 6.71→6.14, 6.92→6.09, 5.04→4.65, 5.02→4.52 s.
+  - In `intro.py`: the gaps between lines are 0.05 s, the slam's beat 0.25 s, and the marsh's and the cell's tails 0.1 s.
+  - It now plays in about 28.5 s on a quiet machine (`intro.cjs` 28.5 and 28.7 s). Under a load average of 16-21 from other sessions it read 30.2, 31.0 and 31.7 s (passing) and once 34.0 s (failing): the harness times by the wall clock and polls with screenshots, so a loaded machine still reads long. No word was changed.
+- **Extended Stay shows Kroll.** The catch showed a torch pool on the floor held by nobody, and the window's night face is a dark 5-pixel sliver that read as an empty window. Now:
+  - the food slot bangs open on Kroll's face (`kroll_slot`) with the camera pushed in on it, as Ring of Steel and Count Off already show him;
+  - then the camera eases back and his torch walks from the door onto Gus (`cell.py`).
+  - Tour stops `frc-extended-stay-kroll-at-slot` and `frc-extended-stay-torch`.
+- **The breakfast is taken on screen.** On the yard call, the cup, spork and foil used to reach Items under a line ("Shoes slides the cup and spork back through the slot.") with no take. Now:
+  - Gus walks to the tray's stand spot and reaches with his `take` frames (`REACH`). The items, `tray_kept` and the emptied tray land on the reach's frame.
+  - Then he turns to us for Shoes's "Keep 'em" and Dunleavy's call (`setting.py`: `SLOT_BACK`, `KEEP_EM`, `DUNLEAVY_YARD_CALL`). A tray he already cleared gets the call alone, as before.
+  - Tour stops `frc-tray-taken-at-yard-call` and `frc-tray-keep-em`.
+- **The first items answer for themselves.** The cup, spork, butter foil and bread pawn each have their own two-line `items[].fallback` pool, name-free so it fits any room. The door window has two more lines of its own in its wrong-item pool (`sound.py` `ITEM_FALLBACKS`).
+  - Ten new takes in Gus's voice ("Jerry B."), voice batch 13 (`b13_*` in `voice_cues.json`, 336 credits). The cell and the night cell are now 488 of 488 and 414 of 414 voiced.
+  - The takes were installed with `install_voice.py`. It rewrites `voices.json` from `voice_cues.json` and drops the narrator's and older takes' entries, so only the ten new entries were merged into the committed file (written into `scripts/README.md`).
+- **Shared, minimal:**
+  - **Portraits on a phone.** A talking head stays off a pillarbox's black side bar: `DialogueOverlay`'s edge pad is measured from the drawn picture, not the window (`edgePad`, `dialogueSide.test.ts`). Shoes's portrait sat in the left bar at 844x390; it is now inside the picture. Nothing changes where the picture fills the width.
+  - **The status line** is a size larger on laptops: 14 px at 1366x768, 15 at a 2x stage (`hudType.ts` `statusPx`).
+  - **A way out that is also a thing** keeps its name by the cursor beside the exit hint. The cell door, which answers Talk and items, showed only "→ Yard Cage"; it now shows "Cell Door" too (`hotspotReveal.ts` `exitIsThing`, GameView).
+- **Checked, already in place:**
+  - the hero's-words checklist row (`setting.fallbacks.empty` and `.self`, every verb voiced: pass);
+  - the touch exit chevrons at 844x390. None is drawn in the cell, by design: its one way out is the door, and `engine.exitOpen('cell_door')` is false there, since Gus leaves through the knock's conversation and the walk-outs, not a plain Move. So `touchExits` gives it no grown tap area and no marker (checked in a touch-emulated browser: `(hover: none) and (pointer: coarse)` true, no `[data-touch-exit]`).
+- Checks: `make.py check --strict` (only the stale proof, which was not re-run, as the brief said), validator `--showcase --strict`, route-check, `play.cjs --mouse`, `chow_paths.py` 13 of 13, `audio.py --check` 0 off the table, check-pixel-art, the new tour stops alone. The package size is in the report.
+
+---
+
 ## Dec 27 2026: Halfmoon Ledge's first-room confirmation panel: a low box on a phone, the dish in view, the kipper held out
 
 The confirmation round on the keeper's room was red at 9.13 (Polish Lead 8.9 not ready, Director and Critic 9.1, Designer and Builder 9.2, Player 9.3). Its fixes:
