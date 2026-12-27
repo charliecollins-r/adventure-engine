@@ -831,7 +831,8 @@ export function GameView({
             outline: debugMode ? '1px dashed rgba(80,160,255,0.7)' : undefined }} />
       ))}
       {!hideVerbLabel && !stagedMoment(engine, scriptedWalk) && touchExits.map(({ id, box }) => {
-        const m = touchExitMarker(box);
+        // the object's own exit_arrow points it (a stair on the right edge that goes up), else its place
+        const m = touchExitMarker(box, objects.find((o) => o.id === id)?.exit_arrow);
         // a tap-sized marker on every screen: at least 30 CSS px across however small the picture is drawn (the
         // first-room panel on an 844x390 phone: 26 stage units drawn at 0.72 were a faint 19 px ring with a tiny glyph)
         const size = Math.max(26, Math.round(30 / (uiScale || 1)));

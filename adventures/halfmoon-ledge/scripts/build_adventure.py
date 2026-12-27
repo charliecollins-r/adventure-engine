@@ -1242,7 +1242,10 @@ down = [
         I('hand', SAY("Cold iron. It'll be colder at the top.")),
         I('talk', SAY("I tell them I'm coming up. My knees tell them first.")),
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
-    ], walk_to=(*STAIR_FOOT, 'up')),
+    ], walk_to=(*STAIR_FOOT, 'up'),
+        # the stair's arrow says up on desktop and touch alike (Dec 27 2026: its box on the right edge put a "›" over
+        # the rail on a phone; every stair way out names its way, exit_arrow)
+        exit_arrow='up'),
     # what shows and hides: props laid over the painting (no clicks of their own)
     # the painted green book on this shelf in the shelf's brown (the green Instructions are upstairs now)
     prop('shelf_books', 'Books on the shelf', *BOOKS_AT.values(), BOOKS_SHEET, layer='floor'),
@@ -1415,7 +1418,7 @@ up = [
         I('look', SAY("The hatch, and the stair going down to the stove's warm. The light comes up it orange.")),
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
-    ], walk_to=(452, 696, 'left')),   # on the boards at the hatch's rail (it was the arrival spot, round 20)
+    ], walk_to=(452, 696, 'left'), exit_arrow='down'),   # on the boards at the hatch's rail (it was the arrival spot, round 20)
     # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
     obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 448, 432, 80, 76, [
         I('look', SAY(WIND_LINE), [F('clock_wound')]),
@@ -1493,13 +1496,13 @@ mid = [
         I('look', SAY("On up to the lamp room. Forty-three more steps. The last ten are the steep ones.")),
         I('move', UP_TO_LAMP()),
         I('hand', SAY("The rail's cold this high. Colder at the top.")),
-    ], walk_to=(*WATCH_FOOT, 'right')),
+    ], walk_to=(*WATCH_FOOT, 'right'), exit_arrow='up'),
     obj('stairwell', 'Stairwell', 'The stair going down to the keeper’s room.', *U2(323, 212), 258, 120, [
         I('look', SAY("The stairwell, and the stove's light coming up it orange. Down there's the oil, the cat and my "
                       "supper.")),
         I('move', DOWN_TO_ROOM()),
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
-    ], walk_to=(*WATCH_FOOT, 'right')),
+    ], walk_to=(*WATCH_FOOT, 'right'), exit_arrow='down'),   # on touch its foot-right corner read "›" (Dec 27 2026)
     kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
     # the low oak bookcase under the window, by the fog desk, painted into the room (build_room.py), and at the right
     # end of its upper shelf the Board's green Instructions (the oil key's book; owner, Dec 21 2026: up here, where a

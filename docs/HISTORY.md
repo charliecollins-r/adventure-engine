@@ -7,6 +7,11 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: The touch chevron follows `exit_arrow`; Halfmoon's stairs say up and down
+
+On a phone the keeper's room showed a "›" at the right edge over the spiral stair's rail, though that way out goes up the stair to the watch room. The touch marker (`client/src/touchExits.ts` `touchExitMarker`) took its direction from the tap area's geometry alone and ignored the object's own `exit_arrow`, which the desktop exit hint already honours (`exitHint.ts`). Now `touchExitMarker(box, own)` keeps the place from the geometry and takes the direction from `exit_arrow` when it is set (GameView passes it; `data-touch-exit-dir` reports it; a vitest case in `touchExits.test.ts`). Halfmoon's generator gives every stair way out its arrow: the keeper's room's stair and the watch room's stair up `up`, the watch room's stairwell and the lamp room's hatch `down` (the stairwell's foot-right corner also read "›" on touch). Checked by reading the other games' `exit_arrow` objects against the new path: Blackmarsh's vent grille (`down`, was up on touch) and chase gate (`left`, was up), Follow the Water's hand line (`right`, was up) and ridge path to the trail (`down`, was right) now point on touch as they do on desktop; the Marguerite sets none. Screenshots at 844x390 with a touch context: the keeper's room's marker `right` before, `up` after; the watch room `up`/`right` before, `up`/`down` after.
+
+---
 ## Dec 27 2026: Halfmoon Ledge's first-room confirmation panel: a low box on a phone, the dish in view, the kipper held out
 
 The confirmation round on the keeper's room was red at 9.13 (Polish Lead 8.9 not ready, Director and Critic 9.1, Designer and Builder 9.2, Player 9.3). Its fixes:
