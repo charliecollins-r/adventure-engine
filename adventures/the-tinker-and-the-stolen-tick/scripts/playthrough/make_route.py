@@ -27,7 +27,8 @@ note('The jar of seeds and the clean pan'); go('church_out'); use('jar', 'seed_c
 note("The witch's garden"); go('to_cross'); go('cross_east'); go('span'); do('window', 'look'); do('heap', 'look'); use('snips', 'catmint'); use('jar_seeds', 'path'); do('bell')
 note('PASSWORD counting')
 note('The parlour'); go('door'); do('mirrors', 'look'); use('catmint', 'cat'); do('bell_jar', 'look'); use('wax', 'bell_jar'); use('jar', 'tick'); go('parlour_out')
-note('The standoff'); go('parlour_out'); say('witch_hold'); use('skillet_bright', 'witch_hold')
+note('The standoff'); R.append({'do': 'wait', 'ms': 6000}); go('parlour_out')          # his line at the door is said first: the same click over it only skips it
+say('witch_hold'); use('skillet_bright', 'witch_hold')
 note('PASSWORD homeward')
 note('Home'); go('garden_west'); go('bridge_west'); go('cross_west'); go('to_tower'); use('jar_tick', 'tock'); use('winding_key', 'keyhole')
 if __name__ == '__main__':
