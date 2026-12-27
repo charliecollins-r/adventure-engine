@@ -8,6 +8,14 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Halfmoon's card hover loop refilmed with the new beam
+
+The opening's lit beam was redrawn on Dec 27 (`fee1294`: it falls off from the lantern to the frame's edge in dithered steps), and the card's still cover was redrawn with it, but the hover loop (`adventures/halfmoon-ledge/covers/cover_live.mp4`/`.webm`, `metadata.cover_video`) was still the Dec 20 take with the old flat, bright beam, so the card jumped from one beam to the other on hover. Refilmed with `node tools/cover-video.mjs adventures/halfmoon-ledge` (the panel from `scripts/build_cover.py --spec`: the opening's first scene played alone, its rain, spray and lamp glow, no words, sound or camera), 6 s at 25 fps, 686x1384 as before: mp4 0.21 MB (was 0.21), webm 0.25 MB (was 0.24). Frames checked by eye: the new beam all through, the lamp's glow pulsing, every frame about 24% bright (none dark). The still cover (`covers/cover.webp`) was already drawn from the current painting: `build_cover.py` rebuilds it unchanged.
+
+Checks: `make.py check --strict` and the validator with `--showcase --strict` pass (0 warnings; the hover loop row passes); `check-docs.mjs` passes. `menu.cjs` was run in a sparse worktree holding only Halfmoon, so its card-row checks (the other adventures missing) and its splash timing checks (a loaded machine) failed there and say nothing about this change; a direct hover on Halfmoon's card in the same run loaded the new `cover_live` clip. Spend: no Gemini, no ElevenLabs. No soft-lock proof (art only).
+
+---
+
 ## Dec 27 2026: No item tip names a side of the screen
 
 The Items tray moves (into the letterbox under the picture, or folded to a tab on either edge), so a tip that says where it is can point the wrong way. Follow the Water, Halfmoon and the Marguerite were reworded earlier; the last three, each in its generator (`scripts/build_adventure.py`) and in the hero's own voice:
