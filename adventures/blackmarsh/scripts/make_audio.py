@@ -11,7 +11,7 @@ audio/songs/). Real recordings replace any stand-in file by file, at the same pa
 are never written to; credits are in audio/CREDITS.md and metadata.credits.
 
 Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
-song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the win jingle -16 (an effect).
+song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the recorded win jingle -16 (an effect).
 
 The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3), two of them recorded since Dec 24 2026:
     music_cell      the cell by day: RECORDED (ElevenLabs Music, recorded() below), a 40 s loop of a minor blues
@@ -23,7 +23,8 @@ The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3)
     music_dawn      the marsh at first light (the ending): RECORDED (recorded() below), the sax over organ and strings
                     turning to A major, 37 s to a held chord (a view's music loops, so it starts again from its quiet
                     opening if the card stays up)
-    win_jingle      the win sound (setting.sounds.win): the six-second fanfare alone, over the dawn cue (no applause)
+    win_jingle      the win sound (setting.sounds.win): RECORDED since Dec 27 2026 (recorded() below), a short sting in the
+                    dawn cue's band, a sax phrase turning from A minor to a held A major chord, over the dawn cue
 """
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
@@ -340,13 +341,16 @@ def recorded():
     small speaker), so its tune is lifted before the cut (polish round 7: harder, the low shelf at 400 Hz and -24 dB
     and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The chow hall's boogie was then
     the bassiest (6.7 dB under; polish round 8): a gentler lift, the low shelf at 300 Hz and -8 dB, about 3 dB under. The dawn cue for the marsh ending is played once to its
-    held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
+    held chord (cut at 37 s). The win jingle (Dec 27 2026): a 10 s sting in the dawn cue's band, the sax's rising phrase
+    landing on a held A major chord that dies away by about 8 s; cut at 8.5 s with a 1 s fade and mastered as an effect
+    (-16 LUFS, the death sting's level), the last chiptune cue in play (its old song file, audio/songs/win_jingle.json, is gone)."""
     recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
     recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
     recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
     recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48, eq=dict(low_shelf=(300, -8)))
     recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(400, -24), bell=(1500, 10, 5)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
+    recorded_cue('win_sting.mp3', 'win_jingle.mp3', 8.5, fade=1.0, lufs=-16.0)
 
 def intro():
     """The opening cinematic (parts/intro.py): rain on the marsh, the prison bus's diesel coming along the causeway and
