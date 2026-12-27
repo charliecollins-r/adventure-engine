@@ -36,7 +36,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 
 ## Day 1: the yard
 
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
+- Look at the **Camera**. *A camera on a pole. It swings toward me, holds, then swings away to the wall, then back, all day long. I'd hate to be on the wrong end of it when I'm doing…*
 - Look at the **Treeline**. *Past the wall and the razor wire: a dark line of pines and the flat marsh. Freedom, a quarter mile off, with a wall in the way.*
 - Look at **Preacher**. *Preacher, in the next cage: thin, white-bearded, wire glasses, fingers hooked in the chain-link. He looks like a church that's been through a war.*
 - Talk to **Preacher**.
@@ -51,7 +51,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 1, evening and night
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and do the maths on sixty days. It doesn't get shorter. The lights go out anyway.*
+- Say: *"Sleep, and wake up in the night."* *I lie down and do the math on sixty days. It doesn't get shorter. The lights go out anyway.*
 - Talk to the **Cell Door**.
 - Say: *"No, Sergeant"* *"No, Sergeant."*
 - Talk to the **Toilet**.
@@ -67,8 +67,8 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at **Shoes**. *Darnell "Shoes" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. "Shoes" because he's resoled half the tier with tire rubber.*
 - Talk to **Shoes**.
 - Say: *"Got a pencil?"* *"Got a pencil?"*
-- Talk to **Shoes**.
 - Say: *"Your radio died?"* *"Your radio died?"*
+- Say: *"See you, Shoes."* *"See you, Shoes."*
 - Look at the **Broken Radio** in your items. *A little transistor radio. I pop the battery door: the contacts are green with corrosion, and one tab has snapped clean off. Two problems. Both fixable.*
 - Look at the **Request Form**. *A pad of INMATE REQUEST forms: medical, dental, legal, other. They come back DENIED in the same handwriting every time. But the backs are blank, and blank…*
 - Use the **Pencil Stub** on the **Request Form**.
@@ -107,7 +107,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Say: *"Coming."* *"Coming."*
 - Say: *"It's your cornbread"* *"It's your cornbread, Tank."*
 - Look at the **Serving Line**. *The serving line: steam trays, a sneeze guard nobody has ever sneezed on politely, and Shoes in a hairnet, waving a ladle like a conductor.*
-- Talk to the **Serving Line**. *"Corner table's Ruiz. Runs the book. Half the COs owe him. Don't sit there unless you've got something he wants."*
+- Talk to the **Serving Line**. *"Big fella at the left table is Tank. Give Tank your cornbread. Everybody gives Tank their cornbread."*
 - Look at **Tank**. *Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.*
 - Look at **Ruiz**. *Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him…*
 - Talk to **Ruiz**.
@@ -119,7 +119,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 ## Day 2, night: making a head
 
 - Use your hand on the **Bunk**.
-- Say: *"Sleep, and wake up in the night."* *I lie down and listen to Preacher's pipes. A hymn, a cough, a hymn. Then the lights go out.*
+- Say: *"Sleep, and wake up in the night."* *I lie down and count the ceiling cracks. There are 212. Eventually the lights go out.*
 - Use the **Toilet Paper** on the **Sink**. *I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.*
 - Combine the **Wet Paper** with the **Soap**. *I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.*
 - Combine the **Blank Head** with the **Hair**. *I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.*
@@ -144,7 +144,7 @@ Spoilers: the whole escape, in the order a person might play it (about four days
 - Look at the **Cage Gate**. *The gate. Dunleavy's outside it, leaning on the fence, smoking slow. He's not looking at me. That's the point.*
 - Talk to **Preacher**.
 - Say: *"Where's Birdie?"* *"Where's Birdie?"*
-- Look at the **Camera**. *Right now it's pointed straight at me. Whatever I do next, I don't do it now.*
+- Look at the **Camera**. *Toward me, hold, away to the wall. All day.*
 - Use your hand on the **Treeline**. *It's a quarter mile away and there's a wall in between. I can wave.*
 - Wait until the camera turns to the wall.
 - Use the **Steel Mirror** on the **Treeline**. *The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny…*

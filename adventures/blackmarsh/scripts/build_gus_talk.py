@@ -82,7 +82,7 @@ SETS = {
     'palm': (102, 151, [(68, 49)], 2),                     # the take set's arm with a flat palm on the wire (build_hands.py)
     'work': (68, 129, [(33, 25)] * 2, 3),                # facing us, a craft in his hands (build_work.py): his head bent to them
     # the same pose with the thing each craft makes between his hands (build_work.py PROPS; drawn, polish round 4)
-    **{f'work_{p}': (68, 129, [(33, 25)] * 2, 3) for p in ('line', 'hook', 'radio', 'foil', 'head', 'hair', 'blade')},
+    **{f'work_{p}': (68, 129, [(33, 25)] * 2, 3) for p in ('line', 'hook', 'radio', 'foil', 'head', 'hair', 'blade', 'mirror')},
 }
 
 

@@ -288,7 +288,10 @@ adventure = {
     # still being said finishes first: lines wait their turn)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
         {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
-        {"type": "not_hiding"}, NF("on_the_pipe")),   # never during Preacher's first pipe scene, nor in the 20 s after it
+        {"type": "not_hiding"}, NF("on_the_pipe"),   # never during Preacher's first pipe scene, nor in the 20 s after it
+        # nor while Shoes's conversation is open (polish round 12: he left mid-talk, so his questions went unheard);
+        # a talk left by a click in the room keeps shoes_talking set, so by 200 s the call comes anyway
+        ANY(NF("shoes_talking"), {"type": "time_after", "seconds": 200})),
         "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank"),
                     # what the tray gives (its first Hand), so a player who looked around first loses nothing
                     IF([NF("tray_kept")], [ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),

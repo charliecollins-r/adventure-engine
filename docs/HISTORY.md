@@ -8,6 +8,31 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Blackmarsh's last small items after polish round 12 and the first-room round 3
+
+Blackmarsh passed both goals (whole-game polish 9.62, its first room 9.23); this round did what those panels left, with no new pictures and no ElevenLabs credits.
+
+Shared player code, for every game:
+
+- **Item names wrap only at spaces.** The tray's name under each icon broke "Styrofoa / m Cup" (`wordBreak: 'break-word'`). Now it wraps at spaces only, and a word too long for the button, or a name that would need more than the two lines the tray shows (Tilly's "Magnet on a…"), gets a smaller font, down to 60% (`stripNamePx` in `client/src/itemTray.ts`, Georgia widths estimated on the safe side; tests in `itemTray.test.ts`).
+- **A click on a close-up's picture closes it**, as "click anywhere to close" says (`CloseupOverlay.tsx` stopped the click on the frame; a `show_closeup` picture holds no hotspots, and a close-up with things to click is a view with `back_label`).
+- **The hover name keeps off a line.** Over a subtitle it goes to the other side of the cursor, and hides while both sides would cover it; it is placed again after every render, so a line that comes up while the mouse rests moves it too (`client/src/hoverLabel.ts`, `GameView.tsx`; the roach's name tucked under the caption while he talked to it).
+- **The told-deed lint knows body deeds** (`body deed told`, same opt-in `metadata.lint.told_deed`): "I hang off it for a pull-up", "I splash my face", a climb or a stretch in a Hand or item use with nothing on him, whether or not a sound plays (`tools/lint/told-deed.mjs`, a test in `lint.test.mjs`). Follow the Water and the Marguerite, the other opt-in games, have none.
+
+Blackmarsh:
+
+- **Shoes's talk is a conversation** (`return: true`, "See you, Shoes." the way out, Esc too): the menu comes back after each answer and his greeting is said once; "Here's your radio. Fixed." ends it. The day-one yard call waits while his talk is open (`shoes_talking`, set as it opens, cleared by the way out and the radio; the call comes by 200 s anyway, for a talk left by a click in the room). `route.json` asks both of the morning's questions in one talk; `chow_paths.py` 13 of 13.
+- **The pull-up and the face splash are shown**: his hands up on the shelf's lip twice, at the tap twice (the `take_up` reach, `TAKE`), then the line to us.
+- **Lights Out**: the leap has its arc, seven frames at 6 fps (toes, crouch, half way up, the hit held a third of a second at the top, half way down, the landing; `build_reactions.py`), so it reads as a jump, not a man hanging up the wall; and the hit sets `tier_dark`, the cell's first lighting variant: the bulb's glow gone under a dark wash (Undo takes it back).
+- **The marsh turn**: on the front and three-quarter king frames the forearm is eight rows longer, so the king stands at the top of his head instead of dropping a head on the turn, in a fist with knuckles split by dark creases and the thumb across the top (`build_marsh.py` `KING_RAISE`, `FIST_GRIP`).
+- **The shower mirror's lines are said to us**: the reach and both turns play silent with the screw's squeaks, then he turns and holds the mirror up at his belt (`gus_work_mirror.png`, `build_work.py` `p_mirror`, his drawn mouth) for both lines. The two pose-mouth advisories are gone.
+- **Smaller**: Talk on the wall after the pipe talk is the knock, two back (his voiced line), no more "...bowl..."; Dunleavy's yard prompt has a way out Esc picks, "Give me a minute." (the hour still his: a knock asks again; "Not today." gives the morning away, so it isn't Esc), and the evening's "Not tonight." is Esc's.
+- Tour stops `pr12-*` for each.
+
+Credits: no Gemini, no ElevenLabs (every line said is an existing take).
+
+---
+
 ## Dec 27 2026: Halfmoon Ledge's first room after round 3 of the first-impression panel
 
 The third first-room panel (one reviewer playing the six) scored the keeper's room 9.20, all six ready (Critic 9.2, Player 9.2, Designer 9.3, Director 9.2, Polish 9.0, Builder 9.3). Its top items, fixed:

@@ -133,12 +133,15 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     *same_as(I("hand", at_window("dunleavy_face", "\"Yard, Mulvaney. You want your hour or not?\"", [
         CH("Yard. Yes. Fresh air.", [M("\"Hands through the slot.\"", sfx="cuffs"), *TO_YARD]),
         CH("Not today.", [M("\"Suit yourself.\"", sfx="slot_clank"), *TO_EVENING]),
+        # Esc steps back from the door with the hour still his to take (first-room panel, round 3: the prompt ignored
+        # Esc; "Not today." gives the morning away, so it is not what Esc picks): a knock asks again
+        CH("Give me a minute.", [], leave=True),
     ]), [MORNING, YARD_DAY, NOT_OUT]), "talk", "move"),
     # evening: step-down chow (the first one is not a question: forced_chow, as the chow_call event does)
     *same_as(I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
         CH_SAID("Coming.", chow_trip()),
-        CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
+        CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")], leave=True),   # Esc: nothing lost, a knock asks again
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
     I("talk", at_window("kroll_face", "\"Something to say, Mulvaney?\"", [
@@ -204,11 +207,14 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("look", M("Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tire rubber.")),
     # the pencil and the radio are offered once Gus has a reason to want them (Preacher's kite, read): asked for when they
     # mean something, and the first day's proof stays small (no chow hall before the plan exists)
-    I("talk", [DLG("\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"", speaker="Shoes", choices=[
+    # a conversation (polish round 12): the menu comes back after each answer until "See you, Shoes." (Esc), so the
+    # questions are asked in one talk and his greeting is said once; shoes_talking holds the yard call back while it
+    # is open (setting.py yard_call)
+    I("talk", [SF("shoes_talking"), DLG("\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"", speaker="Shoes", choices=[
         CH("Got a pencil?", [M("\"For you? Writing your mama? Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given"), F("kite_read")]),
         CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given"), F("kite_read")]),
         # he says it aloud, then Shoes answers once he has (a spoken choice: c_shoes_face_radio is still to record)
-        said(CH("Here's your radio. Fixed.", shoes_return(), [HAS("fixed_radio")], words="\"Here's your radio. Fixed.\""), follow=True),
+        said(CH("Here's your radio. Fixed.", [SF("shoes_talking", "false"), *shoes_return()], [HAS("fixed_radio")], words="\"Here's your radio. Fixed.\"", ends=True), follow=True),
         # one conditional per answer, none nested (the spoken-choice pass splits words from deeds one level deep):
         # the step-down pitch; else, once he has heard the name in the showers but never been to chow, who Ruiz is
         # (Shoes's chow-hall line); else the gossip
@@ -223,8 +229,8 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
         # who had the cell (first-room panel, round 2): a second question on day one, and a pointer at the wall
         CH("Who had this cell before me?", [M(SHOES_PREACHER, speaker="Shoes", sfx="slot_clank")], [NF("met_preacher")]),
         # the way out: Esc picks it (the engine's leave choice, in a one-time menu too)
-        CH("See you, Shoes.", [M("\"Keep your head up, D-14.\"")], leave=True),
-    ])], [MORNING]),
+        CH("See you, Shoes.", [SF("shoes_talking", "false"), M("\"Keep your head up, D-14.\"")], leave=True),
+    ], return_=True)], [MORNING]),
     I("use_item", one_hero_pose("gus_slot", 3) + shoes_return(), item="fixed_radio"),
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
@@ -647,7 +653,8 @@ shelf_art("request_form", "shelf_form", 9, 11, 541, SHELF_TOP)
 add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk.", 42, 242, 315, 77, [
     bend_spork("I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw.", facing="up", set_="take_up"),
     I("look", M("A second steel shelf over the bunk, for the cellmate they promised and never sent. It holds dust and a view of the ceiling.")),
-    I("hand", M("Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.")),
+    # shown (polish round 12: told over him standing mid-floor): his hands up on the lip, twice, then the line to us
+    I("hand", [TAKE("take_up", "up", times=2, then=[M("Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.")])]),
     I("talk", M("\"Nice to have the place to myself.\" Nobody argues.")),
 ]))
 
@@ -916,7 +923,8 @@ add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604,
     I("use_item", M("The sink runs three seconds at a time. It's the bowl where the water's in the way."), item="styrofoam_cup"),
     bend_spork("I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one.", facing="up", set_="take_up"),
     I("look", M("A push-button tap that runs for exactly three seconds, cold.")),
-    I("hand", M("I splash my face. Three seconds of cold water. Today's highlight.")),
+    # shown (polish round 12): his hands at the tap, twice (the roll's soaking reach), then the line to us
+    I("hand", [TAKE("take_up", "up", times=2, then=[M("I splash my face. Three seconds of cold water. Today's highlight.")])]),
     I("talk", M("I gargle a hymn. Preacher gargles back."), [F("met_preacher")]),
     I("talk", M("I gargle a hymn. Somewhere next door, someone gargles back.")),
     # the roll held under the tap, twice (the panel's round 24: told over him standing idle)
@@ -954,7 +962,10 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Polish round 9 (the spork blinked out of his fist on the turn frame and never landed): it stays in his fist on the
 # turn and the collapse's first frame (build_reactions.py collapse_spork), and as he goes down (the collapse's second
 # frame, at_frame 1) it lies on the floor in front of him with a tink (dropped_spork, drawn in code; audio/spork_tink)
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
+# Polish round 12 (the first-room panel, round 3: he hung a metre up the wall, and the lamp glowed on while "the whole
+# tier went dark"): the leap has its arc (seven frames at 6 fps, the hit on frame 3 at the top), and the hit puts the
+# tier out (tier_dark: the cell's lighting_variants, art.py, a dark wash with the bulb's glow gone)
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.2, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark"), SF("tier_dark")], "at_frame": 3},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
                     {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
                     # first-room panel, round 2: the fade began as he landed, so he was down under a second before
@@ -1010,7 +1021,10 @@ add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180
     I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])], [F("met_preacher")]),
     I("hand", [WALL_KNOCK(KNOCK_PHONE)]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker=WALL_VOICE)], [NF("met_preacher")]),
-    I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
+    # once they've talked down the pipe, "...bowl..." belongs to before (first-room panel, round 3): a hello through
+    # the wall is the knock, two back (his voiced KNOCK_BACK, as Hand does)
+    I("talk", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)], lying=True)], [LYING], in_place=True),
+    I("talk", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])]),
 ], color=NAV, walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 
 # Hints: the last match wins, so they run from the least to the most urgent.

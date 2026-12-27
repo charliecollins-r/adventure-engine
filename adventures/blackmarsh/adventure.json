@@ -1241,6 +1241,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "shoes_talking",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
             "flag": "thread_taken",
             "value": "true"
           },
@@ -1482,6 +1487,11 @@
             "type": "set_flag",
             "flag": "sched",
             "value": "showers"
+          },
+          {
+            "type": "set_flag",
+            "flag": "shoes_talking",
+            "value": "false"
           },
           {
             "type": "set_flag",
@@ -1838,6 +1848,11 @@
             "type": "set_flag",
             "flag": "shakedown_done",
             "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "shoes_talking",
+            "value": "false"
           },
           {
             "type": "set_flag",
@@ -10840,9 +10855,9 @@
         "file": "sprites/gus_reach_jab.png",
         "frame_width": 81,
         "frame_height": 197,
-        "columns": 5,
+        "columns": 7,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "directions": [
           "up"
         ],
@@ -11175,6 +11190,28 @@
         ],
         "talk_overlay": {
           "file": "sprites/gus_work_blade_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [32, 25],
+            [32, 25]
+          ]
+        }
+      },
+      "work_mirror": {
+        "file": "sprites/gus_work_mirror.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_work_mirror_mouth.png",
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
@@ -12397,6 +12434,47 @@
         ]
       },
       "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tier_dark",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.5,
+                "radius": 1.0,
+                "color": [
+                  6,
+                  8,
+                  18
+                ],
+                "alpha": 0.66,
+                "pulse_speed": 0.02,
+                "pulse_amount": 0.02,
+                "phase": 0
+              },
+              {
+                "x": 0.5,
+                "y": 0.08,
+                "radius": 0.14,
+                "color": [
+                  4,
+                  4,
+                  10
+                ],
+                "alpha": 0.6,
+                "pulse_speed": 0.02,
+                "pulse_amount": 0.02,
+                "phase": 0.5
+              }
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -17683,6 +17761,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -17979,6 +18067,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -18275,6 +18373,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -23898,7 +24006,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -24254,7 +24363,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -24610,7 +24720,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -26809,6 +26920,11 @@
           ],
           "then": [
             {
+              "type": "set_flag",
+              "flag": "shoes_talking",
+              "value": "true"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
               "choices": [
@@ -26938,6 +27054,11 @@
                               "type": "message",
                               "text": "\"Here's your radio. Fixed.\"",
                               "voice": "audio/voice/c_shoes_face_radio.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_talking",
+                              "value": "false"
                             },
                             {
                               "type": "remove_item",
@@ -27096,7 +27217,8 @@
                       "type": "has_item",
                       "item": "fixed_radio"
                     }
-                  ]
+                  ],
+                  "ends": true
                 },
                 {
                   "label": "Any news on the tier?",
@@ -27313,6 +27435,11 @@
                               "type": "message",
                               "text": "\"See you, Shoes.\"",
                               "voice": "audio/voice/ch_shoes_see_you_shoes.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_talking",
+                              "value": "false"
                             }
                           ]
                         },
@@ -27335,6 +27462,7 @@
                   "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Shoes",
               "voice": "audio/voice/b4_shoes_morning.mp3"
             }
@@ -28184,6 +28312,11 @@
               "fps": 3
             },
             {
+              "type": "set_flag",
+              "flag": "shoes_talking",
+              "value": "true"
+            },
+            {
               "type": "show_dialogue",
               "prompt": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
               "choices": [
@@ -28313,6 +28446,11 @@
                               "type": "message",
                               "text": "\"Here's your radio. Fixed.\"",
                               "voice": "audio/voice/c_shoes_face_radio.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_talking",
+                              "value": "false"
                             },
                             {
                               "type": "remove_item",
@@ -28471,7 +28609,8 @@
                       "type": "has_item",
                       "item": "fixed_radio"
                     }
-                  ]
+                  ],
+                  "ends": true
                 },
                 {
                   "label": "Any news on the tier?",
@@ -28688,6 +28827,11 @@
                               "type": "message",
                               "text": "\"See you, Shoes.\"",
                               "voice": "audio/voice/ch_shoes_see_you_shoes.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_talking",
+                              "value": "false"
                             }
                           ]
                         },
@@ -28710,6 +28854,7 @@
                   "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Shoes",
               "voice": "audio/voice/b4_shoes_morning.mp3"
             }
@@ -30267,6 +30412,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -30622,7 +30777,8 @@
                       ],
                       "in_view": true
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -53329,9 +53485,25 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.",
-              "voice": "audio/voice/c_wall_shelf_3.mp3"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.",
+                  "voice": "audio/voice/c_wall_shelf_3.mp3"
+                }
+              ]
             }
           ]
         },
@@ -58286,9 +58458,25 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I splash my face. Three seconds of cold water. Today's highlight.",
-              "voice": "audio/voice/c_sink_4.mp3"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I splash my face. Three seconds of cold water. Today's highlight.",
+                  "voice": "audio/voice/c_sink_4.mp3"
+                }
+              ]
             }
           ]
         },
@@ -58628,7 +58816,7 @@
                   "steps": [
                     {
                       "sprite_set": "reach_jab",
-                      "seconds": 1.3,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -58641,9 +58829,14 @@
                         {
                           "type": "show_object",
                           "object": "cage_spark"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tier_dark",
+                          "value": "true"
                         }
                       ],
-                      "at_frame": 2
+                      "at_frame": 3
                     },
                     {
                       "sprite_set": "jab_turn",
@@ -58775,7 +58968,7 @@
                   "steps": [
                     {
                       "sprite_set": "reach_jab",
-                      "seconds": 1.3,
+                      "seconds": 1.2,
                       "effects": [
                         {
                           "type": "visual_cue",
@@ -58788,9 +58981,14 @@
                         {
                           "type": "show_object",
                           "object": "cage_spark"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tier_dark",
+                          "value": "true"
                         }
                       ],
-                      "at_frame": 2
+                      "at_frame": 3
                     },
                     {
                       "sprite_set": "jab_turn",
@@ -59176,34 +59374,113 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "is_hiding",
+              "object": "gus_lie_back"
+            }
+          ],
+          "then": [
+            {
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
+              "steps": [
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.35,
+                  "sound": "pipe_knock"
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
+                  "sound": "pipe_knock"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
+                  "voice": "audio/voice/c_left_wall_1.mp3"
+                }
+              ]
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "start_hiding",
+              "object": "gus_lie_back",
+              "at": {
+                "x": 350,
+                "y": 660,
+                "facing": "down"
+              },
+              "steps": [
                 {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Hello?\"",
-                      "voice": "audio/voice/c_left_wall_2.mp3"
-                    }
-                  ]
+                  "object": "gus_bunk_rise",
+                  "seconds": 0.35
                 },
                 {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"...bowl...\"",
-                      "speaker": "Preacher",
-                      "voice": "audio/voice/c_left_wall_2b.mp3"
-                    }
-                  ]
+                  "object": "gus_bunk_push",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_sit_edge",
+                  "seconds": 1.2
+                },
+                {
+                  "object": "gus_bunk_swing",
+                  "seconds": 0.4
+                },
+                {
+                  "object": "gus_bunk_elbow",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.45
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.35,
+                  "sound": "pipe_knock"
+                },
+                {
+                  "object": "gus_bunk_knock",
+                  "seconds": 0.5,
+                  "sound": "pipe_knock"
                 }
               ],
-              "in_view": true
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knocked",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
+                  "voice": "audio/voice/c_left_wall_1.mp3"
+                }
+              ]
             }
           ]
         },
@@ -64563,26 +64840,21 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
-              "voice": "audio/voice/r_shower_mirror_2.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 2.7
+                  "seconds": 0.7
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.9,
+                  "seconds": 0.9,
                   "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 0.8,
+                  "seconds": 0.9,
                   "sound": "mirror_rattle"
                 },
                 {
@@ -64617,9 +64889,46 @@
               ],
               "then": [
                 {
-                  "type": "message",
-                  "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
-                  "voice": "audio/voice/r_mirror_taken.mp3"
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "play_pose",
+                          "facing": "down",
+                          "steps": [
+                            {
+                              "sprite_set": "work_mirror",
+                              "seconds": 14.3
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "The folded spork handle fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
+                          "voice": "audio/voice/r_shower_mirror_2.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
+                          "voice": "audio/voice/r_mirror_taken.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
                 }
               ]
             }
@@ -64631,26 +64940,21 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
-              "voice": "audio/voice/r_mirror_spork_line.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 3.5
+                  "seconds": 0.7
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 1.9,
+                  "seconds": 0.9,
                   "sound": "mirror_rattle"
                 },
                 {
                   "sprite_set": "reach_up",
-                  "seconds": 0.7,
+                  "seconds": 0.9,
                   "sound": "mirror_rattle"
                 },
                 {
@@ -64685,9 +64989,46 @@
               ],
               "then": [
                 {
-                  "type": "message",
-                  "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
-                  "voice": "audio/voice/r_mirror_taken.mp3"
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "play_pose",
+                          "facing": "down",
+                          "steps": [
+                            {
+                              "sprite_set": "work_mirror",
+                              "seconds": 15.1
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "The spork on the end of my line fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand.",
+                          "voice": "audio/voice/r_mirror_spork_line.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.",
+                          "voice": "audio/voice/r_mirror_taken.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
                 }
               ]
             }
@@ -78375,6 +78716,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -78655,6 +79006,16 @@
                       "in_view": true
                     }
                   ]
+                },
+                {
+                  "label": "Give me a minute.",
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "dunleavy_face"
+                    }
+                  ],
+                  "leave": true
                 }
               ],
               "speaker": "Dunleavy",
@@ -85057,6 +85418,20 @@
             "type": "flag_not",
             "flag": "on_the_pipe",
             "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "flag_not",
+                "flag": "shoes_talking",
+                "value": "true"
+              },
+              {
+                "type": "time_after",
+                "seconds": 200
+              }
+            ]
           }
         ]
       },

@@ -216,7 +216,7 @@ def react_pass(adventure, voices):
                               # a craft worked in his hands, facing us (build_work.py: polish round 2)
                               ("work", ["down"], {}),
                               # the same with the thing each craft makes in his fists (build_work.py PROPS, polish round 3)
-                              *((f"work_{p}", ["down"], {}) for p in ("line", "hook", "radio", "foil", "head", "hair", "blade"))):
+                              *((f"work_{p}", ["down"], {}) for p in ("line", "hook", "radio", "foil", "head", "hair", "blade", "mirror"))):
         meta = json.load(open(os.path.join(HERE, "..", "sprites", f"gus_{name}.json"), encoding="utf-8"))
         sets[name] = {k: meta[k] for k in ("file", "frame_width", "frame_height", "columns", "rows", "frame_rate")}
         sets[name].update(directions=dirs, **extra, **gus_talk(name))   # his mouth on the sets he speaks over (build_gus_talk.py)
