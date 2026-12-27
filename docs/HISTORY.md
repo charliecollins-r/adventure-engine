@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: room changes no longer flicker (every adventure)
+
+The owner: "sometimes transitions between rooms flicker in a weird way". Filmed frame by frame (every compositor frame through the DevTools screencast, each frame compared with the room left and the room arrived in), Follow the Water's doors showed the room he had LEFT coming back up through the fade, with Nell already standing at her new spot in it, then the new painting cutting in at full brightness: the creek to the spring pool, the fig to the ruin, the ruin to the reservoir (plain doors) and the Old Steps down to the reservoir (a `fade_to_black` around the `set_view`). The same code draws every game: the Marguerite's descent to the bow and Halfmoon's stair up to the watch room flickered the same way.
+
+Two causes, both in shared player code, timing-dependent (hence "sometimes": first visits, a busy machine, the dev build):
+
+- **The background img kept its old picture.** `GameView` swapped one `<img>`'s `src`; a browser goes on painting an img's old picture until the new one has loaded and decoded, and the 0.9 s fade didn't wait for it. Now each picture is a new img (keyed by its URL; `view.foreground`'s copies too), the room's black is held until `img.decode()` says the painting is ready (at most 2.5 s, so a broken file never holds it), and the pictures of the rooms one `set_view` away are fetched and decoded ahead (`client/src/roomFade.ts`: `neighbourBackgrounds`, `pictureReady`; the fade's start is set in the render that shows the room, never an effect a frame later).
+- **`fade_to_black` lifted on the compositor.** Its black was a CSS opacity animation, which the compositor runs on its own: while the main thread was still drawing the room the `set_view` in the black had changed (hundreds of ms on a loaded machine), the black came back up over the last room drawn. Its opacity is now set every animation frame from `fadeOpacityAt()` (`fadeCue.ts`, `FadeToBlack` in `AdventurePlayer.tsx`), so it can only lift over a frame that shows the room as it is.
+
+Measured with the new `tools/playthrough/room-fade.cjs` under the machine's load, before and after: Follow the Water 4 of 5 room changes flickered, then 0 of 5 (the Old Steps, the fig to the ruin, the crash to the creek, the creek to the pool, the ruin to the reservoir); Halfmoon's stair to the watch room and the Marguerite's descent to the bow flickered before, clean after (their gallery door and funnel door were clean both times); Blackmarsh's tunnel back to the cell was clean both times (its other doors are gated, so not filmed). `tour.cjs` hides and waits out the held black too (`[data-room-fade]`). No adventure changed; no schema change (`enter_fade` and `fade_to_black` behave as documented, now without the flash). Tests: `roomFade.test.ts`, `fadeCue.test.ts` (`fadeOpacityAt`), `tools/test/room-fade.test.mjs` (the verdict).
+
+---
+
 ## Dec 27 2026: the menu's Credits no longer call the engine open source
 
 The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.
