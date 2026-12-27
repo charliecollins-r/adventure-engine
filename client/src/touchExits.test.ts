@@ -149,4 +149,14 @@ describe('touchExitMarker', () => {
     expect(touchExitMarker({ x: 400, y: 0, w: 200, h: 100 }).dir).toBe('up');
     expect(touchExitMarker({ x: 400, y: 300, w: 96, h: 96 }).dir).toBe(null);
   });
+  it("takes the object's own exit_arrow for its direction, keeping its place", () => {
+    // Halfmoon's keeper's room: the spiral stair on the right edge goes up to the watch room
+    const box = { x: 864, y: 300, w: 96, h: 200 };
+    const own = touchExitMarker(box, 'up');
+    expect(own.dir).toBe('up');
+    expect({ x: own.x, y: own.y }).toEqual({ x: touchExitMarker(box).x, y: touchExitMarker(box).y });
+    expect(touchExitMarker({ x: 400, y: 300, w: 96, h: 96 }, 'down').dir).toBe('down');
+    expect(touchExitMarker(box, null).dir).toBe('right');
+    expect(touchExitMarker(box, 'sideways').dir).toBe('right');
+  });
 });

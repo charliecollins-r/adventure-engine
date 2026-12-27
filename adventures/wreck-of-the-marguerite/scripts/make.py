@@ -7,6 +7,7 @@
     python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict, no copied room edges
                                                                     # (metadata.lint.accept), the route in Node,
                                                                     # every floor proved against its mask, pixel art,
+                                                                    # no seam or residue in a hole filled in code,
                                                                     # the proof's cache status
     python3 adventures/wreck-of-the-marguerite/scripts/make.py check --strict   # also: scripts/README.md names every script, and the
                                                                     # committed adventure.json and route.json match their scripts
@@ -196,6 +197,39 @@ def floors():
     print(f'\nAll {n} floors proved against their masks (pictures in {os.path.relpath(shots, ROOT)}).')
 
 
+# every picture filled in code, read back as shipped: (picture, its holes (build_rooms.py saves them: 0 the debris box's
+# sand put back as the room had it, 1 specks and one-row runs filled from the sand beside them, 2 the shot line's run
+# over the hull, 3 the old pipe's footprint), the layers whose rim meets the scraps, weeds and rocks the edit drew (read
+# against the sand round them only: a rock's outline is an edge, not a seam), the columns never read (the shot line))
+SEAMS = [('backgrounds/descent.webp', 'backgrounds/source/descent_holes.npy', [0, 1, 2, 3], [0, 1, 3], (243, 249))]
+
+
+def seams():
+    """advkit.edits.seam_report on every hole filled in code (first-room panel round 7: the descent's sand kept a
+    pale straight-edged box with dotted residue from the debris edit): no straight seam on a hole's rim, no lighter,
+    darker or smoother box, no scrap left floating inside it. Exit 1 on a finding."""
+    import numpy as np
+    from scipy import ndimage
+    from advkit import pixgrid as P, edits
+    bad = []
+    for pic, npy, holes, on_sand, (c0, c1) in SEAMS:
+        layers = np.load(os.path.join(SCN, npy))
+        img = P.load(os.path.join(SCN, pic))
+        k = img.shape[1] // layers.shape[2]                        # drawn back k times with hard pixels
+        low = img[k // 2::k, k // 2::k][:layers.shape[1], :layers.shape[2]]
+        ign = np.zeros(layers.shape[1:], bool); ign[:, c0:c1] = True
+        a = low[..., :3].astype(int)
+        not_sand = ndimage.binary_dilation(~((a[..., 2] > a[..., 0] + 30) & (a.mean(2) > 110)))
+        for h in holes:
+            found = edits.seam_report(low, layers[h], ignore=ign | (not_sand & ~layers[h]) if h in on_sand else ign)
+            if found:
+                bad.append(f'{pic} (hole {h}): {found}')
+    if bad:
+        sys.exit('A hole filled in code shows a seam, a box or residue (fix build_rooms.py, re-run it):\n  '
+                 + '\n  '.join(bad))
+    print(f'No seams or residue: {len(SEAMS)} picture filled in code, every hole clean (advkit.edits.seam_report)')
+
+
 def check(strict=False):
     if strict:
         readme_lists_every_script()
@@ -206,6 +240,7 @@ def check(strict=False):
     run(['node', 'tools/playthrough/route-check.mjs', ID])
     floors()
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
+    seams()
     # no two rooms share a copied edge strip (metadata.lint.edge_copies accepts the boiler room and stokehold, one room)
     run([sys.executable, 'tools/check-edge-copies.py', JSON])
     # the proof's status, no search: each segment proven (date) or STALE (what changed)
@@ -359,7 +394,10 @@ TOUR = [
           ('launch-move-corbetts', 'corbett_launch', 'move', (), "If I could shove the Corbetts' launch out to sea"),
           ('launch-move-gull', 'launch_gull_0', 'move', (), "A gull goes where the wind and the fish say."),
           ('launch-knife-ida', 'ida', 'use_item', ('knife',), "My knife stays sheathed till there's a net to cut."),
-          ('launch-hammer-gull', 'launch_gull_1', 'use_item', ('hammer',), "It's a gull. It'd only take it."))],
+          ('launch-hammer-gull', 'launch_gull_1', 'use_item', ('hammer',), "It's a gull. It'd only take it."),
+          # first-room panel round 7: the far things answer an item in her own words, not the item's catch-all
+          ('launch-hammer-island', 'island', 'use_item', ('hammer',), "Saint Ilse is a mile off across the water."),
+          ('launch-knife-wheelhouse', 'wheelhouse', 'use_item', ('knife',), "Teo's wheelhouse wants nothing of mine."))],
     dict(name='launch-over-the-side', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=200, expect={'sprite_set': 'grab_high'}),
     # polish round 13 (at 1 s, under load, its shot landed in the dip: a black frame with only the item tray on it):
@@ -369,8 +407,10 @@ TOUR = [
     # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py); round
     # 5: up in the ladder's gap in the bulwark, her leg out over the sill, then down the outboard side behind the sill
     # (LADDER_SILL), and the item tray still down while she slides down the line (the player's cineWalk)
+    # first-room panel round 7 (shot at a fixed 1.55 s, a busy machine missed the half-second leg over the sill once):
+    # shot as soon as she is on the over_rail frame (capture "on_expect": the running game frozen for each check)
     dict(name='launch-over-the-rail', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('ladder', 'move')], wait=1550, expect={'sprite_set': 'over_rail'}),
+         steps=[I('ladder', 'move')], wait=6000, capture='on_expect', expect={'sprite_set': 'over_rail'}),
     dict(name='launch-over-the-sill', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=2350),
     dict(name='launch-down-the-line', clicks=True, at=('before', 'The reef and the bow'), go='launch',

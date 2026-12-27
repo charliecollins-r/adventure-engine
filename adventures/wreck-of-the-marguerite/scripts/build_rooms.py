@@ -138,6 +138,90 @@ def reef_sand(before, low, top=197, rows=(226, 240)):
     return out
 
 
+DEBRIS_BOX = (24, 82, 362, 244)     # the debris edit's changed_in box (EDITS['descent'][0]), game pixels
+LINE_EAST = 248                     # the first game column right of the painted shot line (244-247)
+
+
+def debris_sand(before, low, mask='backgrounds/edit_masks/descent_debris.png'):
+    """First-room panel round 7 (the polish lead): the debris edit's box (cells it changed past its mask, for the
+    old wreck's ends) also took the edit's own sand, a shade lighter than the room's, with a faint dotted grid in it,
+    so a straight-edged pale rectangle sat in the sand right where she lands. Inside that box and outside the mask,
+    every cell the edits changed is the room's sand again, except the plating scraps (red-brown or dark blobs of 6+
+    cells): the cell that was there if it was sand already, else (the old wreck's outline) the sand beside it on its
+    own row, whole pixels. Returns the picture, the cells put back
+    as the room had them, the small cells filled in code (specks, the outline's runs) and the old pipe's footprint
+    filled patch by patch, which make.py check reads with advkit.edits.seam_report."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    from advkit.edits import patch_fill
+    m = np.asarray(Image.open(os.path.join(SCN, mask)).convert('RGB')).astype(int)
+    mag = (m[..., 0] > 240) & (m[..., 1] < 20) & (m[..., 2] > 240)
+    mk = np.asarray(Image.fromarray(mag.astype(np.uint8) * 255).resize(GAME, Image.NEAREST)) > 127
+    x0, y0, x1, y1 = DEBRIS_BOX
+    box = np.zeros(mk.shape, bool); box[y0:y1, x0:x1] = True
+    # put back right of the shot line only (game column 248 on): left of it the edit's sand runs on under the light
+    # shaft and the corals, where the room's own cells are the old wreck's dithered shadow
+    east = box.copy(); east[:, :LINE_EAST] = False
+    rgb, old = low[..., :3].astype(int), before[..., :3].astype(int)
+    sandy = lambda a: (a[..., 2] > a[..., 0] + 30) & (a.mean(2) > 110)
+    # inside the mask too, on the seabed: a cell the edit drew as its pale sand where the room had sand already (the
+    # rock's shadow band right of the old pipe, clear of the old wreck) is the room's again; the
+    # scraps and weeds it drew are left alone
+    seabed = np.arange(GAME[1])[:, None] >= 195
+    wreck_foot = ndimage.binary_dilation(mk & ~sandy(old), np.ones((3, 3)))   # the old wreck and its outline
+    back_in = east & mk & seabed & sandy(rgb) & sandy(old) & ~wreck_foot & (rgb != old).any(2)
+    low = low.copy(); low[back_in] = before[back_in]; rgb = low[..., :3].astype(int)
+    region = east & ~mk & seabed & (rgb != old).any(2)
+    scrap = region & ((rgb[..., 0] > rgb[..., 2]) | (rgb.mean(2) < 90))
+    lab, n = ndimage.label(scrap)
+    if n:
+        size = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        scrap = np.isin(lab, [i + 1 for i, k in enumerate(size) if k >= 6])
+    scrap = ndimage.binary_dilation(scrap) & region       # a scrap's own edge cells stay with it
+    hole = (region & ~scrap & (sandy(rgb) | sandy(old))) | back_in    # sand only: corals and weeds stay as drawn
+    out = low.copy()
+    back = hole & sandy(old)
+    out[back] = before[back]
+    fill = hole & ~back
+    # the old wreck's outline cells past the mask (a few short runs along its foot) take the room's sand from their
+    # own row: each run is the run of cells just left of it (whole pixels; ripples run along the rows)
+    for y in np.nonzero(fill.any(1))[0]:
+        xs = np.nonzero(fill[y])[0]
+        for run in np.split(xs, np.nonzero(np.diff(xs) > 1)[0] + 1):
+            w = len(run)
+            out[y, run] = out[y, run - w] if run[0] - w >= 0 and not fill[y, run - w].any() else out[y, run + w]
+    # where the old pipe lay right of the line, the edit's paler sand (a band under the rock) is the room's sand,
+    # matched patch by patch from the sand round it (advkit.edits.patch_fill, whole pixels)
+    o = out[..., :3].astype(int)
+    foot = east & (np.arange(GAME[1])[:, None] >= 189) & mk & ~sandy(old) & (o != old).any(2) & ~fill
+    foot &= sandy(o) | ((o[..., 2] > o[..., 0] + 30) & (o.mean(2) > 70))    # its sand and the sand's shadow, no weed
+    if foot.any():
+        source = np.zeros(mk.shape, bool); source[189:262, LINE_EAST:] = True
+        source &= sandy(o) & (o == old).all(2)              # the room's own sand only
+        out = patch_fill(out, foot, source, half=2, row_window=6)
+    # and the edit's sparkle specks left in its sand (white dots, an orange fleck: blobs of 1-4 cells lighter than the
+    # sand round them; grey dots of 1-2 cells darker; every cell round them sand) are sand too, whole pixels from the
+    # sand beside them
+    a = out[..., :3].astype(int)
+    lum = a.mean(2)
+    med = ndimage.median_filter(lum, size=5)
+    seabed = box & (np.arange(GAME[1])[:, None] >= 190)
+    specks = np.zeros_like(seabed)
+    for odd, most in ((lum - med > 11) | (a[..., 0] > a[..., 2]), 4), (med - lum > 11, 2):   # and grey dots, 1-2 cells
+        lab, n = ndimage.label(seabed & odd, np.ones((3, 3)))
+        for i in range(1, n + 1):
+            blob = lab == i
+            ring = ndimage.binary_dilation(blob, np.ones((3, 3))) & ~blob
+            if blob.sum() <= most and sandy(a)[ring].all():
+                specks |= blob
+    if specks.any():
+        source = np.zeros(mk.shape, bool); source[190:262, :] = True
+        source &= sandy(a) & ~specks
+        out = patch_fill(out, specks, source, half=1, row_window=4)
+    return out, back, fill | specks, foot
+
+
 def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3):
     """Teo's launch seen from below hung under the surface, its far end a dozen pixels down: a floating hull touches the
     ceiling of light. Each column from the surface down to well under the keel moves up (whole game pixels, nothing
@@ -464,6 +548,7 @@ for room in [r for r in ROOMS if r in sys.argv[1:]] or ROOMS:
             low = merge_edit(low, grid, *e)
         if room == 'descent':
             low = reef_sand(before, low)
+            low, sand_back, sand_fill, sand_foot = debris_sand(before, low)
     if room == 'bridge':
         # the bridge's single-room redraw (Dec 22 2026) dropped the engine telegraph's brass lever above its dial (a
         # reviewer): the room's own lever is put back from its drawing before (raw/v7/), whole game pixels at its own
@@ -501,6 +586,11 @@ for room in [r for r in ROOMS if r in sys.argv[1:]] or ROOMS:
         target[5:43, 244:248] = True
         source[5:43, 200:244] = True; source[5:43, 248:300] = True
         low = patch_fill(low, target, source, half=2, row_window=1)
+        # the holes filled in code, for make.py check's seam and residue pass (advkit.edits.seam_report): 0 the
+        # debris box's sand put back as the room had it, 1 its specks and the old outline's runs filled from the sand
+        # beside them, 2 the shot line's run over the hull, 3 the old pipe's footprint filled from the sand round it
+        np.save(os.path.join(SCN, 'backgrounds/source/descent_holes.npy'),
+                np.stack([sand_back, sand_fill, target, sand_foot]))
     low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp

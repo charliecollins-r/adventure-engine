@@ -13,6 +13,8 @@ import * as exitVerbs from '../lint/exit-verbs.mjs';
 import * as fairHunt from '../lint/fair-hunt.mjs';
 import * as reveals from '../lint/reveals.mjs';
 import * as poseFit from '../lint/pose-fit.mjs';
+import * as itemPromise from '../lint/item-promise.mjs';
+import { classify as acceptClassify, ADVISORY } from '../lint/accept.mjs';
 import { lint } from '../lint/index.mjs';
 import * as shadowed from '../lint/shadowed.mjs';
 import * as reworded from '../lint/reworded.mjs';
@@ -226,6 +228,12 @@ test('pose fit: a pose drawn at the wrong size, and one anchored away from the w
   // further up the floor he is smaller: the same pose no longer fits
   s.objects[3].walk_to = { x: 300, y: 400 }; s.objects.find((o) => o.id === 'sit').position = { x: 300, y: 400 };
   assert.ok(has(poseFit.check(s), /sit \(100 tall\).*hero is 50 tall/));
+  // an in_place interaction that walks him from where he stands to the pose's spot first is held to that walk's end
+  s.objects[3].interactions = [{ verb: 'hand', when: [], in_place: true, then: [{ type: 'traverse', path: [[400, 720]], from_here: true,
+    then: [{ type: 'play_pose', steps: [{ object: 'far', seconds: 1 }] }] }] }];
+  assert.deepEqual(poseFit.check(s).filter((x) => /anchor/.test(x)), []);
+  s.objects[3].interactions[0].then[0].path = [[300, 720]];
+  assert.ok(has(poseFit.check(s), /far anchored at \(400, 720\), 100 units from the walk lamp's hand opens with/), poseFit.check(s).join('\n'));
 });
 
 test('pose fit: the legacy pose chain (start_hiding of a sprite, or start_hiding then show_object) is checked like play_pose', () => {
@@ -2893,4 +2901,17 @@ test('state line with no state: a catch-all naming a state the thing may not be 
   s.objects[0].interactions[1].when = [];
   s.metadata = { lint: { state_line: { 'ring hand': 'it is laid by the time anyone can reach it' } } };
   assert.deepEqual(check(s), []);
+});
+
+test('item promise: a thing that asks for an item it then refuses (the lane strip under the fallen tops)', () => {
+  const s = clone(BASE);
+  s.items = [{ id: 'machete', name: 'Machete' }, { id: 'tube_creek', name: 'Creek water' }];
+  s.objects[3].interactions = [{ verb: 'hand', when: [], then: [{ type: 'message', text: "Tops across the lane. I'd have to cut my way through." }] },
+    { verb: 'look', when: [], then: [{ type: 'message', text: 'Water finds the quick way down; I need the slow one.' }] }];
+  let w = itemPromise.check(s);
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.ok(/^item promise advisory: 1 thing.*\[hand\] "I'd have to cut my way through\." → machete/.test(w[0]), w[0]);
+  assert.ok(ADVISORY.has(acceptClassify(w[0]).cls), acceptClassify(w[0]).cls);
+  s.objects[3].interactions.push({ verb: 'use_item', item: 'machete', when: [], then: [{ type: 'message', text: 'Chop.' }] });
+  assert.deepEqual(itemPromise.check(s), []);
 });

@@ -81,15 +81,20 @@ export function check(s, ctx = {}, { tolerance = 0.2, maxOffset = 30 } = {}) {
       const o = objOf[id];
       const w = o?.walk_to;
       for (const it of o?.interactions || []) {
+        // where he stands for it: the walk_to, or, for an `in_place` interaction that opens with a walk from where he
+        // is (`traverse.from_here`), that walk's end (Follow the Water's lane strip, cut from the fallen tops' spot)
+        const lead = it.in_place ? (Array.isArray(it.then) ? it.then[0] : it.then) : null;
+        const end = lead?.type === 'traverse' && lead.from_here && lead.path?.length ? lead.path[lead.path.length - 1] : null;
+        const stand = end ? { x: end[0], y: end[1], what: `the walk ${id}'s ${it.verb} opens with` } : w ? { ...w, what: `${id}'s walk_to` } : null;
         // each chain: [{ pid, ref (where he stands for it), end (held to ref) }]
-        const chains = !w ? [] : deep(it.then).filter((e) => e.type === 'play_pose' && e.hide_player !== false)
+        const chains = !stand ? [] : deep(it.then).filter((e) => e.type === 'play_pose' && e.hide_player !== false)
           .map((e) => (e.steps?.length ? e.steps.map((st) => st.object) : e.object ? [e.object] : []))
-          .map((ids) => ids.map((pid, i) => ({ pid, ref: { ...w, what: `${id}'s walk_to` }, end: i === 0 || i === ids.length - 1 })));
+          .map((ids) => ids.map((pid, i) => ({ pid, ref: stand, end: i === 0 || i === ids.length - 1 })));
         // the legacy chain: all its start_hiding poses in the interaction, one chain like a play_pose's steps
         const startsHidden = condsDeep(it.when || []).some((c) => c.type === 'is_hiding');
         // the first pose starts where he stood (the walk_to; not when he already hides), the last ends where he gets
         // up (its start_hiding's at, else the walk_to)
-        const walkRef = w ? { ...w, what: `${id}'s walk_to` } : null;
+        const walkRef = stand;
         const legacy = legacyPoses(it.then, objOf).flatMap((p) => p.objects.map((pid) => ({ pid, p })))
           .map(({ pid, p }, i, all) => {
             const getUp = p.start.at ? { ...p.start.at, what: `the start_hiding at of ${id}'s ${it.verb}` } : walkRef;

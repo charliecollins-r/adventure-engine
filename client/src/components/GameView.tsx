@@ -1,6 +1,6 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
-import { labelOverlaps } from '../hoverLabel';
+import { chooseLabelSpot } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -26,8 +26,12 @@ import { roomFadeSeconds } from '../quickExit';
 import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
-import { heroWins } from '../heroClick';
+import { heroWins, selfAnswers } from '../heroClick';
+import { heroBodyBox, inBox } from '../engine/hitbox';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
+
+/** hoveredObject while the mouse is on the hero where a click answers as him (`selfAnswers`): his name shows. */
+const HERO_HOVER = '@hero';   // no object id starts with @: data-hover-name reads it
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
  *  the verb (with a mouse, the auto verb has no chip: a right-click changes it). */
@@ -392,20 +396,33 @@ export function GameView({
     const { x, y } = hoverAt.current;
     // right of and under the cursor; left of it near the right edge, over it near the bottom
     const left = x > 720;
-    const put = (up: boolean) => {
-      el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+    const put = (up: boolean, onLeft = left) => {
+      el.style.left = `${Math.round(onLeft ? x - 12 : x + 18)}px`;
       el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
-      el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+      el.style.transform = `translate(${onLeft ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
     };
     const up = y > 470;
     put(up);
     // never under a line on screen (Blackmarsh's first-room panel, round 3: the roach's name tucked under the
-    // caption while he talked to it): the other side of the cursor, else hidden while the line is up
+    // caption while he talked to it): the other side of the cursor, else hidden while the line is up; and off another
+    // thing's sprite where a spot is free (Follow the Water's first-room panel, round 3: the tin's name over the
+    // machete's blade): over or under the cursor, then the other side of it (chooseLabelSpot)
     const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
-    const hits = () => { const r = el.getBoundingClientRect(); return subs.some((b) => labelOverlaps(r, b)); };
-    let hidden = false;
-    if (subs.length && hits()) { put(!up); hidden = hits(); if (hidden) put(up); }
-    el.style.visibility = hidden ? 'hidden' : 'visible';
+    const own = el.getAttribute('data-hover-name');
+    const room = viewRef.current;
+    const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
+      .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
+    const bounds = room?.getBoundingClientRect();
+    const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
+    // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
+    if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
+    const rects = tries.map((t) => { put(t.up, t.left); return el.getBoundingClientRect(); });
+    const inRoom = (r: DOMRect) => !bounds || (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom);
+    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites);
+    const at = tries[Math.max(0, pick)];
+    put(at.up, at.left);
+    el.style.visibility = pick < 0 ? 'hidden' : 'visible';
   };
   // a line can come up while the mouse rests: the label is placed again after every render
   useEffect(() => { placeHoverLabel(); });
@@ -423,6 +440,14 @@ export function GameView({
     }
     return null;
   };
+  /** Is this picture point (960x540) on the hero's body, over `objectId`, where a click answers as him? */
+  const overSelf = (at: { x: number; y: number }, objectId: string): boolean => {
+    const pl = engine.getCharacterPlacement();
+    const verb = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;   // the verb the click would run
+    if (!pl || !selfAnswers(engine.getAdventure(), engine.getCurrentView(), verb, objectId, selectedItem)) return false;
+    const area = engine.getWalkArea();
+    return inBox(heroBodyBox(engine.getAdventure().character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), { x: at.x, y: (at.y * 720) / 540 });
+  };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
     const r = e.currentTarget.getBoundingClientRect();
@@ -431,10 +456,16 @@ export function GameView({
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
     // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
     const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
-    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    let id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
+    // ...unless a click there answers as him (a view's `fallbacks.self`: heroClick.ts `selfAnswers`, as the click asks
+    // it, on the same body box): then he is what the name says (Halfmoon's first-room panel round 2: "Table" over
+    // Amos's coat). Over the bare floor nothing is named, as before.
+    if (id && overSelf(hoverAt.current, id)) id = HERO_HOVER;
     setHoveredObject((was) => (was === id ? was : id));
   };
-  const hoverText = hoverName(engine, hoveredObject);
+  const hoverText = hoveredObject === HERO_HOVER
+    ? (engine.getAdventure().setting.hover_names === false ? null : engine.getAdventure().character?.name?.trim() || null)
+    : hoverName(engine, hoveredObject);
   // a way out with setting.exit_hints names the room it leads to instead (the hint below); a way out that is also a
   // thing you talk at or use items on (a cell door) keeps its own name too (exitIsThing)
   const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject)
@@ -833,7 +864,8 @@ export function GameView({
             outline: debugMode ? '1px dashed rgba(80,160,255,0.7)' : undefined }} />
       ))}
       {!hideVerbLabel && !stagedMoment(engine, scriptedWalk) && touchExits.map(({ id, box }) => {
-        const m = touchExitMarker(box);
+        // the object's own exit_arrow points it (a stair on the right edge that goes up), else its place
+        const m = touchExitMarker(box, objects.find((o) => o.id === id)?.exit_arrow);
         // a tap-sized marker on every screen: at least 30 CSS px across however small the picture is drawn (the
         // first-room panel on an 844x390 phone: 26 stage units drawn at 0.72 were a faint 19 px ring with a tiny glyph)
         const size = Math.max(26, Math.round(30 / (uiScale || 1)));

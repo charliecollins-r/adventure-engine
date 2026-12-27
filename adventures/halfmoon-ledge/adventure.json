@@ -858,6 +858,7 @@
         "cat_heavy",
         "cat_snub",
         "cat_glare",
+        "cat_rumble",
         "kneel_dish",
         "kneel_dish_hold",
         "kneel_tap",
@@ -882,10 +883,24 @@
         "schooner_light_4"
       ],
       "character": {
-        "x": 470,
+        "x": 502,
         "y": 672,
         "facing": "right",
         "sprite_set": "idle"
+      },
+      "fallbacks": {
+        "self": {
+          "use_item": [
+            {
+              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
+              "voice": "audio/voice/amos_382.mp3"
+            },
+            {
+              "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
+              "voice": "audio/voice/amos_383.mp3"
+            }
+          ]
+        }
       },
       "walk_area": {
         "floor": [
@@ -2384,6 +2399,20 @@
         "facing": "down",
         "sprite_set": "idle"
       },
+      "fallbacks": {
+        "self": {
+          "use_item": [
+            {
+              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
+              "voice": "audio/voice/amos_382.mp3"
+            },
+            {
+              "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
+              "voice": "audio/voice/amos_383.mp3"
+            }
+          ]
+        }
+      },
       "ambient_audio": "audio/ambient_watch.mp3",
       "walk_area": {
         "floor": [
@@ -2916,6 +2945,20 @@
         "y": 700,
         "facing": "down",
         "sprite_set": "idle"
+      },
+      "fallbacks": {
+        "self": {
+          "use_item": [
+            {
+              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
+              "voice": "audio/voice/amos_382.mp3"
+            },
+            {
+              "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
+              "voice": "audio/voice/amos_383.mp3"
+            }
+          ]
+        }
       },
       "walk_area": {
         "floor": [
@@ -3885,6 +3928,20 @@
         "y": 640,
         "facing": "right",
         "sprite_set": "in_gale"
+      },
+      "fallbacks": {
+        "self": {
+          "use_item": [
+            {
+              "text": "Not on me. The lamp's the one that wants it, not the keeper.",
+              "voice": "audio/voice/amos_382.mp3"
+            },
+            {
+              "text": "Me? I'm sixty-three. Nothing in my pockets is going to fix that.",
+              "voice": "audio/voice/amos_383.mp3"
+            }
+          ]
+        }
       },
       "ambient_audio": "audio/ambient_gallery.mp3",
       "music": "audio/music/gale.mp3",
@@ -5647,6 +5704,24 @@
                   ]
                 },
                 {
+                  "at_voice": 7.5,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "cat_rumble",
+                          "seconds": 1.75
+                        }
+                      ],
+                      "instead_of": [
+                        "cat"
+                      ],
+                      "hide_player": false
+                    }
+                  ]
+                },
+                {
                   "wait": 0.3,
                   "after_voice": true,
                   "effects": [
@@ -6057,7 +6132,7 @@
                               "object": "kipper_in_dish"
                             }
                           ],
-                          "at_frame": 3
+                          "at_frame": 5
                         }
                       ]
                     }
@@ -7399,7 +7474,7 @@
                           "item": "lamp_wick"
                         }
                       ],
-                      "at_frame": 3
+                      "at_frame": 5
                     }
                   ],
                   "also": [
@@ -9141,7 +9216,8 @@
         "x": 800,
         "y": 682,
         "facing": "up"
-      }
+      },
+      "exit_arrow": "up"
     },
     {
       "id": "shelf_books",
@@ -9743,6 +9819,44 @@
       "initially_visible": false
     },
     {
+      "id": "cat_rumble",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1,
+          0,
+          1,
+          2,
+          2,
+          2,
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "kneel_dish",
       "name": "Amos kneeling",
       "description": "Amos kneeling.",
@@ -9764,12 +9878,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -9812,12 +9928,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -9860,12 +9978,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -9908,12 +10028,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -9956,12 +10078,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -10004,7 +10128,7 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
@@ -11954,7 +12078,8 @@
         "x": 452,
         "y": 696,
         "facing": "left"
-      }
+      },
+      "exit_arrow": "down"
     },
     {
       "id": "clockwork",
@@ -13114,7 +13239,7 @@
                       "object": "oil_can_spot"
                     }
                   ],
-                  "at_frame": 3
+                  "at_frame": 5
                 }
               ],
               "then": [
@@ -13283,7 +13408,8 @@
         "x": 560,
         "y": 652,
         "facing": "right"
-      }
+      },
+      "exit_arrow": "up"
     },
     {
       "id": "stairwell",
@@ -13377,7 +13503,8 @@
         "x": 560,
         "y": 652,
         "facing": "right"
-      }
+      },
+      "exit_arrow": "down"
     },
     {
       "id": "kneel_can",
@@ -13401,12 +13528,14 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 12,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
         "sequence": [
           0,
+          1,
+          1,
           1,
           1,
           2
@@ -17980,7 +18109,7 @@
               "type": "traverse",
               "path": [
                 [354, 612],
-                [470, 672]
+                [502, 672]
               ],
               "seconds": 0.9,
               "sprite_set": "walk",

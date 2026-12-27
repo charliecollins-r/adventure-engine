@@ -121,9 +121,20 @@ export function notePointer(pointerType: string): void { lastTouch = pointerType
 /** Was the last pointer to go down on the picture a finger? A mouse or pen never sets it. */
 export function lastPointerWasTouch(): boolean { return lastTouch; }
 
-/** Where a way out's faint touch marker sits (its tap area's edge middle) and which way it points (toward the stage edge
- *  the area lies on, else none: a door mid-room gets a plain dot). */
-export function touchExitMarker(box: Rect): { x: number; y: number; dir: 'left' | 'right' | 'up' | 'down' | null } {
+export type TouchExitDir = 'left' | 'right' | 'up' | 'down';
+const DIRS = new Set<string>(['left', 'right', 'up', 'down']);
+
+/** Where a way out's faint touch marker sits (its tap area's edge middle) and which way it points: the object's own
+ *  `exit_arrow` when set (`own`; the desktop exit hint honours it too, exitHint.ts), else toward the stage edge the
+ *  area lies on, else none (a door mid-room: GameView points it up or down by its height). Only the direction follows
+ *  `exit_arrow`; the place is always the area's. Halfmoon's keeper's room (Dec 27 2026): the spiral stair's way up, on
+ *  the right edge, showed "›" over the rail. */
+export function touchExitMarker(box: Rect, own?: string | null): { x: number; y: number; dir: TouchExitDir | null } {
+  const m = touchExitPlace(box);
+  return own && DIRS.has(own) ? { ...m, dir: own as TouchExitDir } : m;
+}
+
+function touchExitPlace(box: Rect): { x: number; y: number; dir: TouchExitDir | null } {
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
   if (box.x <= 0 && box.x + box.w < TOUCH_EXIT_W) return { x: box.x + 22, y: cy, dir: 'left' };
   if (box.x + box.w >= TOUCH_EXIT_W && box.x > 0) return { x: box.x + box.w - 22, y: cy, dir: 'right' };

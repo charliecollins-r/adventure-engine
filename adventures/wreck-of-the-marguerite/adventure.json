@@ -248,6 +248,12 @@
             "text": "Silt, soft as flour.",
             "voice": "audio/voice/ida_2e10b92b.mp3"
           }
+        ],
+        "talk": [
+          {
+            "text": "My voice just rattles round inside the helmet.",
+            "voice": "audio/voice/ida_2d17d868.mp3"
+          }
         ]
       },
       "self": {
@@ -717,6 +723,16 @@
             "at": [700, 90],
             "fade": 0,
             "flip": true
+          },
+          {
+            "file": "sprites/hose_landing.png",
+            "frame_width": 480,
+            "frame_height": 270,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [480, 720],
+            "fade": 0
           },
           {
             "file": "sprites/ida_idle.png",
@@ -1813,6 +1829,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "odile_told",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "over_side",
             "value": "false"
           },
@@ -2324,6 +2345,7 @@
               "phase": "dusk"
             }
           ],
+          "sprite_filter": "brightness(0.7) sepia(0.3) saturate(1.05) hue-rotate(-10deg)",
           "lighting": {
             "flicker": false,
             "lights": [
@@ -2399,6 +2421,12 @@
             {
               "text": "Warm planks, wet with spray.",
               "voice": "audio/voice/ida_97169a44.mp3"
+            }
+          ],
+          "talk": [
+            {
+              "text": "Nobody out there can hear me over the pump.",
+              "voice": "audio/voice/ida_cb1a13ca.mp3"
             }
           ]
         }
@@ -14165,6 +14193,432 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "odile_told",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "pomme_home",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_plain",
+                  "frames": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_doll",
+                  "frames": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "odile_told",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Miss Marchand.",
+                      "voice": "audio/voice/ida_5cb7482e.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came.",
+                      "speaker": "odile",
+                      "voice": "audio/voice/odile_d4ad26c1_came.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "show_dialogue",
+                      "prompt": "Odile looks up at me from under her hat brim.",
+                      "choices": [
+                        {
+                          "label": "Why did you come?",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Why did you come?",
+                                      "voice": "audio/voice/ida_6346d201.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_character",
+                                                      "facing": "right"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "They blamed my father. The inquiry read the captain's log and said the engineer stopped the engines too late. Papa went down with her, so nobody asked him.",
+                                              "speaker": "odile",
+                                              "voice": "audio/voice/odile_0d751e3e.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "I want to know what happened. Before the Corbetts blow it to pieces.",
+                                              "speaker": "odile",
+                                              "voice": "audio/voice/odile_d7a9d71a.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "What did your mother remember?",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "What did your mother remember?",
+                                      "voice": "audio/voice/ida_180e1060.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "riddle",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "right"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea can't reach.' She never knew what he meant.",
+                                      "speaker": "odile",
+                                      "voice": "audio/voice/odile_60b60757.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Can I take the photograph?",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Can I take the photograph?",
+                                      "voice": "audio/voice/ida_690266fc.mp3"
+                                    },
+                                    {
+                                      "type": "add_item",
+                                      "item": "photograph"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "has_photo",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "right"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/item_pickup.mp3"
+                                    },
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
+                                              "speaker": "odile",
+                                              "voice": "audio/voice/odile_5d7c6140.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "tools",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "Whatever I pick up goes in my bag: click an item, then the thing to use it on, or on me to use it myself.",
+                                                  "voice": "audio/voice/ida_f2133e94.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "not_has_item",
+                              "item": "photograph"
+                            },
+                            {
+                              "type": "flag_not",
+                              "flag": "has_photo",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Is there anything of his you'd want?",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Is there anything of his you'd want?",
+                                      "voice": "audio/voice/ida_e0458f0e.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "sequence",
+                                              "beats": [
+                                                {
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_character",
+                                                      "facing": "right"
+                                                    }
+                                                  ]
+                                                }
+                                              ],
+                                              "in_view": true
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting.",
+                                              "speaker": "odile",
+                                              "voice": "audio/voice/odile_3bd082d8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "His jacket had brass buttons with the line's anchor on them. And the boys who fed the fires wore caps with a badge. Little things like that.",
+                                              "speaker": "odile",
+                                              "voice": "audio/voice/odile_18c1e333.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "I'll be careful.",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "I'll be careful.",
+                                      "voice": "audio/voice/ida_9df0fbd8.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "right"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Be quick, too. They blast at dusk.",
+                                      "speaker": "odile",
+                                      "voice": "audio/voice/odile_20991287.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "leave": true
+                        }
+                      ],
+                      "return": true,
+                      "voice": "audio/voice/ida_4fe2b89c.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -15299,6 +15753,14 @@
         }
       ],
       "walk_to": false,
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "Teo's wheelhouse wants nothing of mine. What I carry goes down with me.",
+            "voice": "audio/voice/ida_18f1987f.mp3"
+          }
+        ]
+      },
       "look_range": false
     },
     {
@@ -15319,8 +15781,8 @@
       },
       "sprite": {
         "file": "sprites/teo_tin.png",
-        "frame_width": 10,
-        "frame_height": 11,
+        "frame_width": 12,
+        "frame_height": 13,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -15391,6 +15853,14 @@
         }
       ],
       "walk_to": false,
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "There's open water between me and the Corbetts. What I've got stays with me.",
+            "voice": "audio/voice/ida_39764b95.mp3"
+          }
+        ]
+      },
       "look_range": false
     },
     {
@@ -15447,6 +15917,14 @@
         }
       ],
       "walk_to": false,
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "Saint Ilse is a mile off across the water. Whatever's in my hand stays there.",
+            "voice": "audio/voice/ida_25febd9d.mp3"
+          }
+        ]
+      },
       "look_range": false
     },
     {
@@ -53712,7 +54190,8 @@
         "bob": {
           "amount": 2,
           "period": 0.9
-        }
+        },
+        "shadow": false
       },
       "over_rail": {
         "file": "sprites/ida_over_rail.png",
@@ -53731,7 +54210,8 @@
         },
         "directions": [
           "right"
-        ]
+        ],
+        "shadow": false
       },
       "collapse": {
         "file": "sprites/ida_collapse.png",
@@ -56549,7 +57029,6 @@
           "type": "sequence",
           "beats": [
             {
-              "wait": 1.2,
               "effects": [
                 {
                   "type": "message",
@@ -56561,19 +57040,7 @@
               ]
             },
             {
-              "wait": 0.4,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came.",
-                  "speaker": "odile",
-                  "voice": "audio/voice/odile_d4ad26c1_came.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 0.4,
+              "wait": 0.5,
               "after_voice": true,
               "effects": [
                 {
