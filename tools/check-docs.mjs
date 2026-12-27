@@ -188,7 +188,7 @@ export function repoDrift({ pkg, texts } = {}) {
 
 /** The Build page's agent prompt sends an agent to sections of the agent guide by name; each name it uses must still be
  *  a heading there (a renamed section would send every new agent looking for nothing). */
-export const PROMPT_SECTIONS = ['Ground Rules', 'Fast path', 'Build order for a showcase', 'The Showcase Recipe', 'Writing the Words', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
+export const PROMPT_SECTIONS = ['Dark Factory', 'First-Try Checklist', 'Ground Rules', 'Fast path', 'Build order for a showcase', 'The Showcase Recipe', 'Writing the Words', 'Work in Parallel: Sub-agents Make It Fast', 'The Art List', 'The Review Panel'];
 export function promptSectionsDrift({ loader, skill } = {}) {
   loader ??= readFileSync(join(ROOT, 'client/src/components/AdventureLoader.tsx'), 'utf8');
   skill ??= readFileSync(join(ROOT, '.claude/skills/adventure-builder/SKILL.md'), 'utf8');

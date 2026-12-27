@@ -1,0 +1,135 @@
+{
+  "adventure": "wreck-of-the-marguerite",
+  "scope": "polish",
+  "round": 13,
+  "date": "2026-12-27",
+  "_note": "The Polish Lead's whole-game pass (the agent guide, Dark Factory: the 9.5 polish bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "persona": "polish",
+  "commit": "a77839a",
+  "score": 9.6,
+  "potential": 9.7,
+  "ready": true,
+  "verdict": "Round 12's hose work landed. Afloat hoses now bow from the helmet and turn on the boards with rounded corners. The stair hall after the porthole draws its hose. The Morse widget is clear on a phone. The firing-wire warning plays Ida spun round, then Sully's jab. The climb-over at the ladder reads: she grabs the rail, steps onto the ladder, the screen dips, and she comes down the line. play.cjs --mouse wins in 103 steps with 0 route and 0 page errors. intro.cjs passes every check (29.3 s, lands on the launch, Escape skips). audio.py --check has 0 clips off the table. The validator gives 0 errors and the same 5 warnings as round 12. items-cover finds 0 errors and 3 notes. The full tour ran 124 stops: 0 page errors, 4 step errors. Re-run alone at load 0.6, three passed (over-the-side, the climb's brightness, crab talk). One is a stale tour expect: react-charge-warning's line now comes after the slowed turn. What is left is small, and no one item is screenshot-and-mock: the wireless room from the bridge still makes a hairpin loop round the stool; the item column stays lit through the climb's dip to black; cabin 14's hose still ends in a visible tip on the doorway boards; and a few dead-plumb drops (the stair-hall porthole, the boiler-room ladder).",
+  "previous_items": [
+    {
+      "item": "Afloat: the hose drops plumb, with square corners, in five rooms",
+      "status": "fixed",
+      "note": "Amidships, the stair hall, the purser's office, the galley, cabin 14 and the music salon: each hose bows out of the helmet and meets the boards on a rounded turn. There is no square bracket at the helmet. The stair hall's drop from the porthole rim is still dead plumb (improvement 3).",
+      "screenshot": "rev_mg13_keep/amidships_afloat_bowed_hose.png"
+    },
+    {
+      "item": "Wireless room from the bridge: the hose doubles back as a tangle",
+      "status": "partly",
+      "note": "Now one continuous line with no strands crossing. But it runs from the hatch along the front of the floor and hairpins round behind the stool, short of the bridge door. Then it runs back under the desk and up the wall to her.",
+      "screenshot": "rev_mg13_keep/wireless_from_bridge_hairpin.png"
+    },
+    {
+      "item": "Phone: the Items tab covers the Morse widget's 13th slot",
+      "status": "fixed",
+      "note": "At 844x390 the tray is gone while the widget is open, and all 14 slots show.",
+      "screenshot": "rev_mg13_keep/phone_morse_no_tab.png"
+    },
+    {
+      "item": "Stair hall after the porthole: no hose at all",
+      "status": "fixed",
+      "note": "The route's shot after the porthole now shows the hose: down from the porthole rim, along the floor and up to her.",
+      "screenshot": "rev_mg13_keep/stairhall_after_porthole_hose_drawn.png"
+    },
+    {
+      "item": "Engine room: a ruled hose with a square corner at her heel",
+      "status": "fixed",
+      "note": "It starts at the doorway's dark edge, runs on the floor past the oil can and rises in a slack line to the back of her helmet. There is no corner at her heel.",
+      "screenshot": "rev_mg13_keep/engine_hose_from_door.png"
+    },
+    {
+      "item": "Charge warning: 'spin me round' is told, not shown",
+      "status": "fixed",
+      "note": "She reaches side-on, Sully rises and knocks her glove away, she shows her back (spun), then turns to face us while he jabs a finger.",
+      "screenshot": "rev_mg13_keep/charge_warning_spin.png",
+      "also": "rev_mg13_keep/charge_warning_jab.png"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Wireless room from the bridge: a hairpin loop round the stool",
+      "summary": "Arriving afloat from the bridge, the hose leaves the floor hatch and runs along the front of the room under the loose coil. It hairpins on the boards behind the stool, a few cells short of the bridge doorway's dark. Then it doubles back left under the desk and climbs the wall over the receiver to her. It reads as slack hose looped round a stool rather than a line going out one door and back.",
+      "where": "wireless tether when arriving from the bridge: the bridge door point and the via order (hatch → bridge door → her)",
+      "fix": "Carry the turn into the bridge doorway's dark, so the line goes out the door and comes back in, with both strands at the door. Or route it hatch → her only, and let the bridge strand enter at the door and end there.",
+      "gain": "+0.02",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/wireless_from_bridge_hairpin.png",
+      "also": "rev_mg13_keep/wireless_from_bridge_full.png"
+    },
+    {
+      "title": "The item column stays lit through the climb's dip to black",
+      "summary": "Going over the side, the room fades to black and back in on the reef. The HUD and room name fade, but the item column (signal hammer, knife, photograph) stays at full brightness on the black. It shows on both black frames of the film. The tour's launch-over-the-side-climb stop shot lands in the dip: a black frame with only the tray on it.",
+      "where": "client item tray during a set_view dip / room fade (AdventurePlayer, itemTray)",
+      "fix": "Fade the tray with the HUD during a room dip, as it already hides while a widget is open. Give the climb stop a longer wait or mark it, so it shoots the reef.",
+      "gain": "+0.01",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/climb_dip_tray_lit.png"
+    },
+    {
+      "title": "Dead-plumb drops: the stair-hall porthole and the boiler-room ladder",
+      "summary": "Two hoses still hang as ruled verticals. In the stair hall, the line falls from the porthole rim straight down to the floor, then rises as a straight diagonal to her. In the boiler room, it rises plumb through the water, over the ladder's rungs (between its rails), to a rounded turn on the ledge. Both are cleaner than round 12, but at 200% they read as rods.",
+      "where": "staircase tether from (334,436) via the floor; boiler tether's riser beside the ladder",
+      "fix": "Give the porthole drop a little slack or a lean, as the other afloat rises now have. In the boiler room, run the riser just left of the ladder's left rail, not over the rungs.",
+      "gain": "+0.01",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/stairhall_porthole_plumb_drop_200.png",
+      "also": "rev_mg13_keep/boiler_hose_over_ladder.png"
+    },
+    {
+      "title": "Cabin 14: the hose's cut tip on the doorway boards, and her helmet over the photograph",
+      "summary": "With from_dark the hose begins at the door, but its end is still a visible round tip on the boards in front of the doorway, beside the hatbox, not inside the dark. It also has a small zig just after. At the photograph her helmet covers the frame's left half and her glove covers his chest while the line describes his face and moustache.",
+      "where": "cabin14 tether start; the photograph's stand spot (afloat)",
+      "fix": "Push the tether's start a few cells up into the doorway's dark. Float her stand spot a body width left (or lower) so the photograph's face stays clear while she reads it.",
+      "gain": "+0.01",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/cabin14_photo_tip_and_helmet_over_photo.png"
+    },
+    {
+      "title": "Bridge: the hose hangs as a two-strand loop under her",
+      "summary": "Afloat at the wheel, the hose comes in from the doorway behind the bell and turns on the boards. Then two parallel strands hang under her belly as a narrow loop, besides the helmet trail. At 200% it reads as a doubled hose.",
+      "where": "bridge tether vias afloat",
+      "fix": "Let one strand rise from the floor turn to her belly; drop the extra loop.",
+      "gain": "+0.005",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/bridge_hose_double_loop.png"
+    },
+    {
+      "title": "Tool: react-charge-warning's expect fails since the slowed turn",
+      "summary": "Run alone at load 0.6, the stop still fails: 'line \"jabs a finger at the charge\" not on screen'. Filmed, the line is on screen throughout and in the stop's own shot. So the expect is checked at a moment the slowed turn has moved, not a game fault.",
+      "where": "scripts/playthrough/tour.json react-charge-warning (wait/expect)",
+      "fix": "Lengthen the stop's wait or change the expect, so it passes at normal load.",
+      "gain": "+0.0",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/tour_charge_warning_stop.png"
+    },
+    {
+      "title": "Phone room name: still small and low-contrast on the deck",
+      "summary": "At 844x390 'Teo's Launch' has its new backing but is about 12 px, cream on the light planks, and sits on the frame's bottom edge.",
+      "where": "client room-name chip at phone widths",
+      "fix": "A stronger backing (darker, 70%) and a few px up off the edge.",
+      "gain": "+0.005",
+      "effort": "small",
+      "needs_owner": false,
+      "screenshot": "rev_mg13_keep/phone_room_name_x3.png"
+    }
+  ],
+  "gathered": {
+    "play": "play.cjs --mouse: 103 steps, 0 route errors, 0 page errors, win (walk-away OK)",
+    "tour": "124 stops, 0 page errors, 4 step errors under load 7-13. Re-run alone at load 0.6: over-the-side, the climb's brightness and crab talk passed. react-charge-warning fails on a stale expect: filmed, the line is on screen.",
+    "intro": "intro.cjs: all passed, 29.3 s, lands on the launch, Escape skips, themes handed off",
+    "audio": "0 sounds off the loudness table",
+    "validator": "--showcase --no-media: 0 errors, 5 warnings (sprite light x3, end card 'net' x3, sunset has no hints), the same as round 12",
+    "items_cover": "0 errors, 3 notes: cabin14 844x390 (3 and 9 items), tab over the washstand; dining 1366x768 (3 items), tab over the dining_to_galley exit (new)",
+    "phone": "844x390 tour stops: Morse widget clear, cabin 14, bow and Amidships clear, room name small"
+  }
+}

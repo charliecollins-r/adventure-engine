@@ -366,8 +366,13 @@ async function desktop(browser) {
     const r = c.querySelectorAll('[data-card-construction]'), band = r[0]?.querySelector('.ae-uc-band');
     return { n: r.length, label: r[0]?.getAttribute('aria-label'), wide: band ? band.scrollWidth <= band.clientWidth + 1 : false };
   }));
-  check(ribbons.length > 0 && ribbons.every((x) => x.n === 1 && x.label === 'Still being built' && x.wide),
-    'an under-construction cover carries one corner ribbon, labelled, its words uncut (owner, Dec 22 2026: much more pronounced)', JSON.stringify(ribbons));
+  // none of the five shipped adventures is under construction since Dec 27 2026 (the two that were left the menu):
+  // the ribbon is checked whenever a card on the page carries one
+  const ucCards = await page.$$eval('[data-under-construction]', (els) => els.length);
+  check(ucCards === 0 || (ribbons.length > 0 && ribbons.every((x) => x.n === 1 && x.label === 'Still being built' && x.wide)),
+    ucCards ? 'an under-construction cover carries one corner ribbon, labelled, its words uncut (owner, Dec 22 2026: much more pronounced)' : 'no card is under construction (none to give a ribbon)', JSON.stringify(ribbons));
+  // the Play page shows exactly the manifest's adventures (owner, Dec 27 2026: five ship; the rest are Workshop candidates)
+  check(order.length === manifest.length && manifest.every((id) => order.includes(id)), `the Play page shows the manifest's ${manifest.length} adventures and no others`, JSON.stringify(order));
   check(!/New here/.test(await page.$eval('[data-menu-page="community"]', (e) => e.textContent).catch(() => '')), '"New here?" is said on the door only, not again over the grid (round 8)');
   // the About panel hides the card under it (round 2: the card ghosted through)
   await page.click('[data-adventure-card] [data-made-toggle]');
@@ -706,14 +711,18 @@ async function backFromGame(browser) {
   try {
     const { ctx, page, errors } = await newPage(b, 1280, 800);
     const id = 'tilly-and-the-attic-door';
+    // ?skipIntro: Tilly's narrated opening (about 22 s) hides the HUD while it plays, so on a busy machine the ☰ was
+    // still hidden when the test reached for it (a 30 s timeout); the room's music and bed start the same way after it
     const playTilly = async () => {
       await page.waitForFunction(() => window.__engine, null, { timeout: 20000 });
       await page.waitForTimeout(2500);
       await page.mouse.click(640, 300);   // a gesture in the game (its music and room bed start)
       await page.waitForTimeout(1500);
+      await page.mouse.move(1200, 60);    // the HUD fades at rest: bring it up and wait for the ☰
+      await page.locator('[data-hud-menu]').waitFor({ state: 'visible', timeout: 30000 });
     };
     // 1. the ☰ menu's Menu button
-    await page.goto(`${base}/?play=${id}`);
+    await page.goto(`${base}/?play=${id}&skipIntro`);
     await playTilly();
     await page.click('[data-hud-menu]');
     await page.waitForTimeout(300);
@@ -731,7 +740,7 @@ async function backFromGame(browser) {
     check(s.theme && s.volume > 0.2, 'after ☰ → Menu, the title theme plays (faded in)', JSON.stringify(s));
     check(!s.others.length, "after ☰ → Menu, none of the game's sounds play on", s.others.join(', '));
     // 2. an ending: the end screen's Main menu
-    await page.goto(`${base}/?play=${id}`);
+    await page.goto(`${base}/?play=${id}&skipIntro`);
     await playTilly();
     await page.evaluate(() => { window.__engine.runEffects([{ type: 'game_over', result: 'win', reason: 'Test ending.' }]); window.__bump && window.__bump(); });
     const btn = page.locator('button', { hasText: /^Main menu$/ });

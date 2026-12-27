@@ -1,0 +1,77 @@
+{
+  "adventure": "follow-the-water",
+  "scope": "polish",
+  "round": 10,
+  "date": "2026-12-26",
+  "_note": "The Polish Lead's whole-game pass (the agent guide, Dark Factory: the 9.5 polish bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "persona": "polish",
+  "score": 9.6,
+  "potential": 9.7,
+  "ready": true,
+  "verdict": "Round 9's findings are fixed, and I checked each one with real clicks on the dev server at 200%. On a phone (844x390), Don Tito's question list sits on its own: the items column is gone while it is open. The scabbard stays at her belt's back on the side-on kneels: the creek fill and the fire, both crisp at 200% with no pop. The falls death goes behind the ledge's fern and red flowers and is gone well above the subtitle band, then the card. The stair death now has four blocks, one resting across her shoulders, a dust puff and a dazed, eyes-shut face, with coatis ambling past. The verb chip and items stay hidden through every death hold I filmed. play.cjs --mouse won (89 steps, 0 route errors, 0 page errors). The full tour passed (83 stops, 0 errors), with its new phone stop. intro.cjs passed (37.9 s, every narrator line once, Escape skips, lands in the crash). audio.py --check found 0 sounds off the loudness table, and the validator gave 0 errors. The desktop reads as a 9.6 and the phone does too now, so it meets the 9.6 bar. What's left is small. The right-click tutorial badge is the one HUD piece the death hold doesn't cover: after the stair line ends it shows for about 1 s before the card, and it cycles its icons right through the crocodile death. A player who has learnt the verbs never sees it; I saw it on fresh test starts. Tito's nine-choice list on a phone shows seven rows with no hint that it scrolls, and the way out ('Thank you, Don Tito.') is one of the hidden two. Two nits: at the fire her hands rest at the ring's edge, not over the crumbs she is lighting; and one upright, arms-up frame of the falls tumble reads for a beat as standing on the fern.",
+  "round9_check": [
+    {
+      "finding": "Phone: the items rail draws over Don Tito's conversation panel",
+      "status": "fixed",
+      "note": "Checked in tour stop phone-tito-questions and in my own phone run: no Items and no Lighter over or beside the panel. The faded Look chip still sits outside the panel's top right, which is harmless. New: the list doesn't show it scrolls (see improvements)."
+    },
+    {
+      "finding": "Side-on kneels drop the scabbard she was just wearing",
+      "status": "fixed",
+      "note": "At 200% on creek-fill-kneel and crash-kneel-at-fire, the sheath runs down from her belt's back along the near thigh and stays put through the kneel. Its colours match the standing scabbard."
+    },
+    {
+      "finding": "Falls death: the body drops over the foreground ferns and into the subtitle band",
+      "status": "fixed",
+      "note": "Filmed at 0.12 s a frame with real clicks. Slip, two tumble frames, then she drops behind the lip's fern and red flowers (FALLS_FRONT) and is gone near y 576, clear of the band, before the card at about 5.3 s. She goes behind the rock face's fern a little right of the white water rather than visibly into the spray, but the occlusion sells it. The upright arms-up tumble frame shows as she reaches the fern (nit below)."
+    },
+    {
+      "finding": "Stair death: the words say ten blocks, the picture shows one",
+      "status": "fixed",
+      "note": "Four blocks land: one rests across her shoulders on the bottom tread, two lie by the stele and one is out on the plaza. A dust puff lifts and thins at the stair foot, and her rest frame is dazed with eyes shut. It reads as a real collapse at 200%."
+    },
+    {
+      "finding": "The Look chip returns during a death hold",
+      "status": "mostly fixed",
+      "note": "The verb chip and items stay hidden from the death pose to the card in the falls, stair and crocodile deaths (isDeathStaged). Not covered is the right-click tutorial badge (VerbNudge). In the stair death it reappears for about 1 s after the line ends and before the card, mouse untouched (stair_hold_badge_200.png). In the crocodile death it shows and cycles its icons throughout. Seen on fresh test starts only: a player who has learnt the verbs never gets it."
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Phone: Tito's question list doesn't show that it scrolls, and the way out is below the fold",
+      "summary": "With met_tito there are nine choices. On 844x390 the panel shows seven, the seventh flush with the bottom border, with no fade, arrow or cut-off row. 'Can you walk me out?' and 'Thank you, Don Tito.' (the exit) are only found by scrolling, and on a phone a player might not try.",
+      "where": "client/src/components/DialogueOverlay.tsx (the choice list's scroll container on short viewports); keep/phone_tito_questions_rest.png vs phone_tito_questions_scrolled.png",
+      "fix": "When the list overflows, fade its bottom edge (a mask-image gradient) and show a small ▾ cue, or size the rows so the last one is cut mid-row. Or pin the leave/ends choice under the scroll area so the exit is always visible. Add a tour phone stop with an expect that the last choice is in view or a cue is shown.",
+      "gain": 0.05,
+      "effort": "small",
+      "needs_owner": false
+    },
+    {
+      "title": "The right-click tutorial badge comes back in a death hold",
+      "summary": "isDeathStaged hides the verb chip and items, but VerbNudge's visibility doesn't read it. On the stair death the badge pops in for about 1 s between the line's end and the card. Through the crocodile death it cycles hand, talk, look, walk over her being dragged under. It only happens before the verbs are learnt (early deaths, test starts, codes), but that's the same 'HUD came back over her death' finding from round 9.",
+      "where": "client/src/components/AdventurePlayer.tsx:4061 (VerbNudge visible=...); keep/stair_hold_badge_200.png, croc_death_sheet.png",
+      "fix": "Add && !engine.isGameOver() && !engine.isDeathStaged() to VerbNudge's visible prop, as hideVerbLabel and the items column already do (and to TutorialCoach if it can show there).",
+      "gain": 0.03,
+      "effort": "trivial",
+      "needs_owner": false
+    },
+    {
+      "title": "Lighting the fire: her hands rest at the ring's edge, not over the crumbs",
+      "summary": "On 'I spin the wheel over the crumbs...' she kneels left of the stone ring with her hands on the dirt at its outer stones, about 20 game px short of the tinder in the middle. No lighter shows in her hands. At 200% it reads as reaching toward the fire rather than lighting it.",
+      "where": "crash fire pose (fire_pit_* kneel prop / its walk_to spot in build_adventure.py); keep/kneels_scabbard_200.png, crash_kneel_at_fire.png",
+      "fix": "Move the kneel spot (or the pose prop) about 15-20 game px right so the hands sit over the tinder, inside the ring's near stones. Optionally add a 2-3 pixel spark at the hands on the step's at_frame.",
+      "gain": 0.02,
+      "effort": "small",
+      "needs_owner": false
+    },
+    {
+      "title": "Falls tumble: the upright, arms-up frame reads as her standing on the fern",
+      "summary": "Over the 1.2 s drop, the tumbling cycle's upright frame (arms over her head, feet down) lands just as she meets the foreground fern. For about one frame she looks like she is standing on top of it before she sinks behind. She also goes down a little right of the white water.",
+      "where": "build_adventure.py falls DEATH then_go path [(470,498),(432,506),(398,538),(376,576)]; keep/falls_drop_200.png",
+      "fix": "Start the drop's tumble on an inverted or sideways frame (a step `frame` offset, or a sequence that skips the upright frame on the last leg). Nudge the last two points 10-15 units left, onto the water's line.",
+      "gain": 0.01,
+      "effort": "trivial",
+      "needs_owner": false
+    }
+  ]
+}

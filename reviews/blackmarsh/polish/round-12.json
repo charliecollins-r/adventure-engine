@@ -1,0 +1,100 @@
+{
+  "adventure": "blackmarsh",
+  "scope": "polish",
+  "round": 12,
+  "date": "2026-12-27",
+  "_note": "The Polish Lead's whole-game pass (the agent guide, Dark Factory: the 9.5 polish bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "persona": "polish",
+  "commit": "889f447",
+  "score": 9.62,
+  "potential": 9.69,
+  "ready": true,
+  "verdict": "Round 11's list landed, all four. The saw is drawn into his fist and runs up into the grille's lower-left bolt with a visible stroke, under Kroll's torch too. At Ruiz's table the CO stands beside Gus, not on top of him, and Gus turns back to Ruiz for the answer. Tank's portrait is on the left, clear of the CO. The marsh drone flies well over Gus's head. The cell's new work plays clean: 'Voice next door' has no portrait before Preacher is met, and the 120 s cell loop's seam is level (-21.5 dB on both sides, 0.01 sample jump). What's left at 200% is small: an item label broken mid-word in the tray ('Styrofoa / m Cup'), a blocky fist under the king on the marsh front frame, and two shower-pose lines said with a shut mouth. At 9.6 or above, it's ready.",
+  "previous_items": [
+    {
+      "item": "The saw blade floats free of his fist and cuts the floor",
+      "status": "fixed",
+      "note": "Drawn in code from the fist's wrap with no gap, angled up into the lower-left bolt, sliding along its axis frame to frame (pose-saw, r11-saw-stroke and its film, r4-kroll-torch-between-saws). The lower fist still sits a little below the grille's foot, but the blade meets the bolt. That reads as sawing."
+    },
+    {
+      "item": "Ruiz: unstack the CO's head and keep Gus on Ruiz while he answers",
+      "status": "fixed",
+      "note": "The CO's head is now to the right of Gus's, at his shoulder rather than on his crown. Gus faces right, at Ruiz, through the answer (play 099, r11-ruiz-answer, and at 844x390 too). They still overlap at the shoulder, which is fine for two men at a counter."
+    },
+    {
+      "item": "The drone passes right over Gus's head as he walks out of the pipe",
+      "status": "fixed",
+      "note": "In win-marsh-film frames 04-17 the drone stays 60+ game px above his head the whole walk and while he holds up the king."
+    },
+    {
+      "item": "Tank's portrait covers the CO by the counter",
+      "status": "fixed",
+      "note": "The portrait is top-left over the door and plates cart. The CO and Shoes are clear (chow-tank-cornbread-slid; also at 844x390)."
+    }
+  ],
+  "improvements": [
+    {
+      "title": "The item tray breaks 'Styrofoam' mid-word",
+      "summary": "In the cell's first minutes the open item tray labels the cup 'Styrofoa' on one line and 'm Cup' on the next. That's the game's first pickup, so a player sees it straight away, and it reads as a typo. Names with a word of 9-10 letters are at risk the same way: Toothpaste, Dunleavy's Marker, Preacher's Answer.",
+      "where": "Shared player: client/src/components/InventoryPanel.tsx styles.stripName (wordBreak: 'break-word' at 12px in the narrow column). Blackmarsh item styrofoam_cup's name.",
+      "fix": "- Shared: replace wordBreak 'break-word' with overflowWrap 'normal' and hyphens 'manual'. Shrink a label whose longest word won't fit, e.g. font-size 11px or 10px when the longest word is over 8 letters, so words wrap only at spaces.\n- Or, in the game alone, rename the item 'Foam Cup' (the Look line can still say styrofoam).\n- Check the tray at 1920x1080 and 1016x900 with the cup, toothpaste and marker held.",
+      "gain": 0.02,
+      "effort": "small",
+      "needs_owner": false,
+      "attach": [
+        {
+          "label": "Now: the label at 200%",
+          "path": "rev_bm12_keep/item_label_styrofoa_200.png",
+          "role": "now"
+        },
+        {
+          "label": "Now: the full frame (play 009)",
+          "path": "rev_bm12_keep/play_009_item_tray.png",
+          "role": "now"
+        }
+      ]
+    },
+    {
+      "title": "Marsh: the front frame's fist under the king is a block, and the king drops a head lower on the turn",
+      "summary": "At the marsh, Gus holds the king high in his closed fist with his back to us. When he turns to camera for 'First thing out here...', the king suddenly sits at shoulder height on a forearm stub. At 200% there are no knuckles or fingers round its foot, so the piece looks balanced on the end of his arm. From the back frame to the front one, the king drops about 30 game px.",
+      "where": "sprites/gus_king.png front+king frame (4) and its three-quarter twin (6), drawn by build_marsh.py with_king() (FRONT_EDGE). Seen in win-marsh-film frames 10 to 11.",
+      "fix": "- Draw a fist round the king's foot on the front and three-quarter king frames, with the same FIST inks as the back frame's raised fist: a knuckle row and a thumb over the base.\n- Raise the piece to about head height on those frames, so the turn doesn't drop it by a head.\n- Check frames 10 to 12 of win-marsh-film at 200%.",
+      "gain": 0.015,
+      "effort": "small",
+      "needs_owner": false,
+      "attach": [
+        {
+          "label": "Now: back frame, back frame, front frame",
+          "path": "rev_bm12_keep/marsh_turn.png",
+          "role": "now"
+        }
+      ]
+    },
+    {
+      "title": "Two shower-mirror lines are said with a shut mouth",
+      "summary": "Using the spork or the hook line on the shower mirror plays the reach_up / take_mirror pose. Gus's line over it is voiced, but those sets have no mouth art, so his face stays still. That breaks the house rule that the hero always talks on screen. The validator flags it as 'pose mouth advisory'.",
+      "where": "Showers: shower_mirror use_item bent_spork / hook_line; sprite sets reach_up and take_mirror (parts/showers.py, about line 98)",
+      "fix": "- Add a drawn_mouth_overlay (advkit.sprites) for the frames where his face shows. build_gus_talk.py POSES already does this for his other poses.\n- Or move the line into the pose's then, so he says it standing after the reach.\n- Re-run the validator: the two pose-mouth advisories should go.",
+      "gain": 0.01,
+      "effort": "small",
+      "needs_owner": false,
+      "attach": [
+        {
+          "label": "Now: the reach pose in the showers",
+          "path": "rev_bm12_keep/pose-mirror.png",
+          "role": "now"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    "play.cjs --mouse (port 5177): steps 165, route errors 0, page errors 0, end win. The win card is clean this time (play 165); the r11 block over the card's lower left didn't come back, so it was a raster glitch.",
+    "tour.cjs: 87 stops, page errors 0, step errors 1. chase-padlock-sleep-tight missed its line under load; play 164 shows 'Sleep tight yourself, Sergeant.' on screen, so it's timing.",
+    "intro.cjs, first run under load 15: 40.4 s plus music_cell 'under' the intro (the 400 ms landing window). Re-run at load 10: everything passes except 32.6 s against the 32.0 bar; captions at 1.9/5.3/12.5/20.8/26.6 s. Timing, not counted.",
+    "advkit/audio.py --check: 0 sounds off the loudness table. music_cell.mp3 is 120.0 s at -22.4 LUFS integrated; the loop seam is level (both 0.5 s ends at -21.5 dB, sample jump 0.009).",
+    "validator --showcase --no-media: 0 errors, 10 warnings (exit verbs and sprite light, both accepted), 2 pose-mouth advisories (item 3).",
+    "items-cover.cjs blackmarsh: 0 errors, 8 notes (the items tab over chase_dark's full-room hotspot at every size).",
+    "Phone 844x390 (6 stops: Kroll near miss, wall knock, kite decode, Ruiz answer, Tank portrait, win card): no overlaps; the win card fits with its buttons.",
+    "rev_bm12_keep"
+  ]
+}

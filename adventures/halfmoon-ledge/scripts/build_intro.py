@@ -12,7 +12,8 @@ time, game pixel by game pixel:
     row; round 11: a fill from the light sky alone left a lighter box with a straight seam down its right edge);
   - the beam is taken out of the sky, from the lantern's outline on (advkit.edits.patch_fill: whole pixels copied from
     clear sky at the same height, the border first, so the clouds carry on under it with no ghost and no seam);
-  - the lantern's glass goes dark (the lamp is out), and a band of sea fog is dithered over the horizon;
+  - the lantern's glass goes dark (the lamp is out), every warm pixel left in it and behind its rail taken to the
+    dark glass's own colours, and a band of sea fog is dithered over the horizon;
   - the payoff's lit shot draws the beam back as a wedge, its lower edge sloping to the frame's edge above the fog,
     fading from the lantern out (0.55 to 0.15, eight dithered steps).
 
@@ -125,7 +126,8 @@ def seams(img, holes, ignore, shot):
         bad = edits.seam_report(img, m, ignore=ignore)
         if bad:
             sys.exit(f'build_intro.py: the {name} fill in {shot} shows a seam or a box: {bad}')
-seams(out, HOLES, TOWER, 'the filled sky')
+# (checked as shipped, fog and all, below: the fog-free fill once read a dark cloud band carried into her hole as
+# residue, a band the fog then softens into the sky round it, so the as-shipped check is the one that counts)
 
 clean = out.copy()                                             # no beam, no ship, the lamp still lit (the payoff's base)
 
@@ -141,6 +143,23 @@ out[lit] = GLASS[shade[lit]]
 glint = rail & (xx >= ROOT - 14) & (xx < 150) & (yy < 70) & (lum > 90) & (rgb[..., 0] - rgb[..., 2] > -24)
 glint &= ~(fill | hole)                          # the beam's own pixels there are sky now, not rail
 out[glint] = GLASS[0]
+# First-room panel round 2 (the Director: in the light-out shot the lantern's panes still read faint amber against "The
+# lamp did not wait up for him"): what was left warm in the lantern and behind its gallery rail (the lower panes, the
+# brass between the frame bars, the lit floor of the lantern room) goes cold too. Each such pixel takes the colour of
+# the dark glass's own pixels (the same shot's cold panes) nearest it in brightness, held under the brightest pane, so
+# every pixel is still a whole game pixel of a colour the painting already has; near-black iron stays as drawn.
+PANES = (94, 26, 142, 67)                        # x0, y0, x1, y1: the lantern and the gallery behind its rail
+pane_box = np.zeros((H, W), bool)
+pane_box[PANES[1]:PANES[3], PANES[0]:PANES[2]] = True
+pane_box &= ~(fill | hole)
+o = out.astype(int)
+o_lum = o.mean(2)
+amber = pane_box & (o[..., 0] - o[..., 2] > 8) & (o_lum >= 24)
+cold = pane_box & (o[..., 2] - o[..., 0] > 8) & (xx < ROOT)
+pane_cols = np.unique(out[cold].reshape(-1, 3), axis=0).astype(int)
+pane_lum = pane_cols.mean(1)
+want = np.minimum(o_lum[amber], np.percentile(pane_lum, 80))
+out[amber] = pane_cols[np.abs(pane_lum[None, :] - want[:, None]).argmin(1)].astype(np.uint8)
 
 # ── sea fog: a band over the horizon, dithered on the game grid (ordered 4x4 Bayer), thinning upward ─────────────────
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

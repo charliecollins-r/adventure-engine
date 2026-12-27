@@ -1,11 +1,13 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
+import { itemTipFor } from '../itemTip';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
+import { selfAnswers } from '../heroClick';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -69,6 +71,8 @@ import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../te
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
 import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
+/** A touch screen (no hover, a coarse pointer): the item tip says "tap" there (itemTip.ts). */
+const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -2184,9 +2188,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const clickPlanRef = useRef<(objectId: string, verb: string, itemId?: string) => { own: ReturnType<AdventureEngine['fallbackEntry']>; action: string; next: boolean }>(null!);
   clickPlanRef.current = (objectId, verb, itemId) => {
     // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
-    // (and that click is its own action, not the hotspot's: clickAction.ts)
+    // (and that click is its own action, not the hotspot's: clickAction.ts); an item too, with a `self.use_item` pool,
+    // unless the thing behind him takes that item itself (heroClick.ts `selfAnswers`, which the hover name asks too)
     const pt = clickPointRef.current;
-    const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
+    const held = itemId ? adventure.items.find((i) => i.id === itemId) : undefined;
+    const own = pt && selfAnswers(adventure, engine.getCurrentView(), verb, objectId, itemId) && onCharacter(pt)
+      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback })
+      : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
     const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
@@ -3089,8 +3097,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
   // it; none found: setting.bonus_none, or no line (scoreLines.ts); on the win card only
   const bonusText = (won: boolean): string | null => endBonusLine(adventure.setting, engine.getBonus(), won);
-  // item_tip `{text, voice}`: said out loud as it shows (once)
-  const itemTipVoice = typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.voice : undefined;
+  // item_tip `{text, voice}`: said out loud as it shows (once); on a touch screen its tap words (itemTip.ts)
+  const itemTipLine = itemTipFor(adventure.setting, TOUCH_SCREEN);
+  const itemTipVoice = itemTipLine.voice;
   // A line said while the tip shows (a Look straight after it) hides the tip until the line has gone: the two never
   // share the screen (on a phone the tip sat clipped against the subtitle box: Halfmoon's first-room panel). Its 9 s
   // count only while it is on screen.
@@ -3113,15 +3122,23 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemTip, itemTipHeld]);
+  // once it has been read (3 s up, or its voice heard to the end), anything that hides it retires it: it is a one-time
+  // tip, never back after a line or the Items tray (Follow the Water's first-room panel, round 3: on a phone it came
+  // back after the player had opened Items)
+  const itemTipRead = useRef(false);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     let shownMs = 0;
     const t = window.setInterval(() => {
       if (!itemTipHeldRef.current) shownMs += 250;
+      if (shownMs >= 3000 || itemTipVoiceDone.current) itemTipRead.current = true;
       if (shownMs >= 9000) setItemTip('done');
     }, 250);
     return () => clearInterval(t);
   }, [itemTip]);
+  useEffect(() => { if (itemTip === 'shown' && itemTipHeld && itemTipRead.current) setItemTip('done'); }, [itemTip, itemTipHeld]);
+  // opening the Items (the tray it is about) is the tip taken in
+  useEffect(() => { if (itemTip === 'shown' && (itemsOpenRaw || inventoryOpen)) setItemTip('done'); }, [itemTip, itemsOpenRaw, inventoryOpen]);
   // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
   // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
   const [itemTabPulse, setItemTabPulse] = useState(false);
@@ -4072,10 +4089,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
   );
   // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
-  const itemTipText = typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
-    : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
-    : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
-    : 'Click an item to use it on something, or on another item to combine. Right-click it to look.';
+  const itemTipText = itemTipLine.text;
   const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>
@@ -4412,8 +4426,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const topBand = topBandAt(hudBox, 0.5 - bandHalf, 0.5 + bandHalf, 0.09, trayBox, linePortrait ? Infinity : 0.45);
   const topAt = topBand.top;
   const topShift = topBand.x0 !== 0.5 - bandHalf ? topBand : null;
-  // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide)
-  const sideEdge = Math.max(0.1, trayBox ? 1 - trayBox.x0 + 0.01 : 0);
+  // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide), on
+  // whichever edge the tray is: its width in from that edge (Halfmoon's first-room panel round 2: with the tab moved to
+  // the left edge, `1 - x0` came to the whole picture, so no line could slide off him and a low caption covered him
+  // from the chest down at 844x390); a tray outside the picture (the letterbox) stops nothing
+  const trayIn = trayBox && trayBox.x1 > 0 && trayBox.x0 < 1 ? trayBox : null;
+  const sideEdge = Math.max(0.1, trayIn ? ((trayIn.x0 + trayIn.x1) / 2 >= 0.5 ? 1 - trayIn.x0 : trayIn.x1) + 0.01 : 0);
   const portraitPlaced = hasLine && !activeWidget && linePortrait
     ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }, linePortrait.side !== undefined) : null;
   const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;

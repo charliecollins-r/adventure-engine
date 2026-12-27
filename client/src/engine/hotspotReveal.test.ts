@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AdventureEngine } from './AdventureEngine';
-import { hoverName, hoverable, revealMarkers } from './hotspotReveal';
+import { exitIsThing, hoverName, hoverable, revealMarkers } from './hotspotReveal';
 import type { Adventure } from './types';
 
 const obj = (id: string, x: number, y: number, w: number, h: number, extra: Record<string, unknown> = {}, interactions: unknown[] = []) => ({
@@ -74,5 +74,11 @@ describe('hoverName (setting.hover_names)', () => {
     const before = JSON.stringify(e.snapshot());
     for (const id of ['scalpel', 'door', 'hidden', 'secret']) hoverName(e, id);
     expect(JSON.stringify(e.snapshot())).toBe(before);
+  });
+  it('a way out you talk at or use items on keeps its name beside the exit hint; a bare way through does not', () => {
+    expect(exitIsThing({ interactions: [{ verb: 'move', then: [] }, { verb: 'talk', then: [] }] } as never)).toBe(true);
+    expect(exitIsThing({ interactions: [{ verb: 'move', then: [] }, { verb: 'use_item', item: 'key', then: [] }] } as never)).toBe(true);
+    expect(exitIsThing({ interactions: [{ verb: 'move', then: [] }, { verb: 'look', then: [] }, { verb: 'hand', then: [] }] } as never)).toBe(false);
+    expect(exitIsThing(undefined)).toBe(false);
   });
 });

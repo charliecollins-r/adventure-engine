@@ -1,0 +1,91 @@
+{
+  "adventure": "halfmoon-ledge",
+  "scope": "polish",
+  "round": 9,
+  "date": "2026-12-26",
+  "_note": "The Polish Lead's whole-game pass (the agent guide, Dark Factory: the 9.5 polish bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "persona": "polish",
+  "score": 9.6,
+  "potential": 9.7,
+  "ready": true,
+  "verdict": "I filmed all six round-8 findings in the running game and every one is fixed. The lightning is now a stepped wash over the sky and the window glass, not a disc. Topped Up and Flash Point tip the can over the lamp and the stove with the drip on the voice mark. The reshelve ends low at the oak case and the book goes back. The wake ends facing us, 'A full can' is said where he knelt, and his fists stay on the crank. play.cjs --mouse wins (53 steps, 0 errors), the 67-stop tour has 0 page or step errors, intro.cjs passes everything (26.0 s), and audio.py --check has 0 sounds off the table. What is left at 200% is small: in the lamp room the lightning puts a flat grey veil over the lens, the brass lamp inside it and the iron mullions as well as the glass; the gallery flash stops about 11 game pixels short of the horizon; he pops from seated to standing in one frame at the wake. At the 9.6 bar this is ready.",
+  "round8_check": [
+    {
+      "finding": "Lightning is a hard-edged smooth disc on the pixel art",
+      "status": "fixed",
+      "note": "Filmed natural flashes in the gallery, watch room and lamp room. Each is now a flat stepped wash over a polygon (gallery sky, the arched window glass, the lamp-room glazing) with no rim and no disc. New small nits below: in the lamp room the wash also covers the lens and the lamp, and the gallery wash ends above the horizon. See keep/s_lg.png, keep/s_lw.png, keep/s_ll.png."
+    },
+    {
+      "finding": "Reshelving: his hands rise to chest height for a waist-high bookcase",
+      "status": "fixed",
+      "note": "book_shut, then book_low (the book at his hip, level with the case top), then book_low_empty: the gap closes and the green book stands on the case again. It's quick (0.6 s) but it reads. keep/s_book.png."
+    },
+    {
+      "finding": "Topped Up has no can; Flash Point pours beside the stove top",
+      "status": "fixed",
+      "note": "Topped Up: a tipped can at the reading lamp, the spout at its brass collar, the flare on the voice mark, then the blast and the fall. Flash Point: the can is held over the stove, then tips, the drip falls on the iron's far corner and the flare starts there. keep/s_lamp.png, c_lamp.png, s_stove.png, c_stove.png."
+    },
+    {
+      "finding": "Wake step-out: camera, side, camera facing pop",
+      "status": "fixed",
+      "note": "He walks from the chair toward us, lands facing down and stays that way. No side frame. What's left is the seated-to-standing jump (below). keep/s_wake2.png."
+    },
+    {
+      "finding": "After filling the can he walks about 135 units off before speaking",
+      "status": "fixed",
+      "note": "He kneels at the tap, stands where he knelt and says 'A full can…' facing us. No stray walk. keep/s_can.png."
+    },
+    {
+      "finding": "Winding: his fists sit a little right of the turning crank",
+      "status": "fixed",
+      "note": "Filmed at 60 ms steps: the handle's knob stays inside or at his fingers through the whole turn. keep/s_wind.png."
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Lamp-room lightning veils the lens, the lamp and the iron, not only the glass",
+      "summary": "The lamp room's flash region is the whole glazing band (0-960 by 40-392 with the door cut out), so every flash also lays the same flat grey wash over the lens assembly, the opaque brass lamp inside it, the lantern's open door and every dark mullion. At 200% the lens and lamp read as fogged over rather than lit from behind. The player spends a lot of time in this room and it flashes every 9-16 s.",
+      "where": "adventure.json views[lamp_room].particles[0] (flash, shape fill); generator build_adventure.py",
+      "fix": "Cut the lens and lantern silhouette (about x 400-560, y 40-330) out of the region polygon, as the door already is. Or draw the flash behind the lens with a foreground cut-out. Optionally leave out the mullions by giving each pane its own region.",
+      "gain": "small",
+      "effort": "small",
+      "needs_owner": false
+    },
+    {
+      "title": "Gallery flash stops short of the horizon",
+      "summary": "The gallery region's bottom edge is y 332 (screen 498), but the horizon sits at about y 363. During a flash an unlit band about 11 game pixels tall stays dark just above the sea. It's a faint seam, but lightning should light the whole sky down to the waterline.",
+      "where": "adventure.json views[gallery].particles[0] region",
+      "fix": "Run the polygon's bottom edge down to the horizon line (about y 362) between x 404 and 960.",
+      "gain": "tiny",
+      "effort": "tiny",
+      "needs_owner": false
+    },
+    {
+      "title": "Wake: seated to standing in one frame",
+      "summary": "doze_woken (seated, rubbing his face) cuts straight to the walk set already upright at (354,612). The chair is hidden for that frame and back on the next, so he pops up out of it.",
+      "where": "phases[start].on_enter play_pose (doze_asleep, doze_woken) then traverse",
+      "fix": "Add a 0.3 s rise step between doze_woken and the traverse. That could be his kneel_rise or crouch frame from the existing sets, or one step back from the chair on a standing idle frame before the walk.",
+      "gain": "small",
+      "effort": "small",
+      "needs_owner": false
+    },
+    {
+      "title": "'A full can' with nothing in his hands",
+      "summary": "After the kneel he stands and says 'A full can. Enough to burn till sunrise.' with empty fists. The can goes straight to Items, so the line names a prop the picture never shows.",
+      "where": "oil_tap use_item oil_can, play_pose then",
+      "fix": "End the pose on a held-can frame for the line (the pour_*_held sheets already draw the can held level), or show it at his side.",
+      "gain": "tiny",
+      "effort": "small",
+      "needs_owner": false
+    },
+    {
+      "title": "Fire puffs read soft at 200%",
+      "summary": "The flare and blaze puffs sit on the grid but overlap at high alpha. Clusters look like soft bokeh rather than stepped flame shapes.",
+      "where": "room particles lamp_flare, stove_flare, *_blaze (shape puff)",
+      "fix": "Use opacity 1 with two or three stepped flame colours (core, mid, rim) instead of translucent stacking.",
+      "gain": "tiny",
+      "effort": "small",
+      "needs_owner": false
+    }
+  ]
+}

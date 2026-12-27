@@ -97,7 +97,7 @@ json_h = img_h × (720 / IMG_H)
 | Image Resolution | X Factor | Y Factor | Notes |
 |-----------------|----------|----------|-------|
 | 1920×1080       | 0.500    | 0.667    | Recommended resolution |
-| 1376×768        | 0.698    | 0.9375   | Current Harvest backgrounds |
+| 1376×768        | 0.698    | 0.9375   | What Gemini draws for 16:9 |
 | 1280×720        | 0.750    | 1.000    | Y maps 1:1 |
 | 1024×768        | 0.9375   | 0.9375   | 4:3 — will be cropped by cover |
 

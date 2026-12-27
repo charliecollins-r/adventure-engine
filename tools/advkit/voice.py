@@ -729,6 +729,8 @@ def _lines(node, out):
             out.append(("text", "voice", {"text": tip}))
         elif isinstance(tip, dict) and isinstance(tip.get("text"), str):
             out.append(("text", "voice", tip))
+            if isinstance(tip.get("touch_text"), str):   # the words a touch screen shows, with their own take
+                out.append(("touch_text", "touch_voice", tip))
         for k, v in node.items():
             if k != "item_tip":
                 _lines(v, out)

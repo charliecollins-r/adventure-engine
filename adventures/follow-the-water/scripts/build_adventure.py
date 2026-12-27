@@ -579,6 +579,7 @@ assert (round(MACHETE_AT[0] / 2 - _mt['frame_width'] / 2),
 FIG_IN = [VIEW('fig', at=(70, 490), walk_in=False),
           TRAVERSE([(70, 490), (74, 520), (84, 548), (98, 566)], 2.2, 'walk', facing='right')]
 ITEM_TIP = "Whatever I carry goes in my pockets: click an item, then the thing to use it on. Click it on me to eat or drink."
+ITEM_TIP_TOUCH = "Tap an item, then the thing to use it on. Tap it on me to eat or drink."
 RING_BARE_HAND = "Cold stones, and nothing in them yet. It wants tinder before it'll take a spark."
 crash_objs = [
     obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
@@ -614,7 +615,9 @@ crash_objs = [
         U('lighter', [SS('fire_pit', 'lit'), SHOW('crash_fire'), SCORE('fire', 3), *SFX('fire_catch'),
                       SAY("I spin the wheel over the crumbs. Three sparks, a thread of smoke, and I blow on it like "
                           "Pruitt taught us. It takes. Fire!")], [pit_laid]),
-        U('lighter', SAY("I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs "
+        # first-room panel round 3 (the Polish Lead: the Look says the ring is on dry ground, and the sparks "died on
+        # the wet litter"): they die on the bare stones
+        U('lighter', SAY("I spin the wheel over the ring. Sparks, and they die on the bare stones. A spark needs "
                          "tinder fine as dust to catch."), [pit_bare]),
         # round 18 (the panel: the direct route never drinks it, so the Water milestone never comes): until she has
         # drunk water she boiled herself, the boil ends on her own thirst (the hint's recorded nudge), a prompt to
@@ -2733,7 +2736,11 @@ objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs,
 
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEM_FALLBACK = {
-    'lighter': "Sparks won't do anything there.",
+    # first-room panel round 3 (the one line said on eight-plus tries in the crash): a pool of four, and own lines on
+    # the tin, the big tree, the sky and the hummingbird (ITEM_LINES)
+    'lighter': ["Sparks won't do anything there.", "I'd only be wasting the flint.",
+                "A spark needs something fine and dry to land on. That isn't it.",
+                "Scratch, spark, and nothing. Not there."],
     # first-room panel round 2 (the one line on four of eight tries in the crash): a pool of three
     'machete': ["Not everything needs chopping.", "Save the edge for something in my way.",
                 "Swinging at that would only dull the blade."],
@@ -3002,9 +3009,15 @@ def _mountains_scene():
         # pushes in after her, and the Cub, losing height, is still in the frame, lower over the ridges, as the scene
         # dissolves into the engine's cough
         'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.16, 'x': 48, 'y': 14}, 'seconds': 17},
-        # in at the left edge within a third of a second, still crossing as the scene dissolves (round 10)
-        'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-20, 250],
-                     'move': {'to': [880, 268], 'seconds': 19}, 'bob': {'amount': 2, 'period': 2.1}}],
+        # in at the left edge within a third of a second (round 10). First-room panel round 3 (the Director: still in
+        # the frame by the fig as the valley dissolved in, the Cub was seen twice, then entered the valley again from
+        # the left): she crosses at a steady pace, losing a little height, and leaves the frame's right edge (942 at
+        # the camera's 1.16 push) under the last words, about 16.6 s in, half a second before the dissolve (the scene
+        # is about 17.3 s: two takes of 7.5 and 7.9 s with their breaths). Exit right, enter left: the valley shot
+        # brings her in once. The move is the middle of a long eased glide (a lead of 8 s of its 40), so she enters
+        # moving and her pace hardly changes across the frame.
+        'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-233, 246],
+                     'move': {'to': [1626, 290], 'seconds': 40, 'delay': -8}, 'bob': {'amount': 2, 'period': 2.1}}],
         **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
         # the valley mist drifting, far below; round 25 (the panel: 12-unit squares at a quarter alpha read as boxes
         # over the canopy): fine motes of it, one or two game pixels each, more of them
@@ -3612,9 +3625,11 @@ adventure = {
         'secrets': SECRETS,
         'passwords': [{'id': 'water', 'title': "Safe water, boiled in green bamboo", 'code': 'GREEN BAMBOO',
                        'from_dev_skip': 0, 'reveal_when': [F('water_solved')]}],
-        'item_tip': (lambda t: {'text': t, 'voice': VOICES[t]} if t in VOICES else t)(
-            # first-room panel (Dec 27 2026): no side named, since the tray sits right of the picture or under it
-            ITEM_TIP),
+        # first-room panel (Dec 27 2026): no side named, since the tray sits right of the picture or under it. Round 3
+        # (the Player and the Polish Lead: "click" on a phone, two lines over the top of the room): a touch screen
+        # gets its own shorter words and take (item_tip.touch_text), one line where it fits
+        'item_tip': {'text': ITEM_TIP, **({'voice': VOICES[ITEM_TIP]} if ITEM_TIP in VOICES else {}),
+                     'touch_text': ITEM_TIP_TOUCH, **({'touch_voice': VOICES[ITEM_TIP_TOUCH]} if ITEM_TIP_TOUCH in VOICES else {})},
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
         **({'music': 'audio/music/area_jungle.mp3', 'music_volume': 0.21} if RECORDED_MUSIC
@@ -3779,6 +3794,13 @@ CHOP_UP = {}   # Dec 27 2026: the lane's sheared wind-up (chop_low_up) is gone; 
 CHOP_SMEAR = {'lane_brush': 'chop_low_smear'}
 CHOP_RECOVER = {'lane_brush': 'chop_low_recover'}   # Dec 27 2026: her drawn machete lifted out at 24 degrees, not chop_down's painted one (build_sprites.py draw_machete)
 HIT_EACH = {'lane_brush': LANE_HIT}
+# first-room panel round 3 (the Director and the Critic: "a few strokes" shown as one quick swing while the 9.4 s line
+# ran on over her standing still): the lane's strokes timed to her line, three of them: each (seconds the blade rests
+# in the tops after its bite, seconds she holds the lifted blade before the next wind-up). The words, measured on the
+# take's pauses (low_strokes_away_from.mp3): "Low strokes, away from my legs," 0-2.4 s, "the way Pruitt drilled it."
+# 2.7-3.9 s, "The tangle comes apart," 4.2-5.7 s. The bites land at 0.37, 1.82 and 4.52 s, the last one (the tops
+# going, the lane coming up) on "comes apart"; she stands with the blade lifted out at 5.2 s
+STROKE_PLAN = {'lane_brush': [(0.38, 0.7), (0.38, 1.95), (0.38, 0.32)]}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink',
              # round 22 (the panel: she swung level at air under "I cut one as high as I can reach and pull ... I
@@ -3917,8 +3939,16 @@ def pose_props(adventure):
                                           effects=[*HIT_EACH.get(oid, []), *(
                                               [*HIT_EFFECTS.get(oid, []), *([] if oid in THEN_POSE else deeds)]
                                               if last else [])])]
-                    steps = ([] if one else stroke(False)) + stroke(True) \
-                        + ([pose_step(f'{oid}_{CHOP_RECOVER[oid]}', 0.3)] if oid in CHOP_RECOVER else [])
+                    if oid in STROKE_PLAN:   # strokes timed to the line, the lifted blade held between them
+                        plan = STROKE_PLAN[oid]
+                        steps = []
+                        for i, (bite, hold) in enumerate(plan):
+                            st = stroke(i == len(plan) - 1)
+                            st[-1]['seconds'] = bite
+                            steps += st + [pose_step(f'{oid}_{CHOP_RECOVER[oid]}', hold)]
+                    else:
+                        steps = ([] if one else stroke(False)) + stroke(True) \
+                            + ([pose_step(f'{oid}_{CHOP_RECOVER[oid]}', 0.3)] if oid in CHOP_RECOVER else [])
                 else:
                     steps = ([] if one else [pose_step(f'{oid}_{up}', 0.3), pose_step(f'{oid}_{hit}', 0.35, sound=snd)]) \
                         + [pose_step(f'{oid}_{up}', 0.35 if one else 0.3),
@@ -4181,6 +4211,15 @@ ITEM_LINES = {
     ('launch_look', 'green_leaves'): "The smoke's done its work. Now it's the mirror's turn.",
     ('canopy_hole', 'mirror'): "A slot of sky that narrow? Nobody's flying over it to see a flash.",
     ('canopy_hole', 'liana'): "Fifty feet up. No vine of mine reaches that far.",
+    # first-room panel round 3: the lighter's own answers on the crash's things a player tries it on first (the tin's
+    # carries the thief's setup), and the liana on the one tree strong enough to tie to (its catch-all asks for one)
+    ('canopy_hole', 'lighter'): "Fifty feet of air between me and that. Sparks don't climb.",
+    ('tin', 'lighter'): "The thief left nothing in it to burn. Not even the chocolate paper.",
+    ('big_tree', 'lighter'): "Live wood, wet to the heart. The sparks just skip off the bark.",
+    ('big_tree', 'liana'): "Strong enough to tie to, but it's the gully that needs a line, not this clearing.",
+    ('crash_hummingbird', 'lighter'): "Leave the hummingbird out of it. One of us should have a good day.",
+    # the strip at the frame's foot is the same tangle as the tops above it: their answer
+    ('crash_lane_tops', 'lighter'): "Green leaves and wet vine. It would smoke at me and sulk.",
     ('waterfall', 'torch'): "Spray and a flame don't mix. I'd lose the torch over the lip.",
     ('waterfall', 'mirror'): "There's sun on the lip, but nobody down there to see it. The river's where the boats are.",
     ('creek_water', 'mirror'): "Under the canopy the creek never sees the sun. No flash here.",
@@ -4201,7 +4240,13 @@ def item_lines(adventure):
         if any(it.get('verb') == 'use_item' and it.get('item') == item for it in o['interactions']):
             continue
         # people's and creatures' answers go before any catch-all use_item the thing has
-        o['interactions'].append(U(item, TITO(line) if oid == 'tito' else SAY(line)))
+        said = TITO(line) if oid == 'tito' else SAY(line)
+        # said where its other lines are (the fallen tops' at the top of the picture: top_lines), and from where she
+        # stands when all its answers are (a creature's: `in_place`, she never walks up to the hummingbird)
+        if '"position": "top"' in json.dumps(o['interactions']):
+            said = {**said, 'position': 'top'}
+        extra = {'in_place': True} if o['interactions'] and all(it.get('in_place') for it in o['interactions']) else {}
+        o['interactions'].append(U(item, said, **extra))
         n += 1
     return n
 
@@ -4506,6 +4551,28 @@ def ease_poses(adventure):
     return n
 
 
+# first-room panel round 3 (the Player and the Designer): a click on a thing that lies on, or is part of, another thing
+# answers as that thing does. The survival tin's lid, under the machete's blade, takes the machete while it lies there
+# (its Hand said "Nothing left in it" with the first pickup across it), and the strip of the lane at the frame's foot,
+# under the fallen tops, is cut by the machete like the tops (its Hand says "I'd have to cut my way through"). Each is
+# the other thing's own finished interaction (its pose, its deed, its line), after the passes that stage it, behind a
+# walk to that thing's spot from wherever she stands (`in_place` + `traverse.from_here`), so the pose is drawn where it
+# was made. (source object, verb, item) -> (target object, its spot, extra condition)
+FORWARD = {('machete_tin', 'hand', None): ('tin', MACHETE_SPOT, [{'type': 'object_visible', 'object': 'machete_tin'}]),
+           ('lane_brush', 'use_item', 'machete'): ('crash_lane_tops', LANE_SPOT, [NF('lane_cut')])}
+
+
+def forward_uses(adventure):
+    objs = {o['id']: o for o in adventure['objects']}
+    for (src, verb, item), (dst, (x, y, facing), cond) in FORWARD.items():
+        it = next(i for i in objs[src]['interactions'] if i['verb'] == verb and i.get('item') == item)
+        copy = json.loads(json.dumps(it))
+        copy['when'] = [*copy.get('when', []), *cond]
+        copy['in_place'] = True
+        copy['then'] = [TRAVERSE([(x, y)], from_here=True, facing=facing, then=copy['then'])]
+        objs[dst]['interactions'].insert(0, copy)
+
+
 def pose_mouths(adventure):
     """Her mouth on every pose she speaks from (polish round 1, Ground Rule 27): the talk_overlay blocks that
     build_pose_talk.py drew by code on each pose sheet, put on each sprite set and pose prop drawn from that sheet."""
@@ -4555,6 +4622,7 @@ if __name__ == '__main__':
     REACTED = react_pass(adventure)
     snake_warn_stage(adventure)
     ease_poses(adventure)
+    forward_uses(adventure)
     pose_mouths(adventure)
     kneel_props_worn(adventure)
     pose_shift(adventure)
@@ -4573,6 +4641,9 @@ if __name__ == '__main__':
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
     voice_catch_alls(adventure)
     write_json(adventure, OUT)
+    # catch-all pools of under three lines (advkit.adventure.thin_pools): a note, not a failure (most items here are
+    # one line said in a few places; the lighter and the machete, tried everywhere in the first room, have pools)
+    print(f"catch-all pools under {kit.POOL_LINES} lines: {len(kit.thin_pools(adventure))}")
     chars = {}
     for rank, who, clip, text in VOICE_PLAN:
         chars[rank] = chars.get(rank, 0) + len(text)
