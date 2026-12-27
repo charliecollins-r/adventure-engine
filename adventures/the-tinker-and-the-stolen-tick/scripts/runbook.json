@@ -1,0 +1,319 @@
+{
+  "title": "The Tinker and the Stolen Tick: pictures and voices still to make",
+  "intro": "Every picture and voice still a stand-in, each one complete: the pictures to attach in order, one prompt, what to do with the result. The agent makes them itself within scripts/caps.json (make.py pictures, make.py voices); a builder who prefers can paste a step into Gemini or ElevenLabs by hand. {{SLOTS}} are filled from scripts/prompts/slots.json. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py); a step drops out once its done_when file exists.",
+  "steps": [
+    {
+      "id": "room_painting",
+      "title": "The study: the anchor room, drawn from text",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "why": "The anchor room sets the pixel size, palette and light every other picture copies (ART_GUIDE → The House Style, step 1).",
+      "covers": [
+        "painting:room"
+      ],
+      "attach": [
+        {
+          "label": "A pixel-size reference only: a 480x270 room of another game drawn back at 1920x1080",
+          "path": "backgrounds/raw/pixel_size_ref.png"
+        }
+      ],
+      "prompt": "Pixel art game background in the style of a 1993 VGA point-and-click adventure game, drawn at a resolution of 480x270 pixels and scaled up 4 times with hard square pixels to 1920x1080: every pixel is a clearly visible 4x4 block, exactly the size of the pixel blocks in the attached picture (use the attached picture ONLY for that pixel size: do NOT copy its room, objects or colours). A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT a smooth digital painting, NOT 3D rendered, NOT photorealistic. 16:9, 1920x1080.\n\nA small, quiet study in {{SETTING}}. A heavy wooden door with a round brass lock stands in the back wall on the right, from about 24% to 75% down and from about 67% to 85% across. A small wooden desk with one drawer, open a crack, stands against the wall on the left, its top about 63% down and its legs reaching the floor about 82% down, from about 16% to 45% across; the drawer just under its top, from about 66% to 73% down. A small window high on the left wall, from about 12% to 42% down and 6% to 26% across, lets in the light. Open, flat floorboards from about 75% down to the bottom, across most of the width, clear where a person would stand.\n\nSeen straight on from a little above eye height, with the floor clear and open where a person would stand. Saturated colours even in the shadows: {{PALETTE}}. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.",
+      "result": "make.py art adventure: build_rooms.py reads it on its grid, build_standins.py copies it to backgrounds/raw/anchor.png for every later step, build_floors.py re-makes the floor (refit SEEDS and EXCLUDE), fit the hotspots to it (node tools/preview-hotspots.mjs adventure.json room --image backgrounds/room.webp), and describe what was drawn in design.md.",
+      "done_when": "backgrounds/raw/room.png"
+    },
+    {
+      "id": "hall_painting",
+      "title": "The hall: the room",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "why": "The hall is a flat stand-in drawn by code until it is drawn.",
+      "covers": [
+        "painting:hall"
+      ],
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.\n\nA narrow hall in the same house. A doorway out on the far left edge, from about 36% to 75% down and 0% to 9% across, clearly a way back. A doorway out on the far right edge, the same size, daylight beyond it, clearly a way out to a garden. A framed portrait of a stern old woman leaning on a blue flowerpot hangs on the back wall in the middle, from about 21% to 51% down and 40% to 60% across. An open square cellar hatch in the floor in the middle, from about 69% to 76% down and 41% to 59% across, stone steps going down into pitch dark. Open, flat floorboards from about 75% down to the bottom, clear where a person would stand.\n\nSeen straight on from a little above eye height. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.",
+      "result": "make.py art adventure: build_rooms.py reads it on its grid (refused if off the anchor's: re-prompt), build_floors.py re-makes the floor (refit its SEEDS and EXCLUDE, look at the mask), fit the hotspots (node tools/preview-hotspots.mjs adventure.json hall --image backgrounds/hall.webp), then python3 tools/check-edge-copies.py adventure.json.",
+      "done_when": "backgrounds/raw/hall.png"
+    },
+    {
+      "id": "garden_painting",
+      "title": "The garden: the room",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "why": "The garden is a flat stand-in drawn by code until it is drawn.",
+      "covers": [
+        "painting:garden"
+      ],
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.\n\nA small walled garden behind the house, in daylight. A low stone wall across the back from about 46% to 72% down, the sky above it. A gap out on the far left edge (back into the house) and a path out on the far right edge, both clearly ways out. Three clay flowerpots of geraniums along the front of the wall: a terracotta one from about 44% to 53% across, a bright blue one from about 63% to 72% across, a terracotta one from about 79% to 88% across, each from about 61% to 76% down. Open, flat lawn from about 75% down to the bottom, clear where a person would stand.\n\nSeen straight on from a little above eye height. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.",
+      "result": "make.py art adventure: build_rooms.py reads it on its grid (refused if off the anchor's: re-prompt), build_floors.py re-makes the floor (refit its SEEDS and EXCLUDE, look at the mask), fit the hotspots (node tools/preview-hotspots.mjs adventure.json garden --image backgrounds/garden.webp), then python3 tools/check-edge-copies.py adventure.json.",
+      "done_when": "backgrounds/raw/garden.png"
+    },
+    {
+      "id": "gate_painting",
+      "title": "The gate: the room",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "why": "The gate is a flat stand-in drawn by code until it is drawn.",
+      "covers": [
+        "painting:gate"
+      ],
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art game background in the style of a 1993 VGA point-and-click adventure game, the same game as the attached picture: drawn at a resolution of 480x270 pixels and scaled up with hard square pixels, every pixel a clearly visible square block exactly as fine as the blocks in the attached picture (480 blocks across the width). Finer, more detailed pixel art, like a 1993 VGA adventure. Match the attached picture's palette, outlines, dithering, light and level of detail exactly, so the two pictures sit side by side as rooms of one game: {{SETTING}}, {{PALETTE}}. Do NOT copy the attached picture's {{ANCHOR LANDMARKS}} or layout: it is a different place in the same {{WORLD}}. A limited 256-colour palette, flat colour areas with dithered shading, crisp dark outlines, no anti-aliasing, no blur, no smooth gradients. NOT painterly, NOT 3D rendered, NOT photorealistic. 16:9.\n\nThe side of the house where a high stone wall meets the lane. A tall wrought-iron gate in the middle of the wall, from about 24% to 75% down and 40% to 60% across, its big lock on the right; through its bars, a country lane in daylight. A path out on the far left edge, clearly the way back to the garden. Open, flat flagstones from about 75% down to the bottom, clear where a person would stand.\n\nSeen straight on from a little above eye height. No people, no living creatures. No text, no letters, numbers or labels anywhere, no UI. Positions are instructions for you only: do NOT write any numbers, digits, labels, arrows or captions anywhere in the picture.",
+      "result": "make.py art adventure: build_rooms.py reads it on its grid (refused if off the anchor's: re-prompt), build_floors.py re-makes the floor (refit its SEEDS and EXCLUDE, look at the mask), fit the hotspots (node tools/preview-hotspots.mjs adventure.json gate --image backgrounds/gate.webp), then python3 tools/check-edge-copies.py adventure.json.",
+      "done_when": "backgrounds/raw/gate.png"
+    },
+    {
+      "id": "hero_idle",
+      "title": "The hero's model sheet (front, side and back, standing)",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "why": "The hero is a plain stand-in figure drawn by code; this sheet is his look, and the model every other hero step attaches.",
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art character model sheet for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Subject: {{HERO}}. Layout: one horizontal row of three frames, evenly spaced, the same size and height in every frame, feet on the same baseline, each figure about 85% of the image height with clear blue space between figures. Frame 1: facing the viewer, standing still, arms at his sides. Frame 2: facing right, seen exactly from the side. Frame 3: facing away from the viewer. undefined is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Look at it at 200% and on its grid (advkit.pixgrid.grid_of: about 2.865 px a cell on a 1376 px picture). Then key it (advkit.sprites: keyed, frames, cells on its own grid), save the sheet one sheet pixel per game pixel, write its set into sprites/hero.json (build_adventure.py uses it instead of the stand-in), add the keying script to make.py ART and scripts/README.md, and look at it in the running game beside the room. Raw: sprites/raw/hero_idle_raw.png. build_standins.py then copies it to sprites/raw/hero_model.png for the later hero steps.",
+      "done_when": "sprites/raw/hero_idle_raw.png"
+    },
+    {
+      "id": "hero_walk",
+      "title": "The hero walking (six frames, the standard cycle)",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "why": "The stand-in walks on the standard cycle; the real hero must too, so the footsteps land when a boot is planted.",
+      "needs": "sprites/raw/hero_idle_raw.png",
+      "attach": [
+        {
+          "label": "The hero's model sheet (the stand-in figure until it is drawn)",
+          "path": "sprites/raw/hero_model.png"
+        },
+        {
+          "label": "The walk guide: one frame per cell, head on the red line, chin on the orange, soles on the blue",
+          "path": "sprites/raw/walk_guide.png"
+        }
+      ],
+      "prompt": "Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Subject: exactly the same person as in the attached model sheet, drawn identically and at the same size: {{HERO}}. Layout: walking to the right, seen exactly from the side, a six-frame walk cycle in one row, following the second attached picture exactly: one frame in each of its six cells, the top of his head on its red line, his chin on its orange line and his soles on its blue line. Frame 1, the stride: his near leg in front, both boots flat on the ground, a quarter of his height apart. Frame 2, the settle: he stands on the near leg; the far boot behind, heel lifting, toe touching. Frame 3, the pass: on the near leg, nearly straight; the far leg swings past with the boot just off the ground, low. Frame 4, the stride: the far leg in front, both boots flat. Frame 5, the settle: on the far leg; the near boot behind, heel lifting. Frame 6, the pass: on the far leg; the near leg swings past, low. His arms swing a little, opposite to his legs. undefined is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Look at it at 200% and on its grid (advkit.pixgrid.grid_of: about 2.865 px a cell on a 1376 px picture). Then key it (advkit.sprites: keyed, frames, cells on its own grid), save the sheet one sheet pixel per game pixel, write its set into sprites/hero.json (build_adventure.py uses it instead of the stand-in), add the keying script to make.py ART and scripts/README.md, and look at it in the running game beside the room. Raw: sprites/raw/hero_walk_raw.png. Measure the drawn stride (advkit.walk.measure) so the planted boot holds still, and run node tools/playthrough/footsteps.cjs: every step on a planted frame.",
+      "done_when": "sprites/raw/hero_walk_raw.png"
+    },
+    {
+      "id": "hero_talk",
+      "title": "The hero talking to camera (four mouths)",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "why": "His voice moves four drawn mouths (lip_sync \"always\", talk_facing \"camera\": the hero always talks on screen).",
+      "needs": "sprites/raw/hero_idle_raw.png",
+      "attach": [
+        {
+          "label": "The hero's model sheet (the stand-in figure until it is drawn)",
+          "path": "sprites/raw/hero_model.png"
+        }
+      ],
+      "prompt": "Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Subject: exactly the same person as in the attached model sheet, drawn identically and at the same size: {{HERO}}. Layout: one horizontal row of four frames, facing the viewer, standing still with his arms at his sides, exactly like the model sheet's first frame; all four identical in size, pose and position except the mouth. Frame 1: mouth closed. Frame 2: lips pushed into a small round \"oo\". Frame 3: mouth open in a medium \"oh\". Frame 4: mouth wide open, \"ah\", the jaw dropped a little. undefined is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Look at it at 200% and on its grid (advkit.pixgrid.grid_of: about 2.865 px a cell on a 1376 px picture). Then key it (advkit.sprites: keyed, frames, cells on its own grid), save the sheet one sheet pixel per game pixel, write its set into sprites/hero.json (build_adventure.py uses it instead of the stand-in), add the keying script to make.py ART and scripts/README.md, and look at it in the running game beside the room. Raw: sprites/raw/hero_talk_raw.png. Or draw the mouth by code (advkit.sprites.drawn_mouth_overlay) and skip this call.",
+      "done_when": "sprites/raw/hero_talk_raw.png"
+    },
+    {
+      "id": "hero_poses",
+      "title": "The hero's poses (3x3: the drawer, the pot, the hatch fall, the wave)",
+      "tool": "Gemini",
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "why": "Every physical deed shows on him: the drawer opened, the pot lifted, the fall down the cellar steps (the death staged before its card).",
+      "needs": "sprites/raw/hero_idle_raw.png",
+      "attach": [
+        {
+          "label": "The hero's model sheet (the stand-in figure until it is drawn)",
+          "path": "sprites/raw/hero_model.png"
+        }
+      ],
+      "prompt": "Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached picture: visible blocky pixels, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Subject: exactly the same person as in the attached model sheet, drawn identically and at the same size: {{HERO}}. Layout: a 3x3 grid of nine frames, evenly spaced, each the whole figure at the same size, feet on each row's baseline. Row 1, seen from behind and a little to the left: leaning to a desk drawer at waist height, his right hand on its knob; the drawer pulled, the other hand lifting a small key; standing back up. Row 2, side-on facing right: crouching, both hands on a flowerpot on the ground; lifting it; holding a big iron key up. Row 3: stepping forward off an edge, arms out (side-on, facing right); falling backward, arms flung up; lying in a heap, eyes shut. Draw ONLY him: no desk, no pot, no hatch, no scenery. undefined is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Look at it at 200% and on its grid (advkit.pixgrid.grid_of: about 2.865 px a cell on a 1376 px picture). Then key it (advkit.sprites: keyed, frames, cells on its own grid), save the sheet one sheet pixel per game pixel, write its set into sprites/hero.json (build_adventure.py uses it instead of the stand-in), add the keying script to make.py ART and scripts/README.md, and look at it in the running game beside the room. Raw: sprites/raw/hero_poses_raw.png. Each row becomes a sprite set played with play_pose sprite_set steps (the fall row before the death card: FALL in build_adventure.py).",
+      "done_when": "sprites/raw/hero_poses_raw.png"
+    },
+    {
+      "id": "crow_sheet",
+      "title": "The crow (four frames)",
+      "tool": "Gemini",
+      "model": "gemini-2.5-flash-image",
+      "aspect": "16:9",
+      "why": "The garden's crow is a two-frame stand-in; a living world needs it drawn like the rooms.",
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Subject: a glossy black crow with a dark grey beak, small and plump. Layout: one horizontal row of four frames, evenly spaced, the same size, feet on the same baseline: perched, side-on facing right; head turned to the viewer; wings half raised; flying, wings up. A dark one-pixel outline goes all the way round it in every frame. It is lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Key it on its grid into sprites/crow.png (one sheet pixel per game pixel) and point the crow's sprite at it in build_adventure.py.",
+      "done_when": "sprites/raw/crow_raw.png"
+    },
+    {
+      "id": "icons_sheet",
+      "title": "The item icons (one sheet)",
+      "tool": "Gemini",
+      "model": "gemini-2.5-flash-image",
+      "aspect": "4:3",
+      "why": "The brass_key and the gate_key show the engine's built-in key icon until they have their own.",
+      "needs": "backgrounds/raw/room.png",
+      "attach": [
+        {
+          "label": "The anchor room (the study as Gemini drew it): every other room and sheet copies its pixel size, palette and light",
+          "path": "backgrounds/raw/anchor.png"
+        }
+      ],
+      "prompt": "Pixel art inventory items for a 1993 VGA point-and-click adventure game, drawn with the same large, hard square pixels as the attached {{SETTING WORD}} room: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered. Layout: two items side by side, each filling most of its half, lying diagonally from lower left to upper right. Item 1: a small old brass key with a round bow, warm brass with one bright highlight. Item 2: a big black wrought-iron key with an ornate bow, cold grey highlights. A dark one-pixel outline round each. They are lit like the attached room: {{LIGHT}}. The background is a flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the figures, no shadow on the ground, no floor, no scenery. No text, no letters, numbers or labels.",
+      "result": "Key and trim each into items/brass_key.png and items/gate_key.png on the game grid; build_adventure.py then gives each key its own icon (pocket()).",
+      "done_when": "items/raw/icons_raw.png"
+    },
+    {
+      "id": "hero_voice",
+      "kind": "voice",
+      "title": "The hero's voice: the opening, the payoffs and the win",
+      "why": "The opening and the win card are paced on stand-in murmurs (audio/voice/standin/); these are the lines that carry the game.",
+      "voice": "the hero, a young man of about twenty: warm and curious, quietly wry, speaking to himself",
+      "voice_id": "",
+      "model": "Eleven v4",
+      "batch": "hero_v1",
+      "lines": [
+        {
+          "clip": "intro_1",
+          "cue": "dry, to the player",
+          "text": "Right. The study, the hall, the garden and the gate. And me, locked in the wrong end of it."
+        },
+        {
+          "clip": "intro_2",
+          "cue": "frowning, puzzled, to himself",
+          "text": "Somebody turned the key on me. There has to be another one in here somewhere."
+        },
+        {
+          "clip": "drawer_key",
+          "cue": "a small delighted discovery",
+          "text": "I slide the drawer open. A small brass key! Mine now."
+        },
+        {
+          "clip": "door_opens",
+          "cue": "satisfied, a little relieved",
+          "text": "The key turns with a clunk, and the door swings open."
+        },
+        {
+          "clip": "gate_key",
+          "cue": "pleased, wry",
+          "text": "Under the blue pot, just like the portrait said. A big iron key, cold as a fish."
+        },
+        {
+          "clip": "gate_opens",
+          "cue": "relieved",
+          "text": "The old lock grinds, gives, and the gate swings out onto the lane."
+        },
+        {
+          "clip": "win",
+          "cue": "relieved and happy, a breath of fresh air",
+          "text": "I'm out! Fresh air at last, and two keys heavier than when I started."
+        },
+        {
+          "clip": "win_rattled",
+          "cue": "rueful, laughing at himself",
+          "text": "Next time I check the drawer before I rattle the door."
+        },
+        {
+          "clip": "win_straight",
+          "cue": "quietly pleased with himself",
+          "text": "Straight to the drawer, like I had done it a hundred times."
+        }
+      ],
+      "result": "Put the casting's pick in voice_id, then make.py voices audio adventure: the recordings replace the stand-in murmurs by exact text.",
+      "done_when": "audio/voice/win.mp3"
+    },
+    {
+      "id": "narrator_voice",
+      "kind": "voice",
+      "speaker": "narrator",
+      "title": "The narrator: the opening, the death card, the win card's last word",
+      "why": "One narrator across every adventure: David, measured and dry, reads the back story, every death card and the closing line.",
+      "voice": "David, the platform narrator: measured, unhurried, dry, warm and a little wry",
+      "voice_id": "ppLqTilh7rH7fbUVlXsf",
+      "model": "Eleven v4",
+      "batch": "narrator_v1",
+      "lines": [
+        {
+          "clip": "intro_narr_01",
+          "cue": "measured, warm, storytelling",
+          "text": "A house at the end of a lane, one grey afternoon."
+        },
+        {
+          "clip": "intro_narr_02",
+          "cue": "measured, warm, storytelling",
+          "text": "A young man of about twenty came to look round it. Nobody mentioned the locks."
+        },
+        {
+          "clip": "intro_narr_03",
+          "cue": "measured, warm, storytelling",
+          "text": "Then a door shut, a key turned, and footsteps went away down the lane."
+        },
+        {
+          "clip": "intro_narr_04",
+          "cue": "measured, warm, storytelling",
+          "text": "Which left the study, and one way out of it."
+        },
+        {
+          "clip": "death_hatch",
+          "cue": "dry, deadpan",
+          "text": "You went down the cellar steps in the dark. There were fewer of them than you thought. Look before you leap, and light before you look."
+        },
+        {
+          "clip": "win_narr",
+          "cue": "warm, wry, closing the book",
+          "text": "And the house went back to waiting for the next visitor. It has a lot of keys."
+        }
+      ],
+      "result": "make.py voices audio adventure.",
+      "done_when": "audio/voice/win_narr.mp3"
+    },
+    {
+      "id": "other_lines",
+      "kind": "unvoiced",
+      "title": "The hero's other lines",
+      "why": "Every line a player can hear is voiced in a showcase (the catch-alls with {item} or {object} stay captions).",
+      "speaker": "hero",
+      "voice": "the hero, a young man of about twenty: warm and curious, quietly wry, speaking to himself",
+      "voice_id": "",
+      "model": "Eleven v4",
+      "adventure": "adventure.json",
+      "default_cue": "curious, matter-of-fact",
+      "batch": "hero_v2",
+      "result": "make.py voices audio adventure."
+    }
+  ]
+}

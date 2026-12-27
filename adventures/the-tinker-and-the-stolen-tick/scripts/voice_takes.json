@@ -1,0 +1,6 @@
+{
+  "_note": "Takes to record (tools/advkit/voicegen.py, make.py voices) and install (tools/advkit/voice.py, the first step of make.py audio): {take, clip, text, tag, voice_id}. make.py voices adds the runbook's voice steps here.",
+  "model": "eleven_v4",
+  "target_lufs": -16,
+  "takes": []
+}

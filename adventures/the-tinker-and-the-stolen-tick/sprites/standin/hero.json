@@ -1,0 +1,21 @@
+{
+  "frame_width": 60,
+  "frame_height": 96,
+  "columns": {
+    "idle": 4,
+    "walk": 6,
+    "talk": 4
+  },
+  "stride_px": 24.0,
+  "plants": [
+    0,
+    3
+  ],
+  "head_frac": 0.2,
+  "files": {
+    "idle": "hero_idle.png",
+    "walk": "hero_walk.png",
+    "talk": "hero_talk.png"
+  },
+  "standin": true
+}

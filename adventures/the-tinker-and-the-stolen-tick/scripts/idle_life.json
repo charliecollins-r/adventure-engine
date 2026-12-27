@@ -1,0 +1,128 @@
+{
+  "study_dust": {
+    "name": "Dust",
+    "view": "room",
+    "sprite": {
+      "file": "sprites/idle/study_dust.png",
+      "frame_width": 50,
+      "frame_height": 60,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      118.0,
+      266.7
+    ]
+  },
+  "study_dust_desk": {
+    "name": "Dust",
+    "view": "room",
+    "sprite": {
+      "file": "sprites/idle/study_dust_desk.png",
+      "frame_width": 70,
+      "frame_height": 50,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      230.0,
+      453.3
+    ]
+  },
+  "hall_dust": {
+    "name": "Dust",
+    "view": "hall",
+    "sprite": {
+      "file": "sprites/idle/hall_dust.png",
+      "frame_width": 100,
+      "frame_height": 70,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      480.0,
+      346.7
+    ]
+  },
+  "hall_draught": {
+    "name": "Dust",
+    "view": "hall",
+    "sprite": {
+      "file": "sprites/idle/hall_draught.png",
+      "frame_width": 90,
+      "frame_height": 50,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      480.0,
+      533.3
+    ]
+  },
+  "garden_pollen": {
+    "name": "Pollen",
+    "view": "garden",
+    "sprite": {
+      "file": "sprites/idle/garden_pollen.png",
+      "frame_width": 200,
+      "frame_height": 60,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      520.0,
+      480.0
+    ]
+  },
+  "gate_leaves": {
+    "name": "Pollen",
+    "view": "gate",
+    "sprite": {
+      "file": "sprites/idle/gate_leaves.png",
+      "frame_width": 80,
+      "frame_height": 80,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      480.0,
+      400.0
+    ]
+  },
+  "gate_midges": {
+    "name": "Midges",
+    "view": "gate",
+    "sprite": {
+      "file": "sprites/idle/gate_midges.png",
+      "frame_width": 90,
+      "frame_height": 50,
+      "columns": 16,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      210.0,
+      533.3
+    ]
+  }
+}

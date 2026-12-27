@@ -1,0 +1,84 @@
+[
+  {
+    "do": "note",
+    "text": "The study"
+  },
+  {
+    "do": "wait",
+    "ms": 36000
+  },
+  {
+    "do": "interact",
+    "obj": "door",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "drawer",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "drawer",
+    "verb": "hand"
+  },
+  {
+    "do": "examine",
+    "item": "brass_key"
+  },
+  {
+    "do": "interact",
+    "obj": "door",
+    "verb": "use_item",
+    "item": "brass_key"
+  },
+  {
+    "do": "interact",
+    "obj": "door",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The hall"
+  },
+  {
+    "do": "interact",
+    "obj": "portrait",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "hall_on",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The garden"
+  },
+  {
+    "do": "interact",
+    "obj": "blue_pot",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "garden_on",
+    "verb": "move"
+  },
+  {
+    "do": "note",
+    "text": "The gate"
+  },
+  {
+    "do": "interact",
+    "obj": "gate",
+    "verb": "use_item",
+    "item": "gate_key"
+  },
+  {
+    "do": "interact",
+    "obj": "gate",
+    "verb": "move",
+    "wait": 12000
+  }
+]

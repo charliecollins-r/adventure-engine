@@ -1,0 +1,2276 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "id": "the-tinker-and-the-stolen-tick",
+    "title": "The Tinker and the Stolen Tick",
+    "description": "The Tinker and the Stolen Tick: a one-room adventure, freshly scaffolded. Replace this with the pitch.",
+    "tagline": "A locked house, and two keys somewhere in it.",
+    "difficulty": "easy",
+    "estimated_minutes": 15,
+    "difficulty_rating": 3,
+    "play_time": "10-20 min",
+    "tags": [
+      "theme: mystery",
+      "style: pixel art",
+      "feature: narrated opening"
+    ],
+    "version": "0.1",
+    "status": "under_construction",
+    "status_note": "Just started: one room, stand-in art.",
+    "lint": {
+      "locale": "en-GB"
+    },
+    "generated_by": "scripts/build_adventure.py",
+    "audience": "all",
+    "rooms": 4,
+    "credits": "Stand-in art, sounds, music and voices made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py), replaced as the real ones arrive.",
+    "cover": "covers/cover.webp"
+  },
+  "setting": {
+    "initial_view": "room",
+    "ambient_text": "A small, quiet room. The door is shut.",
+    "room_style": {
+      "background_color": "#1c1a24",
+      "wall_color": "#2c2838",
+      "floor_color": "#3a2e22"
+    },
+    "fallbacks": {
+      "look": [
+        "Nothing new there.",
+        "I look again. Still nothing."
+      ],
+      "hand": [
+        "I give it a try. Nothing happens.",
+        "It won't do anything for me."
+      ],
+      "talk": [
+        "No answer. I didn't really expect one."
+      ],
+      "move": [
+        "That's not a way out."
+      ],
+      "use_item": [
+        "That doesn't do anything here.",
+        "No, that does nothing."
+      ],
+      "combine": [
+        "Those two don't go together."
+      ],
+      "empty": {
+        "look": [
+          "Bare wall."
+        ],
+        "hand": [
+          "Nothing there to grab."
+        ],
+        "talk": [
+          "Hello? No. Nobody there."
+        ]
+      },
+      "self": {
+        "look": [
+          "That's me. Still here."
+        ],
+        "hand": [
+          "I pat my pockets. All present."
+        ],
+        "talk": [
+          "Talking to myself again. At least I listen."
+        ]
+      }
+    },
+    "max_score": 20,
+    "pixel_art": {
+      "width": 480,
+      "height": 270
+    },
+    "intro_scenes": [
+      {
+        "background": "backgrounds/standin/garden.png",
+        "loop": "audio/ambient_room.mp3",
+        "loop_volume": 0.35,
+        "fade_in": 2.0,
+        "camera": {
+          "from": {
+            "zoom": 1.15,
+            "x": -60,
+            "y": -30
+          },
+          "to": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "seconds": 9.0
+        },
+        "sprites": [
+          {
+            "file": "sprites/standin/crow.png",
+            "frame_width": 14,
+            "frame_height": 12,
+            "columns": 2,
+            "frame_rate": 6,
+            "scale": 2.0,
+            "at": [-40, 200],
+            "move": {
+              "to": [1000, 120],
+              "seconds": 7.0,
+              "delay": 1.0
+            }
+          }
+        ],
+        "lines": [
+          {
+            "text": "A house at the end of a lane, one grey afternoon.",
+            "voice": "audio/voice/standin/intro_narr_01.mp3",
+            "pause": 0.3
+          },
+          {
+            "text": "A young man of about twenty came to look round it. Nobody mentioned the locks.",
+            "voice": "audio/voice/standin/intro_narr_02.mp3",
+            "pause": 0.3
+          }
+        ],
+        "hold": 9.0,
+        "tail": 0.3,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/standin/hall.png",
+        "loop": "audio/ambient_room.mp3",
+        "loop_volume": 0.35,
+        "sounds": [
+          {
+            "file": "audio/door_slam.mp3",
+            "at": 0.8,
+            "volume": 0.5
+          }
+        ],
+        "camera": {
+          "from": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "to": {
+            "zoom": 1.12,
+            "x": 0,
+            "y": 20
+          },
+          "seconds": 6.0
+        },
+        "lines": [
+          {
+            "text": "Then a door shut, a key turned, and footsteps went away down the lane.",
+            "voice": "audio/voice/standin/intro_narr_03.mp3",
+            "pause": 0.3
+          }
+        ],
+        "hold": 6.0,
+        "tail": 0.2,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/standin/room.png",
+        "loop": "audio/ambient_room.mp3",
+        "loop_volume": 0.35,
+        "lines": [
+          {
+            "text": "Which left the study, and one way out of it.",
+            "voice": "audio/voice/standin/intro_narr_04.mp3",
+            "pause": 0.3
+          }
+        ],
+        "hold": 4.0,
+        "tail": 0.3,
+        "transition": "cut"
+      }
+    ],
+    "wake": {
+      "hold_seconds": 0.3,
+      "fade_seconds": 1.2
+    },
+    "hover_names": true,
+    "saves": true,
+    "secrets": [
+      {
+        "id": "rattled",
+        "title": "Tried the door first",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "tried_door",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "leaned",
+        "title": "Looked into the dark and lived",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "hatch_warned",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "crow",
+        "title": "Passed the time of day",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "crow_greeted",
+            "value": "true"
+          }
+        ]
+      }
+    ],
+    "look_range": 220,
+    "sounds": {
+      "item_pickup": "audio/item_pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "score": "audio/score.mp3",
+      "win": "audio/win.mp3"
+    },
+    "ambient_audio": "audio/ambient_room.mp3",
+    "music": "audio/music_room.mp3",
+    "music_volume": 0.3,
+    "passwords": [
+      {
+        "id": "hall",
+        "title": "Into the hall",
+        "code": "HALLWAY",
+        "effects": [
+          {
+            "type": "set_state",
+            "object": "door",
+            "state": "open"
+          },
+          {
+            "type": "set_state",
+            "object": "drawer",
+            "state": "open"
+          },
+          {
+            "type": "show_object",
+            "object": "door_open"
+          },
+          {
+            "type": "add_score",
+            "id": "key_found",
+            "points": 5
+          },
+          {
+            "type": "add_score",
+            "id": "door_opened",
+            "points": 5
+          },
+          {
+            "type": "add_item",
+            "item": "brass_key"
+          },
+          {
+            "type": "set_view",
+            "view": "hall"
+          }
+        ],
+        "reveal_when": [
+          {
+            "type": "object_state",
+            "object": "door",
+            "state": "open"
+          }
+        ]
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "room",
+      "name": "The Study",
+      "background_key": "room",
+      "background_file": "backgrounds/standin/room.png",
+      "objects": [
+        "door",
+        "drawer",
+        "door_open",
+        "study_dust",
+        "study_dust_desk"
+      ],
+      "character": {
+        "x": 480,
+        "y": 640,
+        "facing": "down",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 557],
+          [0, 719],
+          [959, 719],
+          [959, 557],
+          [842, 557],
+          [829, 560],
+          [454, 557],
+          [454, 597],
+          [443, 609],
+          [427, 613],
+          [144, 612],
+          [133, 607],
+          [125, 597],
+          [125, 557]
+        ]
+      },
+      "hints": [
+        {
+          "text": "Look around the room. Something here must open that door.",
+          "nudge": "That door has a lock. Locks have keys."
+        },
+        {
+          "text": "The desk drawer is open a crack. I should open it all the way.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "brass_key"
+            }
+          ],
+          "nudge": "Desks have drawers, and drawers have things in them."
+        },
+        {
+          "text": "Click the brass key in your items, then click the door.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "brass_key"
+            },
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "locked"
+            }
+          ],
+          "nudge": "A brass key, and a door with a brass lock..."
+        },
+        {
+          "text": "The door is open. The hall is through it.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "open"
+            }
+          ],
+          "nudge": "The way out of here is open."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.16,
+            "y": 0.27,
+            "radius": 0.22,
+            "color": [
+              150,
+              180,
+              255
+            ],
+            "pulse_speed": 0.35,
+            "pulse_amount": 0.2,
+            "alpha": 0.2,
+            "phase": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hall",
+      "name": "The Hall",
+      "background_key": "hall",
+      "background_file": "backgrounds/standin/hall.png",
+      "objects": [
+        "hall_back",
+        "hall_on",
+        "hatch",
+        "portrait",
+        "hall_dust",
+        "hall_draught"
+      ],
+      "character": {
+        "x": 140,
+        "y": 640,
+        "facing": "right",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 560],
+          [0, 719],
+          [959, 719],
+          [959, 560],
+          [874, 560],
+          [861, 557],
+          [604, 557],
+          [596, 570],
+          [577, 576],
+          [382, 576],
+          [363, 570],
+          [355, 557],
+          [100, 557],
+          [87, 560]
+        ]
+      },
+      "hints": [
+        {
+          "text": "Not the cellar: the garden is through the doorway on the right.",
+          "nudge": "Daylight to the right."
+        },
+        {
+          "text": "The portrait shows a blue flowerpot. The garden might have one.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "portrait_seen",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "gate_key"
+            }
+          ],
+          "nudge": "She looks very pleased with that pot."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.95,
+            "y": 0.55,
+            "radius": 0.25,
+            "color": [
+              255,
+              240,
+              200
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.2,
+            "alpha": 0.15,
+            "phase": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "garden",
+      "name": "The Garden",
+      "background_key": "garden",
+      "background_file": "backgrounds/standin/garden.png",
+      "objects": [
+        "garden_back",
+        "garden_on",
+        "blue_pot",
+        "garden_crow",
+        "garden_pollen"
+      ],
+      "character": {
+        "x": 130,
+        "y": 640,
+        "facing": "right",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 560],
+          [0, 719],
+          [959, 719],
+          [959, 560],
+          [884, 560],
+          [873, 572],
+          [857, 576],
+          [412, 576],
+          [393, 570],
+          [385, 557],
+          [100, 557],
+          [87, 560]
+        ]
+      },
+      "hints": [
+        {
+          "text": "Look under the blue flowerpot.",
+          "when": [
+            {
+              "type": "not_has_item",
+              "item": "gate_key"
+            }
+          ],
+          "nudge": "One of these pots is a very particular blue."
+        },
+        {
+          "text": "The gate is round the side, to the right.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "gate_key"
+            }
+          ],
+          "nudge": "A key that big wants a gate."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.3,
+            "y": 0.1,
+            "radius": 0.4,
+            "color": [
+              255,
+              236,
+              180
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.12,
+            "phase": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "name": "The Gate",
+      "background_key": "gate",
+      "background_file": "backgrounds/standin/gate.png",
+      "objects": [
+        "gate_back",
+        "gate",
+        "gate_open",
+        "gate_leaves",
+        "gate_midges"
+      ],
+      "character": {
+        "x": 130,
+        "y": 640,
+        "facing": "right",
+        "sprite_set": "idle"
+      },
+      "walk_area": {
+        "floor": [
+          [0, 560],
+          [0, 719],
+          [959, 719],
+          [959, 555],
+          [596, 555],
+          [579, 560],
+          [382, 560],
+          [365, 555],
+          [106, 555],
+          [89, 560]
+        ]
+      },
+      "hints": [
+        {
+          "text": "Use the iron key on the gate.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "gate_key"
+            },
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "nudge": "A big key, a big lock."
+        },
+        {
+          "text": "The gate is open. Walk through it.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "open"
+            }
+          ],
+          "nudge": "The lane, and home."
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.5,
+            "y": 0.35,
+            "radius": 0.3,
+            "color": [
+              255,
+              236,
+              180
+            ],
+            "pulse_speed": 0.3,
+            "pulse_amount": 0.15,
+            "alpha": 0.12,
+            "phase": 0
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "brass_key",
+      "name": "Brass Key",
+      "description": "Still warm from the drawer.",
+      "icon": "key",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A small brass key. It looks about the size of that door's lock."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The brass key doesn't go with that."
+      ]
+    },
+    {
+      "id": "gate_key",
+      "name": "Iron Key",
+      "description": "A big iron key, cold as a fish.",
+      "icon": "key",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A big iron key. Made for a big iron lock."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "The iron key won't do anything there."
+      ]
+    }
+  ],
+  "combinations": [],
+  "objects": [
+    {
+      "id": "door",
+      "name": "Door",
+      "description": "A heavy wooden door with a brass lock.",
+      "position": {
+        "x": 640,
+        "y": 170
+      },
+      "size": {
+        "width": 180,
+        "height": 370
+      },
+      "visual": {
+        "color": "rgba(150,110,70,0.45)",
+        "label": "Door"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A heavy wooden door. The brass lock is the only shiny thing in the room."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The door stands open onto the hall."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "brass_key",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_state",
+              "object": "door",
+              "state": "open"
+            },
+            {
+              "type": "show_object",
+              "object": "door_open"
+            },
+            {
+              "type": "add_score",
+              "id": "door_opened",
+              "points": 5
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/key_turn.mp3"
+            },
+            {
+              "type": "message",
+              "text": "The key turns with a clunk, and the door swings open.",
+              "voice": "audio/voice/standin/door_opens.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "brass_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's open already."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Locked. The keyhole is small and brass."
+            },
+            {
+              "type": "set_flag",
+              "flag": "tried_door",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall",
+              "at": {
+                "x": 140,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "door",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's locked. Something in here must open it."
+            },
+            {
+              "type": "set_flag",
+              "flag": "tried_door",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall",
+              "at": {
+                "x": 140,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 730,
+        "y": 600,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "drawer",
+      "name": "Desk Drawer",
+      "description": "A desk drawer, slightly ajar.",
+      "position": {
+        "x": 175,
+        "y": 476
+      },
+      "size": {
+        "width": 230,
+        "height": 52
+      },
+      "visual": {
+        "color": "rgba(120,90,60,0.45)",
+        "label": "Desk Drawer"
+      },
+      "initial_state": "closed",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "drawer",
+              "state": "closed"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A desk drawer, open a crack. Something glints inside."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An empty drawer."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "drawer",
+              "state": "closed"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I slide the drawer open. A small brass key! Mine now.",
+              "voice": "audio/voice/standin/drawer_key.mp3"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/drawer.mp3"
+            },
+            {
+              "type": "add_item",
+              "item": "brass_key"
+            },
+            {
+              "type": "set_state",
+              "object": "drawer",
+              "state": "open"
+            },
+            {
+              "type": "add_score",
+              "id": "key_found",
+              "points": 5
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Empty. I already took the key."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 300,
+        "y": 618,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "door_open",
+      "name": "Open Door",
+      "description": "Open Door.",
+      "position": {
+        "x": 730,
+        "y": 540
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/standin/door_open.png",
+        "frame_width": 90,
+        "frame_height": 139,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "hall_back",
+      "name": "The Study",
+      "description": "Back into the study.",
+      "position": {
+        "x": 0,
+        "y": 260
+      },
+      "size": {
+        "width": 90,
+        "height": 400
+      },
+      "visual": {
+        "color": "rgba(90,140,200,0.35)",
+        "label": "The Study"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back into the study."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "room",
+              "at": {
+                "x": 700,
+                "y": 620
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "room",
+              "at": {
+                "x": 700,
+                "y": 620
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 60,
+        "y": 640,
+        "facing": "left"
+      },
+      "look_range": false
+    },
+    {
+      "id": "hall_on",
+      "name": "The Garden",
+      "description": "A doorway out to the garden. Daylight, and birds.",
+      "position": {
+        "x": 870,
+        "y": 260
+      },
+      "size": {
+        "width": 90,
+        "height": 400
+      },
+      "visual": {
+        "color": "rgba(90,140,200,0.35)",
+        "label": "The Garden"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A doorway out to the garden. Daylight, and birds."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "garden",
+              "at": {
+                "x": 130,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "garden",
+              "at": {
+                "x": 130,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 900,
+        "y": 640,
+        "facing": "right"
+      },
+      "look_range": false
+    },
+    {
+      "id": "hatch",
+      "name": "Cellar Hatch",
+      "description": "An open hatch in the floor, steps going down into the dark.",
+      "position": {
+        "x": 390,
+        "y": 500
+      },
+      "size": {
+        "width": 180,
+        "height": 50
+      },
+      "visual": {
+        "color": "rgba(40,30,40,0.5)",
+        "label": "Cellar Hatch"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The cellar hatch is open. Stone steps, then nothing but dark."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hatch_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/thud.mp3"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Mind the Step",
+                  "reason": "You went down the cellar steps in the dark. There were fewer of them than you thought. Look before you leap, and light before you look.",
+                  "voice": "audio/voice/standin/death_hatch.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "hatch_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "It's pitch black down there. I'm not climbing into that blind."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "hatch_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/thud.mp3"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Mind the Step",
+                  "reason": "You went down the cellar steps in the dark. There were fewer of them than you thought. Look before you leap, and light before you look.",
+                  "voice": "audio/voice/standin/death_hatch.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "hatch_warned",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "It's pitch black down there. I'm not climbing into that blind."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 600,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "portrait",
+      "name": "Portrait",
+      "description": "A portrait of a stern old woman in a garden.",
+      "position": {
+        "x": 380,
+        "y": 150
+      },
+      "size": {
+        "width": 200,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Portrait"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Great-aunt somebody, leaning on a blue flowerpot like she owns it. Which she probably did."
+            },
+            {
+              "type": "set_flag",
+              "flag": "portrait_seen",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's screwed to the wall. She's not going anywhere, and neither is her pot."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Afternoon. Lovely pot."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 620,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "garden_back",
+      "name": "The Hall",
+      "description": "Back into the house.",
+      "position": {
+        "x": 0,
+        "y": 260
+      },
+      "size": {
+        "width": 90,
+        "height": 400
+      },
+      "visual": {
+        "color": "rgba(90,140,200,0.35)",
+        "label": "The Hall"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back into the house."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall",
+              "at": {
+                "x": 820,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "hall",
+              "at": {
+                "x": 820,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 60,
+        "y": 640,
+        "facing": "left"
+      },
+      "look_range": false
+    },
+    {
+      "id": "garden_on",
+      "name": "The Gate",
+      "description": "The path runs on round the side of the house to the gate.",
+      "position": {
+        "x": 870,
+        "y": 260
+      },
+      "size": {
+        "width": 90,
+        "height": 400
+      },
+      "visual": {
+        "color": "rgba(90,140,200,0.35)",
+        "label": "The Gate"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The path runs on round the side of the house to the gate."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "gate",
+              "at": {
+                "x": 130,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "gate",
+              "at": {
+                "x": 130,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 900,
+        "y": 640,
+        "facing": "right"
+      },
+      "look_range": false
+    },
+    {
+      "id": "blue_pot",
+      "name": "Blue Flowerpot",
+      "description": "A blue flowerpot full of geraniums.",
+      "position": {
+        "x": 600,
+        "y": 470
+      },
+      "size": {
+        "width": 90,
+        "height": 80
+      },
+      "visual": {
+        "color": "rgba(70,110,200,0.45)",
+        "label": "Blue Flowerpot"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A blue flowerpot. The same blue as the one in the portrait."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "pot_lifted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Under the blue pot, just like the portrait said. A big iron key, cold as a fish.",
+              "voice": "audio/voice/standin/gate_key.mp3"
+            },
+            {
+              "type": "add_item",
+              "item": "gate_key"
+            },
+            {
+              "type": "set_flag",
+              "flag": "pot_lifted",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "gate_key",
+              "points": 5
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing else under there but a worm, and he was here first."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 645,
+        "y": 610,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "garden_crow",
+      "name": "Crow",
+      "description": "A crow on the wall, watching me.",
+      "position": {
+        "x": 300,
+        "y": 330
+      },
+      "size": {
+        "width": 40,
+        "height": 36
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Crow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A crow on the wall. It's looking at my pockets."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It hops away from my hand and flaps off over the wall."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Hello, crow."
+            },
+            {
+              "type": "set_flag",
+              "flag": "crow_greeted",
+              "value": "true"
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/standin/crow.png",
+        "frame_width": 14,
+        "frame_height": 12,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.0
+      },
+      "look_range": false,
+      "leave": {
+        "path": [
+          [420, 160],
+          [700, -40]
+        ],
+        "seconds": 1.4,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "gate_back",
+      "name": "The Garden",
+      "description": "Back round to the garden.",
+      "position": {
+        "x": 0,
+        "y": 260
+      },
+      "size": {
+        "width": 90,
+        "height": 400
+      },
+      "visual": {
+        "color": "rgba(90,140,200,0.35)",
+        "label": "The Garden"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back round to the garden."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "garden",
+              "at": {
+                "x": 820,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "garden",
+              "at": {
+                "x": 820,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 60,
+        "y": 640,
+        "facing": "left"
+      },
+      "look_range": false
+    },
+    {
+      "id": "gate",
+      "name": "Iron Gate",
+      "description": "A tall iron gate onto the lane, locked.",
+      "position": {
+        "x": 380,
+        "y": 170
+      },
+      "size": {
+        "width": 200,
+        "height": 370
+      },
+      "visual": {
+        "color": "rgba(60,60,70,0.45)",
+        "label": "Iron Gate"
+      },
+      "initial_state": "locked",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A tall iron gate, and the lane beyond it. The lock is the size of my fist."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The gate stands open. The lane, and the way home."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "gate_key",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_state",
+              "object": "gate",
+              "state": "open"
+            },
+            {
+              "type": "show_object",
+              "object": "gate_open"
+            },
+            {
+              "type": "add_score",
+              "id": "gate_opened",
+              "points": 5
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/key_turn.mp3"
+            },
+            {
+              "type": "message",
+              "text": "The old lock grinds, gives, and the gate swings out onto the lane.",
+              "voice": "audio/voice/standin/gate_opens.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "gate_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's open. No need to lock it again."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "brass_key",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That key is far too small for a lock this big."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Locked tight. It rattles, and that is all it does."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/gate_rattle.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 600],
+                        [480, 560],
+                        [480, 540]
+                      ],
+                      "seconds": 1.6,
+                      "sprite_set": "walk",
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "Out!",
+                          "reason": "I'm out! Fresh air at last, and two keys heavier than when I started.",
+                          "voice": "audio/voice/standin/win.mp3",
+                          "epilogue": [
+                            {
+                              "text": "Next time I check the drawer before I rattle the door.",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "tried_door",
+                                  "value": "true"
+                                }
+                              ],
+                              "voice": "audio/voice/standin/win_rattled.mp3"
+                            },
+                            {
+                              "text": "Straight to the drawer, like I had done it a hundred times.",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "tried_door",
+                                  "value": "true"
+                                }
+                              ],
+                              "voice": "audio/voice/standin/win_straight.mp3"
+                            },
+                            {
+                              "text": "And the house went back to waiting for the next visitor. It has a lot of keys.",
+                              "narrator": true,
+                              "voice": "audio/voice/standin/win_narr.mp3"
+                            }
+                          ],
+                          "voice_parts": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "gate",
+              "state": "locked"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not through a locked gate, I'm not."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 600],
+                        [480, 560],
+                        [480, 540]
+                      ],
+                      "seconds": 1.6,
+                      "sprite_set": "walk",
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "win",
+                          "title": "Out!",
+                          "reason": "I'm out! Fresh air at last, and two keys heavier than when I started.",
+                          "voice": "audio/voice/standin/win.mp3",
+                          "epilogue": [
+                            {
+                              "text": "Next time I check the drawer before I rattle the door.",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "tried_door",
+                                  "value": "true"
+                                }
+                              ],
+                              "voice": "audio/voice/standin/win_rattled.mp3"
+                            },
+                            {
+                              "text": "Straight to the drawer, like I had done it a hundred times.",
+                              "when": [
+                                {
+                                  "type": "flag_not",
+                                  "flag": "tried_door",
+                                  "value": "true"
+                                }
+                              ],
+                              "voice": "audio/voice/standin/win_straight.mp3"
+                            },
+                            {
+                              "text": "And the house went back to waiting for the next visitor. It has a lot of keys.",
+                              "narrator": true,
+                              "voice": "audio/voice/standin/win_narr.mp3"
+                            }
+                          ],
+                          "voice_parts": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": true
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 480,
+        "y": 600,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "gate_open",
+      "name": "Open Gate",
+      "description": "Open Gate.",
+      "position": {
+        "x": 480,
+        "y": 540
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/standin/gate_open.png",
+        "frame_width": 100,
+        "frame_height": 139,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "study_dust",
+      "name": "Dust",
+      "description": "Dust.",
+      "position": {
+        "x": 118.0,
+        "y": 266.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/study_dust.png",
+        "frame_width": 50,
+        "frame_height": 60,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "study_dust_desk",
+      "name": "Dust",
+      "description": "Dust.",
+      "position": {
+        "x": 230.0,
+        "y": 453.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/study_dust_desk.png",
+        "frame_width": 70,
+        "frame_height": 50,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hall_dust",
+      "name": "Dust",
+      "description": "Dust.",
+      "position": {
+        "x": 480.0,
+        "y": 346.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/hall_dust.png",
+        "frame_width": 100,
+        "frame_height": 70,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "hall_draught",
+      "name": "Dust",
+      "description": "Dust.",
+      "position": {
+        "x": 480.0,
+        "y": 533.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/hall_draught.png",
+        "frame_width": 90,
+        "frame_height": 50,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "garden_pollen",
+      "name": "Pollen",
+      "description": "Pollen.",
+      "position": {
+        "x": 520.0,
+        "y": 480.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/garden_pollen.png",
+        "frame_width": 200,
+        "frame_height": 60,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "gate_leaves",
+      "name": "Pollen",
+      "description": "Pollen.",
+      "position": {
+        "x": 480.0,
+        "y": 400.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/gate_leaves.png",
+        "frame_width": 80,
+        "frame_height": 80,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "gate_midges",
+      "name": "Midges",
+      "description": "Midges.",
+      "position": {
+        "x": 210.0,
+        "y": 533.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/gate_midges.png",
+        "frame_width": 90,
+        "frame_height": 50,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    }
+  ],
+  "character": {
+    "name": "hero",
+    "sprite_sets": {
+      "idle": {
+        "file": "sprites/standin/hero_idle.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "talk": "talk",
+        "frame_width": 60,
+        "frame_height": 96,
+        "scale": 2.0
+      },
+      "walk": {
+        "file": "sprites/standin/hero_walk.png",
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 6.7,
+        "directions": [
+          "right"
+        ],
+        "frame_width": 60,
+        "frame_height": 96,
+        "scale": 2.0
+      },
+      "talk": {
+        "file": "sprites/standin/hero_talk.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ],
+        "frame_width": 60,
+        "frame_height": 96,
+        "scale": 2.0
+      }
+    },
+    "frame_width": 60,
+    "frame_height": 96,
+    "scale": 2.0,
+    "shadow": {
+      "width": 50,
+      "height": 10,
+      "color": "rgba(30,20,25,0.7)",
+      "opacity": 0.8,
+      "offset_y": -3
+    },
+    "walk_speed": 107,
+    "lip_sync": "always",
+    "talk_facing": "camera",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/wood_step_1.mp3",
+        "audio/steps/wood_step_2.mp3",
+        "audio/steps/wood_step_3.mp3",
+        "audio/steps/wood_step_4.mp3",
+        "audio/steps/wood_step_5.mp3",
+        "audio/steps/wood_step_6.mp3"
+      ],
+      "volume": 0.35
+    }
+  },
+  "phases": [
+    {
+      "id": "start",
+      "name": "The house",
+      "on_enter": [
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "wait": 1.2,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Right. The study, the hall, the garden and the gate. And me, locked in the wrong end of it.",
+                  "voice": "audio/voice/standin/intro_1.mp3",
+                  "lock_input": true
+                }
+              ]
+            },
+            {
+              "wait": 0.4,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Somebody turned the key on me. There has to be another one in here somewhere.",
+                  "voice": "audio/voice/standin/intro_2.mp3"
+                }
+              ]
+            }
+          ],
+          "in_view": true
+        }
+      ]
+    }
+  ]
+}

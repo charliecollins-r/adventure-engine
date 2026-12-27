@@ -1,0 +1,138 @@
+[
+  {
+    "name": "opening",
+    "opening": true,
+    "wait": 4000
+  },
+  {
+    "name": "room-start",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "room"
+      }
+    ]
+  },
+  {
+    "name": "room-drawer-open",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "drawer",
+        "verb": "hand"
+      }
+    ]
+  },
+  {
+    "name": "room-door-open",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "brass_key"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "door",
+        "verb": "use_item",
+        "item": "brass_key"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "door_open"
+      ]
+    }
+  },
+  {
+    "name": "hall",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "hall"
+      }
+    ]
+  },
+  {
+    "name": "hall-death",
+    "kind": "death",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "hall"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "hatch",
+        "verb": "move"
+      }
+    ],
+    "wait": 6000,
+    "expect": {
+      "game_over": "lose"
+    }
+  },
+  {
+    "name": "garden",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "garden"
+      }
+    ]
+  },
+  {
+    "name": "gate",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "gate"
+      }
+    ]
+  },
+  {
+    "name": "win",
+    "kind": "win",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "gate"
+      },
+      {
+        "type": "set_state",
+        "object": "gate",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "gate_open"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "gate",
+        "verb": "move"
+      }
+    ],
+    "wait": 12000,
+    "expect": {
+      "game_over": "win"
+    }
+  }
+]
