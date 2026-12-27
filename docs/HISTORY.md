@@ -21,6 +21,17 @@ The first-room panel's round 9 (day scope; dusk is out, the owner's call) scored
 No Gemini. No soft-lock proof (staging, lines and a prop always shown; the flags are the same).
 
 ---
+## Dec 27 2026: Tilly's win painting: one drawing on the fridge, the chair still open
+
+The win card's painting showed two balloon drawings on the fridge, neither in the clue's red, yellow, blue, green, while Tilly holds the clue in her hand (polish round 2). One masked Gemini edit through the API (`tools/advkit/imagegen.py`) asked for three boxes at once: the upper drawing turned into a crayon Biscuit asleep on a pink cushion, the lower drawing painted out, and a chair under Tilly. The fridge came out right; the chair did not, and a second call with the chair box alone failed again (she floats, or her legs were painted again with nothing under them). Two calls, $0.134, both logged in `closeups/edit_raw/imagegen-log.jsonl` so `imagegen.py spent` counts them.
+
+- `build_win_cocoa.py` now merges ONLY the fridge's two boxes from `closeups/edit_raw/win_cocoa_fridge.webp` into the scaled painting (`advkit.edits.merge`: lined up on the painting, 787 of 800 matches, feathered, a light sharpen); the chair box is not merged, so a rebuild reproduces the picture.
+- The runbook's `win_chair` step is the chair alone: one box under her, widened to take in her whole skirt and the left end of the cat's chair, and a prompt for a second matching chair pushed against the cat's or the cat's chair widened into a bench under both (`scripts/runbook.json`, `RUNBOOK.md`, the mask regenerated from the new painting).
+- Docs: `scripts/README.md`.
+
+No ElevenLabs, no soft-lock proof (a picture only).
+
+---
 ## Dec 27 2026: Tilly's polish round 2 fixes: two secrets, hints that fit a touch screen, an opening that says what it shows
 
 The whole-game polish review's round 2 scored Tilly 9.35 (the bar is above 9.4). Its list, worked in Tilly's own files:
