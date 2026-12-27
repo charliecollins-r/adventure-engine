@@ -8,6 +8,35 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's first-room panel round 5: face to face, over the outboard side, a tin in the wheelhouse
+
+Round 5 on the launch was red at 8.98 (Director 8.9, Polish 8.8, Critic, Player and Designer 9.0, Builder 9.2). Its fixes:
+
+- **Face to face (the director).** Ida talked to Teo from about 130 units off, faced the camera through his whole answer, and stood a step away from Odile. Each now has a talk spot at the floor's edge at their own depth (`TEO_TALK_SPOT` (424, 566), `ODILE_TALK_SPOT` (510, 526), `TALK_PACE` 4 so she walks all the way there). She still says her own question to camera, then turns to whoever answers (`ASK(face=)`: a `set_character` facing in the answer's beat, after her words). Her turn to Teo showed only after a player fix: a sprite set with no left row drew "left" from its first row mirrored, and her idle set lists down first, so she stayed facing us. It now mirrors the right row (`CharacterSprite`, `engine/hitbox.ts` `drawnRow()`, tested). This changes how any game draws a hero facing left in a set listed down first.
+- **Over the outboard side (the director).** The climb drew her hanging on the inside of the bulwark. The ladder stands in a gap in the bulwark, so now she grabs the rail, steps up into the gap, swings her leg out over the sill (`over_rail`, held 0.5 s) and goes down the outboard side behind a `view.foreground` cut of the sill (`LADDER_SILL`). The floor's right lobe stops at x 830, so on deck she is never behind the cut (`build_floors.py`; the launch mask re-traced). The climb's poses and walks are written flat with the new `advkit.adventure.CHAIN` (the builder), with the same behaviour and route.
+- **The bow shot (the director).** The opening's bow shot was about 13 s, nearly still, with the turtle brown on brown over the hawse pipe. It now holds 2.8 s before the push (was 4.8), the camera moves over 10 s from 1.35x off the anchor to 1.1x across the hull (`BOW_CAM`), and the turtle crosses the clear water above the rail in 6.5 s (`TURTLE_PATH`). The opening is 29.1 s by `intro.cjs`.
+- **The player's frame (polish).**
+  - The desktop room name sits on a dark plate at every size, not only on a phone (`roomNameFit`).
+  - No right-click badge on a touch screen (`VerbNudge`), and the badge is opaque.
+  - The item tray stays down through a climb that runs on after the dip to black (`WalkJob.cine`, `cineWalk`).
+  - The walk from the ladder to the phonograph keeps off Odile: the talk spot and the floor's right lobe moved.
+- **Words (the critic).**
+  - Teo's prompt says he is cranking ("Teo keeps the wheel turning.").
+  - His and Odile's item answers are in Ida's own register, with no third-person stage directions: "Both his hands are on the wheel. It'll keep." and "That's nothing of her papa's. It stays with me."
+  - The hammer and the knife on each of them get their own lines ("They go down with me, not back to Teo.", "She needs answers from me, not tools.").
+  - The landing tip is no longer a UI string: "If I need Teo, I only have to talk to myself. The line's in my hose."
+- **Arrival (the player).** Only Teo's first line is locked. Odile's landing line can be cut.
+- **A small discovery (the designer).** A second Look at the wheelhouse finds Teo's tobacco tin, with a woman's picture in its lid ("He's never mentioned her."). It is a fifth secret, "Teo's sweetheart" (`teo_tin`), read by nothing else.
+- **Voices.** Batch v19 is 7 takes in Ida's voice, 154 credits: the tip, the prompt, the two item lines, the two tool lines and the tin. The four clips those lines replaced were removed. Every line is voiced, 1,401 of 1,401.
+- **Not done.**
+  - A Look on painted deck walks her nearer only where the floor was widened (the front strip, to y 706). A walk before every far Look is a player change that costs more than it buys here.
+  - The tin has no payoff at sunset.
+  - The soft-lock proof's cache reads stale: there is a new first-time flag (`wheelhouse_looked`) and a secret. No proof was run in this round.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_floors.py`, `make.py` (the tour stops `launch-teo-answers`, `launch-odile-answers`, `launch-wheelhouse-tin`, `launch-over-the-sill`, `launch-down-the-line`), `voice_takes.json`, `tools/advkit/adventure.py` (`CHAIN`), `client/src/components/AdventurePlayer.tsx`, `VerbNudge.tsx`.
+
+---
+
 ## Dec 27 2026: The Marguerite's polish round 13 leftovers: the hose at the doors, the photograph, the phone's room name
 
 The Polish Lead's round 13 (9.6, its goal reached) left seven small things; these are the ones in the game's own files or the shared player.

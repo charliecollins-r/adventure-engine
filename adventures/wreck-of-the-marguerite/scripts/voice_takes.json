@@ -665,11 +665,6 @@
    "text": "Two bronze screws, each as tall as a cottage. They were still turning when she struck: full ahead, whatever the log says."
   },
   {
-   "take": "audio/voice/source/v1/ida_62fe2d3a.mp3",
-   "clip": "ida_62fe2d3a",
-   "text": "Teo leans on the pump."
-  },
-  {
    "take": "audio/voice/source/v1/ida_631f8373.mp3",
    "clip": "ida_631f8373",
    "text": "I'm guessing. The purser's ledger should say how he set it."
@@ -3080,12 +3075,6 @@
    "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever he left down there, bring it up before they blast."
   },
   {
-   "take": "audio/voice/source/v4/ida_5a0b5354.mp3",
-   "clip": "ida_9d928940",
-   "text": "Talk to me to talk to Teo on the line.",
-   "start": 7.08
-  },
-  {
    "take": "audio/voice/source/v16/ida_d5adbcdb.mp3",
    "clip": "ida_d5adbcdb",
    "text": "Talking to myself already. Down there, Teo's on the line."
@@ -3109,16 +3098,6 @@
    "take": "audio/voice/source/v16/ida_607ef3ff.mp3",
    "clip": "ida_607ef3ff",
    "text": "Not mine to fiddle with. Hands to myself up here."
-  },
-  {
-   "take": "audio/voice/source/v16/ida_4ec2e94d.mp3",
-   "clip": "ida_4ec2e94d",
-   "text": "Teo glances at it, and back to his pump."
-  },
-  {
-   "take": "audio/voice/source/v16/ida_45d55919.mp3",
-   "clip": "ida_45d55919",
-   "text": "Odile shakes her head at it, kindly."
   },
   {
    "take": "audio/voice/source/v16/ida_ada2afed.mp3",
@@ -3209,6 +3188,41 @@
    "clip": "ida_105a3ad7",
    "take": "audio/voice/source/v18/ida_105a3ad7.mp3",
    "text": "My tools are on Teo's bench, and Odile has something to tell me."
+  },
+  {
+   "clip": "ida_766cb418",
+   "take": "audio/voice/source/v19/ida_766cb418.mp3",
+   "text": "If I need Teo, I only have to talk to myself. The line's in my hose."
+  },
+  {
+   "clip": "ida_00b0ddfb",
+   "take": "audio/voice/source/v19/ida_00b0ddfb.mp3",
+   "text": "Teo keeps the wheel turning."
+  },
+  {
+   "clip": "ida_4e0a506f",
+   "take": "audio/voice/source/v19/ida_4e0a506f.mp3",
+   "text": "Both his hands are on the wheel. It'll keep."
+  },
+  {
+   "clip": "ida_e531c7b9",
+   "take": "audio/voice/source/v19/ida_e531c7b9.mp3",
+   "text": "That's nothing of her papa's. It stays with me."
+  },
+  {
+   "clip": "ida_fb0497c1",
+   "take": "audio/voice/source/v19/ida_fb0497c1.mp3",
+   "text": "They go down with me, not back to Teo."
+  },
+  {
+   "clip": "ida_186e90f7",
+   "take": "audio/voice/source/v19/ida_186e90f7.mp3",
+   "text": "She needs answers from me, not tools."
+  },
+  {
+   "clip": "ida_ab505f6c",
+   "take": "audio/voice/source/v19/ida_ab505f6c.mp3",
+   "text": "A second look: Teo's tobacco tin, a woman's picture in its lid. He's never mentioned her."
   }
  ]
 }

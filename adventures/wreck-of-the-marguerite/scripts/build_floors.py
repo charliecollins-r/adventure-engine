@@ -42,7 +42,12 @@ FLOORS = {
     # Teo with the pump's wheel across her, and a click at the strip's tip stood her inside Odile): the back strip is
     # trimmed on both sides, its left edge right of Teo (his figure ends at x 370, hers is ~30 units either side of her
     # feet) and its right edge left of Odile's knees (her figure from x 566) until well in front of her (y 600)
-    'launch': ([(392, 485), (548, 452), (536, 600), (640, 600), (805, 600), (835, 640), (830, 712), (392, 712)],
+    # First-room panel round 5: in front of Odile and the phonograph's crate the edge drops to y 642 (her walk from the
+    # ladder to the phonograph ran along the old edge with her helmet over Odile's shoulder and the crate), right of it
+    # only as far as x 830 (the ladder's gap, LADDER_SILL in build_adventure.py, is drawn over her from x 840), and
+    # the front strip runs to the frame's foot (a click there under Look answered from where she stood)
+    'launch': ([(392, 485), (548, 452), (536, 600), (560, 642), (708, 642), (738, 600), (805, 600), (830, 640),
+                (826, 730), (392, 730)],
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],
                 []),                                        # right of the scraps of plating, from the line's foot

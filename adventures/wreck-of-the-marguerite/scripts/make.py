@@ -291,6 +291,16 @@ TOUR = [
     # the launch
     dict(name='launch-morning', at=('start',), wait=1500, expect={'visible': ['teo', 'odile']}),
     dict(name='launch-talk-teo', at=('start',), steps=[I('teo', 'talk')], wait_for='dialogue', wait=600),
+    # first-room panel round 5 (the director): she says her question to us, then turns to the one answering
+    dict(name='launch-teo-answers', clicks=True, at=('start',),
+         steps=[I('teo', 'talk'), {'do': 'choose', 'label': 'Corbetts'}], wait=4500,
+         expect={'facing': 'left', 'hero_near': [428, 566, 24]}),
+    dict(name='launch-odile-answers', clicks=True, at=('start',),
+         steps=[I('odile', 'talk'), {'do': 'choose', 'label': 'Why did you come'}], wait=4500,
+         expect={'facing': 'right', 'hero_near': [510, 526, 24]}),
+    # round 5 (the designer): a second look in the wheelhouse finds Teo's tobacco tin (a secret)
+    dict(name='launch-wheelhouse-tin', at=('start',), steps=[I('wheelhouse', 'look'), I('wheelhouse', 'look')],
+         wait=1500, expect={'line': "Teo's tobacco tin"}),
     dict(name='launch-pomme-home', at=('after', 'basket_line', 'use_item', 'pomme'), go='launch', wait=1500,
          expect={'visible': ['odile_doll']}),
     dict(name='launch-dusk', at=('before', 'Up the shot line'), go='launch', wait=1500),
@@ -301,12 +311,12 @@ TOUR = [
     # an item's catch-all about a thing; the island and the far boat have their own Hand lines
     dict(name='launch-knife-odile', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('odile', 'use_item', 'knife')], wait=900,
-         expect={'line': 'Odile shakes her head at it, kindly.'}),
+         expect={'line': 'She needs answers from me, not tools.'}),
     dict(name='launch-hand-island', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('island', 'hand')], wait=900,
          expect={'facing': 'down', 'line': "It's a mile off."}),
     dict(name='launch-hammer-teo', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'Teo glances at it'}),
+         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'They go down with me, not back to Teo.'}),
     dict(name='launch-hand-odile', clicks=True, at=('start',), steps=[I('odile', 'hand')], wait=2500,
          expect={'line': "It's you going down"}),
     dict(name='launch-talk-ida', at=('start',), steps=[I('ida', 'talk')], wait=900,
@@ -315,9 +325,9 @@ TOUR = [
     # pump, and took the tools with her helmet at Odile's shoulder): every approach ends at Odile's side or the
     # bench's right, clear of her
     dict(name='launch-talk-odile-from-pump', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [330, 650]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+         wait_for='dialogue', wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-talk-odile-from-ladder', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [780, 640]}, I('odile', 'talk')],
-         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+         wait_for='dialogue', wait=600, expect={'hero_near': [510, 526, 24]}),
     dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
          expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
     # first-room panel round 4 (a Move on her own helmet walked her behind Teo, a floor click at the strip's tip stood
@@ -330,9 +340,9 @@ TOUR = [
     dict(name='launch-floor-by-odile', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [590, 500]}, I('ida', 'look')], wait=600,
          expect={'hero_near': [514, 510, 24]}),
     dict(name='launch-move-teo', clicks=True, at=('start',), steps=[I('teo', 'move')], wait=900,
-         expect={'hero_near': [428, 600, 24], 'line': 'Teo moves for nobody'}),
+         expect={'hero_near': [428, 566, 24], 'line': 'Teo moves for nobody'}),
     dict(name='launch-move-odile', clicks=True, at=('start',), steps=[I('odile', 'move')], wait=900,
-         expect={'hero_near': [512, 560, 24], 'line': 'Miss Marchand in the one dry spot'}),
+         expect={'hero_near': [510, 526, 24], 'line': 'Miss Marchand in the one dry spot'}),
 
     # first-room panel round 3 (these were written into tour.json alone, so `make.py tourjson` dropped them): far things
     # answer Move where she stands, her own knife and a gull's item line, the climb onto the ladder before the splash,
@@ -350,9 +360,15 @@ TOUR = [
     # shot once she is down the line on the reef, past the dip (her climb onto the ladder: launch-over-the-rail)
     dict(name='launch-over-the-side-climb', clicks=True, at=('before', 'The reef and the bow'), go='launch',
          steps=[I('ladder', 'move')], wait=11000, expect={'facing': 'right', 'hero_near': [548, 664, 24]}),
-    # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py)
+    # first-room panel round 4: her leg over the rail at the ladder's top, held before the dip (build_climb.py); round
+    # 5: up in the ladder's gap in the bulwark, her leg out over the sill, then down the outboard side behind the sill
+    # (LADDER_SILL), and the item tray still down while she slides down the line (the player's cineWalk)
     dict(name='launch-over-the-rail', clicks=True, at=('before', 'The reef and the bow'), go='launch',
-         steps=[I('ladder', 'move')], wait=1650, expect={'sprite_set': 'over_rail'}),
+         steps=[I('ladder', 'move')], wait=1550, expect={'sprite_set': 'over_rail'}),
+    dict(name='launch-over-the-sill', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=2350),
+    dict(name='launch-down-the-line', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('ladder', 'move')], wait=5200, expect={'hero_near': [486, 664, 24]}),
     dict(name='phone-launch-room-name', at=('before', 'The reef and the bow'), go='launch', viewport='844x390', wait=900),
     dict(name='launch-gull', at=('start',), steps=[I('launch_gull_0', 'look')], wait=900,
          expect={'facing': 'down', 'line': "A gull, waiting to see whether I'm lunch."}),

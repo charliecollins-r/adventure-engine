@@ -303,6 +303,17 @@
         ]
       },
       {
+        "id": "teo_tin",
+        "title": "Teo's sweetheart",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "teo_tin",
+            "value": "true"
+          }
+        ]
+      },
+      {
         "id": "tenants",
         "title": "Neighbourly",
         "when": [
@@ -528,16 +539,16 @@
         "loop": "audio/ambient_reef.mp3",
         "camera": {
           "from": {
-            "zoom": 1.2,
-            "x": -70,
-            "y": 10
+            "zoom": 1.35,
+            "x": -80,
+            "y": 20
           },
           "to": {
-            "zoom": 1.2,
-            "x": 55,
-            "y": 10
+            "zoom": 1.1,
+            "x": 50,
+            "y": 0
           },
-          "seconds": 11.0
+          "seconds": 10.0
         },
         "effects": [
           {
@@ -599,12 +610,12 @@
             "columns": 2,
             "frame_rate": 2,
             "scale": 2.0,
-            "at": [140, 300],
+            "at": [560, 120],
             "cue": "line:2",
             "delay": 0.2,
             "move": {
-              "to": [760, 210],
-              "seconds": 8.0
+              "to": [930, 190],
+              "seconds": 6.5
             },
             "fade": 0.6
           }
@@ -621,7 +632,7 @@
             "voice": "audio/voice/intro_narr_03.mp3"
           }
         ],
-        "hold": 4.8,
+        "hold": 2.8,
         "tail": 0.3,
         "transition": "dissolve",
         "transition_seconds": 1.6
@@ -2145,14 +2156,16 @@
       "walk_area": {
         "floor": [
           [418, 496],
-          [418, 696],
-          [805, 696],
-          [809, 644],
-          [788, 616],
-          [539, 616],
-          [526, 614],
-          [516, 608],
-          [510, 600],
+          [418, 719],
+          [800, 719],
+          [804, 644],
+          [787, 616],
+          [755, 616],
+          [735, 645],
+          [716, 657],
+          [549, 656],
+          [535, 647],
+          [510, 603],
           [520, 475]
         ],
         "footsteps": {
@@ -2377,6 +2390,16 @@
         }
       },
       "name_corner": "left",
+      "foreground": [
+        {
+          "polygon": [
+            [840, 593],
+            [960, 593],
+            [960, 720],
+            [840, 720]
+          ]
+        }
+      ],
       "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
@@ -13086,7 +13109,7 @@
             },
             {
               "type": "show_dialogue",
-              "prompt": "Teo leans on the pump.",
+              "prompt": "Teo keeps the wheel turning.",
               "choices": [
                 {
                   "label": "What do I need to know?",
@@ -13111,6 +13134,20 @@
                               "beats": [
                                 {
                                   "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "left"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
                                     {
                                       "type": "message",
                                       "text": "Two taps of the hammer on anything is all's well. Three, and I haul you up whether you like it or not. Talk on the line any time: it's wired into your hose.",
@@ -13177,6 +13214,20 @@
                                 {
                                   "effects": [
                                     {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "left"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "They have a permit to blast her open at slack water, this evening, to get at the purser's safe. Sully Corbett's diving for them today. He was her cabin boy, the night she went down.",
                                       "speaker": "teo",
@@ -13237,6 +13288,20 @@
                         {
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "left"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
                             {
                               "type": "play_sound",
                               "sound": "audio/item_pickup.mp3"
@@ -13330,9 +13395,9 @@
                                       "type": "traverse",
                                       "path": [
                                         [790, 640],
-                                        [846, 600]
+                                        [882, 592]
                                       ],
-                                      "seconds": 0.8,
+                                      "seconds": 0.7,
                                       "sprite_set": "rope",
                                       "facing": "right",
                                       "then": [
@@ -13343,82 +13408,83 @@
                                           "steps": [
                                             {
                                               "sprite_set": "over_rail",
-                                              "seconds": 0.35
+                                              "seconds": 0.5
                                             }
                                           ],
                                           "then": [
                                             {
-                                              "type": "play_pose",
+                                              "type": "traverse",
+                                              "path": [
+                                                [882, 592],
+                                                [882, 900]
+                                              ],
+                                              "seconds": 1.1,
+                                              "sprite_set": "rope",
                                               "facing": "right",
-                                              "replay_speed": 1,
-                                              "steps": [
+                                              "then": [
                                                 {
-                                                  "sprite_set": "over_rail",
-                                                  "seconds": 0.5
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "play_sound",
-                                              "sound": "audio/intro_splash.mp3"
-                                            },
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "fade_to_black",
-                                              "seconds": 0.5,
-                                              "hold": 0.5,
-                                              "fade_back": 1.0
-                                            },
-                                            {
-                                              "type": "delay_then",
-                                              "seconds": 0.6,
-                                              "effects": [
-                                                {
-                                                  "type": "set_view",
-                                                  "view": "descent",
-                                                  "at": {
-                                                    "x": 514,
-                                                    "y": 660
-                                                  },
-                                                  "walk_in": false
+                                                  "type": "play_sound",
+                                                  "sound": "audio/intro_splash.mp3"
                                                 },
                                                 {
-                                                  "type": "traverse",
-                                                  "path": [
-                                                    [486, -12],
-                                                    [486, 664]
-                                                  ],
-                                                  "seconds": 4.6,
-                                                  "sprite_set": "rope",
-                                                  "then": [
+                                                  "type": "visual_cue",
+                                                  "cue": "fade_to_black",
+                                                  "seconds": 0.5,
+                                                  "hold": 0.5,
+                                                  "fade_back": 1.0
+                                                },
+                                                {
+                                                  "type": "delay_then",
+                                                  "seconds": 0.6,
+                                                  "effects": [
+                                                    {
+                                                      "type": "set_view",
+                                                      "view": "descent",
+                                                      "at": {
+                                                        "x": 514,
+                                                        "y": 660
+                                                      },
+                                                      "walk_in": false
+                                                    },
                                                     {
                                                       "type": "traverse",
                                                       "path": [
-                                                        [486, 664],
-                                                        [548, 664]
+                                                        [486, -12],
+                                                        [486, 664]
                                                       ],
-                                                      "facing": "right",
+                                                      "seconds": 4.6,
+                                                      "sprite_set": "rope",
                                                       "then": [
                                                         {
-                                                          "type": "conditional_effect",
-                                                          "when": [
-                                                            {
-                                                              "type": "flag_not",
-                                                              "flag": "tips_said",
-                                                              "value": "true"
-                                                            }
+                                                          "type": "traverse",
+                                                          "path": [
+                                                            [486, 664],
+                                                            [548, 664]
                                                           ],
+                                                          "facing": "right",
                                                           "then": [
                                                             {
-                                                              "type": "set_flag",
-                                                              "flag": "tips_said",
-                                                              "value": "true"
-                                                            },
-                                                            {
-                                                              "type": "message",
-                                                              "text": "Talk to me to talk to Teo on the line.",
-                                                              "lock_input": true,
-                                                              "voice": "audio/voice/ida_9d928940.mp3"
+                                                              "type": "conditional_effect",
+                                                              "when": [
+                                                                {
+                                                                  "type": "flag_not",
+                                                                  "flag": "tips_said",
+                                                                  "value": "true"
+                                                                }
+                                                              ],
+                                                              "then": [
+                                                                {
+                                                                  "type": "set_flag",
+                                                                  "flag": "tips_said",
+                                                                  "value": "true"
+                                                                },
+                                                                {
+                                                                  "type": "message",
+                                                                  "text": "If I need Teo, I only have to talk to myself. The line's in my hose.",
+                                                                  "lock_input": true,
+                                                                  "voice": "audio/voice/ida_766cb418.mp3"
+                                                                }
+                                                              ]
                                                             }
                                                           ]
                                                         }
@@ -13486,6 +13552,20 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "left"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
+                            {
                               "type": "message",
                               "text": "Not without your hammer and knife, you're not. They're on the bench.",
                               "speaker": "teo",
@@ -13523,6 +13603,20 @@
                         {
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "left"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
                             {
                               "type": "message",
                               "text": "Ask Miss Marchand what her mother remembered.",
@@ -13571,7 +13665,7 @@
                 }
               ],
               "return": true,
-              "voice": "audio/voice/ida_62fe2d3a.mp3"
+              "voice": "audio/voice/ida_00b0ddfb.mp3"
             }
           ]
         },
@@ -13741,6 +13835,58 @@
         },
         {
           "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "teo",
+              "frames": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "message",
+              "text": "They go down with me, not back to Teo.",
+              "voice": "audio/voice/ida_fb0497c1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "teo",
+              "frames": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "message",
+              "text": "They go down with me, not back to Teo.",
+              "voice": "audio/voice/ida_fb0497c1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "sealed_cylinder",
           "when": [],
           "then": [
@@ -13805,7 +13951,7 @@
       ],
       "walk_to": {
         "x": 428,
-        "y": 600,
+        "y": 566,
         "facing": "left"
       },
       "sprite": {
@@ -13835,7 +13981,7 @@
       "fallbacks": {
         "use_item": [
           {
-            "text": "Teo glances at it, and back to his pump.",
+            "text": "Both his hands are on the wheel. It'll keep.",
             "react": {
               "object": "teo",
               "frames": [
@@ -13849,12 +13995,12 @@
               ],
               "fps": 4
             },
-            "voice": "audio/voice/ida_4ec2e94d.mp3"
+            "voice": "audio/voice/ida_4e0a506f.mp3"
           }
         ]
       },
       "look_range": false,
-      "talk_range": 40,
+      "talk_range": 4,
       "shadow": {
         "width": 50,
         "height": 9,
@@ -13928,8 +14074,8 @@
         }
       ],
       "walk_to": {
-        "x": 508,
-        "y": 612,
+        "x": 500,
+        "y": 600,
         "facing": "up"
       },
       "look_range": false
@@ -14037,6 +14183,20 @@
                                 {
                                   "effects": [
                                     {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "right"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "They blamed my father. The inquiry read the captain's log and said the engineer stopped the engines too late. Papa went down with her, so nobody asked him.",
                                       "speaker": "odile",
@@ -14090,6 +14250,20 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "right"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
+                            {
                               "type": "message",
                               "text": "Only one thing he said, when he put us in the boat. 'It's safe where the fire lives and the sea can't reach.' She never knew what he meant.",
                               "speaker": "odile",
@@ -14129,6 +14303,20 @@
                         {
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "right"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
                             {
                               "type": "play_sound",
                               "sound": "audio/item_pickup.mp3"
@@ -14214,6 +14402,20 @@
                                 {
                                   "effects": [
                                     {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "set_character",
+                                              "facing": "right"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting.",
                                       "speaker": "odile",
@@ -14261,6 +14463,20 @@
                         {
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "right"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            },
                             {
                               "type": "message",
                               "text": "Be quick, too. They blast at dusk.",
@@ -14441,6 +14657,102 @@
               "text": "Keep it. You'll know the cabin when you see it.",
               "speaker": "odile",
               "voice": "audio/voice/odile_3b6fdbb5.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "pomme_home",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_plain",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_doll",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "She needs answers from me, not tools.",
+              "voice": "audio/voice/ida_186e90f7.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "pomme_home",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_plain",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_animation",
+                  "object": "odile_doll",
+                  "frames": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "fps": 4
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "She needs answers from me, not tools.",
+              "voice": "audio/voice/ida_186e90f7.mp3"
             }
           ]
         },
@@ -14651,14 +14963,14 @@
         }
       ],
       "walk_to": {
-        "x": 500,
-        "y": 560,
+        "x": 506,
+        "y": 526,
         "facing": "right"
       },
       "fallbacks": {
         "use_item": [
           {
-            "text": "Odile shakes her head at it, kindly.",
+            "text": "That's nothing of her papa's. It stays with me.",
             "react": {
               "object": "odile_plain",
               "frames": [
@@ -14669,7 +14981,7 @@
               ],
               "fps": 4
             },
-            "voice": "audio/voice/ida_45d55919.mp3"
+            "voice": "audio/voice/ida_e531c7b9.mp3"
           }
         ]
       },
@@ -14874,8 +15186,35 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "wheelhouse_looked",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "teo_tin",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "A second look: Teo's tobacco tin, a woman's picture in its lid. He's never mentioned her.",
+              "voice": "audio/voice/ida_ab505f6c.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "wheelhouse_looked",
+              "value": "true"
+            },
             {
               "type": "message",
               "text": "The wheelhouse, which Teo calls the bridge to annoy me.",
@@ -15294,9 +15633,9 @@
                   "type": "traverse",
                   "path": [
                     [790, 640],
-                    [846, 600]
+                    [882, 592]
                   ],
-                  "seconds": 0.8,
+                  "seconds": 0.7,
                   "sprite_set": "rope",
                   "facing": "right",
                   "then": [
@@ -15307,82 +15646,83 @@
                       "steps": [
                         {
                           "sprite_set": "over_rail",
-                          "seconds": 0.35
+                          "seconds": 0.5
                         }
                       ],
                       "then": [
                         {
-                          "type": "play_pose",
+                          "type": "traverse",
+                          "path": [
+                            [882, 592],
+                            [882, 900]
+                          ],
+                          "seconds": 1.1,
+                          "sprite_set": "rope",
                           "facing": "right",
-                          "replay_speed": 1,
-                          "steps": [
+                          "then": [
                             {
-                              "sprite_set": "over_rail",
-                              "seconds": 0.5
-                            }
-                          ]
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/intro_splash.mp3"
-                        },
-                        {
-                          "type": "visual_cue",
-                          "cue": "fade_to_black",
-                          "seconds": 0.5,
-                          "hold": 0.5,
-                          "fade_back": 1.0
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "set_view",
-                              "view": "descent",
-                              "at": {
-                                "x": 514,
-                                "y": 660
-                              },
-                              "walk_in": false
+                              "type": "play_sound",
+                              "sound": "audio/intro_splash.mp3"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [486, -12],
-                                [486, 664]
-                              ],
-                              "seconds": 4.6,
-                              "sprite_set": "rope",
-                              "then": [
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 0.5,
+                              "hold": 0.5,
+                              "fade_back": 1.0
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.6,
+                              "effects": [
+                                {
+                                  "type": "set_view",
+                                  "view": "descent",
+                                  "at": {
+                                    "x": 514,
+                                    "y": 660
+                                  },
+                                  "walk_in": false
+                                },
                                 {
                                   "type": "traverse",
                                   "path": [
-                                    [486, 664],
-                                    [548, 664]
+                                    [486, -12],
+                                    [486, 664]
                                   ],
-                                  "facing": "right",
+                                  "seconds": 4.6,
+                                  "sprite_set": "rope",
                                   "then": [
                                     {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "tips_said",
-                                          "value": "true"
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [486, 664],
+                                        [548, 664]
                                       ],
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "set_flag",
-                                          "flag": "tips_said",
-                                          "value": "true"
-                                        },
-                                        {
-                                          "type": "message",
-                                          "text": "Talk to me to talk to Teo on the line.",
-                                          "lock_input": true,
-                                          "voice": "audio/voice/ida_9d928940.mp3"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "tips_said",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tips_said",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "If I need Teo, I only have to talk to myself. The line's in my hose.",
+                                              "lock_input": true,
+                                              "voice": "audio/voice/ida_766cb418.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -15419,9 +15759,9 @@
                   "type": "traverse",
                   "path": [
                     [790, 640],
-                    [846, 600]
+                    [882, 592]
                   ],
-                  "seconds": 0.8,
+                  "seconds": 0.7,
                   "sprite_set": "rope",
                   "facing": "right",
                   "then": [
@@ -15432,82 +15772,83 @@
                       "steps": [
                         {
                           "sprite_set": "over_rail",
-                          "seconds": 0.35
+                          "seconds": 0.5
                         }
                       ],
                       "then": [
                         {
-                          "type": "play_pose",
+                          "type": "traverse",
+                          "path": [
+                            [882, 592],
+                            [882, 900]
+                          ],
+                          "seconds": 1.1,
+                          "sprite_set": "rope",
                           "facing": "right",
-                          "replay_speed": 1,
-                          "steps": [
+                          "then": [
                             {
-                              "sprite_set": "over_rail",
-                              "seconds": 0.5
-                            }
-                          ]
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/intro_splash.mp3"
-                        },
-                        {
-                          "type": "visual_cue",
-                          "cue": "fade_to_black",
-                          "seconds": 0.5,
-                          "hold": 0.5,
-                          "fade_back": 1.0
-                        },
-                        {
-                          "type": "delay_then",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "set_view",
-                              "view": "descent",
-                              "at": {
-                                "x": 514,
-                                "y": 660
-                              },
-                              "walk_in": false
+                              "type": "play_sound",
+                              "sound": "audio/intro_splash.mp3"
                             },
                             {
-                              "type": "traverse",
-                              "path": [
-                                [486, -12],
-                                [486, 664]
-                              ],
-                              "seconds": 4.6,
-                              "sprite_set": "rope",
-                              "then": [
+                              "type": "visual_cue",
+                              "cue": "fade_to_black",
+                              "seconds": 0.5,
+                              "hold": 0.5,
+                              "fade_back": 1.0
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 0.6,
+                              "effects": [
+                                {
+                                  "type": "set_view",
+                                  "view": "descent",
+                                  "at": {
+                                    "x": 514,
+                                    "y": 660
+                                  },
+                                  "walk_in": false
+                                },
                                 {
                                   "type": "traverse",
                                   "path": [
-                                    [486, 664],
-                                    [548, 664]
+                                    [486, -12],
+                                    [486, 664]
                                   ],
-                                  "facing": "right",
+                                  "seconds": 4.6,
+                                  "sprite_set": "rope",
                                   "then": [
                                     {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "tips_said",
-                                          "value": "true"
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [486, 664],
+                                        [548, 664]
                                       ],
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "set_flag",
-                                          "flag": "tips_said",
-                                          "value": "true"
-                                        },
-                                        {
-                                          "type": "message",
-                                          "text": "Talk to me to talk to Teo on the line.",
-                                          "lock_input": true,
-                                          "voice": "audio/voice/ida_9d928940.mp3"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_not",
+                                              "flag": "tips_said",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "set_flag",
+                                              "flag": "tips_said",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "If I need Teo, I only have to talk to myself. The line's in my hose.",
+                                              "lock_input": true,
+                                              "voice": "audio/voice/ida_766cb418.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -56114,7 +56455,6 @@
                   "type": "message",
                   "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever he left down there, bring it up before they blast.",
                   "speaker": "odile",
-                  "lock_input": true,
                   "voice": "audio/voice/odile_d4ad26c1.mp3"
                 }
               ]
