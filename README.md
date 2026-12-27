@@ -4,7 +4,7 @@ Point-and-click adventures in the spirit of the early-90s classics, **played alo
 
 <p align="center"><b><a href="https://adventureengine.charliecollins.me/">▶ Play in your browser</a></b> · eight adventures, free, nothing to install<br><sub>Co-op and the Steam Workshop run in the <a href="docs/STEAM.md">desktop app</a>, now in testing on Steam</sub></p>
 
-https://github.com/user-attachments/assets/179bd33d-d0ea-4c9d-8753-542c27f03c41
+https://github.com/user-attachments/assets/cee9dcc1-9611-431c-939b-292015982ec2
 
 <p align="center"><sub><b>The trailer</b> · 60 s · Building your own has <a href="#build-your-own">its own trailer</a>.</sub></p>
 
