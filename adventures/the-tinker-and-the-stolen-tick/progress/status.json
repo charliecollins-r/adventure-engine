@@ -1,1 +1,19 @@
-{"phase": "1 Plan (design.md)", "updated": "2026-12-27T21:33:25Z", "spend": {"gemini_usd": 0, "elevenlabs_credits": 0}, "panels": [], "next": "independent design review, then the playable foundation on stand-ins", "blockers": []}
+{
+ "phase": "3 Art (rooms done, Jory's sheets)",
+ "updated": "2026-12-27T21:44:42Z",
+ "spend": {
+  "gemini_usd": 1.072,
+  "elevenlabs_credits": 0
+ },
+ "panels": [],
+ "next": "Jory's walk, poses and deaths, then the cast",
+ "blockers": [],
+ "caps": {
+  "gemini_usd": 6.0,
+  "elevenlabs_credits": 26100
+ },
+ "design_reviews": [
+  8.7,
+  9.1
+ ]
+}

@@ -4,7 +4,7 @@ Approved concept: `concepts/the-tinker-and-the-stolen-tick/concept.md` (Dec 27 2
 
 - **Audience:** all (King's Quest V danger, no adult themes). **Art:** 480x270 VGA pixel art, the house style. **Spelling:** en-GB. **Hero:** Jory Kettle, he/him.
 - **Size:** 8 screens, 35-50 minutes for a first play. **Difficulty** 6 of 10.
-- **Caps:** pictures $3.00 (up to $4.00 if re-prompts need it); ElevenLabs 26,100 credits (voices, music, sound). The agent casts.
+- **Caps:** pictures $6.00 (the owner raised it from $3-4 on Dec 27 2026: "dont skimp on the polish and visuals"): every deed and death has its own drawn pose, and a weak picture is redrawn, not patched; ElevenLabs 26,100 credits (voices, music, sound). The agent casts.
 
 ## Story
 
@@ -67,6 +67,43 @@ Every room is entered from the side it was left by. The ladder is climbed on scr
 
 Two tracks braid at the troll: the key (5, 6, 8) and the lore (7, 9). Past the wolf they go in any order.
 
+### Good ideas that aren't the answer (each gets its own line)
+
+| The try | The answer |
+| --- | --- |
+| The hand mirror on the heap | "More crack than mirror. I'd want one that's all in one piece. And a decent size." |
+| The parlour's mirrors, by hand or with the pliers | "She's painted the glass black, then nailed it up for good measure. Three hundred years of not looking." With the lore heard and the pan unscoured: "Anything'll do for a mirror, if it takes a shine." |
+| Bright skillet on the counting witch | "She'd have to look up. And there's no curse in it to send home yet." |
+| Wax on the Tick in his jar | "Wax keeps him out of my ears. Nothing keeps him out of hers." |
+| Seeds on the cottage step | "She'd sit and count in the doorway, and I'd be no further in. Out by the gate." |
+| Sand on the gate path | "Not seed. She'd have a broom to that." |
+| The jar at the Stillwater | "One jar, and I've better plans for it." |
+
+Awake although the world has stopped: Mossback ("Time? Never had the use of it. There's toll, and there's not toll.") and Absalom ("Stopped? My dear boy, I stopped in the year of the wet harvest. One hardly notices a second go."). The Tick alone is harmless; Tock: "It's what she's stored that will hurt you. On his own he is only a tick." The roar pours out as the bell jar lifts, then dies to one small tick: "Is that all you are?" He may leave the parlour without the Tick and come back.
+
+### Items
+
+| Item | Found | Used on | Kept? |
+| --- | --- | --- | --- |
+| `pliers`, `snips`, `skillet` | the starting pack | tooth; ribbon, catmint; scoured | kept (the skillet becomes `skillet_bright`) |
+| `ball` | green, in the air | wolf; the ring (secret) | kept; leaves only into the ring, and can be plucked again |
+| `jar` > `jar_seeds` > `jar` > `jar_tick` | green, jam stall | seeds; gate path; the Tick; the clock | one jar, changing |
+| `wax` | green, chandler | the bell jar; the mandrake (secret) | kept |
+| `cloves` | green, cider stall | the troll | used up (more in the bowl until then) |
+| `sand` | bridge | the headstone; the skillet | kept |
+| `gold_tooth` | bridge | the magpie | traded |
+| `winding_key` | loft | the clock | kept to the end |
+| `catmint` | garden | Sootkin | used up (the bed has more) |
+| `mandrake` | garden | nothing (secret) | kept |
+
+### Points (40) and hints
+
+ball 1, Tock 2, goose 2, wolf 3, cloves 1, tooth 4, sand 1, key 4, headstone 3, seeds 2, skillet 3, catmint 1, seeds spilled 2, witch out 3, cat 2, jar lifted 2, the Tick caught 1, the curse turned 2, home 1. Every step has a nudge, then an answer, in Jory's words.
+
+### The middle walk, beat by beat
+
+0-3 the green, the ball, the tower. 3-6 Tock, the goose. 6-9 the wolf. 9-13 the bridge, back to the green for cloves if he hasn't any, the tooth, the sand. 13-20 the walk home with a tooth and sand, one new beat a screen (Grisle: "We needn't mention it."; Honoria, after the lore: "You've been talking to the dead. It shows."), the loft, the churchyard, the green's jar of seeds. 20-23 out again (Mossback: "Go on over. Mind the step."). 23-31 the garden: the window, the gnomes, the lure. 31-36 the parlour. 36-39 the standoff. 39-43 the walk home, the clock.
+
 ### No soft-locks
 
 - Nothing needed twice is consumed: `sand`, `snips`, `pliers`, `wax` and the ball stay. `cloves` and `catmint` are consumed on their one use. The jam stall has one jar; `jar`/`jar_seeds`/`jar_tick` are one thing changing (`transform_item`).
@@ -81,7 +118,7 @@ Two tracks braid at the troll: the key (5, 6, 8) and the lore (7, 9). Past the w
 
 | # | Title | Where, the act | The warning | The scene |
 | --- | --- | --- | --- | --- |
-| 1 | A Shortcut, He Said | `cross`, the bramble path | "That's a lot of boots." He backs out | He walks in, the wolf tucks in a napkin and strolls after; a gulp; a boot is tossed back |
+| 1 | A Shortcut, He Said | `cross`, the bramble path (retired once Grisle has fetched: "I shouldn't. Nothing down there but my larder.") | "That's a lot of boots." He backs out | He walks in, the wolf tucks in a napkin and strolls after; a gulp; a boot is tossed back |
 | 2 | Hard Water | `bridge`, onto the span unpaid | A hand sets him back down: "Toll." | Flicked off onto the stopped river, flat |
 | 3 | Ding, Dong, Down | `loft`, out along the beam | It creaks and sags; dust; he steps back | The beam gives, he falls past the bell |
 | 4 | Root Cause | `garden`, the mandrake | The label; the leaves shiver, a whine starts | The root comes up screaming; over he goes, stiff as a plank |
@@ -102,7 +139,7 @@ The direct route finds none of them.
 ## The climax and the ending
 
 - At the parlour door Jory turns to us: "She'd not look up for me. She'll look up for that ticking." Then the concept's line about the pan.
-- The climax is two locked moments with one free beat between them, and no clock on it. **Locked:** she looks up ("Nine thousand and... THAT'S MINE."), rises, draws a needle and holds it on him: "Hold still, dear." **Free, for as long as the player likes:** no way out answers ("Not with my back to her."), and the player must use the bright skillet, on her or on Jory. Any other act warns once ("That's not going to stop a curse."); a second is death 8, with Undo to the standoff. **Locked:** he raises the pan (his own pose); the green bolt strikes it and turns; she sees herself ("Oh. Oh, I've let myself go."); a puff of green feathers; a cuckoo flaps off over the fen, shouting. Without a bright skillet there is no standoff: death 8 plays as she casts.
+- The climax is two locked moments with one free beat between them, and no clock on it. **Locked:** she looks up ("Nine thousand and... THAT'S MINE."), rises, draws a needle and holds it on him: "Hold still, dear." **Free, for as long as the player likes:** no way out answers ("Not with my back to her."), and the player must use the bright skillet, on her or on Jory. Free, however often: Look, Talk, looking at items, clicks on the floor and the ways out. A Hand on her, or a wrong item on her or on Jory, warns once ("That's not going to stop a curse."); a second is death 8, with Undo to the standoff (the warning cleared). After three free acts Jory mutters "Something with a shine to it, Jory." **Locked:** he raises the pan (his own pose); the green bolt strikes it and turns; she sees herself ("Oh. Oh, I've let myself go."); a puff of green feathers; a cuckoo flaps off over the fen, shouting. Without a bright skillet there is no standoff: death 8 plays as she casts.
 - The walk home is alive, one unlocked beat a screen, never in the way: the cuckoo shouts somewhere overhead at the bridge and Mossback lifts one finger in salute; at the crossroads Grisle eyes the round jar and makes himself look away; on the green Honoria: "Well? Wind it, boy."
 - The jar set down (a pose), Tick and Tock spin up together. The key turned (a pose, a ratchet). The Great Clock strikes. A cutscene on the green: every frozen person finishes what they were doing, the light warms, the crowd applauds the wrong thing.
 - The win card is the clock's face with the cuckoo out of her door. Jory: "Seven o'clock. Right on time." The narrator closes.
@@ -139,3 +176,4 @@ None so far.
 ## Rounds
 
 - Design review 1 (independent Designer, on paper): 8.7, not ready. All 14 improvements adopted: the skillet's missing clue, the witch at her window, one rule for what she notices, the standoff, the frozen fair table and the smaller lines.
+- Design review 2 (a fresh Designer): 9.1, ready to build. All eight items adopted.

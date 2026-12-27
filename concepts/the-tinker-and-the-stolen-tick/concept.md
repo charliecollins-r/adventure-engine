@@ -175,6 +175,6 @@ Approved by the owner as written ("go for it"), with these answers to the open q
 - **Title:** The Tinker and the Stolen Tick.
 - **Casting:** the agent casts every speaker from the candidates (clear diction, a casting page kept for the record); the owner is not in the loop until the hand-off. The narrator is David.
 - **Size:** eight screens.
-- **Caps:** pictures $3.00 (up to $4.00 if re-prompts need it), ElevenLabs 26,100 credits for the full voicing, music and sound. Within the caps, spend without asking; over them, stop and ask.
+- **Caps:** pictures $3.00 (up to $4.00 if re-prompts need it), ElevenLabs 26,100 credits for the full voicing, music and sound. Within the caps, spend without asking; over them, stop and ask. **Raised the same day (owner, Dec 27 2026: "tinker can have up to $6 on gemini as needed. dont skimp on the polish and visuals"):** pictures up to $6.00; ElevenLabs unchanged.
 - **Spelling:** en-GB.
 - **The owner plays it** when the whole-game panel averages 9.4+ with every reviewer 9+, the Polish Lead's pass is 9.5+, and the first-room panel is 9+ for every reviewer, all on one commit.

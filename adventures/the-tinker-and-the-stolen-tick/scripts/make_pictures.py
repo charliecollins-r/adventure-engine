@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Every picture of the game, made through the Gemini API (tools/advkit/imagegen.py) from scripts/prompts/<id>.txt.
+
+    python3 scripts/make_pictures.py            # what is made and what is left
+    python3 scripts/make_pictures.py green      # make that one (only if its raw file doesn't exist: every call is billed)
+
+One at a time, each looked at before the next. The cap is scripts/caps.json's pictures_usd. A picture that is wrong gets
+a rewritten prompt and its old raw is moved to raw/source/ first. Writes <folder>/raw/<id>.png and imagegen's log.
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); SCN = os.path.dirname(HERE)
+ROOT = os.environ.get('ADVENTURE_ENGINE') or os.path.normpath(os.path.join(HERE, '../../..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from advkit import imagegen
+P, F = 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'
+A, J = 'backgrounds/raw/green.png', 'sprites/raw/jory_model.png'
+B = 'backgrounds/raw/'; S = 'sprites/raw/'
+PICTURES = {   # id: (output, [references in order], model, aspect)
+    'green_v1': (B + 'source/green_v1.png', ['backgrounds/raw/pixel_size_ref.png'], P, '16:9'),   # the anchor from text: set the grid and the look
+    'green': (B + 'source/green_v3.png', ['backgrounds/raw/pixel_size_ref.png', B + 'ref_green_layout.png'], P, '16:9'),   # from text and a block-out: the scale
+    'green_grass': (A, [B + 'source/green_v3.png'], P, '16:9'),   # its grass finished: the anchor
+    **{r: (f'{B}{r}.png', [A, f'{B}ref_{r}_layout.png'], P, '16:9') for r in ('tower', 'loft', 'cross', 'garden')},
+    'church': (f'{B}source/church_v1.png', [A, f'{B}ref_church_layout.png'], P, '16:9'),
+    'church_finish': (f'{B}church.png', [f'{B}source/church_v1.png'], P, '16:9'),
+    'bridge': (f'{B}source/bridge_v2.png', [A, f'{B}ref_bridge_layout.png'], P, '16:9'),
+    'bridge_finish': (f'{B}bridge.png', [f'{B}source/bridge_v2.png'], P, '16:9'),
+    'parlour': (f'{B}source/parlour_v1.png', [A, f'{B}ref_parlour_layout.png'], P, '16:9'),
+    'parlour_finish': (f'{B}parlour.png', [f'{B}source/parlour_v1.png'], P, '16:9'),
+    'intro_kingdom': (f'{B}intro_kingdom.png', [A], P, '16:9'),
+    'win_card': (f'{B}win_card.png', [A], P, '16:9'),
+    'garden_open': (f'{B}garden_open.png', [f'{B}garden.png'], P, '16:9'),
+    'jory_model': (J, [A], P, '16:9'),
+    'jory_walk': (f'{S}jory_walk.png', [J, f'{S}ref_pose_guide.png'], P, '21:9'),
+    'jory_front_back': (f'{S}jory_front_back.png', [J], P, '21:9'),
+    **{k: (f'{S}{k}.png', [J], P, '1:1') for k in ('jory_poses_a', 'jory_poses_b', 'jory_deaths_a')},
+    'jory_deaths_b': (f'{S}jory_deaths_b.png', [J], P, '16:9'),
+    **{k: (f'{S}{k}.png', [A], P, '16:9') for k in ('witch', 'troll', 'wolf', 'folk_a', 'folk_b', 'wonders')},
+    'animals': (f'{S}animals.png', [A], P, '4:3'),
+    'portraits': (f'{S}portraits.png', [A], P, '16:9'),
+    'items': ('items/raw/items.png', [A], P, '4:3'),
+}
+if __name__ == '__main__':
+    os.chdir(SCN)
+    cap = json.load(open('scripts/caps.json'))['pictures_usd']
+    if len(sys.argv) < 2:
+        for k, v in PICTURES.items():
+            print(('made  ' if os.path.exists(v[0]) else 'to do ') + k)
+    for k in sys.argv[1:]:
+        out, refs, model, aspect = PICTURES[k]
+        if os.path.exists(out):
+            print(f'{k}: already made ({out})'); continue
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        imagegen.generate(open(f'scripts/prompts/{k}.txt', encoding='utf-8').read(), out, refs=refs, aspect=aspect, model=model, budget=cap)
+    print('spent: $%.3f of $%.2f' % (imagegen.spent(SCN)[0], cap))
