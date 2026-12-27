@@ -373,7 +373,12 @@ def intro():
     eng *= np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
     air = sfx.np.zeros(len(tt)); h = sfx.hiss(1.0, swells=1) * sfx.decay(1.0, 0.35) * 1.4
     s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
-    sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
+    # what a laptop or phone speaker plays (first-impression panel, Dec 27 2026: the engine alone read 15.6 dB down
+    # through a 200 Hz high-pass, close to silent on small speakers): the body's rattle and the tyres on the causeway's
+    # gravel, on the same pulses and fades, then the low end shelved down and the rattle's band lifted
+    rattle = sfx.band(sfx.noise(secs), 500, 3200) * (0.4 + 0.6 * pulse) * np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
+    bus = audio.eq(sfx.band(eng, 30, 1500) + 0.6 * rattle, sfx.SR, low_shelf=(180, -9), bell=(1000, 6, 2))
+    sfx.save(bus + air, 'audio/intro_bus.mp3', lufs=-21)
     # the gate: a chain-link gate rolled shut and a steel slam, far across the water
     gate = np.concatenate([sfx.load(FENCE, 0.6, 1.7, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
     slam = sfx.slam()

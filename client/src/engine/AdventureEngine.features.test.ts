@@ -204,7 +204,7 @@ describe('voiced fallback entries ({text, voice})', () => {
   it('gives the empty and self pools their voices through fallbackEntry and showMessage', () => {
     const e = make({ empty: { hand: [{ text: 'Nothing there.', voice: 'v/n.mp3' }] } });
     const got = e.fallbackEntry('hand', 'empty');
-    expect(got).toEqual({ text: 'Nothing there.', voice: 'v/n.mp3' });
+    expect(got).toEqual({ text: 'Nothing there.', voice: 'v/n.mp3', from: 'setting' });
     expect(e.fallbackLine('hand', 'empty')).toBe('Nothing there.');
     e.clearPendingSounds();
     e.showMessage(got!.text, got!.voice);

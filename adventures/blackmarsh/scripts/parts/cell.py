@@ -790,6 +790,7 @@ OFF_BOWL = (572, 664, "down")
 # up off his knees through the half-rise (polish round 5), then the step off the bowl
 OFF_BOWL_WALK = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
 STEP_OFF_BOWL = {**RISE_POSE, "then": [OFF_BOWL_WALK]}
+FLUSH = {"type": "play_sound", "sound": "flush"}
 
 
 def stand_up(choice):
@@ -809,12 +810,18 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("look", M("A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."), [ST("toilet", "full")]),
     I("look", M("The bowl's bailed dry. Down the pipe I can hear Preacher humming a hymn. It's a phone, if you've got nobody else to call."), [ST("toilet", "dry"), F("met_preacher")]),
     I("look", M("The bowl's bailed dry. Down the pipe, someone next door is humming a hymn. It's a phone, if you've got nobody else to call."), [ST("toilet", "dry")]),
-    I("hand", [M("I flush. It roars like a jet engine and refills itself. Fine.", sfx="flush"), SS("toilet", "full")], [ST("toilet", "dry")]),
-    I("hand", M("I flush. The whole tier hears it. Somewhere, someone flushes back. It's a language. I don't speak it yet.", sfx="flush")),
+    # the flush shown (first-impression panel, Dec 27 2026: it was a sound with him standing in front of the bowl): his
+    # reach at the bowl, the roar as his hand lands (frame 1), then up and the step off it
+    I("hand", [M("I flush. It roars like a jet engine and refills itself. Fine."),
+               POSE_AT("gus_kneel_reach", 1.8, 1, FLUSH, SS("toilet", "full"), then=[STEP_OFF_BOWL])], [ST("toilet", "dry")]),
+    I("hand", [M("I flush. The whole tier hears it. Somewhere, someone flushes back. It's a language. I don't speak it yet."),
+               POSE_AT("gus_kneel_reach", 1.8, 1, FLUSH, then=[STEP_OFF_BOWL])]),
     I("talk", M("I say hello into the bowl. The water says \"blub\". The water is in the way."), [ST("toilet", "full")]),
+    # up and a step off the bowl facing us at the end (first-impression panel, Dec 27 2026: he rose where he knelt and
+    # stood with his back to us as the room's big payoff landed)
     # on_the_pipe: the yard call (events, below) waits until 20 s after the scene's last line (the pose's end runs
     # after the last voice: advkit.voice.chain); the soft-lock search runs delays at once, so it is always false there
-    I("talk", one_hero_pose("gus_kneel_talk", 7, [RISE_POSE, DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
+    I("talk", one_hero_pose("gus_kneel_talk", 7, [STEP_OFF_BOWL, DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
         SF("on_the_pipe"),
         M("I put my head down to the dry bowl. \"Hello? Anybody down there?\""),
         pause_before(M("\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""), 1.4),
@@ -1014,7 +1021,7 @@ PICKUP_ART = ["chess_pawn_art", "blanket_thread_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + ["tray"] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + ["tray"] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for you, too."),

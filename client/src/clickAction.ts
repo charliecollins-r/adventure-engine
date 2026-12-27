@@ -50,3 +50,14 @@ export function emptyClickWalks(c: {
 export function isNextLineClick(action: string, lastAction: string, stillSaying: boolean, lineShowing: boolean): boolean {
   return stillSaying && lineShowing && action !== '' && action === lastAction;
 }
+
+/** What Move on a thing does in a walking view (ADVENTURE_SCHEMA → Interaction Verbs, Move on a thing):
+ *  - `route`: a way out, or a Move that carries him along a route (`movesAlong`): walk to it and run its Move.
+ *  - `answer`: a thing with its own Move interaction whose `when` holds now (the oil butt's "Forty gallons of kerosene
+ *    doesn't shift for anyone"): walk him over, then run it, as Hand does. Before Dec 27 2026 these lines were written
+ *    and recorded in every game but never played (Halfmoon's first-room panel).
+ *  - `walk`: anything else (a rug, a floor grating): walk to the clicked spot, silently, as it always has. */
+export function moveOnThing(c: { isExit: boolean; movesAlong: boolean; ownMove: boolean }): 'route' | 'answer' | 'walk' {
+  if (c.isExit || c.movesAlong) return 'route';
+  return c.ownMove ? 'answer' : 'walk';
+}

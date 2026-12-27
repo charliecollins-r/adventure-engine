@@ -144,10 +144,9 @@
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music; the agent added a dusk cue in their key.",
     "rooms": 19,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (she sank upright, the outside reads as one ship, her mouth moves, every character answers on screen), and choosing the voices and the music. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's Morse laid out from its recorded taps). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, fixing what felt off, and choosing the voices and the music. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's Morse laid out from its recorded taps). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -641,27 +640,6 @@
         "transition": "cut",
         "sprites": [
           {
-            "file": "sprites/gull.png",
-            "frame_width": 12,
-            "frame_height": 7,
-            "columns": 2,
-            "scale": 2.0,
-            "frame_rate": 2.2,
-            "at": [700, 90],
-            "fade": 0,
-            "flip": true
-          },
-          {
-            "file": "sprites/gull.png",
-            "frame_width": 12,
-            "frame_height": 7,
-            "columns": 2,
-            "scale": 2.0,
-            "frame_rate": 2.2,
-            "at": [170, 120],
-            "fade": 0
-          },
-          {
             "file": "sprites/teo_react.png",
             "frame_width": 40,
             "frame_height": 77,
@@ -690,6 +668,27 @@
             "frame_rate": 0,
             "at": [706, 462],
             "fade": 0
+          },
+          {
+            "file": "sprites/gull.png",
+            "frame_width": 12,
+            "frame_height": 7,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 2.2,
+            "at": [170, 120],
+            "fade": 0
+          },
+          {
+            "file": "sprites/gull.png",
+            "frame_width": 12,
+            "frame_height": 7,
+            "columns": 2,
+            "scale": 2.0,
+            "frame_rate": 2.2,
+            "at": [700, 90],
+            "fade": 0,
+            "flip": true
           },
           {
             "file": "sprites/ida_idle.png",
@@ -2086,8 +2085,6 @@
       "background_key": "launch",
       "background_file": "backgrounds/launch.webp",
       "objects": [
-        "launch_gull_1",
-        "launch_gull_0",
         "teo",
         "phonograph",
         "odile",
@@ -2099,14 +2096,34 @@
         "island",
         "tools_bench",
         "ladder",
-        "ida"
+        "ida",
+        "launch_gull_0",
+        "launch_gull_1"
       ],
       "character": {
         "x": 470,
         "y": 640,
         "facing": "down",
         "sprite_set": "idle",
-        "object_id": "ida"
+        "object_id": "ida",
+        "tether": {
+          "from": [318, 684],
+          "attach": [0.5, 0.18],
+          "anchor": "hose",
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "slack": 0.05,
+          "via": [],
+          "rest": true,
+          "rest_behind": 30,
+          "rest_side": 40
+        }
       },
       "walk_area": {
         "floor": [
@@ -2265,6 +2282,52 @@
           }
         }
       ],
+      "fallbacks": {
+        "look": [
+          {
+            "text": "Salt on everything up here, and Teo's pipe smoke over it.",
+            "voice": "audio/voice/ida_180fc783.mp3"
+          }
+        ],
+        "hand": [
+          {
+            "text": "Teo's boat, Teo's things. I keep my hands to myself up here.",
+            "voice": "audio/voice/ida_82500268.mp3"
+          }
+        ],
+        "talk": [
+          {
+            "text": "Nobody out there can hear me over the pump.",
+            "voice": "audio/voice/ida_cb1a13ca.mp3"
+          }
+        ],
+        "move": [
+          {
+            "text": "That's staying put, and in lead boots so am I.",
+            "voice": "audio/voice/ida_d75d807e.mp3"
+          }
+        ],
+        "use_item": [
+          {
+            "text": "That stays in my bag till I'm down below.",
+            "voice": "audio/voice/ida_124fae20.mp3"
+          }
+        ],
+        "empty": {
+          "look": [
+            {
+              "text": "Sun on the planks, and the swell under them.",
+              "voice": "audio/voice/ida_1361277f.mp3"
+            }
+          ],
+          "hand": [
+            {
+              "text": "Warm planks, wet with spray.",
+              "voice": "audio/voice/ida_97169a44.mp3"
+            }
+          ]
+        }
+      },
       "ambient_audio": "audio/ambient_launch.mp3"
     },
     {
@@ -5179,7 +5242,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [85, 470],
+          "from": [95, 525],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -5191,6 +5254,9 @@
           ],
           "width": 3,
           "slack": 0.05,
+          "via": [
+            [165, 562]
+          ],
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -5643,7 +5709,7 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
             [150, 525],
             {
@@ -6568,7 +6634,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [70, 402],
+          "from": [0, 470],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -6581,7 +6647,7 @@
           "width": 3,
           "slack": 0.05,
           "via": [
-            [110, 560],
+            [130, 540],
             {
               "at": [300, 662],
               "when": [
@@ -8100,7 +8166,17 @@
           "slack": 0.05,
           "via": [
             {
-              "at": [95, 500],
+              "at": [105, 505],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [130, 545],
               "when": [
                 {
                   "type": "flag_is",
@@ -12970,10 +13046,43 @@
                               "sound": "audio/item_pickup.mp3"
                             },
                             {
-                              "type": "message",
-                              "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
-                              "speaker": "teo",
-                              "voice": "audio/voice/teo_e60a4dfd.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
+                                      "speaker": "teo",
+                                      "voice": "audio/voice/teo_e60a4dfd.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "has_photo",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
+                                          "voice": "audio/voice/ida_980bbf89.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -13001,6 +13110,86 @@
                               "type": "message",
                               "text": "I'm going down.",
                               "voice": "audio/voice/ida_a474d0e7.mp3"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [790, 640]
+                              ],
+                              "from_here": true,
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/intro_splash.mp3"
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "fade_to_black",
+                                  "seconds": 0.5,
+                                  "hold": 0.5,
+                                  "fade_back": 1.0
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 0.6,
+                                  "effects": [
+                                    {
+                                      "type": "set_view",
+                                      "view": "descent",
+                                      "at": {
+                                        "x": 514,
+                                        "y": 660
+                                      },
+                                      "walk_in": false
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [486, -12],
+                                        [486, 664]
+                                      ],
+                                      "seconds": 4.6,
+                                      "sprite_set": "rope",
+                                      "then": [
+                                        {
+                                          "type": "traverse",
+                                          "path": [
+                                            [486, 664],
+                                            [548, 664]
+                                          ],
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "tips_said",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "tips_said",
+                                                  "value": "true"
+                                                },
+                                                {
+                                                  "type": "message",
+                                                  "text": "Talk to me to talk to Teo on the line.",
+                                                  "lock_input": true,
+                                                  "voice": "audio/voice/ida_9d928940.mp3"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
@@ -13017,6 +13206,101 @@
                         }
                       ],
                       "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "tools",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_is",
+                      "flag": "riddle",
+                      "value": "true"
+                    }
+                  ],
+                  "leave": true
+                },
+                {
+                  "label": "I'm going down.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I'm going down.",
+                              "voice": "audio/voice/ida_a474d0e7.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Not without your hammer and knife, you're not. They're on the bench.",
+                              "speaker": "teo",
+                              "voice": "audio/voice/teo_4692a0c3.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "tools",
+                      "value": "true"
+                    }
+                  ],
+                  "leave": true
+                },
+                {
+                  "label": "I'm going down.",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I'm going down.",
+                              "voice": "audio/voice/ida_a474d0e7.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Miss Marchand wants a word with you first. Go on.",
+                              "speaker": "teo",
+                              "voice": "audio/voice/teo_f0f01a68.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "tools",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "riddle",
+                      "value": "true"
                     }
                   ],
                   "leave": true
@@ -13249,6 +13533,7 @@
         }
       },
       "look_range": false,
+      "talk_range": 40,
       "shadow": {
         "width": 50,
         "height": 9,
@@ -13518,10 +13803,43 @@
                               "sound": "audio/item_pickup.mp3"
                             },
                             {
-                              "type": "message",
-                              "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
-                              "speaker": "odile",
-                              "voice": "audio/voice/odile_5d7c6140.mp3"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "That's me in the door of our cabin, with Pomme. I left her on the top bunk when they woke us. Papa said he'd fetch her.",
+                                      "speaker": "odile",
+                                      "voice": "audio/voice/odile_5d7c6140.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "tools",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
+                                          "voice": "audio/voice/ida_980bbf89.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -13948,7 +14266,8 @@
         "y": 560,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "talk_range": 40
     },
     {
       "id": "odile_plain",
@@ -14159,6 +14478,7 @@
           ]
         }
       ],
+      "walk_to": false,
       "look_range": false
     },
     {
@@ -14192,6 +14512,7 @@
           ]
         }
       ],
+      "walk_to": false,
       "look_range": false
     },
     {
@@ -14225,6 +14546,7 @@
           ]
         }
       ],
+      "walk_to": false,
       "look_range": false
     },
     {
@@ -14315,6 +14637,29 @@
                       "text": "Signal hammer and your knife. Don't lose the knife; it was my father's.",
                       "speaker": "teo",
                       "voice": "audio/voice/teo_e60a4dfd.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "has_photo",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself.",
+                          "voice": "audio/voice/ida_980bbf89.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -14510,9 +14855,9 @@
                             },
                             {
                               "type": "message",
-                              "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
+                              "text": "Talk to me to talk to Teo on the line.",
                               "lock_input": true,
-                              "voice": "audio/voice/ida_5a0b5354.mp3"
+                              "voice": "audio/voice/ida_9d928940.mp3"
                             }
                           ]
                         }
@@ -14586,9 +14931,9 @@
                             },
                             {
                               "type": "message",
-                              "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
+                              "text": "Talk to me to talk to Teo on the line.",
                               "lock_input": true,
-                              "voice": "audio/voice/ida_5a0b5354.mp3"
+                              "voice": "audio/voice/ida_9d928940.mp3"
                             }
                           ]
                         }
@@ -33560,10 +33905,6 @@
                       "seconds": 1.4,
                       "effects": [
                         {
-                          "type": "add_item",
-                          "item": "log_page"
-                        },
-                        {
                           "type": "set_flag",
                           "flag": "log_taken",
                           "value": "true"
@@ -34499,6 +34840,10 @@
                     {
                       "type": "hide_object",
                       "object": "log_page_held_boot"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "log_page"
                     }
                   ],
                   "replay_speed": 1
@@ -34514,10 +34859,6 @@
                       "seconds": 2.5,
                       "at_frame": 3,
                       "effects": [
-                        {
-                          "type": "add_item",
-                          "item": "log_page"
-                        },
                         {
                           "type": "set_flag",
                           "flag": "log_taken",
@@ -35454,6 +35795,10 @@
                     {
                       "type": "hide_object",
                       "object": "log_page_held_float"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "log_page"
                     }
                   ],
                   "replay_speed": 1
@@ -39968,19 +40313,60 @@
     {
       "id": "launch_gull_0",
       "name": "Gull",
-      "description": "Gull.",
+      "description": "A gull on the wind.",
       "position": {
         "x": 170,
         "y": 120
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Gull"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A gull, waiting to see whether I'm lunch.",
+              "voice": "audio/voice/ida_44243a9d.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I flap a glove at it. It takes the hint, and the wind.",
+              "voice": "audio/voice/ida_3f092fef.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not today.\" It screams back. Gulls always get the last word.",
+              "voice": "audio/voice/ida_9da4a87b.mp3"
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/gull.png",
         "frame_width": 12,
@@ -39989,27 +40375,76 @@
         "rows": 1,
         "frame_rate": 2.2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 30
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false,
+      "leave": {
+        "path": [
+          [60, 70],
+          [-40, 30]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "launch_gull_1",
       "name": "Gull",
-      "description": "Gull.",
+      "description": "A gull on the wind.",
       "position": {
         "x": 700,
         "y": 90
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Gull"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A gull, waiting to see whether I'm lunch.",
+              "voice": "audio/voice/ida_44243a9d.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I flap a glove at it. It takes the hint, and the wind.",
+              "voice": "audio/voice/ida_3f092fef.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Not today.\" It screams back. Gulls always get the last word.",
+              "voice": "audio/voice/ida_9da4a87b.mp3"
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/gull.png",
         "frame_width": 12,
@@ -40018,11 +40453,19 @@
         "rows": 1,
         "frame_rate": 2.2,
         "scale": 2.0,
-        "pass_through": true,
+        "pass_through": false,
+        "hit_min": 30,
         "flip": true
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false,
+      "leave": {
+        "path": [
+          [820, 40],
+          [1000, 0]
+        ],
+        "seconds": 2.2,
+        "facing": "right"
+      }
     },
     {
       "id": "descent_turtle_0",
@@ -51918,7 +52361,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "swim": {
@@ -52009,7 +52452,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "rope": {
@@ -52370,7 +52813,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "grab_high": {
@@ -52426,7 +52869,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ],
         "shadow": {
           "width": 132,
@@ -52489,7 +52932,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ]
       },
       "saw_float": {
@@ -52524,7 +52967,7 @@
         },
         "tether_trail": [
           [32, 4],
-          [62, 64]
+          [50, 106]
         ],
         "shadow": {
           "width": 132,
@@ -54868,10 +55311,10 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "My father was her chief engineer, and the inquiry blamed him for her. Whatever he left down there, bring it up before they blast.",
+                  "text": "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came. Whatever he left down there, bring it up before they blast.",
                   "speaker": "odile",
                   "lock_input": true,
-                  "voice": "audio/voice/odile_c9c302f5.mp3"
+                  "voice": "audio/voice/odile_d4ad26c1.mp3"
                 }
               ]
             },

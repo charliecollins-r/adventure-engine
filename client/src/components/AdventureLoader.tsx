@@ -2,7 +2,7 @@ import { BuildMatrix, TOOLBOX } from './BuildMatrix';
 import { SeeItInAction } from './BuildClips';
 import { FitBox } from './FitBox';
 import { GalleryLife } from './GalleryLife';
-import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
+import { AdventureCard, ADVENTURE_CARD_CSS, ConstructionNotice, cardTags, coverFocus, coverVideos, underConstruction, type AdventureInfo } from './AdventureCard';
 import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
@@ -130,6 +130,7 @@ function metaFrom(m: AdventureMeta, data: unknown): AdventureMeta {
     playTime: str(md.play_time) ?? (minutes ? `about ${minutes} min` : undefined),
     cover: str(md.cover) ?? str(views?.[0]?.background_file),
     coverVideo: coverVideos(md.cover_video),
+    coverFocus: coverFocus(md.cover_focus),
     menuAudio: str(md.menu_audio),
     menuVolume: num(md.menu_audio_volume),
     status: str(md.status),

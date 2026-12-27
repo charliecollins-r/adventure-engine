@@ -651,6 +651,156 @@
     "wait": 1500
   },
   {
+    "name": "launch-knife-odile",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "use_item",
+        "item": "knife"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "facing": "down",
+      "line": "Nothing there that needs cutting."
+    },
+    "clicks": true
+  },
+  {
+    "name": "launch-hand-island",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "island",
+        "verb": "hand"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "facing": "down",
+      "line": "Teo's boat, Teo's things."
+    },
+    "clicks": true
+  },
+  {
+    "name": "launch-gull",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_gull_0",
+        "verb": "look"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "facing": "down",
+      "line": "A gull, waiting to see whether I'm lunch."
+    }
+  },
+  {
     "name": "descent",
     "effects": [
       {

@@ -19,6 +19,59 @@ Checks: the floor with `preview-hotspots.mjs river --floor <variant> --check --m
 
 ---
 
+## Dec 27 2026: The Marguerite's polish round 10 fixes (the hose afloat, the log page)
+
+The Polish Lead's round 10 (9.55) found the prone hose still wrong in a few rooms. All in the generator, no paid generation ($0):
+
+- **Afloat the hose hangs from under her belly** (`PRONE_TRAIL` [[32, 4], [50, 106]] on every prone set): its far point was at her hip's lower edge, so a line running on behind her lay along the underside of her legs and showed again at her stocking toe (cabin 14, the teacup, the wireless room, the music salon), as if tied to her foot. Now it drops about 20 game pixels under her belly first, and her legs lie clear of it.
+- **Cabin 14**: the hose comes in at the door's foot (95, 525) and onto the boards (`HOSE_IN_VIA`), not across the room at waist height.
+- **The bridge arrival**: just inside the door, right of the fallen bell (never over it), along the back of the boards and up to her in a U (`HOSE_IN_VIA['bridge']`, afloat), not one ruled diagonal with a hard corner.
+- **The teacup**: more slack in the dining saloon (`HOSE_SLACK`, 0.14), so the drop under her leans into its floor run.
+- **The music salon**: the hose comes in at the left edge's floor and past the music stand's foot, never over its top.
+- **The log page** reaches Items as it leaves her glove (`GRAB`: with a held prop the `add_item` moves to the pose's `then`), not while it still shows in her hand.
+
+Filmed through the tour (cabin 14's seahorse film, cabin14-empty, dining-teacup, music, wireless, bridge, pose-log-page). No proof run (paused; the hose is presentation only).
+
+---
+
+## Dec 27 2026: The Marguerite's first room (Teo's launch) answers in its own world
+
+A six-reviewer panel on the launch alone (the first room of every top adventure should be 9+) scored it 8.77. Its fixes:
+
+- **Shared: catch-alls turn the hero to camera** (`AdventureEngine.interact()`, `fallbackEntry()` now says which pool answered, `from`): a click answered by the setting's, a view's or an item's catch-all, or a Look answered by the object's `description`, is the hero's own line, so `talk_facing: "camera"` turns her for it as it does for a message effect's; an object's own `fallbacks` (a person answering in his own voice) leave her be. A knife on Odile was said side-on and a Hand on the island with her back to us. Test in `AdventureEngine.speakers.test.ts`; `tour.cjs` can `expect` `facing`, and three new launch stops expect her facing down (`launch-knife-odile`, `launch-hand-island`, `launch-gull`).
+- **Deck catch-alls**: the launch has its own `view.fallbacks` (`LAUNCH_FALLBACKS`, look, hand, talk, move, use_item, empty look and hand), so the seabed's lines ("I'll leave that to the fish.") no longer answer on a sunny deck.
+- **The gulls** answer Look, Hand and Talk where she stands, and a Hand sends one off on the wind, back next visit (`advkit.adventure.creature`, stateless); they said only "Gull.".
+- **Odile's landing line** is about Pomme and her papa's promise (`ODILE_LANDING`); the inquiry's blame was said three times in the first minute.
+- **"I'm going down."** walks her to the ladder and over the side once she has the tools and the riddle; before that Teo says what's missing (two new lines) as the talk ends.
+- **The bag tip on deck**: its first sentence is said as her first item lands on deck (the tools, or the photograph if it comes first); the reef's landing keeps only "Talk to me to talk to Teo on the line." Both are cut from the one v4 take.
+- **Talk spot and scenery**: Teo and Odile have a `talk_range` (a Talk from further off walks her to their side); the island, the Corbetts' boat and the wheelhouse are `walk_to: false`, answered where she stands.
+- **The hose on deck**: a tether from the coil's free end along the planks to her helmet (`HOSE_FROM['launch']`, rest close beside her).
+- **The About**: no maker line in its header (`made_by` dropped, so it reads "Made with Adventure Engine"), and the credits no longer list internal fixes.
+
+Voices: batch v15, 13 takes (Ida's ten, Teo's two, Odile's one), eleven_v4, one generation each, 341 credits by the responses' character cost; the old landing take and the whole bag-tip clip removed; still fully voiced, 1,369 of 1,369. No Gemini. The proof cache is stale (the new choice and the gulls' visits), as it already was for engine and tool changes; no proof run (paused by the owner).
+
+---
+
+## Dec 27 2026: Blackmarsh's first room, after the first-impression panel
+
+The first-impression panel on the cell (the card, the opening and day one until Gus first leaves) scored 9.08, with the Director at 8.9 and the Polish Lead at 8.7. The fixes:
+
+- **The right-click badge** (`VerbNudge.tsx`, shared): it sat top-centre over the cell's caged light, the room's key light and its warned death, and swallowed the light's hover name and clicks for the whole first visit. It now takes the first spot along the top whose box covers no clickable thing (`client/src/nudgePlace.ts`: the middle, then out from it), and lets clicks through if every spot covers one. Tested (`nudgePlace.test.ts`), and checked at 1920x1080 and 844x390: it sits left of the light, and the light's hover name shows.
+- **Small type** (shared): the full-screen status chip grows with the picture (`client/src/hudType.ts`: 13 px on a 960-wide stage, 15 at 1080p, never past 18), as do the death card's buttons and score (`deathButtonPx`, `deathScorePx` in `EndScreen.tsx`: 24 px and 19 px at 1080p).
+- **The phone About's "↓ more"** sits on a solid pill of the panel's dark, so it never covers a line (`AdventureCard.tsx`).
+- **The opening**: the slam-to-cell dissolve ghosted the door window's narrow strip over the shelf and grille as a pale bar. The cell scene now starts pushed in 3.8x on the cell door's own wired window and pulls back to the whole cell over 3 s, so the strip dissolves onto the same strip (`parts/intro.py`). A fade through black was tried first, but the showcase checklist rightly fails an opening whose scenes don't blend.
+- **The bus** under the opening's first caption was nearly all bass: 15.6 dB down through the small-speaker filter. It now has a body rattle and tyre layer, its low end is shelved and its band lifted with `advkit.audio.eq` (`make_audio.py`), and it is 6.4 dB down.
+- **Staging**: after the first pipe talk Gus gets up and steps off the bowl facing us (`STEP_OFF_BOWL`, where he used to rise with his back to us as the payoff landed). The flush is shown: his reach at the bowl, the roar as his hand lands, then up and off it. There are two new tour stops, `flush-shown` and `pipe-first-end`.
+- **Words**: any item on the left wall said "Preacher taps back" before Gus knows the name. Its catch-all now says "Somebody taps back" (a caption). An object's fallback lines carry no conditions, so after `met_preacher` every item the wall doesn't answer itself gets a `use_item` with the recorded Preacher line, keeping its take (`b11_gus_93`, voice batch 11, merged the same day; `parts/sound.py`). `metadata.lint.reveals` for Preacher was tried and left off: it reports 118 later-game lines whose paths don't state `met_preacher`.
+- **The card's credits** use plain words, with the people's part first: the cast by role, without library voice labels, a model or a plan name; ElevenLabs is named once, for the music and sound. The About no longer opens "Made by an AI agent" (`made_by` dropped; the honest frame is in the credits, as CLAUDE.md asks).
+- **The moth** at the bulb was a named object nothing could reach: two pixels wide, under the Caged Light's box. It is gone (`build_idle_life.py`, `sprites/cell_moth.png`).
+
+Not done: the cell's 40 s music loop needs the owner's yes to record. The tray drawn across Gus's chest at the slot could not be reproduced: in a walking view every sprite is sorted by its foot, the tray's is at y 464, and his is never above the floor's top. The intro check's length row fails on this busy machine for this build (about 35.5 s) and for the commit before it (36.9 s). The showcase checklist, which counts by the scenes, is unchanged.
+
+Checks: the validator `--showcase --strict` (0 errors, 10 accepted warnings), `make.py check --strict`, tsc, Vitest, the two new tour stops by eye, the badge measured in a browser, and the intro frames by eye.
+
+---
+
 ## Dec 27 2026: Follow the Water: a Hand on the creek's bananas answers what she holds
 
 A playtester: "Bananas give the wrong reply. At the Creek, taking them by hand got 'I have some already' when I had none. Using the machete worked." The bunch's Hand had two answers: no machete ("The stalk's as tough as rope. I'd need the machete."), then an unconditional "I have some already. They'll keep on the plant." So with the machete on her and no bananas held, a Hand said she had some.
@@ -123,6 +176,23 @@ Two causes, both in shared player code, timing-dependent (hence "sometimes": fir
 - **`fade_to_black` lifted on the compositor.** Its black was a CSS opacity animation, which the compositor runs on its own: while the main thread was still drawing the room the `set_view` in the black had changed (hundreds of ms on a loaded machine), the black came back up over the last room drawn. Its opacity is now set every animation frame from `fadeOpacityAt()` (`fadeCue.ts`, `FadeToBlack` in `AdventurePlayer.tsx`), so it can only lift over a frame that shows the room as it is.
 
 Measured with the new `tools/playthrough/room-fade.cjs` under the machine's load, before and after: Follow the Water 4 of 5 room changes flickered, then 0 of 5 (the Old Steps, the fig to the ruin, the crash to the creek, the creek to the pool, the ruin to the reservoir); Halfmoon's stair to the watch room and the Marguerite's descent to the bow flickered before, clean after (their gallery door and funnel door were clean both times); Blackmarsh's tunnel back to the cell was clean both times (its other doors are gated, so not filmed). `tour.cjs` hides and waits out the held black too (`[data-room-fade]`). No adventure changed; no schema change (`enter_fade` and `fade_to_black` behave as documented, now without the flash). Tests: `roomFade.test.ts`, `fadeCue.test.ts` (`fadeOpacityAt`), `tools/test/room-fade.test.mjs` (the verdict).
+
+---
+
+## Dec 27 2026: Halfmoon Ledge's first room, the first-impression panel's fixes (and Move on a thing, everywhere)
+
+The first-room panel scored the keeper's room 8.98 (Critic 9.0, Player 9.1, Designer 9.2, Director 8.9, Polish 8.6, Builder 9.1). Its fixes:
+
+- **Move on a thing says its own Move line (shared player code).** A Move on anything that was no way out only walked him there, so `move` lines written and recorded in every game never played (Halfmoon's oil butt, table and wick box). Now a thing with its own `move` interaction whose `when` holds walks him to its stand spot and runs it, as Hand does; anything else still only walks (`moveOnThing` in `client/src/clickAction.ts`, with tests; ADVENTURE_SCHEMA → Interaction Verbs, Move on a thing). Every shipped route-check (all but Wren and The Harvest) still wins.
+- **The item tip and a line never share the screen (shared).** A line said while the tip shows (a Look, a hint asked for) hides the tip until it has gone; its 9 s count only while it is up; it is sized with the stage in full screen. `tools/playthrough/common.cjs` `overlaps()` checks `[data-item-tip]` against the subtitle and the HUD. Checked in Halfmoon and Follow the Water at 844x390 and 1920x1080, a hint asked the moment the tip appeared (a human playtester's report in Follow the Water): the tip hides, the hint shows, the tip comes back after it.
+- **HUD (shared).** "Using X" once: the hover flyout beside the tray no longer repeats it for the selected item; the strip's item names about 45% larger (about 19 px at 1080p); the Items tab at full strength with a gold rim until the player first opens the items (never dimmed with the idle HUD before that); the right-click nudge steps aside while a line is in the top band.
+- **Card (shared schema).** `metadata.cover_focus`: the cover's subject as % of its height, held in view when a wide phone card crops a tall cover; Halfmoon's is 10 (the lit lantern; the phone card showed only stones).
+- **Halfmoon's opening, four scenes, about 24 s.** "Tonight he dozed off halfway through a complaint" is said over him asleep at the table (the room as play finds it, a slow push in), between the lit tower and the dark one, instead of over the tower's outside; then a dissolve to the dark tower and the schooner (5.4 s, the fog horn and the thunderclap brought forward). design.md's opening updated.
+- **Talk.** Three more name-free Talk catch-alls in Amos's voice and the stove's, the oil butt's and the stairs' own Talk lines: 6 takes in "Grampa Werthers - Old & Cranky" (Eleven v4 through the API, one generation each), **199 credits**. Still fully voiced (`voice.py --report`: 560 of 560 lines).
+- **The notice's look** in two lines, cut at the pause after "Light-Keepers" in its one take (`amos_122a`/`b`), so a phone shows two short boxes; the words as recorded, no new take.
+- **About credits** without file paths or the voice library's name ("Amos, an old and cranky Down East voice").
+
+Not done here: the coat hook's drip and the beam's falloff (the panel's +0.05 items).
 
 ---
 

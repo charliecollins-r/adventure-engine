@@ -10,7 +10,7 @@ import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAl
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
-import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick, moveOnThing } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
 import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
@@ -40,6 +40,8 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { clickableBoxes, nudgeSpot, NUDGE_BOX } from '../nudgePlace';
+import { statusPx } from '../hudType';
 import { captionDue, captionReadingMs, watchCaption, endCardDue, watchEndCard } from '../captionTime';
 import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { inDeathHold, isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
@@ -295,6 +297,8 @@ const styles: Record<string, CSSProperties> = {
     position: 'absolute', right: 6, top: '14%', zIndex: 70,
     borderRadius: '6px', pointerEvents: 'none',   // only the item buttons take clicks (InventoryPanel)
   },
+  // the tab before the player has opened the items once: full strength, a gold rim
+  fsItemsTabNew: { background: 'rgba(18, 13, 6, 0.9)', borderColor: 'rgba(230, 190, 80, 0.9)', color: '#f6dc80', boxShadow: '0 0 8px rgba(0,0,0,0.7)' },
   fsItemsTab: {
     pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', cursor: 'pointer',
     background: 'rgba(10, 9, 7, 0.72)', borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(120, 100, 60, 0.55)', borderRadius: '6px',
@@ -594,12 +598,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const trayFoldRef = useRef(TRAY_FOLD_START);
   const overItems = useRef(false);
   const itemsCloseTimer = useRef(0);
-  const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
+  // Until the player has opened the items once (hover, tab or I), the tab stays at full strength: never dimmed with the
+  // idle HUD, a brighter rim. A game's first foothold can be the item already in his pocket (Halfmoon's wet matches),
+  // and a half-faded tab against a pale wall read as nothing there (Halfmoon's first-room panel).
+  const [itemsSeen, setItemsSeen] = useState(false);
+  const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); setItemsSeen(true); }, []);
   const closeItemsSoon = useCallback(() => { clearTimeout(itemsCloseTimer.current); itemsCloseTimer.current = window.setTimeout(() => setItemsOpen(false), 350); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsPinned((p) => { playerPinned.current = !p; return !p; }); setItemsOpen(false); }
+      if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(t.tagName)) { setItemsSeen(true); setItemsPinned((p) => { playerPinned.current = !p; return !p; }); setItemsOpen(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); clearTimeout(itemsCloseTimer.current); };
@@ -2250,10 +2258,21 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         runInteraction(objectId, verb, itemId);
         return;
       }
-      // Move on anything that isn't an exit (a rug, a floor grating, the ceiling pipes): walk to the spot.
-      if (verb === 'move' && !engine.isExit(objectId) && !engine.movesAlong(objectId)) {
+      // Move on anything that isn't an exit (clickAction.ts `moveOnThing`): a thing with its own Move answer now walks
+      // him over and then says it, like Hand; anything else (a rug, a floor grating, the ceiling pipes) walks to the spot.
+      const moveKind = verb === 'move'
+        ? moveOnThing({ isExit: engine.isExit(objectId), movesAlong: engine.movesAlong(objectId), ownMove: !!engine.interactionNow(objectId, 'move') })
+        : null;
+      if (moveKind === 'walk') {
         if (clickPointRef.current) startWalk(clickPointRef.current, null);
         bump();
+        return;
+      }
+      if (moveKind === 'answer' && !engine.actsInPlace(objectId, verb) && !engine.getApproach(objectId)) {
+        // no stand spot of its own (walk_to: false): walk to the clicked spot, then answer
+        if (clickPointRef.current) { startWalk(clickPointRef.current, { objectId, verb }); bump(); return; }
+        faceToward(objectId);
+        runInteraction(objectId, verb);
         return;
       }
       // done where he lies (interaction.in_place while hiding): no walk, no getting up
@@ -3014,10 +3033,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (itemTip === 'shown' && itemTipVoice) playSound(itemTipVoice);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemTip]);
+  // A line said while the tip shows (a Look straight after it) hides the tip until the line has gone: the two never
+  // share the screen (on a phone the tip sat clipped against the subtitle box: Halfmoon's first-room panel). Its 9 s
+  // count only while it is on screen.
+  const itemTipHeld = messages.length > 0;
+  const itemTipHeldRef = useRef(itemTipHeld);
+  itemTipHeldRef.current = itemTipHeld;
   useEffect(() => {
     if (itemTip !== 'shown') return;
-    const t = window.setTimeout(() => setItemTip('done'), 9000);
-    return () => clearTimeout(t);
+    let shownMs = 0;
+    const t = window.setInterval(() => {
+      if (!itemTipHeldRef.current) shownMs += 250;
+      if (shownMs >= 9000) setItemTip('done');
+    }, 250);
+    return () => clearInterval(t);
   }, [itemTip]);
   // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
   // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
@@ -3801,7 +3830,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             <span style={styles.score} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</span>
           )}
           {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
-            <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
+            <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${statusPx(stageScale)}px` } : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
           )}
           {adventure.setting.clock?.show && !prologueActive && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
@@ -4063,8 +4092,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
-            && !inDeathHold(engine) && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} {...(() => {
+            const spot = nudgeSpot(clickableBoxes(engine.getVisibleObjects()), NUDGE_BOX.w, NUDGE_BOX.h, NUDGE_BOX.top);
+            return { left: spot.x, passThrough: !spot.clear };
+          })()} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+            && !inDeathHold(engine) && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)
+            // a line in the top band would put the badge on its frame: it steps aside until the line has gone
+            && !(fullscreen && messages.length > 0 && !!lineSideRef.current?.top)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
           <img key={verbFlash.n} data-verb-flash={activeVerb} src={cursorSet.icons[activeVerb]} alt="" aria-hidden width={56} height={56}
@@ -4076,8 +4110,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget && (
-          <div data-item-tip aria-hidden style={styles.itemTip}>
+        {itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget && (
+          <div data-item-tip aria-hidden style={{ ...styles.itemTip, ...(fullscreen ? { fontSize: Math.max(15, Math.round(hudPx * 1.3)), maxWidth: Math.max(320, Math.round(0.7 * 960 * stageScale)) } : null) }}>
             {typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
               : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
               : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
@@ -4493,9 +4527,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               the panel's right edge (Follow the Water's polish round 9, Don Tito's questions); nor while a death is staged
               before its card (engine.isDeathStaged(): it came back as she lay still after her last line) */}
           {inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
-            <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+            <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim={itemsSeen || undefined} style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={{ ...styles.fsItemsTab, ...(itemsSeen ? null : styles.fsItemsTabNew), ...(itemTabPulse ? { animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : null) }} onMouseEnter={openItems} onClick={() => { setItemsSeen(true); playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(adventure.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />
@@ -4518,7 +4552,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 showCombineTip={!combinedOnce && itemTip !== 'done'}
                 vertical
                 labelPx={hudPx}
-                usingPx={fsLine}
               />
               </>
               )}

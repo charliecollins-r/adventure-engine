@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music is ElevenLabs Music, recorded for this game: the cell by day and by night, the yard and showers, the chow hall, the pipe chase and the dawn. The win jingle and a few chimes are synthesized. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree) and the narrator (David). Music and sound made for this game with ElevenLabs; the win jingle and a few chimes are synthesized. Pictures drawn with Google Gemini. An AI agent laid the foundation: the design, the words, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",
@@ -30,7 +30,6 @@
     ],
     "showcase": true,
     "version": "0.1",
-    "made_by": "an AI agent, plus some human love",
     "made_stats_title": "By the numbers",
     "made_stats": [
       {
@@ -47,7 +46,7 @@
       },
       {
         "n": "849",
-        "label": "of 850 different lines voiced (2,065 of 2,073 counting repeats)"
+        "label": "of 850 different lines voiced (2,098 of 2,106 counting repeats)"
       },
       {
         "n": "11",
@@ -10212,16 +10211,6 @@
             "fade": 0
           },
           {
-            "file": "sprites/cell_moth.png",
-            "frame_width": 50,
-            "frame_height": 34,
-            "columns": 12,
-            "scale": 2.0,
-            "frame_rate": 6,
-            "at": [482, 96.0],
-            "fade": 0
-          },
-          {
             "file": "sprites/food_slot_open.png",
             "frame_width": 304,
             "frame_height": 228,
@@ -10385,6 +10374,19 @@
             "pause": 0.05
           }
         ],
+        "camera": {
+          "from": {
+            "zoom": 3.8,
+            "x": 353,
+            "y": -139
+          },
+          "to": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "seconds": 3.0
+        },
         "fade_in": 0.1,
         "tail": 0.15,
         "transition": "cut"
@@ -11258,7 +11260,6 @@
       "objects": [
         "sunbar",
         "cell_dust",
-        "cell_moth",
         "gus_slot",
         "gus_crouch",
         "gus_crouch_dark",
@@ -55759,13 +55760,47 @@
               "voice": "audio/voice/c_toilet_8.mp3"
             },
             {
-              "type": "play_sound",
-              "sound": "flush"
-            },
-            {
-              "type": "set_state",
-              "object": "toilet",
-              "state": "full"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.8,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "toilet",
+                      "state": "full"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -55779,8 +55814,42 @@
               "voice": "audio/voice/c_toilet_9.mp3"
             },
             {
-              "type": "play_sound",
-              "sound": "flush"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.8,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "flush"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "rise",
+                      "seconds": 0.45
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [572, 664]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "down"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -55914,6 +55983,17 @@
                         {
                           "sprite_set": "rise",
                           "seconds": 0.45
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "from_here": true,
+                          "path": [
+                            [572, 664]
+                          ],
+                          "sprite_set": "walk",
+                          "facing": "down"
                         }
                       ]
                     },
@@ -58982,6 +59062,618 @@
               "in_view": true
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "styrofoam_cup",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "butter_foil",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bent_spork",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "blanket_thread",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bread_pawn",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fishing_line",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "reply_kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "danny_letter",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pencil_stub",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "order_kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "broken_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "toothpaste",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "cleaned_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "soap_bar",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hair_clump",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "toilet_paper",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wet_paper",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "blank_head",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dummy_head",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sheet_strip",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hacksaw_blade",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "penlight",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "white_king",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tunnel_map",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -58991,10 +59683,7 @@
       },
       "fallbacks": {
         "use_item": [
-          {
-            "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
-            "voice": "audio/voice/b11_gus_93.mp3"
-          }
+          "I tap the wall with it. Somebody taps back. Neither of us knows what it means."
         ]
       }
     },
@@ -79403,36 +80092,6 @@
         "columns": 16,
         "rows": 1,
         "frame_rate": 3,
-        "scale": 2.0,
-        "pass_through": true
-      }
-    },
-    {
-      "id": "cell_moth",
-      "name": "Moth",
-      "description": "",
-      "position": {
-        "x": 482,
-        "y": 96.0
-      },
-      "size": {
-        "width": 100,
-        "height": 90
-      },
-      "visual": {
-        "color": "rgba(230,140,90,0.40)",
-        "label": "Moth"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [],
-      "sprite": {
-        "file": "sprites/cell_moth.png",
-        "frame_width": 50,
-        "frame_height": 34,
-        "columns": 12,
-        "rows": 1,
-        "frame_rate": 6,
         "scale": 2.0,
         "pass_through": true
       }
