@@ -135,7 +135,7 @@ def kneel_hip(f):
 
 KNEEL_SETS = {'kneel': ('nell_kneel', 64), 'crouch': ('nell_crouch_r', 35)}
 KNEEL_PROPS = ('nell_kneel_r', 'nell_kneel_torch_r', 'nell_kneel_leaves_r', 'nell_kneel_ocote_r', 'nell_kneel_ocote_lit_r',
-               'nell_crouch_r')
+               'nell_kneel_lighter_r', 'nell_kneel_lighter_spark_r', 'nell_crouch_r')
 for name in KNEEL_PROPS:
     meta = json.load(open(f'sprites/{name}.json'))
     sheet = np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))

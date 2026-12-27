@@ -108,7 +108,9 @@ def room(name):
 # ── Step 25: Dunleavy smoking behind the gate ──
 DUN_STEP = 5.375                              # raw px a game px: his sheet's own grid, which makes him 125 game px, a
                                               # grown man beside Gus's 120 (owner, Dec 7 2026), the size he is in the showers
-DUN_LOOP = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 0, 0, 3, 3, 3, 3]   # lift, puff, breathe out, the watch
+DUN_LOOP = [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 3, 3, 3, 3]   # lift, drag, the cigarette in his lips, the watch
+DUN_ON_DUTY = 20                              # the column after the loop: the watch with no cigarette (unpaid, on duty;
+                                              # parts/art.py frame_when), never in the paid loop (sprite.sequence)
 GATE = (22, 62, 86, 263)                      # the gate panel area in game px (x0, y0, x1, y1)
 DUN_FEET = (54, 238)                          # bottom-centre of his feet, game px (hidden behind the bottom rail)
 MESH = 9                                      # the painted chain-link's diamond pitch, game px
@@ -155,15 +157,35 @@ def dunleavy_frames():
 # the ember at its tip, one row: between his fingers at his mouth, in his lips, down in his hand (the drag)
 EMBER = (232, 112, 44, 255)
 PAPER = (232, 228, 218, 255)
-STICK = {0: (15, 70), 1: (15, 70), 2: (13, 77)}   # his drawing: the ember's cell (x, y) in his frame, the stick right of it
-STICK_LEN = 3
+# Polish round 8 (the independent panel: the stick hung alone at chest height on the drag drawing, his hand hidden by
+# the gate post, and the hand-to-mouth drawing wore another jacket): the drag drawing (2) is gone from the loop, the
+# cigarette is in his fingers at his lips (0) or in his lips (1, and the watch, 3) on every paid frame, and the
+# hand-to-mouth drawing is his head and raised hand over the drag drawing's body (the shirt with pockets every other
+# frame wears), joined under the gate's middle rail, which hides the seam (rail_bottom)
+STICK = {0: (15, 70, 3), 1: (15, 70, 3), 3: (19, 73, 4)}   # drawing: the ember's cell (x, y) in his frame, then the
+                                                           # stick's length to his lips (3/4 view on the watch: longer)
 
 
 def ember(cell, drawing):
     c = cell.copy()
-    x, y = STICK[drawing]
+    x, y, n = STICK[drawing]
     c[y, x] = EMBER
-    c[y, x + 1:x + 1 + STICK_LEN] = PAPER
+    c[y, x + 1:x + 1 + n] = PAPER
+    return c
+
+
+def rail_bottom(x):
+    """The gate's middle rail's lower edge in his frame's rows at frame column x (gate_structure's rail)."""
+    gx = x + GATE[0]
+    return int(np.ceil(151.25 - (gx - 32.5) * 8 / 35)) - GATE[1]
+
+
+def one_jacket(head, body):
+    """The hand-to-mouth drawing on the shirt every other drawing wears: `head` above the rail, `body` below it."""
+    c = head.copy()
+    for x in range(c.shape[1]):
+        y = max(rail_bottom(x), 0)
+        c[y:, x] = body[y:, x]
     return c
 
 
@@ -188,8 +210,11 @@ def dunleavy():
         cell[him & lattice & ~front, :3] = mesh                # the chain-link in front of him
         cell[him & front, :3] = bg[gy0:gy1, gx0:gx1][him & front]   # the gate's frame and rails in front of him
         sheet.append(cell)
-    save(np.concatenate([ember(sheet[i], i) if i in STICK else sheet[i] for i in DUN_LOOP], axis=1), 'dunleavy_smoke')
-    print(f'dunleavy_smoke: frame {W}x{H}, {len(DUN_LOOP)} columns, position ({(gx0 + gx1) / 2 * UX}, {gy1 * UY:.1f}), scale 2.0')
+    sheet[0] = one_jacket(sheet[0], sheet[2])
+    cols = [ember(sheet[i], i) for i in DUN_LOOP] + [sheet[3]]
+    assert len(cols) == DUN_ON_DUTY + 1
+    save(np.concatenate(cols, axis=1), 'dunleavy_smoke')
+    print(f'dunleavy_smoke: frame {W}x{H}, {len(cols)} columns, position ({(gx0 + gx1) / 2 * UX}, {gy1 * UY:.1f}), scale 2.0')
 
 # ── Step 27: the yard camera ──
 CAM_POLE_W = 7                                # the painted pole is 7 game px wide, outlines included
