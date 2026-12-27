@@ -1881,7 +1881,7 @@ events = [
     SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
                                  SAY("That's her bell. She's in the broken water now, one more sea from the ledge.")]),
 ]
-# ── the opening cinematic (setting.intro_scenes, about 25 s): four scenes that blend, read by the narrator ───────
+# ── the opening cinematic (setting.intro_scenes, about 24 s): four scenes that blend, read by the narrator ───────
 # The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
 # the model): back story first, then what happened, then the first room. No new picture:
 #   1. The lead-in: the win card's own shot with the lamp lit (backgrounds/intro_sea_lit.webp, no schooner), the
@@ -1950,7 +1950,7 @@ def intro_scenes():
                             # the gale's spray off the ledge, at the tower's foot
                             {'type': 'particles', 'motion': 'rise', 'area': [300, 560, 200, 60], 'count': 12,
                              'size': 4, 'color': [214, 228, 236], 'alpha': 0.4, 'speed': 30}],
-                'lines': [{**NL[0], 'pause': 1.2}, {**NL[1], 'pause': 0.2}],
+                'lines': [{**NL[0], 'pause': 0.8}, {**NL[1], 'pause': 0.2}],
                 'hold': 11.0, 'tail': 0.2,
                 # into the keeper's room, where he has nodded off over his letter
                 'transition': 'dissolve', 'transition_seconds': 1.6}]
@@ -1974,20 +1974,20 @@ def intro_scenes():
                          'to': {'zoom': 1.18, 'x': max(-70, ax - 480), 'y': min(50, ay - 130 - 360)},
                          'seconds': 5.0},
               'lines': [{**NL[2], 'pause': 0.2}],
-              'hold': 4.0, 'tail': 0.1,
+              'hold': 3.6, 'tail': 0.1,
               'transition': 'dissolve', 'transition_seconds': 1.6}
     a = INTRO_ART['schooner']
     sea = {'background': 'backgrounds/intro_sea.webp',
            'loop': 'audio/ambient_room.mp3',
            **({} if lit else {'fade_in': 1.4}),
            'sprites': [_isheet('schooner', frame_rate=1.5, at=a['start'],
-                               move={'to': a['end'], 'seconds': 6.0, 'delay': 0.3}, bob={'amount': 2, 'period': 2.6}),
+                               move={'to': a['end'], 'seconds': 5.2, 'delay': 0.2}, bob={'amount': 2, 'period': 2.6}),
                        *_sea_band('sea_band')],
-           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.0, 'volume': 0.8},
-                      {'file': 'audio/intro_thunder.mp3', 'delay': 5.8}],
-           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 5.8, 'until': 6.3}],
-           'lines': [{**NL[3], 'pause': 0.6}],
-           'hold': 6.2, 'tail': 0.1, 'transition': 'flash'}
+           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 0.8, 'volume': 0.8},
+                      {'file': 'audio/intro_thunder.mp3', 'delay': 5.0}],
+           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 5.0, 'until': 5.5}],
+           'lines': [{**NL[3], 'pause': 0.5}],
+           'hold': 5.4, 'tail': 0.1, 'transition': 'flash'}
     room = {'background': PAINTING,
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,

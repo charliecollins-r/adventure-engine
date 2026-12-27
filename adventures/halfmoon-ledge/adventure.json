@@ -262,7 +262,7 @@
           {
             "text": "The coast of Maine, November 1891.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 1.2
+            "pause": 0.8
           },
           {
             "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
@@ -401,7 +401,7 @@
             "pause": 0.2
           }
         ],
-        "hold": 4.0,
+        "hold": 3.6,
         "tail": 0.1,
         "transition": "dissolve",
         "transition_seconds": 1.6
@@ -420,8 +420,8 @@
             "at": [1010, 562.667],
             "move": {
               "to": [700, 562.667],
-              "seconds": 6.0,
-              "delay": 0.3
+              "seconds": 5.2,
+              "delay": 0.2
             },
             "bob": {
               "amount": 2,
@@ -441,12 +441,12 @@
         "sounds": [
           {
             "file": "audio/intro_foghorn.mp3",
-            "delay": 1.0,
+            "delay": 0.8,
             "volume": 0.8
           },
           {
             "file": "audio/intro_thunder.mp3",
-            "delay": 5.8
+            "delay": 5.0
           }
         ],
         "effects": [
@@ -472,18 +472,18 @@
           {
             "type": "shake",
             "amount": 4,
-            "delay": 5.8,
-            "until": 6.3
+            "delay": 5.0,
+            "until": 5.5
           }
         ],
         "lines": [
           {
             "text": "The lamp did not wait up for him.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.6
+            "pause": 0.5
           }
         ],
-        "hold": 6.2,
+        "hold": 5.4,
         "tail": 0.1,
         "transition": "flash"
       },
