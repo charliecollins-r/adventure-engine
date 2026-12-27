@@ -37,7 +37,7 @@ lines still waiting their turn but not the one being said (so a screenshot keeps
 keeps the game busy, only what `idle()` waits on with the same `lines` (the voice and how long it has played, a queued
 line, pending timers, a cutscene, traverse or walk-in, object runs, a locked moment, the UI); `play.cjs` logs it under
 the step that left the game busy (a step's own `maxWait` for a long locked finale). `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
-The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`. `overlaps(page)` lists the on-screen boxes that
+`overlaps(page)` lists the on-screen boxes that
 cover each other (the subtitle, the password banner, a keypad and the HUD's controls: items, hint, ☰, score, status
 line, room name); every screenshot `play.cjs` and `tour.cjs` take is read with it, and an overlap is a route or step
 error (exit 1). Give each new piece of UI a tour stop at the moment it appears, so its shot is read.
@@ -52,7 +52,7 @@ all run), `route-check.mjs` through the engine (`--engine` makes `play.cjs` do t
 
 | Step | Fields | What it does |
 | --- | --- | --- |
-| `start` | `password` (an id), `dev_skip` (N) or `opening: "skip"` | first, before any action: where the route starts. `password` loads the game as a player who typed that code (`?password=<id>`; `AdventureEngine.startFromPassword`), `dev_skip` from that milestone's state the same way (`?devSkip=N`, a password with `from_dev_skip` N), `opening: "skip"` at the game's start with the intro and prologue skipped by the skip button (the wake-up still plays). Without it a route starts from a fresh game, opening and all. A later leg (The Harvest's gap → override) plays on its own |
+| `start` | `password` (an id), `dev_skip` (N) or `opening: "skip"` | first, before any action: where the route starts. `password` loads the game as a player who typed that code (`?password=<id>`; `AdventureEngine.startFromPassword`), `dev_skip` from that milestone's state the same way (`?devSkip=N`, a password with `from_dev_skip` N), `opening: "skip"` at the game's start with the intro and prologue skipped by the skip button (the wake-up still plays). Without it a route starts from a fresh game, opening and all. A later leg plays on its own |
 | `interact` | `obj`, `verb` (`look`, `hand`, `talk`, `move`, or `use_item` with `item`) | an action on a world object |
 | `choose` | `label` | picks the open dialogue's choice by exact label, then choice id, then label prefix, then the one label that contains the words; a miss prints the closest labels |
 | `combine` | `a`, `b` | combines two items |
@@ -65,7 +65,7 @@ all run), `route-check.mjs` through the engine (`--engine` makes `play.cjs` do t
 | `wait` | `ms` (default 3000), optional `text` | stands still (the opening's lines, a pose finishing); logs only new lines |
 | `waitcycle` | `cycle`, `phase`, optional `timeout` (default 20000) | waits for a cycle's phase, as a player watching would |
 | `note` | `text` | a heading in the log and the walkthrough (not a step) |
-| `reach` | optional `view`, `when` (conditions) | the last step of a route that proves a part of the game rather than the win (The Harvest's first floor, to the vent): `route-check.mjs` passes when the room and conditions hold there |
+| `reach` | optional `view`, `when` (conditions) | the last step of a route that proves a part of the game rather than the win (one leg of a long game, to a milestone): `route-check.mjs` passes when the room and conditions hold there |
 
 On any step: `"wait"` (ms at least after it, default 300; then the route waits until the game is at rest, `idle()` with
 `lines: 'last'`, so poses, delays and sequences need no longer wait), `"maxWait"` (the cap on that rest, default 45000),

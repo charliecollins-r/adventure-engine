@@ -7,6 +7,47 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: The Harvest is abandoned
+
+The owner: "yeah lets abandon the harvest - hurts a little bit but its just not there...it was a great way to at least build the engine though." It had been paused and off the menu since Dec 20 2026; now it is retired for good. Its folder stays in the repository as a record, and nothing a player, builder or CI sees uses it.
+
+- **What it gave the engine.** In the owner's words, it "was a great way to at least build the engine." Patrols and the game clock, pursuers, meters, cycles, checkpoints, cutscenes and a playable prologue, wearables, `object.line` with `traverse.along`, `view.foreground`, `sprite.glow`, the message styles, the soft-lock search's milestones, cache and hint trail, `advkit.edits` and `advkit.wiring` were all built for it first. Its hand-patched JSON taught the rule every game now follows: one generator on the engine, nothing patched afterwards.
+- **The Build page's gallery** (`tools/make-build-clips.mjs`) reads and films only the five games on the Play page. `--check` fails any tile from another game, with no exemption. Re-sourced tiles, each looked at frame by frame:
+  - Filmed live:
+    - the rope (Follow the Water's gully crossing on her liana line, with `play_pose`'s old foreground tile folded into it);
+    - `move_object` (Blackmarsh's crow flying off the yard wire);
+    - `camera_zoom` (Blackmarsh's treeline, the camera leaning in on the mirror's flash);
+    - wearables (Follow the Water's torch held into the cave mouth);
+    - the cutscene (Halfmoon's `lamp_lit`, the schooner turning away);
+    - the death (Follow the Water's falls);
+    - patrols (the Marguerite's Sully along the stern);
+    - `sprite.glow` (Halfmoon's lit lens and flame);
+    - Pattern 20 (Follow the Water's driftwood fire, two ways to light it).
+  - Stills: the close-up (Tilly's toy chest), a radio voice (Teo on the Marguerite's hose telephone), the journal (the Marguerite's keepsakes).
+  - Diagrams: combinations (Tilly's magnet and yo-yo), meters, cycles (Blackmarsh's camera sweep), checkpoints, music (Halfmoon's `music_variants`).
+  - Example diagrams, since no shipped game uses them: a playable prologue, the rhythm widget, pursuers, CCTV, `meter_transfer`, `clear_checkpoint` and the pursuer effects.
+  - Pattern 29 (point of no return) borrows the cutscene's footage.
+  - Re-read from a shipped game: `set_animation`, `equip_item`, `not_has_item`.
+  - The orphaned clips (`cctv`, `p_29`, `play_pose`, `prologue`) are deleted.
+  - The header's game count is computed from the tiles, so it reads five.
+- **CI** (`.github/workflows/ci.yml`) no longer validates, route-checks or runs `make.py check` on it.
+- **Tests that read its data** now use a shipped game or an inline fixture:
+  - `AdventureEngine.helmet.test.ts` became `AdventureEngine.wornLamp.test.ts`: the Marguerite's lamp on her chest point.
+  - `talkSignal.test.ts` uses Teo's radio lines.
+  - `AdventureEngine.cutscene.test.ts` keeps its inline prologue.
+  - `lobby.test.ts` uses another id.
+- **Docs.**
+  - CLAUDE.md:
+    - its User Preferences entry now says abandoned, with the owner's words;
+    - the engine-purity preference is shortened to the rule it taught;
+    - its long Current State section is a short record;
+    - its rows in the layout and the Adventures table are updated;
+    - its gotchas, key commands and roadmap item are removed.
+  - ADVENTURE_BUILDER.md, TECHNICAL_DEEP_DIVE.md, docs/ADVENTURE_SCHEMA.md, docs/ART_GUIDE.md, CONTRIBUTING.md, tools/README.md, tools/playthrough/README.md, the agent guide and the review skill now give a shipped game's example where they used one of its examples, or mark the mention as history.
+  - The genre map's "Like The Harvest." is gone, and `types.ts`'s showcase comment is updated.
+- **Shipping.** The desktop app, its Windows package and the GitHub Pages staging read `adventures/manifest.json`, which has not listed it since Dec 20 2026, so none of them ship it. On the dev server, from a full checkout, `?play=the-harvest` still opens it.
+
+---
 ## Dec 27 2026: five adventures ship; As Big as It Looks, the Millpond and Wren leave the menu
 
 The owner: "lets take out big as it looks and millpond for now. im not a huge fan and want to move towards putting ones into steam workshop (maybe they can be candidates for that eventually but i want them removed from the trailer and the menus). we need all of our built-in ones to absolutely crush expectations ... we can ship FIVE completed adventures and the rest will go into seeding the workshop", and then of Wren: its author will publish it on the Workshop as the first community adventure once the Workshop is live. Done the way The Harvest left the menu on Dec 20 2026: the folders, their tests and their CI checks (validator, route check, `make.py check --strict` and proof) stay so nothing rots, and `?play=<id>` still opens each on the dev server.

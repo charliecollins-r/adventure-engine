@@ -6,7 +6,7 @@
 > - The engine already has a static player sprite: a root `character` block of named `sprite_sets` plus a per-view `character` placement (bottom-center, 960×720 space) and the `set_character` effect. See [ADVENTURE_SCHEMA.md → Character Sprite](ADVENTURE_SCHEMA.md#character-sprite). A spatial implementation should extend that rather than add the separate `player` block proposed below.
 > - Rendering is still React/CSS (sprite sheets via `background-position`), not Phaser.
 > - Authoring coordinates are 960×720 (rendered at 960×540), not the 1024×768 used in the diagrams here.
-> - Mazes already work in classic mode, as views that share backgrounds: see The Harvest's vent maze (`adventures/the-harvest/vent-maze-design.md`).
+> - Mazes already work in classic mode, as views that share backgrounds: see ADVENTURE_BUILDER → Mazes (the retired Harvest's vent maze was built this way: `adventures/the-harvest/vent-maze-design.md`).
 
 ---
 
