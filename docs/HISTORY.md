@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: The Wreck of the Marguerite, polish round 8 fixes
+
+The independent Polish Lead scored the Marguerite 9.4 (bar 9.6). Every finding fixed and filmed on the dev server with real clicks; no Gemini, no ElevenLabs ($0), no voiced line reworded. The music salon's float floor grew (below), so the soft-lock proof is stale and needs a re-run.
+
+- **The Morse card's letters broke** (shared player code): `closeups/morse_ref.png` is a 364 px card at 2x nearest, drawn at whatever size fit, so "CODE" lost its C. In a pixel-art game a keypad's `reference` is drawn at a whole step of its file's pixels on the device (`client/src/crispScale.ts` `crispStep()`: 8 to 1, then 1/2, 1/3, 1/4, with the stage's fit and `devicePixelRatio`), pixelated at 1 or more; below 1 it says "Tap to read" and opens alone at the biggest crisp step the window takes (Esc closes it first). 1x at 1920x1080, a half at 1280x720, a quarter on a phone (364 px when opened). Painted games (Tilly's balloons) keep the old sizing. The keypad's panel is `max-content` wide, so the 13 slots no longer run past it on a phone.
+- **The HUD under the Morse widget on a phone, and the items column over Teo's radio line** (shared): while a widget is open the full-screen box carries `data-widget-open` and every fading, dimmed and blacked-out HUD piece and the verb chip are hidden; on a short stage (under 0.85 of 960x540: a phone held sideways) the items column a pickup pinned open folds to its tab unless the player opened it, and the tab opens it pinned there. Tour stops `phone-stern-morse-widget`, `phone-bow-basket-down`, `phone-promenade-boots-down`, `phone-cabin14-photo` at 844x390 (`viewport` is now copied by `make.py tourjson`), the last three with `clear_of: {"items": 0}`; Follow the Water's and Tilly's checked too.
+- **The conger's kneel hose came out of her faceplate** (shared): a pose object drawn side-on (`sprite.side_on`, new; the kneel props) lays its tether's rest behind it, mirrored by `flip` (`engine/tetherPath.ts` `objectBehind()`, `SpriteObject`; tested).
+- **The wireless room's hose taut across the receiver** with a J at the hatch: afloat it climbs the wall left of the receiver (`HOSE_VIA['wireless']`), and in from the bridge she swims from the door's arrival to the same mid-water spot (`traverse.from_here`) and turns to the sets, so both arrivals run the hose one way.
+- **The cuttlefish touch through the piano**: she floats in front of the keyboard's bass end facing right, her glove on him (`CUTTLE_GLOVE` (256, 382)), her body along the keys' front edge; `build_floors.py` opened the water there (`music_float.png`, `music_float_rest.png`); the afloat hose's second floor point is boots-only, so it comes down behind her, clear of the piano.
+- **The seahorse touch over the blanket**: a `dip_float` set (`build_dip.py`: the glide with the forearm angled down past the helmet, whole pixels, from her float sheet) lets her float a forearm higher, clear of the blanket, and still reach down to it (`TENANT(touch='dip')`, `DIP_HAND`).
+- **Sully's knock that read as a reach and a turn**: he stays kneeling while her glove goes past his shoulder, swats it standing at 2.0 s (`build_reactions.py` `SULLY_KNOCK`), she is carried back a stride on her recoil (`ida_knocked`, a 0.3 s traverse) and spun round at 8 fps (`ida_spin`), then turns to us for the rest of the line. Engine: a pose whose `then` goes on into another pose (directly or after a traverse) keeps the hero's talk turn for the last pose's end (`chainsHeroPose()`; tested in `AdventureEngine.speakers.test.ts`), so she wasn't left side-on.
+- **Long taut hose runs**: `tether.slack` (new, shared) bows every run of 160 units or more across down through its middle (`slackPoints()`, tested); the Marguerite uses 0.05 (the dining saloon's run to the teacup lies slack). Off the net the line comes down to the sand under her (`HOSE_SEABED`, `rest_floor` on the outside view), no corner in open water.
+- **The bridge log's depth**: afloat she reaches from 24 units right and 4 higher (`LOG_SPOTS`), her boots clear of the wheel's rim and pedestal, so only the telegraph (the view's foreground) crosses her. The hose still runs one diagonal from the door to her, past the pedestal (a floor route made a loop at the other spots).
+- Checks: see the commit.
+
+---
+
 ## Dec 26 2026: Follow the Water, polish round 9 fixes
 
 The independent Polish Lead scored Follow the Water 9.55 (bar 9.6). Every finding fixed and checked on the dev server with real clicks; no Gemini, no ElevenLabs ($0), no voiced line reworded, Nell's dotted outline left as the owner chose, and the launch's motor sound stays removed.

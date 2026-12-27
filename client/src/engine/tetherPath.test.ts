@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bendNeeded, bendPoint, liftPoint, restClamp, roundTurn, tetherPath, trailPoints } from './tetherPath';
+import { bendNeeded, bendPoint, liftPoint, objectBehind, restClamp, restX, roundTurn, slackPoints, tetherPath, trailPoints } from './tetherPath';
 
 const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
 
@@ -204,5 +204,30 @@ describe('no loop where a short stretch meets a long one (polish round 7)', () =
     expect(Math.hypot(c1x - 622, c1y - 666)).toBeLessThanOrEqual(11.1);
     expect(Math.hypot(c2x - ex, c2y - ey)).toBeLessThanOrEqual(11.1);
     expect(n.length).toBeGreaterThan(0);
+  });
+});
+
+describe('objectBehind (a side-on pose prop carrying the hero hose)', () => {
+  it('puts the line behind a figure drawn facing right, and behind a flipped one on the right', () => {
+    expect(objectBehind({ side_on: true })).toBe(-1);
+    expect(objectBehind({ side_on: true, flip: true })).toBe(1);
+    expect(objectBehind({ flip: true })).toBe(0);
+  });
+  it('lays a flipped kneel hose down behind her back, not in front of her faceplate', () => {
+    // the Marguerite conger kneel: facing left (flipped) at x 498, the line coming from the left along the floor
+    const x = 498, scale = 1;
+    const flipped = restX(x, objectBehind({ side_on: true, flip: true }), 60, scale, 120, -1);
+    expect(flipped).toBeGreaterThan(x);   // behind her, to the right
+    const plain = restX(x, objectBehind({ flip: true }), 60, scale, 120, -1);
+    expect(plain).toBeLessThan(x);        // without side_on it came down in front of her
+  });
+});
+
+describe('slackPoints', () => {
+  it('bows a long run across the floor down through its middle, and leaves short or steep runs as they are', () => {
+    expect(slackPoints([[100, 500], [500, 600]], 0.05, 160)).toEqual([[100, 500], [300, 570], [500, 600]]);
+    expect(slackPoints([[100, 500], [200, 520]], 0.05, 160)).toEqual([[100, 500], [200, 520]]);    // short
+    expect(slackPoints([[400, 200], [600, 650]], 0.05, 160)).toEqual([[400, 200], [600, 650]]);    // steep: it hangs
+    expect(slackPoints([[100, 500], [500, 600]], undefined, 160)).toEqual([[100, 500], [500, 600]]);
   });
 });

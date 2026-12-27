@@ -106,6 +106,11 @@ export function lineReadingSeconds(text: string): number {
 /** traverse: a route shorter than this (960x720 units) is no walk: he stays put and turns (see the traverse case). */
 export const TRAVERSE_MIN_LENGTH = 4;
 
+/** Does this `then` go straight on into another pose (a play_pose, or one at the end of a traverse)? */
+function chainsHeroPose(effects: Effect[] | undefined): boolean {
+  return (effects ?? []).some((e) => e.type === 'play_pose' || (e.type === 'traverse' && chainsHeroPose(e.then)));
+}
+
 export class AdventureEngine {
   private adventure: Adventure;
   private _currentViewId: string;
@@ -2576,7 +2581,10 @@ export class AdventureEngine {
         this._posing.delete(last.object);
         if (run.hero && this._hidePose === last.object) this.endHiding();
       }
-      if (ranOut) this.afterPoseTurn(); else this._turnAfterPose = null;
+      // a `then` that goes straight on into another pose of his (directly or at the end of a traverse: knocked back a
+      // stride, then spun round) keeps the turn for the last pose's end, so he isn't turned to us between deeds and
+      // then left side-on by the next one (the Marguerite's polish round 8: Sully's knock)
+      if (ranOut && !chainsHeroPose(run.then)) this.afterPoseTurn(); else if (!ranOut) this._turnAfterPose = null;
       for (const o of run.also) this.objectVisibility[o] = false;
       for (const o of stoodIn) this.objectVisibility[o] = true;
       const room = this._currentViewId;

@@ -2301,7 +2301,8 @@
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "slack": 0.05
         }
       },
       "walk_area": {
@@ -2638,6 +2639,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [330, 676]
           ],
@@ -3004,12 +3006,23 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [240, 676]
           ],
           "rest": true,
           "rest_behind": 60,
-          "rest_side": 120
+          "rest_side": 120,
+          "rest_floor": {
+            "y": 668,
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "afloat",
+                "value": "true"
+              }
+            ]
+          }
         }
       },
       "walk_area": {
@@ -3362,6 +3375,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [200, 676]
           ],
@@ -3794,6 +3808,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [240, 676]
           ],
@@ -4154,6 +4169,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [332, 520],
             [322, 652]
@@ -4177,7 +4193,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -4678,6 +4695,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -4697,7 +4715,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -5171,6 +5190,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -5190,7 +5210,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -5622,6 +5643,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [150, 525],
             {
@@ -5654,7 +5676,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -6085,6 +6108,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -6104,7 +6128,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -6554,9 +6579,19 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [110, 560],
-            [300, 662]
+            {
+              "at": [300, 662],
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
           ],
           "rest": true,
           "rest_behind": 60,
@@ -6577,12 +6612,17 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
         "floor": [
-          [286, 689],
+          [202, 584],
+          [256, 585],
+          [273, 595],
+          [277, 602],
+          [287, 690],
           [619, 690],
           [618, 499],
           [621, 494],
@@ -6591,8 +6631,10 @@
           [882, 483],
           [875, 346],
           [488, 346],
-          [366, 540],
-          [277, 605]
+          [363, 535],
+          [351, 542],
+          [338, 544],
+          [202, 544]
         ],
         "motion": "smooth",
         "footsteps": false,
@@ -7016,6 +7058,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             {
               "at": [180, 622],
@@ -7067,7 +7110,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -7506,9 +7550,30 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             {
-              "at": [196, 678],
+              "at": [212, 606],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [200, 452],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [234, 262],
               "when": [
                 {
                   "type": "flag_is",
@@ -7537,7 +7602,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -7981,6 +8047,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -8000,7 +8067,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -8478,6 +8546,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [150, 200],
             [180, 400],
@@ -8503,7 +8572,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -8927,6 +8997,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [245, 662]
           ],
@@ -8949,7 +9020,8 @@
           "swim": false,
           "grab_float": false,
           "saw_float": false,
-          "reach_float": false
+          "reach_float": false,
+          "dip_float": false
         }
       },
       "walk_area": {
@@ -9323,6 +9395,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -9825,6 +9898,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [360, 600]
           ],
@@ -21504,12 +21578,12 @@
                                   "type": "play_animation",
                                   "object": "sully_charge",
                                   "frames": [
-                                    3,
-                                    3,
-                                    3,
-                                    3,
-                                    3,
-                                    3,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
                                     4,
                                     4,
                                     4,
@@ -21548,15 +21622,36 @@
                             },
                             {
                               "sprite_set": "grab_high",
-                              "seconds": 0.9
-                            },
+                              "seconds": 0.8
+                            }
+                          ],
+                          "then": [
                             {
-                              "sprite_set": "spin",
-                              "seconds": 1.0
-                            },
-                            {
-                              "sprite_set": "idle",
-                              "seconds": 0.3
+                              "type": "traverse",
+                              "path": [
+                                [559, 643],
+                                [533, 643]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "knocked",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "facing": "right",
+                                  "replay_speed": 1,
+                                  "steps": [
+                                    {
+                                      "sprite_set": "spin",
+                                      "seconds": 0.6
+                                    },
+                                    {
+                                      "sprite_set": "idle",
+                                      "seconds": 0.3
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -21566,12 +21661,12 @@
                           "type": "play_animation",
                           "object": "sully_charge",
                           "frames": [
-                            3,
-                            3,
-                            3,
-                            3,
-                            3,
-                            3,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
                             4,
                             4,
                             4,
@@ -21774,12 +21869,12 @@
                                   "type": "play_animation",
                                   "object": "sully_charge",
                                   "frames": [
-                                    3,
-                                    3,
-                                    3,
-                                    3,
-                                    3,
-                                    3,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    0,
                                     4,
                                     4,
                                     4,
@@ -21818,15 +21913,36 @@
                             },
                             {
                               "sprite_set": "grab_high",
-                              "seconds": 0.9
-                            },
+                              "seconds": 0.8
+                            }
+                          ],
+                          "then": [
                             {
-                              "sprite_set": "spin",
-                              "seconds": 1.0
-                            },
-                            {
-                              "sprite_set": "idle",
-                              "seconds": 0.3
+                              "type": "traverse",
+                              "path": [
+                                [559, 643],
+                                [533, 643]
+                              ],
+                              "seconds": 0.3,
+                              "sprite_set": "knocked",
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "facing": "right",
+                                  "replay_speed": 1,
+                                  "steps": [
+                                    {
+                                      "sprite_set": "spin",
+                                      "seconds": 0.6
+                                    },
+                                    {
+                                      "sprite_set": "idle",
+                                      "seconds": 0.3
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -21836,12 +21952,12 @@
                           "type": "play_animation",
                           "object": "sully_charge",
                           "frames": [
-                            3,
-                            3,
-                            3,
-                            3,
-                            3,
-                            3,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
                             4,
                             4,
                             4,
@@ -33182,8 +33298,8 @@
       "name": "The loose page",
       "description": "The loose page.",
       "position": {
-        "x": 575,
-        "y": 332
+        "x": 599,
+        "y": 328
       },
       "size": {
         "width": 10,
@@ -35277,8 +35393,8 @@
         }
       ],
       "walk_to": {
-        "x": 526,
-        "y": 549,
+        "x": 550,
+        "y": 545,
         "facing": "right"
       },
       "walk_to_variants": [
@@ -35493,29 +35609,90 @@
               "type": "conditional_effect",
               "when": [
                 {
-                  "type": "flag_is",
+                  "type": "flag_not",
                   "flag": "afloat",
                   "value": "true"
                 }
               ],
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 682,
-                    "y": 424
-                  }
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 682,
+                        "y": 424
+                      }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 682,
+                        "y": 678
+                      }
+                    }
+                  ]
                 }
               ],
               "else": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 682,
-                    "y": 678
-                  }
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 674,
+                        "y": 424
+                      },
+                      "walk_in": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 674,
+                        "y": 628
+                      },
+                      "walk_in": false
+                    }
+                  ]
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [440, 385]
+                  ],
+                  "seconds": 2.0,
+                  "facing": "left",
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "facing": "right"
+                    }
+                  ]
                 }
               ]
             }
@@ -35529,29 +35706,90 @@
               "type": "conditional_effect",
               "when": [
                 {
-                  "type": "flag_is",
+                  "type": "flag_not",
                   "flag": "afloat",
                   "value": "true"
                 }
               ],
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 682,
-                    "y": 424
-                  }
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 682,
+                        "y": 424
+                      }
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 682,
+                        "y": 678
+                      }
+                    }
+                  ]
                 }
               ],
               "else": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 682,
-                    "y": 678
-                  }
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 674,
+                        "y": 424
+                      },
+                      "walk_in": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 674,
+                        "y": 628
+                      },
+                      "walk_in": false
+                    }
+                  ]
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [440, 385]
+                  ],
+                  "seconds": 2.0,
+                  "facing": "left",
+                  "from_here": true,
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "facing": "right"
+                    }
+                  ]
                 }
               ]
             }
@@ -42636,9 +42874,9 @@
         }
       ],
       "walk_to": {
-        "x": 360,
-        "y": 555,
-        "facing": "left"
+        "x": 214,
+        "y": 561,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/tenant_cuttlefish.png",
@@ -44472,27 +44710,44 @@
               ],
               "then": [
                 {
-                  "type": "play_animation",
-                  "object": "tenant_seahorse",
-                  "frames": [
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "dip_float",
+                      "seconds": 0.4
+                    },
+                    {
+                      "sprite_set": "dip_float",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "tenant_seahorse",
+                          "frames": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          "fps": 4
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/blub.mp3"
+                        }
+                      ]
+                    }
                   ],
-                  "fps": 4
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/blub.mp3"
+                  "replay_speed": 1
                 }
               ],
               "else": [
@@ -45316,8 +45571,8 @@
         }
       ],
       "walk_to": {
-        "x": 578,
-        "y": 609,
+        "x": 588,
+        "y": 547,
         "facing": "right"
       },
       "sprite": {
@@ -49861,6 +50116,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [245, 662]
           ],
@@ -49918,6 +50174,7 @@
             [27, 0]
           ]
         },
+        "side_on": true,
         "tether": {
           "from": [100, 545],
           "front_anchor": "hose_front",
@@ -49928,6 +50185,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [245, 662]
           ],
@@ -49995,6 +50253,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [245, 662]
           ],
@@ -50052,6 +50311,7 @@
             [27, 0]
           ]
         },
+        "side_on": true,
         "tether": {
           "from": [128, 20],
           "front_anchor": "hose_front",
@@ -50062,6 +50322,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [150, 200],
             [180, 400],
@@ -50123,6 +50384,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50200,6 +50462,7 @@
             [27, 0]
           ]
         },
+        "side_on": true,
         "tether": {
           "from": [40, 690],
           "front_anchor": "hose_front",
@@ -50210,6 +50473,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "rest": true,
           "rest_behind": 60,
           "rest_side": 120,
@@ -50264,6 +50528,7 @@
             [27, 0]
           ]
         },
+        "side_on": true,
         "tether": {
           "from": [110, 525],
           "front_anchor": "hose_front",
@@ -50274,6 +50539,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [360, 600]
           ],
@@ -50321,6 +50587,7 @@
             [27, 0]
           ]
         },
+        "side_on": true,
         "tether": {
           "from": [0, 668],
           "front_anchor": "hose_front",
@@ -50331,6 +50598,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [200, 676]
           ],
@@ -50379,6 +50647,7 @@
           ]
         },
         "flip": true,
+        "side_on": true,
         "tether": {
           "from": [100, 545],
           "front_anchor": "hose_front",
@@ -50389,6 +50658,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [245, 662]
           ],
@@ -50450,6 +50720,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50531,6 +50802,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50612,6 +50884,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50693,6 +50966,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50774,6 +51048,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50855,6 +51130,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -50936,6 +51212,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -51017,6 +51294,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -51105,6 +51383,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -51193,6 +51472,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -51283,6 +51563,7 @@
             34
           ],
           "width": 3,
+          "slack": 0.05,
           "via": [
             [255, 668],
             {
@@ -52074,6 +52355,61 @@
           "opacity": 0.62
         }
       },
+      "dip_float": {
+        "file": "sprites/ida_dip_float.png",
+        "frame_width": 162,
+        "frame_height": 98,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [71, 15],
+              [71, 15]
+            ]
+          ],
+          "hose_front": [
+            [
+              [46, 47],
+              [46, 47]
+            ]
+          ]
+        },
+        "hitbox": {
+          "x": 2,
+          "y": 3,
+          "width": 106,
+          "height": 49
+        },
+        "shadow": {
+          "width": 132,
+          "height": 12,
+          "offset_x": -52,
+          "offset_y": -62,
+          "color": "rgba(10,30,50,0.6)",
+          "opacity": 0.62
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_dip_float_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [61, 2],
+            [61, 2]
+          ]
+        },
+        "tether_trail": [
+          [32, 4],
+          [130, 66]
+        ]
+      },
       "saw_float": {
         "file": "sprites/ida_saw_float.png",
         "frame_width": 242,
@@ -52447,7 +52783,7 @@
         "frame_height": 104,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 8,
         "scale": 2.0,
         "directions": [
           "right"
@@ -52461,6 +52797,26 @@
               [61, 21],
               [60, 20],
               [56, 21]
+            ]
+          ]
+        }
+      },
+      "knocked": {
+        "file": "sprites/ida_knocked.png",
+        "frame_width": 118,
+        "frame_height": 104,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [56, 24]
             ]
           ]
         }

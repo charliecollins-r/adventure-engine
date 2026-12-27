@@ -1,0 +1,23 @@
+{
+  "file": "sprites/ida_knocked.png",
+  "frame_width": 118,
+  "frame_height": 104,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 1,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          56,
+          24
+        ]
+      ]
+    ]
+  }
+}

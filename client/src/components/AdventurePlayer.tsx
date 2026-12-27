@@ -3711,6 +3711,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onClose={onWidgetCloseUI}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
+          crispReference={!!adventure.setting.pixel_art}
           shared={coopOn ? {
             ...(pad.wid === activeWidget.id ? pad : { entry: [], flash: null, feedback: null, seq: pad.seq }),
             onPress: (i) => send({ k: 'wkey', i }),
@@ -4006,7 +4007,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           labelRight={fullscreen ? 16 : 8}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || engine.isGameOver() || engine.isDeathStaged() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          hideVerbLabel={inputLocked || engine.isGameOver() || engine.isDeathStaged() || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
@@ -4183,10 +4184,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const lineSize: CSSProperties = fullscreen ? { fontSize: `${fsLine}px`, lineHeight: 1.45, margin: `0 0 ${Math.round(fsLine * 0.25)}px` } : {};
   // setting.subtitle_max_lines: full screen shows only the newest lines (the journal keeps them all)
   // once the end card is up the band clears, so a line never sits under or over the card (the card says the ending)
-  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0);
   const shownLines = fullscreen ? (endCardUp ? [] : capLines(messages, adventure.setting.subtitle_max_lines ?? 1)) : messages;
   // Full screen: where the line goes (the top or the bottom of the picture) and its portrait's side
   const hasLine = fullscreen && !cinematicUp && !wakeQuiet && messages.length > 0;
+  // A short stage (a phone held sideways, stageScale under 0.85): the items column, opened by default, covered a
+  // fifth of the picture and the radio line at the Marguerite's bow (polish round 8). There it stays folded to its
+  // tab unless the player opens it (hover, a tap on the tab, I); a column the player pinned stays theirs.
+  const shortStage = fullscreen && stageScale < 0.85;
+  const itemsOpen = itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current));
   // the band moves to the top while a play_pose figure stands under it (by default), and with
   // setting.subtitle_avoid also while he (or a patrol unit) does; subtitle_avoid: false never moves it
   const avoid = adventure.setting.subtitle_avoid;
@@ -4353,7 +4358,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   if (fullscreen) {
     return (
-      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}
+      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} data-widget-open={activeWidget ? '' : undefined} style={styles.fsContainer}
         onClickCapture={closeMenuOnOutside} onContextMenuCapture={closeMenuOnOutside}>
         {/* while a visual_cue fade_to_black runs, the HUD (top row, meters, items, the hint corner) goes down to black
             and back with it, so nothing hangs over the black (Follow the Water's polish round 7: the fig climb's fade);
@@ -4362,7 +4367,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           const { total, a, b } = fadeStops(screenCue.fade);
           return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] [data-hud-fade], [data-fullscreen] [data-hud-dim], [data-fullscreen] [data-hud-blackout] { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`}</style>;
         })()}
-        <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
+        <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'
+          // an open puzzle widget owns the screen: the HUD under it is hidden, not just dimmed behind its backdrop (on a
+          // phone the Marguerite's Morse panel ran under the Items tab, ☰, hint and room name: polish round 8)
+          + ' [data-fullscreen][data-widget-open] [data-hud-fade], [data-fullscreen][data-widget-open] [data-hud-dim], [data-fullscreen][data-widget-open] [data-hud-blackout] { visibility: hidden !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
@@ -4480,7 +4488,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {inventory.length > 0 && !endCardUp && !engine.isGameOver() && !engine.isDeathStaged() && !cinematicUp && !wakeBlack && !dialogue && (
             <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
-                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(false); }} title="Items (I)">
+                <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}
                   {(arrivedItem ?? selectedItem) && (() => { const it = inventory.find((i) => i.id === (arrivedItem ?? selectedItem)); return it?.icon_file
                     ? <img src={resolveAsset(adventure.metadata.id, it.icon_file)} alt={it.name} style={{ height: 30, width: 'auto', display: 'block', margin: '0 auto 4px' }} />

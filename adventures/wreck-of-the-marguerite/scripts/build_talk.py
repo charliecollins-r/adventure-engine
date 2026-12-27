@@ -45,7 +45,7 @@ MOUTHS = {'ida_idle': [(28, 19), (28, 18)],
 POSE_MOUTHS = {'ida_faceplate': ([(28, 19)], 3), 'ida_press': ([(28, 19)], 3),
                'ida_spanner': ([(32, 18)], 2)}
 FROM_BEHIND = {'ida_reach', 'ida_strike_back_up', 'ida_strike_back_mid', 'ida_strike_back_hit'}                 # seen from behind: the bubbles rise off the crown
-POSE_VOICES = ['ida_grab_float', 'ida_saw_float', 'ida_strike_up', 'ida_strike_mid', 'ida_strike_hit', 'ida_kneel', 'ida_reach',
+POSE_VOICES = ['ida_grab_float', 'ida_saw_float', 'ida_dip_float', 'ida_strike_up', 'ida_strike_mid', 'ida_strike_hit', 'ida_kneel', 'ida_reach',
                'ida_strike_back_up', 'ida_strike_back_mid', 'ida_strike_back_hit']   # polish round 2: the blow from behind
 BUBBLE, RIM = (226, 246, 255, 255), (150, 200, 226, 255)   # the rooms' bubble particles' pale blue, and its shade
 PATCH_W, PATCH_H = 14, 16

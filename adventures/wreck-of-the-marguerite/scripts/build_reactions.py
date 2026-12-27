@@ -189,7 +189,9 @@ sully = [wide(sully[0]), wide(sully[1]), wide(lay_crate(P)), wide(lay_crate(down
 # frames: 0 kneeling, 1 turned to her, 2 pointing up the line, 3 standing, 4 arm out at her, 5 arm over to the
 # charge, 6 holding the charge, 7 the charge raised to the line. At REACT_FPS 4, from 0.5 s into the line (the shove
 # pose's second step):
-SULLY_KNOCK = [3] * 6 + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] * 2   # "knocks my glove" 2.1 s, "jabs a finger
+# polish round 8 (he stood before her glove got there, so it landed on his chest and no knock showed): he stays
+# kneeling at the charge while her glove goes out past his shoulder to the wire, then swats it away standing (frame 4)
+SULLY_KNOCK = [0] * 6 + [4] * 5 + [3] * 8 + [5] * 8 + [4] * 8 + [3] * 2   # "knocks my glove" 2.1 s, "jabs a finger
 #                                                     at the charge" ~5.4 s, "then at me" ~7.5 s (ida_14e63cff)
 SULLY_HAND_UP = [0] * 7 + [3] * 4 + [5] * 6 + [3] * 2 + [4] * 5 + [3] * 2   # "comes up off the charge" 2.2 s,
 #                                                     "at it" ~3.5 s, "then at me" ~5.3 s (ida_79358f95)
