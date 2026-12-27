@@ -2848,8 +2848,8 @@ def _plane_scene():
         # the metal crunch were overdone): a putt-putt, a pop, a slide whistle, a leafy thunk (make_intro_audio.py),
         # quieter than the old ones (heard about -27 and -29 LUFS at these gains; advkit/audio.py --check)
         'sounds': [{'file': 'audio/intro_flight.mp3', 'delay': 0, 'volume': 0.6},
-                   {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5},
-                   {'file': 'audio/intro_birds.mp3', 'delay': crash_at + 0.2}],
+                   {'file': 'audio/intro_crash.mp3', 'delay': crash_at - 0.05, 'volume': 0.5}],
+        # no flock of birds after the thunk (owner, Dec 26 2026: the screech was too much; keep it light)
         'effects': [
             # polish round 7 (the Polish Lead: a 16-unit shake for 0.7 s, a 70% cream flash and orange fire sparks read
             # as a violent crash under the owner's light, comic landing sound): a small bump for 0.3 s and a faint
@@ -2981,7 +2981,7 @@ INTRO = [
     _mountains_scene(),
     _valley,
     {'background': 'backgrounds/crash.webp',
-     'sound': 'audio/intro_tick.mp3',
+     # no sound of its own: the cooling engine's ticks are gone (owner, Dec 26 2026: a loud, isolated 3 s motor sound)
      **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
      # the smoke off the cowling rises left of her head (she sits by the propeller): the room's own emitter, so the cut
      # into the room keeps the same puffs (round 12)

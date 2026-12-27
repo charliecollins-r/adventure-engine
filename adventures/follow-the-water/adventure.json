@@ -664,10 +664,6 @@
             "file": "audio/intro_crash.mp3",
             "delay": 6.9,
             "volume": 0.5
-          },
-          {
-            "file": "audio/intro_birds.mp3",
-            "delay": 7.15
           }
         ],
         "effects": [
@@ -805,7 +801,6 @@
       },
       {
         "background": "backgrounds/crash.webp",
-        "sound": "audio/intro_tick.mp3",
         "loop": "audio/ambient_jungle.mp3",
         "effects": [
           {

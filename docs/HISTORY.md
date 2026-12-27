@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 26 2026: Follow the Water's opening lands without the ticking engine or the birds
+
+The owner heard a loud, isolated sound of about 3 s as the opening came into the crash room, and a screech at the crash: "keep it light like we had it before". The first was `audio/intro_tick.mp3` (the cooling engine ticking and pinging, a recorded take played as the last scene, the crash room, came up); the second `audio/intro_birds.mp3` (a flock flushed out of the canopy, wings and alarm calls, 0.2 s after the thunk). Both are gone from `build_adventure.py`, `make_intro_audio.py` and `recorded_sfx.json`, their files and raw takes deleted. The crash shot keeps only its light putt-putt engine and the soft cartoon thunk, and the crash room comes up on the jungle bed alone.
+
+---
+
 ## Dec 26 2026: Follow the Water, polish round 10 fixes
 
 The independent Polish Lead scored Follow the Water 9.6, ready, with four small findings; all four fixed and filmed on the dev server with real clicks (`__playerClick`, frames every 0.08-0.15 s). No Gemini, no ElevenLabs ($0), no voiced line reworded; Nell's dotted outline and the removed launch motor stay as the owner chose.
