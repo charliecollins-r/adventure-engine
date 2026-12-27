@@ -9955,7 +9955,8 @@
       "Tank": {
         "portrait": {
           "image": "portraits/tank.png",
-          "name": "Tank"
+          "name": "Tank",
+          "side": "left"
         }
       }
     },
@@ -65386,10 +65387,10 @@
                                     [424, 128],
                                     [529, 118],
                                     [634, 130],
-                                    [679, 160],
-                                    [629, 192],
-                                    [529, 204],
-                                    [426, 190],
+                                    [679, 150],
+                                    [629, 160],
+                                    [529, 158],
+                                    [426, 156],
                                     [520, 222],
                                     [596, 232]
                                   ],
@@ -66237,10 +66238,10 @@
                                     [424, 128],
                                     [529, 118],
                                     [634, 130],
-                                    [679, 160],
-                                    [629, 192],
-                                    [529, 204],
-                                    [426, 190],
+                                    [679, 150],
+                                    [629, 160],
+                                    [529, 158],
+                                    [426, 156],
                                     [520, 222],
                                     [596, 232]
                                   ],
@@ -71757,6 +71758,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -71808,6 +71813,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -71956,6 +71965,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -72014,6 +72027,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -72233,6 +72250,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -72284,6 +72305,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -72411,6 +72436,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -72469,6 +72498,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -72688,6 +72721,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -72739,6 +72776,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -72942,7 +72983,7 @@
         }
       ],
       "walk_to": {
-        "x": 765,
+        "x": 745,
         "y": 594,
         "facing": "right"
       },
@@ -74501,6 +74542,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -74552,6 +74597,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -74700,6 +74749,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -74758,6 +74811,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -74977,6 +75034,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -75028,6 +75089,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -75155,6 +75220,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -75213,6 +75282,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -75432,6 +75505,10 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
+                            {
                               "type": "play_animation",
                               "object": "ruiz",
                               "frames": [
@@ -75483,6 +75560,10 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "right"
+                            },
                             {
                               "type": "play_animation",
                               "object": "ruiz",
@@ -75686,7 +75767,7 @@
         }
       ],
       "walk_to": {
-        "x": 765,
+        "x": 745,
         "y": 594,
         "facing": "right"
       },
@@ -80717,7 +80798,7 @@
       "name": "Guard",
       "description": "The CO at the detector.",
       "position": {
-        "x": 764,
+        "x": 784,
         "y": 512
       },
       "size": {

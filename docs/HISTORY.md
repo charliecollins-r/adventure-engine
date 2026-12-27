@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Blackmarsh, polish round 11
+
+Polish Lead 9.57 against a 9.6 goal; the fixes:
+
+- **The saw** (`gus_saw`, both "Flush, saw" beats and the Kroll near miss): the blade floated apart from his fist, pointing down-left, and barely moved. It is drawn in code now (`build_deeds.py` `saw_stroke()`): rooted in the lower fist, angled up into the grille's lower-left bolt, pushed in and drawn back four game pixels a stroke with the forearm (push, pull, push, pull at 4 fps); `build_back_patch.py` restamps D-14 after it.
+- **Ruiz's table**: the CO's head sat on Gus's. Gus stands 20 units further left along the floor's notch (`AT_RUIZ` 745) and the CO 20 units right at the detector (784); after Gus says his choice aloud he turns back to Ruiz for the answer (`_ruiz_ch`: his line, then `set_character` facing right in the answer's first beat).
+- **Tank's portrait** stood over the CO for every line (it went to the right, away from Gus): his portrait names `side: "left"`, and the player keeps a portrait's own side whenever that side is clear of the hero (`subtitleBand.portraitPlace`, with a test).
+- **The marsh's drone** passed its rotors over Gus's head on the loop's lower leg: that leg is flattened to y 156-160, at least 30 units over his head (`parts/chase.py` `DRONE_LOOP`).
+- **The win card's patch of painting** (one run's screenshot: a block of the marsh over the card's lower left) is a raster tile the headless software renderer didn't repaint under load (the block is a tile's rectangle, and the tour's own card is clean); no code change. **The chase's steam blot** is painted shading in the steam (a pipe's shadow) with no clean whole-pixel fix; left as is.
+- New tour stops: `r11-saw-stroke` (filmed), `r11-tank-portrait`, `r11-ruiz-answer`, `fr2-wall-knock`.
+
+
 ## Dec 27 2026: four fixes from the first playtest outside the family (shared player)
 
 A playtester outside the family played Follow the Water and reported four things that got in the way. All four were in the shared player, so the fixes help every game:

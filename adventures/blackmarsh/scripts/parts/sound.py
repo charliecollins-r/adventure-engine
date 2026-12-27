@@ -75,7 +75,7 @@ EXIT_STANDS = {
     "yard_gate": (235, 645, "left"), "dunleavy_smoke": (235, 645, "left"),          # inside the gate; Dunleavy x 46-171
     "shower_bars": (705, 690, "right"), "shower_dunleavy": (705, 690, "right"),    # inside the bars; the guards x 788 on
     "shower_kroll": (705, 690, "right"),
-    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 705-823)
+    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 725-843)
     "chase_hole": (190, 672, "left"),                                              # below the open gate's sweep
 }
 for _oid, (_x, _y, _f) in EXIT_STANDS.items():
@@ -128,7 +128,9 @@ adventure["setting"]["speakers"] = {
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
-    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
+    # his sheet's head and shoulders (build_props.py tank_portrait); top left (polish round 11: on the right, away from
+    # Gus at his table, it covered the standing CO for every line; a side the portrait names is kept while it's clear of Gus)
+    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank", "side": "left"}},
 }
 # his own lines: said to the camera rather than with his back to us (the engine turns him to where his mouth is drawn)
 adventure["character"]["talk_facing"] = "camera"
