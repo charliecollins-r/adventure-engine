@@ -29,6 +29,7 @@
           "within": 4
         }
       },
+      "secrets_off_route": true,
       "locale": "en-US",
       "pickups": true,
       "early_hint": true,
@@ -59,7 +60,10 @@
         "room|watch_room": "one spiral stair seen from its two landings, by design"
       },
       "pose_fit": {
-        "kneel_reach": "played only after a from_here walk to BOX_SPOT, its own anchor"
+        "kneel_reach": "played only after a from_here walk to BOX_SPOT, its own anchor",
+        "kneel_box": "played only after a from_here walk to BOX_SPOT (the box's stand spot is BARREL_SPOT, clear of the cat)",
+        "kneel_tap": "played only after TO_TAP's from_here walk to TAP_SPOT (the tap's stand spot is BARREL_SPOT)",
+        "kneel_fill": "played only after TO_TAP's from_here walk to TAP_SPOT (the tap's stand spot is BARREL_SPOT)"
       },
       "route_voiced": true
     },
@@ -686,9 +690,84 @@
       ]
     },
     "item_tip": {
-      "text": "My pockets are on the right: click an item, then the thing to use it on.",
-      "voice": "audio/voice/amos_001.mp3"
+      "text": "Whatever I carry goes in my pockets: click an item, then the thing to use it on.",
+      "voice": "audio/voice/amos_356.mp3"
     },
+    "secrets_label": "Keeper's secrets",
+    "secrets": [
+      {
+        "id": "steps_before_supper",
+        "title": "Ninety-one steps before supper",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "been_up"
+          },
+          {
+            "type": "flag_not",
+            "flag": "cat_fed"
+          }
+        ],
+        "points": 1
+      },
+      {
+        "id": "key_before_notice",
+        "title": "Haskell's key before his notice",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "key_found"
+          },
+          {
+            "type": "flag_not",
+            "flag": "read_notice"
+          }
+        ],
+        "points": 1
+      },
+      {
+        "id": "fixed_light",
+        "title": "A light that stood still",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "flame_lit"
+          },
+          {
+            "type": "flag_not",
+            "flag": "clock_wound"
+          }
+        ],
+        "points": 1
+      },
+      {
+        "id": "close_shaves",
+        "title": "Five close shaves",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "fire_warned"
+          },
+          {
+            "type": "flag_is",
+            "flag": "stove_oil_warned"
+          },
+          {
+            "type": "flag_is",
+            "flag": "lamp_oil_warned"
+          },
+          {
+            "type": "flag_is",
+            "flag": "window_warned"
+          },
+          {
+            "type": "flag_is",
+            "flag": "rail_warned"
+          }
+        ],
+        "points": 1
+      }
+    ],
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
       "combine": "audio/combine.mp3",
@@ -1394,22 +1473,46 @@
             "x": 184,
             "y": 70,
             "width": 4,
-            "height": 3
+            "height": 2
           },
           "count": 1,
-          "every": [2.2, 4.0],
+          "every": [3.2, 3.2],
           "first": 0.6,
           "angle": 90,
           "spread": 0,
           "speed": 10,
           "gravity": 300,
-          "period": [1.08, 1.14],
-          "size": 3,
-          "opacity": 0.9,
+          "period": [1.1, 1.1],
+          "size": 4,
+          "opacity": 1,
           "color": [
-            176,
-            204,
-            226
+            215,
+            235,
+            250
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 180,
+            "y": 258,
+            "width": 10,
+            "height": 3
+          },
+          "count": 3,
+          "every": [3.2, 3.2],
+          "first": 1.7,
+          "angle": -90,
+          "spread": 70,
+          "speed": 70,
+          "gravity": 420,
+          "period": [0.22, 0.3],
+          "size": 2,
+          "opacity": 1,
+          "color": [
+            215,
+            235,
+            250
           ]
         },
         {
@@ -1428,12 +1531,12 @@
           "speed": 20,
           "gravity": 300,
           "period": [0.5, 0.6],
-          "size": 2,
-          "opacity": 0.8,
+          "size": 3,
+          "opacity": 0.95,
           "color": [
-            176,
-            204,
-            226
+            200,
+            224,
+            242
           ]
         },
         {
@@ -6863,11 +6966,11 @@
         }
       ],
       "walk_to": {
-        "x": 580,
+        "x": 500,
         "y": 640,
         "facing": "up"
       },
-      "look_range": 60
+      "look_range": 20
     },
     {
       "id": "shelf",
@@ -7152,37 +7255,49 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "kneel_box",
-                  "seconds": 1.4,
-                  "effects": [
-                    {
-                      "type": "add_item",
-                      "item": "lamp_wick"
-                    }
-                  ],
-                  "at_frame": 3
-                }
+              "type": "traverse",
+              "path": [
+                [561, 636]
               ],
-              "also": [
-                "wick_box_open"
-              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
               "then": [
                 {
-                  "type": "add_score",
-                  "id": "wick",
-                  "points": 2
-                },
-                {
-                  "type": "message",
-                  "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
-                  "voice": "audio/voice/amos_142.mp3"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "kneel_box",
+                      "seconds": 1.4,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "lamp_wick"
+                        }
+                      ],
+                      "at_frame": 3
+                    }
+                  ],
+                  "also": [
+                    "wick_box_open"
+                  ],
+                  "then": [
+                    {
+                      "type": "add_score",
+                      "id": "wick",
+                      "points": 2
+                    },
+                    {
+                      "type": "message",
+                      "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
+                      "voice": "audio/voice/amos_142.mp3"
+                    }
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -7281,8 +7396,8 @@
         }
       ],
       "walk_to": {
-        "x": 561,
-        "y": 636,
+        "x": 530,
+        "y": 646,
         "facing": "right"
       }
     },
@@ -7444,6 +7559,23 @@
                   ],
                   "instead_of": [
                     "cat"
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [496, 636]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
                   ]
                 },
                 {
@@ -7486,6 +7618,23 @@
                   ],
                   "instead_of": [
                     "cat"
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [496, 636]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
                   ]
                 },
                 {
@@ -8115,8 +8264,8 @@
         }
       ],
       "walk_to": {
-        "x": 605,
-        "y": 631,
+        "x": 530,
+        "y": 646,
         "facing": "right"
       }
     },
@@ -8207,57 +8356,69 @@
           ],
           "then": [
             {
-              "type": "set_state",
-              "object": "oil_tap",
-              "state": "open"
-            },
-            {
-              "type": "remove_item",
-              "item": "oil_key"
-            },
-            {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "path": [
+                [605, 631]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "object": "kneel_tap",
-                          "seconds": 4.8
-                        }
-                      ],
-                      "ends_with_line": true
-                    },
-                    {
-                      "type": "message",
-                      "text": "The key turns. The padlock drops open. Haskell would be appalled.",
-                      "voice": "audio/voice/amos_175.mp3"
-                    }
-                  ]
+                  "type": "set_state",
+                  "object": "oil_tap",
+                  "state": "open"
                 },
                 {
-                  "at_voice": 2.6,
-                  "effects": [
+                  "type": "remove_item",
+                  "item": "oil_key"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/padlock.mp3"
+                      "effects": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "object": "kneel_tap",
+                              "seconds": 4.8
+                            }
+                          ],
+                          "ends_with_line": true
+                        },
+                        {
+                          "type": "message",
+                          "text": "The key turns. The padlock drops open. Haskell would be appalled.",
+                          "voice": "audio/voice/amos_175.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "hide_object",
-                      "object": "padlock_prop"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "padlock_open_prop"
+                      "at_voice": 2.6,
+                      "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/padlock.mp3"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "padlock_prop"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "padlock_open_prop"
+                        }
+                      ]
                     }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -8283,47 +8444,59 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "oil_can"
-            },
-            {
-              "type": "add_score",
-              "id": "oil",
-              "points": 4
-            },
-            {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "object": "kneel_fill",
-                  "seconds": 2.0,
-                  "sound": "audio/pour.mp3"
-                }
+              "type": "traverse",
+              "path": [
+                [605, 631]
               ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
               "then": [
                 {
-                  "type": "add_item",
-                  "item": "oil_can_full"
+                  "type": "remove_item",
+                  "item": "oil_can"
+                },
+                {
+                  "type": "add_score",
+                  "id": "oil",
+                  "points": 4
                 },
                 {
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "pour_stove_held",
-                      "seconds": 4.6
+                      "object": "kneel_fill",
+                      "seconds": 2.0,
+                      "sound": "audio/pour.mp3"
                     }
                   ],
-                  "facing": "right",
-                  "ends_with_line": true
-                },
-                {
-                  "type": "message",
-                  "text": "A full can. Enough to burn till sunrise.",
-                  "voice": "audio/voice/amos_177.mp3"
+                  "then": [
+                    {
+                      "type": "add_item",
+                      "item": "oil_can_full"
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "pour_stove_held",
+                          "seconds": 4.6
+                        }
+                      ],
+                      "facing": "right",
+                      "ends_with_line": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "A full can. Enough to burn till sunrise.",
+                      "voice": "audio/voice/amos_177.mp3"
+                    }
+                  ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -8511,8 +8684,8 @@
         }
       ],
       "walk_to": {
-        "x": 605,
-        "y": 631,
+        "x": 530,
+        "y": 646,
         "facing": "right"
       },
       "look_range": 150

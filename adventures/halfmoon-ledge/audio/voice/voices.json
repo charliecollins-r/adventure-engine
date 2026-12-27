@@ -1,5 +1,4 @@
 {
-  "My pockets are on the right: click an item, then the thing to use it on.": "audio/voice/amos_001.mp3",
   "Go up the spiral stair and look at the lamp.": "audio/voice/amos_002.mp3",
   "The light's out up top. I should see what it needs.": "audio/voice/amos_003.mp3",
   "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.": "audio/voice/amos_004.mp3",
@@ -354,6 +353,7 @@
   "I've said worse to Haskell's face. Well. To his notice. It listens better than he does.": "audio/voice/amos_353.mp3",
   "Nineteen years of suppers at this table, and it's never once asked how my day went.": "audio/voice/amos_354.mp3",
   "I tell the kipper it's spoken for. Commodore heard every word.": "audio/voice/amos_355.mp3",
+  "Whatever I carry goes in my pockets: click an item, then the thing to use it on.": "audio/voice/amos_356.mp3",
   "Eighteen pounds of cat hits the floor like a dropped sea bag.": "audio/voice/cat_jumps.mp3",
   "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.": "audio/voice/death_flash_point.mp3",
   "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.": "audio/voice/death_noreaster.mp3",

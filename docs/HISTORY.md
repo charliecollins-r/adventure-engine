@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Halfmoon Ledge's first room after round 3 of the first-impression panel
+
+The third first-room panel (one reviewer playing the six) scored the keeper's room 9.20, all six ready (Critic 9.2, Player 9.2, Designer 9.3, Director 9.2, Polish 9.0, Builder 9.3). Its top items, fixed:
+
+- **The item tip named a side.** "My pockets are on the right" was said aloud while the Items tab sat top-left (the stair fills the right edge, so the tab moves left) or under the picture at 1016x900. Now: "Whatever I carry goes in my pockets: click an item, then the thing to use it on." (`ITEM_TIP`; new take `amos_356`, the old clip `amos_001` removed, its raw take kept in `audio/voice/source/werthers/`).
+- **Amos stood over Commodore.** Every use of the wick box, the oil butt and the tap walked him to `BOX_SPOT` (561) or `TAP_SPOT` (605), over most of the cat, so a Look at the cat afterwards (or the oil death's Undo) played to a hidden cat. They now share `BARREL_SPOT` (530, 646), his coat's right edge left of the cat's; only the deeds walk on (the wick out of the box to `BOX_SPOT`, the padlock and the can filled to `TAP_SPOT`, `TO_TAP`, each a `from_here` traverse with `in_place`), and a Hand or Move on the cat steps back to `CAT_SPOT` after his reach, facing the cat (`CAT_REACHED`). The notice is read from left of it (`walk_to` (500, 640), `look_range` 20), his cap clear of the paper and of the reading lamp's chimney. `metadata.lint.pose_fit` names the three kneels played after their walks.
+- **The leak reads.** The drop is a pale 4-unit highlight on a fixed 3.2 s beat, and three flecks splash off the hook's shaft as each lands (an emitter on the same beat); the drip off the nail is brighter.
+- **Secrets** (owner, Dec 21 2026): four, `secrets_label` "Keeper's secrets", one point each, read only from flags the game already set: Ninety-one steps before supper (the lamp room before Commodore is fed), Haskell's key before his notice, A light that stood still (lit before the clock is wound), Five close shaves (every warning heard and lived through). None is on route.json's way (`metadata.lint.secrets_off_route`; route-check: 0 of 4).
+- **The phone About's "↓ more"** has its own strip (shared, `AdventureCard.tsx`): the text fades out above it and the cue sits on the solid foot, never on a line.
+- **The death card's title fits a phone** (shared, `EndScreen.tsx` `deathTitlePx`): in full screen it is sized to 88% of the picture's width (56 px at 1080p as before; 46 px on an 844x390 phone, where "REGULATION FIFTEEN" ran edge to edge).
+- **A lint for the class** (Builder): `tools/lint/hud-words.mjs`, "hud words advisory": an `item_tip` that names left, right, top, bottom or a corner (a note under `--strict`; `metadata.lint.hud_words: true` makes it count). On the branch it names As Big as It Looks ("My satchel's on the right"), the Millpond ("My pockets are on the right") and Tilly ("up in the corner on the right"). The Talk-coverage lint was skipped (not trivial).
+
+Voices: one take in Amos's voice ("Grampa Werthers - Old & Cranky", Eleven v4 through the API, one generation), 45 credits by the response's Character-Cost; still fully voiced. No Gemini. No soft-lock proof (secrets are outside the search; the moved stand spots change no state a move reads).
+
+---
+
 ## Dec 27 2026: Follow the Water's first room after its first-impression panel
 
 The first-impression panel (one reviewer playing the six, on 1ea587c) scored the crash 8.87 (Critic 8.9, Player 8.8, Designer 9.1, Director 9.0, Polish 8.4, Builder 9.0). Its findings, fixed:

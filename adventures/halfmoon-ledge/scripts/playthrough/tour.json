@@ -1678,12 +1678,13 @@
         "verb": "hand"
       }
     ],
-    "wait": 1400,
+    "wait": 4000,
     "expect": {
       "pose": "kneel_reach"
     },
     "clicks": true,
-    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1)"
+    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1) (captured as the kneel shows: from the start spot the walk to BOX_SPOT can outlast a fixed 1.4 s on a loaded machine; first-room panel round 3)",
+    "capture": "on_expect"
   },
   {
     "name": "cat-heavier",
