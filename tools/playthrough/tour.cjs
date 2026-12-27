@@ -137,11 +137,12 @@ async function waitDrawn(page, what, ms, paused) {
   return `not drawn within ${ms} ms (${why})`;
 }
 
-/** Wait until no room fade-in (GameView's room-fade-in animation) is running; '' when done, else why not. */
+/** Wait until no room fade-in is running (GameView's black: held while the room's picture decodes, then its
+ *  room-fade-in animation); '' when done, else why not. */
 async function roomFadeDone(page, ms) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
-    const fading = await page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
+    const fading = await page.evaluate(() => !!document.querySelector('[data-room-fade="hold"]') || document.getAnimations().some((a) => a.animationName === 'room-fade-in' && a.playState === 'running')).catch(() => false);
     if (!fading) return '';
     await page.waitForTimeout(100);
   }
@@ -224,7 +225,7 @@ async function main(argv) {
     // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
     // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
     // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
-    if (!stop.fade) await page.addStyleTag({ content: 'div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
+    if (!stop.fade) await page.addStyleTag({ content: '[data-room-fade], div[style*="room-fade-in"] { display: none !important; }' }).catch(() => {});
     // the opening's wake (its black hold, then the eyes opening) runs on the game's timers: let it finish before a stop
     // pauses the clock, or every stop shot on its expect is taken through the closed eyes (unless it shoots the wake)
     if (!stop.fade && !(stop.settle === 0)) {

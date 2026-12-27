@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
 import { stagedMoment } from '../staged';
-import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
+import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
@@ -4031,20 +4031,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
         {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
-        {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
+        {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (
           // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black);
-          // it plays out over a game that has just ended, so a card staged in the black comes in the black (fadeCue.ts)
-          const { total, a, b } = fadeStops(screenCue.fade);
-          return (
-            <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30,
-              background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}
-              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-              <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
-            </div>
-          );
-        })()}
+          // it plays out over a game that has just ended, so a card staged in the black comes in the black (fadeCue.ts).
+          // Its opacity is set each frame on the main thread (FadeToBlack), never a compositor animation that could lift
+          // the black over the last room while the new one is still being drawn.
+          <FadeToBlack key={screenCue.seq} fade={screenCue.fade} startedAt={fadeStartRef.current?.at ?? performance.now()} />
+        )}
         {(() => {
           // a game that ended in a fade's black keeps it under the card (round 25: the room came back up behind it)
           if (!engine.isGameOver()) { overSeenRef.current = null; return null; }
@@ -4635,5 +4628,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         />
       )}
     </div>
+  );
+}
+
+/** The visual_cue fade_to_black's black, its opacity set every animation frame from the time since it began
+ *  (fadeOpacityAt). It swallows clicks while it is up. */
+function FadeToBlack({ fade, startedAt }: { fade: ScreenFade; startedAt: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const el = ref.current;
+      if (el) el.style.opacity = String(fadeOpacityAt(fade, performance.now() - startedAt));
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [fade, startedAt]);
+  const stop = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); };
+  return (
+    <div ref={ref} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#000',
+      opacity: fadeOpacityAt(fade, performance.now() - startedAt) }}
+      onMouseDown={stop} onClick={stop} onContextMenu={stop} />
   );
 }
