@@ -70,6 +70,8 @@ export interface EngineSnapshot {
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
   hintsNudged?: string[];
+  /** The choices already picked in returning conversations (presentation: shown dimmed with a check). */
+  dialogueAsked?: string[];
   journal?: JournalEntry[]; journalPinned?: JournalEntry[]; journalSeq?: number;
 }
 
@@ -194,6 +196,10 @@ export class AdventureEngine {
   /** show_dialogue.return: the conversation to bring back once the last choice's words are said (in the room it was
    *  asked in), or null. A new action drops it. */
   private _dialogueReturn: { spec: Effect; view: string } | null = null;
+  /** The choices already picked in returning conversations (show_dialogue.return), by dialogueAskedKey: shown dimmed
+   *  with a check (setting.dialogue_mark_asked). Presentation only: in snapshot() (saves, undo, checkpoints) but read
+   *  by no condition, left out of co-op's state check, and never part of the soft-lock search's state. */
+  private _dialogueAsked = new Set<string>();
   private _activeWidgetId: string | null;
   private widgetAttempts: Record<string, number>;
   private solvedWidgets: Record<string, boolean>;
@@ -3063,7 +3069,7 @@ export class AdventureEngine {
   /** The open dialogue: its prompt, the choices that show, and for a returning conversation (show_dialogue.return) its
    *  way out: `escape`, the index Esc picks (an author's own `leave` choice, else one past the last choice), and `leave`,
    *  the generic way out's label when the author gave none. */
-  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number } | null {
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number; asked?: boolean[] } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
@@ -3072,8 +3078,18 @@ export class AdventureEngine {
     const own = ret ? available.findIndex((c) => c.leave) : -1;
     const leave = ret && own < 0 ? this.leaveLabel(this._dialogueSpec!) : null;
     const escape = !ret ? undefined : own >= 0 ? own : available.length;
+    // a returning conversation marks the choices already picked (a playtester, Dec 27 2026: Don Tito's nine questions
+    // looked the same after they were asked), unless setting.dialogue_mark_asked is false; never its way out
+    const marks = ret && this.adventure.setting.dialogue_mark_asked !== false
+      ? available.map((c) => !c.leave && this._dialogueAsked.has(AdventureEngine.dialogueAskedKey(this._dialogueSpec!, c))) : null;
     return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}),
-      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}), ...(escape !== undefined ? { escape } : {}) };
+      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}), ...(escape !== undefined ? { escape } : {}),
+      ...(marks?.some(Boolean) ? { asked: marks } : {}) };
+  }
+
+  /** A returning conversation's choice, as remembered once picked: who asks (the speaker, else the prompt) and its label. */
+  private static dialogueAskedKey(spec: Effect, choice: DialogueChoice): string {
+    return `${spec.speaker ?? spec.prompt ?? ''}\u0001${choice.label}`;
   }
 
   /** A returning conversation's way out (show_dialogue.leave_label, else setting.dialogue_leave_label, else "Goodbye."). */
@@ -3114,6 +3130,7 @@ export class AdventureEngine {
     if (index >= dialogue.choices.length) return [];
     const choice = dialogue.choices[index];
     const spec = this._dialogueSpec;
+    if (spec?.return && !choice.leave) this._dialogueAsked.add(AdventureEngine.dialogueAskedKey(spec, choice));
     const view = this._currentViewId;
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
@@ -4056,7 +4073,7 @@ export class AdventureEngine {
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], secrets: [...this._secrets], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
-      hintsNudged: [...this.hintsNudged],
+      hintsNudged: [...this.hintsNudged], dialogueAsked: [...this._dialogueAsked],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
     });
   }
@@ -4141,6 +4158,7 @@ export class AdventureEngine {
     if (s.pursuers) this.pursuerState = s.pursuers;
     this._checkpoint = s.checkpoint ?? null;
     this.hintsNudged = new Set(s.hintsNudged ?? []);
+    this._dialogueAsked = new Set(Array.isArray(s.dialogueAsked) ? s.dialogueAsked.filter((x: unknown) => typeof x === 'string') : []);
     if (s.journal) { this.journalLog = s.journal; this.journalPinned = s.journalPinned ?? []; this.journalSeq = s.journalSeq ?? this.journalSeq; }
     this.cyclePhaseSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = []; this._dialogueVoice = null; this._dialogueSpec = null; this._dialogueReturn = null;

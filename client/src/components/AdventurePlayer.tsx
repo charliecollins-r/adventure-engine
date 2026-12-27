@@ -3719,6 +3719,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           suggested={coopOn ? marked('choose') : undefined}
           leave={dialogue.leave}
           escape={dialogue.escape}
+          asked={dialogue.asked}
         />
       )}
 

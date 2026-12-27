@@ -195,6 +195,9 @@ export interface Setting {
   music_volume?: number;
   /** The way out of a returning conversation (show_dialogue.return) when it names none. Default "Goodbye.". */
   dialogue_leave_label?: string;
+  /** A returning conversation (show_dialogue.return) shows the choices already picked dimmed with a check, so a list of
+   *  questions shows which are asked. Default true; false shows every choice alike. Presentation only. */
+  dialogue_mark_asked?: boolean;
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
