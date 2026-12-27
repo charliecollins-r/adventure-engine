@@ -22,7 +22,9 @@
 //   (an expect may also say "in_front": [["cat_eating", "chair"]]: where the two sprites overlap, the first is on top)
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float",
-//   "hero_near": [x, y, within] (where she stands, 960x720; within defaults to 24) }
+//   "hero_near": [x, y, within] (where she stands, 960x720; within defaults to 24), "hero_sheet": "tumble_over" (a
+//   substring of the sheet her figure is drawn from), "foreground_over_hero": false (no view.foreground mask drawn over
+//   her box) }
 //   (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
@@ -430,6 +432,28 @@ async function main(argv) {
       if (x.sprite_set) {
         const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
         if (set !== x.sprite_set) miss.push(`the hero is drawn in "${set}", expected "${x.sprite_set}"`);
+      }
+      // hero_sheet: a substring of the sheet the hero is drawn from at the shot ([data-character]'s picture): a carry
+      // drawn with a pose set (the falls' `tumble_over`), which the placement's sprite_set doesn't name
+      const heroEl = document.querySelector('[data-character]');
+      if (x.hero_sheet) {
+        const sheets = heroEl ? [heroEl, ...heroEl.querySelectorAll('*')].map((n) => (n.getAttribute('src') || '') + n.style.backgroundImage).join(' ') : '';
+        if (!sheets.includes(x.hero_sheet)) miss.push(`the hero is not drawn from "${x.hero_sheet}"`);
+      }
+      // foreground_over_hero: false: no view.foreground mask drawn now whose polygon's box meets the hero's box (the
+      // falls' fern cut Nell in two as she went over the lip, Dec 27 2026)
+      if (x.foreground_over_hero === false) {
+        const masks = e.getForeground();
+        const hr = heroEl && heroEl.getBoundingClientRect();
+        for (const img of document.querySelectorAll('[data-foreground]')) {
+          const m = masks[Number(img.getAttribute('data-foreground'))];
+          if (!m || !hr) continue;
+          const r = img.getBoundingClientRect();
+          const xs = m.polygon.map(([px]) => r.left + (px / 960) * r.width), ys = m.polygon.map(([, py]) => r.top + (py / 720) * r.height);
+          if (Math.min(hr.right, Math.max(...xs)) > Math.max(hr.left, Math.min(...xs)) && Math.min(hr.bottom, Math.max(...ys)) > Math.max(hr.top, Math.min(...ys))) {
+            miss.push(`foreground mask ${img.getAttribute('data-foreground')} is drawn over the hero`);
+          }
+        }
       }
       // hero_near: [x, y, within]: where she stands at the shot (960x720), so a reach can't play a room away from
       // what it reaches for (the Marguerite's log page, polish round 2)
