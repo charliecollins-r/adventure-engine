@@ -75,11 +75,18 @@ EXIT_STANDS = {
     "yard_gate": (235, 645, "left"), "dunleavy_smoke": (235, 645, "left"),          # inside the gate; Dunleavy x 46-171
     "shower_bars": (705, 690, "right"), "shower_dunleavy": (705, 690, "right"),    # inside the bars; the guards x 788 on
     "shower_kroll": (705, 690, "right"),
-    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 705-823)
+    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 725-843)
     "chase_hole": (190, 672, "left"),                                              # below the open gate's sweep
 }
 for _oid, (_x, _y, _f) in EXIT_STANDS.items():
     the(_oid)["walk_to"] = {"x": _x, "y": _y, "facing": _f}
+# exit pills whose box's place points them wrong (the shared player picks the arrow from the box since Dec 27 2026,
+# exitHint.ts): the grille low in the cell's back wall read ↑, but it is the way down into the tunnels; the chase's
+# iron gate, set in the back wall on the left, read ↑ for the way out on the left (the room's own words: "the gate on
+# the left"). Every other way out reads right from its box: the doors and bars on their walls, the yard gate ←, the hole
+# in the cell's wall ↓, the chase's way back ←.
+for _oid, _arrow in {"vent_grille": "down", "left_gate": "left"}.items():
+    the(_oid)["exit_arrow"] = _arrow
 adventure["character"]["footsteps"] = steps("sandal")
 for v in views:
     bed, music = ROOM_SOUND[v["id"]]
@@ -126,9 +133,13 @@ adventure["setting"]["speakers"] = {
     "Dunleavy": {"portrait": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}},
     "Kroll": {"portrait": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
+    # before the pipe talk he is a voice through the wall, no face and no name (first-room panel, round 2): the knock's
+    # lines name WALL_VOICE as their speaker (cell.py), which has no portrait
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
-    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
+    # his sheet's head and shoulders (build_props.py tank_portrait); top left (polish round 11: on the right, away from
+    # Gus at his table, it covered the standing CO for every line; a side the portrait names is kept while it's clear of Gus)
+    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank", "side": "left"}},
 }
 # his own lines: said to the camera rather than with his back to us (the engine turns him to where his mouth is drawn)
 adventure["character"]["talk_facing"] = "camera"
@@ -227,6 +238,8 @@ PEOPLE_FALLBACKS = {
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
     "left_wall": {"use_item": ["I tap the wall with it. Somebody taps back. Neither of us knows what it means."]},
+    # a creature isn't furniture (first-room panel, round 2)
+    "cell_roach": {"use_item": ["I hold it out to the roach. It waves an antenna and walks on. Not buying."]},
 }
 for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
@@ -271,6 +284,7 @@ for _it in adventure["items"]:
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
+adventure["metadata"]["lint"]["no_portrait"] += [WALL_VOICE]   # Preacher through the wall before he names himself (cell.py)
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 # lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure

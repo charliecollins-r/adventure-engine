@@ -121,6 +121,15 @@ NOTICE_A = SAY("'NOTICE. By order of the Lighthouse Board, the oil butt is locke
 NOTICE_B = SAY("'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp "
                "oil. E. Haskell, Inspector.'")
 
+# Talk lines of their own (first-room panel round 2, the Player: the notice, the table and the plate drew from the
+# name-free Talk pool); recorded in Amos's voice (voice_takes.json amos_talk_*)
+NOTICE_TALK = "I've said worse to Haskell's face. Well. To his notice. It listens better than he does."
+TABLE_TALK = "Nineteen years of suppers at this table, and it's never once asked how my day went."
+PLATE_TALK = "I tell the kipper it's spoken for. Commodore heard every word."
+CAT_LOOK_A = SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick "
+                 "box, and he knows exactly which box it is.")
+CAT_LOOK_B = SAY("The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.")
+
 def ASIDE(text, id):
     line = SAY(text)
     return [SCORE(id, 1, bonus=True),
@@ -808,11 +817,15 @@ def DEEDS(line, deeds):
         out.append(BEAT(*effects, at_voice=t) if last is None else BEAT(*effects, wait=round(t - last, 2)))
         last = t
     return out
-def WARNED(flag, warn, death, verb='use_item', item=None, pose=None, facing=None, step_to=None):
+def WARNED(flag, warn, death, verb='use_item', item=None, pose=None, facing=None, step_to=None, shown=(), deeds=()):
     """A warning on the first try, the death on the second. `step_to`: a spot he steps to first (from where the
-    thing's stand spot left him, which serves its other uses), facing `facing`, so the pose lands on the thing."""
+    thing's stand spot left him, which serves its other uses), facing `facing`, so the pose lands on the thing.
+    `shown`: effects as the warning starts; `deeds`: (mark, effects) landing at marks in the warning's recording
+    (DEEDS), so what the words say happens is seen as it is said."""
     mk = (lambda then, when: U(item, then, when)) if verb == 'use_item' else (lambda then, when: I(verb, then, when))
     said = TOLD(pose, warn, facing) if pose else [SAY(warn)]
+    if deeds and warn in VOICES:
+        said = [*shown, SEQ(BEAT(*said), *DEEDS(warn, deeds), in_view=False)]
     death = death if isinstance(death, list) else [death]
     if step_to:
         go = lambda then: [TRAVERSE([step_to], None, 'walk', from_here=True, facing=facing, then=then)]
@@ -869,7 +882,14 @@ WINDOW_GALE = WARNED('window_warned', "I get the sash up an inch and the gale ne
                                                                  *SFX('intro_thunder')]),
                                                ('the next sea', [SF('sea_in'), CUE('shake', shake=6, seconds=0.8)])]),
                          in_view=False),
-                     verb='hand', pose='reach_up', facing='left')
+                     verb='hand', pose='reach_up', facing='left',
+                     # first-room panel round 2 (the Director: the line told of spray and a slam over a reach with no
+                     # sash and no spray): the lower sash lifted an inch as he reaches (build_deeds.py prop_sash_ajar),
+                     # the gale's spray through the gap from "Spray comes", the sash banged down on "shut"
+                     shown=[SF('sash_ajar')],
+                     deeds=[('Spray comes', [SF('window_spray')]),
+                            ('shut', [SF('sash_ajar', 'false'), SF('window_spray', 'false'), *SFX('sash_slam'),
+                                      CUE('shake', shake=3, seconds=0.3)])])
 # the gallery: the iron walkway round the lantern, in a full gale. The rail is waist-high and wet.
 GALLERY_WARNING = ("I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and "
                    "nothing past it but the ledge. Waving won't turn her. The light will.")
@@ -1026,6 +1046,7 @@ down = [
                       "lamp before I nodded off."), [NF('scissors_taken')]),
         I('look', SAY("My table. Lamp, letter, ink and supper.")),
         I('hand', SAY("Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.")),
+        I('talk', SAY(TABLE_TALK)),
         I('move', SAY("It's stood in that spot since '74. So has the dent.")),
     ], walk_to=(480, 640, 'up')),
     obj('reading_lamp', 'Reading Lamp', 'The little reading lamp.', *U2(202, 106), 40, 124, [
@@ -1050,6 +1071,7 @@ down = [
         I('hand', [REACH('right', [ADD('kipper'), SF('kipper_taken'), SHOW('plate_empty')],
                          [SAY("I take the kipper. Supper can wait. The ship can't.")], sets=('reach', 'reach_kipper'))], [NF('kipper_taken')]),
         I('hand', SAY("Nothing left on it but the smell.")),
+        I('talk', SAY(PLATE_TALK), [NF('kipper_taken')]),
     ], walk_to=(*PLATE_SPOT, 'right')),
     obj('notice', 'Notice', "Inspector Haskell's notice.", *U2(277, 101), 54, 88, [
         # read in two lines, cut at the pause in its one take (first-room panel, Dec 27 2026, the Polish Lead: the whole
@@ -1057,6 +1079,7 @@ down = [
         I('look', [SF('read_notice'), SCORE('notice', 2),
                    SEQ(BEAT(NOTICE_A), after_line(NOTICE_A, NOTICE_B, gap=0.25))]),
         I('hand', SAY("He nailed it up himself. It's the only nail in this house he's ever driven.")),
+        I('talk', SAY(NOTICE_TALK)),
     ], walk_to=(580, 640, 'up')),
     obj('shelf', 'Shelf', 'The bookshelf.', *U2(252, 56), 116, 120, [
         # the green Instructions live upstairs now (owner, Dec 21 2026: the meaningful book on the watch room's shelf)
@@ -1082,9 +1105,9 @@ down = [
         I('hand', SAY("One wick will do. The Board counts them.")),
     ], walk_to=(*BOX_SPOT, 'right')),
     obj('cat', 'Commodore', 'Commodore, the cat.', *CAT_AT, 86, 42, [
-        I('look', SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on "
-                      "the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for "
-                      "him; I serve mine cold, and he's never forgiven me.")),
+        # in two lines, cut at the pause after 'which box it is.' in its one take (first-room panel round 2, the Polish
+        # Lead: one seven-line box over a third of a phone); the words as recorded (voice_takes.json amos_150a/b)
+        I('look', SEQ(BEAT(CAT_LOOK_A), after_line(CAT_LOOK_A, CAT_LOOK_B, gap=0.25))),
         I('talk', [*SFX('cat_grumble'), CAT_SEEN('cat_ear'),
                    *ASIDE("'Commodore. Shift.' One ear moves. The rest of him declines.", 'b_cat')]),
         # his kneel at the box is drawn at BOX_SPOT: he walks straight there (in_place: not to CAT_SPOT first)
@@ -1170,6 +1193,9 @@ down = [
     # the window's sash thrown up in the Nor'easter death (polish round 7, build_deeds.py), from "tears it out"
     prop('sash_up', 'The window, open', *AT('prop_sash_up')[1].values(), S('prop_sash_up', pass_through=True, filter='none'),
          visible_when=[F('sash_open')]),
+    # the window's lower sash lifted an inch in the window warning (first-room panel round 2, build_deeds.py)
+    prop('sash_ajar', 'The window, ajar', *AT('prop_sash_ajar')[1].values(), S('prop_sash_ajar', pass_through=True, filter='none'),
+         visible_when=[F('sash_ajar')]),
     prop('wick_box_open', 'The wick box, open', *AT('prop_box_open')[1].values(), S('prop_box_open', pass_through=True, filter='none'),
          visible=False),
     # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
@@ -1890,8 +1916,8 @@ events = [
 #      start), a slow push in on him while the narrator says he dozed off (first-room panel, Dec 27 2026: the line was
 #      said over the tower's outside). Dissolves into
 #   3. the tower dark (backgrounds/intro_sea.webp, build_intro.py). Sea fog, and the schooner, a silhouette with her
-#      stern lantern lit, comes on toward the ledge sounding her fog horn, IN the water (the sea band drawn in front of
-#      her hull, owner, Dec 17 2026). A thunderclap shakes the shot, and the lightning's flash
+#      stern lantern lit, comes on toward the ledge sounding her fog horn (a slow push in toward her), IN the water
+#      (the sea band drawn in front of her hull, owner, Dec 17 2026). A thunderclap shakes the shot, and the lightning's flash
 #   4. cuts to the keeper's room as play begins: his figure asleep and every sprite the room shows at the start, so
 #      nothing pops at the cut; then Amos's own voiced opening lines. The narrator's lines are INTRO_LINES, above.
 INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
@@ -1986,6 +2012,9 @@ def intro_scenes():
            'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 0.8, 'volume': 0.8},
                       {'file': 'audio/intro_thunder.mp3', 'delay': 5.0}],
            'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 5.0, 'until': 5.5}],
+           # a slow push in toward the ledge and the schooner coming on (first-room panel round 2, the Director: it
+           # framed the tower exactly as scene 1 ended, lit then dark); the dark lantern stays in frame
+           'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.12, 'x': 50, 'y': 30}, 'seconds': 5.4},
            'lines': [{**NL[3], 'pause': 0.5}],
            'hold': 5.4, 'tail': 0.1, 'transition': 'flash'}
     room = {'background': PAINTING,
@@ -2023,16 +2052,6 @@ def payoff_cutscene():
                           # before the card): the card fades in over her going (she clears the frame about 4.2 s in)
                           'hold': PAYOFF_SCENE_HOLD, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
-
-# the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines
-AMOS_CLIPS = sorted({c for c in VOICES.values() if not re.search(r'/(intro_narr_\d+|win_narr|death_\w+)\.mp3$', c)
-                     and have(c)})
-NARR_CLIPS = [c for c in [c for c, _ in INTRO_LINES] + [WIN_NARRATOR[0]] +
-              ['death_regulation_fifteen', 'death_flash_point', 'death_topped_up', 'death_noreaster', 'death_over_the_rail']
-              if have(f'audio/voice/{c}.mp3')]
-_WORDS = 'no one two three four five six seven eight nine ten eleven twelve'.split()
-def _n(clips):
-    return _WORDS[len(clips)] if len(clips) < len(_WORDS) else str(len(clips))
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
@@ -2180,18 +2199,12 @@ adventure = {
         "made_prompt": ("A super, super small single-room adventure: an old lighthouse keeper on a stormy night on "
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 4,
-        "credits": ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
-                    "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
-                    "what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the "
-                    "schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and "
-                    "choosing the voices and the music. Pictures by Google Gemini. Voices from ElevenLabs, cast by a "
-                    f"person: Amos, an old and cranky Down East voice, in {_n(AMOS_CLIPS)} lines, "
-                    + (f"all of his but {_WORDS[len(STILL_SILENT)]} answers to two items tried together"
-                       if STILL_SILENT else "every one of his") + f", and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
-                    "story, every death card and the win's last word). Music made for this game with ElevenLabs Music "
-                    "(two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction "
-                    "chosen by a person. Sound effects and three rooms' storms recorded with ElevenLabs sound "
-                    "generation; the rest made for the game, with the platform's shared death sting."),
+        # plain, short credits (first-room panel round 2, the Critic: the bracketed list of the owner's fixes read like
+        # a changelog; that story is in docs/HISTORY.md)
+        "credits": ("An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. People "
+                    "then played it over many rounds, judged the art and the staging, and chose the voices and the "
+                    "music. Pictures by Google Gemini. Voices, music and sound effects from ElevenLabs: Amos, an old "
+                    "and cranky Down East voice, and David, the platform narrator."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
         # the lit lantern sits 13% down the tall cover: a wide phone card keeps that band, not the tower's middle
@@ -2301,6 +2314,21 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 248, 'y': 170, 'width': 330, 'height': 520}, 'count': 90, 'angle': 62,
              'spread': 14, 'speed': 340, 'sway': 0, 'period': [0.6, 1.1], 'size': [2, 4], 'opacity': 0.85,
              'color': [196, 226, 222], 'first': 0, 'layer': 'front', 'when': [F('sash_open')]},
+            # the leak over the coat hook (first-room panel round 2, the Designer: the hook's Look and his letter name
+            # it, and nothing dripped): a drop off the ceiling boards every few seconds onto the nail, and one off the
+            # nail now and then, whole game pixels (the engine draws particles on the grid in a pixel-art game)
+            {'kind': 'sparks', 'region': {'x': 184, 'y': 70, 'width': 4, 'height': 3}, 'count': 1,
+             'every': [2.2, 4.0], 'first': 0.6, 'angle': 90, 'spread': 0, 'speed': 10, 'gravity': 300,
+             'period': [1.08, 1.14], 'size': 3, 'opacity': 0.9, 'color': [176, 204, 226]},
+            {'kind': 'sparks', 'region': {'x': 186, 'y': 268, 'width': 3, 'height': 2}, 'count': 1,
+             'every': [4.5, 8.0], 'first': 2.5, 'angle': 90, 'spread': 0, 'speed': 20, 'gravity': 300,
+             'period': [0.5, 0.6], 'size': 2, 'opacity': 0.8, 'color': [176, 204, 226]},
+            # the window warning (first-room panel round 2): the gale's spray driven in through the inch under the
+            # lifted sash, across the sill and onto the floor, from "Spray comes" to the slam
+            {'kind': 'sparks', 'region': {'x': 256, 'y': 366, 'width': 84, 'height': 8}, 'count': 9,
+             'every': [0.12, 0.28], 'first': 0, 'angle': 25, 'spread': 30, 'speed': 230, 'gravity': 430,
+             'period': [0.45, 0.8], 'size': [3, 5], 'opacity': 0.95, 'color': [222, 240, 236], 'layer': 'front',
+             'when': [F('window_spray')]},
             # polish round 7 (the reviewer: no sea came in, the window never opened): spray bursting in through the
             # open foot of the window from "tears it out", and on "the next sea" a solid green sea pouring over the
             # sill at him (sea_in)

@@ -192,6 +192,20 @@ test('reveals: a name said before its flag, with the flag on the path, after a s
   assert.deepEqual(reveals.check(s), []);   // opt-in
 });
 
+test("reveals: a line's caption (its speaker's portrait name) names him as much as its words", () => {
+  const s = clone(BASE);
+  s.metadata.lint = { reveals: { Preacher: 'met_preacher' } };
+  s.setting.speakers = { Preacher: { portrait: { image: 'p.png', name: 'Preacher' } } };
+  s.objects[3].interactions = [
+    { verb: 'hand', when: [], then: [{ type: 'message', text: '"Bail your bowl."', speaker: 'Preacher' }] },                   // early, by its caption
+    { verb: 'talk', when: [], then: [{ type: 'message', text: '"...bowl..."', speaker: 'Voice next door' }] },                 // nobody yet
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'met_preacher' }], then: [{ type: 'message', text: '"Count."', speaker: 'Preacher' }] },
+  ];
+  const w = reveals.check(s);
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.ok(/1 line\(s\) name "Preacher"/.test(w[0]) && /lamp \[hand\] \(speaker\)/.test(w[0]), w[0]);
+});
+
 test('pose fit: a pose drawn at the wrong size, and one anchored away from the walk_to', () => {
   const s = clone(BASE);
   s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };
@@ -2824,5 +2838,27 @@ test('walk then shuffle: a reach walk that starts away from the stand spot', asy
   s.metadata = { lint: { walk_shuffle: true } };
   assert.match(check(s)[0], /^walk then shuffle: 1 .*ball \(hand, 70 units\)/);
   s.metadata.lint.walk_shuffle = { ball: 'why' };
+  assert.deepEqual(check(s), []);
+});
+
+test('state line with no state: a catch-all naming a state the thing may not be in', async () => {
+  const { check, find } = await import('../lint/state-line.mjs');
+  const st = (state) => ({ type: 'object_state', object: 'ring', state });
+  const say = (text) => [{ type: 'message', text }];
+  const s = { objects: [{ id: 'ring', initial_state: 'bare', interactions: [
+    { verb: 'hand', when: [st('lit')], then: say('Warm.') },
+    { verb: 'hand', when: [], then: say("It's laid. Now a spark.") },
+    { verb: 'use_item', item: 'pot', when: [st('lit')], then: say('Boils.') },
+    { verb: 'use_item', item: 'pot', when: [st('bare')], then: say('No fire.') },
+    { verb: 'use_item', item: 'pot', when: [], then: say("It's laid, not lit. A spark first.") },   // reached only laid
+    { verb: 'look', when: [], then: say("It's laid.") },                                            // no state sibling
+  ] }], views: [{ id: 'v', objects: ['ring'] }],
+    events: [{ id: 'e', trigger: [], then: [{ type: 'set_state', object: 'ring', state: 'laid' }, { type: 'set_state', object: 'ring', state: 'lit' }] }] };
+  assert.deepEqual(find(s).map((f) => [f.key, f.missed]), [['ring hand', ['bare']]]);
+  assert.match(check(s)[0], /^state line with no state: ring hand/);
+  s.objects[0].interactions[1].when = [st('laid')];   // gated: passes
+  assert.deepEqual(check(s), []);
+  s.objects[0].interactions[1].when = [];
+  s.metadata = { lint: { state_line: { 'ring hand': 'it is laid by the time anyone can reach it' } } };
   assert.deepEqual(check(s), []);
 });

@@ -85,6 +85,19 @@ describe('returning conversations', () => {
     e.selectDialogueChoice(d.escape!);
     expect(e.hasDialogueReturn()).toBe(false);
   });
+  it("a one-time menu's own leave choice is what Esc picks; a menu without one has no Esc", () => {
+    const menu = { type: 'show_dialogue', prompt: 'Morning, D-14!', choices: [
+      { label: 'Any news?', then: [{ type: 'message', text: 'Kroll wrote up D-9.' }] },
+      { label: 'See you, Shoes.', leave: true, then: [{ type: 'message', text: 'Keep your head up.' }] }] };
+    const e = make(menu);
+    e.interact('teo', 'talk');
+    const d = e.getDialogue()!;
+    expect(d.leave).toBeUndefined();
+    expect(d.choices[d.escape!].label).toBe('See you, Shoes.');
+    const plain = make({ ...menu, choices: [menu.choices[0]] });
+    plain.interact('teo', 'talk');
+    expect(plain.getDialogue()?.escape).toBeUndefined();
+  });
   it('marks the choices already asked, kept in a snapshot, never the way out, and not with dialogue_mark_asked false', () => {
     const e = make();
     e.interact('teo', 'talk');

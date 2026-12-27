@@ -7,7 +7,7 @@ Each sheet is cut, in whole game pixels, from frames he already has (the saw fro
   the middle frame.
 - sprites/gus_saw.png          kneeling at the grille from behind, sawing (Gus's second drawing, Dec 22 2026: one
   Gemini edit of the cell, sprites/raw/gus_v2_saw_grille_raw.png, cut out on the room's grid by build_bed_poses.py),
-  four frames: the blade on the bars, drawn back, on, back.
+  four frames: the blade (drawn in code, saw_stroke) pushed into the grille's lower-left bolt, drawn back, on, back.
 - sprites/gus_lift.png         kneeling at the grille (gus_saw's spot), two frames: hands on it (the saw's frame
   without the blade), then the same a pixel higher as it comes out of its hole.
 - sprites/gus_crouch_down.json a sprite set on the crouch (gus_crouch.png as drawn, two frames: the second a pixel
@@ -430,9 +430,55 @@ def take_mirror():
     S.save_sheet([up, out], "sprites/gus_take_mirror.png", frame_rate=2, scale=2.0, loop=False)
 
 
+# Polish round 11 (Dec 27 2026): the blade cut from the edit floated apart from his fist, pointed down-left at the
+# floor and barely moved. It is drawn in code instead, on the bare frame (sprite px, the frame's top-left at game
+# (196, 145) for SAW_AT): rooted in the wrapped fist, pointing up into the grille's lower-left bolt (game (219, 186)),
+# sliding SAW_STROKE px along itself each frame, the forearm a pixel higher on the push.
+SAW_ROOT = (28, 55)           # inside the wrapped fist's top
+SAW_BOLT = (23, 41)           # the grille's lower-left bolt
+SAW_FOREARM = (18, 50, 48, 67)  # the lower forearm and fist (x0, y0, x1, y1), raised on the push
+SAW_STROKE = 4
+
+
+def saw_stroke(bare, back, lift):
+    """The bare kneel with the blade drawn from the fist toward SAW_BOLT, its tip `back` px short of 1.5 px past the
+    bolt, the forearm raised `lift` rows. Steel one pixel wide with a glint every fourth, outlined where it meets air."""
+    f = bare.copy()
+    if lift:
+        x0, y0, x1, y1 = SAW_FOREARM
+        part = bare[y0:y1, x0:x1].copy()
+        f[y0:y1, x0:x1] = 0
+        sub = f[y0 - lift:y1 - lift, x0:x1]
+        m = part[..., 3] > 0
+        sub[m] = part[m]
+        rows = np.arange(y0, y1)[:, None] >= y1 - lift           # the arm's old foot: the body behind it back
+        hole = (f[y0:y1, x0:x1, 3] == 0) & (bare[y0:y1, x0:x1, 3] > 0) & rows
+        f[y0:y1, x0:x1][hole] = bare[y0:y1, x0:x1][hole]
+    rx, ry = SAW_ROOT[0], SAW_ROOT[1] - lift
+    ux, uy = SAW_BOLT[0] - SAW_ROOT[0], SAW_BOLT[1] - SAW_ROOT[1]
+    n = (ux * ux + uy * uy) ** .5
+    ux, uy = ux / n, uy / n
+    tip = n + 1.5 - back
+    pts = []
+    for i in range(int(round(tip * 3)) + 1):
+        p = (int(round(rx + ux * i / 3)), int(round(ry + uy * i / 3)))
+        if p not in pts:
+            pts.append(p)
+    steel = [(x, y) for x, y in pts if f[y, x, 3] == 0]          # inside the fist the fist covers it
+    for x, y in steel:
+        d = ((x - rx) ** 2 + (y - ry) ** 2) ** .5
+        f[y, x] = (*BLADE[2 if int(d) % 4 == 2 else 1], 255)
+    for x, y in steel:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1)):
+            if (x + dx, y + dy) not in steel and f[y + dy, x + dx, 3] == 0:
+                f[y + dy, x + dx] = (*BLADE[0], 255)
+    return f
+
+
 def main():
     print("gus_hook_sock %d x %d" % hook_sock())
-    (push, pull, bare), anchor = grille_saw()
+    (_, _, bare), anchor = grille_saw()
+    push, pull = saw_stroke(bare, 0, 1), saw_stroke(bare, SAW_STROKE, 0)
     S.save_sheet([push, pull, push, pull], "sprites/gus_saw.png", frame_rate=4, scale=2.0)
     print(f"gus_saw 4 x {push.shape[1]}x{push.shape[0]} at ({anchor[0]}, {anchor[1]})")
     kneel_reach()

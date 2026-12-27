@@ -7,13 +7,30 @@ import type { FigureBox } from './subtitleBand';
 export interface Box { x: number; y: number; w: number; h: number }
 export type ExitArrow = '←' | '→' | '↑' | '↓';
 
-/** The arrow for a way out: toward the stage edge its box lies on (within `near` px), else → (a door mid-room). */
-export function exitArrow(box: Box, stageW = 960, stageH = 540, near = 40): ExitArrow {
-  const gaps: [number, ExitArrow][] = [
-    [stageH - (box.y + box.h), '↓'], [box.x, '←'], [stageW - (box.x + box.w), '→'], [box.y, '↑'],
+const NAMED: Record<string, ExitArrow> = { left: '←', right: '→', up: '↑', down: '↓', '←': '←', '→': '→', '↑': '↑', '↓': '↓' };
+
+/** The arrow for a way out. An object's own `exit_arrow` ("left", "right", "up", "down") wins. Else the stage edge its
+ *  box lies on (within `near` px), the nearest one; a box on two edges as near (a path off the left edge that runs
+ *  down to the foot) takes the edge it runs furthest along, as a share of that edge. A box on no edge: a doorway
+ *  (taller than wide) in the outer quarter of the picture points to its side; anything else is a way on through the
+ *  picture, ↑ when its middle is in the upper two thirds (a trail climbing the middle, a door in the back wall), ↓
+ *  below that (a hatch in the floor).
+ *  First-room panel of Follow the Water (Dec 27 2026): the creek's path off the left edge read ↓, the trail climbing
+ *  the middle read →. */
+export function exitArrow(box: Box, stageW = 960, stageH = 540, near = 40, own?: string | null): ExitArrow {
+  const named = own ? NAMED[own] : undefined;
+  if (named) return named;
+  const edges: [number, number, ExitArrow][] = [   // gap to the edge, share of that edge the box runs along, arrow
+    [box.x, box.h / stageH, '←'], [stageW - (box.x + box.w), box.h / stageH, '→'],
+    [stageH - (box.y + box.h), box.w / stageW, '↓'], [box.y, box.w / stageW, '↑'],
   ];
-  const [gap, arrow] = gaps.reduce((a, b) => (b[0] < a[0] ? b : a));
-  return gap <= near ? arrow : '→';
+  const closest = Math.min(...edges.map(([gap]) => gap));
+  // the nearest edge; edges as near as it (within 8 px) go to the one the box runs furthest along
+  const on = edges.filter(([gap]) => gap <= near && gap <= closest + 8);
+  if (on.length) return on.reduce((a, b) => (b[1] > a[1] ? b : a))[2];
+  const cx = box.x + box.w / 2;
+  if (box.h >= box.w && (cx < stageW / 4 || cx > stageW * 3 / 4)) return cx < stageW / 2 ? '←' : '→';   // a door in a side wall
+  return box.y + box.h / 2 < stageH * (2 / 3) ? '↑' : '↓';
 }
 
 /** The label's box (its top-left, width and height in stage px): above the hotspot, under it when that is too near

@@ -1064,7 +1064,9 @@ export interface SpeakerDef {
 export interface Portrait {
   /** The picture (relative to the adventure folder). */
   image: string;
-  /** Which side of the subtitle or dialogue box it sits on. Default "left". */
+  /** Which side of the subtitle or dialogue box it sits on. Default "left". Given, a line's portrait keeps to it
+   *  whenever that side is clear of the hero (a face kept off another person in the room); unset, it goes to the side
+   *  away from him. */
   side?: 'left' | 'right';
   /** Who it is, shown under the picture (optional). */
   name?: string;
@@ -1076,8 +1078,8 @@ export interface DialogueChoice {
   then: Effect[];
   /** In a returning conversation (show_dialogue.return): this answer closes it instead of bringing it back ("I'm going down."). */
   ends?: boolean;
-  /** In a returning conversation: this choice is its way out ("Goodbye for now.", with a parting line): it ends it, Esc
-   *  picks it, and no generic "Goodbye." is added while it shows. */
+  /** This choice is the dialogue's way out ("Goodbye for now.", with a parting line): Esc picks it, in a one-time menu
+   *  too; in a returning conversation it also ends it, and no generic "Goodbye." is added while it shows. */
   leave?: boolean;
 }
 
@@ -1614,6 +1616,10 @@ export interface AdventureObject {
    *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
    *  See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
+  /** setting.exit_hints: which way the way-out label's arrow points ("left", "right", "up", "down"). Unset, it
+   *  follows the box: the stage edge it lies on, or ↑/↓ for a way on through the picture (exitHint.ts). See
+   *  ADVENTURE_SCHEMA → Exit hints. */
+  exit_arrow?: 'left' | 'right' | 'up' | 'down';
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver
