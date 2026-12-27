@@ -115,6 +115,32 @@ describe('seeded dice', () => {
   });
 });
 
+describe('catch-all pools', () => {
+  it('say every line of a pool before one comes back, never the same line twice running', () => {
+    const pool = ['Talk A.', 'Talk B.', 'Talk C.'];
+    for (const seed of [1, 7, 42, 1234]) {
+      const adv = adventure();
+      (adv.setting as { fallbacks?: unknown }).fallbacks = { talk: pool };
+      const e = new AdventureEngine(adv);
+      e.setRandomState(seed);
+      const said = Array.from({ length: 12 }, () => e.interact('rock', 'talk').messages.join(' '));
+      for (let i = 0; i < 12; i += 3) expect(new Set(said.slice(i, i + 3))).toEqual(new Set(pool));
+      for (let i = 1; i < 12; i++) expect(said[i]).not.toBe(said[i - 1]);
+    }
+  });
+
+  it('two engines seeded alike say the same catch-alls in the same order (co-op)', () => {
+    const run = () => {
+      const adv = adventure();
+      (adv.setting as { fallbacks?: unknown }).fallbacks = { talk: ['One.', 'Two.', 'Three.', 'Four.'] };
+      const e = new AdventureEngine(adv);
+      e.setRandomState(99);
+      return Array.from({ length: 10 }, () => e.interact('rock', 'talk').messages.join(' '));
+    };
+    expect(run()).toEqual(run());
+  });
+});
+
 describe('previewWidgetSubmit', () => {
   function opened() {
     const e = new AdventureEngine(adventure());

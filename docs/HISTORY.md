@@ -7,6 +7,19 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Halfmoon Ledge's first-room confirmation panel: a low box on a phone, the dish in view, the kipper held out
+
+The confirmation round on the keeper's room was red at 9.13 (Polish Lead 8.9 not ready, Director and Critic 9.1, Designer and Builder 9.2, Player 9.3). Its fixes:
+
+- **The talk box on a phone.** At 844x390 a three-line caption, lifted off his boots by `subtitle_avoid`, covered the top third of the picture: the window's Look hid the window and the schooner. Lines about things high in the room (the window's five Looks, the notice's two lines, the shelf, the reading lamp) are written with `position: "bottom"` (`LOW` in `build_adventure.py`), and the engine now treats a written-out `"bottom"` like a view's `subtitle_position: "bottom"`: the box stays at the foot and slides aside of him (`AdventureEngine.bottomLines`, `isLineHeldLow()`, AdventurePlayer's `keepLow`; a shared change of two lines, the player's phone layout otherwise untouched). Checked by eye at 844x390 and 1280x720.
+- **Where he starts.** From (366, 672) his coat hid Commodore's dish. `START` is (470, 672): the dish, the reading lamp and the scissors are all clear (the wake's step out lands there; the opening's landing is the asleep frame at the table, unchanged).
+- **The kipper offered to Commodore** walks him to the wick box and holds it out in both fists (his `reach_kipper` frame, the plate's pickup) for the whole line while Commodore snubs it, then a step back (`CAT_OFFERED`). The wick scissors got their own line at the cat (a growl).
+- **Catch-alls that repeated.** Every catch-all pool is now said through before a line comes round again, never one line twice running (`AdventureEngine.pickFresh()`: one seeded roll either way, so co-op screens agree; two tests in `AdventureEngine.rng.test.ts`). Each wrong-item pool leads with the item's own recorded line and a second one (`ITEM_MORE`), and the item-Look reuses that stood in for them are gone; every thing in the keeper's room has its own Talk (`OWN_TALK`: dish, reading lamp, ledger, shelf, scissors, wick box, oil tap, coat hook, matches). 23 takes in Amos's voice, one generation each (`amos_357`-`379`), 680 ElevenLabs credits; no Gemini.
+- **The opened sash** is drawn only inside the arch's own opening read from the painting (`build_deeds.py`): the lower sash's rail across the glass, the glass above a step paler, the opening below bare; the ajar sash a rail three pixels off the sill with foam in the gap. It was a square box pasted over the round head.
+- **Tour stops** `key-found` and `matches-dried` waited too little game time in polled mode (a polled wait runs the game 100 ms a check): `key-found` polls up to 30 s and stops when the key shows; `matches-dried` waits out the dry with the game running (`wait_for` `sprite:matches_prop`) before polling for the line.
+
+No soft-lock proof was run (no puzzle changed: the new interactions only say lines and stage poses).
+
 ## Dec 27 2026: The Marguerite's first-room panel round 6: lit cut-outs, an open deck, down behind the hull
 
 Round 6 on the launch was red at 8.90 (Polish 8.6, Director 8.8, Player 8.9, Critic and Designer 9.0, Builder 9.1). Its fixes:

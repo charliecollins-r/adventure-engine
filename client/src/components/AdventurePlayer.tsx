@@ -4374,7 +4374,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const avoid = adventure.setting.subtitle_avoid;
   // view.subtitle_position "bottom": the band stays at the foot of this room (what the player watches is up high: the
   // yard's camera on its pole); only a line's own message.position moves it
-  const keepLow = engine.getCurrentView().subtitle_position === 'bottom';
+  // a line's own position "bottom" does the same for that line (a line about something high in the room)
+  const keepLow = engine.getCurrentView().subtitle_position === 'bottom' || shownLines.some((m) => engine.isLineHeldLow(m));
   const linesAvoid = hasLine && !activeWidget && avoid !== false && !keepLow && (() => {
     let hero: { x: number; y: number } | null = null;
     if (avoid && !engine.isHiding()) {

@@ -864,7 +864,7 @@
         "schooner_light_4"
       ],
       "character": {
-        "x": 366,
+        "x": 470,
         "y": 672,
         "facing": "right",
         "sprite_set": "idle"
@@ -4402,6 +4402,14 @@
       ],
       "fallback": [
         {
+          "text": "Wet matches won't do a thing there. They won't do a thing at all.",
+          "voice": "audio/voice/amos_367.mp3"
+        },
+        {
+          "text": "Soaked. They'd only sulk there, same as they sulk everywhere.",
+          "voice": "audio/voice/amos_375.mp3"
+        },
+        {
           "text": "Wet matches. They'd smear on the box and I'd be striking till Easter.",
           "voice": "audio/voice/amos_209.mp3"
         },
@@ -4431,12 +4439,16 @@
       ],
       "fallback": [
         {
-          "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-          "voice": "audio/voice/amos_073.mp3"
+          "text": "Not there. One match, one lamp, at the top of the tower.",
+          "voice": "audio/voice/amos_368.mp3"
         },
         {
-          "text": "Dry, and warm from the stove. Not near the oil, mind.",
-          "voice": "audio/voice/amos_049.mp3"
+          "text": "A dozen dry matches and one lamp to light. I'll not waste one there.",
+          "voice": "audio/voice/amos_376.mp3"
+        },
+        {
+          "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+          "voice": "audio/voice/amos_073.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4464,12 +4476,16 @@
       ],
       "fallback": [
         {
-          "text": "I'm desperate, not foolish.",
-          "voice": "audio/voice/amos_155.mp3"
+          "text": "Nothing there needs trimming tonight.",
+          "voice": "audio/voice/amos_369.mp3"
         },
         {
-          "text": "They've trimmed every wick on this rock. Tonight they might cut paper too.",
-          "voice": "audio/voice/amos_050.mp3"
+          "text": "Sharp enough to part a hair, and nothing there wants parting.",
+          "voice": "audio/voice/amos_377.mp3"
+        },
+        {
+          "text": "I'm desperate, not foolish.",
+          "voice": "audio/voice/amos_155.mp3"
         },
         {
           "text": "That can stay where it is.",
@@ -4496,6 +4512,10 @@
         }
       ],
       "fallback": [
+        {
+          "text": "The key's for Haskell's padlock, and nothing else on this rock.",
+          "voice": "audio/voice/amos_370.mp3"
+        },
         {
           "text": "The padlock's on the tap, down at the front.",
           "voice": "audio/voice/amos_166.mp3"
@@ -4530,6 +4550,10 @@
       ],
       "fallback": [
         {
+          "text": "An empty can won't help there. Nor anywhere, till it's full.",
+          "voice": "audio/voice/amos_371.mp3"
+        },
+        {
           "text": "Those two have nothing to say to each other.",
           "voice": "audio/voice/amos_299.mp3"
         },
@@ -4562,6 +4586,10 @@
         }
       ],
       "fallback": [
+        {
+          "text": "Not a drop there. That's the lamp's oil.",
+          "voice": "audio/voice/amos_372.mp3"
+        },
         {
           "text": "Set it down and I'll forget it's there. It comes with me.",
           "voice": "audio/voice/amos_099.mp3"
@@ -4596,8 +4624,12 @@
       ],
       "fallback": [
         {
-          "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
-          "voice": "audio/voice/amos_054.mp3"
+          "text": "Nothing there eats herring. Commodore does.",
+          "voice": "audio/voice/amos_373.mp3"
+        },
+        {
+          "text": "That's supper. Supper goes in somebody, not on that.",
+          "voice": "audio/voice/amos_378.mp3"
         },
         {
           "text": "Commodore doesn't move for words. He moves for supper.",
@@ -4629,8 +4661,12 @@
       ],
       "fallback": [
         {
-          "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
-          "voice": "audio/voice/amos_054.mp3"
+          "text": "Nothing there eats herring. Commodore does.",
+          "voice": "audio/voice/amos_373.mp3"
+        },
+        {
+          "text": "It's hot, and it's his, if I put it where he eats.",
+          "voice": "audio/voice/amos_379.mp3"
         },
         {
           "text": "Commodore doesn't move for words. He moves for supper.",
@@ -4661,6 +4697,10 @@
         }
       ],
       "fallback": [
+        {
+          "text": "The wick goes in the lamp up top, and nowhere else.",
+          "voice": "audio/voice/amos_374.mp3"
+        },
         {
           "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
           "voice": "audio/voice/amos_142.mp3"
@@ -4909,6 +4949,7 @@
             {
               "type": "message",
               "text": "She's in the broken water now, white all round her. One more sea.",
+              "position": "bottom",
               "voice": "audio/voice/amos_056.mp3"
             }
           ]
@@ -4926,6 +4967,7 @@
             {
               "type": "message",
               "text": "I can count her sails now. She can't see the rock under her, and she can't see me.",
+              "position": "bottom",
               "voice": "audio/voice/amos_057.mp3"
             }
           ]
@@ -4943,6 +4985,7 @@
             {
               "type": "message",
               "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.",
+              "position": "bottom",
               "voice": "audio/voice/amos_058.mp3"
             }
           ]
@@ -4960,6 +5003,7 @@
             {
               "type": "message",
               "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.",
+              "position": "bottom",
               "voice": "audio/voice/amos_059.mp3"
             }
           ]
@@ -4971,6 +5015,7 @@
             {
               "type": "message",
               "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.",
+              "position": "bottom",
               "voice": "audio/voice/amos_060.mp3"
             }
           ]
@@ -5916,6 +5961,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I don't talk to his dish. He does, at four in the morning, when it's empty.",
+              "voice": "audio/voice/amos_357.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "kipper",
           "when": [],
@@ -6268,6 +6324,7 @@
             {
               "type": "message",
               "text": "My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night.",
+              "position": "bottom",
               "voice": "audio/voice/amos_101.mp3"
             }
           ]
@@ -6280,6 +6337,17 @@
               "type": "message",
               "text": "It's the only light down here. It stays where it is.",
               "voice": "audio/voice/amos_102.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tell the little lamp it has the easy job. It's never once argued.",
+              "voice": "audio/voice/amos_358.mp3"
             }
           ]
         },
@@ -6587,6 +6655,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I read it aloud to hear how it sounds. It sounds like a man the Board will ignore.",
+              "voice": "audio/voice/amos_359.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "wet_matches",
           "when": [],
@@ -6838,6 +6917,7 @@
                     {
                       "type": "message",
                       "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers.'",
+                      "position": "bottom",
                       "voice": "audio/voice/amos_122a.mp3"
                     }
                   ]
@@ -6848,6 +6928,7 @@
                     {
                       "type": "message",
                       "text": "'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
+                      "position": "bottom",
                       "voice": "audio/voice/amos_122b.mp3"
                     }
                   ]
@@ -7025,6 +7106,7 @@
                         {
                           "type": "message",
                           "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The Instructions are up on the watch shelf.",
+                          "position": "bottom",
                           "voice": "audio/voice/amos_307.mp3"
                         }
                       ]
@@ -7047,6 +7129,7 @@
                 {
                   "type": "message",
                   "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The Instructions are up on the watch shelf.",
+                  "position": "bottom",
                   "voice": "audio/voice/amos_307.mp3"
                 }
               ]
@@ -7061,6 +7144,17 @@
               "type": "message",
               "text": "Nothing up there is going to fill a lamp.",
               "voice": "audio/voice/amos_128.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The whale book and I have had words. It always gets the last one.",
+              "voice": "audio/voice/amos_360.mp3"
             }
           ]
         }
@@ -7140,6 +7234,17 @@
                   "voice": "audio/voice/amos_137.mp3"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I don't talk to sharp things. It only encourages them.",
+              "voice": "audio/voice/amos_361.mp3"
             }
           ]
         }
@@ -7308,6 +7413,17 @@
               "type": "message",
               "text": "One wick will do. The Board counts them.",
               "voice": "audio/voice/amos_143.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A hundred wicks in there, and not one of them a talker.",
+              "voice": "audio/voice/amos_362.mp3"
             }
           ]
         },
@@ -7654,24 +7770,57 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [561, 636]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "cat_snub",
-                  "seconds": 2.75
+                  "type": "play_pose",
+                  "facing": "right",
+                  "ends_with_line": true,
+                  "also": [
+                    "cat_snub"
+                  ],
+                  "instead_of": [
+                    "cat"
+                  ],
+                  "steps": [
+                    {
+                      "sprite_set": "reach_kipper",
+                      "seconds": 6.8
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [496, 636]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
+                  "voice": "audio/voice/amos_154.mp3"
                 }
-              ],
-              "instead_of": [
-                "cat"
-              ],
-              "hide_player": false
-            },
-            {
-              "type": "message",
-              "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
-              "voice": "audio/voice/amos_154.mp3"
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -7679,24 +7828,57 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [561, 636]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "cat_snub",
-                  "seconds": 2.75
+                  "type": "play_pose",
+                  "facing": "right",
+                  "ends_with_line": true,
+                  "also": [
+                    "cat_snub"
+                  ],
+                  "instead_of": [
+                    "cat"
+                  ],
+                  "steps": [
+                    {
+                      "sprite_set": "reach_kipper",
+                      "seconds": 6.8
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [496, 636]
+                      ],
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
+                  "voice": "audio/voice/amos_154.mp3"
                 }
-              ],
-              "instead_of": [
-                "cat"
-              ],
-              "hide_player": false
-            },
-            {
-              "type": "message",
-              "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
-              "voice": "audio/voice/amos_154.mp3"
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -7718,8 +7900,8 @@
             },
             {
               "type": "message",
-              "text": "I'm desperate, not foolish.",
-              "voice": "audio/voice/amos_155.mp3"
+              "text": "One eye, and his ears flat. He knows what scissors are for, and he's decided it isn't him.",
+              "voice": "audio/voice/amos_366.mp3"
             }
           ]
         },
@@ -8342,6 +8524,17 @@
               "type": "message",
               "text": "Kerosene all over the floor won't light anything. It wants the can under it.",
               "voice": "audio/voice/amos_174.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kerosene doesn't come for being asked. It comes for a key.",
+              "voice": "audio/voice/amos_363.mp3"
             }
           ]
         },
@@ -9824,7 +10017,7 @@
       "description": "The window, open.",
       "position": {
         "x": 296,
-        "y": 312
+        "y": 381
       },
       "size": {
         "width": 10,
@@ -9837,7 +10030,7 @@
       "sprite": {
         "file": "sprites/prop_sash_up.png",
         "frame_width": 44,
-        "frame_height": 29,
+        "frame_height": 79,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9874,7 +10067,7 @@
       "sprite": {
         "file": "sprites/prop_sash_ajar.png",
         "frame_width": 44,
-        "frame_height": 55,
+        "frame_height": 79,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10142,6 +10335,17 @@
           ]
         },
         {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That hook's heard all I have to say about the leak. So has the Board. Neither one fixed it.",
+              "voice": "audio/voice/amos_364.mp3"
+            }
+          ]
+        },
+        {
           "verb": "use_item",
           "item": "wet_matches",
           "when": [],
@@ -10271,6 +10475,17 @@
               "type": "message",
               "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
               "voice": "audio/voice/amos_073.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Talking to a matchbox. That's what this night has come to.",
+              "voice": "audio/voice/amos_365.mp3"
             }
           ]
         }
@@ -17747,7 +17962,7 @@
               "type": "traverse",
               "path": [
                 [354, 612],
-                [366, 672]
+                [470, 672]
               ],
               "seconds": 0.9,
               "sprite_set": "walk",

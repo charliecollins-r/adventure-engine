@@ -1,5 +1,5 @@
 {
-  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 349 takes, 12541 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026; round 19's fixes: the opening's second line re-said so it no longer names what the lamp lacks (intro_2, a new take), the clockwork's and the emptied tube's own Hands and the three two-item answers, 6 takes, 210 credits) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add. Round 20 (Dec 22 2026): the weight tube's hint pointing up to the clockwork and its nudge, 2 takes, 80 credits. First-room panel (Dec 27 2026): three more name-free Talk catch-alls and the stove's, the oil butt's and the stairs' own Talk lines, 6 takes, 199 credits; the notice's look cut in two at the pause after 'Light-Keepers' in its one take (amos_122a/b, `end`/`start` 9.2 s), so a phone shows it in two short boxes; the same words, no new take. First-room panel round 2 (Dec 27 2026): the notice's, the table's and the plate's own Talk lines, 3 takes, 122 credits (the responses' Character-Cost); Commodore's look cut in two at the pause after 'which box it is.' in its one take (amos_150a/b, `end`/`start` 10.73 s); the same words, no new take. First-room panel round 3 (Dec 27 2026): the item tip re-said with no side named (\"on the right\" was wrong when the Items tab moves left or under the picture), 1 take, 45 credits (amos_356, replacing amos_001; its raw take kept in source/werthers/).",
+  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 349 takes, 12541 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026; round 19's fixes: the opening's second line re-said so it no longer names what the lamp lacks (intro_2, a new take), the clockwork's and the emptied tube's own Hands and the three two-item answers, 6 takes, 210 credits) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add. Round 20 (Dec 22 2026): the weight tube's hint pointing up to the clockwork and its nudge, 2 takes, 80 credits. First-room panel (Dec 27 2026): three more name-free Talk catch-alls and the stove's, the oil butt's and the stairs' own Talk lines, 6 takes, 199 credits; the notice's look cut in two at the pause after 'Light-Keepers' in its one take (amos_122a/b, `end`/`start` 9.2 s), so a phone shows it in two short boxes; the same words, no new take. First-room panel round 2 (Dec 27 2026): the notice's, the table's and the plate's own Talk lines, 3 takes, 122 credits (the responses' Character-Cost); Commodore's look cut in two at the pause after 'which box it is.' in its one take (amos_150a/b, `end`/`start` 10.73 s); the same words, no new take. First-room panel round 3 (Dec 27 2026): the item tip re-said with no side named (\"on the right\" was wrong when the Items tab moves left or under the picture), 1 take, 45 credits (amos_356, replacing amos_001; its raw take kept in source/werthers/). First-room confirmation panel (Dec 27 2026): the keeper's room's own Talk lines for the nine things that drew from the name-free pool, Commodore's answer to the scissors, and each item's name-free catch-all (OWN) plus a second for the first room's items (ITEM_MORE), 23 takes, 680 credits (amos_357-379).",
   "target_lufs": -16,
   "takes": [
     {
@@ -2139,6 +2139,144 @@
       "clip": "amos_355",
       "text": "I tell the kipper it's spoken for. Commodore heard every word.",
       "tag": "[dry, to himself]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_357.mp3",
+      "clip": "amos_357",
+      "text": "I don't talk to his dish. He does, at four in the morning, when it's empty.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_358.mp3",
+      "clip": "amos_358",
+      "text": "I tell the little lamp it has the easy job. It's never once argued.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_359.mp3",
+      "clip": "amos_359",
+      "text": "I read it aloud to hear how it sounds. It sounds like a man the Board will ignore.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_360.mp3",
+      "clip": "amos_360",
+      "text": "The whale book and I have had words. It always gets the last one.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_361.mp3",
+      "clip": "amos_361",
+      "text": "I don't talk to sharp things. It only encourages them.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_362.mp3",
+      "clip": "amos_362",
+      "text": "A hundred wicks in there, and not one of them a talker.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_363.mp3",
+      "clip": "amos_363",
+      "text": "Kerosene doesn't come for being asked. It comes for a key.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_364.mp3",
+      "clip": "amos_364",
+      "text": "That hook's heard all I have to say about the leak. So has the Board. Neither one fixed it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_365.mp3",
+      "clip": "amos_365",
+      "text": "Talking to a matchbox. That's what this night has come to.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_366.mp3",
+      "clip": "amos_366",
+      "text": "One eye, and his ears flat. He knows what scissors are for, and he's decided it isn't him.",
+      "tag": "[dry, wary]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_367.mp3",
+      "clip": "amos_367",
+      "text": "Wet matches won't do a thing there. They won't do a thing at all.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_368.mp3",
+      "clip": "amos_368",
+      "text": "Not there. One match, one lamp, at the top of the tower.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_369.mp3",
+      "clip": "amos_369",
+      "text": "Nothing there needs trimming tonight.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_370.mp3",
+      "clip": "amos_370",
+      "text": "The key's for Haskell's padlock, and nothing else on this rock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_371.mp3",
+      "clip": "amos_371",
+      "text": "An empty can won't help there. Nor anywhere, till it's full.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_372.mp3",
+      "clip": "amos_372",
+      "text": "Not a drop there. That's the lamp's oil.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_373.mp3",
+      "clip": "amos_373",
+      "text": "Nothing there eats herring. Commodore does.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_374.mp3",
+      "clip": "amos_374",
+      "text": "The wick goes in the lamp up top, and nowhere else.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_375.mp3",
+      "clip": "amos_375",
+      "text": "Soaked. They'd only sulk there, same as they sulk everywhere.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_376.mp3",
+      "clip": "amos_376",
+      "text": "A dozen dry matches and one lamp to light. I'll not waste one there.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_377.mp3",
+      "clip": "amos_377",
+      "text": "Sharp enough to part a hair, and nothing there wants parting.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_378.mp3",
+      "clip": "amos_378",
+      "text": "That's supper. Supper goes in somebody, not on that.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_379.mp3",
+      "clip": "amos_379",
+      "text": "It's hot, and it's his, if I put it where he eats.",
+      "tag": "[dry]"
     }
   ]
 }
