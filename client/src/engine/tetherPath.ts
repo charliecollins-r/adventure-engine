@@ -46,6 +46,22 @@ export function tetherPath(from: Pt, sag: number, points: Pt[], end: Pt): string
   return path;
 }
 
+/** `slack` (tether.slack): every long run between two of the line's points (`minRun` screen px across or more; the
+ *  first stretch, from `from`, keeps its own sag) bows down through a middle point dropped `slack` times its width, so
+ *  a hose laid a long way across the floor lies slack instead of ruled straight (the Marguerite, polish round 8: the
+ *  dining saloon's run from the doorway to the teacup). A steep run (more down than across) is left as it hangs. */
+export function slackPoints(points: Pt[], slack: number | undefined, minRun: number): Pt[] {
+  if (!slack || points.length < 2) return points;
+  const out: Pt[] = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]);
+    if (dx >= minRun && dx > dy) out.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + slack * dx]);
+    out.push(b);
+  }
+  return out;
+}
+
 /** Where a resting line meets the floor (screen px): under the clip `x`, or `restBehind` (960x720 units, times `scaleX`)
  *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. On a
  *  front or back frame (`behind` 0), `restSide` units to the side the line comes from (`toward` -1 left, 1 right), so
@@ -78,6 +94,12 @@ export function restPastTarget(rx: number, lastFixed: number, target: number): n
 
 /** Which way is behind the figure on screen for the row drawn: a right-facing row is -1 (his back to the left), flipped
  *  or drawn facing left it is 1, a front or back row 0 (TetherLine's `rest_behind`). */
+/** Which way is behind an object sprite's figure (its `tether`'s `rest_behind` side): a `side_on` sheet is drawn facing
+ *  right, so its back is left, or right when `flip` mirrors it; any other sprite has no side (0: `rest_side` then). */
+export function objectBehind(sprite: { side_on?: boolean; flip?: boolean }): -1 | 0 | 1 {
+  return sprite.side_on ? (sprite.flip ? 1 : -1) : 0;
+}
+
 export function sideBehind(drawn: string, flipped: boolean): -1 | 0 | 1 {
   if (drawn === 'right') return flipped ? 1 : -1;
   if (drawn === 'left') return 1;
