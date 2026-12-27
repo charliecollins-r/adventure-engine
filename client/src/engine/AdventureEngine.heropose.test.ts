@@ -23,7 +23,7 @@ function adventure(): Adventure {
       },
     },
     views: [
-      { id: 'cliff', background_key: 'cliff', objects: ['ledge', 'well', 'chair', 'sit', 'door', 'sign'],
+      { id: 'cliff', background_key: 'cliff', objects: ['ledge', 'well', 'chair', 'sit', 'door', 'sign', 'bell', 'rail'],
         character: { x: 500, y: 650, facing: 'down', sprite_set: 'idle' } },
       { id: 'hut', background_key: 'hut', objects: [], character: { x: 300, y: 600, facing: 'down', sprite_set: 'idle' } },
     ],
@@ -39,6 +39,13 @@ function adventure(): Adventure {
       obj('sit', [], false),
       obj('door', [{ verb: 'move', when: [], then: [{ type: 'set_view', view: 'hut' }] }]),
       obj('sign', [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'A sign.' }] }]),
+      // a line said now and another a second later (a guard's aside after the door, Dunleavy's "Twenty minutes")
+      obj('bell', [{ verb: 'hand', when: [], then: [{ type: 'message', text: 'Ding.' },
+        { type: 'delay_then', seconds: 1, effects: [{ type: 'message', text: 'Later, the guard.' }] }] }]),
+      // a death whose own pose says a line on its second step
+      obj('rail', [{ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [
+        { sprite_set: 'stumble', seconds: 0.5 }, { sprite_set: 'fall', seconds: 1, effects: [{ type: 'message', text: 'Whoa!' }] }],
+        then: [{ type: 'game_over', result: 'lose', reason: 'Over the rail.' }] }] }]),
     ],
   } as unknown as Adventure;
 }
@@ -62,6 +69,29 @@ describe('play_pose on the hero where he stands (sprite_set)', () => {
     vi.advanceTimersByTime(200);
     expect(e.isGameOver()).toBe(true);
     expect(e.isDeathStaged()).toBe(false);
+  });
+  // Blackmarsh's polish round 9: Dunleavy's timed aside came up over the Lights, Camera, Lockdown death
+  it("keeps an earlier action's timed line off a death staged since, and says the death's own lines", () => {
+    const e = new AdventureEngine(adventure());
+    e.interact('bell', 'hand');
+    expect(e.getMessages()).toContain('Ding.');
+    vi.advanceTimersByTime(200);
+    e.interact('rail', 'hand');
+    vi.advanceTimersByTime(1000);                       // the bell's line is due now, under the death
+    expect(e.getMessages()).not.toContain('Later, the guard.');
+    expect(e.getJournal().recent.some((j) => j.text === 'Later, the guard.')).toBe(true);   // kept in the journal
+    vi.advanceTimersByTime(600);
+    expect(e.getMessages()).toContain('Whoa!');
+    vi.advanceTimersByTime(2000);
+    expect(e.isGameOver()).toBe(true);
+  });
+  it('says an earlier timed line when no death is staged', () => {
+    const e = new AdventureEngine(adventure());
+    e.interact('bell', 'hand');
+    vi.advanceTimersByTime(200);
+    e.interact('well', 'hand');
+    vi.advanceTimersByTime(3000);
+    expect(e.getJournal().recent.map((j) => j.text)).toContain('Later, the guard.');
   });
   it('drops a staged death when the room changes under it', () => {
     const e = new AdventureEngine(adventure());

@@ -226,7 +226,11 @@ def ruiz_choices():
 # Polish round 8 (the independent panel: still about 200 units off, 115 short of the table's end): the floor has a
 # notch of open tile between the table's end and the near stool (build_floors.py), and he stands in it, about 50
 # units from the table's end and clear of both stools
-AT_RUIZ = (730, 580, "right")
+# Polish round 9 (the independent panel: the engine stopped him at (719, 584), where his front lay across the standing
+# CO's legs and baton): 29 units further left, so his chest and fist (about 33 units in front of his feet, measured
+# on the shot) end short of the CO's baton (from about x 728; the CO's feet at 764, 512); the box keeps off his head
+# on its own (DialogueOverlay roomBeside)
+AT_RUIZ = (690, 576, "right")
 add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155, [
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),

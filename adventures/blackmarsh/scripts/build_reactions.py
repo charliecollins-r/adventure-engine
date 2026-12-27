@@ -679,7 +679,56 @@ def jab_turn(fh):
     fw = w + 6
     cell = np.zeros((fh, fw, 4), np.uint8)
     cell[fh - h:, 3:3 + w] = bent
+    _held_spork(cell, *TURN_HAND)
     S.save_sheet([cell], "sprites/gus_jab_turn.png", frame_rate=1, scale=2.0)
+    collapse_spork()
+    dropped_spork()
+
+
+# Polish round 9 (the independent panel: the bent spork blinked out of his fist on the turn frame and never landed):
+# he keeps it in his right fist (our left as he faces us) through the turn and the collapse's first frame, tines down
+# below the hand, the handle in the fist (drawn only on empty pixels, so the hand and his leg stay in front of it);
+# then it lies on the floor beside him (dropped_spork, shown with a tink on the collapse's second frame, parts/cell.py)
+TURN_HAND = (12, 155)        # gus_jab_turn.png: his right hand's bottom centre (measured at 14x: fingers x 8-17, rows 141-154)
+COLLAPSE_HAND = (42, 86)     # gus_collapse.png frame 0: the same hand buckling (x 38-48, rows 72-86); left of centre, clear of his knee
+SPORK_HELD_GRIP = 5          # rows of the handle inside the fist
+
+
+def _held_spork(cell, cx, bottom):
+    """SPORK upside down (tines at the bottom) hanging from the fist whose bottom centre is (cx, bottom)."""
+    pat = SPORK[::-1]
+    y0 = bottom - SPORK_HELD_GRIP
+    for y, row in enumerate(pat):
+        for x, ch in enumerate(row):
+            yy, xx = y0 + y, cx - 3 + x
+            if ch in SPORK_INK and 0 <= yy < cell.shape[0] and not cell[yy, xx, 3]:
+                cell[yy, xx] = (*SPORK_INK[ch], 255)
+    return cell
+
+
+def collapse_spork():
+    """gus_collapse_spork.png: gus_collapse.png (build_caught.py) with the spork still in his fist on its first frame;
+    the Lights Out death's collapse (the other deaths' collapse has nothing in his hand)."""
+    a = np.array(Image.open("sprites/gus_collapse.png").convert("RGBA"))
+    side = json.load(open("sprites/gus_collapse.json"))
+    fw = side["frame_width"]
+    f0, f1 = a[:, :fw].copy(), a[:, fw:2 * fw].copy()
+    S.save_sheet([_held_spork(f0, *COLLAPSE_HAND), f1], "sprites/gus_collapse_spork.png", frame_rate=side["frame_rate"],
+                 scale=2.0, loop=False)
+
+
+DROPPED = ["...........oooo.",   # the spork on the floor, seen from above and a little in front: handle left, bowl and
+           "ooooooooooowwwwo",   # tines right, in SPORK's inks
+           "owwwwwwwwwwwwowo",
+           "ooooooooooowwwwo",
+           "...........oooo."]
+
+
+def dropped_spork():
+    """sprites/dropped_spork.png: the spork lying where it fell (one frame, drawn on the game grid)."""
+    cell = np.zeros((len(DROPPED), len(DROPPED[0]), 4), np.uint8)
+    _draw(cell, DROPPED, SPORK_INK, 0, 0)
+    S.save_sheet([cell], "sprites/dropped_spork.png", frame_rate=0, scale=2.0)
 
 
 # the spark at the cage as the tines go in (polish round 6: the flash lit the room, but nothing landed on the fitting):

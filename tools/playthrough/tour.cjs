@@ -50,7 +50,8 @@
 //   other before any stop, settle 0 excepted),
 //   expect "clear_of": {"hero" | object id: share} (the line's words and portrait cover at most that share of the
 //   figure's box; the key "items" turns it round: the items column covers at most that share of the line, the
-//   portrait and an open conversation panel, and passes when the column isn't drawn), "viewport": "844x390" (the stop shot in a window that size: a phone),
+//   portrait and an open conversation panel, and passes when the column isn't drawn; "chip" the same for the status
+//   chip, passing while it is faded out under them), "viewport": "844x390" (the stop shot in a window that size: a phone),
 //   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
@@ -465,8 +466,11 @@ async function main(argv) {
         const got = await page.evaluate(([w]) => {
           // "items": the items column must keep off the words, the portrait and an open conversation panel (Follow the
           // Water's polish round 9: on a phone 'Items ›' and the Lighter lay over Don Tito's questions)
-          if (w === 'items') {
-            const tray = document.querySelector('[data-items-tray]');
+          if (w === 'items' || w === 'chip') {
+            // "chip": the status chip, which fades out under them (Blackmarsh's polish round 9: on a phone it drew
+            // over the top-left corner of Ruiz's dialogue panel); faded, it covers nothing
+            const tray = document.querySelector(w === 'chip' ? '[data-status-line]' : '[data-items-tray]');
+            if (tray && w === 'chip' && Number(getComputedStyle(tray).opacity) < 0.05) return 0;
             const t = tray && tray.getBoundingClientRect();
             if (!t || t.width < 1) return 0;
             let worst = 0;
@@ -489,6 +493,7 @@ async function main(argv) {
           return hid / Math.max(1, f.width * f.height);
         }, [who]);
         if (got === null) miss.push(`expect: clear_of: ${who} is not drawn`);
+        else if (got > most && who === 'chip') miss.push(`expect: clear_of: the status chip covers ${(got * 100).toFixed(0)}% of the line or the conversation panel (at most ${(most * 100).toFixed(0)}%)`);
         else if (got > most && who === 'items') miss.push(`expect: clear_of: the items column covers ${(got * 100).toFixed(0)}% of the line or the conversation panel (at most ${(most * 100).toFixed(0)}%)`);
         else if (got > most) miss.push(`expect: clear_of: the line covers ${(got * 100).toFixed(0)}% of ${who} (at most ${(most * 100).toFixed(0)}%)`);
       }

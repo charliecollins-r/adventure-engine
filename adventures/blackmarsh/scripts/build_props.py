@@ -162,15 +162,36 @@ PAPER = (232, 228, 218, 255)
 # cigarette is in his fingers at his lips (0) or in his lips (1, and the watch, 3) on every paid frame, and the
 # hand-to-mouth drawing is his head and raised hand over the drag drawing's body (the shirt with pockets every other
 # frame wears), joined under the gate's middle rail, which hides the seam (rail_bottom)
-STICK = {0: (15, 70, 3), 1: (15, 70, 3), 3: (19, 73, 4)}   # drawing: the ember's cell (x, y) in his frame, then the
-                                                           # stick's length to his lips (3/4 view on the watch: longer)
+# Polish round 9 (the independent panel: on the arms-crossed watch the stick sat at his jaw, on the hand-down drawing
+# it stopped a game pixel short of the lip, and his head shifted and changed drawing between his three poses, a pop at
+# 2 fps): ONE head for the loop, the hand-down drawing's profile (1): the hand-to-mouth drawing is pasted HEAD_NUDGE
+# columns over so its crown sits on the same pixels (measured on the crown rows 51-61), and the watch drawing (3, and
+# the on-duty column) wears drawing 1's head and shoulders above ONE_HEAD_ROW (one_head); the cigarette is placed from
+# a lip point measured per drawing at 14x: (x, y) of the lip's (or the fingers') edge pixel, which the stick's last
+# paper pixel covers, so it touches, then STICK_LEN paper pixels out to the ember
+STICK = {0: (17, 70), 1: (19, 70), 3: (19, 70)}   # drawing: its lip point in his frame (the watch wears 1's head)
+STICK_LEN = 4
+HEAD_NUDGE = {0: -2}                              # drawing: columns its paste moves so its crown is drawing 1's
+ONE_HEAD_ROW = 77                                 # the collar's top row on drawings 1 and 3: the head above it is 1's
+ONE_HEAD_SHOULDER = (74, 31)                      # from this row, right of this column, the watch keeps its own wider shoulder
 
 
 def ember(cell, drawing):
     c = cell.copy()
-    x, y, n = STICK[drawing]
-    c[y, x] = EMBER
-    c[y, x + 1:x + 1 + n] = PAPER
+    x, y = STICK[drawing]
+    c[y, x - STICK_LEN + 1:x + 1] = PAPER
+    c[y, x - STICK_LEN] = EMBER
+    return c
+
+
+def one_head(cell, head):
+    """`cell` (the watch) with `head`'s drawing (the hand-down profile) above the collar (ONE_HEAD_ROW), its own
+    shoulder kept right of ONE_HEAD_SHOULDER's column from that row down; the lattice and gate are in frame
+    coordinates, so the pasted pixels already carry them."""
+    c = cell.copy()
+    r, x = ONE_HEAD_SHOULDER
+    c[:r] = head[:r]
+    c[r:ONE_HEAD_ROW, :x] = head[r:ONE_HEAD_ROW, :x]
     return c
 
 
@@ -205,13 +226,17 @@ def dunleavy():
         # head anchored (the arm swings, the body stays put)
         top = f[: f.shape[0] // 4, :, 3] > 0
         cx = np.nonzero(top.any(0))[0].mean()
-        paste(cell, f, int(round(DUN_FEET[0] - gx0 - cx)), DUN_FEET[1] - gy0 - f.shape[0])
+        paste(cell, f, int(round(DUN_FEET[0] - gx0 - cx)) + HEAD_NUDGE.get(len(sheet), 0), DUN_FEET[1] - gy0 - f.shape[0])
         him = cell[..., 3] > 0
         cell[him & lattice & ~front, :3] = mesh                # the chain-link in front of him
         cell[him & front, :3] = bg[gy0:gy1, gx0:gx1][him & front]   # the gate's frame and rails in front of him
         sheet.append(cell)
     sheet[0] = one_jacket(sheet[0], sheet[2])
-    cols = [ember(sheet[i], i) for i in DUN_LOOP] + [sheet[3]]
+    sheet[3] = one_head(sheet[3], sheet[1])
+    duty = sheet[3].copy()                                 # on duty, no cigarette: the raw sheet's own stub off his lips
+    x, y = STICK[1]
+    duty[y - 1:y + 2, :x + 1] = 0
+    cols = [ember(sheet[i], i) for i in DUN_LOOP] + [duty]
     assert len(cols) == DUN_ON_DUTY + 1
     save(np.concatenate(cols, axis=1), 'dunleavy_smoke')
     print(f'dunleavy_smoke: frame {W}x{H}, {len(cols)} columns, position ({(gx0 + gx1) / 2 * UX}, {gy1 * UY:.1f}), scale 2.0')
