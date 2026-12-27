@@ -153,8 +153,8 @@ adventure = {
         # times with library voice labels and a plan name, and the About opened "Made by an AI agent")
         "credits": ("Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy"
                     " (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree)"
-                    " and the narrator (David). Music and sound made for this game with ElevenLabs; the win jingle and a"
-                    " few chimes are synthesized. Pictures drawn with Google Gemini. An AI agent laid the foundation: the"
+                    " and the narrator (David). Music and sound made for this game with ElevenLabs; only the lights' hum"
+                    " is made in code. Pictures drawn with Google Gemini. An AI agent laid the foundation: the"
                     " design, the words, the code and the picture prompts. People then spent many rounds playing it,"
                     " judging the art and the staging, sending back what felt off, and choosing the voices and the music."),
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",

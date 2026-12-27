@@ -185,7 +185,9 @@ up" (a mark in the take, `audio/voice/marks.json`).
 
 Sound (round 24): every effect but the chimes and the radio's sax, Gus's footsteps on concrete, tile and brick, and the
 cell's and chow hall's room sound are ElevenLabs sound generations, one take each (906 credits, the owner's go;
-`audio/CREDITS.md`). The music: the cell's theme (by day, and the game's theme) and the marsh's dawn cue are recorded (ElevenLabs Music, Dec 23 2026: a minor-key blues on harmonica and tenor sax at 72 BPM, cut to a 40 s loop; the dawn's sax over organ and strings turning to A major); since Dec 24 2026 the rest are recorded too, in the theme's band and key, in four pieces: the cell at night (hushed, 72 BPM), the yard and showers (a dobro blues, 84 BPM), the chow hall (a boogie shuffle with sax honks, 92 BPM) and the pipe chase (a bass ostinato and muted tom, 100 BPM). Only the win jingle is chiptune.
+`audio/CREDITS.md`). Since the sound pass (Dec 27 2026, 904 credits) the rest is recorded too: the showers', tunnel's,
+yard's, night's and marsh's beds, drips, the chimes, the radio's sax, the spork and the opening's rain and bus; only the
+tubes' 120 Hz hum is made in code. The music: the cell's theme (by day, and the game's theme) and the marsh's dawn cue are recorded (ElevenLabs Music, Dec 23 2026: a minor-key blues on harmonica and tenor sax at 72 BPM, cut to a 40 s loop; the dawn's sax over organ and strings turning to A major); since Dec 24 2026 the rest are recorded too, in the theme's band and key, in four pieces: the cell at night (hushed, 72 BPM), the yard and showers (a dobro blues, 84 BPM), the chow hall (a boogie shuffle with sax honks, 92 BPM) and the pipe chase (a bass ostinato and muted tom, 100 BPM); since Dec 27 2026 the win jingle is a recorded sting too.
 
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
@@ -204,12 +206,12 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 - **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
 - **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
 
-Every room has a bed of room sound. Two are built on ElevenLabs sound-effect takes (Dec 20 2026, replacing two CC0
-freesound clips): a man's cough down the tier at night and a chain-link fence rattling in the yard
-(`scripts/recorded_sources.json`, raw takes in `audio/source/sfx/`). The rest, and every effect, is synthesized by `scripts/make_audio.py` with
-`tools/sfx.py`, among them the six o'clock count siren far across the water as the
-game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is recorded (see Sound above); only the win jingle is a song file in `audio/songs/` played by AdLib-style FM voices
-(`tools/chiptune.py`).
+Every room has a bed of room sound, each built from ElevenLabs sound-effect takes (`scripts/recorded_sources.json`, raw
+takes in `audio/source/sfx/`) by `scripts/make_audio.py`: re-cut so nothing comes round, each bed's one event (a cough,
+a gust, a bird, a slam) heard once a loop, the layers levelled against each other. Every effect is a take too, among
+them the six o'clock count siren far across the water as the game ends (`siren_distant`), a hand on the yard's
+chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). Only the cell's and chow hall's tube hum is made
+in code. The music is recorded (see Sound above), the win jingle included.
 
 Voices (Eleven v4, cues in `scripts/voice_cues.json`; batches 4 and 5 are longer takes cut at their word timings by
 `tools/advkit/voice.py`): Gus is "Jerry B.", Preacher speaks up the pipe with a pipe treatment, and Shoes, Dunleavy,
@@ -229,7 +231,7 @@ at the pipe and bent at the slot. The marsh is the one exception, on the owner's
 Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
 speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
 narration around it used to tell is a sound (keys and steps going off, `kroll_round`; the slot; `cuffs`, `lighter`,
-`paper_tear` and Shoes's radio, `radio_sax`, stand-ins from `make_audio.py`), or a separate short Gus line where it was
+`paper_tear` and Shoes's radio, `radio_sax`, all recorded), or a separate short Gus line where it was
 a clue ("Kroll doesn't take stamps. Kroll takes names.", "He'll come for me when I knock.", "That snapped tab, then.").
 Exchanges are two lines (Gus's own, `speaker: "Gus"`, then theirs). The voiced ones were rebuilt from the speakers'
 own takes (`voice_cues.json` parts; four Gus takes trimmed with `start`/`end`), so nothing new was recorded except one

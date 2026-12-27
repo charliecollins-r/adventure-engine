@@ -23,8 +23,8 @@ cuts to the door on the slam (a hard cut is the point there); the door window di
 and the camera pulls back to the whole cell.
 
 The sprites are drawn by scripts/build_intro.py on the game's grid (scale 2.0: one sprite pixel per game pixel); the
-sounds by scripts/make_audio.py `intro` (tools/sfx.py stand-ins: rain, the bus's diesel and air brakes, the far gate,
-the guard walking away) plus the game's own door_slam. No Gemini picture, no voice.
+sounds by scripts/make_audio.py `intro` (recorded since Dec 27 2026: the rain and the bus are ElevenLabs takes, the far
+gate the fence's and the slam's takes, the guard walking away cut from Kroll's round) plus the game's own door_slam. No Gemini picture, no voice.
 """
 from ._kit import have, VOICES
 
