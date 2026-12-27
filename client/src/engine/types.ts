@@ -262,8 +262,9 @@ export interface Setting {
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
    *  a string is the adventure's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
-   *  the hero's voice). It never shows over a puzzle widget. */
-  item_tip?: boolean | string | { text: string; voice?: string };
+   *  the hero's voice). On a touch screen `touch_text` (and its `touch_voice`) is shown instead, a tip that says "tap";
+   *  without one, an unvoiced tip has its "click" words read as "tap". It never shows over a puzzle widget. */
+  item_tip?: boolean | string | { text: string; voice?: string; touch_text?: string; touch_voice?: string };
   /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
    *  browser) and Continue on the adventure's card. Default true; false turns them off (a short game, a demo). */
   saves?: boolean;

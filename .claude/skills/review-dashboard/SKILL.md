@@ -1,45 +1,64 @@
 ---
 name: review-dashboard
-description: Run the six-reviewer review panel on every game component (the five adventures in adventures/manifest.json, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
+description: Run the six-reviewer review panel (Critic, Player, Designer, Director, Polish Lead, Builder) on an adventure or on every game component (the adventures in adventures/manifest.json, and the menu and splash screen), in its three variants (the whole game, the Polish Lead's own pass, the first room), save each review as data under reviews/, and report the scores against the bars (whole game 9.4 with nobody under 9, polish 9.5, first room 9). Use when asked for a panel round, the review dashboard, a progress report across adventures, or "where are we"; a builder iterating their own adventure uses sections 2-4.
 ---
 
-# Review dashboard
+# Review panel
 
-The owner wants to see, at a glance, how close each adventure is to their completion bar, and what to work on
-next. This skill runs the review panel on each adventure, saves the results as data, and refreshes one dashboard.
+This skill runs the review panel and saves what it says as data. The method around it (who fixes, when to stop, the
+copy-ready reviewer and fixer prompts) is the agent guide's **Dark Factory** (`.claude/skills/adventure-builder/SKILL.md`);
+this file holds what the reviewers are given (section 2), who they are and the checklists they run as lenses (section 3),
+and where the results go (section 4). **A builder working alone on their own adventure** needs sections 2-4 only:
+the project's dashboards (section 5) are optional.
 
-**Five reviewers since Dec 22 2026 (owner: "consolidate it down to that 5-person panel")**: Critic, Player, Designer, Director and Builder. The Polish Lead is folded into the Director, who now also runs its checklist (every frame at 100% and 200%: feet on the floor, contact shadows, scale, draw order, light, palette). Where this file says six reviewers, read five; a round's average is over the five. The four targets (Blackmarsh, the Marguerite, Follow the Water, Halfmoon Ledge) go to a 9.5 average one game at a time, lowest score first: fix, check, panel, repeat (a long proof only at 9.5, below).
+## The bars
 
-**Long proofs only at 9.5 (owner, Dec 22 2026: "only do those really long-running proofs when you absolutely need to … we can always just do a proof once we hit 9.5").** Before a full proof, estimate its cost from the game's last recorded state count and time (docs/HISTORY.md, the proof log) and decide whether it is needed; `make.py check`'s proof status (`softlock-search.mjs --cache-status`) says whether the logic changed at all. A quick proof (minutes: Halfmoon, Tilly, As Big, the Millpond) may run whenever the logic changed. A long one (an hour or more: Blackmarsh, Follow the Water, the Marguerite) runs only when the game reaches a 9.5 panel average, or before a release or a Workshop publish, detached (`nohup … &`), never beside another heavy proof (`free -g`, `pgrep -f softlock-search`); the round's fixes then cover anything it finds. Between those, `route-check.mjs <id>` (seconds) is the guard after every change. A panel round never waits for a long proof and is not marked unfinished for lacking one. A change to the soft-lock tool itself is still checked with its own cross-checks (`--no-fold`, `--check-por`) and tests.
+| Variant | Reviewers | Scope | Bar |
+| --- | --- | --- | --- |
+| Whole game | the six; five on shared material, the Polish Lead on its own pass | the whole game | average **9.4** or more, nobody under 9, all ready |
+| Polish | the Polish Lead alone | every frame of every room at 100% and 200% | **9.5** or more, ready |
+| First room | the six | the card, the opening and the first room as a new player meets them (about the first 10-15 minutes) | **9** or more for every reviewer |
 
-**The completion bar (green):** every one of the six reviewers says "ready for a human" **and every reviewer scores 9
-or more** out of 10 (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; the showcases will be judged
-harshly by anti-AI players, so the bar is high and the AI Skeptic is on the panel). Yellow: playable, but every persona
-below 9 or not ready is held back only by something the owner must supply (a picture, a recording). Red: anything
-else (an agent fix still open, or a persona not ready for a reason the agent can fix).
+**Green** means all three bars hold on one commit (owner, Dec 27 2026: "~9.4+ rating for the panel including 9.5+ on
+polish"; Dec 10 2026: "9+ before I show anyone beyond my wife"; anti-AI players judge the showcases harshly).
+**Yellow**: playable, and everything under a bar is held back only by something a person must supply (a picture, a
+recording). **Red**: anything else. Two older gates stay as floors: an 8.0 average before the owner's first play of a
+new menu adventure, near 9 before anyone outside their circle plays it.
 
-**Two gates before people play it (owner, Dec 16 2026).** Every adventure that goes into the menu, new or
-community, gets panel rounds (fixing between them) until it clears the first gate; no one tells the owner it is
-ready before then.
-1. **First look: the panel's average is 8.0 or more** (the mean of the six scores). Only then does the owner play it
-   for the first time. Report the average at the top of every round.
-2. **Release beyond the owner's circle: as close to 9 as the work allows,** on the green bar above. Until then the
-   adventure is shown only to the owner, their partner and friends.
+## Independence (what makes the scores mean something)
+
+- **Reviewers review; fixers fix.** A reviewer changes nothing in the repository; the fixer never scores. Every round
+  is a fresh set of sub-agents, never one that reviewed or fixed the game before.
+- **Only what a player sees.** Reviewers get the captured material (section 2) and the previous round's JSON to check
+  item by item, never the fixer's notes, the commit messages or anyone's hopes. The Builder alone also reads the
+  package and the docs.
+- **Calibrated to the models.** A 9 is "as good as Follow the Water or Halfmoon Ledge at their latest rounds"; a 9.5
+  polish means a full pass at 200% found nothing a player would screenshot and mock. No grade inflation, no points for
+  effort.
+- **Scope discipline.** A first-room reviewer judges only the card, the opening and the first room: later rooms are out
+  of scope even when broken (the whole-game panel's job). A whole-game reviewer may note the first room but scores the game.
+- **The stall rule.** Two rounds that move the average by less than 0.1, or an item back "partly" twice: change approach
+  (re-prompt instead of patching, restage or cut the beat, build the missing check) rather than grind.
+- **A busy machine.** One browser suite at a time per dev server; parallel games each on their own port
+  (`--base http://localhost:<port>`). A single timing miss under load is load: re-run that stop alone before reporting it.
+
+**Long proofs only when they matter (owner, Dec 22 2026: "only do those really long-running proofs when you absolutely need to").** Before a full proof, estimate its cost from the game's last recorded state count and time (docs/HISTORY.md, the proof log); `make.py check`'s proof status (`softlock-search.mjs --cache-status`) says whether the logic changed at all. A quick proof (minutes: Halfmoon, Tilly) may run whenever the logic changed. A long one (an hour or more: Blackmarsh, Follow the Water, the Marguerite) runs at the confirm round, before a release or a Workshop publish, detached (`nohup … &`), never beside another heavy proof (`free -g`, `pgrep -f softlock-search`). Between those, `route-check.mjs <id>` (seconds) is the guard after every change. A panel round never waits for a long proof.
 
 ## 1. Which game components
 
-The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
-`adventures` names, so nothing breaks). The set: every adventure in `adventures/manifest.json`, in its order (Follow
-the Water, the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly: the five that ship, owner, Dec 27 2026; The Harvest, As
-Big as It Looks, the Millpond and Wren are off the menu and get no rounds unless the owner asks),
-then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
-with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
-(`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/AdventureLoader.tsx`,
-`AdventureCard.tsx`, `BuildMatrix.tsx`, `DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`.
-The menu includes the Steam Workshop browse panel (`WorkshopBrowser.tsx`); the Polish Lead and the Builder check it against docs/STEAM.md → Untrusted builders (owner, Dec 27 2026: "never trust text from developers"): any builder text rendered as markup, a link or a style, or a new surface showing package words without a hostile fixture in `tools/playthrough/workshop-browse.cjs`, is a red finding. It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like an adventure's, reviewed in addition to
-the adventures, never instead of them. Its "last commit" is the last commit touching those paths. **The hourly loop keeps three tracks going** (owner, Dec 20 2026): Follow the Water, the Marguerite and Halfmoon Ledge, each pushed to a 9.5 average; when one gets there Blackmarsh takes its slot, then the next in menu order. The Harvest is reviewed as one whole game since its maze revamp (rounds 15-16, Dec 2026). An adventure whose
-`reviews/<id>/latest.json` is newer than its last commit under `adventures/<id>/` doesn't need a new run (nothing
-changed since); say so and reuse it, unless the owner asked for a fresh run.
+The dashboard calls each reviewed thing a **game component** (the data collections keep their old `adventures` names,
+so nothing breaks): every adventure in `adventures/manifest.json`, in its order, then `menu` ("Menu and splash screen",
+`kind: "component"`): the splash, the main menu's two doors and Exit with their UI sounds, the Play an adventure page
+(`AdventureCard`, `cover_video` on hover), the Build page (`BuildMatrix`, guides, `DocsViewer`) and the
+under-construction notice; code in `client/src/components/AdventureLoader.tsx`, `AdventureCard.tsx`, `BuildMatrix.tsx`,
+`DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`. The menu includes the Steam Workshop
+browse panel (`WorkshopBrowser.tsx`); the Polish Lead and the Builder check it against docs/STEAM.md → Untrusted
+builders (owner, Dec 27 2026: "never trust text from developers"): any builder text rendered as markup, a link or a
+style, or a new surface showing package words without a hostile fixture in `tools/playthrough/workshop-browse.cjs`, is a
+red finding. The menu has no rooms and no win; its reviews live in `reviews/menu/`, in addition to the adventures',
+never instead of them. The Harvest is paused and off the menu (CLAUDE.md): don't review it unless asked. An adventure
+whose `reviews/<id>/latest.json` is newer than its last commit under `adventures/<id>/` doesn't need a new run; say so
+and reuse it, unless a fresh run was asked for.
 
 ## 2. Gather what a player sees (per adventure)
 
@@ -58,6 +77,13 @@ The panel reviews what a player sees, never the agent's opinion. For each advent
 - **The audio facts** (`tools/playthrough/audio_facts.py`): every file, where it plays, length, loudness as heard.
 - **The voice report** (`python3 tools/advkit/voice.py --report <adventure.json>`) and the validator's `--showcase`
   checklist.
+- **The player's frame**: `node tools/playthrough/items-cover.cjs <id>` (every room at six window sizes with few and
+  many items) and `route-check.mjs <id>`; play the route with `play.cjs --mouse` so a covered hotspot fails its step.
+- **The previous round's JSON** for each reviewer (whole game, polish or first room), to check item by item.
+
+Put it all in one folder per round (`playthrough-out/<id>/round-N/`, git-ignored) and give every reviewer the same
+folder. **The first-room variant** needs only the card, the opening check, the first room's tour stops and its part of
+the script dump, and its reviewers play that room fresh at 1920x1080, 1366x768 and 844x390 (touch).
 
 **The menu component** has no playthrough. Its material is Playwright screenshots (deviceScaleFactor 1) at 1920x1080
 and a phone width (390x844): the splash at several moments of its reveal (0.3, 0.9, 1.5, 2.1, 2.8, 4 s), just after the
@@ -72,46 +98,43 @@ it, the AI Skeptic whether it looks like a stock AI template (generic copy, mism
 ## 3. Run the panel
 
 **Six reviewers** (owner, Dec 20 2026: twelve overlapped and cost twice the time; consolidated "without sacrificing
-quality"). Each is one sub-agent with fresh eyes and only the material above (method: the agent guide,
-`.claude/skills/adventure-builder/SKILL.md`, "The Review Panel"). A reviewer that folds in older personas runs every
-one of their checklists below as its lenses and says in its verdict which lens holds its score down; nothing those
-personas caught is dropped.
+quality"). Each is one sub-agent with fresh eyes and only the material above; the copy-ready prompts are in the agent
+guide's Dark Factory (a whole-game reviewer, the Polish Lead's pass, the first-room panel). A reviewer that folds in
+older personas runs every one of their checklists below as its lenses and says in its verdict which lens holds its
+score down; nothing those personas caught is dropped.
 
 | Reviewer | Folds in | Judges |
 | --- | --- | --- |
-| `critic` | Critic, AI Skeptic, Streamer | Is it actually good (story, characters, writing, humour, pacing, the ending; no grade inflation), and would a player who distrusts AI-made games, or a streamer's skeptical chat after "made by an AI agent", find reasons to dismiss it: art, writing and voice tells, padding, sloppiness, no point of view, every clip-able flaw, refund-equivalent moments, and what feels hand-made. Lenses: "The AI Skeptic persona", "The Streamer persona". |
-| `player` | Casual, Adventure Veteran | The first ten to fifteen minutes (knowing what to do next, hints, frustration, would they come back) and puzzle logic and fairness (clues before the need, deaths warned first, every obvious action answered). |
-| `designer` | Game Designer, World Builder | The player's journey as a designed experience (setup and payoff, the engagement curve, onboarding and difficulty, the core loop, agency and feedback, whether the end pays off the start) and the living world (agent guide, Ground Rule 25): each room's balance and purpose, life on every screen, creatures that answer, small characters with one purpose, threats on the clock. It drives the world's growth: its improvements include the costed batch of new rooms, creature interactions and life for static scenes. Lenses: "The Game Designer persona", "The World Builder persona". |
-| `director` | Film Director, Art and Sound | Screen storytelling (composition and staging of every shot, the setting before the action, transitions and rhythm, voice performance and timing, the emotional arc) and the look and sound: one consistent style, animation, sound in every room, loudness, placeholders, music (where a recorded score would land hardest; chiptune stand-ins are placeholders), and whether every sprite looks natural in its space (scale, perspective, contact, light, occlusion, legibility against the painting, proportions to the hero). Sprites and music still needed are owner asks with complete prompts (a music prompt: mood, instruments, tempo, length, loop or not, where it plays). Lens: "The Film Director persona". |
-| `polish` | Polish Lead | Every frame of every screen at 100% and 200%: feet on the painted floor, contact shadows, scale against depth, occlusion and draw order, light and palette match, keying fringes and stray pixels, grid crispness, poses lining up with the walk, every transition played, life on every screen, hotspots matching the painting, UI never covering what matters, typos. Kept on its own: it catches what the others don't. Lens: "The Polish Lead persona". |
-| `builder` | Builder, AI Agent | Does it showcase the engine, is the package clean, could a builder build something like it, what tools are missing, and how close an AI agent with one prompt and a few pictures and sounds would get to a 9 first try: gaps in the docs, mistakes the tools don't catch, engine, schema, advkit or validator changes that would make the next adventure easier. Lens: "The AI Agent persona". |
+| `critic` | Critic, AI Skeptic, Streamer | Is it actually good (story, characters, writing, humour, pacing, the ending; no grade inflation), and would a player who distrusts AI-made games, or a streamer's skeptical chat after "made by an AI agent", find reasons to dismiss it: art, writing and voice tells, padding, sloppiness, no point of view, every clip-able flaw, and what feels hand-made. Lenses: "The AI Skeptic persona", "The Streamer persona". |
+| `player` | Casual, Adventure Veteran | The first ten to fifteen minutes (knowing what to do next, hints, frustration, would they come back) and puzzle logic and fairness (clues before the need, deaths warned first, every obvious action answered). Drives the game off the route. |
+| `designer` | Game Designer, World Builder | The player's journey as a designed experience (setup and payoff, the engagement curve, onboarding and difficulty, the core loop, agency and feedback, whether the end pays off the start) and the living world (agent guide, Ground Rule 25): each room's job and life, creatures that answer, small characters with one purpose. Its improvements include the costed batch of new rooms and creature interactions. Lenses: "The Game Designer persona", "The World Builder persona". |
+| `director` | Film Director, Art and Sound | Screen storytelling (composition and staging of every shot, the setting before the action, transitions and rhythm, voice performance and timing, the emotional arc) and the look and sound: one style, animation, sound in every room, loudness, music, and whether every sprite looks natural in its space. Sprites and music still needed are owner asks with complete prompts. Lens: "The Film Director persona". |
+| `polish` | Polish Lead | Every frame of every screen at 100% and 200%, run on its own pass over the whole game (section below). Its score is the whole-game panel's sixth and the polish bar. Lens: "The Polish Lead persona". |
+| `builder` | Builder, AI Agent | Does it showcase the engine, is the package clean, could a builder build something like it, and how close an agent with the docs would get to a 9.4 game without help: gaps in the docs, mistakes the tools don't catch, engine, schema, advkit or validator changes that would make the next adventure easier. Lens: "The AI Agent persona". |
 
 **Keep it cheap without losing anything** (owner, Dec 20 2026):
-- **Gather the material once per round** (section 2) into one folder, and hand every reviewer the same folder. No
-  reviewer re-runs the playthrough, tour or dumps; a reviewer that needs one more look (a 200% crop, a filmed beat)
-  takes just that.
-- **Re-reviews only where needed.** After a fix round, re-review only the reviewers under the goal (9.5 for Follow the
-  Water and the Marguerite, 9 elsewhere) or whose area the fixes touched; the others carry their last score and
-  verdict forward, marked `"carried": true` with the round it came from. A full panel at least every third round.
-- **Cards, not essays.** Every improvement is a card (below); verdicts stay one line; no reviewer restates the material.
-- Rounds before Dec 20 2026 were scored by up to twelve personas; the first six-reviewer round is the new baseline
-  (`reviews/<id>/round-N.json` keeps `"panel": 6`).
+- **Gather the material once per round** (section 2) and hand every reviewer the same folder. A reviewer that needs one
+  more look (a 200% crop, a filmed beat) takes just that.
+- **Re-review only where needed.** After a fix round, re-review the reviewers under their bar or whose area the fixes
+  touched; carry the others' score and verdict, marked `"carried": true` with the round it came from. A full panel at
+  least every third round, and always for the confirm round on the final commit.
+- **Cards, not essays.** Every improvement is a card (below); verdicts stay one line.
 
 The detailed checklists the six run as lenses:
 
 ### The Polish Lead persona
 
-**Run on its own to 9.6 (owner, Dec 24 2026: "polish is ... the secret sauce for making this really work").** For each
-showcase the Polish Lead also runs alone: one independent review-only agent per game, all four games at once (each on
-its own dev-server port, `--base http://localhost:<port>`), writing a polish JSON (score, ready at 9.6, improvements
-with the screenshot, object or frame and fix); then a fixer per game on those findings; then a fresh polish reviewer.
-Repeat until 9.6. The owner's own finds from playing are the bar for what it must catch: the hero walking to a door
-spot and then shuffling to the thing he takes (walk_to must be the reach spot), a talking mouth drawn off the lips,
-dark background left between an arm and the body, a long dead pause after the last line before the win card, a raised
-arm that reads wrong, footsteps too loud or slappy for the floor. And the player's frame at odd window sizes (a
-playtester, Dec 27 2026: in a 1016x900 window the item column covered three ways out): run
-`node tools/playthrough/items-cover.cjs <id>` (every room at 1016x900, 1280x720, 1366x768, 1920x1080, 844x390 and
-900x1000) and play a stretch at one non-16:9 size, clicking the exits, things behind the hero and every question.
+**Run on its own to 9.5 (owner, Dec 24 2026: "polish is ... the secret sauce for making this really work"; the bar since
+Dec 27 2026 is 9.5).** For each game the Polish Lead runs alone: one independent review-only agent per game (games in
+parallel each on their own dev-server port, `--base http://localhost:<port>`), writing a polish JSON; then a fixer per
+game on those findings; then a fresh polish reviewer, until 9.5. The owner's own finds from playing are the bar for what
+it must catch: the hero walking to a door spot and then shuffling to the thing he takes (walk_to must be the reach
+spot), a talking mouth drawn off the lips, dark background left between an arm and the body, a long dead pause after
+the last line before the win card, a raised arm that reads wrong, footsteps too loud or slappy for the floor. And the
+player's frame at odd window sizes (a playtester, Dec 27 2026: in a 1016x900 window the item column covered three ways
+out): run `node tools/playthrough/items-cover.cjs <id>` and play a stretch at one non-16:9 size, clicking the exits,
+things behind the hero and every question. The finds that recur across games are the agent guide's First-Try
+Checklist → At a glance: check every class.
 
 The owner (Dec 17 2026): "make sure that they're seriously considering every little aspect of making sure the sprites
 are lined up perfectly on the background. We have lots of life on every screen... humans are going to be really
@@ -206,8 +229,8 @@ a reframed painting (an owner ask with its prompt), a cut tightened or a pause a
 
 ### The AI Agent persona
 
-The owner's North Star is that an agent handed one prompt and a few pictures and sounds builds an adventure that rates
-8 or more, first try. The `agent` persona measures how far we are from that. It is an AI coding agent reviewing the
+The owner's North Star is that an agent handed the guide and a one-line theme builds and iterates an adventure on its
+own to the bars above (a 9.4 panel, 9.5 polish, a 9 first room) before a person plays it (the agent guide's Dark Factory). The `agent` persona measures how far we are from that. It is an AI coding agent reviewing the
 adventure as **its own next job**: "if I had to make this from scratch, with only this repo's docs, what would I get
 wrong?"
 
@@ -235,8 +258,8 @@ It judges:
   right the first time.
 
 Each improvement names the exact file and section and the concrete change (the doc text to add, the check to write,
-the helper's signature). `score` answers: how close would an agent with a single prompt and the assets get to an
-8-rated version of this adventure on the first try (10: it would nail it; 5: it would need the owner's help throughout).
+the helper's signature). `score` answers: how close would an agent with the docs, a one-line theme and the caps get to a
+9.4-rated version of this adventure without help (10: it would nail it; 5: it would need the owner's help throughout).
 `ready` means the docs and tools as they are would get a fresh agent there. Its improvements are almost always agent
 work (docs, tools, engine), so they do not need the owner.
 
@@ -277,21 +300,28 @@ Ask each for **exactly this JSON** (and nothing else), so the dashboard can read
 ```json
 {
   "persona": "critic",
-  "score": 6.5,
-  "potential": 8.5,
+  "scope": "whole game",
+  "round": 3,
+  "commit": "abc1234",
+  "score": 9.2,
+  "potential": 9.6,
   "ready": false,
-  "verdict": "One line: would this persona recommend it to a human today, and why not.",
+  "verdict": "One line: would this reviewer put their name to it today, and why not.",
+  "to_9_5": "What stands between this and 9.5, in a sentence or two (empty when it is there).",
+  "previous_items": [ { "item": "Last round's title", "status": "fixed|partly|not fixed|regressed", "note": "…", "screenshot": "…" } ],
   "improvements": [
-    { "title": "Give Preacher an ending", "detail": "Where, what to change, the draft line.", "gain": 0.8, "effort": "S", "needs_owner": false,
+    { "title": "Give Preacher an ending", "detail": "The reviewer's full note.", "gain": 0.2, "effort": "S", "needs_owner": false,
       "summary": "One plain sentence: what is wrong, as a player sees it.",
-      "where": "The screen, object or file (e.g. Yard, sprites/dunleavy_smoke.png).",
+      "where": "The screen, object, frame or file (e.g. Yard, sprites/dunleavy_smoke.png).",
       "fix": "What to do, in a few sentences (line breaks and '- ' bullets are kept).",
+      "screenshot": "<a screenshot of how it looks now>",
       "prompt": "Owner asks only: the ONE complete, copy-ready picture or voice prompt, nothing to stitch together.",
       "prompt_label": "Prompt (Gemini)",
       "attach": [ { "label": "The yard painting", "path": "backgrounds/yard.webp", "role": "attach" },
                   { "label": "Now: the yard", "path": "<screenshot file>", "role": "now" } ],
       "result": "What to do with the result (e.g. Drop the sheet into this chat; the agent keys it and places it)." }
-  ]
+  ],
+  "gathered": { "play": "…", "tour": "…", "intro": "…", "validator": "…", "items_cover": "…" }
 }
 ```
 
@@ -310,6 +340,10 @@ then `detail` holds the complete runbook step.
 
 ## 4. Save the results
 
+The polish and first-room variants are saved beside the panel's rounds, in `reviews/<id>/polish/round-<N>.json` (the
+Polish Lead's JSON) and `reviews/<id>/first-room/round-<N>.json` (the six's JSONs in the shape below, with `"scope":
+"first room"`); the README's chart and the docs check read only the whole-game rounds.
+
 Write `reviews/<id>/round-<N>.json` and copy it to `reviews/<id>/latest.json` (every round is kept, so progress shows
 over time; `tools/make-readme-panel.py` draws the README's chart from the round files and `tools/check-docs.mjs`
 fails when the averages in README.md or adventures/README.md differ from `latest.json`):
@@ -323,7 +357,7 @@ fails when the averages in README.md or adventures/README.md differ from `latest
   "round": 1,
   "panel": 6,
   "status": "red",
-  "bar": "green = all six reviewers ready and every score 9 or more",
+  "bar": "green = all six ready, every score 9 or more, average 9.4 or more",
   "reviewers": "Who reviewed and who was carried from which round; what the material was (commit, tools run, their results).",
   "average": 8.52,
   "why": "Two or three sentences: what holds it back from green.",
@@ -333,7 +367,7 @@ fails when the averages in README.md or adventures/README.md differ from `latest
 }
 ```
 
-`status` follows the completion bar: green when all six are `ready` and every persona's `score` is 9 or more,
+`status` follows the whole-game bar: green when all six are `ready`, every `score` is 9 or more and the average is 9.4 or more (rounds before Dec 27 2026 were green at 9 for everyone),
 yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. `"panel": 6` (the
 number) marks a six-reviewer round; `average` is the mean of the six scores, carried ones included, to two decimals.
 Commit the reviews with a one-line summary of the scores, and in the same commit bring the docs that quote them up

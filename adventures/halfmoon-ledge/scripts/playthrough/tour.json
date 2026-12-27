@@ -18,8 +18,45 @@
     "expect": {
       "visible": [
         "chair"
+      ],
+      "hero_near": [
+        502,
+        672,
+        8
       ]
-    }
+    },
+    "note": "first-room panel round 2 (the Director): he steps out to x 502, his cap between the letter he woke over and the supper plate; the letter, the dish, the reading lamp and the scissors all in view"
+  },
+  {
+    "name": "hover-amos",
+    "effects": [],
+    "wait": 600,
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Amos"
+    },
+    "note": "first-room panel round 2 (every reviewer): the mouse on his coat names him, never the table or the letter behind him (heroClick.ts selfAnswers, the same test a click there makes)"
+  },
+  {
+    "name": "phone-window-look",
+    "viewport": "844x390",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "clicks": true,
+    "expect": {
+      "line": "She's still coming",
+      "clear_of": {
+        "hero": 0.1
+      }
+    },
+    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is)"
   },
   {
     "name": "coat-hook-drip",
@@ -180,12 +217,16 @@
         "item": "oil_key"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_tap"
+      "pose": "kneel_tap",
+      "frames": {
+        "kneel_tap": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "padlock-open",
@@ -335,6 +376,40 @@
     "clicks": true
   },
   {
+    "name": "kipper-rumble",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 16000,
+    "expect": {
+      "pose": "cat_rumble",
+      "line": "interested rumble"
+    },
+    "clicks": true,
+    "capture": "on_expect",
+    "note": "first-room panel round 2 (the Designer: the rumble was told over a still loaf): Commodore's ear goes back twice and one eye opens on \"interested rumble\" (a mark in the take, audio/voice/marks.json)"
+  },
+  {
     "name": "kipper-cold",
     "effects": [
       {
@@ -397,12 +472,16 @@
         "item": "warm_kipper"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_dish"
+      "pose": "kneel_dish",
+      "frames": {
+        "kneel_dish": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "cat-midair",
@@ -1184,12 +1263,16 @@
         "verb": "hand"
       }
     ],
-    "wait": 1500,
-    "capture": "on_expect",
+    "wait": 6000,
     "expect": {
-      "pose": "kneel_can"
+      "pose": "kneel_can",
+      "frames": {
+        "kneel_can": 2
+      }
     },
-    "clicks": true
+    "clicks": true,
+    "note": "shot on the hands-down frame (expect frames, waited for under capture on_expect; first-room panel round 2: the shot caught the stoop's first frame)",
+    "capture": "on_expect"
   },
   {
     "name": "can-filled",

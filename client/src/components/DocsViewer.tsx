@@ -65,17 +65,17 @@ export function slug(text: string): string {
 
 interface TocEntry { id: string; text: string; level: number }
 
-/** Give every h1-h3 an id (repeats get -1, -2 as on GitHub) and list the h2/h3 for "On this page". */
+/** Give every h1-h4 an id (repeats get -1, -2 as on GitHub, which anchors h4 too) and list the h2/h3 for "On this page". */
 export function anchorHeadings(html: string): { html: string; toc: TocEntry[] } {
   const seen = new Map<string, number>();
   const toc: TocEntry[] = [];
-  const out = html.replace(/<h([1-3])>([\s\S]*?)<\/h\1>/g, (_m, lv: string, inner: string) => {
+  const out = html.replace(/<h([1-4])>([\s\S]*?)<\/h\1>/g, (_m, lv: string, inner: string) => {
     const text = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
     const base = slug(text);
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
     const id = n ? `${base}-${n}` : base;
-    if (lv !== '1') toc.push({ id, text, level: Number(lv) });
+    if (lv === '2' || lv === '3') toc.push({ id, text, level: Number(lv) });
     return `<h${lv} id="${id}">${inner}</h${lv}>`;
   });
   return { html: out, toc };

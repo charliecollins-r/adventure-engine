@@ -135,6 +135,14 @@ GOALS = [
 ]
 STATUS_LINE = kit.status_line(TIMES, GOALS, prefix=DAY.counter_text(), first=[([F("escaped")], "Dawn · Free")])   # out in the marsh, not "Night"
 
+# The first morning's yard call (the yard_call event below): Dunleavy at the glass, then gone after five seconds
+DUNLEAVY_YARD_CALL = [HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
+                      M("\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",   # "but only if you go now" cut from the take by its pauses (the panel's round 12)
+                        speaker="Dunleavy"),
+                      DELAY(5, [HIDE("dunleavy_face")])]
+SLOT_BACK = "Shoes slides the cup and spork back through the slot."
+KEEP_EM = "\"Keep 'em, D-14. I order sporks by the thousand.\""
+
 # The opening: seconds of black with only the music (and the cell's bed) before the room fades up and Gus speaks
 WAKE_HOLD = 2.8
 
@@ -292,15 +300,18 @@ adventure = {
         # nor while Shoes's conversation is open (polish round 12: he left mid-talk, so his questions went unheard);
         # a talk left by a click in the room keeps shoes_talking set, so by 200 s the call comes anyway
         ANY(NF("shoes_talking"), {"type": "time_after", "seconds": 200})),
-        "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank"),
-                    # what the tray gives (its first Hand), so a player who looked around first loses nothing
-                    IF([NF("tray_kept")], [ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),
-                        M("Shoes slides the cup and spork back through the slot."),
-                        M("\"Keep 'em, D-14. I order sporks by the thousand.\"", speaker="Shoes")])]),
-                    HIDE("shoes_face"), SHOW("dunleavy_face"), SOUND("kroll_round"),
-                    M("\"Yard's open, D-14. You get an hour outside today. Knock on the door if you want it.\"",   # "but only if you go now" cut from the take by its pauses (the panel's round 12)
-                      speaker="Dunleavy"),
-                    DELAY(5, [HIDE("dunleavy_face")])]},
+        # the breakfast never taken: Shoes takes the tray back and slides the cup, spork and foil out to Gus, who walks
+        # over and takes them off the slot in his hand (the first-room confirmation panel: they landed in Items with no
+        # one seen taking them; the tray's own reach, TRAY_SPOT, the deed on its closed-hand frame); Dunleavy comes to
+        # the glass only once Shoes has said his piece
+        "effects": [IF([ST("tray", "full"), NF("tray_kept")], [
+                        M(SLOT_BACK, sfx="slot_clank"),
+                        REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),
+                              SS("tray", "eaten"), HIDE("tray"),
+                              then=[SEQ(BEAT_(FACE_US, M(KEEP_EM, speaker="Shoes")),
+                                        BEAT_(*DUNLEAVY_YARD_CALL, after_voice=True, wait=0.3), in_view=False)])],
+                       [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank")]),
+                        *DUNLEAVY_YARD_CALL])]},
                # The first evening on step-down Dunleavy takes him to the chow hall whether he knocks or not, so every
                # player who signs up meets Tank and Ruiz (the owner, Dec 15 2026). The second and third meals are a knock.
                {"id": "chow_call", "one_shot": True, "trigger": ALL(

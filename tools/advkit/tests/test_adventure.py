@@ -494,3 +494,18 @@ def test_move_obj_size_grows_a_run():
     d = MOVE_OBJ("launch", [(430, 410)], 2.0, facing="right", size=(0.25, 1))
     assert d["size"] == [0.25, 1.0]
     assert "size" not in MOVE_OBJ("cat", [(1, 2)], 1.0)
+
+
+def test_item_fallback_pool_and_thin_pools():
+    from advkit.adventure import item, pocket, thin_pools, POOL_LINES
+    one = pocket("lighter", "Lighter", "A Zippo.", "lighter", "Dry.", fallback="Sparks won't do anything there.")
+    assert one["fallback"] == ["Sparks won't do anything there."]
+    many = item("machete", "Machete", "A blade.", "Steel.", fallback=("Not that.", "Save the edge.", "No."))
+    assert many["fallback"] == ["Not that.", "Save the edge.", "No."]
+    assert "fallback" not in item("rope", "Rope", "Rope.", "Rope.")
+    adv = {"items": [one, many], "setting": {"fallbacks": {"use_item": ["Nope."], "empty": {"look": ["Dirt."]}}},
+           "views": [{"id": "crash", "fallbacks": {"talk": ["a", "b", "c"]}}]}
+    assert POOL_LINES == 3
+    assert thin_pools(adv) == ["items.lighter.fallback: 1 line", "setting.fallbacks.use_item: 1 line"]
+    assert thin_pools(adv, min_lines=4) == ["items.lighter.fallback: 1 line", "items.machete.fallback: 3 lines",
+                                            "setting.fallbacks.use_item: 1 line", "views.crash.fallbacks.talk: 3 lines"]

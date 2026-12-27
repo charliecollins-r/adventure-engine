@@ -109,7 +109,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `exit-verbs.mjs` | Exits that answer different verbs from most exits |
 | `fair-hunt.mjs` | A patrol without a hiding spot or way out in a room it sweeps, under 6 s of warning, no danger hint, no first-catch grace |
 | `reveals.mjs` | Names used before the hero can know them (opt-in `metadata.lint.reveals`) |
-| `pose-fit.mjs` | `play_pose` sprites off the hero's size or spot, and the legacy pose chain too (a `start_hiding` whose `object` is a sprite, or a `start_hiding` then the `show_object` of a sprite; its last pose held to the `start_hiding`'s `at`) (`metadata.lint.pose_fit` accepts one) |
+| `pose-fit.mjs` | `play_pose` sprites off the hero's size or spot, and the legacy pose chain too (a `start_hiding` whose `object` is a sprite, or a `start_hiding` then the `show_object` of a sprite; its last pose held to the `start_hiding`'s `at`; an `in_place` interaction that opens with a `traverse` `from_here` is held to that walk's end, not the walk_to) (`metadata.lint.pose_fit` accepts one) |
 | `speaker-portraits.mjs` | Speakers with no portrait in a game that shows portraits (`metadata.lint.no_portrait`) |
 | `face-size.mjs` | A face sprite under about 24 units whose character speaks without a portrait |
 | `characters.mjs` | A character described against what the game shows (opt-in `metadata.lint.characters`) |
@@ -156,6 +156,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `day-words.mjs` | Opt-in (`metadata.lint.day_words`): in a day-loop game, a line with "today", "tonight", "Day one" … reachable with no condition (a catch-all, an ungated line) |
 | `said-twice.mjs` | The same line twice on one way through an action (a beat, a pose's `then` or a branch repeating a line already said) |
 | `near-miss.mjs` | Opt-in (`metadata.lint.near_miss`): two items a recipe invites the player to try together (chain siblings, look-alikes) with no `combinations` entry; runs alone too |
+| `item-promise.mjs` | A thing whose own Look, Hand or Move asks for an item ("I'd have to cut my way through", "a job for the machete", "it needs a spark": a need phrase naming the item, or a verb of its family, cut for a blade, light for a flame, dig, pry; `metadata.lint.item_promise.verbs` adds more) while that item has no `use_item` on the thing, so only a catch-all answers (Follow the Water's lane strip, first-room panel round 3). Advisory (`item promise advisory`, `ADVISORY` in `accept.mjs`): printed, never failing `--strict`; `metadata.lint.item_promise.allow` leaves out an object or an `object+item` pair; runs alone too |
 | `item-examine-verb.mjs` | An item's `examine` on any verb but Look (a player examines an item only with Look, so the line, or a deed in it, can't be reached; `--strict` fails on it) |
 | `meter-threshold.mjs` | A `meter_below`/`meter_above` condition written with `value` or `amount`, or with no `threshold` (the engine compares with 0; `--strict` fails on it) |
 | `when-list.mjs` | A condition list written as one object (`"when": {...}` on any `when`/`*_when`, or a composite's `conditions`); an event's `trigger` and a tutorial step's `done_when` are single conditions and exempt |

@@ -132,6 +132,15 @@ CRATE_LOOK = ("Spare chimneys for the lamp, packed in straw. The Board sends a d
               "And a moth batting at them, brother to the one in the oil can, after a light that isn't lit.")
 TUBE_EMPTY = "Nothing down there now but the weight, and it can stay down there and think about what it did."
 NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."   # recorded catch-alls
+# An item clicked on Amos himself (first-room panel round 2, the Player and the Polish Lead: the wet matches clicked on
+# his coat went to the table behind him, "Wet matches won't do a thing there", with "Table" named over him): his own
+# lines, name-free so every item can say them (amos_382, amos_383). Each view opts in to the hero's own answers with
+# `fallbacks.self` (VIEW_SELF): a click on his figure answers as him (his look, hand and talk from setting.fallbacks.self,
+# these for an item), and the hover name over him says "Amos", never the thing behind (heroClick.ts `selfAnswers`). An
+# item the thing behind him takes itself (the matches on the stove) still goes to the thing.
+SELF_ITEM = ["Not on me. The lamp's the one that wants it, not the keeper.",
+             "Me? I'm sixty-three. Nothing in my pockets is going to fix that."]
+VIEW_SELF = lambda: {'self': {'use_item': list(SELF_ITEM)}}
 ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the right things."
 # Lines about things high in the keeper's room hold their talk box at the picture's foot (message position "bottom",
 # first-room confirmation panel, Dec 27 2026, the Polish Lead: on a phone, 844x390, a three-line box lifted off his
@@ -329,8 +338,11 @@ CAT_STEP_BACK = (530, 680)                       # where he stands back to from 
 # Polish round 1 (every kneel opened on a squat with his hands on his knees for a third of a second, which read as a
 # stumble): the stoop is one frame at 6 fps, the kneel held two, then the hands-down frame (the sheet's 2) fourth in the
 # sequence, where the deed lands (at_frame counts sequence frames at the sprite's rate)
-KNEEL_SEQ, KNEEL_FPS = [0, 1, 1, 2], 6
-DEED_FRAME = 3                                    # the hands-down frame of every kneel, as played
+# First-room panel round 2 (the Polish Lead: a still at the kneel's start, the padlock's line already up, showed the
+# stoop far from the tap): the stoop is one frame at 12 fps, half as long as before, the kneel held the same third of a
+# second, the hands down on the deed at the same moment as before, about 0.42 s in (sequence frame 5 at 12 fps)
+KNEEL_SEQ, KNEEL_FPS = [0, 1, 1, 1, 1, 2], 12
+DEED_FRAME = 5                                    # the hands-down frame of every kneel, as played
 def kneel(id, at, sheet, sequence=KNEEL_SEQ):
     return prop(id, 'Amos kneeling', *at, S(sheet, pass_through=True, frame_rate=KNEEL_FPS, sequence=list(sequence)),
                 visible=False)
@@ -372,7 +384,12 @@ WINDOW_SPOT = (360, 616)        # polish round 5 (the reviewer's film: from (352
                                 # middle of the sash's foot. Before: right of the window, facing it (round 24: the sash
                                 # warning and death played on him; from (300, 630) under it he faced the wall), his
                                 # head left of the reading lamp
-START = (470, 672)              # where play begins: on the open boards in front of the table, right of the reading
+START = (502, 672)              # where play begins: on the open boards in front of the table, his cap between the
+                                # letter and the supper plate (first-room panel round 2, Dec 27 2026, the Director: from
+                                # x 470 his head and shoulders hid the letter he had just woken over; measured on the
+                                # idle frames, his cap and collar, 20-24 units each side, clear the letter's right edge
+                                # at x 480 and cover only the inkwell and the plate's rim, the dish, the lamp and the
+                                # scissors well clear). Before: (470, 672), right of the reading
                                 # lamp (first-room confirmation panel, Dec 27 2026: from x 366 his coat hid Commodore's
                                 # dish, half of the kipper puzzle, but for its rim): his body clear of the dish, his cap
                                 # clear of the lamp's glass and base and of the wick scissors (round 13: at x 404 his cap
@@ -787,6 +804,10 @@ CAT_REACT = {
     'cat_snub': [2, 2, 2, 5, 5, 5, 5, 4, 4, 0, 0],
     # any other item held out to him: one eye opens on it, holds, and shuts (a glare)
     'cat_glare': [0, 2, 2, 2, 2, 2, 0],
+    # ...from the wick box comes a long, interested rumble (the kipper warming, 9.1 s; first-room panel round 2, the
+    # Designer: told while he stayed a still loaf): played from "interested" (a mark in the take), an ear back twice,
+    # then one eye open on the smell, shut again before Amos takes the kipper back up
+    'cat_rumble': [1, 0, 1, 2, 2, 2, 0],
 }
 def CAT_SEEN(react, hero=None, hero_seconds=None):
     """Commodore's `react` played in his place; `hero` a pose object Amos holds meanwhile (kneeling at the box or the
@@ -1045,8 +1066,10 @@ def WARM_KIPPER():
     # polish round 3 (the reviewer: his hand hovered over it the whole 9.5 s line, so it read as held): laid down in
     # DEED_HOLD, he turns to us for the line while it spits (steam and spatter, the stove's particles), and takes it
     # back up once the line is said; one locked moment, so a click skips the line and he takes it up then
+    rumble = [BEAT(CAT_SEEN('cat_rumble'), at_voice=MARK('amos_077', 'interested rumble'))] if WARMING in VOICES else []
     return [SEQ(BEAT(REACH('left', [SHOW('kipper_on_stove'), SF('kipper_warming'), *SFX('hiss')],
                            seconds=DEED_HOLD, sets=('reach_low_kipper', 'reach_low')), SAY(WARMING)),
+                *rumble,
                 BEAT(REACH('left', [HIDE('kipper_on_stove'), SF('kipper_warming', 'false'),
                                     {'type': 'transform_item', 'item': 'kipper', 'into': 'warm_kipper'},
                                     SF('kipper_warm')], seconds=0.9, sets=('reach_low', 'reach_low_kipper'),
@@ -2368,7 +2391,7 @@ adventure = {
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'room'],
-        'character': {'x': START[0], 'y': START[1], 'facing': START_FACING, 'sprite_set': 'idle'},
+        'character': {'x': START[0], 'y': START[1], 'facing': START_FACING, 'sprite_set': 'idle'}, 'fallbacks': VIEW_SELF(),
         'walk_area': walk_down,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
@@ -2474,7 +2497,7 @@ adventure = {
     }, {
         'id': 'watch_room', 'name': 'The Watch Room', 'background_key': 'watch_room', 'background_file': MIDWAY,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'watch_room'],
-        'character': {'x': WATCH_ARRIVE[0], 'y': WATCH_ARRIVE[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': WATCH_ARRIVE[0], 'y': WATCH_ARRIVE[1], 'facing': 'down', 'sprite_set': 'idle'}, 'fallbacks': VIEW_SELF(),
         **({'ambient_audio': 'audio/ambient_watch.mp3'} if have('audio/ambient_watch.mp3') else {}),
         'walk_area': walk_mid,
         'ambient_lighting': {'flicker': False, 'lights': MID_LIGHTS},
@@ -2496,7 +2519,7 @@ adventure = {
         'id': 'lamp_room', 'name': 'The Lamp Room', 'background_key': 'lamp_room', 'background_file': UPSTAIRS,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'lamp_room'],
         **({'ambient_audio': 'audio/ambient_lamp.mp3'} if have('audio/ambient_lamp.mp3') else {}),
-        'character': {'x': HATCH_FRONT[0], 'y': HATCH_FRONT[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': HATCH_FRONT[0], 'y': HATCH_FRONT[1], 'facing': 'down', 'sprite_set': 'idle'}, 'fallbacks': VIEW_SELF(),
         'walk_area': walk_up,
         'ambient_lighting': {'flicker': False, 'lights': DARK + UP_LIGHTS},
         'sprite_filter': UP_FILTER,
@@ -2522,7 +2545,7 @@ adventure = {
     }, {
         'id': 'gallery', 'name': 'The Gallery', 'background_key': 'gallery', 'background_file': OUTSIDE,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'gallery'],
-        'character': {'x': GALLERY_IN[0], 'y': GALLERY_IN[1], 'facing': 'right', 'sprite_set': 'in_gale'},
+        'character': {'x': GALLERY_IN[0], 'y': GALLERY_IN[1], 'facing': 'right', 'sprite_set': 'in_gale'}, 'fallbacks': VIEW_SELF(),
         **({'ambient_audio': 'audio/ambient_gallery.mp3'} if have('audio/ambient_gallery.mp3') else {}),
         'music': MUSIC['gale'],                # outside in the storm (setting.music_variants: the lit lamp wins)
         'walk_area': walk_out,

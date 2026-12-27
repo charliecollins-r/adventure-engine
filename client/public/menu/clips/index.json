@@ -1490,22 +1490,22 @@
       "doc": "atomic-conditions",
       "sub": "A thing or person is there to see.",
       "what": "A thing or person is there to see.",
-      "adventure": "wreck-of-the-marguerite",
-      "showcase": "The Wreck of the Marguerite",
-      "room": "The Ballroom",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Crash",
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "object_visible grouper_roost",
-        "verb": "look",
-        "obj": "Chandelier",
-        "yes": "The great chandelier, crusted with coral and still sparkling. Something big has made a nest of it.",
-        "no": "Bartholomew's hoard is gone from the chandelier: he'll be keeping what's left closer to his chin."
+        "cond": "object_visible machete_tin",
+        "verb": "hand",
+        "obj": "Survival tin",
+        "yes": "I pick up the machete, scabbard and all, and buckle it on. Now I can work.",
+        "no": "Nothing left in it but the smell of chocolate."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"grouper_roost\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The great chandelier, crusted with coral and still sparkling. S…\",\n      \"voice\": \"audio/voice/ida_7a4e479a.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"machete_tin\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[454, 617]],\n      \"from_here\": true,\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"play_pose\", \"steps\": […], \"facing\": \"left\" },\n        { \"type\": \"set_flag\", \"flag\": \"machete_taken\", \"value\": \"true\" },\n        { \"type\": \"add_score\", \"id\": \"machete\", \"points\": 1 },\n        … 1 more\n      ]\n    }\n  ]\n}",
         "note": false,
-        "from": "The Wreck of the Marguerite · The Ballroom"
+        "from": "Follow the Water · The Crash"
       }
     },
     {
@@ -1886,7 +1886,7 @@
         "no": null
       },
       "snippet": {
-        "text": "{\n  \"id\": \"yard_call\",\n  \"one_shot\": true,\n  \"trigger\": {\n    \"type\": \"all_of\",\n    \"conditions\": [… 1 before, { \"type\": \"time_before\", \"seconds\": 900 }, … 7 more]\n  },\n  \"effects\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"object_state\", \"object\": \"tray\", \"state\": \"full\" }],\n      \"then\": [\n        { \"type\": \"set_state\", \"object\": \"tray\", \"state\": \"eaten\" },\n        { \"type\": \"hide_object\", \"object\": \"tray\" },\n        { \"type\": \"play_sound\", \"sound\": \"slot_clank\" },\n        … 1 more\n      ]\n  …",
+        "text": "{\n  \"id\": \"yard_call\",\n  \"one_shot\": true,\n  \"trigger\": {\n    \"type\": \"all_of\",\n    \"conditions\": [… 1 before, { \"type\": \"time_before\", \"seconds\": 900 }, … 7 more]\n  },\n  \"effects\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [\n        { \"type\": \"object_state\", \"object\": \"tray\", \"state\": \"full\" },\n        { \"type\": \"flag_not\", \"flag\": \"tray_kept\", \"value\": \"true\" }\n      ],\n      \"then\": [\n        {\n          \"type\": \"message\",\n  …",
         "note": false,
         "from": "Blackmarsh Supermax"
       }
@@ -2123,7 +2123,7 @@
         "line": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 1 before, { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }],\n      \"lock_input\": true,\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 2 before, { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }],\n      \"lock_input\": true,\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       }
@@ -2290,14 +2290,14 @@
       "demo": "fx",
       "data": {
         "type": "play_animation",
-        "verb": "hand",
-        "obj": "Fallen tops",
-        "item": null,
-        "args": "object: \"lane_brush\", frames: [4], fps: 10",
-        "line": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed."
+        "verb": "use_item",
+        "obj": "The lane the Cub cut",
+        "item": "Machete",
+        "args": "object: \"lane_brush\", frames: [4], fps: 14",
+        "line": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"play_animation\",\n      \"object\": \"lane_brush\",\n      \"frames\": [1, 0, 2, … 1 more],\n      \"fps\": 10\n    },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"machete\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lane_cut\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[548, 636]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [{ \"type\": \"play_pose\", \"steps\": […] }, … 1 more]\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Crash"
       }
@@ -3215,7 +3215,7 @@
       "room": "The Keeper's Room",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 3\n    }\n  ]\n}",
+        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 5\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
