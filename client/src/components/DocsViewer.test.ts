@@ -13,4 +13,9 @@ describe('guide reader anchors', () => {
     expect(html).toContain('<h2 id="steps-1">Steps</h2>');
     expect(toc.map((t) => [t.id, t.level])).toEqual([['steps', 2], ['a-x', 3], ['steps-1', 2]]);
   });
+  it('anchors h4 for links (as GitHub does) but leaves it out of "On this page"', () => {
+    const { html, toc } = anchorHeadings('<h3>Checklist</h3><h4>At a glance: the classes</h4>');
+    expect(html).toContain('<h4 id="at-a-glance-the-classes">At a glance: the classes</h4>');
+    expect(toc.map((t) => t.id)).toEqual(['checklist']);
+  });
 });

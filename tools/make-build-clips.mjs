@@ -113,7 +113,7 @@ const GROUPS = {
   danger: 'Danger and time', look: 'Light, sound and pictures', help: 'Help and play',
 };
 
-const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', WR = 'wren-and-the-frozen-flame', HM = 'halfmoon-ledge';
+const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', HM = 'halfmoon-ledge', FW = 'follow-the-water', MG = 'wreck-of-the-marguerite';
 const FTW = 'follow-the-water';
 // Halfmoon's kipper becomes `warm_kipper` once warmed on the stove (the owner's ask, Dec 20 2026): its dish tiles read
 // whichever id the game has, so the gallery follows the game either side of that change
@@ -144,8 +144,8 @@ const FEATURES = [
     film: { adventure: TL, view: 'attic', at: { x: 800, y: 700, facing: 'left' }, click: ['toy_chest', 'hand'], lead: 0.3, seconds: 6, poster: 3.4 } },
   { key: 'exits', family: 'world', keys: ['set_view', 'walk_in', 'view_is', 'not_in_view'], title: 'Through a door to the next room',
     what: 'An exit is a Move that runs set_view; he walks to the door, the room changes, and walk_in walks him in from the edge.',
-    doc: 'views', snip: [WR, 'workshop', null, (s) => inter(s, 'nav_warmhouse', 'move')],
-    film: { adventure: WR, view: 'workshop', at: { x: 620, y: 650, facing: 'right' }, click: ['nav_warmhouse', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
+    doc: 'views', snip: [FW, 'creek', null, (s) => inter(s, 'creek_to_falls', 'move')],
+    film: { adventure: FW, view: 'creek', pixel: true, at: { x: 420, y: 600, facing: 'left' }, click: ['creek_to_falls', 'move'], lead: 0.3, seconds: 6, poster: 2.2 } },
   // round 16 (Follow the Water, the Builder: "no gallery tile to find the feature by"): filmed at the ruin, the coatis
   // walk in as she arrives (enter) and a Hand on one sends the pair off up the stair together (leave.with)
   { key: 'comings', family: 'world', keys: ['enter', 'leave', 'with'], title: 'Coming and going',
@@ -239,9 +239,9 @@ const FEATURES = [
     what: 'setting.prologue makes the opening playable: the spacewalk starts on a slow enter_camera pull-back while the stars drift.',
     doc: 'a-playable-prologue', snip: [HV, 'intro_spacewalk', null, (s) => ({ prologue: s.setting.prologue, enter_camera: view(s, 'intro_spacewalk').enter_camera })],
     film: { view: 'intro_spacewalk', full: true, settle: 0.5, lead: 0, seconds: 6, poster: 5, speed: 2 } },
-  { key: 'fallbacks', family: 'story', keys: ['fallbacks', 'fallback', 'random_message'], demo: 'fallbacks', data: (s) => { const f = s.setting.fallbacks; const name = (id) => obj(s, id).name.toLowerCase(); const pick = [['hand', 'milk_crock'], ['talk', 'hearth'], ['use_item', 'beehive', item(s, 'oven_mitts').name], ['look', 'plaques']]; return { lines: pick.map(([v, o, it]) => ({ verb: v, line: f[v][0].replaceAll('{object}', name(o)).replaceAll('{item}', (it || '').toLowerCase()) })) }; }, title: 'Every click gets an answer',
+  { key: 'fallbacks', family: 'story', keys: ['fallbacks', 'fallback', 'random_message'], demo: 'fallbacks', data: (s) => { const f = s.setting.fallbacks; const name = (id) => obj(s, id).name.toLowerCase(); const pick = [['hand', 'stove'], ['talk', 'book'], ['use_item', 'dish', item(s, 'wick_scissors').name], ['look', 'lamp']]; return { lines: pick.map(([v, o, it]) => ({ verb: v, line: (f[v][0].text ?? f[v][0]).replaceAll('{object}', name(o)).replaceAll('{item}', (it || '').toLowerCase()) })) }; }, title: 'Every click gets an answer',
     what: 'fallbacks are the catch-all lines in the hero\'s own voice, for anything a builder didn\'t answer: an object, an item, a room or the whole game.',
-    doc: 'setting--views', snip: [WR, null, 'fallbacks', (s) => s.setting.fallbacks] },
+    doc: 'setting--views', snip: [HM, null, 'fallbacks', (s) => s.setting.fallbacks] },
   { key: 'journal', family: 'story', keys: ['journal'], title: 'A journal of what mattered',
     what: 'A message with journal: true is kept: press J and the game\'s important lines are there to read again.',
     doc: 'journal', snip: [HV, null, null, (s) => effect(s.objects, 'message', (o) => o.journal)],
@@ -271,9 +271,9 @@ const FEATURES = [
   { key: 'combinations', family: 'puzzles', keys: ['combinations', 'consumes'], demo: 'combine', data: (s) => ({ line: s.combinations[0].message }), icons: [HV, ['restraint_strap', 'carcass_hook', 'grappling_line']], title: 'Two things make a third',
     what: 'A combination joins two items into a new one, with its own line and voice; consumes takes the two away.',
     doc: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]] },
-  { key: 'items', family: 'puzzles', keys: ['add_item', 'remove_item', 'has_item', 'not_has_item', 'item_count', 'transform_item', 'use_item'], demo: 'items', data: (s) => ({ line: effect(inter(s, 'beehive', 'use_item', 0, 'smoke_jar'), 'message')?.text, target: obj(s, 'beehive').name }), icons: [WR, ['smoke_jar', 'mortar', 'fire_pepper', 'honeycomb']], title: 'Pick it up, use it on something',
+  { key: 'items', family: 'puzzles', keys: ['add_item', 'remove_item', 'has_item', 'not_has_item', 'item_count', 'transform_item', 'use_item'], demo: 'items', data: (s) => ({ line: firstLine(inter(s, 'stove', 'use_item', 0, 'wet_matches')), target: obj(s, 'stove').name }), icons: [HM, ['wet_matches', 'dry_matches', 'oil_can_full', 'kipper']], title: 'Pick it up, use it on something',
     what: 'add_item puts a thing in the inventory; selecting it and clicking the world runs use_item with that item\'s id, and has_item gates what follows.',
-    doc: 'items', snip: [WR, 'warmhouse', null, (s) => inter(s, 'beehive', 'use_item', 0, 'smoke_jar')] },
+    doc: 'items', snip: [HM, 'room', null, (s) => inter(s, 'stove', 'use_item', 0, 'wet_matches')] },
   { key: 'show_closeup', family: 'puzzles', keys: ['show_closeup', 'examine'], title: 'A clue in close-up',
     what: 'show_closeup frames a detail picture over the room: examine Grandpa\'s drawing and the balloons hold the lock\'s colours.',
     doc: 'effect-types', snip: [TL, null, null, (s) => item(s, 'grandpas_drawing').examine[0]],
@@ -329,9 +329,9 @@ const FEATURES = [
     doc: 'object-sprites', snip: [HV, null, 'glow', (s) => s.objects.find((o) => o.sprite?.glow).sprite.glow],
     film: { view: 'act1_lab_terminal_closeup', setup: [{ type: 'set_flag', flag: 'terminal_unlocked', value: 'true' }], crop: [340, 200, 320], lead: 0.2, seconds: 4, poster: 1.5 } },
   { key: 'idle', family: 'look', keys: ['sprite', 'sequence', 'frame_sounds', 'loop'], title: 'A room that is alive',
-    what: 'Object sprites loop their own frames: steam off the hot spring, a bee at the hive, all placed in the room\'s JSON.',
-    doc: 'object-sprites', snip: [WR, 'warmhouse', 'sprite', (s) => obj(s, 'spring_steam').sprite],
-    film: { adventure: WR, view: 'warmhouse', crop: [80, 150, 640], lead: 0.2, seconds: 5, poster: 2.5 } },
+    what: 'Object sprites loop their own frames: an agouti nosing the fallen fruit, a butterfly on the flowers, each placed in the room\'s JSON.',
+    doc: 'object-sprites', snip: [FW, 'chicle', 'sprite', (s) => obj(s, 'chicle_agouti').sprite],
+    film: { adventure: FW, view: 'chicle', pixel: true, crop: [240, 170, 560], lead: 0.2, seconds: 7.5, poster: 4 } },
   { key: 'cctv', family: 'look', keys: ['cctv', 'screen_feed', 'patrol_near'], title: 'Live camera feeds',
     what: 'view.cctv shows other rooms live, one camera at a time (object.screen_feed puts one inside a painted monitor): flick through the feeds and learn the ship.',
     doc: 'security-feeds-viewcctv', snip: [HV, 'act1_security_cctv', 'cctv', (s) => view(s, 'act1_security_cctv').cctv],
@@ -366,11 +366,11 @@ const FEATURES = [
     film: { adventure: BM, view: 'cell', pixel: true, full: true, hud: true, settle: 9, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, pressText: 'Enter a code' }], lead: 0, seconds: 1.2, poster: 1 } },
   { key: 'saves', family: 'help', keys: ['saves'], title: 'Save and restore',
     what: 'setting.saves (on by default): five slots and an autosave on every room change, Restore on a death card, Continue on the adventure\'s card.',
-    doc: 'saved-games-settingsaves', snip: [WR, null, null, null, '"setting": {\n  "saves": true\n}\n\nOn by default: every adventure saves,\nwith nothing to write. false turns it off.'],
-    film: { adventure: WR, view: 'den', full: true, hud: true, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, press: '[data-save-open]' }], lead: 0, seconds: 1.2, poster: 1 } },
+    doc: 'saved-games-settingsaves', snip: [HM, null, null, null, '"setting": {\n  "saves": true\n}\n\nOn by default: every adventure saves,\nwith nothing to write. false turns it off.'],
+    film: { adventure: HM, view: 'room', pixel: true, full: true, hud: true, still: true, steps: [{ at: 0.1, press: '[data-hud-menu]' }, { at: 0.4, press: '[data-save-open]' }], lead: 0, seconds: 1.2, poster: 1 } },
   { key: 'coop', family: 'help', keys: ['coop'], demo: 'coop', poster: 'exits', title: 'Play together',
     what: 'Up to four players share one game: the host\'s engine decides, every screen follows, and each player\'s cursor shows its verb and what a click would do.',
-    doc: null, snip: [WR, null, null, null, 'Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.'] },
+    doc: null, snip: [HM, null, null, null, 'Nothing to write: every adventure can be\nplayed together. Invite friends from the\nPlay page; the host picks the adventure\nand Begin starts it on every screen.'] },
 ];
 
 // ---- the toolbox's tiles: every working effect, every working condition, every puzzle pattern ---------------------
@@ -398,12 +398,13 @@ const M_PATTERNS = (() => {
 })();
 
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'adventures/manifest.json'), 'utf8'));
-const FW = 'follow-the-water', MG = 'wreck-of-the-marguerite', AB = 'as-big-as-it-looks', MP = 'moon-in-the-millpond';
 // where a use is looked for first: the small games read best in a tile
 // The Harvest is paused and off the menu (owner, Dec 20 2026) but its folder and its tiles stay: it is still the only
 // use of a dozen effects and conditions, so the search reads it until those tiles are re-sourced or given examples
+// As Big as It Looks, the Millpond and Wren are off the menu too (owner, Dec 27 2026: five shipped adventures; those
+// three are Workshop candidates): no tile is read or filmed from them, and --check fails one that is
 const PAUSED = [HV];
-const SEARCH = [TL, HM, WR, MP, AB, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x) || PAUSED.includes(x));
+const SEARCH = [TL, HM, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x) || PAUSED.includes(x));
 const NOT_PLAY = new Set(['dev_skip', 'passwords', 'metadata', 'lint']);   // tester shortcuts aren't a use
 
 /** depth-first, file order, skipping tester shortcuts: the first value `pred` accepts, with its parent array/object */
@@ -505,8 +506,8 @@ function useSnippet(u, kind) {
 const EX = 'Example';
 const EFFECT_TILES = {
   message: { from: 'message' }, random_message: {}, set_flag: { at: [HM, 'book', 'use_item', 'wick_scissors'], look: 'p_6' }, set_state: { from: 'states' },
-  add_item: { from: 'items' }, remove_item: { at: [HM, 'lamp', 'use_item', 'oil_can_full'], look: 'p_22' }, transform_item: { at: [MP, 'heron', 'use_item', 'minnow_bucket'], look: 'p_26' }, equip_item: { from: 'wearable' },
-  show_object: { at: [MG, 'boiler_hatch', 'use_item', 'spanner'], look: 'p_5' }, hide_object: { at: [AB, 'apple', 'hand'], look: 'p_24' }, move_object: { from: 'move_object' }, set_animation: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, play_animation: {},
+  add_item: { from: 'items' }, remove_item: { at: [HM, 'lamp', 'use_item', 'oil_can_full'], look: 'p_22' }, transform_item: { at: [HM, 'stove', 'use_item', 'kipper'] }, equip_item: { from: 'wearable' },
+  show_object: { at: [MG, 'boiler_hatch', 'use_item', 'spanner'], look: 'p_5' }, hide_object: { at: [HM, 'twine', 'hand'] }, move_object: { from: 'move_object' }, set_animation: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, play_animation: {},
   set_view: { from: 'exits' }, show_closeup: { from: 'show_closeup' }, show_dialogue: { from: 'show_dialogue' },
   open_widget: { from: 'open_widget' }, game_over: { from: 'game_over' }, add_score: { from: 'score' },
   advance_phase: {}, conditional_effect: { from: 'branches' }, delay_then: { at: [HM, 'stove', 'use_item', 'wet_matches'], look: 'p_1' }, sequence: { from: 'sequence' },
@@ -523,8 +524,10 @@ const EFFECT_TILES = {
   visual_cue: { from: 'cues' },
 };
 const CONDITION_TILES = {
-  flag_is: { at: [AB, 'apple', 'hand'], look: 'p_24' }, flag_not: { at: [HM, 'book', 'use_item', 'wick_scissors'], look: 'p_6' }, object_state: { at: [TL, 'toy_chest', 'use_item', 'little_key'], look: 'p_7' }, has_item: { at: [FW, 'crack', 'move'], look: 'p_12' }, not_has_item: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, item_count: {}, view_is: {}, not_in_view: {},
-  phase_is: {}, widget_solved: {}, object_visible: {}, object_hidden: {},
+  flag_is: { at: [HM, 'clockwork', 'look'], look: 'p_3' }, flag_not: { at: [HM, 'book', 'use_item', 'wick_scissors'], look: 'p_6' }, object_state: { at: [TL, 'toy_chest', 'use_item', 'little_key'], look: 'p_7' }, has_item: { at: [FW, 'crack', 'move'], look: 'p_12' }, not_has_item: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, item_count: {}, view_is: {}, not_in_view: {},
+  phase_is: {},
+  widget_solved: { example: { verb: 'hand', when: [{ type: 'widget_solved', widget: 'cellar_lock' }], then: [{ type: 'message', text: 'The cellar door swings open on oiled hinges.' }] },
+    data: { cond: 'widget_solved cellar_lock', yes: 'The cellar door swings open on oiled hinges.', no: 'The dials sit tight.' } }, object_visible: {}, object_hidden: {},
   noise_above: { example: { id: 'noise_listening', trigger: { type: 'noise_above', threshold: 49 }, one_shot: false, effects: [{ type: 'message', text: 'Footsteps stop overhead. Someone is listening.' }] },
     data: { cond: 'noise_above 49', yes: 'Footsteps stop overhead. Someone is listening.', no: 'Quiet enough: nothing stirs.' } },
   noise_below: { example: { verb: 'move', when: [{ type: 'noise_below', threshold: 20 }], then: [{ type: 'message', text: 'Quiet now. I slip past the door.' }] },
@@ -547,10 +550,10 @@ const PATTERN_TILES = {
     film: { adventure: HM, view: 'room', pixel: true, full: true, width: 640, crop: [0, 90, 800], setup: [{ type: 'add_item', item: 'wet_matches' }], click: ['stove', 'use_item', 'wet_matches'], lead: 0.3, seconds: 7.5, speed: 2.6, poster: 7.2 } },
   2: { at: [TL, 'floor_crack', 'use_item', 'magnet_on_string'], shape: P([['magnet + yo-yo', 'fish the key', 'open the chest', 'the drawing']], 'the round door'), what: 'Each answer opens the next question: the magnet on its string fishes the key out of the crack, the key opens the chest, the chest holds the drawing.',
     film: { adventure: TL, view: 'attic', crop: [200, 230, 480], setup: [{ type: 'add_item', item: 'magnet_on_string' }], click: ['floor_crack', 'use_item', 'magnet_on_string'], lead: 0.3, seconds: 8, poster: 5 } },
-  3: { at: [MP, 'moon', 'use_item', 'honey_ladle'], shape: P([['the heron\'s toll'], ['a dreamer to sing'], ['cure the hiccups']], 'the Rising Song'), what: 'Three needs open at once, met in any order: the heron\'s toll, a dreamer to sing, and a cure for the Moon\'s hiccups (here, a ladle of warm honey).',
-    film: { adventure: MP, view: 'pond', pixel: true, full: true, width: 640, at: { x: 374, y: 673, facing: 'left' }, setup: [{ type: 'add_item', item: 'honey_ladle' }], click: ['moon', 'use_item', 'honey_ladle'], lead: 0.3, seconds: 7, poster: 4.5 } },
-  4: { at: [WR, 'hoard', 'look', null, 1], shape: P([['the milk is warm'], ['look at the hoard again']], 'she swallowed it'), what: 'Look again once you know more: after the warm milk, the same Look at the hoard finds the frosty dent (a Look gated on a flag).',
-    film: { adventure: WR, view: 'den', pixel: true, full: true, width: 640, crop: [200, 196, 600], setup: [{ type: 'set_flag', flag: 'stone_missing', value: 'true' }], click: ['hoard', 'look'], lead: 0.3, seconds: 6, poster: 4.5 } },
+  3: { at: [HM, 'clockwork', 'use_item', 'winding_crank'], shape: P([['oil, a wick, a match: the flame'], ['the crank: wind the clockwork']], 'the beam turns'), what: 'Two needs met in either order: the lamp lit and the lens\'s clockwork wound. Wound first, the clock waits for a flame; lit first, the light stands fixed until he winds it.',
+    film: { adventure: HM, view: 'lamp_room', pixel: true, full: true, width: 640, at: { x: 580, y: 678, facing: 'left' }, setup: [{ type: 'add_item', item: 'winding_crank' }], click: ['clockwork', 'use_item', 'winding_crank'], lead: 0.3, seconds: 7, poster: 3 } },
+  4: { at: [HM, 'weight_tube', 'look', null, 1], shape: P([['open the tube\'s little door'], ['look at the tube again']], 'the crank, out of reach'), what: 'Look again once you know more: with the weight tube\'s little door open, the same Look finds the lost crank down on the weight (a Look gated on a flag).',
+    film: { adventure: HM, view: 'watch_room', pixel: true, full: true, width: 640, settle: 10, setup: [{ type: 'set_flag', flag: 'tube_open', value: 'true' }], click: ['weight_tube', 'look'], lead: 0.3, seconds: 7, poster: 5 } },
   5: { at: [MG, 'boiler_hatch', 'use_item', 'spanner', 1], shape: P([['the store key', 'a spanner', 'seized: grease first']], 'the boiler room'), what: 'The way through opens onto one more problem: the store key gives a spanner, the spanner slips, and the bolts want grease first.',
     film: { adventure: MG, view: 'engine', pixel: true, setup: [{ type: 'add_item', item: 'spanner' }, { type: 'add_item', item: 'lard' }], click: ['boiler_hatch', 'use_item', 'spanner'],
       steps: [{ at: 3.4, click: ['boiler_hatch', 'use_item', 'lard'] }, { at: 6.6, click: ['boiler_hatch', 'use_item', 'spanner'] }], lead: 0.3, seconds: 10, poster: 8.6 } },
@@ -561,10 +564,7 @@ const PATTERN_TILES = {
   8: { look: 'open_widget', snip: [TL, null, 'puzzle_widgets', (s) => ({ id: s.puzzle_widgets[0].id, widget_type: s.puzzle_widgets[0].widget_type, solution: s.puzzle_widgets[0].solution ?? s.puzzle_widgets[0].config?.solution })], shape: P([['the drawing\'s balloons']], 'the colour lock'), what: 'Nothing in the hand opens it, only knowing the answer: the lock takes the colours at any time.' },
   9: { at: [FW, 'passage', 'use_item', 'torch'], shape: P([['the torch at the opening']], 'the draft shows a way out'), what: 'A light that shows what the dark hid: held at the cave\'s black opening, the torch flame leans in on a draft, so there is another way out.',
     film: { adventure: FW, view: 'cave', pixel: true, full: true, width: 640, setup: [{ type: 'add_item', item: 'torch' }], click: ['passage', 'use_item', 'torch'], lead: 0.3, seconds: 6, poster: 4 } },
-  10: { snip: [WR, null, 'puzzle_widgets', (s) => { const w = s.puzzle_widgets.find((x) => x.id === 'herb_lock'); return { id: w.id, widget_type: w.widget_type, prompt: w.config.prompt, solution: w.config.solution }; }], shape: P([['the plaques: who hatched when'], ['the note: eldest first']], 'the egg lock'), what: 'Two clues from two places make the answer: the den\'s plaques say who hatched when, the cabinet\'s note says eldest first.',
-    film: { adventure: WR, view: 'workshop', pixel: true, full: true, width: 640, at: { x: 380, y: 600, facing: 'left' }, setup: [{ type: 'set_flag', flag: 'plaques_read', value: 'true' }], click: ['herb_cabinet', 'hand'],
-      // the eggs in hatching order (the keys: red, green, gold, blue)
-      steps: [1, 3, 2, 0].map((k, i) => ({ at: 2.4 + i * 0.6, press: `[data-key-index="${k}"]` })), lead: 0.3, seconds: 7.5, poster: 4.5 } },
+  10: { example: { id: 'cellar_lock', widget_type: 'keypad', config: { prompt: 'Four brass dials.', code_length: 4, solution: '1847' } }, shape: P([['the portrait: the year'], ['the diary: read it backwards']], 'the cellar lock'), what: 'Two clues from two places make the answer: one gives the digits, the other the order, and neither alone opens the lock.' },
   11: { example: [{ verb: 'use_item', item: 'nail', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 5 }] }, { verb: 'hand', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 40 }] }], shape: P([['pick it: quiet, slow'], ['smash it: loud, quick']], 'the case open', true), what: 'A loud way and a quiet way to the same thing: two interactions on one object, with different add_noise.' },
   12: { at: [FW, 'crack', 'move', null, 0], shape: P([['three steps into the crack'], ['the flame shrinks: dead air']], 'now you know'), what: 'Take a risk to learn more: three steps into the crack with the torch, the flame shrinks and her head goes light. A dead end, learnt with a fright (go further and it kills).',
     film: { adventure: FW, view: 'cave', pixel: true, full: true, width: 640, at: { x: 470, y: 620, facing: 'right' }, setup: [{ type: 'add_item', item: 'torch' }], click: ['crack', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
@@ -575,24 +575,21 @@ const PATTERN_TILES = {
   16: { at: [BM, 'vent_grille', 'use_item', 'wrapped_blade', 2], shape: P([['Preacher flushes', 'saw under the racket']], 'the bolts cut'), what: 'Move while something louder covers you: Preacher flushes, the pipes bang, and under the racket Gus saws the grille.',
     film: { adventure: BM, view: 'cell_night', pixel: true, full: true, width: 640, settle: 6, at: { x: 470, y: 690, facing: 'up' }, setup: [{ type: 'stop_hiding' }, { type: 'add_item', item: 'wrapped_blade' }, { type: 'set_flag', flag: 'cover', value: 'true' }], click: ['vent_grille', 'use_item', 'wrapped_blade'], lead: 0.3, seconds: 7, poster: 4.5 } },
   17: { example: { verb: 'use_item', item: 'bucket_of_water', when: [{ type: 'object_state', object: 'door', state: 'closed' }], then: [{ type: 'remove_item', item: 'bucket_of_water' }, { type: 'set_flag', flag: 'door_trap_set' }] }, shape: P([['set the bucket', 'wait']], 'the trap springs'), what: 'Prepare the room for what is coming: a flag the danger\'s arrival checks.' },
-  18: { at: [WR, 'smoker', 'hand'], shape: P([['the bee smoker: burned out']], 'no fire to light it'), what: 'A shiny thing that leads nowhere: Oda\'s bee smoker sits right by the hive, burned out, and there is no fire in the barn to light it.',
-    film: { adventure: WR, view: 'warmhouse', pixel: true, full: true, width: 640, click: ['smoker', 'hand'], lead: 0.3, seconds: 5.5, poster: 4 } },
-  19: { snip: [WR, null, null, (s) => s.combinations[0]], shape: P([['a mortar'], ['a fire-pepper']], 'a peppered mortar'), what: 'Two odd things make a useful third: a combination joins the mortar and the fire-pepper, with its own line.',
-    film: { adventure: WR, view: 'workshop', pixel: true, full: true, hud: true, setup: [{ type: 'add_item', item: 'mortar' }, { type: 'add_item', item: 'fire_pepper' }], crop: [520, 0, 440], width: 640,
-      // as the player does it: pick the mortar up in the item strip, then click the pepper (marked + to combine)
-      steps: [{ at: 0.3, press: '[data-items-tab]' }, { at: 1.2, press: '[data-item-id="mortar"]' }, { at: 2.8, press: '[data-item-id="fire_pepper"]' }], lead: 0, seconds: 5.5, poster: 2.4 } },
+  18: { example: { verb: 'hand', then: [{ type: 'message', text: 'A lantern with no wick and no oil. Pretty, and no use to anyone.' }] }, shape: P([['a lantern: no wick, no oil']], 'nothing to light'), what: 'A shiny thing that leads nowhere: it answers every verb with its own line and opens nothing. Keep them rare, and let the words say so.' },
+  19: { snip: [HM, null, null, (s) => s.combinations.find((c) => c.result === 'hook_line')], shape: P([['an iron hook'], ['tarred twine']], 'a hook and line'), what: 'Two odd things make a useful third: a combination ties the iron hook to the twine, with its own line.',
+    film: { adventure: HM, view: 'watch_room', pixel: true, full: true, hud: true, setup: [{ type: 'remove_item', item: 'wet_matches' }, { type: 'add_item', item: 'iron_hook' }, { type: 'add_item', item: 'twine' }], crop: [520, 0, 440], width: 640,
+      // as the player does it: pick the hook up in the item strip, then click the twine (marked + to combine)
+      steps: [{ at: 0.3, press: '[data-items-tab]' }, { at: 1.2, press: '[data-item-id="iron_hook"]' }, { at: 2.8, press: '[data-item-id="twine"]' }], lead: 0, seconds: 5.5, poster: 2.4 } },
   20: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], shape: P([['the scalpel'], ['a shard of pod glass']], 'the drawer open', true), what: 'More than one way through: the jammed drawer opens with the scalpel or with a shard of pod glass, each its own use_item.',
     film: { adventure: HV, view: 'act1_security_hub', full: true, width: 640, at: { x: 640, y: 690, facing: 'right' }, setup: [{ type: 'add_item', item: 'surgical_probe' }], click: ['key_card_drawer', 'use_item', 'surgical_probe'], lead: 0.3, seconds: 6, poster: 4 } },
-  21: { at: [WR, 'cinder', 'use_item', 'empty_jar'], shape: P([['no fire for the smoker', 'catch her sneeze']], 'a jar of smoke'), what: 'Break the rule the game taught you: smoke needs fire, and there is none, but a sneezing dragon makes smoke without it. Catch it in a jar.',
-    film: { adventure: WR, view: 'den', pixel: true, crop: [60, 150, 520], setup: [{ type: 'add_item', item: 'empty_jar' }], click: ['cinder', 'use_item', 'empty_jar'], lead: 0.3, seconds: 7, poster: 3.6 } },
+  21: { example: { verb: 'use_item', item: 'reading_glass', when: [{ type: 'flag_is', flag: 'sun_out' }], then: [{ type: 'set_state', object: 'fuse', state: 'lit' }, { type: 'message', text: 'No matches, no flame. But the sun is out, and the glass makes one.' }] }, shape: P([['no matches left', 'the sun through a lens']], 'the fuse lit'), what: 'Break the rule the game taught you: fire needs matches and there are none left, but the sun through a reading glass makes a flame.' },
   22: { at: [HM, 'lamp', 'use_item', 'oil_can_full'], shape: P([['trim', 'a new wick', 'oil', 'a match']], 'the lamp burns'), what: 'A machine with no manual: the great lamp wants trimming, a wick, oil and a match, in its own order, and a wrong step is answered with what it still lacks.',
     film: { adventure: HM, view: 'lamp_room', pixel: true, quiet: true, at: { x: 640, y: 690, facing: 'left' }, setup: [{ type: 'set_flag', flag: 'wick_trimmed', value: 'true' }, { type: 'set_flag', flag: 'wick_fitted', value: 'true' }, { type: 'add_item', item: 'oil_can_full' }], click: ['lamp', 'use_item', 'oil_can_full'], lead: 0.3, seconds: 6, poster: 3.5 } },
   23: { example: { verb: 'hand', when: [{ type: 'flag_is', flag: 'fuse_computer' }], then: [{ type: 'set_state', object: 'computer', state: 'powered' }, { type: 'set_flag', flag: 'fuse_lamp', value: 'false' }] }, shape: P([['power the computer'], ['or the lamp']], 'one at a time', true), what: 'Not enough power for everything: powering one thing takes it from another.' },
-  24: { at: [AB, 'apple', 'hand', null, 0], shape: P([['stand where it looks small']], 'pinch the apple'), what: 'See it from the right spot: from the front of the lane the far apple looks cherry-sized, so she pinches it (where she stands, a floor zone, says how big things look).',
-    film: { adventure: AB, view: 'lane', pixel: true, setup: [{ type: 'set_flag', flag: 'dot_size', value: 'big' }], click: ['apple', 'hand'], lead: 0.3, seconds: 6, poster: 4 } },
+  24: { example: { verb: 'hand', when: [{ type: 'flag_is', flag: 'at_window', value: 'true' }], then: [{ type: 'add_item', item: 'far_bell' }, { type: 'message', text: 'From the window the bell tower is no bigger than my thumb. I pinch the bell.' }] }, shape: P([['stand where it looks small']], 'pinch the far thing'), what: 'See it from the right spot: a floor zone (walk_area.zones) sets a flag where the hero stands, and from there the far thing looks small enough to pinch.' },
   25: { example: [{ text: 'Free her.', then: [{ type: 'set_flag', flag: 'freed_ally' }, { type: 'remove_item', item: 'pliers' }] }, { text: 'Leave her.', then: [{ type: 'set_flag', flag: 'left_ally' }] }], shape: P([['free her: lose the pliers'], ['leave her: keep them']], 'two endings', true), what: 'A choice that costs either way: each answer sets its own flag, and the ending reads it.' },
-  26: { at: [MP, 'heron', 'use_item', 'minnow_bucket'], shape: P([['a minnow for his toll', 'his receipt: a feather']], 'the dreamer\'s sneeze'), what: 'Someone who helps if you help them: Sir Gideon takes his toll in minnows and writes his receipt with a feather, the very thing the next step needs.',
-    film: { adventure: MP, view: 'pond', pixel: true, full: true, width: 640, at: { x: 396, y: 650, facing: 'right' }, setup: [{ type: 'add_item', item: 'minnow_bucket' }], click: ['heron', 'use_item', 'minnow_bucket'], lead: 0.3, seconds: 7, poster: 4.5 } },
+  26: { at: [BM, 'chow_shoes', 'use_item', 'fixed_radio'], shape: P([['fix his radio', 'twenty stamps']], 'money for the next deal'), what: 'Someone who helps if you help them: Shoes gets his radio back working and pays twenty stamps, the very thing the next deal needs.',
+    film: { adventure: BM, view: 'chow_hall', pixel: true, full: true, width: 640, settle: 9, setup: [{ type: 'add_item', item: 'fixed_radio' }], click: ['chow_shoes', 'use_item', 'fixed_radio'], lead: 0.3, seconds: 8, poster: 5 } },
   27: { example: { verb: 'use_item', item: 'acid', then: [{ type: 'remove_item', item: 'acid' }, { type: 'set_state', object: 'lock', state: 'dissolved' }, { type: 'message', text: 'The lock is gone. So is the acid.' }] }, shape: P([['look first', 'commit']], 'no way back'), what: 'A door that closes behind you: a state with no way back, warned by a Look first.' },
   28: { at: [BM, 'vent_grille', 'hand', null, 4], shape: P([['a dummy in the bunk', 'into the wall']], 'the count goes by'), what: 'Hide by blending in: a dummy under the blanket breathes for him, so the 2 a.m. count sees a sleeping man while Gus crawls into the wall.',
     film: { adventure: BM, view: 'cell_night', pixel: true, settle: 6, at: { x: 520, y: 690, facing: 'left' }, setup: [{ type: 'stop_hiding' }, { type: 'set_state', object: 'vent_grille', state: 'open' }, { type: 'show_object', object: 'grille_hole' }, { type: 'set_state', object: 'bunk', state: 'dummy' }, { type: 'show_object', object: 'dummy_in_bunk' }], click: ['vent_grille', 'hand'], lead: 0.3, seconds: 6, poster: 2.6 } },
@@ -832,6 +829,8 @@ function check() {
   let index = [];
   try { index = buildIndex(); } catch (e) { bad.push(String(e.message)); }
   if (index.length) bad.push(...coverage(index));
+  // every tile comes from a game on the Play page (or The Harvest, paused but still the only use of a dozen types)
+  for (const t of index) if (t.adventure && !MANIFEST.includes(t.adventure) && !PAUSED.includes(t.adventure)) bad.push(`${t.key}: from ${t.adventure}, which is not on the Play page (adventures/manifest.json)`);
   const anchors = docAnchors();
   for (const t of index) if (t.doc && !anchors.has(t.doc)) bad.push(`${t.key}: no heading #${t.doc} in docs/ADVENTURE_SCHEMA.md`);
   for (const f of MOMENTS) {

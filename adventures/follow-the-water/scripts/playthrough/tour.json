@@ -132,7 +132,7 @@
   },
   {
     "name": "crash-lane-chop",
-    "note": "Dec 27 2026 (the owner: the lane's chop looked weird): her two swings at the fallen tops filmed on the running clock, from her walk up to the floor's edge: the wind-up over her shoulder, the blade coming through with its smear, the strike leant into the leaves with the tops shaking and leaf scraps thrown up, the second stroke, the tops fading, the blade lifted out level",
+    "note": "Dec 27 2026 (the owner: the lane's chop looked weird): her two swings at the fallen tops filmed on the running clock, from her walk up to the floor's edge: the wind-up over her shoulder, the blade coming through with its smear, the strike leant into the leaves with the tops shaking and leaf scraps thrown up, the second stroke, the tops fading, the blade lifted out level. First-room panel round 3 (\"a few strokes\" shown as one swing under a 9.4 s line): three strokes timed to her words, the tops going on the third, on \"comes apart\" (STROKE_PLAN), filmed to 6 s",
     "effects": [
       {
         "type": "add_item",
@@ -150,7 +150,7 @@
     "clicks": true,
     "film": {
       "every": 0.2,
-      "max": 5
+      "max": 6
     },
     "wait": 1500,
     "expect": {
@@ -160,6 +160,80 @@
       "hidden": [
         "lane_brush"
       ]
+    }
+  },
+  {
+    "name": "crash-tin-takes-machete",
+    "note": "first-room panel round 3 (the Player: a Hand on the tin's lid, under the blade, said \"Nothing left in it\" with the machete lying across it): while the machete lies there the tin's Hand takes it, walked to the machete's spot",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tin",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ],
+      "line": "buckle it on"
+    }
+  },
+  {
+    "name": "crash-lane-strip-chop",
+    "note": "first-room panel round 3 (every reviewer: the strip at the frame's foot said \"I'd have to cut my way through\" and the machete on it said \"Save the edge for something in my way\"): the machete on the strip walks her to the tops' spot and cuts them as on the tops",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crash_lane_tops",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.25,
+      "max": 7
+    },
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "lane_debris"
+      ],
+      "hidden": [
+        "lane_brush"
+      ]
+    }
+  },
+  {
+    "name": "crash-lighter-tin",
+    "note": "first-room panel round 3: the lighter on the tin has its own line (the thief's setup), not the lighter's catch-all",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tin",
+        "verb": "use_item",
+        "item": "lighter"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "The thief left nothing"
     }
   },
   {

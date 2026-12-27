@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { portraitSide, roomBeside, sideOf, HERO_HALF, ROOM_MIN } from './components/DialogueOverlay';
+import { edgePad, portraitSide, roomBeside, sideOf, HERO_HALF, ROOM_MIN } from './components/DialogueOverlay';
 
 describe('a conversation keeps off the hero', () => {
   it('moves the box away from him', () => {
@@ -22,7 +22,13 @@ describe('a conversation keeps off the hero', () => {
     expect(roomBeside({ x: 0.6, y: 0.8 }, 4 / 3, 1280)).toBe(640);
     expect(roomBeside({ x: 0.6, y: 0.8 }, 4 / 3, 900)).toBe(Math.round(ROOM_MIN * 1280));   // never too narrow to read
     expect(roomBeside({ x: 0.5, y: 0.8 }, 4 / 3, 1280)).toBeNull();      // centred: no limit
-    // pillarboxed (a 4:3 window): the picture's offset counts
-    expect(roomBeside({ x: 0.8, y: 0.8 }, 1, 1200)).toBe(Math.round(120 + 0.8 * 960 - HERO_HALF * 960 - 36));
+    // pillarboxed (a 4:3 window): the picture's offset counts, and the box keeps inside the picture
+    expect(roomBeside({ x: 0.8, y: 0.8 }, 1, 1200)).toBe(Math.round(120 + 0.8 * 960 - HERO_HALF * 960 - (120 + 0.015 * 960)));
+  });
+  it('keeps the box and its portrait out of a black side bar (Shoes on an 844x390 phone)', () => {
+    expect(edgePad(4 / 3, 1280)).toBeCloseTo(0.03 * 1280);              // full width: 3vw, as before
+    const scale = 390 / 540, picW = 960 * scale, off = (844 - picW) / 2;
+    expect(edgePad(scale, 844)).toBeGreaterThan(off);                  // past the bar, inside the picture
+    expect(edgePad(scale, 844)).toBeCloseTo(off + 0.015 * picW);
   });
 });

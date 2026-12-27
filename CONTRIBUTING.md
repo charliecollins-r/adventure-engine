@@ -153,7 +153,7 @@ reviews/                the review panel's scores, as data
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
 - [x] An agent guide a fresh agent can build a winnable first version from, ready for people to play and polish
 - [x] Packages that play from a single `.zip`
-- [x] Saved games, passwords, secrets, and eight adventures on one Play page
+- [x] Saved games, passwords, secrets, and five adventures on one Play page
 - [x] Online co-op for up to four over Steam (on Valve's test app): one driver or everyone drives, chat, joining a game already under way
 - [x] The desktop app: Steam Workshop subscribe and publish behind the validator and the soft-lock proof (tested against stand-ins), the Supporter Pack's cursor set
 - [ ] Every adventure to 9 out of 10 with every reviewer

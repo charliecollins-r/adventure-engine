@@ -28,11 +28,12 @@ export interface Metadata {
   cover_focus?: number;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
-  /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
+  /** A line on how this adventure was made. Not shown on the card since Dec 20 2026 (no maker line or "how it was made"
+   *  there; the Build page says how the shipped ones were made): kept for the record, and a new adventure leaves it out. */
   made_note?: string;
-  /** Who made it, kept for the record (every card shows the same maker line). */
+  /** Who made it, kept for the record only (not shown on the card since Dec 20 2026; credit people in `credits`). */
   made_by?: string;
-  /** Honest numbers shown as a tidy grid in its Community card's "How it was made" block, e.g. [{"n": "118 s", "label": "to build"}]. */
+  /** Honest numbers about how it was made, kept for the record (not shown on the card since Dec 20 2026), e.g. [{"n": "118 s", "label": "to build"}]. */
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
@@ -44,8 +45,8 @@ export interface Metadata {
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
-  /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
-   *  the agent brief with this idea filled in. */
+  /** The prompt the adventure's foundation started from. Not on the card since Dec 20 2026; the Build page quotes one shipped
+   *  adventure's as a real starting prompt. A new adventure keeps its builder's ask in design.md instead. */
   made_prompt?: string;
   /** How hard it is, 1 (anyone can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
@@ -262,8 +263,9 @@ export interface Setting {
   journal?: boolean;
   /** A one-time tip the first time the player gets an item ("Click an item to use it…"). Default on; false hides it;
    *  a string is the adventure's own wording (in its hero's voice); `{text, voice}` also says it out loud (a clip in
-   *  the hero's voice). It never shows over a puzzle widget. */
-  item_tip?: boolean | string | { text: string; voice?: string };
+   *  the hero's voice). On a touch screen `touch_text` (and its `touch_voice`) is shown instead, a tip that says "tap";
+   *  without one, an unvoiced tip has its "click" words read as "tap". It never shows over a puzzle widget. */
+  item_tip?: boolean | string | { text: string; voice?: string; touch_text?: string; touch_voice?: string };
   /** Saved games: ☰ → Save game / Restore game (a few slots and an autosave on every room change, in the player's
    *  browser) and Continue on the adventure's card. Default true; false turns them off (a short game, a demo). */
   saves?: boolean;

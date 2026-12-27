@@ -6,9 +6,10 @@
 Each panel is drawn from the game itself (tools/advkit/cover.py room_as_played: the room as the player first sees it,
 with every sprite that shows and the hero on his spot) and the three are cut with advkit.cover.collage, the same
 slant and dark-gold dividers as the card covers, in the Play page's order: Follow the Water's crash (Nell under the
-Cub's wing), the Marguerite's bow (Ida swimming), As Big as It Looks' mouse village in the middle (the brightest, so
-the eye lands there), Blackmarsh's chow hall and Halfmoon Ledge's gallery in the gale. All five are pixel art, so the
-rooms are cut nearest-neighbour. Re-run it when one of those rooms changes.
+Cub's wing), the Marguerite's bow (Ida swimming), Tilly's attic in the middle (the warmest, so the eye lands there),
+Blackmarsh's chow hall and Halfmoon Ledge's gallery in the gale: one from each of the five adventures that ship (owner,
+Dec 27 2026; As Big as It Looks' village stood in the middle before it left the menu). Re-run it when one of those
+rooms changes.
 """
 import os
 import sys
@@ -24,7 +25,7 @@ PANELS = [
     ('follow-the-water', 'crash', 700, True, None),
     ('wreck-of-the-marguerite', 'bow', 1220, {'at': (699, 347), 'sprite_set': 'swim', 'facing': 'right', 'frame': 0,
                                               'shadow': False}, {'flags': {'afloat': 'true'}}),
-    ('as-big-as-it-looks', 'village', 760, {'at': (390, 640), 'facing': 'right'}, None),
+    ('tilly-and-the-attic-door', 'attic', 960, True, None),
     ('blackmarsh', 'chow_hall', 1040, True, None),
     ('halfmoon-ledge', 'gallery', 760, True, None),
 ]

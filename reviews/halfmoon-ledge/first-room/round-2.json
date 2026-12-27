@@ -1,0 +1,156 @@
+{
+  "adventure": "halfmoon-ledge",
+  "scope": "first room",
+  "round": 2,
+  "date": "2026-12-27",
+  "_note": "The six reviewers on the first room (the agent guide, Dark Factory: the first-room bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "commit": "1052479",
+  "average": 9.15,
+  "status": "red",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.2,
+      "ready": true,
+      "verdict": "A dry, specific, fully voiced keeper in a handsome room; nothing reads as template copy, and the opening lands in 25.6 s with a real hand-off from the asleep shot to play.",
+      "improvements": [
+        {
+          "title": "Hover says 'Table' over Amos himself",
+          "summary": "At his start spot the cursor over his coat reads 'Table' (chest/belly) or 'Letter' (head), yet a click answers as Amos. A streamer hovering the hero sees furniture named on him.",
+          "where": "room, start spot (470,672); shot hand/hover_amos.png",
+          "fix": "Name the hero on hover when the point is on his figure (the same onCharacter test clickPlan uses for fallbacks.self), or suppress the hover name there.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.3,
+      "ready": true,
+      "verdict": "Clear first foothold (wet matches + hot stove, hinted twice in a nudge-then-answer pair), every verb on every thing answers in character, the window warning is fair and staged.",
+      "improvements": [
+        {
+          "title": "An item on Amos answers as the table",
+          "summary": "Wet matches clicked on his chest at the start spot say 'Wet matches won't do a thing there...' with 'Table' shown: the item went to the table behind him, not to him.",
+          "where": "room start spot, 1366x768; shot hand/items_on_amos.png",
+          "fix": "Add a use_item entry to setting.fallbacks.self (or have the player treat any item on the hero as self), e.g. a pool of his own 'on myself' lines.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.2,
+      "ready": true,
+      "verdict": "The room teaches the whole tower: the notice points up, the shelf points up, the cat/kipper/stove chain is seen (cold-kipper sniff staged), deaths warned once.",
+      "improvements": [
+        {
+          "title": "The cat's 'interested rumble' at the warming kipper is told, not shown",
+          "summary": "Laying the kipper on the stove says a rumble comes from the wick box, but Commodore stays a still loaf with eyes shut.",
+          "where": "room, kipper on stove; shot tour1280/kipper-spitting.png",
+          "fix": "Play cat_ear (or an eye-open frame) on that line's beat via sequence/at_voice.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.1,
+      "ready": true,
+      "verdict": "Strong composition and warm lamp pool; poses reach the tap, dish and cat; the intro's dissolves read; small blocking slips remain.",
+      "improvements": [
+        {
+          "title": "Start spot hides the letter and centre of the table",
+          "summary": "Standing at (470,672) his head and torso cover the letter he just woke over (visible in the asleep shot, gone behind him once he stands).",
+          "where": "room start; tour1280/room-start.png vs wake-at-table.png",
+          "fix": "Nudge the step-out spot a little left or right (e.g. x≈540, clear of the letter and the dish) so the table's props stay readable.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Phone: low caption covers him at the window",
+          "summary": "On 844x390 the window Look's low box covers Amos from the chest down while he stands at the window.",
+          "where": "844x390, window Look; hand/touch_window.png",
+          "fix": "subtitle_avoid with the hero box, or top placement when the hero is in the lower half and the clue (window) is in the upper.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "'Light out' shot's lantern panes still warm",
+          "summary": "In the dark-tower scene the lantern glass reads faint amber, slightly contradicting 'The lamp did not wait up for him.'",
+          "where": "intro scene 3; intro/intro_film_08.png",
+          "fix": "Grade the lantern panes in intro_sea.webp cold (build_intro.py) to match the sea.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.9,
+      "ready": false,
+      "verdict": "Frames are clean at 200% and the tour runs with 0 page and 0 step errors, but the very first hover on the hero names the wrong thing, a visible miss in every session.",
+      "improvements": [
+        {
+          "title": "Hero hover/click target mismatch",
+          "summary": "Hover name 'Table'/'Letter' over Amos; item clicks on him go to the table.",
+          "where": "room start spot; hand/hover_amos.png, hand/items_on_amos.png",
+          "fix": "See critic/player fixes; add a tour/menu-style check that hovering the hero's box shows no furniture name.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Kneel poses start from a crouch far from the target",
+          "summary": "The first ~0.3 s of kneel_tap/kneel_dish is a squat with hands on knees 100+ units from the tap/dish before the reach frames; a still taken then (tour pose-kneel-tap at 1.5 s) shows the key line over a man nowhere near the padlock.",
+          "where": "tour1280/pose-kneel-tap.png, pose-kneel-dish.png; film/pose-kneel-tap-film_sheet.png",
+          "fix": "Shorten the crouch-in step or start the line on the reach frame (at_frame).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.2,
+      "ready": true,
+      "verdict": "A good engine showcase: intro_scenes with a music hand-off, play_pose reactions, transform_item, told-deed staging, warned deaths with particles, voiced fallback pools; all from one generator.",
+      "improvements": [
+        {
+          "title": "fallbacks.self lacks use_item; hover ignores the self rule",
+          "summary": "The engine answers verbs on the hero over a hotspot but not items, and the hover label doesn't know about it, so an agent following the docs gets this mismatch first try.",
+          "where": "client/src/components/AdventurePlayer.tsx clickPlanRef (verb !== 'move' only for look/hand/talk entries); ADVENTURE_SCHEMA fallbacks.self",
+          "fix": "Support fallbacks.self.use_item (with {item}) and make hoverName defer to the hero when onCharacter; document it.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "panel_hm_fr2_shots/tour1280/room-start.png",
+    "panel_hm_fr2_shots/tour1280/wake-at-table.png",
+    "panel_hm_fr2_shots/tour1280/kipper-spitting.png",
+    "panel_hm_fr2_shots/tour1280/pose-kneel-tap.png",
+    "panel_hm_fr2_shots/film/pose-kneel-tap-film_sheet.png",
+    "panel_hm_fr2_shots/film/pose-kneel-dish-film_sheet.png",
+    "panel_hm_fr2_shots/hand/hover_amos.png",
+    "panel_hm_fr2_shots/hand/items_on_amos.png",
+    "panel_hm_fr2_shots/hand/touch_window.png",
+    "panel_hm_fr2_shots/hand/touch_844_start.png",
+    "panel_hm_fr2_shots/intro/intro_line_03.png",
+    "panel_hm_fr2_shots/intro/intro_film_08.png",
+    "panel_hm_fr2_shots/intro/intro_game.png"
+  ]
+}
