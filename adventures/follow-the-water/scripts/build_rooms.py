@@ -143,6 +143,42 @@ def fill_bottom(low, room):
     return E.patch_fill(low, t, src, half=2, row_window=30)
 
 
+# first-room round 3 (the Director and Polish Lead: "the burnt pines on the far ridge are pure-black, one-game-pixel
+# strokes with no shading, unlike every other tree in the shot; at 200% it reads as a scratch"): the valley's snags are
+# re-toned in whole game pixels from the shot's own light. Every near-black pixel in the ridge's box becomes a hazed
+# charcoal (the ridge is miles off: no pure black there), and a trunk (a vertical run of three or more) gains a second,
+# sunlit column of warm ash on its right, the sun's side in this shot, below its two-pixel tip, so each pine reads as a
+# charred trunk with a lit flank, as the canopy's trees are shaded. The landmark stays where it is (Don Tito: "Over the
+# ridge, where the old pines burned"). (x0, y0, x1, y1) of the box in game pixels, then the two tones.
+SNAGS = {'valley': ((70, 64, 210, 100), (46, 45, 50), (118, 113, 108))}
+
+
+def char_snags(low, room):
+    if room not in SNAGS:
+        return low
+    (x0, y0, x1, y1), core, lit = SNAGS[room]
+    out = low.copy()
+    dark = low[..., :3].astype(int).sum(axis=2) < 120
+    box = np.zeros_like(dark)
+    box[y0:y1, x0:x1] = True
+    snag = dark & box
+    out[snag] = core
+    for x in range(x0, x1):
+        y = y0
+        while y < y1:
+            if not snag[y, x]:
+                y += 1
+                continue
+            top = y
+            while y < y1 and snag[y, x]:
+                y += 1
+            if y - top >= 3 and x + 1 < low.shape[1]:
+                for yy in range(top + 2, y):                    # the tip stays one pixel wide
+                    if not snag[yy, x + 1]:
+                        out[yy, x + 1] = lit
+    return out
+
+
 GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
          'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
@@ -154,7 +190,7 @@ if __name__ == '__main__':
         raw = raw_picture(room)
         grid = P.grid_of(raw)
         low = P.fit(P.sample(raw, *grid), GAME)
-        low = fill_bottom(grade(low, room), room)
+        low = char_snags(fill_bottom(grade(low, room), room), room)
         P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
         print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')

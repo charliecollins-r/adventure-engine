@@ -4220,6 +4220,14 @@ ITEM_LINES = {
     ('crash_hummingbird', 'lighter'): "Leave the hummingbird out of it. One of us should have a good day.",
     # the strip at the frame's foot is the same tangle as the tops above it: their answer
     ('crash_lane_tops', 'lighter'): "Green leaves and wet vine. It would smoke at me and sulk.",
+    # first-room panel round 3's confirm (Critic, Designer: the lighter had its own lines on the living things and the
+    # sky, the machete still fell to its pool there): the machete's own answers on the crash's things it can't help
+    ('crash_hummingbird', 'machete'): "Put that away. It weighs less than a letter, and it was here first.",
+    ('canopy_hole', 'machete'): "The nearest branch up there is fifty feet off. The machete's about two.",
+    ('fire_pit', 'machete'): "Stones don't need cutting. When the fire wants splinters, the spar has plenty.",
+    ('to_trail', 'machete'): "Something's kept this trail open for me. No need to cut it.",
+    ('to_creek', 'machete'): "The path's open. Mud doesn't need a machete, it needs boots.",
+    ('to_fig', 'machete'): "The way to the fig is clear already. I'll keep the edge for what isn't.",
     ('waterfall', 'torch'): "Spray and a flame don't mix. I'd lose the torch over the lip.",
     ('waterfall', 'mirror'): "There's sun on the lip, but nobody down there to see it. The river's where the boats are.",
     ('creek_water', 'mirror'): "Under the canopy the creek never sees the sun. No flash here.",

@@ -1309,10 +1309,9 @@
           [485, 482],
           [440, 524],
           [431, 529],
-          [300, 538],
-          [210, 554],
-          [209, 563],
-          [259, 563],
+          [309, 537],
+          [266, 544],
+          [264, 564],
           [276, 568],
           [431, 570],
           [446, 584],
@@ -1608,10 +1607,9 @@
               [485, 482],
               [440, 524],
               [431, 529],
-              [300, 538],
-              [210, 554],
-              [209, 563],
-              [259, 563],
+              [309, 537],
+              [266, 544],
+              [264, 564],
               [276, 568],
               [427, 569],
               [438, 574],
@@ -6059,6 +6057,18 @@
               "voice": "audio/voice/nell_24b336a6.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stones don't need cutting. When the fire wants splinters, the spar has plenty.",
+              "voice": "audio/voice/nell_81790fa9.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -6649,6 +6659,18 @@
               "voice": "audio/voice/nell_4ce972d0.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The nearest branch up there is fifty feet off. The machete's about two.",
+              "voice": "audio/voice/nell_21aec2f3.mp3"
+            }
+          ]
         }
       ],
       "look_range": false
@@ -6708,6 +6730,18 @@
                 "x": 650,
                 "y": 566
               }
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The path's open. Mud doesn't need a machete, it needs boots.",
+              "voice": "audio/voice/nell_ed35deb4.mp3"
             }
           ]
         }
@@ -6801,6 +6835,18 @@
               "facing": "right"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The way to the fig is clear already. I'll keep the edge for what isn't.",
+              "voice": "audio/voice/nell_451cb9f0.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -6864,6 +6910,18 @@
                 "x": 416,
                 "y": 506
               }
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Something's kept this trail open for me. No need to cut it.",
+              "voice": "audio/voice/nell_5e70ff16.mp3"
             }
           ]
         }
@@ -7821,6 +7879,19 @@
               "type": "message",
               "text": "Leave the hummingbird out of it. One of us should have a good day.",
               "voice": "audio/voice/nell_404df690.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Put that away. It weighs less than a letter, and it was here first.",
+              "voice": "audio/voice/nell_b4a06cd6.mp3"
             }
           ],
           "in_place": true

@@ -7,6 +7,20 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Follow the Water's first room: round 3's confirm fixes (Dec 27 2026)
+
+The first-room panel's round 3 scored the crash 9.20, all six ready (Critic 9.2, Player 9.2, Designer 9.3, Director 9.2, Polish 9.0, Builder 9.3) against a 9.5 goal. Its game-side list, in Follow the Water's scripts (the hover label over Nell and the touch item tip's box are shared player code, fixed apart):
+
+- **The valley's burnt pines read as trees, not scratches** (Director, Polish). They were pure-black strokes one game pixel wide with no shading. `build_rooms.py` `char_snags()` (`SNAGS`) re-tones them in whole game pixels from the shot's own light: every near-black pixel in the ridge's box becomes a hazed charcoal (the ridge is miles off), and each trunk (a vertical run of three or more) gains a sunlit column of warm ash on its right, the sun's side in this shot, below a one-pixel tip. Only those 765 pixels change; the landmark stays where Don Tito's words put it. No Gemini. (The confirm round before had skipped this as a picture repair; a re-tone of the shot's own pixels in its build script is not a repair of a wrong picture.)
+- **The machete has its own answers where the lighter does** (Critic, Designer): on the hummingbird ("Put that away. It weighs less than a letter, and it was here first."), the canopy hole, the fire ring and the three paths out (the trail, the creek, the fig), in `ITEM_LINES`; the hummingbird's said where she stands like its other answers.
+- **The cut log is off her boots after the chop** (Director, Polish): `build_sprites.py` `lane_debris()` draws the left log shorter, two columns left and five rows further down the lane, so its top lies about 18 units in front of her feet at the chop's stand spot.
+- **No standing in the ferns under the wing** (a reviewer's walk to the far left): `build_floors.py` cuts the fronds spilling off the clump under the wing onto the ground at its foot (`[185, 500, 55, 85]`, top to the floor's edge), so the floor's left tip starts on the bare earth at x 264, right of them; the creek's arrival (268, 554) is still on it.
+- **The two flaky tour stops were real timing misses, not load alone**: `crash-kneel-at-fire` checked at a fixed 600 ms, but the lighter's kneel is two steps (the lighter in her fist, then its sparks) and the check landed on the second; it now shoots on the first step (`capture: "on_expect"`, up to 5 s). `crash-lane-strike` capped at 8 s, but the chop is three strokes timed to the take, the tops going on "comes apart" about 7 s after the click plus her walk up; up to 15 s. Both pass.
+- **Left for shared code:** the opening's captions on a phone (844x390) are the intro's own size (`IntroCinematic.tsx` `narration`, `clamp(13px, 1.9vw, 22px)` inside the scaled picture); no adventure setting reaches them (`setting.subtitle_scale` is the game's subtitles only).
+
+Voices: batch v12, six lines in Nell's voice (no tag), one generation each, never retried, 177 credits by the character-cost headers, through `tools/advkit/voicegen.py`; raw takes in `audio/voice/source/v12/`. No soft-lock proof (lines, a floor's edge on scenery and presentation: no move's reads changed; route-check still wins).
+
+---
 ## Dec 27 2026: The Harvest is abandoned
 
 The owner: "yeah lets abandon the harvest - hurts a little bit but its just not there...it was a great way to at least build the engine though." It had been paused and off the menu since Dec 20 2026; now it is retired for good. Its folder stays in the repository as a record, and nothing a player, builder or CI sees uses it.
