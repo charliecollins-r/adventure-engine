@@ -330,9 +330,12 @@ character = {
                   'tether_trail': PRONE_TRAIL},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice'),
                  'tether_trail': PRONE_TRAIL},
-        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},
+        # first-room panel round 7 (the director and the polish lead: a ground shadow hung under her boots in open
+        # water while she came down the shot line): on a rope or a ladder, and astride the rail, she is off the floor,
+        # so these sets cast no shadow (sprite set `shadow: false`)
+        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}, 'shadow': False},
         # her leg over the launch's rail at the top of the ladder (build_climb.py), held a beat before the dip
-        'over_rail': S('ida_over_rail', directions=['right']),   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
+        'over_rail': {**S('ida_over_rail', directions=['right']), 'shadow': False},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
@@ -810,6 +813,8 @@ TEO_TALK = DLG("Teo keeps the wheel turning.", [
     ASK_LEFT("I'm going down.", [TEO_HERE(TEO_RIDDLE_GATE)], when=[F('tools'), NF('riddle')]),
     ASK_LEFT("That's all for now.", [], leave=True),
 ], return_=True)
+# her back story, said the first time she is talked to (the opening's landing line until round 7; below, `opening`)
+ODILE_LANDING = "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came."
 ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
     ASK_RIGHT("Why did you come?", [
         ODILE("They blamed my father. The inquiry read the captain's log and said the engineer stopped the "
@@ -845,6 +850,12 @@ ODILE_TALK_PACE = 4
 # Ida's mouth, a register she uses nowhere else; and the hammer and knife, the two things a player tries on them first,
 # got the generic line): her own asides, and the tools their own (batch v19)
 TEO_ITEM = "Both his hands are on the wheel. It'll keep."
+# first-room panel round 7 (the designer: the hammer on Saint Ilse, a mile off, or on the wheelhouse got the generic
+# "Hitting that won't say anything useful."): the far things and the wheelhouse answer any item in her own words,
+# where she stands (batch v21)
+FAR_ITEM = {'island': "Saint Ilse is a mile off across the water. Whatever's in my hand stays there.",
+            'corbett_launch': "There's open water between me and the Corbetts. What I've got stays with me.",
+            'wheelhouse': "Teo's wheelhouse wants nothing of mine. What I carry goes down with me."}
 ODILE_ITEM = "That's nothing of her papa's. It stays with me."
 TEO_TOOLS = "They go down with me, not back to Teo."
 ODILE_TOOLS = "She needs answers from me, not tools."
@@ -879,6 +890,13 @@ launch_objs = [
     obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 566, 343, 68, 157, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
+        # first-room panel round 7 (the player and the critic: after the 31 s opening the deck held clicks another
+        # 21.6 s, through Odile's line and Ida's): her back story is said the first time she is talked to, before
+        # her questions (the same take as the landing had, ODILE_LANDING)
+        I('talk', [*ODILE_DOES('nod'), SF('odile_told'),
+                   SEQ(BEAT(SAY("Miss Marchand.")), BEAT(ODILE(ODILE_LANDING), after_voice=True, wait=0.4),
+                       BEAT(ODILE_TALK, after_voice=True, wait=0.3))],
+          [NF('odile_told')]),
         I('talk', [*ODILE_DOES('nod'), SAY("Miss Marchand."), ODILE_TALK]),
         U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), *ODILE_DOES('nod'), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
@@ -933,7 +951,7 @@ launch_objs = [
         I('look', [SF('teo_tin'), SAY(WHEELHOUSE_TIN)], [F('wheelhouse_looked')]),
         I('look', [SF('wheelhouse_looked'), SAY("The wheelhouse, which Teo calls the bridge to annoy me.")]),
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['wheelhouse']}),
     # First-room panel round 6 (the designer: the second Look found a tin and a picture nothing drew): Teo's tobacco
     # tin stands open in the wheelhouse window from that Look on, the picture in its lid (build_tin.py; shown by the
     # flag the Look already sets, so nothing new for the saves or the search; the wheelhouse answers its clicks)
@@ -942,11 +960,11 @@ launch_objs = [
         I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
                       "watching us through a glass.")),
         I('hand', SAY("Out of reach, and I'd keep it so.")),   # first-room panel round 2 (it was "Teo's things")
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['corbett_launch']}),
     obj('island', 'Saint Ilse', 'The island, green over white sand.', 30, 140, 250, 90, [
         I('look', SAY("Saint Ilse. Home, if a salvage launch has a home.")),
         I('hand', SAY("It's a mile off. My arms aren't.")),   # first-room panel round 2 (it was "Teo's things")
-    ], look_range=False, walk_to=False),
+    ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['island']}),
     # the first thing she needs, lying ready on the bench where she can see it (owner, Dec 19 2026: a first foothold
     # that reads as something to pick up); Teo's "Give me the tools." gives the same two
     obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 706, 462, 1, 1, [
@@ -3061,13 +3079,17 @@ def inside_dusk(*ls, at, r=0.3):
         light(at[0], at[1], r, [36, 20, 66], 0.05, 0.02, 0.55),
         light(at[0], at[1] - 0.05, r * 0.7, [255, 140, 70], 0.1, 0.1, 0.16),
         light(0.5, 0.6, 1.4, [24, 18, 58], 0.05, 0.02, 0.25)]}}])
+# the launch's dusk is a darker shade than the reef's (0.62 against 0.5): its people a step darker than DUSK_SPRITES
+LAUNCH_DUSK_SPRITES = 'brightness(0.7) sepia(0.3) saturate(1.05) hue-rotate(-10deg)'
 SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
 views = [
     view('launch', "Teo's Launch", launch_objs, (470, 640, 'down'),
          [twinkle({'x': 300, 'y': 210, 'width': 660, 'height': 160}, 12, (255, 255, 255), 190)],
          lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
                 # at dusk the noon sea goes violet and the sun low and gold behind the island
-                variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+                # first-room panel round 7 (the critic and the director: at dusk Ida, Teo and Odile stayed daylight
+                # bright, stickers on the dimmed deck): the people and props take the dusk too (LAUNCH_DUSK_SPRITES)
+                variants=[{'when': [PHASE('dusk')], 'sprite_filter': LAUNCH_DUSK_SPRITES, 'lighting': {'flicker': False, 'lights': [
                     light(0.55, 0.5, 1.6, [34, 18, 66], 0.05, 0.02, 0.62),
                     light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}]), hose_from=HOSE_FROM['launch']),
     view('descent', 'The Reef', descent_objs, (*REEF_SPOT, 'right'),
@@ -3203,7 +3225,9 @@ LAUNCH_FALLBACKS = {
     'talk': ["Nobody out there can hear me over the pump."],
     'move': ["That's staying put, and in lead boots so am I."],
     'use_item': ["That stays in my bag till I'm down below."],
-    'empty': {'look': ["Sun on the planks, and the swell under them."], 'hand': ["Warm planks, wet with spray."]},
+    # first-room panel round 7 (the checklist: a Talk on nothing got the player's stock line): her own recorded take
+    'empty': {'look': ["Sun on the planks, and the swell under them."], 'hand': ["Warm planks, wet with spray."],
+              'talk': ["Nobody out there can hear me over the pump."]},
 }
 next(v for v in views if v['id'] == 'launch')['fallbacks'] = LAUNCH_FALLBACKS
 # first-room panel round 2: the room's name sat on the line sack in the bottom-right corner; the bottom left is open deck
@@ -3865,6 +3889,11 @@ def landing_sprites(adventure, view_id='launch'):
         out.append({**{k: sp[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'scale')},
                     'frame_rate': sp.get('frame_rate', 0), 'at': [o['position']['x'], o['position']['y']],
                     'fade': 0, **({'flip': True} if sp.get('flip') else {})})
+    # first-room panel round 7 (the hose jumped onto her at the cut): the hose as the game draws it at the start, read
+    # from the running game by build_hose_landing.py, under her (an intro scene draws no tether)
+    if view_id == 'launch' and have('sprites/hose_landing.png'):
+        out.append({'file': 'sprites/hose_landing.png', 'frame_width': 480, 'frame_height': 270, 'columns': 1,
+                    'frame_rate': 0, 'scale': 2.0, 'at': [480, 720], 'fade': 0})
     ch, idle = view['character'], adventure['character']['sprite_sets']['idle']
     out.append({**{k: idle[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'rows', 'frame_rate', 'scale')},
                 'row': idle['directions'].index('down'),        # the wake stands her facing us (as the game does)
@@ -3874,20 +3903,18 @@ def landing_sprites(adventure, view_id='launch'):
 
 # First-room panel round 6 (the critic: about 25 s of three people talking before the first click counts): her last
 # sentence ("Whatever he left down there, bring it up before they blast.") cut, the same take ending at "never came."
-# (voice_takes.json `end`); the blast is Teo's line just before, and what she wants is her "Why did you come?" answer
-ODILE_LANDING = "Papa was her chief engineer. He said he'd come back for Pomme, my doll, and he never came."
-opening = SEQ(
+# (voice_takes.json `end`); the blast is Teo's line just before, and what she wants is her "Why did you come?" answer.
+# First-room panel round 7 (the player and the critic: still about 21.6 s of held clicks after the opening, a tap on
+# the bench swallowed while Odile spoke): a sequence that says a `lock_input` line holds clicks through all its beats
+# (engine isLockedMoment counts the beats still to come), so the opening is two beats: Teo's locked line, then Ida's
+# plain line on his voice's end. Once that last beat runs nothing locked is left, so clicks count from the end of his
+# line; a click cuts hers. Odile's back story is said the first time she is talked to (her talk, above)
+opening = [SEQ(
     # who she is, what she wants, the clock, the first step (owner, Dec 19 2026: "Please. Before they do." told a new
-    # player nothing); captioned until the coordinator's takes are installed
+    # player nothing)
     BEAT(TEO_HERE("Tide's with us till dusk, Ida. At slack water the Corbetts blow the Marguerite apart for scrap.",
-                  lock=True), wait=1.2),
-    # first-room panel (Dec 27 2026: the inquiry's blame was said three times in the first minute, by the narrator, here
-    # and in her first answer): what only she brings, Pomme and his promise (batch v15)
-    # first-room panel round 5 (the player: about 20 s of locked lines after the opening, clicks on Teo dropped): only
-    # Teo's first line holds the room; from Odile's on, a click is the player's (it cuts the rest of the words, as any
-    # new action does; what they say is said again in her talk and the hints)
-    BEAT(ODILE(ODILE_LANDING), after_voice=True, wait=0.4),
-    BEAT(SAY("Tools from Teo, a word with Odile, and then down the ladder."), after_voice=True, wait=0.4))
+                  lock=True)),
+    BEAT(SAY("Tools from Teo, a word with Odile, and then down the ladder."), after_voice=True, wait=0.5))]
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death', 'noise')
           if have(f'audio/{k}.mp3')}
@@ -3950,7 +3977,7 @@ PASSWORDS = [
 PHASES = [
     # each phase is entered by an advance_phase where its event happens (the engine doesn't read starts_when; it
     # says here what starts each one)
-    {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': [opening]},
+    {'id': 'morning', 'name': 'Morning', 'starts_when': [], 'on_enter': opening},
     {'id': 'noon', 'name': 'Noon', 'starts_when': [F('funnel_rung')],
      'on_enter': [HIDE('grouper'), SHOW('grouper_roost')]},
     {'id': 'afternoon', 'name': 'Afternoon', 'starts_when': [F('key_found')],
@@ -4203,7 +4230,9 @@ adventure = {
             'move': ["That's not going anywhere, and neither am I."],
             'use_item': ["That won't help there.", "That's no use here."],   # fixed words, so they can be voiced
             'combine': ["Those two don't go together."],
-            'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."]},
+            # a Talk on nothing is answered in her words too (first-room panel round 7), her recorded helmet take
+            'empty': {'look': ["Water, and the light moving in it."], 'hand': ["Silt, soft as flour."],
+                      'talk': ["My voice just rattles round inside the helmet."]},
             'self': {'look': ["Ida Varga, twenty-three, diver's apprentice, in a borrowed brass head."]},
         },
         'max_score': 37,
