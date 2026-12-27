@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: the README's promise up front, the founder's note after How it was made, the proof's scope
+
+From the owner's second round of outside notes: "Free, forever" now leads with one bold sentence ("Playing, creating, publishing and sharing adventures will always be free. We will never sell gameplay advantages or put adventures behind a paywall."), a line that free to build with and publish isn't open source (pointing to the License), and that anything ever sold will be cosmetic only. "Why I'm building this" moved to directly after "How it was made". The soft-lock search is described within its scope: it walks every state reachable under the engine's own rules and checks each can still be won, exhaustive within its stated assumptions (patrols and pursuers off, timed cycles on their first phase), not a proof of every conceivable playthrough.
+
+---
+
 ## Dec 27 2026: the README says it's free forever, and why it exists
 
 On the owner's ask (from another agent's notes), the README gains two sections. "Free, forever", after the trailer and pictures: playing, building, sharing on the Workshop and co-op stay free; no paid adventures, no pay-to-win; optional cosmetics only (the first, a cursor set, is being built), never an adventure, puzzle, multiplayer advantage or engine feature. And "Why I'm building this", before Run it, in the owner's own voice: independently funded, a test of one engineer with AI agents (an agent lays the foundation, people make each adventure worth playing), and aspirations with no dates: hundreds of free credited adventures, the Workshop at the centre (in testing), paying independent builders where possible, easier tools, a project that pays its own way without charging for play. No amounts, grants or dates; nothing planned is called released.
