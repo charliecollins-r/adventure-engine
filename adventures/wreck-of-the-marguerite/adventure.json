@@ -600,9 +600,11 @@
             "frame_rate": 2,
             "scale": 2.0,
             "at": [140, 300],
+            "cue": "line:2",
+            "delay": 0.2,
             "move": {
               "to": [760, 210],
-              "seconds": 11.0
+              "seconds": 8.0
             },
             "fade": 0.6
           }
@@ -2142,21 +2144,16 @@
       },
       "walk_area": {
         "floor": [
-          [354, 498],
-          [345, 543],
-          [396, 544],
-          [406, 548],
-          [416, 559],
-          [416, 696],
+          [418, 496],
+          [418, 696],
           [805, 696],
           [809, 644],
-          [787, 613],
-          [651, 607],
-          [630, 604],
-          [617, 596],
-          [613, 589],
-          [599, 488],
-          [552, 469]
+          [788, 616],
+          [539, 616],
+          [526, 614],
+          [516, 608],
+          [510, 600],
+          [520, 475]
         ],
         "footsteps": {
           "sounds": [
@@ -2190,9 +2187,9 @@
       ],
       "hints": [
         {
-          "text": "I should talk to Teo for my tools and to Odile, then go down the ladder.",
+          "text": "My tools are on Teo's bench, and Odile has something to tell me.",
           "nudge": "Teo and Odile both have something for me.",
-          "voice": "audio/voice/ida_e0aa80ce.mp3",
+          "voice": "audio/voice/ida_105a3ad7.mp3",
           "nudge_voice": "audio/voice/ida_44aaeaa3.mp3"
         },
         {
@@ -11789,6 +11786,23 @@
           "in_place": true
         },
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "launch"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm going down the ladder, not round the deck.",
+              "voice": "audio/voice/ida_a2a8b228.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "hand",
           "when": [
             {
@@ -13292,66 +13306,90 @@
                                       "facing": "right",
                                       "then": [
                                         {
-                                          "type": "play_sound",
-                                          "sound": "audio/intro_splash.mp3"
-                                        },
-                                        {
-                                          "type": "visual_cue",
-                                          "cue": "fade_to_black",
-                                          "seconds": 0.5,
-                                          "hold": 0.5,
-                                          "fade_back": 1.0
-                                        },
-                                        {
-                                          "type": "delay_then",
-                                          "seconds": 0.6,
-                                          "effects": [
+                                          "type": "play_pose",
+                                          "facing": "right",
+                                          "replay_speed": 1,
+                                          "steps": [
                                             {
-                                              "type": "set_view",
-                                              "view": "descent",
-                                              "at": {
-                                                "x": 514,
-                                                "y": 660
-                                              },
-                                              "walk_in": false
+                                              "sprite_set": "over_rail",
+                                              "seconds": 0.35
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "play_pose",
+                                              "facing": "right",
+                                              "replay_speed": 1,
+                                              "steps": [
+                                                {
+                                                  "sprite_set": "over_rail",
+                                                  "seconds": 0.5
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "traverse",
-                                              "path": [
-                                                [486, -12],
-                                                [486, 664]
-                                              ],
-                                              "seconds": 4.6,
-                                              "sprite_set": "rope",
-                                              "then": [
+                                              "type": "play_sound",
+                                              "sound": "audio/intro_splash.mp3"
+                                            },
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "fade_to_black",
+                                              "seconds": 0.5,
+                                              "hold": 0.5,
+                                              "fade_back": 1.0
+                                            },
+                                            {
+                                              "type": "delay_then",
+                                              "seconds": 0.6,
+                                              "effects": [
+                                                {
+                                                  "type": "set_view",
+                                                  "view": "descent",
+                                                  "at": {
+                                                    "x": 514,
+                                                    "y": 660
+                                                  },
+                                                  "walk_in": false
+                                                },
                                                 {
                                                   "type": "traverse",
                                                   "path": [
-                                                    [486, 664],
-                                                    [548, 664]
+                                                    [486, -12],
+                                                    [486, 664]
                                                   ],
-                                                  "facing": "right",
+                                                  "seconds": 4.6,
+                                                  "sprite_set": "rope",
                                                   "then": [
                                                     {
-                                                      "type": "conditional_effect",
-                                                      "when": [
-                                                        {
-                                                          "type": "flag_not",
-                                                          "flag": "tips_said",
-                                                          "value": "true"
-                                                        }
+                                                      "type": "traverse",
+                                                      "path": [
+                                                        [486, 664],
+                                                        [548, 664]
                                                       ],
+                                                      "facing": "right",
                                                       "then": [
                                                         {
-                                                          "type": "set_flag",
-                                                          "flag": "tips_said",
-                                                          "value": "true"
-                                                        },
-                                                        {
-                                                          "type": "message",
-                                                          "text": "Talk to me to talk to Teo on the line.",
-                                                          "lock_input": true,
-                                                          "voice": "audio/voice/ida_9d928940.mp3"
+                                                          "type": "conditional_effect",
+                                                          "when": [
+                                                            {
+                                                              "type": "flag_not",
+                                                              "flag": "tips_said",
+                                                              "value": "true"
+                                                            }
+                                                          ],
+                                                          "then": [
+                                                            {
+                                                              "type": "set_flag",
+                                                              "flag": "tips_said",
+                                                              "value": "true"
+                                                            },
+                                                            {
+                                                              "type": "message",
+                                                              "text": "Talk to me to talk to Teo on the line.",
+                                                              "lock_input": true,
+                                                              "voice": "audio/voice/ida_9d928940.mp3"
+                                                            }
+                                                          ]
                                                         }
                                                       ]
                                                     }
@@ -13725,7 +13763,13 @@
         },
         {
           "verb": "move",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "Teo moves for nobody while he's pumping.",
+              "voice": "audio/voice/ida_411219f6.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -13843,12 +13887,18 @@
         },
         {
           "verb": "move",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "Teo's phonograph stays lashed to its crate.",
+              "voice": "audio/voice/ida_9c17c9e7.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
-        "x": 520,
-        "y": 600,
+        "x": 508,
+        "y": 612,
         "facing": "up"
       },
       "look_range": false
@@ -14560,11 +14610,17 @@
         },
         {
           "verb": "move",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "I'll leave Miss Marchand in the one dry spot on deck.",
+              "voice": "audio/voice/ida_d9110984.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
-        "x": 520,
+        "x": 500,
         "y": 560,
         "facing": "right"
       },
@@ -14750,7 +14806,13 @@
         },
         {
           "verb": "move",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "That pump's bolted down, and Teo with it.",
+              "voice": "audio/voice/ida_f0425c85.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -15049,12 +15111,18 @@
         },
         {
           "verb": "move",
-          "then": []
+          "then": [
+            {
+              "type": "message",
+              "text": "They're coming down with me, not across the deck.",
+              "voice": "audio/voice/ida_dd60ea2b.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
         "x": 764,
-        "y": 622,
+        "y": 626,
         "facing": "left"
       },
       "sprite": {
@@ -15202,66 +15270,90 @@
                   "facing": "right",
                   "then": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/intro_splash.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.5,
-                      "hold": 0.5,
-                      "fade_back": 1.0
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.6,
-                      "effects": [
+                      "type": "play_pose",
+                      "facing": "right",
+                      "replay_speed": 1,
+                      "steps": [
                         {
-                          "type": "set_view",
-                          "view": "descent",
-                          "at": {
-                            "x": 514,
-                            "y": 660
-                          },
-                          "walk_in": false
+                          "sprite_set": "over_rail",
+                          "seconds": 0.35
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "replay_speed": 1,
+                          "steps": [
+                            {
+                              "sprite_set": "over_rail",
+                              "seconds": 0.5
+                            }
+                          ]
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [486, -12],
-                            [486, 664]
-                          ],
-                          "seconds": 4.6,
-                          "sprite_set": "rope",
-                          "then": [
+                          "type": "play_sound",
+                          "sound": "audio/intro_splash.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.5,
+                          "hold": 0.5,
+                          "fade_back": 1.0
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "descent",
+                              "at": {
+                                "x": 514,
+                                "y": 660
+                              },
+                              "walk_in": false
+                            },
                             {
                               "type": "traverse",
                               "path": [
-                                [486, 664],
-                                [548, 664]
+                                [486, -12],
+                                [486, 664]
                               ],
-                              "facing": "right",
+                              "seconds": 4.6,
+                              "sprite_set": "rope",
                               "then": [
                                 {
-                                  "type": "conditional_effect",
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "tips_said",
-                                      "value": "true"
-                                    }
+                                  "type": "traverse",
+                                  "path": [
+                                    [486, 664],
+                                    [548, 664]
                                   ],
+                                  "facing": "right",
                                   "then": [
                                     {
-                                      "type": "set_flag",
-                                      "flag": "tips_said",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "message",
-                                      "text": "Talk to me to talk to Teo on the line.",
-                                      "lock_input": true,
-                                      "voice": "audio/voice/ida_9d928940.mp3"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "tips_said",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tips_said",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "Talk to me to talk to Teo on the line.",
+                                          "lock_input": true,
+                                          "voice": "audio/voice/ida_9d928940.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -15303,66 +15395,90 @@
                   "facing": "right",
                   "then": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/intro_splash.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "fade_to_black",
-                      "seconds": 0.5,
-                      "hold": 0.5,
-                      "fade_back": 1.0
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.6,
-                      "effects": [
+                      "type": "play_pose",
+                      "facing": "right",
+                      "replay_speed": 1,
+                      "steps": [
                         {
-                          "type": "set_view",
-                          "view": "descent",
-                          "at": {
-                            "x": 514,
-                            "y": 660
-                          },
-                          "walk_in": false
+                          "sprite_set": "over_rail",
+                          "seconds": 0.35
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "replay_speed": 1,
+                          "steps": [
+                            {
+                              "sprite_set": "over_rail",
+                              "seconds": 0.5
+                            }
+                          ]
                         },
                         {
-                          "type": "traverse",
-                          "path": [
-                            [486, -12],
-                            [486, 664]
-                          ],
-                          "seconds": 4.6,
-                          "sprite_set": "rope",
-                          "then": [
+                          "type": "play_sound",
+                          "sound": "audio/intro_splash.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "fade_to_black",
+                          "seconds": 0.5,
+                          "hold": 0.5,
+                          "fade_back": 1.0
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "set_view",
+                              "view": "descent",
+                              "at": {
+                                "x": 514,
+                                "y": 660
+                              },
+                              "walk_in": false
+                            },
                             {
                               "type": "traverse",
                               "path": [
-                                [486, 664],
-                                [548, 664]
+                                [486, -12],
+                                [486, 664]
                               ],
-                              "facing": "right",
+                              "seconds": 4.6,
+                              "sprite_set": "rope",
                               "then": [
                                 {
-                                  "type": "conditional_effect",
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "tips_said",
-                                      "value": "true"
-                                    }
+                                  "type": "traverse",
+                                  "path": [
+                                    [486, 664],
+                                    [548, 664]
                                   ],
+                                  "facing": "right",
                                   "then": [
                                     {
-                                      "type": "set_flag",
-                                      "flag": "tips_said",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "message",
-                                      "text": "Talk to me to talk to Teo on the line.",
-                                      "lock_input": true,
-                                      "voice": "audio/voice/ida_9d928940.mp3"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "tips_said",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tips_said",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "Talk to me to talk to Teo on the line.",
+                                          "lock_input": true,
+                                          "voice": "audio/voice/ida_9d928940.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -52976,6 +53092,25 @@
           "amount": 2,
           "period": 0.9
         }
+      },
+      "over_rail": {
+        "file": "sprites/ida_over_rail.png",
+        "frame_width": 42,
+        "frame_height": 92,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "anchors": {
+          "hose": [
+            [
+              [12, 13]
+            ]
+          ]
+        },
+        "directions": [
+          "right"
+        ]
       },
       "collapse": {
         "file": "sprites/ida_collapse.png",

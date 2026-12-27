@@ -38,8 +38,11 @@ INSET = (24, 14)
 FLOORS = {
     # Conservative (owner, Dec 17 2026): the top edge sits below the base of everything painted at the back (chairs,
     # desks, the funnel's mouth, the deckhouse wall), so no frame of her stands behind a thing and is drawn over it.
-    'launch': ([(330, 485), (560, 452), (625, 480), (640, 590), (805, 598), (835, 640), (830, 712), (330, 712),
-                (300, 640)],
+    # First-room panel round 4 (Dec 27 2026: a Move on her own helmet walked her to the back strip's left lobe, behind
+    # Teo with the pump's wheel across her, and a click at the strip's tip stood her inside Odile): the back strip is
+    # trimmed on both sides, its left edge right of Teo (his figure ends at x 370, hers is ~30 units either side of her
+    # feet) and its right edge left of Odile's knees (her figure from x 566) until well in front of her (y 600)
+    'launch': ([(392, 485), (548, 452), (536, 600), (640, 600), (805, 600), (835, 640), (830, 712), (392, 712)],
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],
                 []),                                        # right of the scraps of plating, from the line's foot

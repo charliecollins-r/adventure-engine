@@ -330,7 +330,9 @@ character = {
                   'tether_trail': PRONE_TRAIL},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice'),
                  'tether_trail': PRONE_TRAIL},
-        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
+        'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},
+        # her leg over the launch's rail at the top of the ladder (build_climb.py), held a beat before the dip
+        'over_rail': S('ida_over_rail', directions=['right']),   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
         'collapse': S('ida_collapse'),
@@ -584,6 +586,7 @@ SCORP_REACH = IF([BOOTED],
 IDA_SELF_TALK = "Talking to myself already. Down there, Teo's on the line."
 IDA_DECK_HAND = "Cuffs tight, weights on. Ready as I'll ever be."
 IDA_SELF_HAMMER = "Not on my own helmet. It rings like a bell in here."
+IDA_DECK_MOVE = "I'm going down the ladder, not round the deck."
 
 # afloat she reaches back lying prone (reach_float), never standing up in the water
 LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
@@ -632,6 +635,9 @@ ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     # first-room panel round 2: a Hand on herself on deck (or on the planks under her) got the deck's catch-all,
     # "Teo's boat, Teo's things"; her own check of her dress now
     I('hand', SAY(IDA_DECK_HAND), [INV('launch')], in_place=True),
+    # first-room panel round 4 (a Move on her own helmet walked her to the floor point nearest it, wedged behind Teo):
+    # answered where she stands (batch v18)
+    I('move', SAY(IDA_DECK_MOVE), [INV('launch')], in_place=True),
     I('hand', SAY(BOOTS_STAY), [BOOTED, INV('boiler')], in_place=True),
     I('hand', SAY("Not down here among the boilers. Boots stay on."), [BOOTED, INV('stokehold')], in_place=True),
     I('hand', BOOTS_OFF, [BOOTED, IN_ANY(FLOAT_ROOMS), NF('climax')], in_place=True),
@@ -724,10 +730,18 @@ LADDER_SPOT = (790, 640, 'right')     # where she stands to go over the side (th
 # side on screen first, from frames she has: her glove up to the ladder's rail (grab_high), then up onto it, hands on
 # the rail (her rope frame), and only then the dip and the splash. Presentation only.
 LADDER_TOP = (846, 600)               # her boots on the ladder's first rung over the gunwale
+# First-room panel round 4 (the designer, the director and the polish lead: two frames, then the cut): at the top her
+# near leg swings over the gunwale (over_rail, build_climb.py) and holds OVER_RAIL_HOLD before the dip starts; beside the
+# dip (DOWN_THE_LINE, in the pose's `then`, so the ladder still reads as a way out: AdventureEngine.isExit) the same
+# frame holds until the screen is black (FADE's 0.5 s), so she is never seen back on her idle frame at the rail
+OVER_RAIL_HOLD = 0.35
+OVER_RAIL = lambda seconds: {'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
+                             'steps': [{'sprite_set': 'over_rail', 'seconds': seconds}]}
 OVER_THE_SIDE = [{'type': 'play_pose', 'facing': 'right', 'replay_speed': 1,
                   'steps': [{'sprite_set': 'grab_high', 'seconds': 0.6}],
                   'then': [TRAVERSE([LADDER_SPOT[:2], LADDER_TOP], 0.8, 'rope', facing='right',
-                                    then=DOWN_THE_LINE)]}]
+                                    then=[{**OVER_RAIL(OVER_RAIL_HOLD),
+                                           'then': [OVER_RAIL(0.5), *DOWN_THE_LINE]}])]}]
 UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
                          then=FADE([VIEW('launch', at=(760, 640), walk_in=False), SET_CHAR(facing='left'),
                                     MSET('air', 10)], seconds=0.4, hold=0.4, back=0.8))]
@@ -2884,7 +2898,8 @@ H_INSIDE_GENERAL = [
 ]
 HINTS = {
     'launch': [
-        H("I should talk to Teo for my tools and to Odile, then go down the ladder.",
+        # first-room panel round 4 (the player: it sent her to Teo for tools the ladder says are on the bench; batch v18)
+        H("My tools are on Teo's bench, and Odile has something to tell me.",
           nudge="Teo and Odile both have something for me."),
         # first-room panel round 2 (no middle rungs: with the tools in the bag the hint still sent her to Teo): one
         # thing missing, that thing
@@ -3244,12 +3259,21 @@ for v in views:
 # things (the island, the Corbetts' launch, the wheelhouse, the gulls) answer Move where she stands with the launch's
 # own voiced Move line; the near ones (the pump, the bench, the phonograph, Teo, Odile) walk her to their stand spot
 # and nothing more. Presentation only: no state.
+# First-room panel round 4 (the player and the polish lead: the walk to a near thing ended in silence, where every other
+# verb on it is answered): each near thing has its own line once she gets there (batch v18, Emese)
 LAUNCH_FAR = ('island', 'corbett_launch', 'wheelhouse')
+LAUNCH_NEAR_MOVE = {
+    'teo': "Teo moves for nobody while he's pumping.",
+    'odile': "I'll leave Miss Marchand in the one dry spot on deck.",
+    'phonograph': "Teo's phonograph stays lashed to its crate.",
+    'pump': "That pump's bolted down, and Teo with it.",
+    'tools_bench': "They're coming down with me, not across the deck.",
+}
 for _o in [*launch_objs, *LIFE_OBJS]:
     if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
         _o['interactions'].append({'verb': 'move', 'in_place': True, 'then': [SAY(LAUNCH_FALLBACKS['move'][0])]})
-    elif _o['id'] in ('pump', 'tools_bench', 'phonograph', 'teo', 'odile'):
-        _o['interactions'].append({'verb': 'move', 'then': []})
+    elif _o['id'] in LAUNCH_NEAR_MOVE:
+        _o['interactions'].append({'verb': 'move', 'then': [SAY(LAUNCH_NEAR_MOVE[_o['id']])]})
     # first-room panel round 3: the hammer on a gull answered with the generic "Hitting that won't say anything
     # useful."; a gull's own line for any item (batch v17, Emese)
     if _o['id'].startswith('launch_gull_'):
@@ -3717,8 +3741,11 @@ INTRO = [
                   'color': [220, 245, 255], 'size': 2, 'alpha': 0.55, 'speed': 22},
                  {'type': 'particles', 'motion': 'drift', 'area': [200, 0, 560, 520], 'count': 16,
                   'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
+     # first-room panel round 4 (the critic and the director: a cheerful turtle crossing the bow under "Thirty-one
+     # drowned"): it comes in on the next line, "Twenty-one years on", as the grade lifts (`cue` line 2)
      'sprites': [{**{k: TURTLE[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')},
-                  'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 11.0}, 'fade': 0.6}],
+                  'scale': 2.0, 'at': [140, 300], 'cue': 'line:2', 'delay': 0.2,
+                  'move': {'to': [760, 210], 'seconds': 8.0}, 'fade': 0.6}],
      # the toll said over the drowned bow (round 8: it held the strike's shot 3 s past the sinking)
      'lines': [NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
                     pause=0.5),

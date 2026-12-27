@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: The Marguerite's first-room panel round 4: off the strip behind Teo, every Move answered, a leg over the rail
+
+The first-room panel's round 4 on Teo's launch (9.05; only the Polish Lead under 9, 8.9) found one blocker: Move on Ida walked her to the floor point under her own helmet, (354, 498), wedged behind Teo with the pump's wheel across her, and a floor click at (590, 500) drew her over Odile.
+
+- **The launch's floor.** Its back strip is trimmed on both sides in the mask (`build_floors.py`: the polygon's back edge from (392, 485) to (548, 452), in to x 536 below Odile), traced again (`backgrounds/floor_masks/launch.png`) and proved with `preview-hotspots.mjs … launch --check --mask … --clean --ghosts --walks` (ok: every ghost and walk clear of Teo, Odile, the pump and the phonograph). The stand spots it moved: the phonograph (512, 596), Odile (512, 560), the bench (764, 626). New tour stops click the floor behind Teo and by Odile (`hero_near`), and Move on Ida, Teo and Odile.
+- **Move on Ida** says "I'm going down the ladder, not round the deck." where she stands (`IDA_DECK_MOVE`, `in_place`); **Move on Teo, Odile, the phonograph, the pump or the bench** walks her there and says a line (`LAUNCH_NEAR_MOVE`), never a silent walk.
+- **The no-tools hint** points at the bench: "My tools are on Teo's bench, and Odile has something to tell me." (it said to ask Teo).
+- **The opening's turtle** starts on "Twenty-one years on" (`cue: "line:2"`), not under "Thirty-one drowned" (`intro.cjs`: 28.9 s, all passed).
+- **The climb-over.** A leg-over-the-rail frame made in code from her climbing frame (`build_climb.py` → `sprites/ida_over_rail.png`, the sprite set `over_rail`), held 0.35 s at the ladder's top before the dip and on through it to the black (`OVER_THE_SIDE`; the dip in the pose's `then`, so the ladder still reads as a way out). Tour stop `launch-over-the-rail`.
+- **No hover name or exit tag while there is nothing to click (shared, every game).** GameView's exit pill now stands back with `hideVerbLabel` as the hover name did, and AdventurePlayer sets `hideVerbLabel` while a `visual_cue` `fade_to_black` shows: "→ The Reef" no longer rides the climb into the dip (measured: the pill off from the climb's start).
+- **Batch v18** (Ida, "Emese", through the HTTP API, one generation a take): the Move-on-Ida line, the five near-thing lines and the rewritten hint, 7 takes, 148 credits; the old hint's take retired. 1,396 of 1,396 lines voiced.
+
+No soft-lock proof was run: the floor trim and the new Move answers change no puzzle state (the cache's status reads stale because the file's logic fingerprint changed). Checks: `tsc -b`; Vitest 1,131 passed (four suites can't load in a sparse worktree: The Harvest's JSON and the menu's fonts); `make.py check --strict`; validator `--showcase --strict`; `check-pixel-art.py`; `route-check.mjs` in all seven shipped games but Wren (each wins); `play.cjs wreck-of-the-marguerite --mouse`; the launch, hose, cabin and charge tour stops; `items-cover.cjs`; `intro.cjs`; `voice.py --report`; `audio.py --check` (0 off the table); `check-docs.mjs`; `node --test tools/test/*.test.mjs` (342 passed, 5 failed: the publish-workshop tests need `desktop/`, outside the sparse worktree); `make-build-clips.mjs --check`.
+
+---
+
 ## Dec 27 2026: The Marguerite's first-room panel round 3: the launch's corners, the strike, over the side
 
 The first-room panel's round 3 on Teo's launch (8.95; Designer 8.8, Director 8.8, Polish 8.9) found Move on far scenery walking Ida into the deck's back corners (wedged by the pump's wheel, her helmet in the phonograph's horn), a strike that was a speck in a wide night sea, a cheerful reef under "Thirty-one drowned", a cut from the rail straight to the splash, the open item tray over the ladder on a phone while an item is held, the room name unreadable on the rope coil, and two catch-alls. Fixed:
