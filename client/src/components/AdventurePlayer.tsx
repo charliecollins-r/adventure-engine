@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
+import { itemTipFor } from '../itemTip';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
@@ -69,6 +70,8 @@ import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../te
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
 import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
+/** A touch screen (no hover, a coarse pointer): the item tip says "tap" there (itemTip.ts). */
+const TOUCH_SCREEN = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -3089,8 +3092,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // setting.bonus_format: the bonus points (add_score `bonus: true`) as their own line under the score, never part of
   // it; none found: setting.bonus_none, or no line (scoreLines.ts); on the win card only
   const bonusText = (won: boolean): string | null => endBonusLine(adventure.setting, engine.getBonus(), won);
-  // item_tip `{text, voice}`: said out loud as it shows (once)
-  const itemTipVoice = typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.voice : undefined;
+  // item_tip `{text, voice}`: said out loud as it shows (once); on a touch screen its tap words (itemTip.ts)
+  const itemTipLine = itemTipFor(adventure.setting, TOUCH_SCREEN);
+  const itemTipVoice = itemTipLine.voice;
   // A line said while the tip shows (a Look straight after it) hides the tip until the line has gone: the two never
   // share the screen (on a phone the tip sat clipped against the subtitle box: Halfmoon's first-room panel). Its 9 s
   // count only while it is on screen.
@@ -3113,15 +3117,23 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemTip, itemTipHeld]);
+  // once it has been read (3 s up, or its voice heard to the end), anything that hides it retires it: it is a one-time
+  // tip, never back after a line or the Items tray (Follow the Water's first-room panel, round 3: on a phone it came
+  // back after the player had opened Items)
+  const itemTipRead = useRef(false);
   useEffect(() => {
     if (itemTip !== 'shown') return;
     let shownMs = 0;
     const t = window.setInterval(() => {
       if (!itemTipHeldRef.current) shownMs += 250;
+      if (shownMs >= 3000 || itemTipVoiceDone.current) itemTipRead.current = true;
       if (shownMs >= 9000) setItemTip('done');
     }, 250);
     return () => clearInterval(t);
   }, [itemTip]);
+  useEffect(() => { if (itemTip === 'shown' && itemTipHeld && itemTipRead.current) setItemTip('done'); }, [itemTip, itemTipHeld]);
+  // opening the Items (the tray it is about) is the tip taken in
+  useEffect(() => { if (itemTip === 'shown' && (itemsOpenRaw || inventoryOpen)) setItemTip('done'); }, [itemTip, itemsOpenRaw, inventoryOpen]);
   // setting.item_tab_pulse (default on): the first item of the game makes the full-screen Items tab glow for ~3 s
   // "every": each new item pulses the tab again and shows its icon there for ~1.5 s
   const [itemTabPulse, setItemTabPulse] = useState(false);
@@ -4072,10 +4084,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
   );
   // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
-  const itemTipText = typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
-    : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text
-    : adventure.setting.simple_verbs ? 'Click an item, then click something in the room to use it. Click another item to put them together.'
-    : 'Click an item to use it on something, or on another item to combine. Right-click it to look.';
+  const itemTipText = itemTipLine.text;
   const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>

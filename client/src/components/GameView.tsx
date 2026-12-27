@@ -1,6 +1,6 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
-import { labelOverlaps } from '../hoverLabel';
+import { chooseLabelSpot } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -392,20 +392,33 @@ export function GameView({
     const { x, y } = hoverAt.current;
     // right of and under the cursor; left of it near the right edge, over it near the bottom
     const left = x > 720;
-    const put = (up: boolean) => {
-      el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+    const put = (up: boolean, onLeft = left) => {
+      el.style.left = `${Math.round(onLeft ? x - 12 : x + 18)}px`;
       el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
-      el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+      el.style.transform = `translate(${onLeft ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
     };
     const up = y > 470;
     put(up);
     // never under a line on screen (Blackmarsh's first-room panel, round 3: the roach's name tucked under the
-    // caption while he talked to it): the other side of the cursor, else hidden while the line is up
+    // caption while he talked to it): the other side of the cursor, else hidden while the line is up; and off another
+    // thing's sprite where a spot is free (Follow the Water's first-room panel, round 3: the tin's name over the
+    // machete's blade): over or under the cursor, then the other side of it (chooseLabelSpot)
     const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
-    const hits = () => { const r = el.getBoundingClientRect(); return subs.some((b) => labelOverlaps(r, b)); };
-    let hidden = false;
-    if (subs.length && hits()) { put(!up); hidden = hits(); if (hidden) put(up); }
-    el.style.visibility = hidden ? 'hidden' : 'visible';
+    const own = el.getAttribute('data-hover-name');
+    const room = viewRef.current;
+    const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
+      .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
+    const bounds = room?.getBoundingClientRect();
+    const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
+    // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
+    if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
+    const rects = tries.map((t) => { put(t.up, t.left); return el.getBoundingClientRect(); });
+    const inRoom = (r: DOMRect) => !bounds || (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom);
+    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites);
+    const at = tries[Math.max(0, pick)];
+    put(at.up, at.left);
+    el.style.visibility = pick < 0 ? 'hidden' : 'visible';
   };
   // a line can come up while the mouse rests: the label is placed again after every render
   useEffect(() => { placeHoverLabel(); });
