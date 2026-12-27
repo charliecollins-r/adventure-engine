@@ -28,7 +28,7 @@ WOLF_ASK = DLG('"Ask away, dear fellow. I\'ve nothing on until dinner."', [
     CH('"I hear you chase things."', [BY(WOLF, "Who said that? Was it a goose? It was a goose. I have never, in my life, chased anything that wasn't running away.")], [F('heard_wolf')], words="I hear you chase things."),
 ], return_=True, speaker=WOLF, leave_label='"I\'ll think about it."')
 
-wolf_kw = dict(size=(80, 150), talk_range=170, look_range=False, walk_to=G(272, 218, 'right'))
+wolf_kw = dict(size=(80, 150), talk_range=170, look_range=False, walk_to=G(252, 220, 'right'))
 cross = [
     obj('west_fields', 'Cornfields', "The corn, off to the west, gold to the edge of the world.", *BOX(0, 60, 48, 148), [
         I('look', SAY("Barley, waiting to be told it can ripen.")), I('hand', SAY("It isn't mine, and it isn't ready, and it isn't moving.")), I('talk', SAY("Don't all wave at once."))], walk_to=False, look_range=False),
@@ -49,7 +49,7 @@ cross = [
         I('look', SAY("Red with white spots. That's nature's way of writing DO NOT.")), I('hand', SAY("I've made some poor choices at supper, but never one that was dressed for it.")), I('talk', SAY("No thank you."))], walk_to=G(250, 210, 'up')),
     obj('stump', 'Hollow Stump', "A hollow stump.", *BOX(404, 202, 478, 268), [
         I('look', SAY("A hollow stump, full of acorns. Somebody small's expecting a hard winter, if winter's still on.")), I('hand', SAY("Not mine. And there's an eye in there.")), I('talk', SAY("I was just looking."))], walk_to=G(384, 230, 'right')),
-    who('grisle', 'Gentleman Grisle', "A lean grey wolf in a red waistcoat, sitting across the road.", WOLF_AT, 'wolf', [
+    who('grisle', 'Wolf', "A lean grey wolf in a red waistcoat, sitting across the road.", WOLF_AT, 'wolf', [
         I('look', SAY("A wolf. In a waistcoat. He's sat square across the bridge road with his paws crossed, looking at me the way I look at a pie."), [NF('met_wolf')]),
         I('look', ADVANCE('wolf_look', [PLAY_ANIM('grisle', [2, 2, 2, 0], 2), *SFX('acorn'), SAY("An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does.")], SAY("Moth in the velvet, one button gone, and he keeps his tail wrapped round his feet as though he doesn't quite trust it."))),
         I('hand', BY(WOLF, "Ah. No. I do the reaching.")),
@@ -67,7 +67,7 @@ cross = [
         I('talk', ADVANCE('grisle_after', BY(WOLF, "We needn't mention it."), BY(WOLF, "Do mind the troll. He's in a temper. It's his tooth. I'd have offered to help, but he's seen how I eat."), BY(WOLF, "Go on. The road's open. Some of us are thinking."))),
         I('use_item', [IF([NF('thrown_twice')], [SF('thrown_twice'), FETCH(False)], [IF([NF('good_boy')], [FETCH(False), SF('good_boy'), DELAY(5.0, [BY(WOLF, "Tinker? ...Tell no one. Please.")])], [TALK(BY(WOLF, "No. No more. I've a reputation. I've a waistcoat."), SAY("Tomorrow, then."))])])], item='ball'),
         I('use_item', BY(WOLF, "It's ticking. It's round, and it's ticking. You're a cruel young man."), item='jar_tick')],
-        visible=False, sprite_kw={'speaker': WOLF, 'fade_in': 0.25}, size=(80, 130), talk_range=150, look_range=False, walk_to=G(262, 220, 'right'), fallbacks={'use_item': ["He won't look at it. It might be round.", "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"", "He's not in the mood for presents."]}),
+        visible=False, sprite_kw={'speaker': WOLF, 'fade_in': 0.25}, size=(80, 130), talk_range=150, look_range=False, walk_to=G(250, 222, 'right'), fallbacks={'use_item': ["He won't look at it. It might be round.", "\"Unless you intend to throw that,\" he says, \"and I beg you not to.\"", "He's not in the mood for presents."]}),
     *creature('cross_rabbit', 'Rabbit', "A rabbit at the verge.", G(88, 206), "A rabbit, watching a wolf be a gentleman. It isn't fooled for a minute.", "Gone. That's the fastest thing I've seen all evening. That's the only fast thing I've seen all evening.", "I'd keep on this side of the road.",
               sheet('sprites/rabbit.png', root=SCN, pass_through=False, hit_min=36), stateless=True, flee=([G(40, 196), G(-24, 190)], 1.0, 'right'), fly=sheet('sprites/rabbit_run.png', root=SCN), size=(30, 40)),
     *creature('cross_squirrel', 'Squirrel', "A squirrel on the stump.", G(436, 207), "A squirrel with an acorn. It drops one every so often and watches the wolf not chase it. That's a hobby, that is.", "Up the birch it goes, acorn and all.", "Keep dropping them.",

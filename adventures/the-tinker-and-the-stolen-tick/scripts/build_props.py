@@ -68,7 +68,7 @@ def seeds(w, h, n, seed, big=.35):
 sd = seeds(92, 62, 95, 3); s2 = sd.copy(); s3 = sd.copy(); ys, xs = np.nonzero(sd[..., 3]); pick = np.random.default_rng(5).permutation(len(ys))
 for f, k in ((s2, pick[:4]), (s3, pick[4:8])):
     for i in k: glint(f, xs[i], ys[i], False)
-put('seed_clock', [sd, s2, s3], 303, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
+put('seed_clock', [sd, s2, s3], 319, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
 board = patch('green', 176, 160, 208, 182); im = Image.fromarray(board)       # the sign: painted blank, lettered here
 pixfont.draw(im, (15, 11), 'CLOVES', fill=(58, 30, 32), anchor='mm'); put('sign_cloves', np.array(im), 176, 160)
 # seven o'clock: the face struck, the little door open

@@ -684,6 +684,222 @@
    ]
   }
  },
+ "asleep": {
+  "file": "sprites/jory_asleep.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 0.8,
+  "frame_width": 126,
+  "frame_height": 35,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    29,
+    18
+   ],
+   [
+    29,
+    18
+   ]
+  ]
+ },
+ "jar_up": {
+  "file": "sprites/jory_jar_up.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 56,
+  "frame_height": 91,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    18,
+    52
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_jar_up_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     27,
+     17
+    ]
+   ]
+  }
+ },
+ "jar_on": {
+  "file": "sprites/jory_jar_on.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 56,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    18,
+    65
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_jar_on_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     27,
+     18
+    ]
+   ]
+  }
+ },
+ "heave": {
+  "file": "sprites/jory_heave.png",
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5,
+  "frame_width": 66,
+  "frame_height": 83,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    30,
+    72
+   ],
+   [
+    29,
+    72
+   ],
+   [
+    28,
+    72
+   ],
+   [
+    29,
+    72
+   ]
+  ]
+ },
+ "sip": {
+  "file": "sprites/jory_sip.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 44,
+  "frame_height": 91,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    15,
+    37
+   ]
+  ]
+ },
+ "offer": {
+  "file": "sprites/jory_offer.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 60,
+  "frame_height": 93,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    26,
+    58
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_offer_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     34,
+     18
+    ]
+   ]
+  }
+ },
+ "dangle": {
+  "file": "sprites/jory_dangle.png",
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 3,
+  "frame_width": 38,
+  "frame_height": 88,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    16,
+    18
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    16,
+    18
+   ],
+   [
+    15,
+    18
+   ]
+  ]
+ },
+ "startle": {
+  "file": "sprites/jory_startle.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 50,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    20,
+    36
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_startle_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     36,
+     19
+    ]
+   ]
+  }
+ },
  "grey": {
   "file": "sprites/jory_grey.png",
   "columns": 1,

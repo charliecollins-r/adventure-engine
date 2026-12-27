@@ -6,12 +6,12 @@ CROSS = [*RAMP, (430, 90), (480, 116), (504, 130)]
 GO = [TRAVERSE([G(*p) for p in CROSS], 5.6, 'walk', facing='right', then=[VIEW('garden', at=G(40, 214)[:2])])]
 GRAB = SEQ(
     BEAT(TRAVERSE([G(*p) for p in RAMP] + [G(196, 90)], 2.3, 'walk', facing='right')),
-    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.35), *SFX('slap'), CUE('shake', shake=3), POSE(STEP('tip', 1.0), facing='right'), wait=2.3),
+    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.35), *SFX('slap'), CUE('shake', shake=3), POSE(STEP('startle', 0.35), STEP('dangle', 2.0), facing='right'), wait=2.3),
     BEAT(BY(TROLL, "Toll."), wait=0.6), BEAT(HIDE('troll_hand'), TRAVERSE([G(196, 90), *[G(*p) for p in RAMP[::-1]], G(64, 188)], 1.7, 'walk', facing='right'), after_voice=True, wait=0.2),
     BEAT(FACE_US, SAY("He's put me back where he found me. That's a big hand. That was only most of it."), wait=1.8), locked=True)
 FLICK = SEQ(
     BEAT(TRAVERSE([G(*p) for p in RAMP] + [G(214, 90)], 2.4, 'walk', facing='right')),
-    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.3), BY(TROLL, "I said. Toll."), POSE(STEP('tip', 0.9), facing='right'), wait=2.4),
+    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.3), BY(TROLL, "I said. Toll."), POSE(STEP('startle', 0.3), STEP('dangle', 1.6), facing='right'), wait=2.4),
     BEAT(*SFX('flick'), HIDE('troll_hand'), TRAVERSE([G(214, 90), G(270, 50), G(330, 70), G(376, 150), G(392, 226)], 1.1, 'fall', facing='right'), after_voice=True, wait=0.1),
     BEAT(*SFX('hard_smack'), CUE('shake', shake=6), POSE(STEP('flat', 1.7), facing='right', then=[DIE('Hard Water', "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.")]), wait=1.1), locked=True)
 
@@ -54,7 +54,7 @@ bridge = [
         I('look', ADVANCE('troll_look', [PLAY_ANIM('troll', [1, 1, 0], 1.5), SAY("A troll. He fills the arch like a cork. He keeps poking one gold tooth with his tongue and wincing, and then doing it again. We've all had one of those.")], SAY("There's moss on him older than Brindlemarch. And one gold tooth, and it's killing him."))),
         I('hand', [PLAY_ANIM('troll', [1, 0], 1.5), BY(TROLL, "Touch me and I'll have your arm for a toothpick. I need a toothpick.")]),
         I('talk', T_ASK, [F('met_troll')]), I('talk', [SF('met_troll'), TALK(BY(TROLL, "Toll."), SAY("Good evening. What is it?"), BY(TROLL, "It's toll. It's not good, and it's not evening. It's been the same evening since it started, and so's my tooth."))]),
-        I('use_item', [SF('met_troll'), POSE(STEP('lift', 0.5), STEP('lift', 0.8, REM('cloves'), SF('troll_numb'), sound='paper'), facing='right', then=[
+        I('use_item', [SF('met_troll'), POSE(STEP('offer', 0.5), STEP('offer', 0.8, REM('cloves'), SF('troll_numb'), sound='paper'), facing='right', then=[
             PLAY_ANIM('troll', [2, 3, 2, 3, 2, 3], 3), HIDE('troll'), SHOW('troll_chew'), *SFX('munch'), DELAY(2.6, [HIDE('troll_chew'), SHOW('troll_numb'), TALK(BY(TROLL, "Tathte like Chrithmath."), BY(TROLL, "I can't feel my fathe."), SAY("That's the idea. Say \"ah\"."))])])], item='cloves'),
         I('use_item', BY(TROLL, "You come at me with those pliers, I'll bite 'em. Not while I can feel it."), item='pliers'), I('use_item', BY(TROLL, "Pan. What's in it? Nothing? Then why're you showing me a pan."), item='skillet'), I('use_item', BY(TROLL, "Is that me? No wonder nobody visits."), item='skillet_bright'),
         I('use_item', BY(TROLL, "I'm a TROLL. I've got sand. I've got sand in places you haven't got."), item='sand'), I('use_item', SAY("Stop up a tooth that sore with wax, and he'd stop me up with a bridge."), item='wax')],

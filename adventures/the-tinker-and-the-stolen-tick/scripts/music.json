@@ -1,0 +1,41 @@
+{
+ "about": "The score (tools/advkit/musicgen.py, about 15 credits a second); make_audio.py cuts the loops. `winding_down` is the fair's own take slowed to a stop in code.",
+ "pieces": [
+  {
+   "name": "village",
+   "seconds": 46,
+   "prompt": "Gentle whimsical storybook village theme for an old point-and-click fairy-tale game: a wooden recorder and a plucked lute carry a warm, humorous, singable folk tune, soft hand drum, light concertina; the mood is a summer evening that has stopped, curious and unhurried. Instrumental, steady tempo 96 BPM, in G major, clear melody in the middle and high register, no drums build-up, no ending.",
+   "est_credits": 690
+  },
+  {
+   "name": "wood",
+   "seconds": 46,
+   "prompt": "Sly fairy-tale woodland theme for an old point-and-click adventure: solo bassoon and pizzicato strings tiptoe through a humorous minor tune, a clarinet answering, little celesta glints; polite but dangerous, like a wolf in a waistcoat. Instrumental, steady 92 BPM, in E minor, clear mid and high melody, no ending.",
+   "est_credits": 690
+  },
+  {
+   "name": "fen",
+   "seconds": 46,
+   "prompt": "Eerie, witty witch's-cottage theme for an old fairy-tale adventure game: a glass harmonica and a hurdy-gurdy drone under a crooked music-box waltz, a low cello plucking, mist and mischief. Instrumental, steady 3/4 at 100 BPM, in A minor, clear melody in the middle and high register, no ending.",
+   "est_credits": 690
+  },
+  {
+   "name": "curse",
+   "seconds": 26,
+   "prompt": "Tense comic showdown music for a witch and a tinker: fast pizzicato strings, ticking woodblock like a clock, a low bassoon ostinato and stabbing hurdy-gurdy, held suspense that never resolves. Instrumental, steady 120 BPM, A minor, no ending.",
+   "est_credits": 390
+  },
+  {
+   "name": "fair",
+   "seconds": 22,
+   "prompt": "A merry village midsummer fair reel at full tilt: fiddle, wooden recorder, concertina, hand drum and tambourine, bright, joyful, danceable. Instrumental, 112 BPM, G major, starts at once at full energy.",
+   "est_credits": 330
+  },
+  {
+   "name": "seven",
+   "seconds": 22,
+   "prompt": "Triumphant, joyful finale for a storybook adventure: starts with a bright fiddle and recorder flourish at once, the whole village band joins with concertina, drum and bells in a warm folk reel, then ends with a clean happy final cadence at about twenty seconds. Instrumental, G major, 112 BPM.",
+   "est_credits": 330
+  }
+ ]
+}

@@ -29,13 +29,17 @@
  },
  {
   "do": "interact",
-  "obj": "tock",
+  "obj": "tock_new",
   "verb": "talk"
  },
  {
   "do": "interact",
-  "obj": "tock",
+  "obj": "tock_new",
   "verb": "talk"
+ },
+ {
+  "do": "choose",
+  "label": "\"Who are you?\""
  },
  {
   "do": "choose",

@@ -53,7 +53,8 @@ def grab(name, box, step, fix=None, loose=True, fill=False):
     size = ndimage.sum(m, lab, range(1, n + 1))
     keep = [i + 1 for i in range(n) if size[i] >= (60 if loose else size.max())]
     m = np.isin(lab, keep)
-    if fill: m = ndimage.binary_fill_holes(m)
+    if fill:                                                               # True: every hole; a box: only the glass inside it
+        h = ndimage.binary_fill_holes(m); fx = (0, 0, m.shape[1], m.shape[0]) if fill is True else fill; m[fx[1]:fx[3], fx[0]:fx[2]] = h[fx[1]:fx[3], fx[0]:fx[2]]
     if fix: rgb = fix(rgb)
     rgba = np.dstack([rgb, np.where(m, 255, 0).astype(np.uint8)])[y0:y1, x0:x1]
     g = P.grid_of(sheet_of(name)[0], step)
@@ -264,6 +265,19 @@ da = lambda box, **k: grab('jory_deaths_a', box, KD, **k); de = lambda box, k=KE
 grey = da((80, 15, 260, 345)); old = da((425, 45, 618, 345)); dust = da((735, 215, 990, 330))
 tip = da((45, 375, 305, 690), fix=brown_hair(84, 400, 150, 462)); fall = da((330, 385, 665, 625), fix=brown_hair(392, 440, 456, 520)); flat = da((655, 515, 1020, 668), fix=brown_hair(876, 556, 946, 626))
 stiff = da((20, 885, 392, 988)); stone = da((435, 668, 595, 1016)); thorn = da((728, 715, 995, 1016), fix=brown_hair(866, 748, 936, 786))
+KC = 309 / HERO_H
+pc = lambda box, **k: grab('jory_poses_c', box, KC, **k)
+def glass(*box):
+    """The jar's glass came out the key's own blue: pale green glass with a light edge, by brightness, inside the jar's box."""
+    x0, y0, x1, y1 = box
+    def f(rgb):
+        r, g, b = (rgb[..., i].astype(int) for i in range(3)); m = np.zeros(r.shape, bool); m[y0:y1, x0:x1] = True
+        return ramp(rgb, m & (b > r + 14) & (b >= g), [(112, 150, 150), (150, 188, 182), (188, 218, 206), (232, 246, 238)])
+    return f
+asleep = pc((15, 85, 465, 240), loose=False); jar_up = pc((540, 20, 725, 345), fix=glass(664, 20, 722, 96), fill=(664, 20, 722, 96)); jar_on = pc((795, 20, 966, 345), fix=glass(918, 100, 966, 178), fill=(918, 100, 966, 178))
+heave = pc((80, 380, 285, 680)); sip = pc((435, 350, 585, 682)); offer = pc((70, 685, 275, 1020)); dangle = pc((440, 694, 585, 1005)); startle = pc((780, 685, 935, 1012))
+hero('asleep', [asleep, breath(asleep)], fps=0.8, at=[asleep.shape[1] / 2] * 2); hero('jar_up', [jar_up]); hero('jar_on', [jar_on]); hero('heave', [heave, shift(heave, (0, 50), dx=-1), shift(heave, (0, 50), dx=-2), shift(heave, (0, 50), dx=-1)], fps=5)
+hero('sip', [sip], directions=('down',)); hero('offer', [offer]); hero('dangle', [dangle, shift(dangle, (44, dangle.shape[0]), dx=1), dangle, shift(dangle, (44, dangle.shape[0]), dx=-1)], fps=3, at=[dangle.shape[1] / 2] * 4); hero('startle', [startle])
 hero('grey', [grey]); hero('aging', [grey, old, dust], fps=0.8, loop=False); hero('tip', [tip]); hero('fall', [fall], at=[fall.shape[1] / 2]); hero('flat', [flat], at=[flat.shape[1] / 2])
 hero('stiff', [stiff], at=[stiff.shape[1] / 2]); hero('stone', [stone], directions=('down',)); hero('thorns', [thorn], directions=('up',), at=[thorn.shape[1] / 2])
 fright = de((75, 12, 306, 378)); glaze = de((468, 42, 608, 378), KE); gn = [de((800, 134, 926, 376), KE * f) for f in (1.25, 1.9)]; gside = de((1138, 148, 1244, 376), KE * 1.9)
@@ -290,7 +304,7 @@ def side_mouth(c):
         for x in range(xs.max() - 6, xs.max()):
             if a[y, x] and r[y, x] < 190 and r[y, x] > b[y, x] and (best is None or r[y, x] - 25 * y < best[0]): best = (r[y, x] - 25 * y, x, y)
     return (best[1], best[2]) if best else (int(xs.max()) - 2, int(y1) - 3)
-for nm in ('lift', 'pull', 'scrub', 'hide', 'raise', 'turn_key', 'sit_up', 'scour', 'snip', 'kneel', 'grey', 'pluck', 'throw', 'scatter'):
+for nm in ('lift', 'pull', 'scrub', 'hide', 'raise', 'turn_key', 'sit_up', 'scour', 'snip', 'kneel', 'grey', 'pluck', 'throw', 'scatter', 'jar_up', 'jar_on', 'offer', 'startle'):
     j = JORY[nm]; sh = np.asarray(Image.open(j['file']).convert('RGBA')); W = j['frame_width']; mouth(nm, [side_mouth(sh[:, i * W:(i + 1) * W]) for i in range(j['columns'])], width=2, row=j['directions'][0])
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 

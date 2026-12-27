@@ -288,7 +288,8 @@
     "intro_title": false,
     "intro_scenes": [
       {
-        "background": "backgrounds/cross.webp",
+        "background": "backgrounds/intro_kingdom.webp",
+        "music": "audio/music/fair.mp3",
         "music_volume": 0.42,
         "fade_in": 2.0,
         "camera": {
@@ -346,6 +347,7 @@
       },
       {
         "background": "backgrounds/loft_theft.webp",
+        "music": "audio/music/winding_down.mp3",
         "music_loop": false,
         "music_volume": 0.42,
         "camera": {
@@ -478,7 +480,18 @@
             "until": 2.9
           }
         ],
-        "sounds": [],
+        "sounds": [
+          {
+            "file": "audio/sfx/zap.mp3",
+            "delay": 2.2,
+            "volume": 0.35
+          },
+          {
+            "file": "audio/sfx/clock_stop.mp3",
+            "delay": 3.5,
+            "volume": 0.5
+          }
+        ],
         "lines": [
           {
             "text": "So she took the Tick out of the clock.",
@@ -496,6 +509,7 @@
       },
       {
         "background": "backgrounds/green.webp",
+        "music": "audio/music/village.mp3",
         "music_volume": 0.4,
         "camera": {
           "from": {
@@ -609,7 +623,7 @@
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [304, 677],
+            "at": [412, 677],
             "fade": 0,
             "frames": [
               0
@@ -623,7 +637,7 @@
             "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [584, 629],
+            "at": [632, 629],
             "fade": 0,
             "frames": [
               0
@@ -636,7 +650,7 @@
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [280, 629],
+            "at": [384, 640],
             "fade": 0,
             "frames": [
               0
@@ -734,27 +748,38 @@
             "columns": 3,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [698, 624],
+            "at": [730, 624],
             "fade": 0,
             "frames": [
               0
             ]
           },
           {
-            "file": "sprites/jory_rub_eyes.png",
-            "frame_width": 84,
-            "frame_height": 62,
-            "columns": 1,
+            "file": "sprites/jory_asleep.png",
+            "frame_width": 126,
+            "frame_height": 35,
+            "columns": 2,
             "frame_rate": 0,
             "frames": [
               0
             ],
             "scale": 2.0,
-            "at": [676, 640],
+            "at": [272, 683],
             "fade": 0
           }
         ],
-        "sounds": [],
+        "sounds": [
+          {
+            "file": "audio/sfx/snore.mp3",
+            "delay": 1.0,
+            "volume": 0.45
+          },
+          {
+            "file": "audio/sfx/snore.mp3",
+            "delay": 4.2,
+            "volume": 0.45
+          }
+        ],
         "lines": [
           {
             "text": "Except one tinker, asleep with his head in an iron skillet. Iron turns aside a witch's work.",
@@ -770,6 +795,7 @@
       "seven": [
         {
           "background": "backgrounds/green.webp",
+          "music": "audio/music/seven.mp3",
           "music_loop": false,
           "music_volume": 0.5,
           "fade_in": 0.5,
@@ -969,7 +995,7 @@
               "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [584, 629],
+              "at": [632, 629],
               "fade": 0,
               "frames": [
                 0
@@ -983,7 +1009,7 @@
               "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [584, 629],
+              "at": [632, 629],
               "fade": 0,
               "frames": [
                 1
@@ -1132,7 +1158,7 @@
               "columns": 3,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [698, 624],
+              "at": [730, 624],
               "fade": 0,
               "frames": [
                 0
@@ -1146,7 +1172,7 @@
               "columns": 3,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [698, 624],
+              "at": [730, 624],
               "fade": 0.8,
               "frames": [
                 0
@@ -1203,7 +1229,28 @@
               "delay": 5.2
             }
           ],
-          "sounds": [],
+          "sounds": [
+            {
+              "file": "audio/sfx/strike_seven.mp3",
+              "delay": 0.6,
+              "volume": 0.55
+            },
+            {
+              "file": "audio/sfx/cuckoo.mp3",
+              "delay": 1.4,
+              "volume": 0.4
+            },
+            {
+              "file": "audio/sfx/crowd.mp3",
+              "delay": 5.0,
+              "volume": 0.5
+            },
+            {
+              "file": "audio/sfx/goose.mp3",
+              "delay": 4.4,
+              "volume": 0.35
+            }
+          ],
           "lines": [
             {
               "text": "\"...-CLUSION!\"",
@@ -1218,6 +1265,7 @@
       "seven_six": [
         {
           "background": "backgrounds/green.webp",
+          "music": "audio/music/seven.mp3",
           "music_loop": false,
           "music_volume": 0.5,
           "fade_in": 0.5,
@@ -1417,7 +1465,7 @@
               "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [584, 629],
+              "at": [632, 629],
               "fade": 0,
               "frames": [
                 0
@@ -1431,7 +1479,7 @@
               "columns": 2,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [584, 629],
+              "at": [632, 629],
               "fade": 0,
               "frames": [
                 1
@@ -1627,7 +1675,7 @@
               "columns": 3,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [698, 624],
+              "at": [730, 624],
               "fade": 0,
               "frames": [
                 0
@@ -1641,7 +1689,7 @@
               "columns": 3,
               "frame_rate": 0,
               "scale": 2.0,
-              "at": [698, 624],
+              "at": [730, 624],
               "fade": 0.8,
               "frames": [
                 0
@@ -1698,7 +1746,28 @@
               "delay": 5.2
             }
           ],
-          "sounds": [],
+          "sounds": [
+            {
+              "file": "audio/sfx/strike_seven.mp3",
+              "delay": 0.6,
+              "volume": 0.55
+            },
+            {
+              "file": "audio/sfx/cuckoo.mp3",
+              "delay": 1.4,
+              "volume": 0.4
+            },
+            {
+              "file": "audio/sfx/crowd.mp3",
+              "delay": 5.0,
+              "volume": 0.5
+            },
+            {
+              "file": "audio/sfx/goose.mp3",
+              "delay": 4.4,
+              "volume": 0.35
+            }
+          ],
           "lines": [
             {
               "text": "\"...-CLUSION!\"",
@@ -1783,12 +1852,80 @@
         ]
       }
     ],
+    "ambient_audio": "audio/beds/village.mp3",
+    "music": "audio/music/village.mp3",
+    "music_volume": 0.26,
+    "music_variants": [
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "standoff",
+            "value": "true"
+          }
+        ],
+        "music": "audio/music/curse.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "cross"
+              },
+              {
+                "type": "view_is",
+                "view": "bridge"
+              }
+            ]
+          }
+        ],
+        "music": "audio/music/wood.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "garden"
+              },
+              {
+                "type": "view_is",
+                "view": "parlour"
+              }
+            ]
+          }
+        ],
+        "music": "audio/music/fen.mp3"
+      }
+    ],
     "passwords": [
       {
         "id": "over_the_bridge",
         "title": "Over the Bridge",
         "code": "OVERBRIDGE",
         "effects": [
+          {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
           {
             "type": "set_flag",
             "flag": "ball_taken",
@@ -1968,6 +2105,19 @@
         "title": "The Witch Is Counting",
         "code": "COUNTING",
         "effects": [
+          {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
           {
             "type": "set_flag",
             "flag": "ball_taken",
@@ -2303,6 +2453,19 @@
         "title": "Homeward",
         "code": "HOMEWARD",
         "effects": [
+          {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
           {
             "type": "set_flag",
             "flag": "ball_taken",
@@ -2708,6 +2871,23 @@
         "label": "Skip: Over the Bridge",
         "effects": [
           {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "add_item",
+            "item": "skillet"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
+          {
             "type": "set_flag",
             "flag": "ball_taken",
             "value": "true"
@@ -2872,6 +3052,19 @@
       {
         "label": "Skip: The Witch Is Counting",
         "effects": [
+          {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
           {
             "type": "set_flag",
             "flag": "ball_taken",
@@ -3190,6 +3383,19 @@
       {
         "label": "Skip: Homeward",
         "effects": [
+          {
+            "type": "add_item",
+            "item": "pliers"
+          },
+          {
+            "type": "add_item",
+            "item": "snips"
+          },
+          {
+            "type": "set_flag",
+            "flag": "asked_tock",
+            "value": "true"
+          },
           {
             "type": "set_flag",
             "flag": "ball_taken",
@@ -3617,8 +3823,8 @@
         "green_sparrow2"
       ],
       "character": {
-        "x": 676,
-        "y": 640,
+        "x": 272,
+        "y": 683,
         "facing": "right",
         "sprite_set": "idle"
       },
@@ -3652,7 +3858,18 @@
           [198, 504],
           [169, 511],
           [52, 511]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/grass_1.mp3",
+            "audio/steps/grass_2.mp3",
+            "audio/steps/grass_3.mp3",
+            "audio/steps/grass_4.mp3",
+            "audio/steps/grass_5.mp3",
+            "audio/steps/grass_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -3823,6 +4040,7 @@
         "dust",
         "works",
         "keyhole",
+        "tock_new",
         "tock",
         "jar_on_works",
         "key_in_works",
@@ -3850,7 +4068,18 @@
           [52, 696],
           [57, 702],
           [896, 702]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/boards_1.mp3",
+            "audio/steps/boards_2.mp3",
+            "audio/steps/boards_3.mp3",
+            "audio/steps/boards_4.mp3",
+            "audio/steps/boards_5.mp3",
+            "audio/steps/boards_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -3965,7 +4194,8 @@
             "alpha": 0.14
           }
         ]
-      }
+      },
+      "ambient_audio": "audio/beds/tower.mp3"
     },
     {
       "id": "loft",
@@ -4011,7 +4241,18 @@
           [32, 696],
           [37, 702],
           [632, 702]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/boards_1.mp3",
+            "audio/steps/boards_2.mp3",
+            "audio/steps/boards_3.mp3",
+            "audio/steps/boards_4.mp3",
+            "audio/steps/boards_5.mp3",
+            "audio/steps/boards_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -4097,7 +4338,8 @@
           ],
           "opacity": 0.5
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/loft.mp3"
     },
     {
       "id": "church",
@@ -4147,7 +4389,18 @@
           [391, 697],
           [397, 702],
           [912, 702]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/gravel_1.mp3",
+            "audio/steps/gravel_2.mp3",
+            "audio/steps/gravel_3.mp3",
+            "audio/steps/gravel_4.mp3",
+            "audio/steps/gravel_5.mp3",
+            "audio/steps/gravel_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -4257,7 +4510,8 @@
           ],
           "opacity": 0.6
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/church.mp3"
     },
     {
       "id": "cross",
@@ -4315,7 +4569,18 @@
           [603, 543],
           [172, 543],
           [61, 502]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/leaf_1.mp3",
+            "audio/steps/leaf_2.mp3",
+            "audio/steps/leaf_3.mp3",
+            "audio/steps/leaf_4.mp3",
+            "audio/steps/leaf_5.mp3",
+            "audio/steps/leaf_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -4428,7 +4693,8 @@
           ],
           "opacity": 0.6
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/wood.mp3"
     },
     {
       "id": "bridge",
@@ -4479,7 +4745,18 @@
           [121, 502],
           [82, 477],
           [42, 426]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/grass_1.mp3",
+            "audio/steps/grass_2.mp3",
+            "audio/steps/grass_3.mp3",
+            "audio/steps/grass_4.mp3",
+            "audio/steps/grass_5.mp3",
+            "audio/steps/grass_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -4662,7 +4939,8 @@
           "opacity": 0.95,
           "period": [3, 5]
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/bridge.mp3"
     },
     {
       "id": "garden",
@@ -4738,7 +5016,18 @@
           [157, 561],
           [148, 545],
           [42, 544]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/earth_1.mp3",
+            "audio/steps/earth_2.mp3",
+            "audio/steps/earth_3.mp3",
+            "audio/steps/earth_4.mp3",
+            "audio/steps/earth_5.mp3",
+            "audio/steps/earth_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -4944,6 +5233,17 @@
               [148, 545],
               [42, 544]
             ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/earth_1.mp3",
+                "audio/steps/earth_2.mp3",
+                "audio/steps/earth_3.mp3",
+                "audio/steps/earth_4.mp3",
+                "audio/steps/earth_5.mp3",
+                "audio/steps/earth_6.mp3"
+              ],
+              "volume": 0.35
+            },
             "blocked": [
               [
                 [304, 587],
@@ -4994,6 +5294,17 @@
               [148, 545],
               [42, 544]
             ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/earth_1.mp3",
+                "audio/steps/earth_2.mp3",
+                "audio/steps/earth_3.mp3",
+                "audio/steps/earth_4.mp3",
+                "audio/steps/earth_5.mp3",
+                "audio/steps/earth_6.mp3"
+              ],
+              "volume": 0.35
+            },
             "blocked": [
               [
                 [304, 587],
@@ -5050,7 +5361,8 @@
           ],
           "opacity": 0.12
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/fen.mp3"
     },
     {
       "id": "parlour",
@@ -5107,7 +5419,18 @@
           [157, 543],
           [152, 537],
           [49, 537]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/boards_1.mp3",
+            "audio/steps/boards_2.mp3",
+            "audio/steps/boards_3.mp3",
+            "audio/steps/boards_4.mp3",
+            "audio/steps/boards_5.mp3",
+            "audio/steps/boards_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "hints": [
         {
@@ -5275,7 +5598,8 @@
           "count": 5,
           "every": [2, 5]
         }
-      ]
+      ],
+      "ambient_audio": "audio/beds/parlour.mp3"
     }
   ],
   "items": [
@@ -5658,6 +5982,7 @@
             {
               "sprite_set": "scour",
               "seconds": 2.0,
+              "sound": "audio/sfx/scour.mp3",
               "effects": [
                 {
                   "type": "remove_item",
@@ -5668,6 +5993,7 @@
             {
               "sprite_set": "scour",
               "seconds": 1.4,
+              "sound": "audio/sfx/scour.mp3",
               "effects": [
                 {
                   "type": "add_score",
@@ -7264,6 +7590,7 @@
                 {
                   "sprite_set": "lift",
                   "seconds": 0.65,
+                  "sound": "audio/sfx/glass.mp3",
                   "effects": [
                     {
                       "type": "hide_object",
@@ -8068,7 +8395,7 @@
       "name": "Dandelion Girl",
       "description": "A small girl blowing a dandelion clock.",
       "position": {
-        "x": 584,
+        "x": 632,
         "y": 629
       },
       "size": {
@@ -8183,7 +8510,7 @@
       "name": "Dandelion Seeds",
       "description": "Hundreds of dandelion seeds, hanging in the light.",
       "position": {
-        "x": 698,
+        "x": 730,
         "y": 624
       },
       "size": {
@@ -8248,6 +8575,7 @@
                 {
                   "sprite_set": "scatter",
                   "seconds": 0.9,
+                  "sound": "audio/sfx/scoop.mp3",
                   "effects": [
                     {
                       "type": "transform_item",
@@ -8296,6 +8624,7 @@
                 {
                   "sprite_set": "scatter",
                   "seconds": 0.9,
+                  "sound": "audio/sfx/scoop.mp3",
                   "effects": [
                     {
                       "type": "transform_item",
@@ -8504,6 +8833,7 @@
                 {
                   "sprite_set": "snip",
                   "seconds": 0.7,
+                  "sound": "audio/sfx/snip.mp3",
                   "effects": [
                     {
                       "type": "hide_object",
@@ -9054,6 +9384,10 @@
                 0
               ],
               "fps": 3
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/donkey.mp3"
             }
           ]
         },
@@ -9196,8 +9530,8 @@
       "name": "Sparrow",
       "description": "A sparrow, hopping about between everybody's boots.",
       "position": {
-        "x": 280,
-        "y": 629
+        "x": 384,
+        "y": 640
       },
       "size": {
         "width": 24,
@@ -9271,7 +9605,7 @@
       "name": "Sparrow",
       "description": "A second sparrow, after crumbs.",
       "position": {
-        "x": 304,
+        "x": 412,
         "y": 677
       },
       "size": {
@@ -9842,7 +10176,8 @@
                         },
                         {
                           "sprite_set": "turn_key",
-                          "seconds": 1.6
+                          "seconds": 1.6,
+                          "sound": "audio/sfx/ratchet.mp3"
                         }
                       ],
                       "facing": "right"
@@ -9863,6 +10198,10 @@
                   "wait": 0.3,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_tock.mp3"
+                    },
                     {
                       "type": "play_animation",
                       "object": "tock",
@@ -9912,7 +10251,7 @@
                               "result": "win",
                               "title": "Seven O'Clock",
                               "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
-                              "image": "backgrounds/green.webp",
+                              "image": "backgrounds/win_card.webp",
                               "celebrate": true,
                               "voice_parts": true,
                               "epilogue": [
@@ -9955,7 +10294,7 @@
                               "result": "win",
                               "title": "Seven O'Clock",
                               "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
-                              "image": "backgrounds/green.webp",
+                              "image": "backgrounds/win_card.webp",
                               "celebrate": true,
                               "voice_parts": true,
                               "epilogue": [
@@ -10004,6 +10343,560 @@
         "facing": "right"
       },
       "look_range": 200
+    },
+    {
+      "id": "tock_new",
+      "name": "Small Brass Person",
+      "description": "A small brass creature with a round white face, sitting alone in the clock.",
+      "position": {
+        "x": 495,
+        "y": 400
+      },
+      "size": {
+        "width": 70,
+        "height": 90
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tock"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tick and Tock, side by side. It's like looking at a full set of spoons."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I offer her a finger. She shakes it. Once. Precisely."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wouldn't. She looks as though she'd wind up."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tick_home",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Now the key. In the hole. To the right. Until it argues.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tock",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"One thing. At a time. If you please.\"",
+              "choices": [
+                {
+                  "label": "\"Who are you?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Who are you?"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_tock",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I am Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
+                              "speaker": "Tock"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Where's your brother now?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Where's your brother now?"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.",
+                              "speaker": "Tock"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"How do I carry a tick?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do I carry a tick?"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "In something with a lid. He is quick. Something you can see through, or he frets.",
+                              "speaker": "Tock"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What happens if I just open her jar?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What happens if I just open her jar?"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Don't. Not with your ears open. She keeps a whole kingdom's ticking in there. All at once, it would age you to dust.",
+                              "speaker": "Tock"
+                            },
+                            {
+                              "type": "message",
+                              "text": "It is what she's stored that will hurt you. On his own, he is only a tick.",
+                              "speaker": "Tock"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"And the winding key?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "And the winding key?"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Up. In a beak. The moment the clock stopped shining, in she came. She likes things that shine, and she doesn't like to be asked.",
+                              "speaker": "Tock"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "winding_key"
+                    }
+                  ]
+                }
+              ],
+              "return": true,
+              "speaker": "Tock",
+              "leave_label": "\"I'll fetch him home.\""
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "met_tock",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "met_tock",
+                      "points": 2
+                    },
+                    {
+                      "type": "message",
+                      "text": "You. Are. Late.",
+                      "speaker": "Tock"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I'm the only one who isn't."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That is true. I beg your pardon. I'm not myself. I'm half of myself.",
+                      "speaker": "Tock"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
+                      "speaker": "Tock"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.",
+                      "speaker": "Tock"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
+                      "speaker": "Tock"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_tick",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "jar_on",
+                  "seconds": 0.7
+                },
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.8,
+                  "sound": "audio/sfx/glass.mp3",
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "jar_tick"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "jar_on_works"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tick_home",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "play_animation",
+                  "object": "tock_new",
+                  "frames": [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  "fps": 2
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "There you are. You're fast.",
+                          "speaker": "Tock"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "He's always been fast, by the sound of it."
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
+                          "speaker": "Tock"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "jar",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A lid. Good. Now put my brother in it.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "jar_seeds",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A dandelion clock. No relation.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "That is the one. Keep it safe. He first, then the key. It has always been that order.",
+              "speaker": "Tock"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wax",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "In your ears. Not mine. I like to hear myself coming.",
+              "speaker": "Tock"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 432,
+        "y": 571,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/tock.png",
+        "frame_width": 40,
+        "frame_height": 35,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "speaker": "Tock",
+        "filter": "brightness(0.84)",
+        "talk": {
+          "file": "sprites/tock_talk.png",
+          "rows": 3
+        },
+        "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "tick_home",
+                "value": "true"
+              }
+            ],
+            "frame": 1
+          },
+          {
+            "when": [],
+            "frame": 0
+          }
+        ],
+        "hit_min": 60
+      },
+      "fallbacks": {
+        "use_item": [
+          "She looks at it for exactly one second. Then she looks at me.",
+          "She says it's very nice, and is it her brother? It isn't."
+        ]
+      },
+      "talk_range": 170,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "asked_tock",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "tock",
@@ -10379,12 +11272,13 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "lift",
-                  "seconds": 0.5
+                  "sprite_set": "jar_on",
+                  "seconds": 0.7
                 },
                 {
-                  "sprite_set": "lift",
+                  "sprite_set": "offer",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/glass.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -10549,7 +11443,14 @@
           "She says it's very nice, and is it her brother? It isn't."
         ]
       },
-      "talk_range": 170
+      "talk_range": 170,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "asked_tock",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "jar_on_works",
@@ -10999,11 +11900,6 @@
               "value": "true"
             },
             {
-              "type": "set_flag",
-              "flag": "saw_view",
-              "value": "true"
-            },
-            {
               "type": "message",
               "text": "The big hand, one hair short of the top. And past it, all of Brindlemarch with its mouth open. Way off on the fen there's one thread of green smoke, and it's the only thing out there that's moving."
             }
@@ -11213,6 +12109,10 @@
                       "seconds": 1.5,
                       "sprite_set": "walk",
                       "facing": "right"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_creak.mp3"
                     }
                   ]
                 },
@@ -11241,6 +12141,10 @@
                     {
                       "type": "show_object",
                       "object": "beam_piece"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_snap.mp3"
                     },
                     {
                       "type": "visual_cue",
@@ -11319,6 +12223,10 @@
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "right"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_creak.mp3"
                     }
                   ]
                 },
@@ -11329,7 +12237,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
+                          "sprite_set": "startle",
                           "seconds": 0.9,
                           "effects": [
                             {
@@ -11403,6 +12311,10 @@
                       "seconds": 1.5,
                       "sprite_set": "walk",
                       "facing": "right"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_creak.mp3"
                     }
                   ]
                 },
@@ -11431,6 +12343,10 @@
                     {
                       "type": "show_object",
                       "object": "beam_piece"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_snap.mp3"
                     },
                     {
                       "type": "visual_cue",
@@ -11509,6 +12425,10 @@
                       "seconds": 0.8,
                       "sprite_set": "walk",
                       "facing": "right"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/beam_creak.mp3"
                     }
                   ]
                 },
@@ -11519,7 +12439,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
+                          "sprite_set": "startle",
                           "seconds": 0.9,
                           "effects": [
                             {
@@ -11575,6 +12495,10 @@
             {
               "type": "message",
               "text": "How long have you been up here? It creaks. I didn't touch it."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/beam_creak.mp3"
             }
           ]
         },
@@ -11901,11 +12825,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "lift",
-                          "seconds": 1.0
+                          "sprite_set": "offer",
+                          "seconds": 2.6
                         }
                       ],
-                      "facing": "right"
+                      "facing": "right",
+                      "ends_with_line": true
                     },
                     {
                       "type": "message",
@@ -11931,7 +12856,7 @@
                       "path": [
                         [760, 400],
                         [620, 443],
-                        [552, 512]
+                        [572, 555]
                       ],
                       "seconds": 1.3,
                       "facing": "left",
@@ -11940,11 +12865,11 @@
                           "type": "play_pose",
                           "steps": [
                             {
-                              "sprite_set": "lift",
+                              "sprite_set": "offer",
                               "seconds": 0.5
                             },
                             {
-                              "sprite_set": "lift",
+                              "sprite_set": "offer",
                               "seconds": 0.8,
                               "effects": [
                                 {
@@ -12000,6 +12925,10 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/wings.mp3"
                     }
                   ]
                 }
@@ -12172,8 +13101,8 @@
       "name": "Glint",
       "description": "Glint, admiring a tooth.",
       "position": {
-        "x": 552,
-        "y": 512
+        "x": 572,
+        "y": 555
       },
       "size": {
         "width": 50,
@@ -12924,11 +13853,13 @@
                       "steps": [
                         {
                           "sprite_set": "scrub",
-                          "seconds": 1.4
+                          "seconds": 1.4,
+                          "sound": "audio/sfx/scrub.mp3"
                         },
                         {
                           "sprite_set": "scrub",
                           "seconds": 1.4,
+                          "sound": "audio/sfx/scrub.mp3",
                           "effects": [
                             {
                               "type": "show_object",
@@ -12939,6 +13870,7 @@
                         {
                           "sprite_set": "scrub",
                           "seconds": 1.2,
+                          "sound": "audio/sfx/scrub.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -13069,7 +14001,7 @@
         "y": 565,
         "facing": "right"
       },
-      "look_range": 260
+      "look_range": 460
     },
     {
       "id": "ghost_sulk",
@@ -13195,8 +14127,8 @@
         }
       ],
       "walk_to": {
-        "x": 652,
-        "y": 576,
+        "x": 696,
+        "y": 587,
         "facing": "left"
       },
       "sprite": {
@@ -13218,7 +14150,7 @@
           "\"I couldn't possibly,\" he says. He really couldn't."
         ]
       },
-      "talk_range": 150,
+      "talk_range": false,
       "look_range": false
     },
     {
@@ -13578,8 +14510,8 @@
         }
       ],
       "walk_to": {
-        "x": 660,
-        "y": 576,
+        "x": 696,
+        "y": 587,
         "facing": "left"
       },
       "sprite": {
@@ -13605,7 +14537,7 @@
           "He'd love to take it. His hand has other ideas."
         ]
       },
-      "talk_range": 150,
+      "talk_range": false,
       "look_range": false
     },
     {
@@ -13687,6 +14619,10 @@
             {
               "type": "message",
               "text": "Seen a tick about? Caw, it says. That's a no, or a very rude yes."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/crow.mp3"
             }
           ],
           "in_place": true
@@ -14297,6 +15233,10 @@
                       "facing": "up",
                       "fade_out": 0.5,
                       "hide_at_end": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/brambles.mp3"
                     }
                   ]
                 },
@@ -14347,6 +15287,10 @@
                 {
                   "wait": 3.0,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/gulp.mp3"
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "shake",
@@ -14417,7 +15361,12 @@
                 },
                 {
                   "wait": 0.9,
-                  "effects": []
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/brambles.mp3"
+                    }
+                  ]
                 },
                 {
                   "effects": [
@@ -14479,6 +15428,10 @@
                       "facing": "up",
                       "fade_out": 0.5,
                       "hide_at_end": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/brambles.mp3"
                     }
                   ]
                 },
@@ -14529,6 +15482,10 @@
                 {
                   "wait": 3.0,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/gulp.mp3"
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "shake",
@@ -14599,7 +15556,12 @@
                 },
                 {
                   "wait": 0.9,
-                  "effects": []
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/brambles.mp3"
+                    }
+                  ]
                 },
                 {
                   "effects": [
@@ -14845,7 +15807,7 @@
     },
     {
       "id": "grisle",
-      "name": "Gentleman Grisle",
+      "name": "Wolf",
       "description": "A lean grey wolf in a red waistcoat, sitting across the road.",
       "position": {
         "x": 660,
@@ -14857,7 +15819,7 @@
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
-        "label": "Gentleman Grisle"
+        "label": "Wolf"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -15268,12 +16230,20 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/scrabble.mp3"
                     }
                   ]
                 },
                 {
                   "wait": 2.6,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/whine.mp3"
+                    },
                     {
                       "type": "add_item",
                       "item": "ball"
@@ -15383,8 +16353,8 @@
         }
       ],
       "walk_to": {
-        "x": 544,
-        "y": 581,
+        "x": 504,
+        "y": 587,
         "facing": "right"
       },
       "sprite": {
@@ -15459,8 +16429,8 @@
         }
       ],
       "walk_to": {
-        "x": 544,
-        "y": 581,
+        "x": 504,
+        "y": 587,
         "facing": "right"
       },
       "sprite": {
@@ -15951,12 +16921,20 @@
                               ]
                             }
                           ]
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/scrabble.mp3"
                         }
                       ]
                     },
                     {
                       "wait": 2.6,
                       "effects": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/whine.mp3"
+                        },
                         {
                           "type": "add_item",
                           "item": "ball"
@@ -16118,12 +17096,20 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/scrabble.mp3"
                             }
                           ]
                         },
                         {
                           "wait": 2.6,
                           "effects": [
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/whine.mp3"
+                            },
                             {
                               "type": "add_item",
                               "item": "ball"
@@ -16210,8 +17196,8 @@
         }
       ],
       "walk_to": {
-        "x": 524,
-        "y": 587,
+        "x": 500,
+        "y": 592,
         "facing": "right"
       },
       "sprite": {
@@ -16737,8 +17723,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
-                          "seconds": 0.9
+                          "sprite_set": "startle",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "dangle",
+                          "seconds": 1.6
                         }
                       ],
                       "facing": "right"
@@ -16771,6 +17761,10 @@
                 {
                   "wait": 1.1,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/hard_smack.mp3"
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "shake",
@@ -16861,6 +17855,10 @@
                       "seconds": 0.35
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "shake": 3
@@ -16869,8 +17867,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
-                          "seconds": 1.0
+                          "sprite_set": "startle",
+                          "seconds": 0.35
+                        },
+                        {
+                          "sprite_set": "dangle",
+                          "seconds": 2.0
                         }
                       ],
                       "facing": "right"
@@ -16994,8 +17996,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
-                          "seconds": 0.9
+                          "sprite_set": "startle",
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "dangle",
+                          "seconds": 1.6
                         }
                       ],
                       "facing": "right"
@@ -17028,6 +18034,10 @@
                 {
                   "wait": 1.1,
                   "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/hard_smack.mp3"
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "shake",
@@ -17118,6 +18128,10 @@
                       "seconds": 0.35
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "shake": 3
@@ -17126,8 +18140,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "tip",
-                          "seconds": 1.0
+                          "sprite_set": "startle",
+                          "seconds": 0.35
+                        },
+                        {
+                          "sprite_set": "dangle",
+                          "seconds": 2.0
                         }
                       ],
                       "facing": "right"
@@ -17345,6 +18363,7 @@
                 {
                   "sprite_set": "kneel",
                   "seconds": 0.9,
+                  "sound": "audio/sfx/scoop.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -17503,6 +18522,10 @@
             {
               "type": "message",
               "text": "Evening. \"Rrrk,\" it says. I couldn't agree more."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/frog.mp3"
             }
           ]
         }
@@ -17795,11 +18818,11 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "lift",
+                  "sprite_set": "offer",
                   "seconds": 0.5
                 },
                 {
-                  "sprite_set": "lift",
+                  "sprite_set": "offer",
                   "seconds": 0.8,
                   "effects": [
                     {
@@ -17836,6 +18859,10 @@
                 {
                   "type": "show_object",
                   "object": "troll_chew"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/munch.mp3"
                 },
                 {
                   "type": "delay_then",
@@ -18125,11 +19152,13 @@
                       "steps": [
                         {
                           "sprite_set": "pull",
-                          "seconds": 1.5
+                          "seconds": 1.5,
+                          "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
                           "sprite_set": "pull",
-                          "seconds": 1.2
+                          "seconds": 1.2,
+                          "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
                           "sprite_set": "pull",
@@ -18520,6 +19549,10 @@
             {
               "type": "message",
               "text": "Rrrk. I've had worse conversations tonight."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/frog.mp3"
             }
           ],
           "in_place": true
@@ -19014,6 +20047,7 @@
                         {
                           "sprite_set": "pluck",
                           "seconds": 0.9,
+                          "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -19058,6 +20092,10 @@
                     {
                       "type": "show_object",
                       "object": "door_open"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/door.mp3"
                     },
                     {
                       "type": "move_object",
@@ -19190,6 +20228,7 @@
                         {
                           "sprite_set": "pluck",
                           "seconds": 0.9,
+                          "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -19234,6 +20273,10 @@
                     {
                       "type": "show_object",
                       "object": "door_open"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/door.mp3"
                     },
                     {
                       "type": "move_object",
@@ -19297,6 +20340,10 @@
                       "type": "stop_hiding"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "flash",
                       "color": [
@@ -19355,6 +20402,7 @@
                         {
                           "sprite_set": "pluck",
                           "seconds": 0.9,
+                          "sound": "audio/sfx/gate_bell.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -19399,6 +20447,10 @@
                     {
                       "type": "show_object",
                       "object": "door_open"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/door.mp3"
                     },
                     {
                       "type": "move_object",
@@ -19494,6 +20546,10 @@
                         {
                           "type": "hide_object",
                           "object": "door_open"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/door.mp3"
                         }
                       ]
                     }
@@ -19707,12 +20763,13 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "kneel",
+                          "sprite_set": "heave",
                           "seconds": 0.8
                         },
                         {
-                          "sprite_set": "kneel",
+                          "sprite_set": "heave",
                           "seconds": 0.9,
+                          "sound": "audio/sfx/mandrake_scream.mp3",
                           "effects": [
                             {
                               "type": "show_object",
@@ -19776,8 +20833,13 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "kneel",
-                          "seconds": 1.3
+                          "sprite_set": "heave",
+                          "seconds": 1.0,
+                          "sound": "audio/sfx/mandrake_whine.mp3"
+                        },
+                        {
+                          "sprite_set": "startle",
+                          "seconds": 0.6
                         }
                       ],
                       "facing": "left"
@@ -19842,11 +20904,11 @@
                   "seconds": 1.2
                 },
                 {
-                  "sprite_set": "kneel",
+                  "sprite_set": "heave",
                   "seconds": 0.8
                 },
                 {
-                  "sprite_set": "kneel",
+                  "sprite_set": "heave",
                   "seconds": 1.0,
                   "effects": [
                     {
@@ -19861,8 +20923,8 @@
                   ]
                 },
                 {
-                  "sprite_set": "kneel",
-                  "seconds": 0.6,
+                  "sprite_set": "heave",
+                  "seconds": 0.4,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -20059,11 +21121,13 @@
               "steps": [
                 {
                   "sprite_set": "snip",
-                  "seconds": 0.6
+                  "seconds": 0.6,
+                  "sound": "audio/sfx/snip.mp3"
                 },
                 {
                   "sprite_set": "snip",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/snip.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -21459,6 +22523,10 @@
                   "after_voice": true,
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -21505,6 +22573,10 @@
                       ]
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/ricochet.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -21545,6 +22617,10 @@
                     {
                       "type": "show_object",
                       "object": "witch_puff"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/poof.mp3"
                     },
                     {
                       "type": "visual_cue",
@@ -21604,6 +22680,10 @@
                       "seconds": 3.0,
                       "facing": "right",
                       "hide_at_end": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/cuckoo.mp3"
                     }
                   ]
                 },
@@ -21672,6 +22752,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -21713,7 +22797,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -21790,6 +22875,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -21831,7 +22920,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -21909,6 +22999,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -21950,7 +23044,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22028,6 +23123,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22069,7 +23168,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22147,6 +23247,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22188,7 +23292,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22266,6 +23371,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22307,7 +23416,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22385,6 +23495,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22426,7 +23540,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22504,6 +23619,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22545,7 +23664,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22623,6 +23743,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22664,7 +23788,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22742,6 +23867,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22783,7 +23912,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22861,6 +23991,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -22902,7 +24036,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -22980,6 +24115,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -23021,7 +24160,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -23099,6 +24239,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -23140,7 +24284,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -23218,6 +24363,10 @@
                       "object": "witch_cast"
                     },
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/zap.mp3"
+                    },
+                    {
                       "type": "move_object",
                       "object": "bolt",
                       "path": [
@@ -23259,7 +24408,8 @@
                       "steps": [
                         {
                           "sprite_set": "cuckooed",
-                          "seconds": 3.2
+                          "seconds": 3.2,
+                          "sound": "audio/sfx/poof.mp3"
                         }
                       ],
                       "facing": "left",
@@ -23428,6 +24578,10 @@
             {
               "type": "message",
               "text": "Croak once if you were ever a bailiff. ...Oh, dear."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/frog.mp3"
             }
           ],
           "in_place": true
@@ -23954,6 +25108,10 @@
                           "object": "witch_cast"
                         },
                         {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/zap.mp3"
+                        },
+                        {
                           "type": "move_object",
                           "object": "bolt",
                           "path": [
@@ -23995,7 +25153,8 @@
                           "steps": [
                             {
                               "sprite_set": "cuckooed",
-                              "seconds": 3.2
+                              "seconds": 3.2,
+                              "sound": "audio/sfx/poof.mp3"
                             }
                           ],
                           "facing": "left",
@@ -24125,6 +25284,10 @@
                           "object": "witch_cast"
                         },
                         {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/zap.mp3"
+                        },
+                        {
                           "type": "move_object",
                           "object": "bolt",
                           "path": [
@@ -24166,7 +25329,8 @@
                           "steps": [
                             {
                               "sprite_set": "cuckooed",
-                              "seconds": 3.2
+                              "seconds": 3.2,
+                              "sound": "audio/sfx/poof.mp3"
                             }
                           ],
                           "facing": "left",
@@ -24757,11 +25921,13 @@
               "steps": [
                 {
                   "sprite_set": "scour",
-                  "seconds": 2.4
+                  "seconds": 2.4,
+                  "sound": "audio/sfx/scour.mp3"
                 },
                 {
                   "sprite_set": "scour",
                   "seconds": 1.2,
+                  "sound": "audio/sfx/scour.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -24905,6 +26071,10 @@
               "fps": 1.6
             },
             {
+              "type": "play_sound",
+              "sound": "audio/sfx/hiss.mp3"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -24948,6 +26118,10 @@
                 2
               ],
               "fps": 1.6
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/hiss.mp3"
             }
           ]
         },
@@ -24966,6 +26140,7 @@
                 {
                   "sprite_set": "pluck",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/purr.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -25024,6 +26199,10 @@
                 2
               ],
               "fps": 1.6
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/hiss.mp3"
             }
           ]
         }
@@ -25104,6 +26283,10 @@
             {
               "type": "message",
               "text": "I tickle his stomach. Nobody loses a finger. It's that good, catmint."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/purr.mp3"
             }
           ]
         },
@@ -25204,6 +26387,10 @@
               "fps": 1.6
             },
             {
+              "type": "play_sound",
+              "sound": "audio/sfx/hiss.mp3"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -25277,7 +26464,8 @@
                       "steps": [
                         {
                           "sprite_set": "aging",
-                          "seconds": 3.9
+                          "seconds": 3.9,
+                          "sound": "audio/sfx/tick_roar.mp3"
                         }
                       ],
                       "facing": "right",
@@ -25326,8 +26514,12 @@
                           "seconds": 0.6
                         },
                         {
+                          "sprite_set": "startle",
+                          "seconds": 0.5
+                        },
+                        {
                           "sprite_set": "grey",
-                          "seconds": 1.5,
+                          "seconds": 1.4,
                           "effects": [
                             {
                               "type": "visual_cue",
@@ -25397,6 +26589,10 @@
               "fps": 1.6
             },
             {
+              "type": "play_sound",
+              "sound": "audio/sfx/hiss.mp3"
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -25463,6 +26659,7 @@
                         {
                           "sprite_set": "pluck",
                           "seconds": 1.3,
+                          "sound": "audio/sfx/tick_roar.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -25763,12 +26960,13 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "pluck",
-                  "seconds": 0.6
+                  "sprite_set": "jar_up",
+                  "seconds": 0.7
                 },
                 {
-                  "sprite_set": "pluck",
-                  "seconds": 0.5,
+                  "sprite_set": "jar_up",
+                  "seconds": 0.3,
+                  "sound": "audio/sfx/cork.mp3",
                   "effects": [
                     {
                       "type": "hide_object",
@@ -25792,8 +26990,8 @@
                   ]
                 },
                 {
-                  "sprite_set": "lift",
-                  "seconds": 0.9
+                  "sprite_set": "jar_on",
+                  "seconds": 1.6
                 }
               ],
               "facing": "left",
@@ -25920,10 +27118,12 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "lift",
-                          "seconds": 0.8
+                          "sprite_set": "sip",
+                          "seconds": 1.6,
+                          "sound": "audio/sfx/slurp.mp3"
                         }
-                      ]
+                      ],
+                      "facing": "down"
                     },
                     {
                       "type": "message",
@@ -25941,6 +27141,7 @@
                         {
                           "sprite_set": "stone",
                           "seconds": 2.4,
+                          "sound": "audio/sfx/freeze.mp3",
                           "effects": [
                             {
                               "type": "visual_cue",
@@ -25991,11 +27192,12 @@
                       "steps": [
                         {
                           "sprite_set": "lift",
-                          "seconds": 0.8
+                          "seconds": 0.8,
+                          "sound": "audio/sfx/bubble.mp3"
                         },
                         {
-                          "sprite_set": "tip",
-                          "seconds": 0.6
+                          "sprite_set": "startle",
+                          "seconds": 0.7
                         }
                       ],
                       "facing": "right"
@@ -26737,6 +27939,142 @@
         },
         "scale": 2.0
       },
+      "asleep": {
+        "file": "sprites/jory_asleep.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0.8,
+        "frame_width": 126,
+        "frame_height": 35,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "jar_up": {
+        "file": "sprites/jory_jar_up.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 91,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_jar_up_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 17]
+          ]
+        },
+        "scale": 2.0
+      },
+      "jar_on": {
+        "file": "sprites/jory_jar_on.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_jar_on_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "heave": {
+        "file": "sprites/jory_heave.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "frame_width": 66,
+        "frame_height": 83,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "sip": {
+        "file": "sprites/jory_sip.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 44,
+        "frame_height": 91,
+        "directions": [
+          "down"
+        ],
+        "scale": 2.0
+      },
+      "offer": {
+        "file": "sprites/jory_offer.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 60,
+        "frame_height": 93,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_offer_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [34, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "dangle": {
+        "file": "sprites/jory_dangle.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 3,
+        "frame_width": 38,
+        "frame_height": 88,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "startle": {
+        "file": "sprites/jory_startle.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 50,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_startle_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [36, 19]
+          ]
+        },
+        "scale": 2.0
+      },
       "grey": {
         "file": "sprites/jory_grey.png",
         "columns": 1,
@@ -26897,9 +28235,20 @@
       "offset_y": -3
     },
     "walk_speed": 114,
-    "walk_in": true,
+    "walk_in": 56,
     "lip_sync": "always",
-    "talk_facing": "camera"
+    "talk_facing": "camera",
+    "footsteps": {
+      "sounds": [
+        "audio/steps/grass_1.mp3",
+        "audio/steps/grass_2.mp3",
+        "audio/steps/grass_3.mp3",
+        "audio/steps/grass_4.mp3",
+        "audio/steps/grass_5.mp3",
+        "audio/steps/grass_6.mp3"
+      ],
+      "volume": 0.35
+    }
   },
   "events": [
     {
@@ -26960,8 +28309,13 @@
                   "type": "play_pose",
                   "steps": [
                     {
+                      "sprite_set": "asleep",
+                      "seconds": 0.9
+                    },
+                    {
                       "sprite_set": "rub_eyes",
-                      "seconds": 1.3
+                      "seconds": 1.3,
+                      "sound": "audio/sfx/yawn.mp3"
                     },
                     {
                       "sprite_set": "sit_up",

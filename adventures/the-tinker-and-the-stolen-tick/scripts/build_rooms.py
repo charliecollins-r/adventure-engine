@@ -113,7 +113,15 @@ def garden(low):
     return low
 
 
-FIX = {'green': green, 'loft': loft, 'garden': garden}
+def kingdom(low):
+    # the same minute to seven on the far-off tower: Gemini drew twelve
+    c = (111.3, 98.8); yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]; r = np.hypot(xx - c[0], yy - c[1])
+    low[r < 6.6, :3] = (246, 236, 214)
+    ray(low, c, 209.5, 0, 4, 1.3, (52, 34, 44)); ray(low, c, 354, 0, 6, 1.0, (52, 34, 44))
+    return low
+
+
+FIX = {'intro_kingdom': kingdom, 'green': green, 'loft': loft, 'garden': garden}
 done = []
 for v in ROOMS:
     raw = os.path.join(RAW, f'{v}.png')

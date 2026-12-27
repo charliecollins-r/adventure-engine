@@ -4,7 +4,7 @@ from .shared import *
 BEAM = [(258, 214), (290, 214), (318, 211)]
 WARN = SEQ(
     BEAT(TRAVERSE([G(256, 216), G(284, 214)], 0.8, 'walk', facing='right'), *SFX('beam_creak')),
-    BEAT(POSE(STEP('tip', 0.9, CUE('shake', shake=2)), facing='right'), wait=0.85),
+    BEAT(POSE(STEP('startle', 0.9, CUE('shake', shake=2)), facing='right'), wait=0.85),
     BEAT(TRAVERSE([G(284, 214), G(238, 222)], 0.7, 'walk', facing='right'), wait=1.0), BEAT(FACE_US, SAY("No. No, it's fine where it is."), wait=0.8), locked=True)
 FALL = SEQ(
     BEAT(TRAVERSE([G(256, 216), G(290, 214), G(330, 210)], 1.5, 'walk', facing='right'), *SFX('beam_creak')),
@@ -21,9 +21,9 @@ GLINT_ASK = DLG('"Chack. Well? Has it got anything? Has it got anything GOOD?"',
 ], return_=True, speaker=MAGPIE, leave_label='"I\'ll see what I can find."')
 
 TRADE = SEQ(
-    BEAT(POSE(STEP('lift', 1.0), facing='right'), BY(MAGPIE, "Is that... is it... bite it. Bite it! Chack! GOLD!")),
-    BEAT(HIDE('glint'), SHOW('glint_key'), MOVE_OBJ('glint_key', [G(380, 150), G(310, 166), G(276, 192)], 1.3, facing='left', then=[
-        POSE(STEP('lift', 0.5), STEP('lift', 0.8, REM('gold_tooth'), ADD('winding_key'), HIDE('glint_key'), SHOW('glint_near'), sound='key_in'), facing='right', then=[
+    BEAT(POSE(STEP('offer', 2.6), facing='right', holds=True), BY(MAGPIE, "Is that... is it... bite it. Bite it! Chack! GOLD!")),
+    BEAT(HIDE('glint'), SHOW('glint_key'), MOVE_OBJ('glint_key', [G(380, 150), G(310, 166), G(286, 208)], 1.3, facing='left', then=[
+        POSE(STEP('offer', 0.5), STEP('offer', 0.8, REM('gold_tooth'), ADD('winding_key'), HIDE('glint_key'), SHOW('glint_near'), sound='key_in'), facing='right', then=[
             FACE_US, TALK(BY(MAGPIE, "There. Take it. Nasty heavy brassy thing. I never liked it."), SAY("The winding key. And a very satisfied magpie. I've had worse customers with fewer feathers."))])]), *SFX('wings'), after_voice=True),
     locked=True)
 
@@ -35,8 +35,7 @@ loft = [
     obj('louvres', 'Louvres', "Slats, with the sunset cut into slices.", *BOX(20, 18, 74, 176), [
         I('look', SAY("The whole evening, in slices. I can hear a goose down there, putting somebody right.")), I('hand', SAY("They don't open. They just let the bells out.")), I('talk', SAY("Halloo down there! ...They'd wave if they could."))], walk_to=G(176, 232, 'left'), look_range=False),
     obj('glass', 'Clock Face', "The back of the Great Clock's glass face, with the sunset through it.", *BOX(168, 28, 312, 174), [
-        I('look', [SF('saw_view'), CLOSEUP('backgrounds/intro_kingdom.webp') if have('backgrounds/intro_kingdom.webp') else SF('saw_view'),
-                   SAY("The big hand, one hair short of the top. And past it, all of Brindlemarch with its mouth open. Way off on the fen there's one thread of green smoke, and it's the only thing out there that's moving.")]),
+        I('look', [SF('saw_view'), SAY("The big hand, one hair short of the top. And past it, all of Brindlemarch with its mouth open. Way off on the fen there's one thread of green smoke, and it's the only thing out there that's moving.")]),
         I('hand', SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.")), I('talk', SAY("It's right twice a day, a stopped clock. It's just picked one, and sticks to it."))], walk_to=G(214, 214, 'up'), look_range=False),
     obj('great_bell', 'Great Bell', "The great bell, green at the edges.", *BOX(334, 54, 428, 144), [
         I('look', SAY("The seven o'clock bell. Two tons of bronze, holding its breath.")), I('hand', SAY("Out of reach, over a very great deal of nothing.")), I('talk', SAY("Dong? No. Suit yourself."))], walk_to=G(240, 226, 'right'), look_range=False),
@@ -59,7 +58,7 @@ loft = [
         size=(50, 50), sprite_kw={'speaker': MAGPIE, 'talk': talk_sheet('magpie'), 'sequence': [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0], 'frame_rate': 3, 'hit_min': 48}, walk_to=G(240, 226, 'right'), look_range=False, talk_range=False,
         fallbacks={'use_item': [{'text': "\"Not gold,\" she says, before I've got it all the way out of my pocket.", 'react': {'frames': [1, 0, 1], 'fps': 5}}, "She looks at it with one eye, then the other, to be fair. No.", "\"Common,\" says Glint."]}),
     who('glint_key', 'Magpie', "Glint, with the key in her beak.", (430, 178), 'magpie_key', [I('look', SAY("She's got it. She's bringing it."))], size=(50, 50), visible=False, sprite_kw={'speaker': MAGPIE}, walk_to=False),
-    who('glint_near', 'Glint', "Glint, admiring a tooth.", (276, 192), 'magpie', [
+    who('glint_near', 'Glint', "Glint, admiring a tooth.", (286, 208), 'magpie', [
         I('look', SAY("Glint, sat on the boards with a troll's tooth, turning it to the light. I've never seen anybody so happy with somebody else's dentistry.")), I('hand', SAY("She moves the tooth to her other side.")),
         I('talk', ADVANCE('glint_after', BY(MAGPIE, "It's warm. It's gold right through. I'm going to put it in the middle, chack, and tell everyone it was my grandmother's."), BY(MAGPIE, "Go away. I'm looking at my tooth.")))],
         size=(50, 50), visible=False, sprite_kw={'speaker': MAGPIE, 'talk': talk_sheet('magpie'), 'sequence': [0, 0, 1, 0, 0, 0, 1], 'frame_rate': 3, 'hit_min': 44}, walk_to=G(238, 222, 'right'), fallbacks={'use_item': ["She has everything she wants. It's a restful thing to see.", "\"Is it gold? No? Then hush.\"", "She doesn't look up."]}),

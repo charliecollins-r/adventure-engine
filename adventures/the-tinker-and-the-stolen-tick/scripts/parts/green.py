@@ -106,12 +106,12 @@ green = [
         I('hand', [ball_deed(SF('ball_returned', 'false')), SAY("All right, all right. One more go.")], [F('ball_taken')]),
         I('hand', [SF('ball_taken'), ball_deed(SCORE('ball', 1)), SAY("Sorry. I'll give it back.")]),
         I('talk', SAY("How are you doing that?"))], size=(20, 26), sprite_kw={'hit_min': 34, 'fade_in': 0.2, 'sequence': [0, 0, 0, 0, 0, 1]}, layer='front', walk_to=PLUCK, look_range=False),
-    person('dandelion_girl', 'Dandelion Girl', "A small girl blowing a dandelion clock.", (292, 236), 0, [
+    person('dandelion_girl', 'Dandelion Girl', "A small girl blowing a dandelion clock.", (316, 236), 0, [
         I('look', SAY("Cheeks like apples and all her puff behind it. One breath, and a whole clock of seeds.")),
         I('hand', SAY("I'd not joggle her. She's telling the time.")),
         *sorry('seeds', "What's it say? One o'clock? Two?", "Sorry, sweetheart. I've borrowed your o'clock. There's plenty more hanging.", "It's for a good cause. It's for a horrible old woman, but it's a good cause."),
         ], (44, 150), (286, 250, 'up')),
-    who('seed_clock', 'Dandelion Seeds', "Hundreds of dandelion seeds, hanging in the light.", (349, 234), 'seed_clock', [
+    who('seed_clock', 'Dandelion Seeds', "Hundreds of dandelion seeds, hanging in the light.", (365, 234), 'seed_clock', [
         I('look', SAY("Hundreds of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time.")),
         I('hand', SAY("They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.")),
         I('talk', SAY("Hush. She's counting on you.")),
@@ -147,9 +147,9 @@ green = [
     obj('cart', "Tinker's Cart", "My cart: pots, pans, and everything I own.", *BOX(354, 98, 456, 214), [
         I('look', SAY("Home. Pots on the outside, me on the inside, or under it when the weather's kind. I'd only just put my head down.")),
         I('hand', SAY("Everything I need's on my back: pliers, snips, and the good skillet.")), I('talk', SAY("Kettles mended! Pans patched! ...I'll try later."))], walk_to=G(330, 232, 'right'), look_range=False),
-    *creature('green_sparrow', 'Sparrow', "A sparrow, hopping about between everybody's boots.", G(140, 236), "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.", "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
+    *creature('green_sparrow', 'Sparrow', "A sparrow, hopping about between everybody's boots.", G(192, 240), "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.", "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
               "You've the place to yourself. Make the most of it.", sheet('sprites/sparrow.png', root=SCN, pass_through=False, hit_min=30), stateless=True, flee=([G(170, 150), G(230, -10)], 1.5, 'right'), size=(24, 24)),
-    *creature('green_sparrow2', 'Sparrow', "A second sparrow, after crumbs.", G(152, 254), "Another one. It's found a crumb of something with currants in.", "It hops exactly as far as my arm, and one hop more.", "Leave some for the wasps.", sheet('sprites/sparrow.png', root=SCN, pass_through=False, hit_min=30, flip=True), stateless=True, flee=([G(110, 160), G(60, -10)], 1.5, 'left'), size=(24, 24)),
+    *creature('green_sparrow2', 'Sparrow', "A second sparrow, after crumbs.", G(206, 254), "Another one. It's found a crumb of something with currants in.", "It hops exactly as far as my arm, and one hop more.", "Leave some for the wasps.", sheet('sprites/sparrow.png', root=SCN, pass_through=False, hit_min=30, flip=True), stateless=True, flee=([G(110, 160), G(60, -10)], 1.5, 'left'), size=(24, 24)),
 ]
 green_hints = [
     H("The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works.", nudge="It all went wrong at one minute to seven. Where would a minute go missing from?"),

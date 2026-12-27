@@ -20,7 +20,7 @@ def floor(view):
     if have(steps(k)[0]): a['footsteps'] = {'sounds': steps(k), 'volume': 0.35}
     return a
 character = {'name': 'Jory', 'sprite_sets': SETS, **{k: SETS['idle'][k] for k in ('frame_width', 'frame_height', 'scale')}, 'shadow': {'width': 52, 'height': 10, 'color': 'rgba(30,24,60,0.75)', 'opacity': 0.7, 'offset_y': -3},
-             'walk_speed': PACE['walk_speed'], 'walk_in': True, 'lip_sync': 'always', 'talk_facing': 'camera'}
+             'walk_speed': PACE['walk_speed'], 'walk_in': 56, 'lip_sync': 'always', 'talk_facing': 'camera'}
 if have(steps('grass')[0]): character['footsteps'] = {'sounds': steps('grass'), 'volume': 0.35}
 
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -64,7 +64,7 @@ def view(id_, name, mod, at, **kw):
 WARM, SHADE, WOOD_F, INSIDE = 'none', 'brightness(0.82) saturate(0.86) hue-rotate(-8deg)', 'brightness(0.94)', 'brightness(0.86) sepia(0.12) saturate(1.08)'
 garden_floor = floor('garden'); busy = json.loads(json.dumps(garden_floor)); busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((152, 220), (238, 220), (238, 238), (152, 238))]]
 views = [
-    view('green', 'The Fair Green', green, (338, 240, 'right'), ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)), particles=[{'kind': 'twinkle', 'region': {'x': 600, 'y': 450, 'width': 190, 'height': 170}, 'count': 5, 'color': [255, 246, 210], 'size': [2, 3], 'opacity': 0.8}]),
+    view('green', 'The Fair Green', green, (*opening.WAKE_AT, 'right'), ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)), particles=[{'kind': 'twinkle', 'region': {'x': 600, 'y': 450, 'width': 190, 'height': 170}, 'count': 5, 'color': [255, 246, 210], 'size': [2, 3], 'opacity': 0.8}]),
     view('tower', 'The Clock Tower', tower, (62, 218, 'right'), sprite_filter=SHADE, ambient_lighting=L(light(0.06, 0.55, 0.3, GOLD, 0.2, 0.15, 0.24), light(0.32, 0.2, 0.2, [255, 226, 160], 0.3, 0.12, 0.14))),
     view('loft', 'The Bell Loft', loft, (190, 226, 'right'), sprite_filter=WOOD_F, ambient_lighting=L(light(0.5, 0.38, 0.36, [255, 238, 190], 0.2, 0.14, 0.2)), particles=[{'kind': 'drift', 'region': {'x': 180, 'y': 420, 'width': 420, 'height': 240}, 'count': 12, 'angle': -60, 'speed': 6, 'size': [2, 2], 'color': [255, 240, 200], 'opacity': 0.5}]),
     view('church', 'The Churchyard', church, (420, 206, 'left'), sprite_filter=WOOD_F, ambient_lighting=L(light(0.57, 0.44, 0.1, [255, 190, 110], 0.5, 0.25, 0.3)), particles=[{'kind': 'drift', 'region': {'x': 40, 'y': 380, 'width': 300, 'height': 200}, 'count': 9, 'angle': 80, 'speed': 9, 'size': [2, 3], 'color': [150, 190, 90], 'opacity': 0.6}]),
@@ -75,6 +75,12 @@ views = [
          walk_area_variants=[{'when': [F('witch_counting')], 'walk_area': busy}, {'when': [F('standoff')], 'walk_area': busy}], particles=[puffs(884, 10, [126, 214, 110], layer='back'), {'kind': 'drift', 'region': {'x': 80, 'y': 200, 'width': 540, 'height': 150}, 'count': 10, 'angle': 0, 'speed': 7, 'size': [16, 26], 'shape': 'puff', 'color': [196, 216, 200], 'opacity': 0.12}]),
     view('parlour', "The Witch's Parlour", parlour, (56, 220, 'right'), sprite_filter=INSIDE, ambient_lighting=L(light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)), particles=[{'kind': 'sparks', 'region': {'x': 300, 'y': 500, 'width': 90, 'height': 30}, 'count': 5, 'every': [2, 5]}]),
 ]
+def until(id_, name, flag):
+    """The same person under a stranger's name until `flag`: hover names never give away what nobody has said yet."""
+    m = next(m for m in (tower,) if any(o['id'] == id_ for o in m.tower)); i = next(i for i, o in enumerate(m.tower) if o['id'] == id_); known = m.tower[i]
+    new = json.loads(json.dumps(known).replace(f'"{id_}"', f'"{id_}_new"')); new.update(id=f'{id_}_new', name=name, visible_when=[NF(flag)]); known['visible_when'] = [F(flag)]
+    m.tower.insert(i, new); next(v for v in views if v['id'] == 'tower')['objects'].insert(i, new['id'])
+until('tock', 'Small Brass Person', 'asked_tock')
 objects = [o for m, n in ((green, 'green'), (tower, 'tower'), (loft, 'loft'), (church, 'church'), (cross, 'cross'), (bridge, 'bridge'), (garden, 'garden'), (parlour, 'parlour')) for o in getattr(m, n)]
 views[5].pop('foreground')
 
@@ -160,6 +166,9 @@ if __name__ == '__main__':
             password_from_route(adventure, upto('PASSWORD bridge'), 'over_the_bridge', 'Over the Bridge', 'OVERBRIDGE', reveal_when=[F('toll_paid')], seen=True),
             password_from_route(adventure, upto('PASSWORD counting'), 'witch_counting', 'The Witch Is Counting', 'COUNTING', reveal_when=[F('witch_counting')], seen=True),
             password_from_route(adventure, upto('PASSWORD homeward'), 'homeward', 'Homeward', 'HOMEWARD', reveal_when=[F('witch_gone')], seen=True)]
+        for pw in adventure['setting']['passwords']:                            # his own pack comes with the opening, which a code skips
+            held = {e.get('item') for e in pw['effects'] if e['type'] == 'add_item'}
+            pw['effects'][:0] = [ADD(i) for i in ('pliers', 'snips', *(() if 'skillet_bright' in held else ('skillet',))) if i not in held]
         adventure['setting']['dev_skip'] = [{'label': f"Skip: {pw['title']}", 'effects': pw['effects']} for pw in adventure['setting']['passwords']]   # the proof's milestones: the same states, never typed twice
     check_score(adventure); check_views(adventure)
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice')))

@@ -28,9 +28,9 @@ GNOMED = SEQ(
     BEAT(dict(STOP_HIDING), *SFX('zap'), CUE('flash', color=[150, 255, 120]), POSE(STEP('gnomed', 2.6, sound='glaze'), facing='down', then=[DIE('Garden Variety', "You went in at the end of the row, next to the piper. You have a little fishing rod, and you look very surprised, and so did all the others. She will not stay out for a bell. Give her something to do.")]), after_voice=True, wait=0.2), locked=True)
 
 SCREAM = SEQ(
-    BEAT(POSE(STEP('kneel', 0.8), STEP('kneel', 0.9, SHOW('root_up'), CUE('shake', shake=7), sound='mandrake_scream'), STEP('tip', 0.35, HIDE('root_up')), STEP('stiff', 2.0, sound='flop'), facing='left', then=[
+    BEAT(POSE(STEP('heave', 0.8), STEP('heave', 0.9, SHOW('root_up'), CUE('shake', shake=7), sound='mandrake_scream'), STEP('tip', 0.35, HIDE('root_up')), STEP('stiff', 2.0, sound='flop'), facing='left', then=[
         DIE('Root Cause', "It said DO NOT PULL. It said you knew why. The mandrake screamed, once, and you went over like a plank with your hat still in the air. If you must hear a thing like that, don't.")])), locked=True)
-WHINE = SEQ(BEAT(POSE(STEP('kneel', 1.3, sound='mandrake_whine'), facing='left')), BEAT(FACE_US, SAY("The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy."), wait=1.4), locked=True)
+WHINE = SEQ(BEAT(POSE(STEP('heave', 1.0, sound='mandrake_whine'), STEP('startle', 0.6), facing='left')), BEAT(FACE_US, SAY("The leaves shiver, and there's a thin little whine starting up under the soil. I let go. It stops. I don't think it's shy."), wait=1.4), locked=True)
 
 # ── the climax: her needle up; as long as the player likes; then the pan ─────────────────────────────────────────────
 STANDOFF = [
@@ -78,7 +78,7 @@ garden = [
         I('hand', SAY("I've one already, and we're not speaking."), [HAS('mandrake')]), *WARNED('mandrake_warned', [WHINE], [SCREAM], verb='hand'),
         I('talk', SAY("Good evening. Don't get up. I mean that very sincerely.")),
         I('use_item', SAY("I've got mine. He's enough company."), [HAS('mandrake')], item='wax'),
-        I('use_item', [POSE(STEP('ears', 1.2, sound='squish'), STEP('kneel', 0.8), STEP('kneel', 1.0, SHOW('root_up'), CUE('shake', shake=3)), STEP('kneel', 0.6, HIDE('root_up'), ADD('mandrake'), SF('mandrake_waxed')), facing='left', then=[FACE_US, SAY("Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms.")])], item='wax'),
+        I('use_item', [POSE(STEP('ears', 1.2, sound='squish'), STEP('heave', 0.8), STEP('heave', 1.0, SHOW('root_up'), CUE('shake', shake=3)), STEP('heave', 0.4, HIDE('root_up'), ADD('mandrake'), SF('mandrake_waxed')), facing='left', then=[FACE_US, SAY("Wax in, root up. It opened its mouth as wide as a bucket, and I didn't hear a thing. It's furious. It's folded its arms.")])], item='wax'),
         I('use_item', SAY("A trim won't hurt it. It's what it'd do to me."), item='snips')], walk_to=G(252, 216, 'left'), look_range=220),
     still('root_up', 'Mandrake', 'mandrake_up', at=(222, 192), visible=False, layer='front'),
     obj('catmint', 'Catmint', "A bushy bed of catmint, with a label.", *BOX(258, 154, 320, 206), [
