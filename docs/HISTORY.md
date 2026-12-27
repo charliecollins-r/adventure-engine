@@ -7,6 +7,16 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 27 2026: Blackmarsh's package budget raised to 35.5 MB
+
+Voice batch 11 (the hints in David's voice and 232 more clips) took `packages/blackmarsh.zip` to 34.5 MB, over `PACK_BUDGET_MB` 30.8. The owner chose a higher budget over a lower voice bitrate: `PACK_BUDGET_MB` is 35.5 in `scripts/make.py` (the measured size + 1, as before, so the package can still only shrink). `make.py pack` passes.
+
+---
+## Dec 27 2026: Follow the Water's crash has no engine grind again
+
+The owner heard the engine grinding again in the opening's crash. Polish round 7 (Dec 26, 3ec9428) had blended the mountain shot's recorded cruise drone into the first 1.6 s of `audio/intro_flight.mp3` and pitched the first putts down to meet it, two hours after the owner asked for the crash to be light and a bit comic with no grinding engine. `make_intro_audio.py` drops the blend and the low putts; the rebuilt file is the Dec 26 putt-putt sample for sample (correlation 1.0 with e6d5f33's). No other sound changed. The agent guide's First-Try Checklist gains the lesson: what the owner cut stays cut, and a panel's fix never undoes an owner's ruling.
+
+---
 
 ## Dec 27 2026: The Marguerite's first-room panel round 5: face to face, over the outboard side, a tin in the wheelhouse
 
