@@ -119,8 +119,6 @@ Where I'd like it to go, with no dates promised:
 - Building tools that keep getting easier to pick up.
 - A project that pays its own way without ever charging for play.
 
-Charlie
-
 ## Run it
 
 ```bash
