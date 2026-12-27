@@ -103,26 +103,31 @@ def prove():
     run(['node', '--max-old-space-size=6000', 'tools/softlock-search.mjs', JSON, '--milestones', '--max', '12000000', '--jobs', '2',
          '--cache', os.path.join(SCRIPTS, 'proof_cache.json')])
 
-def play(out=None):
+def play(out=None, keep_going=False):
     # the shared harness (tools/playthrough/README.md); the game must be in adventures/ for the dev server to serve it
+    # a capture goes on past a failed check, so the reviewers get the rest and the failure is listed; `play` stops at it
+    failed = []
+    def go(cmd):
+        if run(cmd, check=not keep_going): failed.append(cmd[1])
     out = out or os.path.join(ROOT, 'playthrough-out', ID)
     pt = os.path.join(SCRIPTS, 'playthrough')
     base = ['--base', BASE]
-    run(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json'), '--mouse', *base])
-    run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json'), *base])
-    run(['node', 'tools/playthrough/intro.cjs', ID, os.path.join(out, 'intro'), *base])
-    run(['node', 'tools/playthrough/items-cover.cjs', ID, os.path.join(out, 'items-cover'), *base])
-    run(['node', 'tools/playthrough/footsteps.cjs', ID, 'cross', os.path.join(out, 'footsteps'), *base])
-    run([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
-    run([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
-    run([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])
+    go(['node', 'tools/playthrough/play.cjs', ID, os.path.join(out, 'play'), os.path.join(pt, 'route.json'), '--mouse', *base])
+    go(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(out, 'tour'), os.path.join(pt, 'tour.json'), *base])
+    go(['node', 'tools/playthrough/intro.cjs', ID, os.path.join(out, 'intro'), *base])
+    go(['node', 'tools/playthrough/items-cover.cjs', ID, '--out', os.path.join(out, 'items-cover'), *base])
+    go(['node', 'tools/playthrough/footsteps.cjs', ID, 'cross', os.path.join(out, 'footsteps'), *base])
+    go([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
+    go([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
+    go([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])
+    if failed: print('\nFAILED in this capture: ' + ', '.join(failed))
 
 def capture(n):
     # a review round's material, exactly the loop's capture list, in one folder the reviewers read (never the fixer's
     # notes or the commit messages): run with the dev server up and nothing else in its browser
     out = os.path.join(ROOT, 'playthrough-out', ID, f'round-{n}')
     os.makedirs(out, exist_ok=True)
-    play(out)
+    play(out, keep_going=True)
     with open(os.path.join(out, 'validator.txt'), 'w', encoding='utf-8') as f:
         subprocess.run(['node', 'tools/validate-adventure.mjs', JSON, '--showcase'], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
     with open(os.path.join(out, 'voice.txt'), 'w', encoding='utf-8') as f:

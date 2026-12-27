@@ -231,12 +231,53 @@
  },
  {
   "name": "garden-counting",
-  "effects": [],
+  "effects": [
+   {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   }
+  ],
   "dev_skip": 1
  },
  {
   "name": "parlour",
   "effects": [
+   {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
    {
     "type": "set_view",
     "view": "parlour"
@@ -247,6 +288,26 @@
  {
   "name": "parlour-cat",
   "effects": [
+   {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
    {
     "type": "set_view",
     "view": "parlour"
@@ -274,6 +335,26 @@
  {
   "name": "parlour-tick",
   "effects": [
+   {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
    {
     "type": "set_view",
     "view": "parlour"
@@ -315,6 +396,26 @@
   "name": "garden-standoff",
   "effects": [
    {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
+   {
     "type": "set_view",
     "view": "parlour"
    },
@@ -350,6 +451,26 @@
   "name": "garden-curse-home",
   "effects": [
    {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
+   {
     "type": "set_view",
     "view": "parlour"
    },
@@ -378,7 +499,16 @@
   ],
   "clicks": true,
   "dev_skip": 1,
-  "wait": 1500
+  "wait": 1500,
+  "expect": {
+   "hidden": [
+    "witch_hold",
+    "witch_count",
+    "witch_glare"
+   ]
+  },
+  "wait_for": "idle",
+  "wait_for_ms": 60000
  },
  {
   "name": "death-beam",
@@ -528,6 +658,26 @@
   "dev_skip": 1,
   "effects": [
    {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
+   {
     "type": "set_view",
     "view": "parlour"
    },
@@ -562,6 +712,26 @@
   "dev_skip": 1,
   "effects": [
    {
+    "type": "remove_item",
+    "item": "skillet"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet_bright"
+   },
+   {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
+   {
     "type": "set_view",
     "view": "parlour"
    },
@@ -591,6 +761,18 @@
   "dev_skip": 1,
   "effects": [
    {
+    "type": "add_item",
+    "item": "catmint"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   },
+   {
+    "type": "add_item",
+    "item": "winding_key"
+   },
+   {
     "type": "set_view",
     "view": "parlour"
    },
@@ -602,10 +784,6 @@
     "type": "set_flag",
     "flag": "door_warned",
     "value": "true"
-   },
-   {
-    "type": "remove_item",
-    "item": "skillet_bright"
    }
   ],
   "steps": [
