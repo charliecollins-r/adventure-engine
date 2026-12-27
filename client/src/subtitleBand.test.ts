@@ -52,6 +52,13 @@ describe('a speaker portrait beside the line', () => {
     const wide = { x0: 0.25, x1: 0.75, y0: 0.6, y1: 0.98 };   // a pose lying across the floor
     expect(portraitPlace(wide, 'left')).toEqual({ side: 'left', top: true });
   });
+  it("keeps to a side the portrait names itself while it is clear of him, else the side away", () => {
+    // Gus left of the middle at Tank's table: away would be right (over the CO); Tank's portrait asks for left
+    const gus = { x0: 0.33, x1: 0.46, y0: 0.5, y1: 0.95 };
+    expect(portraitPlace(gus, 'left', true)).toEqual({ side: 'right', top: true });
+    expect(portraitPlace(gus, 'left', true, undefined, undefined, true)).toEqual({ side: 'left', top: true });
+    expect(portraitPlace(gusLeft, 'left', false, undefined, undefined, true)).toEqual({ side: 'right', top: false });
+  });
   it('picks the clear side when the line is already up', () => {
     const highLeft = { x0: 0.2, x1: 0.3, y0: 0.05, y1: 0.4 };
     expect(portraitPlace(highLeft, 'left', true)).toEqual({ side: 'right', top: true });

@@ -2538,6 +2538,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkRef.current = null;
     setPose(null);
     engine.restore(undoRef.current, { patrolGrace: 15 });   // a patrol that caught him is pushed back: the whole warning again, and time to act
+    // back from a death with his back to us (the reach that killed him), he turns to the camera where he stands, as he
+    // idles (Blackmarsh's first-room panel, round 2: Gus stood back to camera under the light after Undo)
+    const at = engine.getCharacterPosition();
+    if (at?.facing === 'up' && !engine.isHiding()) engine.setCharacterPosition({ ...at, facing: 'down' });
     stopAllAudio({ oneShotsOnly: true });   // the death sting stops; the room's ambience and music carry on
     setSelectedItem(null);
     bump();
@@ -2996,7 +3000,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // setting.item_tip: the first item of a game brings a one-time tip on how items work. It shows once, the first
   // time the player holds an item with nothing else on screen (no cinematic, no death screen), and never again
   // this session: not on other screens, not after Undo, a checkpoint or a restart (the state lives here, not in the
-  // engine's snapshots).
+  // engine's snapshots), and never late: a death while it waits retires it.
   const itemTipOn = adventure.setting.item_tip !== false && !tipsOff && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial);
   const [itemTip, setItemTip] = useState<'pending' | 'shown' | 'done'>('pending');
   const itemTipBlocked = cinematicUp || engine.isGameOver();
@@ -3019,6 +3023,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
   useEffect(() => { if (tipsOff && itemTip === 'shown') setItemTip('done'); }, [tipsOff, itemTip]);
+  // a death before it ever came to rest: its moment (the first pickup) has passed, so it never turns up after Undo
+  // (Blackmarsh's first-room panel, round 2: the tip surfaced for the first time after the Lights Out death)
+  const deadNow = engine.isGameOver();
+  useEffect(() => { if (deadNow && itemTip !== 'done' && inventory.length > 0) setItemTip('done'); }, [deadNow, itemTip, inventory.length]);
   // it belongs to the screen where the item was found: leaving it (or selecting an item) retires the tip
   const itemTipView = useRef<string | null>(null);
   useEffect(() => {
@@ -4330,7 +4338,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // a line slid aside stops short of the items tray (on a phone it is about an eighth of the picture wide)
   const sideEdge = Math.max(0.1, trayBox ? 1 - trayBox.x0 + 0.01 : 0);
   const portraitPlaced = hasLine && !activeWidget && linePortrait
-    ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }) : null;
+    ? portraitPlace(heroBox(), linePortrait.side, linesUp, { w: 0.19, h: portraitFrac }, { from: 0.5 - bandHalf, to: 0.5 + bandHalf, bottom: 0.015, top: topAt }, linePortrait.side !== undefined) : null;
   const portraitLow = portraitPlaced && keepLow && !linesUp ? { ...portraitPlaced, top: false } : portraitPlaced;
   // one side per speaker for the whole scene, so the face never jumps across between his lines (stickyPortraitSide)
   const portraitKept = portraitLow && linePortrait
