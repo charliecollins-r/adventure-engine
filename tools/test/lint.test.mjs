@@ -1989,6 +1989,21 @@ test('particle count: an emitter asking for more than the engine draws', async (
   assert.deepEqual(check(sc), []);
 });
 
+test('hud words: an item tip that names a side of the screen (advisory unless opted in)', async () => {
+  const { check } = await import('../lint/hud-words.mjs');
+  const { classify, ADVISORY } = await import('../lint/accept.mjs');
+  const sc = clone(BASE);
+  sc.setting.item_tip = { text: 'My pockets are on the right: click an item, then the thing to use it on.' };
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(ws[0].startsWith('hud words advisory:') && /\(right\)/.test(ws[0]), ws[0]);
+  assert.ok(ADVISORY.has(classify(ws[0]).cls), classify(ws[0]).cls);
+  sc.metadata = { ...(sc.metadata || {}), lint: { ...((sc.metadata || {}).lint || {}), hud_words: true } };
+  assert.ok(check(sc)[0].startsWith('hud words:'));
+  sc.setting.item_tip = 'Whatever I carry goes in my pockets: right-click to put an item away.';
+  assert.deepEqual(check(sc), []);
+});
+
 test('early hint: a hint that holds from the start, listed after conditional ones (opt-in)', async () => {
   const { check, find } = await import('../lint/early-hint.mjs');
   const sc = clone(BASE);
