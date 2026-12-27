@@ -165,6 +165,12 @@
             "text": "Nothing there but wall.",
             "voice": "audio/voice/amos_301.mp3"
           }
+        ],
+        "talk": [
+          {
+            "text": "Nineteen years alone out here, and I still wait for an answer.",
+            "voice": "audio/voice/amos_349.mp3"
+          }
         ]
       },
       "self": {
@@ -172,6 +178,18 @@
           {
             "text": "Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed the Mary Pell; when she was sold, her cat came ashore with me.",
             "voice": "audio/voice/amos_302.mp3"
+          }
+        ],
+        "hand": [
+          {
+            "text": "Still all here. Cold hands, wet socks, and a lamp up top that won't light itself.",
+            "voice": "audio/voice/amos_380.mp3"
+          }
+        ],
+        "talk": [
+          {
+            "text": "Talking to myself again. Nineteen years on this rock, and I'm still the best company out here.",
+            "voice": "audio/voice/amos_381.mp3"
           }
         ]
       }

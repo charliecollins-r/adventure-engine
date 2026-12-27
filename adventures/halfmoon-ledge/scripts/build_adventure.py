@@ -2321,9 +2321,16 @@ adventure = {
             # no item reaches these (each has its own pool, ITEM_FALLBACK), but if one ever does it is still said
             "use_item": [NOT_TONIGHT, STAYS],
             "combine": ["Those two have nothing to say to each other."],
-            "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."]},
+            # a Talk on nothing and a Hand or Talk on Amos in his own words (first-room confirmation panel, Dec 27
+            # 2026: the showcase checklist's hero-words row; a Hand on him said the empty-ground line): empty.talk
+            # reuses a recorded talk line, self.hand and self.talk are their own takes (amos_380, amos_381)
+            "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."],
+                      "talk": ["Nineteen years alone out here, and I still wait for an answer."]},
             "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
-                              "the Mary Pell; when she was sold, her cat came ashore with me."]},
+                              "the Mary Pell; when she was sold, her cat came ashore with me."],
+                     "hand": ["Still all here. Cold hands, wet socks, and a lamp up top that won't light itself."],
+                     "talk": ["Talking to myself again. Nineteen years on this rock, and I'm still the best company "
+                              "out here."]},
         },
         'max_score': 26,
         'max_bonus': 10,        # the asides (ASIDE_CUE says ten; check_asides() counts them)
