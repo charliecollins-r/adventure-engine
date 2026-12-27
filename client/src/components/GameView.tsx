@@ -77,7 +77,8 @@ interface GameViewProps {
   scriptedWalk?: boolean;
   /** Hide the verb label while an item is selected (full screen shows "Using X" instead). */
   hideItemLabel?: boolean;
-  /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
+  /** No verb or item chip at all (a locked moment, an ending, a dip to black): nothing to click. The hover name and
+   *  the exit hint stand back too. */
   hideVerbLabel?: boolean;
   /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
   heroBox?: FigureBox | null;
@@ -437,7 +438,9 @@ export function GameView({
   const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
   // setting.exit_hints: the label for the way out under the cursor ("↑ The Watch Room"), placed off the hero (exitHint.ts)
   const exitPill = (() => {
-    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || stagedMoment(engine, scriptedWalk)) return null;
+    // never while there is nothing to click (hideVerbLabel: a lock_input line, a dip to black, a widget, a death's hold),
+    // as the hover name (the Marguerite's first-room round 4: "→ The Reef" rode the climb onto the ladder into the dip)
+    if (!engine.getAdventure().setting.exit_hints || !hoveredObject || selectedItem || hideVerbLabel || stagedMoment(engine, scriptedWalk)) return null;
     const obj = objects.find((o) => o.id === hoveredObject);
     const name = obj ? engine.exitHint(obj.id) : null;
     if (!obj || !name) return null;

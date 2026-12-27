@@ -2993,10 +2993,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // the room's name is drawn inside the scaled stage: on a phone its 13 px came out about 7 screen px, unreadable over
   // the Marguerite's rope coil (first-room panel round 3). Like the hover names (GameView labelPx), it never reads
   // under 12.5 screen px, and on a short stage it sits on a soft dark backing, so a busy floor never swallows it.
-  const roomNameK = fullscreen && stageScale < 0.96 ? 12.5 / 13 / stageScale : 1;
+  // Polish round 13 (at 844x390 'Teo's Launch' was still about 12 px of cream on the light planks, on the frame's foot
+  // edge): 13.5 screen px at least, full-strength cream on a darker backing, lifted a few px off the edge.
+  const roomNameK = fullscreen && stageScale < 0.96 ? 13.5 / 13 / stageScale : 1;
   const roomNameFit = roomNameK > 1
     ? { fontSize: `${Math.round(13 * roomNameK * 10) / 10}px`, lineHeight: `${Math.round(17 * roomNameK)}px`, maxWidth: '30vw',
-        padding: '0 6px', borderRadius: 4, background: 'rgba(13,13,10,0.55)' }
+        padding: `${Math.round(roomNameK)}px ${Math.round(6 * roomNameK)}px`, borderRadius: 4, background: 'rgba(10,10,8,0.72)',
+        color: 'rgb(240, 222, 166)', marginBottom: `${Math.round(15 * roomNameK)}px` }
     : null;
   const progressKey = `${messages.join('|')}#${inventory.length}`;
   useEffect(() => {
@@ -4093,7 +4096,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           uiScale={fullscreen ? stageScale : 1}
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
-          hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          // and while the screen dips to black (a visual_cue fade_to_black: nothing to name in the black; the
+          // Marguerite's first-room round 4 saw "→ The Reef" over the climb's dip)
+          hideVerbLabel={inputLocked || inDeathHold(engine) || !!activeWidget || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))
+            || !!(screenCue?.fade && cueShows(screenCue, engine.isGameOver()))}
           heroBox={adventure.setting.exit_hints ? heroBox() : null}
           onExitHintOverName={setExitPillOverName}
           // the selected item is named once, by "Using X" (full screen) or the item strip (framed), never also on the verb chip
@@ -4510,7 +4516,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             presentation only, no fill: the HUD's own idle and dim rules apply again once it ends */}
         {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
           const { total, a, b } = fadeStops(screenCue.fade);
-          return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] [data-hud-fade], [data-fullscreen] [data-hud-dim], [data-fullscreen] [data-hud-blackout] { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`}</style>;
+          // the item tray goes down with it whether or not it has been opened yet (it is data-hud-dim only once seen:
+          // the Marguerite's first-room round 4 saw the item column lit over the climb's black); and while the room
+          // that came in under the black is still held black for its picture (GameView's data-room-fade "hold"), the
+          // HUD stays down, so it never comes up over a room that is still black
+          const HUD = ':is([data-hud-fade], [data-hud-dim], [data-hud-blackout], [data-items-tray])';
+          return <style>{`@keyframes kq-hud-black-${screenCue.seq} { 0% { opacity: 1 } ${a.toFixed(2)}% { opacity: 0 } ${b.toFixed(2)}% { opacity: 0 } 100% { opacity: 1 } } [data-fullscreen] ${HUD} { animation: kq-hud-black-${screenCue.seq} ${total}s linear; }`
+            + ` [data-fullscreen]:has([data-room-fade="hold"]) ${HUD} { opacity: 0 !important; }`}</style>;
         })()}
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'
           // an open puzzle widget owns the screen: the HUD under it is hidden, not just dimmed behind its backdrop (on a
