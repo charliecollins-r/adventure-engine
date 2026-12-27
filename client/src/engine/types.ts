@@ -822,6 +822,10 @@ export interface View {
   talk_range?: number | false;
   /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
   quick_exit?: boolean;
+  /** Full screen: the corner the room's name sits in, `"right"` (default, beside the hint button) or `"left"` (the
+   *  bottom-left corner): for a room whose bottom-right corner holds a thing to click (the Marguerite's launch: the
+   *  name sat on the line sack). Presentation only. */
+  name_corner?: 'left' | 'right';
   /** Full screen: `"folded"` folds the item tray to its tab while the player is in this view, and pins it open again
    *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
    *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */

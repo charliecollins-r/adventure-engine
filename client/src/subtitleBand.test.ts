@@ -32,6 +32,9 @@ describe('subtitle band', () => {
   it('hides the room name while a pose kneels in the bottom-right corner', () => {
     expect(cornerCovers([{ x: 787, y: 704 }])).toBe(true);    // Tilly petting Biscuit on the pouf
     expect(cornerCovers([{ x: 423, y: 627 }])).toBe(false);   // fishing at the crack
+    // view.name_corner "left" (the Marguerite's launch): the same corner mirrored
+    expect(cornerCovers([{ x: 120, y: 700 }], undefined, undefined, 'left')).toBe(true);
+    expect(cornerCovers([{ x: 787, y: 704 }], undefined, undefined, 'left')).toBe(false);
     expect(cornerCovers([{ x: 812, y: 510 }])).toBe(false);   // sitting up in the chair
     expect(cornerCovers([])).toBe(false);
   });

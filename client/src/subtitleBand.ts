@@ -53,8 +53,9 @@ export function bandAvoids(
 /** Is a play_pose figure standing in the bottom-right corner, under the room's name beside the hint button? Points
  *  are feet in the 960x720 space; the name hides while one stands there (Tilly kneeling at Biscuit's pouf), so the
  *  HUD never sits over a pose. */
-export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85): boolean {
-  return points.some((p) => p.x / 960 >= xFrom && p.y / 720 >= yFrom);
+export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85, side: 'left' | 'right' = 'right'): boolean {
+  // side 'left': the name in the bottom-left corner instead (view.name_corner), the same corner mirrored
+  return points.some((p) => (side === 'left' ? p.x / 960 <= 1 - xFrom : p.x / 960 >= xFrom) && p.y / 720 >= yFrom);
 }
 
 /** A figure's box in fractions of the picture (0-1): x0..x1 across, y0 (head) .. y1 (feet) down. */

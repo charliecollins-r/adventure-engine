@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: the Marguerite's first-room panel, round 2 (the launch)
+
+Round 2 of the first-room panel on the launch scored 8.80, and the owner wants every reviewer at 9 or more. The fixes:
+
+- **Hand and item answers in the deck's own words.** The deck's Hand catch-all named the boat ("Teo's boat, Teo's things") and answered for Odile, for Ida herself, for the island and for the Corbetts' launch. The hammer's catch-all ("Hitting that won't say anything useful.") was said of people. Now the catch-all names nothing. Teo and Odile have their own Hand answers. An item on either of them gets their reaction frames and Ida's line about it: an object `fallbacks` line may carry a `react`, and `advkit.adventure.fallback_pools` accepts it (tested). Ida has her own Talk, Hand and hammer lines on deck. Talk on her used to give Teo's radio answer from four metres off. The island and the far launch have their own Hand lines.
+- **Ida no longer stands on Odile.** Coming from the left or from the pump, the talk stopped a pace short of Odile's spot, about (557, 575), and Ida's figure covered her for the whole conversation. Odile's talk range is now 4 (`ODILE_TALK_PACE`), so Ida walks all the way to her spot. The tools are taken from the bench's right, facing left, so Ida's helmet is no longer at Odile's shoulder. New tour stops: `launch-talk-odile-from-pump`, `launch-talk-odile-from-ladder` and `launch-bench-grab`, each with a `hero_near` expect.
+- **The riddle gate names what is missing.** Ida at the ladder now says "I never asked Odile what her mother remembered." Teo says "Ask Miss Marchand what her mother remembered." There are new hint rungs for holding the tools without the riddle, and the riddle without the tools.
+- **Esc on Teo's talk is a goodbye.** The way out was "I'm going down.", so once she was ready, Esc took her over the side. Now the way out (and Esc) is "That's all for now.", which keeps her on deck. "I'm going down." is a listed choice only (`make_route.py` picks the goodbye).
+- **The room's name is off the sack.** `view.name_corner: "left"` (new, presentation only; `AdventurePlayer`, `cornerCovers` mirrored, tested) puts the launch's name in the bottom-left corner.
+- **The bag tip names no side.** The item tray moves now, so "My bag is on the right" was false. The tip is now "Whatever I pick up goes in my bag: …".
+- **Batch v16:** 16 takes in the cast's voices (Ida "Emese", Teo "Géza" with his tag, Odile "Nathalie"), with the ids read from `voice_takes.json`. They were recorded through the HTTP API with eleven_v4, one generation each, for 334 credits by the responses' character cost (288 for the launch's 15 lines, 46 for the bag tip). The five takes they replace are removed. Every line is voiced: 1,382 of 1,382 (`voice.py --report`).
+
+Not done (needs the owner): the deck's warned death (it needs a go and a re-proof). The soft-lock proof's four segments read stale under `make.py check` (logic, engine and tool changes). Proofs were out of scope for this pass.
+
 ## Dec 27 2026: the Marguerite's polish round 11 (the hose on the game grid)
 
 The Polish Lead's round 11 (9.56) found the hose wrong in five places. The fixes:

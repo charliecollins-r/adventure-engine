@@ -297,12 +297,30 @@ TOUR = [
     # first-room panel (Dec 27 2026): her catch-alls are said to us (talk_facing "camera"), never side-on or from behind:
     # the knife's own catch-all on Odile (she stands at Odile's side, facing right) and the launch's own Hand line on
     # the island (said where she stands, no march behind the pump)
+    # first-room panel round 2: an item on Odile gets her own shake and Ida's line about it (object fallbacks), never
+    # an item's catch-all about a thing; the island and the far boat have their own Hand lines
     dict(name='launch-knife-odile', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('odile', 'use_item', 'knife')], wait=900,
-         expect={'facing': 'down', 'line': 'Nothing there that needs cutting.'}),
+         expect={'line': 'Odile shakes her head at it, kindly.'}),
     dict(name='launch-hand-island', at=('before', 'The reef and the bow'), go='launch',
          steps=[I('island', 'hand')], wait=900,
-         expect={'facing': 'down', 'line': "Teo's boat, Teo's things."}),
+         expect={'facing': 'down', 'line': "It's a mile off."}),
+    dict(name='launch-hammer-teo', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'Teo glances at it'}),
+    dict(name='launch-hand-odile', clicks=True, at=('start',), steps=[I('odile', 'hand')], wait=2500,
+         expect={'line': "It's you going down"}),
+    dict(name='launch-talk-ida', at=('start',), steps=[I('ida', 'talk')], wait=900,
+         expect={'facing': 'down', 'line': 'Talking to myself already.'}),
+    # first-room panel round 2 (Ida stood on top of Odile through their talk when she came from the left or the
+    # pump, and took the tools with her helmet at Odile's shoulder): every approach ends at Odile's side or the
+    # bench's right, clear of her
+    dict(name='launch-talk-odile-from-pump', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [330, 650]}, I('odile', 'talk')],
+         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+    dict(name='launch-talk-odile-from-ladder', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [780, 640]}, I('odile', 'talk')],
+         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+    dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
+         expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
+
     dict(name='launch-gull', at=('start',), steps=[I('launch_gull_0', 'look')], wait=900,
          expect={'facing': 'down', 'line': "A gull, waiting to see whether I'm lunch."}),
     # the reef and the bow

@@ -710,8 +710,7 @@
     ],
     "wait": 900,
     "expect": {
-      "facing": "down",
-      "line": "Nothing there that needs cutting."
+      "line": "Odile shakes her head at it, kindly."
     },
     "clicks": true
   },
@@ -775,9 +774,207 @@
     "wait": 900,
     "expect": {
       "facing": "down",
-      "line": "Teo's boat, Teo's things."
+      "line": "It's a mile off."
     },
     "clicks": true
+  },
+  {
+    "name": "launch-hammer-teo",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "teo",
+        "verb": "use_item",
+        "item": "hammer"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo glances at it"
+    }
+  },
+  {
+    "name": "launch-hand-odile",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "It's you going down"
+    }
+  },
+  {
+    "name": "launch-talk-ida",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ida",
+        "verb": "talk"
+      }
+    ],
+    "wait": 900,
+    "expect": {
+      "facing": "down",
+      "line": "Talking to myself already."
+    }
+  },
+  {
+    "name": "launch-talk-odile-from-pump",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          330,
+          650
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "dialogue",
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        520,
+        560,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-talk-odile-from-ladder",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          780,
+          640
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "odile",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "dialogue",
+    "wait": 600,
+    "expect": {
+      "hero_near": [
+        520,
+        560,
+        24
+      ]
+    }
+  },
+  {
+    "name": "launch-bench-grab",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tools_bench",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "hero_near": [
+        764,
+        622,
+        24
+      ],
+      "sprite_set": "grab_high"
+    }
   },
   {
     "name": "launch-gull",
