@@ -243,6 +243,26 @@ from .reactions import react_pass as _react_pass  # noqa: E402
 REACTION_COUNTS = _react_pass(adventure, VOICES)
 adventure["metadata"].setdefault("lint", {})["reactions_strict"] = True
 
+# The catch-alls are said too (voice batch 11, Dec 27 2026): every fallback line with a take becomes {text, voice}
+# (setting, views', objects' and items' own fallbacks; a person's line keeps its `react`). A line with {item} or
+# {object} in it stays words only: no take can say the filled-in name.
+def _voice_pool(p):
+    if isinstance(p, dict) and "text" not in p:
+        return {k: _voice_pool(v) for k, v in p.items()}
+    if isinstance(p, list):
+        return [_voice_pool(x) for x in p]
+    if isinstance(p, str) and p in VOICES:
+        return {"text": p, "voice": VOICES[p]}
+    if isinstance(p, dict) and p.get("text") in VOICES and "voice" not in p:
+        return {**p, "voice": VOICES[p["text"]]}
+    return p
+for _node in [adventure["setting"], *adventure["views"], *adventure["objects"]]:
+    if _node.get("fallbacks"):
+        _node["fallbacks"] = _voice_pool(_node["fallbacks"])
+for _it in adventure["items"]:
+    if _it.get("fallback"):
+        _it["fallback"] = _voice_pool(_it["fallback"])
+
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed

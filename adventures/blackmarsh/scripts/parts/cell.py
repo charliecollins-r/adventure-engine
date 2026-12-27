@@ -42,8 +42,13 @@ def chow_count():
     return [IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
             SF("ate_chow")]
 def chow_trip():
-    """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
-    return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+    """He knocks and says yes (the second and third meals): his "Coming.", the sock's line, the walk, then the chow
+    hall. One hand-built sequence (with the choice's own words in it: CH_SAID): since the sock's line is voiced (batch
+    11) chain_all can't move its deeds ahead of a line that reads the items they take, as SOCK_BACK's in the hall."""
+    return [SEQ(BEAT_(M('"Coming."', speaker="Gus"), *chow_count()),
+                BEAT_(copy.deepcopy(SOCK_AWAY), after_voice=True, wait=0.4),
+                BEAT_(M(CHOW_WALK, sfx="slot_clank"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.4),
+                in_view=False)]
 DOOR_BANG_ZOOM = 1.6       # the push in on the door window as Dunleavy bangs it ("Not yet.")
 DOOR_WINDOW = (835, 330)   # the day door's window (art.py SLIT_DAY), a little below for the bang
 def forced_chow():
@@ -72,14 +77,18 @@ def forced_chow():
                         {"type": "visual_cue", "cue": "shake", "shake": 8, "seconds": 0.5},
                         M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
         walk = (after_said(NOT_A_QUESTION, zoom_on(CENTRE, 1, 0.6), *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
-        return [SEQ(BEAT_(*deeds), *nagged, walk,
+        return [SEQ(BEAT_(*deeds), *nagged, walk, BEAT_(*WALK_ON(), after_voice=True, wait=0.4),
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
                     in_view=False)]
     # Round 32 (the independent panel's round 31: "Cuffs through the slot, two buzzing doors..." played for about 4 s
     # while he stood idle mid-cell): his walk to the door starts on the line; the room changes once it is said (the
     # next beat's walk_out finishes the walk if he isn't there yet, and is no walk at all if he is)
+    # Batch 11: the sock's line is voiced, so it has a beat of its own before the walk's line (chain_all can't move
+    # its deeds ahead of a line that reads the items they take); a beat with no line said isn't waited for
     def WALK_OFF():
-        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
+        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY)]
+    def WALK_ON():
+        return [M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
                 IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), *walk_out([])]
     def call(slip):
         return DLG(CHOW_CALL, [CH("Coming.", go(slip, False)), CH("Not yet.", go(slip, True))], speaker="Dunleavy")
@@ -128,7 +137,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     # evening: step-down chow (the first one is not a question: forced_chow, as the chow_call event does)
     *same_as(I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
-        CH("Coming.", chow_trip()),
+        CH_SAID("Coming.", chow_trip()),
         CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
