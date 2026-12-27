@@ -36,8 +36,8 @@ export interface Metadata {
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
-   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
+  /** Marks one of the Showcase adventures that ship with the engine (Tilly, Blackmarsh). No card shows a badge for it
+   *  (since Dec 17 2026); the card is the same as any other. */
   showcase?: boolean;
   /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
    *  Read only for the adventures that ship in adventures/manifest.json; a package's or Workshop item's is ignored. */
