@@ -1,0 +1,240 @@
+{
+  "adventure": "follow-the-water",
+  "scope": "first room",
+  "round": 2,
+  "date": "2026-12-27",
+  "_note": "The six reviewers on the first room (the agent guide, Dark Factory: the first-room bar), copied from the round's working file for calibration; screenshots are not kept in the repository.",
+  "target": 9.5,
+  "commit": "c0dcf1f",
+  "average": 9.12,
+  "status": "green",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.1,
+      "ready": true,
+      "verdict": "Lovely first screen, real voice everywhere, a crash that's wry not grim; the one recycled lighter line and a contradicting hint are what a skeptic would clip.",
+      "to_9_5": "No line repeated in the first room (lighter pool), and no answer that contradicts another; a chop that shows what she says.",
+      "improvements": [
+        {
+          "title": "One lighter catch-all for everything",
+          "summary": "'Sparks won't do anything there.' answers the lighter on bare ground (four spots), the sky, the hummingbird, the tin, the big tree and the fallen-tops strip: the same recorded line eight-plus times in the first room. The machete, by contrast, has a different line for every target.",
+          "where": "crash: lighter use_item fallback (nell_000d258f.mp3)",
+          "fix": "Make the lighter's catch-all a pool of 3-4 recorded name-free lines (as Halfmoon's item pools), plus own lines for the hummingbird and the tin; about 4-6 short takes in Nell's voice.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true
+        },
+        {
+          "title": "Machete on 'The lane the Cub cut' contradicts its own hint",
+          "summary": "The strip at the frame's foot (crash_lane_tops) says on Hand 'The tops the Cub brought down are lying across the lane. I'd have to cut my way through.', but the machete used on it answers 'Save the edge for something in my way.' A player who clicks the lower edge of the tangle with the machete is told the opposite of the hint.",
+          "where": "crash: crash_lane_tops (game 510,684 180x36), seen via __playerClick use_item machete",
+          "fix": "Give crash_lane_tops a use_item machete interaction that runs lane_brush's chop (or forwards to it) while lane_cut is false.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "'A few strokes' shown as one swing",
+          "summary": "The lane chop plays a single strike under 1 s (tour film: mid-swing at 0.1 s, standing idle from 0.7 s) while 'Low strokes, away from my legs... The tangle comes apart' runs about 5 s over her standing still.",
+          "where": "crash: lane_brush use_item machete play_pose",
+          "fix": "Loop the existing chop_up / chop_low / recover steps two or three times, landing the brush's disappearance on the last stroke (step at_frame), so the words and the picture match.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.1,
+      "ready": true,
+      "verdict": "The machete glint, two-step hints and full meters make the first minutes friendly; two clicks on the right thing give the wrong answer.",
+      "to_9_5": "The tin and the lane strip answer like the things they visibly are (machete on the tin, cut the tangle anywhere along it).",
+      "improvements": [
+        {
+          "title": "Hand on the tin ignores the machete lying on it",
+          "summary": "Before the machete is taken, Hand on the survival tin's lid (screen 480,630 at 1280x720, just under the blade's 40-px-tall box) says 'Nothing left in it but the smell of chocolate.' while the first pickup lies across it. A casual player who aims at the tin rather than the blade gets told there's nothing there.",
+          "where": "crash: tin hand interaction (when machete_tin visible)",
+          "fix": "Add a first-match tin hand interaction gated on machete_tin visible that takes the machete (same effects as machete_tin hand), or enlarge the machete's click box over the lid.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Machete on 'The lane the Cub cut' contradicts its own hint",
+          "summary": "The strip at the frame's foot (crash_lane_tops) says on Hand 'The tops the Cub brought down are lying across the lane. I'd have to cut my way through.', but the machete used on it answers 'Save the edge for something in my way.' A player who clicks the lower edge of the tangle with the machete is told the opposite of the hint.",
+          "where": "crash: crash_lane_tops (game 510,684 180x36), seen via __playerClick use_item machete",
+          "fix": "Give crash_lane_tops a use_item machete interaction that runs lane_brush's chop (or forwards to it) while lane_cut is false.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Item tip says 'click' on a phone, and covers the top third",
+          "summary": "On 844x390 touch the tip reads 'click an item, then the thing to use it on. Click it on me to eat or drink.' in a box spanning the top ~30% of the picture (over the trail and canopy hole), and it showed again after opening Items.",
+          "where": "crash, touch: item_tip (phone_rest.png, phone_items.png)",
+          "fix": "Use 'tap' wording when the device is touch (a touch variant of item_tip text), and show the tip once only.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.2,
+      "ready": true,
+      "verdict": "Every object earns its place: the tin's hand prints set up the capuchin, the ring sets up the tinder hunt, the lane opens the swath, the hummingbird is life.",
+      "to_9_5": "Close the two near-miss answers and let the lighter's misses carry setup (e.g. on the tin: 'The thief left nothing to burn').",
+      "improvements": [
+        {
+          "title": "Machete on 'The lane the Cub cut' contradicts its own hint",
+          "summary": "The strip at the frame's foot (crash_lane_tops) says on Hand 'The tops the Cub brought down are lying across the lane. I'd have to cut my way through.', but the machete used on it answers 'Save the edge for something in my way.' A player who clicks the lower edge of the tangle with the machete is told the opposite of the hint.",
+          "where": "crash: crash_lane_tops (game 510,684 180x36), seen via __playerClick use_item machete",
+          "fix": "Give crash_lane_tops a use_item machete interaction that runs lane_brush's chop (or forwards to it) while lane_cut is false.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Hand on the tin ignores the machete lying on it",
+          "summary": "Before the machete is taken, Hand on the survival tin's lid (screen 480,630 at 1280x720, just under the blade's 40-px-tall box) says 'Nothing left in it but the smell of chocolate.' while the first pickup lies across it. A casual player who aims at the tin rather than the blade gets told there's nothing there.",
+          "where": "crash: tin hand interaction (when machete_tin visible)",
+          "fix": "Add a first-match tin hand interaction gated on machete_tin visible that takes the machete (same effects as machete_tin hand), or enlarge the machete's click box over the lid.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "One lighter catch-all for everything",
+          "summary": "'Sparks won't do anything there.' answers the lighter on bare ground (four spots), the sky, the hummingbird, the tin, the big tree and the fallen-tops strip: the same recorded line eight-plus times in the first room. The machete, by contrast, has a different line for every target.",
+          "where": "crash: lighter use_item fallback (nell_000d258f.mp3)",
+          "fix": "Make the lighter's catch-all a pool of 3-4 recorded name-free lines (as Halfmoon's item pools), plus own lines for the hummingbird and the tin; about 4-6 short takes in Nell's voice.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.1,
+      "ready": true,
+      "verdict": "Strong composition and staging (kneel at the ring, wake, sit-up, smoke from the cowling); the chop is one swing under five seconds of words, and the Cub double-enters at the valley dissolve.",
+      "to_9_5": "A two-or-three stroke chop timed to the line and a clean single entrance in scene 3.",
+      "improvements": [
+        {
+          "title": "'A few strokes' shown as one swing",
+          "summary": "The lane chop plays a single strike under 1 s (tour film: mid-swing at 0.1 s, standing idle from 0.7 s) while 'Low strokes, away from my legs... The tangle comes apart' runs about 5 s over her standing still.",
+          "where": "crash: lane_brush use_item machete play_pose",
+          "fix": "Loop the existing chop_up / chop_low / recover steps two or three times, landing the brush's disappearance on the last stroke (step at_frame), so the words and the picture match.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Plane continuity across the scene-2 → 3 dissolve",
+          "summary": "During the dissolve into the valley shot the Cub is still visible at the right edge by the fig, then vanishes and re-enters from the left two seconds later.",
+          "where": "opening: scene 2 end / scene 3 start (crash_sheet.png row 3)",
+          "fix": "Hide the scene-2 sprite before the dissolve starts (end its move off-frame earlier) so the Cub only enters scene 3 once, from the left.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Hover label sits on the first pickup",
+          "summary": "At 1366x768, hovering the tin puts the 'Survival tin' label directly over the machete blade, hiding the one item the room's hints point at.",
+          "where": "crash: hover name over tin/machete (1366_hover_tin.png)",
+          "fix": "Place the hover label above the cursor's hotspot top edge, or offset it away from visible sprites in the same box.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 9.0,
+      "ready": true,
+      "verdict": "Clean pixels at 200% (kneel, scabbard both sides, hummingbird), no page errors at three sizes; small UI overlaps and touch wording hold it at 9.",
+      "to_9_5": "Hover label clear of sprites, 'tap' on touch with a one-time tip, and the ring's dry/wet wording consistent.",
+      "improvements": [
+        {
+          "title": "Hover label sits on the first pickup",
+          "summary": "At 1366x768, hovering the tin puts the 'Survival tin' label directly over the machete blade, hiding the one item the room's hints point at.",
+          "where": "crash: hover name over tin/machete (1366_hover_tin.png)",
+          "fix": "Place the hover label above the cursor's hotspot top edge, or offset it away from visible sprites in the same box.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Item tip says 'click' on a phone, and covers the top third",
+          "summary": "On 844x390 touch the tip reads 'click an item, then the thing to use it on. Click it on me to eat or drink.' in a box spanning the top ~30% of the picture (over the trail and canopy hole), and it showed again after opening Items.",
+          "where": "crash, touch: item_tip (phone_rest.png, phone_items.png)",
+          "fix": "Use 'tap' wording when the device is touch (a touch variant of item_tip text), and show the tip once only.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Fire ring on 'dry ground', sparks die on 'wet litter'",
+          "summary": "Fire ring Look: 'A ring of stones on dry ground... Everything else is wet through.' Lighter on the ring: 'Sparks, and they die on the wet litter.' Small contradiction a careful reader notices.",
+          "where": "crash: fire_pit use_item lighter",
+          "fix": "Reword the unvoiced caption only if re-recording; else 'they die on the bare stones' at the next voice batch.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.2,
+      "ready": true,
+      "verdict": "Shows intro_scenes, play_pose steps, wearables both sides, hover names, voiced fallbacks, meters and a compact phone HUD; every answer above is a one-line generator fix.",
+      "to_9_5": "A lint that flags an object whose Hand/Look says 'cut'/'needs X' while use_item X on it falls to a 'not needed' line (the lane-strip class), and item catch-all pools as a generator default.",
+      "improvements": [
+        {
+          "title": "Machete on 'The lane the Cub cut' contradicts its own hint",
+          "summary": "The strip at the frame's foot (crash_lane_tops) says on Hand 'The tops the Cub brought down are lying across the lane. I'd have to cut my way through.', but the machete used on it answers 'Save the edge for something in my way.' A player who clicks the lower edge of the tangle with the machete is told the opposite of the hint.",
+          "where": "crash: crash_lane_tops (game 510,684 180x36), seen via __playerClick use_item machete",
+          "fix": "Give crash_lane_tops a use_item machete interaction that runs lane_brush's chop (or forwards to it) while lane_cut is false.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "One lighter catch-all for everything",
+          "summary": "'Sparks won't do anything there.' answers the lighter on bare ground (four spots), the sky, the hummingbird, the tin, the big tree and the fallen-tops strip: the same recorded line eight-plus times in the first room. The machete, by contrast, has a different line for every target.",
+          "where": "crash: lighter use_item fallback (nell_000d258f.mp3)",
+          "fix": "Make the lighter's catch-all a pool of 3-4 recorded name-free lines (as Halfmoon's item pools), plus own lines for the hummingbird and the tin; about 4-6 short takes in Nell's voice.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "panel_ftw_fr2_shots/tour1280/crash-start.png",
+    "panel_ftw_fr2_shots/tour1280/crash-machete-facing-left.png",
+    "panel_ftw_fr2_shots/tour1280/crash-fire-lit.png",
+    "panel_ftw_fr2_shots/tour1280/crash-kneel-at-fire.png",
+    "panel_ftw_fr2_shots/tour1280/crash-lane-chop_film_02.png",
+    "panel_ftw_fr2_shots/tour_sheet.png",
+    "panel_ftw_fr2_shots/intro_sheet.png",
+    "panel_ftw_fr2_shots/crash_sheet.png",
+    "panel_ftw_fr2_shots/crash_sheet2.png",
+    "panel_ftw_fr2_shots/1366_hover_tin.png",
+    "panel_ftw_fr2_shots/phone_rest.png",
+    "panel_ftw_fr2_shots/phone_items.png",
+    "panel_ftw_fr2_shots/hint_0.png",
+    "panel_ftw_fr2_shots/ground_380_560.png",
+    "panel_ftw_fr2_shots/z_left.png",
+    "panel_ftw_fr2_shots/z_kneel.png",
+    "panel_ftw_fr2_shots/mouse/09_walk_right.png"
+  ],
+  "notes": "green on the 9.0 bar (all ready, none under 9) but the average is under the 9.5 target. Checked: intro.cjs all passed (38.2 s, lands in crash, Esc skips); tour crash stops 13/13, 0 page errors; full verb x object sweep; keys 1-4 and right-click cycle; hints; 1280x720, 1366x768, 844x390 touch."
+}

@@ -1018,7 +1018,7 @@ The plugin only serves the dev server. A production build has no adventure route
 ### The editor's save endpoint
 
 A second dev-server plugin (`editorSave` in the same file) answers `POST /__editor/walk-area`: the visual editor's Floor tab saves a view's `walk_area` straight into `adventures/<id>/adventure.json` (indent 2, `[x, y]` pairs on one line), refreshes the arrival spots into that view and returns the validator's findings. It refuses a generated adventure (`metadata.generated_by`, or a `scripts/build_adventure.py`): the floor belongs in the generator.
-It also answers `POST /__editor/new-adventure` with `{id, title}`: it runs `node tools/new-adventure.mjs <id> --title <title>` (a winnable one-room adventure and its manifest entry) and replies `{ok, id, play: "/?play=<id>", editor: "/editor.html?adventure=<id>"}`; it refuses an id that isn't lowercase letters, digits and hyphens, or a folder that already exists (409). The editor opens the adventure named by `?adventure=`. Both routes exist only on the dev server; a production build has neither.
+It also answers `POST /__editor/new-adventure` with `{id, title}`: it runs `node tools/new-adventure.mjs <id> --title <title>` (a winnable one-room adventure; no manifest entry, it plays at `?play=<id>`) and replies `{ok, id, play: "/?play=<id>", editor: "/editor.html?adventure=<id>"}`; it refuses an id that isn't lowercase letters, digits and hyphens, or a folder that already exists (409). The editor opens the adventure named by `?adventure=`. Both routes exist only on the dev server; a production build has neither.
 
 ---
 
@@ -1223,7 +1223,7 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator a
 | `tools/preview-hotspots.mjs` | Render a view with its hotspots, sprite anchors and character drawn on |
 | `tools/pack-adventure.mjs` | Packs an adventure folder into an adventure package (`.zip`), validator-gated |
 | `tools/puzzle-graph.mjs` | The main puzzle chain as a Mermaid chart |
-| `tools/new-adventure.mjs` | Scaffolds a winnable one-room adventure (`--generated` for a script-built one) |
+| `tools/new-adventure.mjs` | Scaffolds an adventure: a one-room JSON, or (`--template showcase`) a generator in the house style; `--register` adds it to the manifest |
 | `tools/advkit/` | Shared, tested Python build kit (`adventure.py`, `sprites.py`, `keying.py`, `edits.py`, `pixgrid.py`, `floors.py`, `voice.py`, `audio.py`, `wiring.py`, `refs.py`, `cover.py`, `anchors.py`, `runbook.py`, `walk.py`); index in [tools/README.md](tools/README.md) |
 
 ---
