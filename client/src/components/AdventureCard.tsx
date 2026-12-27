@@ -658,8 +658,11 @@ const s: Record<string, CSSProperties> = {
   // 2026: on a phone it read "next d↓more")
   panelMoreHint: { position: 'absolute', right: '0', bottom: '16px', fontSize: '11px', fontWeight: 600, color: DIM, background: '#100c08',
     padding: '1px 4px 1px 8px', borderRadius: '8px', boxShadow: '-10px 0 8px #100c08' },
-  panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '48px', marginTop: '-48px', marginBottom: '-16px', pointerEvents: 'none',
-    background: 'linear-gradient(180deg, rgba(16,12,8,0), #100c08 85%)' },
+  // its own strip (Halfmoon's first-room panel round 3, the Polish Lead: on a phone the pill still sat on the last
+  // line, "nods off over a ↓ more"): the text fades out over the strip's top and the cue sits on its solid foot (of
+  // the 60 px, 44 show above the panel's bottom edge, solid from 30), so it never shares a row with words
+  panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '60px', marginTop: '-60px', marginBottom: '-16px', pointerEvents: 'none',
+    background: 'linear-gradient(180deg, rgba(16,12,8,0), #100c08 50%)' },
   desc: { margin: 0, fontSize: '13.5px', color: '#e2d8c4', lineHeight: 1.55 },
   // the middle column never narrower than its play time: "1.5-2 hours" stays on one line (valueTime)
   row: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(min-content, 1fr) minmax(0, 1fr)', gap: '8px 10px', alignItems: 'start', paddingTop: '10px', borderTop: '1px solid rgba(255,240,210,0.12)' },

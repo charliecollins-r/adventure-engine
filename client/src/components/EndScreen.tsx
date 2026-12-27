@@ -128,6 +128,15 @@ const overlay: CSSProperties = {
  *  1920x1080 they read about 11-12 px tall on a full-screen black card): 18 px on a 960-wide stage, about 24 at 1080p,
  *  never past 28. */
 export function deathButtonPx(stageScale: number): number { return Math.max(18, Math.min(28, Math.round(12 * (stageScale || 1)))); }
+/** Full screen, the death card's title fits in 88% of the picture's width on one line where it can (Halfmoon's
+ *  first-room panel round 3, the Polish Lead: on a phone, 844x390, "REGULATION FIFTEEN" ran 698 px across a 693 px
+ *  picture): Georgia's capitals are about 0.6 em wide plus the 6 px spacing; never past 56 px (3.5 rem), never under 26
+ *  (a long title wraps at its spaces instead). */
+export function deathTitlePx(stageScale: number, title: string): number {
+  const room = 0.88 * 960 * (stageScale || 1);
+  const fit = (room / Math.max(1, title.length) - 6) / 0.6;
+  return Math.max(26, Math.min(56, Math.floor(fit)));
+}
 export function deathScorePx(stageScale: number): number { return Math.max(15, Math.min(22, Math.round(9.5 * (stageScale || 1)))); }
 
 const deathStyles = {
@@ -334,7 +343,7 @@ function DeathScreen({ result, adventureId, scoreLine, fullscreen, stageScale, c
         <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
           background: 'radial-gradient(ellipse 46% 34% at 50% 50%, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.68) 55%, rgba(0,0,0,0.25) 100%)' }} />
       </>)}
-      <div style={deathStyles.title}>{result.title ?? 'Game Over'}</div>
+      <div data-end-title style={{ ...deathStyles.title, ...(fullscreen ? { fontSize: `${deathTitlePx(stageScale, result.title ?? 'Game Over')}px`, maxWidth: Math.round(0.88 * 960 * (stageScale || 1)) } : {}) }}>{result.title ?? 'Game Over'}</div>
       <div style={{ ...deathStyles.text, ...(fullscreen ? { fontSize: `${Math.max(18, Math.round(540 * stageScale * 0.024))}px`, maxWidth: Math.round(600 * Math.max(1, stageScale * 0.8)) } : {}) }}>{result.text}</div>
       {result.closing && <div data-end-closing style={{ ...deathStyles.text, fontStyle: 'italic', opacity: 0.85 }}>{result.closing}</div>}
       {scoreLine && <div data-end-score style={{ ...deathStyles.score, ...(fullscreen ? { fontSize: `${deathScorePx(stageScale)}px` } : {}) }}>{scoreLine}</div>}
