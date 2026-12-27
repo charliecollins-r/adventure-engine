@@ -22,6 +22,22 @@
     }
   },
   {
+    "name": "coat-hook-drip",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "coat_hook",
+        "verb": "look"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "line": "leak"
+    },
+    "clicks": true,
+    "note": "first-room panel round 2: a drop off the ceiling boards onto the nail every few seconds (view particles)"
+  },
+  {
     "name": "scissors-on-table",
     "steps": [
       {
@@ -1662,12 +1678,13 @@
         "verb": "hand"
       }
     ],
-    "wait": 1400,
+    "wait": 4000,
     "expect": {
       "pose": "kneel_reach"
     },
     "clicks": true,
-    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1)"
+    "note": "kneeling with empty hands (kneel_reach: the wick box kneel without its wick frame; polish round 1) (captured as the kneel shows: from the start spot the walk to BOX_SPOT can outlast a fixed 1.4 s on a loaded machine; first-room panel round 3)",
+    "capture": "on_expect"
   },
   {
     "name": "cat-heavier",
@@ -5845,10 +5862,51 @@
     "wait": 1200,
     "expect": {
       "line": "gale",
-      "sprite_set": "reach_up"
+      "sprite_set": "reach_up",
+      "visible": [
+        "sash_ajar"
+      ]
     },
     "clicks": true,
     "note": "round 24: his hands up on the sash for the whole warning (reach_up since polish round 4: raised to the sash's foot), from beside the window, facing it"
+  },
+  {
+    "name": "window-warning-spray",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "wait": 6000,
+    "expect": {
+      "line": "Spray",
+      "sprite_set": "reach_up",
+      "visible": [
+        "sash_ajar"
+      ]
+    },
+    "clicks": true,
+    "note": "first-room panel round 2: the lower sash lifted an inch, the gale's spray coming in under it from \"Spray comes\""
+  },
+  {
+    "name": "window-warning-slam",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "hand"
+      }
+    ],
+    "wait": 9800,
+    "expect": {
+      "hidden": [
+        "sash_ajar"
+      ]
+    },
+    "clicks": true,
+    "note": "first-room panel round 2: the sash banged down on \"shut\" (a slam and a small shake), no spray after it"
   },
   {
     "name": "death-noreaster",

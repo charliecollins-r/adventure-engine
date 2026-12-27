@@ -247,7 +247,7 @@
     {
      "clip": "item_tip",
      "cue": "excited, pointing it out to a friend",
-     "text": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it."
+     "text": "Ooh, that went in my Items! I click one, then click something in the room to try it."
     }
    ],
    "result": "Drop the take into this chat (or name the ElevenLabs flow); the agent installs it with tools/advkit/voice.py and files the shared request to play setting.item_tip with a voice."

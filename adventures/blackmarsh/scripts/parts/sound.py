@@ -75,11 +75,18 @@ EXIT_STANDS = {
     "yard_gate": (235, 645, "left"), "dunleavy_smoke": (235, 645, "left"),          # inside the gate; Dunleavy x 46-171
     "shower_bars": (705, 690, "right"), "shower_dunleavy": (705, 690, "right"),    # inside the bars; the guards x 788 on
     "shower_kroll": (705, 690, "right"),
-    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 705-823)
+    "metal_detector": (660, 560, "right"), "chow_guard": (660, 560, "right"),      # left of the CO (x 725-843)
     "chase_hole": (190, 672, "left"),                                              # below the open gate's sweep
 }
 for _oid, (_x, _y, _f) in EXIT_STANDS.items():
     the(_oid)["walk_to"] = {"x": _x, "y": _y, "facing": _f}
+# exit pills whose box's place points them wrong (the shared player picks the arrow from the box since Dec 27 2026,
+# exitHint.ts): the grille low in the cell's back wall read ↑, but it is the way down into the tunnels; the chase's
+# iron gate, set in the back wall on the left, read ↑ for the way out on the left (the room's own words: "the gate on
+# the left"). Every other way out reads right from its box: the doors and bars on their walls, the yard gate ←, the hole
+# in the cell's wall ↓, the chase's way back ←.
+for _oid, _arrow in {"vent_grille": "down", "left_gate": "left"}.items():
+    the(_oid)["exit_arrow"] = _arrow
 adventure["character"]["footsteps"] = steps("sandal")
 for v in views:
     bed, music = ROOM_SOUND[v["id"]]
@@ -126,9 +133,13 @@ adventure["setting"]["speakers"] = {
     "Dunleavy": {"portrait": {"image": "portraits/dunleavy.png", "name": "Officer Dunleavy"}},
     "Kroll": {"portrait": {"image": "portraits/kroll.png", "name": "Sgt. Kroll"},
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
+    # before the pipe talk he is a voice through the wall, no face and no name (first-room panel, round 2): the knock's
+    # lines name WALL_VOICE as their speaker (cell.py), which has no portrait
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
-    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
+    # his sheet's head and shoulders (build_props.py tank_portrait); top left (polish round 11: on the right, away from
+    # Gus at his table, it covered the standing CO for every line; a side the portrait names is kept while it's clear of Gus)
+    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank", "side": "left"}},
 }
 # his own lines: said to the camera rather than with his back to us (the engine turns him to where his mouth is drawn)
 adventure["character"]["talk_facing"] = "camera"
@@ -182,10 +193,7 @@ adventure["phases"][0]["on_enter"] = [SEQ(
     # the round 16 panel heard it twice in ten minutes)
     BEAT_(GETUP, after_voice=True, wait=GAP),        # up off the bunk as the third line comes
     BEAT_(_day, wait=0.4))]   # the cough is no longer here: it comes on his first walk back in (BACK_IN, shared.py)
-adventure["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
-                                    " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
-                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the"
-                                    " opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).")
+# the cast is credited in parts/setting.py (metadata.credits), by role
 
 # Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
 for v in views:
@@ -229,12 +237,22 @@ PEOPLE_FALLBACKS = {
     "door_window": {"use_item": ["I hold it up to the wired glass. Out on the tier, nobody's buying."]},
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
-    "left_wall": {"use_item": ["I tap the wall with it. Preacher taps back. Neither of us knows what it means."]},
+    "left_wall": {"use_item": ["I tap the wall with it. Somebody taps back. Neither of us knows what it means."]},
+    # a creature isn't furniture (first-room panel, round 2)
+    "cell_roach": {"use_item": ["I hold it out to the roach. It waves an antenna and walks on. Not buying."]},
 }
 for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
         _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
 assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
+# Preacher's name only once Gus has it (first-impression panel, Dec 27 2026: any item on the wall said "Preacher taps
+# back" on day one). A fallback line carries no condition, so the wall's catch-all says "Somebody", and after
+# met_preacher every item the wall doesn't answer itself gets the recorded Preacher line (its take, b11_gus_93)
+PREACHER_TAP = "I tap the wall with it. Preacher taps back. Neither of us knows what it means."
+_wall = next(o for o in objects if o["id"] == "left_wall")
+_had = {i.get("item") for i in _wall["interactions"] if i["verb"] == "use_item"}
+_wall["interactions"] += [I("use_item", M(PREACHER_TAP, voice=VOICES[PREACHER_TAP]), [F("met_preacher")], item=_it["id"])
+                          for _it in adventure["items"] if _it["id"] not in _had]
 
 # Every person answers on screen (parts/reactions.py, the owner's "what the words say, the screen shows"): their own
 # frames played on the click, Ruiz's look up and Tank's nod drawn by build_reactions.py, Gus's own beats; after the
@@ -243,9 +261,30 @@ from .reactions import react_pass as _react_pass  # noqa: E402
 REACTION_COUNTS = _react_pass(adventure, VOICES)
 adventure["metadata"].setdefault("lint", {})["reactions_strict"] = True
 
+# The catch-alls are said too (voice batch 11, Dec 27 2026): every fallback line with a take becomes {text, voice}
+# (setting, views', objects' and items' own fallbacks; a person's line keeps its `react`). A line with {item} or
+# {object} in it stays words only: no take can say the filled-in name.
+def _voice_pool(p):
+    if isinstance(p, dict) and "text" not in p:
+        return {k: _voice_pool(v) for k, v in p.items()}
+    if isinstance(p, list):
+        return [_voice_pool(x) for x in p]
+    if isinstance(p, str) and p in VOICES:
+        return {"text": p, "voice": VOICES[p]}
+    if isinstance(p, dict) and p.get("text") in VOICES and "voice" not in p:
+        return {**p, "voice": VOICES[p["text"]]}
+    return p
+for _node in [adventure["setting"], *adventure["views"], *adventure["objects"]]:
+    if _node.get("fallbacks"):
+        _node["fallbacks"] = _voice_pool(_node["fallbacks"])
+for _it in adventure["items"]:
+    if _it.get("fallback"):
+        _it["fallback"] = _voice_pool(_it["fallback"])
+
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
+adventure["metadata"]["lint"]["no_portrait"] += [WALL_VOICE]   # Preacher through the wall before he names himself (cell.py)
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 # lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure

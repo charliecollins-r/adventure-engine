@@ -18,7 +18,7 @@
   },
   {
     "do": "choose",
-    "label": "I'm going down."
+    "label": "That's all for now."
   },
   {
     "do": "interact",

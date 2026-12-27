@@ -119,7 +119,7 @@ The tip that shows when the first thing lands in Items is the one line a pre-rea
 ```text
 ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other lines (Aspyn, voice id qrcHUXM58k6UZG4mHyR0), a bright, curious seven-year-old girl. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
 
-1. [excited, pointing it out to a friend] Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.
+1. [excited, pointing it out to a friend] Ooh, that went in my Items! I click one, then click something in the room to try it.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -129,7 +129,7 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
  {
   "take": "audio/voice/source/item_tip/item_tip.mp3",
   "clip": "item_tip",
-  "text": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it."
+  "text": "Ooh, that went in my Items! I click one, then click something in the room to try it."
  }
 ]
 ```

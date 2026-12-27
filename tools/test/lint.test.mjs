@@ -192,6 +192,20 @@ test('reveals: a name said before its flag, with the flag on the path, after a s
   assert.deepEqual(reveals.check(s), []);   // opt-in
 });
 
+test("reveals: a line's caption (its speaker's portrait name) names him as much as its words", () => {
+  const s = clone(BASE);
+  s.metadata.lint = { reveals: { Preacher: 'met_preacher' } };
+  s.setting.speakers = { Preacher: { portrait: { image: 'p.png', name: 'Preacher' } } };
+  s.objects[3].interactions = [
+    { verb: 'hand', when: [], then: [{ type: 'message', text: '"Bail your bowl."', speaker: 'Preacher' }] },                   // early, by its caption
+    { verb: 'talk', when: [], then: [{ type: 'message', text: '"...bowl..."', speaker: 'Voice next door' }] },                 // nobody yet
+    { verb: 'look', when: [{ type: 'flag_is', flag: 'met_preacher' }], then: [{ type: 'message', text: '"Count."', speaker: 'Preacher' }] },
+  ];
+  const w = reveals.check(s);
+  assert.equal(w.length, 1, w.join('\n'));
+  assert.ok(/1 line\(s\) name "Preacher"/.test(w[0]) && /lamp \[hand\] \(speaker\)/.test(w[0]), w[0]);
+});
+
 test('pose fit: a pose drawn at the wrong size, and one anchored away from the walk_to', () => {
   const s = clone(BASE);
   s.character = { frame_width: 100, frame_height: 200, scale: 0.5, sprite_sets: { idle: { file: 'x.png', columns: 1, rows: 1 } } };
@@ -1947,6 +1961,23 @@ test('reach out of range: "I reach for" said a body length from the thing, with 
   assert.deepEqual(check(sc), []);
 });
 
+test('body deed told: "I hang off it for a pull-up" with nothing on him, no sound needed (told deed, opt-in)', async () => {
+  const { check } = await import('../lint/told-deed.mjs');
+  const sc = clone(BASE);
+  const lamp = sc.objects[3];
+  const say = { type: 'message', text: 'I hang off it for a pull-up. One.' };
+  lamp.interactions.push({ verb: 'hand', when: [], then: [say] });
+  assert.deepEqual(check(sc), []);                                          // off without the opt-in
+  sc.metadata.lint = { told_deed: true };
+  assert.ok(check(sc).some((w) => /^body deed told: 1 .*lamp hand/.test(w)), check(sc).join('\n'));
+  lamp.interactions.at(-1).then = [{ type: 'play_pose', facing: 'up', steps: [{ sprite_set: 'take_up', seconds: 1.1 }], then: [say] }];
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('body deed told')), []);   // his hands up, then the line
+  lamp.interactions.at(-1).then = [{ type: 'message', text: 'I splash my face.' }];
+  assert.equal(check(sc).filter((w) => w.startsWith('body deed told')).length, 1);
+  sc.metadata.lint = { told_deed: { lamp: 'its own reasons' } };
+  assert.deepEqual(check(sc), []);
+});
+
 test('path through solid: a swim across the desk, a door walk-in through it, and a floor over it (opt-in)', async () => {
   const { check, find } = await import('../lint/path-solid.mjs');
   const sc = clone(BASE);
@@ -1986,6 +2017,21 @@ test('particle count: an emitter asking for more than the engine draws', async (
   assert.equal(ws.length, 1);
   assert.ok(/hall\.particles\[0\] \(drift\) count 420/.test(ws[0]), ws[0]);
   sc.views[0].particles[0].count = 120;
+  assert.deepEqual(check(sc), []);
+});
+
+test('hud words: an item tip that names a side of the screen (advisory unless opted in)', async () => {
+  const { check } = await import('../lint/hud-words.mjs');
+  const { classify, ADVISORY } = await import('../lint/accept.mjs');
+  const sc = clone(BASE);
+  sc.setting.item_tip = { text: 'My pockets are on the right: click an item, then the thing to use it on.' };
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(ws[0].startsWith('hud words advisory:') && /\(right\)/.test(ws[0]), ws[0]);
+  assert.ok(ADVISORY.has(classify(ws[0]).cls), classify(ws[0]).cls);
+  sc.metadata = { ...(sc.metadata || {}), lint: { ...((sc.metadata || {}).lint || {}), hud_words: true } };
+  assert.ok(check(sc)[0].startsWith('hud words:'));
+  sc.setting.item_tip = 'Whatever I carry goes in my pockets: right-click to put an item away.';
   assert.deepEqual(check(sc), []);
 });
 
@@ -2824,5 +2870,27 @@ test('walk then shuffle: a reach walk that starts away from the stand spot', asy
   s.metadata = { lint: { walk_shuffle: true } };
   assert.match(check(s)[0], /^walk then shuffle: 1 .*ball \(hand, 70 units\)/);
   s.metadata.lint.walk_shuffle = { ball: 'why' };
+  assert.deepEqual(check(s), []);
+});
+
+test('state line with no state: a catch-all naming a state the thing may not be in', async () => {
+  const { check, find } = await import('../lint/state-line.mjs');
+  const st = (state) => ({ type: 'object_state', object: 'ring', state });
+  const say = (text) => [{ type: 'message', text }];
+  const s = { objects: [{ id: 'ring', initial_state: 'bare', interactions: [
+    { verb: 'hand', when: [st('lit')], then: say('Warm.') },
+    { verb: 'hand', when: [], then: say("It's laid. Now a spark.") },
+    { verb: 'use_item', item: 'pot', when: [st('lit')], then: say('Boils.') },
+    { verb: 'use_item', item: 'pot', when: [st('bare')], then: say('No fire.') },
+    { verb: 'use_item', item: 'pot', when: [], then: say("It's laid, not lit. A spark first.") },   // reached only laid
+    { verb: 'look', when: [], then: say("It's laid.") },                                            // no state sibling
+  ] }], views: [{ id: 'v', objects: ['ring'] }],
+    events: [{ id: 'e', trigger: [], then: [{ type: 'set_state', object: 'ring', state: 'laid' }, { type: 'set_state', object: 'ring', state: 'lit' }] }] };
+  assert.deepEqual(find(s).map((f) => [f.key, f.missed]), [['ring hand', ['bare']]]);
+  assert.match(check(s)[0], /^state line with no state: ring hand/);
+  s.objects[0].interactions[1].when = [st('laid')];   // gated: passes
+  assert.deepEqual(check(s), []);
+  s.objects[0].interactions[1].when = [];
+  s.metadata = { lint: { state_line: { 'ring hand': 'it is laid by the time anyone can reach it' } } };
   assert.deepEqual(check(s), []);
 });

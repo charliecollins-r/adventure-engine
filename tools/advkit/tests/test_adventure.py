@@ -182,6 +182,14 @@ class ObjectFallbacks(unittest.TestCase):
         with self.assertRaises(ValueError):
             obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"use_item": []})
 
+    def test_fallback_line_with_react(self):
+        # the Marguerite's first-room panel round 2: Teo looks at a held item as Ida's line is said
+        line = {"text": "Teo glances at it.", "react": {"object": "teo", "frames": [3, 0], "fps": 4}}
+        o = obj("teo", "Teo", "d", 0, 0, 1, 1, fallbacks={"use_item": [line]})
+        self.assertEqual(o["fallbacks"]["use_item"], [line])
+        with self.assertRaises(ValueError):
+            obj("o", "O", "d", 0, 0, 1, 1, fallbacks={"use_item": [{"text": "x", "wave": 1}]})
+
 
 if __name__ == "__main__":
     unittest.main()

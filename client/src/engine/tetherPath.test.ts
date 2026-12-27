@@ -243,3 +243,39 @@ describe('riseShift (the Marguerite polish round 9: the teacup crab\'s straight 
     expect(riseShift([800, 612], [805, 360], undefined, -1, 160)).toBe(0);
   });
 });
+
+describe('a prone swimmer\'s rise and corners (polish round 12)', () => {
+  it('bows a long steep rise the way the floor run was going', async () => {
+    const { bowPlan, bowPoints, BOW } = await import('./tetherPath');
+    const from: [number, number] = [0, 600];
+    const pts: [number, number][] = [[300, 620], [500, 620], [490, 200], [470, 160]];
+    const plan = bowPlan(from, pts, 50);
+    expect(plan).toEqual([0, 1, 0]);    // only the plumb rise, bowed right (the run went right)
+    const out = bowPoints(pts, plan);
+    expect(out).toHaveLength(5);
+    expect(out[2][0]).toBeCloseTo(495 + BOW * 420);
+    expect(out[2][1]).toBeCloseTo(410);
+  });
+  it('leaves a rise with no level stretch before it, a shallow rise and a drop alone', async () => {
+    const { bowPlan } = await import('./tetherPath');
+    expect(bowPlan([200, 650], [[210, 640], [212, 300]], 50)).toEqual([0]);   // straight up out of a hatch
+    expect(bowPlan([0, 600], [[300, 600], [600, 500]], 50)).toEqual([0]);   // shallow
+    expect(bowPlan([0, 300], [[300, 300], [300, 600]], 50)).toEqual([0]);   // going down
+  });
+  it('rounds a corner sharper than 60 degrees into two points, but not a doubling back or a gentle bend', async () => {
+    const { filletPlan, filletPoints } = await import('./tetherPath');
+    const from: [number, number] = [0, 0];
+    const pts: [number, number][] = [[100, 0], [100, 100]];
+    const plan = filletPlan(from, pts, [150, 130]);
+    expect(plan).toEqual([true, false]);
+    const out = filletPoints(from, pts, [150, 130], plan, 16);
+    expect(out).toEqual([[84, 0], [100, 16], [100, 100]]);
+    expect(filletPlan([0, 0], [[100, 0]], [0, 5])).toEqual([false]);     // back the way it came: its own U points
+    expect(filletPlan([0, 0], [[100, 0]], [200, 30])).toEqual([false]);  // a gentle bend
+  });
+  it('cuts a short stretch\'s corner by at most 40% of it', async () => {
+    const { filletPoints } = await import('./tetherPath');
+    const out = filletPoints([0, 0], [[100, 0]], [100, 10], [true], 16);
+    expect(out[1]).toEqual([100, 4]);
+  });
+});

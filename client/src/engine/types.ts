@@ -23,6 +23,9 @@ export interface Metadata {
    *  .mp4) the card plays over `cover` while the pointer is on it or it has focus. Same framing as the cover; made by
    *  tools/cover-video.mjs. Never downloaded before a hover; never played for players who prefer reduced motion. */
   cover_video?: string | string[];
+  /** Where the card holds a cover it has to crop (a tall cover on a wide phone card): the cover's subject, as a
+   *  percentage of its height from the top (0-100; default 50, the middle). The cover video is cropped the same way. */
+  cover_focus?: number;
   /** A one-line, spoiler-free teaser for the title-screen menu. Default: the description. */
   tagline?: string;
   /** A line on how this adventure was made, shown in its Community card's "How it was made" block. */
@@ -195,6 +198,9 @@ export interface Setting {
   music_volume?: number;
   /** The way out of a returning conversation (show_dialogue.return) when it names none. Default "Goodbye.". */
   dialogue_leave_label?: string;
+  /** A returning conversation (show_dialogue.return) shows the choices already picked dimmed with a check, so a list of
+   *  questions shows which are asked. Default true; false shows every choice alike. Presentation only. */
+  dialogue_mark_asked?: boolean;
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
@@ -816,6 +822,10 @@ export interface View {
   talk_range?: number | false;
   /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
   quick_exit?: boolean;
+  /** Full screen: the corner the room's name sits in, `"right"` (default, beside the hint button) or `"left"` (the
+   *  bottom-left corner): for a room whose bottom-right corner holds a thing to click (the Marguerite's launch: the
+   *  name sat on the line sack). Presentation only. */
+  name_corner?: 'left' | 'right';
   /** Full screen: `"folded"` folds the item tray to its tab while the player is in this view, and pins it open again
    *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
    *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
@@ -1054,7 +1064,9 @@ export interface SpeakerDef {
 export interface Portrait {
   /** The picture (relative to the adventure folder). */
   image: string;
-  /** Which side of the subtitle or dialogue box it sits on. Default "left". */
+  /** Which side of the subtitle or dialogue box it sits on. Default "left". Given, a line's portrait keeps to it
+   *  whenever that side is clear of the hero (a face kept off another person in the room); unset, it goes to the side
+   *  away from him. */
   side?: 'left' | 'right';
   /** Who it is, shown under the picture (optional). */
   name?: string;
@@ -1066,8 +1078,8 @@ export interface DialogueChoice {
   then: Effect[];
   /** In a returning conversation (show_dialogue.return): this answer closes it instead of bringing it back ("I'm going down."). */
   ends?: boolean;
-  /** In a returning conversation: this choice is its way out ("Goodbye for now.", with a parting line): it ends it, Esc
-   *  picks it, and no generic "Goodbye." is added while it shows. */
+  /** This choice is the dialogue's way out ("Goodbye for now.", with a parting line): Esc picks it, in a one-time menu
+   *  too; in a returning conversation it also ends it, and no generic "Goodbye." is added while it shows. */
   leave?: boolean;
 }
 
@@ -1381,6 +1393,13 @@ export interface Tether {
    *  first stretch, which has `sag`) bows down through its middle by this fraction of its width, so a hose laid a long
    *  way over the floor isn't ruled straight (the Marguerite: 0.05). Default 0. Presentation only. */
   slack?: number;
+  /** Under `setting.pixel_art`: the line's first this many 960x720 units from `from` are drawn in its dark outline
+   *  colour alone, with no body or lit edge, so a line that comes out of a dark doorway shows no cut end there (the
+   *  Marguerite's cabin 14, polish round 12: a round tip at the door's foot over the hatbox). Default 0. */
+  from_dark?: number;
+  /** The colour `from_dark`'s stretch is drawn in: the doorway's own dark (cabin 14's navy door, [23, 30, 46]).
+   *  Default the outline's near-black. */
+  from_dark_color?: [number, number, number];
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
@@ -1604,6 +1623,14 @@ export interface AdventureObject {
    *  `name_in_line`; `{Object}`/`{Item}` as named; a line with `{item}` is only used with an item in hand). A Look with no interaction still says the `description`.
    *  See ADVENTURE_SCHEMA → Fallback lines. */
   fallbacks?: FallbackPools;
+  /** setting.exit_hints: which way the way-out label's arrow points ("left", "right", "up", "down"). Unset, it
+   *  follows the box: the stage edge it lies on, or ↑/↓ for a way on through the picture (exitHint.ts). See
+   *  ADVENTURE_SCHEMA → Exit hints. */
+  exit_arrow?: 'left' | 'right' | 'up' | 'down';
+  /** setting.exit_hints: true = a way out the player can already see leads somewhere (daylight down a lane blocked by
+   *  fallen trees) names its later room while it is shut, before the player has been there. Unset, a shut way out
+   *  names its room only once visited (exitHint: no spoiler for a bolted grille). See ADVENTURE_SCHEMA → Exit hints. */
+  exit_known?: boolean;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
   /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver

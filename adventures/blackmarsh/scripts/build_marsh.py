@@ -230,6 +230,17 @@ FIST = ["..kkkkkkk..",
         ".kssssssdk.",
         "..kssssdk.."]                            # the back of his closed right fist, knuckles up (11 x 7)
 FIST_INK = {"k": (40, 34, 40), "H": (222, 166, 132), "s": (201, 140, 107), "d": (160, 108, 82)}   # the arm's own skin
+# polish round 10 (the independent panel: on the front and three-quarter frames the white king stood straight on the
+# forearm's end, no fist under it at 200%): the fist from the palm side, round the king's foot: the thumb across the
+# top in the lit skin, a crease under it, and the four curled fingers split by dark creases, bulging a pixel or two
+# past the forearm each side and narrowing to the wrist (12 x 7)
+FIST_FRONT = ["..kkkkkkkk..",
+              ".kHHHHHHHHk.",
+              "kdddddddddsk",
+              "kHHdHHdHHdHk",
+              "kssdssdssdsk",
+              "ksssssssssdk",
+              ".kkssssssdk."]
 FRONT = 3            # gus_king's frame facing us (his spoken lines; the mouth: build_gus_talk.py POSES)
 HAND_ROWS = 17       # the open hand on the take sheet's raised arm: its top rows, cleared for the fist
 WRIST_X = 58         # the wrist's middle column there
@@ -347,15 +358,43 @@ def raise_near_arm(fig, edge, take):
     return f, fy, fx
 
 
+# Polish round 12 (the panel: on the turn the king dropped a head lower, sitting on "a forearm stub" with no knuckles
+# round its foot at 200%): the raised forearm is KING_RAISE rows longer on the front and three-quarter twins (its row
+# under the fist repeated, as gus_reach_up stretches his), so the king stands at the top of his head, and the fist is
+# FIST_GRIP: wider than the wrist, its outline dark round the king's base, the thumb across the top in the lit skin and
+# four knuckles split by outline-dark creases, the back fist's inks (FIST_INK)
+KING_RAISE = 8
+FOREARM_BELOW_FIST = 12   # rows from the raised fist's top to the forearm row that is repeated
+FIST_GRIP = ["..kkkkkkkkk..",
+             ".kHHHHHHHHsk.",
+             "kkdddddddddkk",
+             "kHHkHHkHHkHsk",
+             "kssksskssksdk",
+             "ksssssssssddk",
+             ".kssssssssdk.",
+             "..kkssssddk.."]
+
+
 def with_king(fig, edge, take):
     """raise_near_arm with the white king standing in the raised fist (drawn first, the fist closing over its foot),
-    headroom added on top for the king; bottom rows unchanged, so it lines up with `fig`."""
+    the forearm KING_RAISE rows longer, headroom added on top for the king; bottom rows unchanged, so it lines up with
+    `fig`."""
     f, fy, fx = raise_near_arm(fig, edge, take)
+    # the forearm stretched: the arm's columns (left of `edge`) above the cut move up KING_RAISE rows, the cut row repeated
+    g = np.zeros((f.shape[0] + KING_RAISE, f.shape[1], 4), np.uint8)
+    g[KING_RAISE:] = f
+    cut = KING_RAISE + fy + FOREARM_BELOW_FIST
+    arm = g[:cut + 1, :edge].copy()
+    g[:cut + 1, :edge] = 0
+    g[:cut + 1 - KING_RAISE, :edge] = arm[KING_RAISE:]
+    g[cut + 1 - KING_RAISE:cut + 1, :edge] = arm[cut]
+    f = g                                              # fy is now the fist's top row again in g's rows
     kh, kw = len(KING), len(KING[0])
     lifted = kh - KING_FOOT
     c = np.zeros((f.shape[0] + lifted, f.shape[1], 4), np.uint8)
     draw(c, KING, KING_INK, fx - kw // 2, fy + lifted - kh + KING_FOOT + 1)
     B.paste(c, f, 0, lifted)
+    draw(c, FIST_GRIP, FIST_INK, fx - len(FIST_GRIP[0]) // 2, fy + lifted)
     return c
 
 

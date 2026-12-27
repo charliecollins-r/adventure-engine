@@ -1,5 +1,5 @@
 {
-  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log). Dec 25 2026 batch 10 (b10_*, the owner's ask): the four lines Gus said the British way re-recorded in US English ('math', 'aluminum' twice, 'jewelry'), the rest of each line word for word; 4 takes, one each, Eleven v4 through the API with the environment's key, 224 credits (audio/voice/source/b10_credits.log). The old takes stay in audio/voice/source/.",
+  "_note": "Eleven v4, one take per part, via the ElevenLabs connector (paid plan). Gus Mulvaney: Jerry B. (UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Preacher (Abel Tate): Brother Wayne Hudson (a4BsmeT8RITKlxlCY9PO): 70s, warm slow Southern, smoker's rasp, amused, heard up a pipe (pipe treatment added by install_voice.py; the dry take is in audio/voice/source/). A line shared by Gus and Preacher has two parts joined with a short pause. Raw takes: audio/voice/source/<take>.mp3. Rebuild clips and voices.json: python3 scripts/install_voice.py Dec 2026 batch 2: every cell and cell_night line (ids c_*) and the critical path in the yard, showers, chase and chow hall (ids r_*). Guards and others cast from the ElevenLabs library: Dunleavy = Rory - New England Male (XHRRg1odihmrQ3xbCGa4), Kroll = Admiral Action - Military Man (GLSWsaquVBsIPLPPRi2s), Shoes = Nate (KKjzrOiscwOprYdapRQa). Voice 'preacher_yard' is Preacher face to face (no pipe treatment). Several parts were recorded together in one generation per voice and cut apart at the sentence boundaries; identical parts share one take. Dec 5 2026 batch 3 (takes b3_*, ids y3_/s3_/h3_/t3_/d3_/c3_/i3_/k3_ and ch_*): the remaining lines of the cast in every room, the item descriptions, and Gus saying his dialogue choices aloud (ch_* clips, keyed by the quoted choice label, for CH(say=)). Each take holds several lines, cut apart at the tag start times of the take's own alignment (a free transcription), snapped to the nearest silence. Not recorded: deaths and hints (narration; who voices them is the owner's call). Ruiz, Tank and the CO are not cast yet: two sample voices each are waiting for the owner's choice, and their lines (and the choices they answer) wait with them. Batch 4 (Dec 10 2026): Ruiz: Virgo - Calm (ySczI9Lvr3hgYzgZt4fl); Tank: Coby (xknhZSGZGq6U6jduHeE7); the CO: Jim Coppertree (QKK2ZLIvBppG18HyJMk7), each picked from the owner's two samples; the death cards: Robert - Measured Thriller Narrator (R5WgLZ1iq28vajcXtks0), dry, second person. Takes b4_*, one per voice and room, cut at the word timings. Batch 5 (Dec 10 2026, takes b5_*): the yard's first drone glimpse (Gus, then Preacher through the fence), Kroll's night-count warning (patrols[].warn_voice), and two main-path lines rewritten as the round 13-14 panels asked and re-recorded: the gate's breath (\"I know it anyway\", the tail \"I don't look back. I look back anyway.\" dropped) and the grille at night (no church bell). Gus's three in one take cut at the word timings; the grille take starts at 1.1 s (a breath before the line). Dec 23 2026 batch 7 (b7_*, the independent panel's round 25): the ten silent lines on the winning route (Gus, Tank's Ruiz lesson, Dunleavy at the slot), the sock's payoff line and the new \"Thank you, Abel.\" choice; 12 takes, one each, Eleven v4 through the API with the environment's key, 653 credits (audio/voice/source/b7_credits.log). Dec 24 2026 batch 8 (b8_*, the independent panel's round 26): Preacher's own answer to \"Thank you, Abel.\" (the secret's payoff), one take, 77 credits; with David's two reworded death cards (scripts/narrator_takes.json), 285 credits in all (audio/voice/source/b8_credits.log). Round 26 cut the chow hall's stools line (b7_gus_stools: the walk to Tank's table shows it); its raw take stays in audio/voice/source/. Dec 25 2026 batch 9 (b9_*, the independent Polish Lead's round 3): the seven craft lines (the fishing line, the hook, the radio scrubbed and fixed, the soap head and its hair, the blade's grip), said as he works each in his hands; 7 takes, one each, Eleven v4 through the API with the environment's key, 523 credits (audio/voice/source/b9_credits.log). Dec 25 2026 batch 10 (b10_*, the owner's ask): the four lines Gus said the British way re-recorded in US English ('math', 'aluminum' twice, 'jewelry'), the rest of each line word for word; 4 takes, one each, Eleven v4 through the API with the environment's key, 224 credits (audio/voice/source/b10_credits.log). The old takes stay in audio/voice/source/. Dec 27 2026 batch 11 (b11_*, the owner's go: \"Yes, hints as narrator\"): every line still silent but the {item}/{object} catch-alls, 231 lines: the 70 hints (six of them the rooms' first, with no nudge, which voice.py --report doesn't count) and 64 nudges in the narrator David's voice (second person, steering the player), and in the cast's voices Gus's 97 others (the catch-alls, the 11 item-combination misses, the creatures, the chase's wheels and gauge, the chow hall's lines), Tank's two, Preacher's four in the yard, and the people's catch-all answers, whose quoted words are said by Shoes, Kroll, Dunleavy, Ruiz and the CO (a line in two or three parts, Gus's narration between). 23 takes, one per voice and a dozen or so lines, one tag each, cut apart at the take's own character timings (the with-timestamps alignment) snapped to the middle of the pause between lines; one hint whose parenthesis the take skipped re-recorded alone (b11_narrator_10). Eleven v4 through the API with the environment's key, 7,975 credits by the character-cost headers (audio/voice/source/b11_credits.log). Dec 27 2026 batch 12 (b12_*, the first-room panel's round 2): Shoes's answer to the new \"Who had this cell before me?\", the cell's two catch-alls for an item that fits nothing there (name-free, so said) and the roach's own, and Gus saying the new question aloud; 5 takes, one each, Eleven v4 through the API with the environment's key, 185 credits (audio/voice/source/b12_credits.log).",
   "voices": {
     "gus": {
       "name": "Jerry B.",
@@ -8549,6 +8549,3104 @@
           "voice": "gus",
           "take": "b9_craft_blade",
           "prompt": "[low, tired, dry, concentrating on his hands] I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."
+        }
+      ]
+    },
+    "b11_hint_01": {
+      "text": "Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.",
+      "file": "audio/voice/b11_hint_01.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_01",
+          "prompt": "[warm, dry, wry] Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.",
+          "end": 12.08
+        }
+      ]
+    },
+    "b11_nudge_01": {
+      "text": "Somebody always comes by this door in the mornings. Maybe it opens for you, too.",
+      "file": "audio/voice/b11_nudge_01.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_01",
+          "prompt": "[warm, dry, wry] Somebody always comes by this door in the mornings. Maybe it opens for you, too.",
+          "start": 12.08,
+          "end": 17.5
+        }
+      ]
+    },
+    "b11_hint_02": {
+      "text": "Nothing more today. Lie on the bunk to pass the night.",
+      "file": "audio/voice/b11_hint_02.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_01",
+          "prompt": "[warm, dry, wry] Nothing more today. Lie on the bunk to pass the night.",
+          "start": 17.5,
+          "end": 21.475
+        }
+      ]
+    },
+    "b11_nudge_02": {
+      "text": "Days end. You decide when.",
+      "file": "audio/voice/b11_nudge_02.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_01",
+          "prompt": "[warm, dry, wry] Days end. You decide when.",
+          "start": 21.475,
+          "end": 24.625
+        }
+      ]
+    },
+    "b11_hint_03": {
+      "text": "Mornings, use the door. It's the yard or the showers, depending on the day.",
+      "file": "audio/voice/b11_hint_03.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_01",
+          "prompt": "[warm, dry, wry] Mornings, use the door. It's the yard or the showers, depending on the day.",
+          "start": 24.625
+        }
+      ]
+    },
+    "b11_gus_02": {
+      "text": "He taps the bare spot beside his tray where my cornbread ought to be.",
+      "file": "audio/voice/b11_gus_02.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_01",
+          "prompt": "[low, tired, dry] He taps the bare spot beside his tray where my cornbread ought to be.",
+          "end": 3.76
+        }
+      ]
+    },
+    "b11_gus_04": {
+      "text": "First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.",
+      "file": "audio/voice/b11_gus_04.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_01",
+          "prompt": "[low, tired, dry] First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.",
+          "start": 3.76,
+          "end": 11.065
+        }
+      ]
+    },
+    "b11_gus_05": {
+      "text": "Kroll's face hangs in the dark glass, lit from below by his own flashlight.",
+      "file": "audio/voice/b11_gus_05.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_01",
+          "prompt": "[low, tired, dry] Kroll's face hangs in the dark glass, lit from below by his own flashlight.",
+          "start": 11.065,
+          "end": 15.52
+        }
+      ]
+    },
+    "b11_gus_06": {
+      "text": "Kroll, at the glass. He looks at me the way he looks at a spill on the tier.",
+      "file": "audio/voice/b11_gus_06.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_01",
+          "prompt": "[low, tired, dry] Kroll, at the glass. He looks at me the way he looks at a spill on the tier.",
+          "start": 15.52,
+          "end": 20.175
+        }
+      ]
+    },
+    "b11_gus_07": {
+      "text": "Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+      "file": "audio/voice/b11_gus_07.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_01",
+          "prompt": "[low, tired, dry] Dunleavy's face fills the glass. Whatever he came to say, he's saying it to me.",
+          "start": 20.175
+        }
+      ]
+    },
+    "b11_nudge_03": {
+      "text": "Some things only happen outside this cell.",
+      "file": "audio/voice/b11_nudge_03.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Some things only happen outside this cell.",
+          "end": 3.365
+        }
+      ]
+    },
+    "b11_hint_04": {
+      "text": "Breakfast came with more than breakfast. Take the tray.",
+      "file": "audio/voice/b11_hint_04.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Breakfast came with more than breakfast. Take the tray.",
+          "start": 3.365,
+          "end": 7.025
+        }
+      ]
+    },
+    "b11_nudge_04": {
+      "text": "Nothing that comes through the slot is only what it looks like.",
+      "file": "audio/voice/b11_nudge_04.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Nothing that comes through the slot is only what it looks like.",
+          "start": 7.025,
+          "end": 10.8
+        }
+      ]
+    },
+    "b11_hint_05": {
+      "text": "There's another cell on the other side of the left wall. Knock.",
+      "file": "audio/voice/b11_hint_05.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] There's another cell on the other side of the left wall. Knock.",
+          "start": 10.8,
+          "end": 14.685
+        }
+      ]
+    },
+    "b11_nudge_05": {
+      "text": "That left wall is all there is between you and the next cell.",
+      "file": "audio/voice/b11_nudge_05.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] That left wall is all there is between you and the next cell.",
+          "start": 14.685,
+          "end": 18.805
+        }
+      ]
+    },
+    "b11_hint_06": {
+      "text": "Somebody's coughing through the left wall. Knock.",
+      "file": "audio/voice/b11_hint_06.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Somebody's coughing through the left wall. Knock.",
+          "start": 18.805,
+          "end": 22.04
+        }
+      ]
+    },
+    "b11_nudge_06": {
+      "text": "Somebody's on the other side of that left wall. People who cough can hear knocks.",
+      "file": "audio/voice/b11_nudge_06.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Somebody's on the other side of that left wall. People who cough can hear knocks.",
+          "start": 22.04,
+          "end": 27.51
+        }
+      ]
+    },
+    "b11_hint_07": {
+      "text": "The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.",
+      "file": "audio/voice/b11_hint_07.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] The toilet's plumbing runs into his cell: empty the bowl with something that holds water, then talk into it.",
+          "start": 27.51,
+          "end": 33.86
+        }
+      ]
+    },
+    "b11_nudge_07": {
+      "text": "He told you how to reach him. What's between your bowl and his?",
+      "file": "audio/voice/b11_nudge_07.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] He told you how to reach him. What's between your bowl and his?",
+          "start": 33.86,
+          "end": 37.64
+        }
+      ]
+    },
+    "b11_hint_08": {
+      "text": "The bowl's dry. Talk into it.",
+      "file": "audio/voice/b11_hint_08.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] The bowl's dry. Talk into it.",
+          "start": 37.64,
+          "end": 39.97
+        }
+      ]
+    },
+    "b11_nudge_08": {
+      "text": "Empty bowl, open pipe. Who's on the other end?",
+      "file": "audio/voice/b11_nudge_08.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Empty bowl, open pipe. Who's on the other end?",
+          "start": 39.97,
+          "end": 43.415
+        }
+      ]
+    },
+    "b11_hint_09": {
+      "text": "Preacher wants a line. Make it from a long thread off the blanket and a heavy little weight from the shelf. Click one item, then the other.",
+      "file": "audio/voice/b11_hint_09.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Preacher wants a line. Make it from a long thread off the blanket and a heavy little weight from the shelf. Click one item, then the other.",
+          "start": 43.415,
+          "end": 51.475
+        }
+      ]
+    },
+    "b11_nudge_09": {
+      "text": "Preacher asked for something long and something heavy. You're sitting on one of them.",
+      "file": "audio/voice/b11_nudge_09.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Preacher asked for something long and something heavy. You're sitting on one of them.",
+          "start": 51.475,
+          "end": 55.945
+        }
+      ]
+    },
+    "b11_hint_10": {
+      "text": "Use the fishing line on the gap under the door.",
+      "file": "audio/voice/b11_hint_10.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Use the fishing line on the gap under the door.",
+          "start": 55.945,
+          "end": 58.74
+        }
+      ]
+    },
+    "b11_nudge_10": {
+      "text": "A line that travels. A door with a gap. Preacher's on the other side of it.",
+      "file": "audio/voice/b11_nudge_10.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] A line that travels. A door with a gap. Preacher's on the other side of it.",
+          "start": 58.74,
+          "end": 63.6
+        }
+      ]
+    },
+    "b11_hint_11": {
+      "text": "The kite's a book code. Each group is chapter, verse and word. Use it on the Bible, and count the words carefully.",
+      "file": "audio/voice/b11_hint_11.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] The kite's a book code. Each group is chapter, verse and word. Use it on the Bible, and count the words carefully.",
+          "start": 63.6,
+          "end": 71.12
+        }
+      ]
+    },
+    "b11_nudge_11": {
+      "text": "Numbers in threes. There's exactly one book in this cell.",
+      "file": "audio/voice/b11_nudge_11.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_02",
+          "prompt": "[warm, dry, wry] Numbers in threes. There's exactly one book in this cell.",
+          "start": 71.12
+        }
+      ]
+    },
+    "b11_hint_12": {
+      "text": "You need a pencil. Shoes comes by with breakfast; talk to him through the window.",
+      "file": "audio/voice/b11_hint_12.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] You need a pencil. Shoes comes by with breakfast; talk to him through the window.",
+          "end": 5.225
+        }
+      ]
+    },
+    "b11_nudge_12": {
+      "text": "To write back, you need something to write with. Who comes to your door every morning?",
+      "file": "audio/voice/b11_nudge_12.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] To write back, you need something to write with. Who comes to your door every morning?",
+          "start": 5.225,
+          "end": 10.555
+        }
+      ]
+    },
+    "b11_hint_13": {
+      "text": "Use the pencil on the request form on the shelf to write your order, then send it down the line under the door.",
+      "file": "audio/voice/b11_hint_13.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Use the pencil on the request form on the shelf to write your order, then send it down the line under the door.",
+          "start": 10.555,
+          "end": 16.88
+        }
+      ]
+    },
+    "b11_nudge_13": {
+      "text": "Paper's on the shelf. Your answer goes the way his kite came.",
+      "file": "audio/voice/b11_nudge_13.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Paper's on the shelf. Your answer goes the way his kite came.",
+          "start": 16.88,
+          "end": 21.055
+        }
+      ]
+    },
+    "b11_hint_14": {
+      "text": "Preacher's answer is numbers too, but it names no book. Use it on the Bible. A preacher starts at the beginning, so Genesis.",
+      "file": "audio/voice/b11_hint_14.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Preacher's answer is numbers too, but it names no book. Use it on the Bible. A preacher starts at the beginning, so Genesis.",
+          "start": 21.055,
+          "end": 29.4
+        }
+      ]
+    },
+    "b11_nudge_14": {
+      "text": "Chapter one, verse three. Every book has one. Where would a preacher start?",
+      "file": "audio/voice/b11_nudge_14.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Chapter one, verse three. Every book has one. Where would a preacher start?",
+          "start": 29.4,
+          "end": 34.71
+        }
+      ]
+    },
+    "b11_hint_15": {
+      "text": "Use Preacher's answer on the Bible again: Genesis 1:3, the seventh word.",
+      "file": "audio/voice/b11_hint_15.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Use Preacher's answer on the Bible again: Genesis 1:3, the seventh word.",
+          "start": 34.71,
+          "end": 40.11
+        }
+      ]
+    },
+    "b11_nudge_15": {
+      "text": "You've found the verse. Read it, and count.",
+      "file": "audio/voice/b11_nudge_15.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] You've found the verse. Read it, and count.",
+          "start": 40.11,
+          "end": 42.91
+        }
+      ]
+    },
+    "b11_hint_16": {
+      "text": "Something shiny to flash. The shower mirror hangs on its last screw, and the spork folds on any hard edge.",
+      "file": "audio/voice/b11_hint_16.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Something shiny to flash. The shower mirror hangs on its last screw, and the spork folds on any hard edge.",
+          "start": 42.91,
+          "end": 50.48
+        }
+      ]
+    },
+    "b11_nudge_16": {
+      "text": "Birdie answers light with light. What in this prison throws light? Shower days, look at the walls.",
+      "file": "audio/voice/b11_nudge_16.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Birdie answers light with light. What in this prison throws light? Shower days, look at the walls.",
+          "start": 50.48,
+          "end": 57.255
+        }
+      ]
+    },
+    "b11_hint_17": {
+      "text": "The request form can ask for more than paper dreams. The step-down program gets you evening chow with other people. Use the pencil on it.",
+      "file": "audio/voice/b11_hint_17.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] The request form can ask for more than paper dreams. The step-down program gets you evening chow with other people. Use the pencil on it.",
+          "start": 57.255,
+          "end": 65.32
+        }
+      ]
+    },
+    "b11_nudge_17": {
+      "text": "That request form has a front as well as a back.",
+      "file": "audio/voice/b11_nudge_17.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] That request form has a front as well as a back.",
+          "start": 65.32,
+          "end": 68.53
+        }
+      ]
+    },
+    "b11_hint_18": {
+      "text": "Look at Shoes's radio in your items. Corroded contacts want something gritty, a missing tab wants something thin and metal.",
+      "file": "audio/voice/b11_hint_18.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] Look at Shoes's radio in your items. Corroded contacts want something gritty, a missing tab wants something thin and metal.",
+          "start": 68.53,
+          "end": 76.51
+        }
+      ]
+    },
+    "b11_nudge_18": {
+      "text": "You were a mechanic. Look at the radio closely. Two things are wrong with it.",
+      "file": "audio/voice/b11_nudge_18.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_03",
+          "prompt": "[warm, dry, wry] You were a mechanic. Look at the radio closely. Two things are wrong with it.",
+          "start": 76.51
+        }
+      ]
+    },
+    "b11_hint_19": {
+      "text": "Dunleavy needs paying, and you're broke. Shoes's radio died. Ask him about it at breakfast, then fix it.",
+      "file": "audio/voice/b11_hint_19.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Dunleavy needs paying, and you're broke. Shoes's radio died. Ask him about it at breakfast, then fix it.",
+          "end": 7.81
+        }
+      ]
+    },
+    "b11_nudge_19": {
+      "text": "Dunleavy needs money and you have none. Who on this tier would pay for a favor?",
+      "file": "audio/voice/b11_nudge_19.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Dunleavy needs money and you have none. Who on this tier would pay for a favor?",
+          "start": 7.81,
+          "end": 13.27
+        }
+      ]
+    },
+    "b11_hint_20": {
+      "text": "Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.",
+      "file": "audio/voice/b11_hint_20.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Shoes only comes round in the morning. Give him the radio then. Or find someone in the chow hall who wants music.",
+          "start": 13.27,
+          "end": 20.175
+        }
+      ]
+    },
+    "b11_nudge_20": {
+      "text": "A working radio is worth something to its owner. Maybe to someone else, too.",
+      "file": "audio/voice/b11_nudge_20.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] A working radio is worth something to its owner. Maybe to someone else, too.",
+          "start": 20.175,
+          "end": 24.705
+        }
+      ]
+    },
+    "b11_hint_21": {
+      "text": "Step-down is approved, so in the evening, after your hour out, use the door. Chow hall, three times only.",
+      "file": "audio/voice/b11_hint_21.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Step-down is approved, so in the evening, after your hour out, use the door. Chow hall, three times only.",
+          "start": 24.705,
+          "end": 32.83
+        }
+      ]
+    },
+    "b11_nudge_21": {
+      "text": "That slip in the morning was good news. Evenings, the door.",
+      "file": "audio/voice/b11_nudge_21.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] That slip in the morning was good news. Evenings, the door.",
+          "start": 32.83,
+          "end": 36.905
+        }
+      ]
+    },
+    "b11_hint_22": {
+      "text": "Dunleavy runs the yard. On a yard-day morning his face is at your door window instead of Shoes's: give him the stamps or Ruiz's marker then, once you know what he owes.",
+      "file": "audio/voice/b11_hint_22.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Dunleavy runs the yard. On a yard-day morning his face is at your door window instead of Shoes's: give him the stamps or Ruiz's marker then, once you know what he owes.",
+          "start": 36.905,
+          "end": 47.72
+        }
+      ]
+    },
+    "b11_nudge_22": {
+      "text": "You've got something a tired guard might want. Mornings, the guards come to your door.",
+      "file": "audio/voice/b11_nudge_22.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] You've got something a tired guard might want. Mornings, the guards come to your door.",
+          "start": 47.72,
+          "end": 53.05
+        }
+      ]
+    },
+    "b11_hint_23": {
+      "text": "Next yard day, flash the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
+      "file": "audio/voice/b11_hint_23.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Next yard day, flash the mirror at the pines while the camera looks at the wall, then hook the sock off the roof.",
+          "start": 53.05,
+          "end": 60.045
+        }
+      ]
+    },
+    "b11_nudge_23": {
+      "text": "Dunleavy's paid. Next yard day, Birdie's waiting for a signal. Mind the camera.",
+      "file": "audio/voice/b11_nudge_23.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Dunleavy's paid. Next yard day, Birdie's waiting for a signal. Mind the camera.",
+          "start": 60.045,
+          "end": 65.49
+        }
+      ]
+    },
+    "b11_hint_24": {
+      "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk.",
+      "file": "audio/voice/b11_hint_24.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk.",
+          "start": 65.49,
+          "end": 71.7
+        }
+      ]
+    },
+    "b11_nudge_24": {
+      "text": "Kroll's light only has to see a head on your pillow. What's pale and shapeable, and what's hair-colored?",
+      "file": "audio/voice/b11_nudge_24.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_04",
+          "prompt": "[warm, dry, wry] Kroll's light only has to see a head on your pillow. What's pale and shapeable, and what's hair-colored?",
+          "start": 71.7
+        }
+      ]
+    },
+    "b11_hint_25": {
+      "text": "Wrap a blade in a strip of sheet. Tonight: the dummy in the bunk, Preacher flushing, then cut.",
+      "file": "audio/voice/b11_hint_25.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Wrap a blade in a strip of sheet. Tonight: the dummy in the bunk, Preacher flushing, then cut.",
+          "end": 7.275
+        }
+      ]
+    },
+    "b11_nudge_25": {
+      "text": "A blade with no handle opens your hand before it opens a bolt. Tonight you'll need a grip, a stand-in for the count, and a lot of noise.",
+      "file": "audio/voice/b11_nudge_25.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] A blade with no handle opens your hand before it opens a bolt. Tonight you'll need a grip, a stand-in for the count, and a lot of noise.",
+          "start": 7.275,
+          "end": 16.625
+        }
+      ]
+    },
+    "b11_hint_26": {
+      "text": "Before you write the order, look closely at the floor grille. What would get you through it?",
+      "file": "audio/voice/b11_hint_26.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Before you write the order, look closely at the floor grille. What would get you through it?",
+          "start": 16.625,
+          "end": 22.155
+        }
+      ]
+    },
+    "b11_nudge_26": {
+      "text": "You can't ask for what you need until you know what's in the way.",
+      "file": "audio/voice/b11_nudge_26.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] You can't ask for what you need until you know what's in the way.",
+          "start": 22.155,
+          "end": 25.83
+        }
+      ]
+    },
+    "b11_hint_27": {
+      "text": "Ask Preacher about this cell (talk into the dry toilet): what's under the floor?",
+      "file": "audio/voice/b11_hint_27.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_10",
+          "prompt": "[warm, dry, wry] Ask Preacher about this cell. Talk into the dry toilet: what's under the floor?"
+        }
+      ]
+    },
+    "b11_nudge_27": {
+      "text": "Blades for the bolts, sure. And after the bolts? Preacher knows this building.",
+      "file": "audio/voice/b11_nudge_27.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Blades for the bolts, sure. And after the bolts? Preacher knows this building.",
+          "start": 29.28,
+          "end": 34.595
+        }
+      ]
+    },
+    "b11_hint_28": {
+      "text": "The mirror's behind the toilet. Hand the toilet to fish it out.",
+      "file": "audio/voice/b11_hint_28.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] The mirror's behind the toilet. Hand the toilet to fish it out.",
+          "start": 34.595,
+          "end": 38.375
+        }
+      ]
+    },
+    "b11_nudge_28": {
+      "text": "You hid something. Where?",
+      "file": "audio/voice/b11_nudge_28.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] You hid something. Where?",
+          "start": 38.375,
+          "end": 40.635
+        }
+      ]
+    },
+    "b11_hint_29": {
+      "text": "It's the last night, and you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.",
+      "file": "audio/voice/b11_hint_29.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] It's the last night, and you can finally write to Danny. Pencil on the form, then send it to Preacher on the line.",
+          "start": 40.635,
+          "end": 47.535
+        }
+      ]
+    },
+    "b11_nudge_29": {
+      "text": "One thing you've never managed to write. Tonight you can.",
+      "file": "audio/voice/b11_nudge_29.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] One thing you've never managed to write. Tonight you can.",
+          "start": 47.535,
+          "end": 51.825
+        }
+      ]
+    },
+    "b11_hint_30": {
+      "text": "Shakedown tomorrow. Stash the mirror before you sleep, somewhere Kroll won't look. Behind the toilet, say.",
+      "file": "audio/voice/b11_hint_30.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Shakedown tomorrow. Stash the mirror before you sleep, somewhere Kroll won't look. Behind the toilet, say.",
+          "start": 51.825,
+          "end": 58.795
+        }
+      ]
+    },
+    "b11_nudge_30": {
+      "text": "Kroll's tossing cells for a mirror. Where does nobody ever look?",
+      "file": "audio/voice/b11_nudge_30.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Kroll's tossing cells for a mirror. Where does nobody ever look?",
+          "start": 58.795,
+          "end": 63.33
+        }
+      ]
+    },
+    "b11_hint_31": {
+      "text": "Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
+      "file": "audio/voice/b11_hint_31.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] Soak the toilet paper at the sink, knead in the soap, press on the hair. A head for your bunk; then lie down and let the lights go out.",
+          "start": 63.33,
+          "end": 71.78
+        }
+      ]
+    },
+    "b11_nudge_31": {
+      "text": "The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow.",
+      "file": "audio/voice/b11_nudge_31.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_05",
+          "prompt": "[warm, dry, wry] The chow hall can wait. Tonight Kroll's light only has to see a head on your pillow.",
+          "start": 71.78
+        }
+      ]
+    },
+    "b11_hint_32": {
+      "text": "Everything's ready. Skip the chow hall tonight. Lie on the bunk and let the lights go out.",
+      "file": "audio/voice/b11_hint_32.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Everything's ready. Skip the chow hall tonight. Lie on the bunk and let the lights go out.",
+          "end": 5.745
+        }
+      ]
+    },
+    "b11_nudge_32": {
+      "text": "No more errands. Whatever happens next happens after lights-out.",
+      "file": "audio/voice/b11_nudge_32.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] No more errands. Whatever happens next happens after lights-out.",
+          "start": 5.745,
+          "end": 10.725
+        }
+      ]
+    },
+    "b11_hint_33": {
+      "text": "That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
+      "file": "audio/voice/b11_hint_33.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] That's Dunleavy's face at the door window, not Shoes. Use the stamps or Ruiz's marker on him (or the window, or the slot) before you go out.",
+          "start": 10.725,
+          "end": 20.56
+        }
+      ]
+    },
+    "b11_nudge_33": {
+      "text": "Look who's at the door window this morning. You've got something he wants.",
+      "file": "audio/voice/b11_nudge_33.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Look who's at the door window this morning. You've got something he wants.",
+          "start": 20.56,
+          "end": 24.985
+        }
+      ]
+    },
+    "b11_hint_34": {
+      "text": "Shower day. The loose mirror's in there; bring the folded spork.",
+      "file": "audio/voice/b11_hint_34.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Shower day. The loose mirror's in there; bring the folded spork.",
+          "start": 24.985,
+          "end": 29.53
+        }
+      ]
+    },
+    "b11_nudge_34": {
+      "text": "It's a shower day, and there's something on that wall you want.",
+      "file": "audio/voice/b11_nudge_34.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] It's a shower day, and there's something on that wall you want.",
+          "start": 29.53,
+          "end": 33.26
+        }
+      ]
+    },
+    "b11_hint_35": {
+      "text": "Yard day, and Dunleavy's paid. Go out to the yard and flash the mirror at the pines while the camera looks away.",
+      "file": "audio/voice/b11_hint_35.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Yard day, and Dunleavy's paid. Go out to the yard and flash the mirror at the pines while the camera looks away.",
+          "start": 33.26,
+          "end": 40.565
+        }
+      ]
+    },
+    "b11_nudge_35": {
+      "text": "Dunleavy's paid, and it's a yard day. Birdie's waiting.",
+      "file": "audio/voice/b11_nudge_35.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Dunleavy's paid, and it's a yard day. Birdie's waiting.",
+          "start": 40.565,
+          "end": 44.505
+        }
+      ]
+    },
+    "b11_hint_36": {
+      "text": "Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.",
+      "file": "audio/voice/b11_hint_36.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.",
+          "start": 44.505,
+          "end": 51.595
+        }
+      ]
+    },
+    "b11_nudge_36": {
+      "text": "Your signal lamp's still hidden.",
+      "file": "audio/voice/b11_nudge_36.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Your signal lamp's still hidden.",
+          "start": 51.595,
+          "end": 53.68
+        }
+      ]
+    },
+    "b11_hint_37": {
+      "text": "Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.",
+      "file": "audio/voice/b11_hint_37.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.",
+          "start": 53.68,
+          "end": 60.03
+        }
+      ]
+    },
+    "b11_nudge_37": {
+      "text": "Night. The toilet's your phone, and the bunk sleeps you to morning.",
+      "file": "audio/voice/b11_nudge_37.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Night. The toilet's your phone, and the bunk sleeps you to morning.",
+          "start": 60.03,
+          "end": 64.385
+        }
+      ]
+    },
+    "b11_hint_38": {
+      "text": "Tuck the dummy head into the bunk.",
+      "file": "audio/voice/b11_hint_38.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Tuck the dummy head into the bunk.",
+          "start": 64.385,
+          "end": 66.46
+        }
+      ]
+    },
+    "b11_nudge_38": {
+      "text": "Your stand-in belongs where Kroll's light will look.",
+      "file": "audio/voice/b11_nudge_38.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Your stand-in belongs where Kroll's light will look.",
+          "start": 66.46,
+          "end": 69.555
+        }
+      ]
+    },
+    "b11_hint_39": {
+      "text": "Before cutting, ask Preacher through the toilet to cover the noise.",
+      "file": "audio/voice/b11_hint_39.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Before cutting, ask Preacher through the toilet to cover the noise.",
+          "start": 69.555,
+          "end": 73.735
+        }
+      ]
+    },
+    "b11_nudge_39": {
+      "text": "A saw on steel at night rings like a bell. Who could make a louder noise?",
+      "file": "audio/voice/b11_nudge_39.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] A saw on steel at night rings like a bell. Who could make a louder noise?",
+          "start": 73.735,
+          "end": 79.015
+        }
+      ]
+    },
+    "b11_hint_40": {
+      "text": "Wrap a blade in a strip of sheet first. Bare, it bites.",
+      "file": "audio/voice/b11_hint_40.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_06",
+          "prompt": "[warm, dry, wry] Wrap a blade in a strip of sheet first. Bare, it bites.",
+          "start": 79.015
+        }
+      ]
+    },
+    "b11_nudge_40": {
+      "text": "Hold a hacksaw blade bare and it saws your palm before the bolt.",
+      "file": "audio/voice/b11_nudge_40.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Hold a hacksaw blade bare and it saws your palm before the bolt.",
+          "end": 4.67
+        }
+      ]
+    },
+    "b11_hint_41": {
+      "text": "Preacher's flushing. Use the wrapped blade on the grille.",
+      "file": "audio/voice/b11_hint_41.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Preacher's flushing. Use the wrapped blade on the grille.",
+          "start": 4.67,
+          "end": 8.43
+        }
+      ]
+    },
+    "b11_nudge_41": {
+      "text": "The pipes are roaring. Saw while they do.",
+      "file": "audio/voice/b11_nudge_41.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] The pipes are roaring. Saw while they do.",
+          "start": 8.43,
+          "end": 11.665
+        }
+      ]
+    },
+    "b11_hint_42": {
+      "text": "Two bolts to go. Wait out Kroll's round (the dummy in the bunk, or you in it), then saw again.",
+      "file": "audio/voice/b11_hint_42.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Two bolts to go. Wait out Kroll's round (the dummy in the bunk, or you in it), then saw again.",
+          "start": 11.665,
+          "end": 18.56
+        }
+      ]
+    },
+    "b11_nudge_42": {
+      "text": "Halfway. The count comes round; then finish it.",
+      "file": "audio/voice/b11_nudge_42.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Halfway. The count comes round; then finish it.",
+          "start": 18.56,
+          "end": 22.3
+        }
+      ]
+    },
+    "b11_hint_43": {
+      "text": "Shakedown at breakfast: stash the mirror behind the toilet before you sleep.",
+      "file": "audio/voice/b11_hint_43.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Shakedown at breakfast: stash the mirror behind the toilet before you sleep.",
+          "start": 22.3,
+          "end": 26.98
+        }
+      ]
+    },
+    "b11_nudge_43": {
+      "text": "The tier said shakedown. Where won't Kroll look?",
+      "file": "audio/voice/b11_nudge_43.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] The tier said shakedown. Where won't Kroll look?",
+          "start": 26.98,
+          "end": 31.015
+        }
+      ]
+    },
+    "b11_hint_44": {
+      "text": "Lift the grille out and crawl in. Make sure someone's asleep in your bunk first.",
+      "file": "audio/voice/b11_hint_44.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Lift the grille out and crawl in. Make sure someone's asleep in your bunk first.",
+          "start": 31.015,
+          "end": 35.94
+        }
+      ]
+    },
+    "b11_nudge_44": {
+      "text": "The grille's free. The count still checks your bunk.",
+      "file": "audio/voice/b11_nudge_44.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] The grille's free. The count still checks your bunk.",
+          "start": 35.94,
+          "end": 39.22
+        }
+      ]
+    },
+    "b11_hint_45": {
+      "text": "Kroll's coming. Into the bunk, or leave somebody in it.",
+      "file": "audio/voice/b11_hint_45.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Kroll's coming. Into the bunk, or leave somebody in it.",
+          "start": 39.22,
+          "end": 42.75
+        }
+      ]
+    },
+    "b11_nudge_45": {
+      "text": "Footsteps and keys: the count.",
+      "file": "audio/voice/b11_nudge_45.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Footsteps and keys: the count.",
+          "start": 42.75,
+          "end": 45.22
+        }
+      ]
+    },
+    "b11_hint_46": {
+      "text": "No one outside knows to look for you yet. Get word to Preacher first.",
+      "file": "audio/voice/b11_hint_46.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] No one outside knows to look for you yet. Get word to Preacher first.",
+          "start": 45.22,
+          "end": 49.695
+        }
+      ]
+    },
+    "b11_nudge_46": {
+      "text": "Your signal has no one to see it yet.",
+      "file": "audio/voice/b11_nudge_46.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Your signal has no one to see it yet.",
+          "start": 49.695,
+          "end": 52.145
+        }
+      ]
+    },
+    "b11_hint_47": {
+      "text": "Dunleavy has to look away. In the showers you'll learn what he needs.",
+      "file": "audio/voice/b11_hint_47.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Dunleavy has to look away. In the showers you'll learn what he needs.",
+          "start": 52.145,
+          "end": 56.405
+        }
+      ]
+    },
+    "b11_nudge_47": {
+      "text": "Dunleavy's money trouble is no secret in the showers. The tiles carry every word.",
+      "file": "audio/voice/b11_nudge_47.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Dunleavy's money trouble is no secret in the showers. The tiles carry every word.",
+          "start": 56.405,
+          "end": 61.92
+        }
+      ]
+    },
+    "b11_hint_48": {
+      "text": "Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.",
+      "file": "audio/voice/b11_hint_48.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] Dunleavy owes three hundred. On a yard-day morning he comes to your door window himself: pay him with Shoes's stamps, or Ruiz's marker.",
+          "start": 61.92,
+          "end": 70.98
+        }
+      ]
+    },
+    "b11_nudge_48": {
+      "text": "You know his price. Mornings, he's at your door.",
+      "file": "audio/voice/b11_nudge_48.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] You know his price. Mornings, he's at your door.",
+          "start": 70.98,
+          "end": 74.145
+        }
+      ]
+    },
+    "b11_hint_49": {
+      "text": "You need a mirror for the signal. There's a loose one in the showers.",
+      "file": "audio/voice/b11_hint_49.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] You need a mirror for the signal. There's a loose one in the showers.",
+          "start": 74.145,
+          "end": 78.07
+        }
+      ]
+    },
+    "b11_nudge_49": {
+      "text": "The pines are waiting for a flash. You need something shiny.",
+      "file": "audio/voice/b11_nudge_49.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_07",
+          "prompt": "[warm, dry, wry] The pines are waiting for a flash. You need something shiny.",
+          "start": 78.07
+        }
+      ]
+    },
+    "b11_hint_50": {
+      "text": "Your mirror's behind the toilet in your cell. Bring it next yard day.",
+      "file": "audio/voice/b11_hint_50.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Your mirror's behind the toilet in your cell. Bring it next yard day.",
+          "end": 4.495
+        }
+      ]
+    },
+    "b11_nudge_50": {
+      "text": "Your signal lamp is back in the cell, hidden.",
+      "file": "audio/voice/b11_nudge_50.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Your signal lamp is back in the cell, hidden.",
+          "start": 4.495,
+          "end": 7.54
+        }
+      ]
+    },
+    "b11_hint_51": {
+      "text": "Preacher's reply is still in numbers. Read it at the Bible first.",
+      "file": "audio/voice/b11_hint_51.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Preacher's reply is still in numbers. Read it at the Bible first.",
+          "start": 7.54,
+          "end": 12.085
+        }
+      ]
+    },
+    "b11_nudge_51": {
+      "text": "That strip of numbers is still unread.",
+      "file": "audio/voice/b11_nudge_51.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] That strip of numbers is still unread.",
+          "start": 12.085,
+          "end": 14.735
+        }
+      ]
+    },
+    "b11_hint_52": {
+      "text": "Watch the camera. When it turns to the wall (listen for its motor), use the mirror on the treeline.",
+      "file": "audio/voice/b11_hint_52.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Watch the camera. When it turns to the wall (listen for its motor), use the mirror on the treeline.",
+          "start": 14.735,
+          "end": 21.285
+        }
+      ]
+    },
+    "b11_nudge_52": {
+      "text": "A man with a mirror only flashes while somebody's looking the other way. Including machines.",
+      "file": "audio/voice/b11_nudge_52.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] A man with a mirror only flashes while somebody's looking the other way. Including machines.",
+          "start": 21.285,
+          "end": 27.135
+        }
+      ]
+    },
+    "b11_hint_53": {
+      "text": "The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.",
+      "file": "audio/voice/b11_hint_53.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] The sock's on the roof. Tie the bent spork to the fishing line for a hook, then use it on the sock.",
+          "start": 27.135,
+          "end": 33.56
+        }
+      ]
+    },
+    "b11_nudge_53": {
+      "text": "It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?",
+      "file": "audio/voice/b11_nudge_53.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] It's out of reach. Your line goes under doors; could it go up through mesh, with something to grab?",
+          "start": 33.56,
+          "end": 39.785
+        }
+      ]
+    },
+    "b11_hint_54": {
+      "text": "That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double.",
+      "file": "audio/voice/b11_hint_54.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] That mirror has one screw left. Something flat and stiff would turn it: a spork, folded double.",
+          "start": 39.785,
+          "end": 46.445
+        }
+      ]
+    },
+    "b11_nudge_54": {
+      "text": "One screw, no screwdriver. What have you got that could be made flat and stiff?",
+      "file": "audio/voice/b11_nudge_54.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] One screw, no screwdriver. What have you got that could be made flat and stiff?",
+          "start": 46.445,
+          "end": 51.735
+        }
+      ]
+    },
+    "b11_hint_55": {
+      "text": "Soap and hair: everything a head needs.",
+      "file": "audio/voice/b11_hint_55.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Soap and hair: everything a head needs.",
+          "start": 51.735,
+          "end": 54.855
+        }
+      ]
+    },
+    "b11_nudge_55": {
+      "text": "A face needs something pale and something hair-colored.",
+      "file": "audio/voice/b11_nudge_55.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] A face needs something pale and something hair-colored.",
+          "start": 54.855,
+          "end": 58.145
+        }
+      ]
+    },
+    "b11_hint_56": {
+      "text": "Listen in: look at the guards through the bars.",
+      "file": "audio/voice/b11_hint_56.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Listen in: look at the guards through the bars.",
+          "start": 58.145,
+          "end": 61.05
+        }
+      ]
+    },
+    "b11_nudge_56": {
+      "text": "Guards talk like nobody's listening. Somebody is.",
+      "file": "audio/voice/b11_nudge_56.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Guards talk like nobody's listening. Somebody is.",
+          "start": 61.05,
+          "end": 64.25
+        }
+      ]
+    },
+    "b11_hint_57": {
+      "text": "It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
+      "file": "audio/voice/b11_hint_57.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
+          "start": 64.25,
+          "end": 69.455
+        }
+      ]
+    },
+    "b11_nudge_57": {
+      "text": "It's dark. You brought something for that.",
+      "file": "audio/voice/b11_nudge_57.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] It's dark. You brought something for that.",
+          "start": 69.455,
+          "end": 72.175
+        }
+      ]
+    },
+    "b11_tank_line_01": {
+      "text": "\"Manners first.\"",
+      "file": "audio/voice/b11_tank_line_01.mp3",
+      "parts": [
+        {
+          "voice": "tank",
+          "take": "b11_tank_01",
+          "prompt": "[deep, slow, low] Manners first.",
+          "end": 1.85
+        }
+      ]
+    },
+    "b11_tank_line_02": {
+      "text": "\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"",
+      "file": "audio/voice/b11_tank_line_02.mp3",
+      "parts": [
+        {
+          "voice": "tank",
+          "take": "b11_tank_01",
+          "prompt": "[deep, slow, low] Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.",
+          "start": 1.85
+        }
+      ]
+    },
+    "b11_hint_58": {
+      "text": "Ruiz holds Dunleavy's debt. Ask him what would clear it.",
+      "file": "audio/voice/b11_hint_58.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Ruiz holds Dunleavy's debt. Ask him what would clear it.",
+          "start": 72.175,
+          "end": 75.95
+        }
+      ]
+    },
+    "b11_nudge_58": {
+      "text": "Debts have owners. Somebody in this room keeps a book.",
+      "file": "audio/voice/b11_nudge_58.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_08",
+          "prompt": "[warm, dry, wry] Debts have owners. Somebody in this room keeps a book.",
+          "start": 75.95
+        }
+      ]
+    },
+    "b11_hint_59": {
+      "text": "Ruiz wants music. Shoes's radio plays, once it's fixed.",
+      "file": "audio/voice/b11_hint_59.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] Ruiz wants music. Shoes's radio plays, once it's fixed.",
+          "end": 5.22
+        }
+      ]
+    },
+    "b11_nudge_59": {
+      "text": "Ruiz's cell is too quiet. You have something that isn't.",
+      "file": "audio/voice/b11_nudge_59.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] Ruiz's cell is too quiet. You have something that isn't.",
+          "start": 5.22,
+          "end": 9.585
+        }
+      ]
+    },
+    "b11_hint_60": {
+      "text": "Anything metal sets off the detector at the door. Put it back where you found it before you leave.",
+      "file": "audio/voice/b11_hint_60.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] Anything metal sets off the detector at the door. Put it back where you found it before you leave.",
+          "start": 9.585,
+          "end": 15.275
+        }
+      ]
+    },
+    "b11_nudge_60": {
+      "text": "That detector at the door doesn't like kitchen steel.",
+      "file": "audio/voice/b11_nudge_60.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] That detector at the door doesn't like kitchen steel.",
+          "start": 15.275,
+          "end": 18.805
+        }
+      ]
+    },
+    "b11_hint_61": {
+      "text": "The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.",
+      "file": "audio/voice/b11_hint_61.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] The map says left, to the river. The left gate's padlocked, and you still have a wrapped blade.",
+          "start": 18.805,
+          "end": 25.025
+        }
+      ]
+    },
+    "b11_nudge_61": {
+      "text": "Birdie's map is very sure of itself. The way it points is locked.",
+      "file": "audio/voice/b11_nudge_61.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] Birdie's map is very sure of itself. The way it points is locked.",
+          "start": 25.025,
+          "end": 29.85
+        }
+      ]
+    },
+    "b11_hint_62": {
+      "text": "A saw down here echoes up to the tier. Open the valve wheel on the left-hand pipes first: its roar covers the saw.",
+      "file": "audio/voice/b11_hint_62.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] A saw down here echoes up to the tier. Open the valve wheel on the left-hand pipes first: its roar covers the saw.",
+          "start": 29.85,
+          "end": 37.85
+        }
+      ]
+    },
+    "b11_nudge_62": {
+      "text": "In the cell, Preacher's flushing covered the saw. What down here could make a racket?",
+      "file": "audio/voice/b11_nudge_62.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] In the cell, Preacher's flushing covered the saw. What down here could make a racket?",
+          "start": 37.85,
+          "end": 43.345
+        }
+      ]
+    },
+    "b11_hint_63": {
+      "text": "The valve's roaring. Now saw the padlock with the wrapped blade.",
+      "file": "audio/voice/b11_hint_63.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] The valve's roaring. Now saw the padlock with the wrapped blade.",
+          "start": 43.345,
+          "end": 47.8
+        }
+      ]
+    },
+    "b11_nudge_63": {
+      "text": "The valve's roar fills the tunnel. Cut while it does.",
+      "file": "audio/voice/b11_nudge_63.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] The valve's roar fills the tunnel. Cut while it does.",
+          "start": 47.8,
+          "end": 51.585
+        }
+      ]
+    },
+    "b11_hint_64": {
+      "text": "Through the gate, toward the river.",
+      "file": "audio/voice/b11_hint_64.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] Through the gate, toward the river.",
+          "start": 51.585,
+          "end": 53.67
+        }
+      ]
+    },
+    "b11_nudge_64": {
+      "text": "The way's open.",
+      "file": "audio/voice/b11_nudge_64.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_09",
+          "prompt": "[warm, dry, wry] The way's open.",
+          "start": 53.67
+        }
+      ]
+    },
+    "b11_gus_08": {
+      "text": "The bunk. Lie down now and the day's gone, right up to evening chow.",
+      "file": "audio/voice/b11_gus_08.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] The bunk. Lie down now and the day's gone, right up to evening chow.",
+          "end": 5.05
+        }
+      ]
+    },
+    "b11_gus_09": {
+      "text": "I lie down and let the afternoon go by without me. Then the slot bangs.",
+      "file": "audio/voice/b11_gus_09.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] I lie down and let the afternoon go by without me. Then the slot bangs.",
+          "start": 5.05,
+          "end": 9.76
+        }
+      ]
+    },
+    "b11_gus_10": {
+      "text": "I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs.",
+      "file": "audio/voice/b11_gus_10.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] I lie down and plan the cheeseburger. I'm still on the bun when the slot bangs.",
+          "start": 9.76,
+          "end": 14.57
+        }
+      ]
+    },
+    "b11_preacher_line_01": {
+      "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
+      "file": "audio/voice/b11_preacher_line_01.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b11_preacher_yard_01",
+          "prompt": "[warm, slow, amused] Not in front of that camera. Down your leg, and keep it there.",
+          "end": 5.135
+        }
+      ]
+    },
+    "b11_preacher_line_02": {
+      "text": "\"Birdie drew that from the county records. Left. Always left.\"",
+      "file": "audio/voice/b11_preacher_line_02.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b11_preacher_yard_01",
+          "prompt": "[warm, slow, amused] Birdie drew that from the county records. Left. Always left.",
+          "start": 5.135,
+          "end": 10.65
+        }
+      ]
+    },
+    "b11_preacher_line_03": {
+      "text": "\"Those are for a scared man. I'm past scared.\"",
+      "file": "audio/voice/b11_preacher_line_03.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b11_preacher_yard_01",
+          "prompt": "[warm, slow, amused] Those are for a scared man. I'm past scared.",
+          "start": 10.65,
+          "end": 14.415
+        }
+      ]
+    },
+    "b11_gus_14": {
+      "text": "Another wheel, on the pipe that feeds the hot side. Its stencil's burnt off. The one I want is on the left: BOILER RETURN.",
+      "file": "audio/voice/b11_gus_14.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Another wheel, on the pipe that feeds the hot side. Its stencil's burnt off. The one I want is on the left: BOILER RETURN.",
+          "start": 14.57,
+          "end": 22.33
+        }
+      ]
+    },
+    "b11_gus_15": {
+      "text": "I touch the rim and snatch my hand back. This one's on the boiler side, and it's hot enough to brand cattle. Leave it.",
+      "file": "audio/voice/b11_gus_15.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] I touch the rim and snatch my hand back. This one's on the boiler side, and it's hot enough to brand cattle. Leave it.",
+          "start": 22.33,
+          "end": 29.02
+        }
+      ]
+    },
+    "b11_gus_16": {
+      "text": "Turn that and I'd be feeding the fire Birdie drew. Left-hand wheel, Gus.",
+      "file": "audio/voice/b11_gus_16.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Turn that and I'd be feeding the fire Birdie drew. Left-hand wheel, Gus.",
+          "start": 29.02,
+          "end": 33.395
+        }
+      ]
+    },
+    "b11_gus_17": {
+      "text": "\"Not you.\" It ticks, hot and offended.",
+      "file": "audio/voice/b11_gus_17.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] \"Not you.\" It ticks, hot and offended.",
+          "start": 33.395,
+          "end": 36.695
+        }
+      ]
+    },
+    "b11_gus_18": {
+      "text": "Not this wheel. The padlock's the thing to cut, and the left-hand pipes are the thing to open.",
+      "file": "audio/voice/b11_gus_18.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Not this wheel. The padlock's the thing to cut, and the left-hand pipes are the thing to open.",
+          "start": 36.695,
+          "end": 41.755
+        }
+      ]
+    },
+    "b11_gus_19": {
+      "text": "A pressure gauge, its needle leaning hard into the red. Whatever's down the right-hand tunnel has been building since 1911. Birdie's NO makes more sense every second.",
+      "file": "audio/voice/b11_gus_19.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] A pressure gauge, its needle leaning hard into the red. Whatever's down the right-hand tunnel has been building since 1911. Birdie's NO makes more sense every second.",
+          "start": 41.755,
+          "end": 51.975
+        }
+      ]
+    },
+    "b11_gus_20": {
+      "text": "Glass, hot to the touch, and the needle quivers when I tap it. I stop tapping it.",
+      "file": "audio/voice/b11_gus_20.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Glass, hot to the touch, and the needle quivers when I tap it. I stop tapping it.",
+          "start": 51.975,
+          "end": 56.91
+        }
+      ]
+    },
+    "b11_gus_21": {
+      "text": "\"Easy.\" The needle doesn't listen.",
+      "file": "audio/voice/b11_gus_21.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] \"Easy.\" The needle doesn't listen.",
+          "start": 56.91,
+          "end": 59.73
+        }
+      ]
+    },
+    "b11_gus_22": {
+      "text": "Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring.",
+      "file": "audio/voice/b11_gus_22.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring.",
+          "start": 59.73,
+          "end": 65.975
+        }
+      ]
+    },
+    "b11_gus_23": {
+      "text": "I keep the spoon flat against my wrist and walk the long way round the CO. Not today.",
+      "file": "audio/voice/b11_gus_23.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] I keep the spoon flat against my wrist and walk the long way round the CO. Not today.",
+          "start": 65.975,
+          "end": 71.13
+        }
+      ]
+    },
+    "b11_gus_24": {
+      "text": "Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.",
+      "file": "audio/voice/b11_gus_24.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_02",
+          "prompt": "[low, tired, dry] Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one.",
+          "start": 71.13
+        }
+      ]
+    },
+    "b11_gus_25": {
+      "text": "Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\"",
+      "file": "audio/voice/b11_gus_25.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Shoes sees the shape under my jumpsuit and gets very interested in his steam tray.",
+          "end": 5.2
+        },
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] Didn't see that, D-14. Don't make me see it twice.",
+          "end": 3.915
+        }
+      ]
+    },
+    "b11_gus_26": {
+      "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\"",
+      "file": "audio/voice/b11_gus_26.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] Put that back where it lives.",
+          "start": 3.915,
+          "end": 5.705
+        },
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Shoes says out of the side of his mouth, still scooping.",
+          "start": 5.2,
+          "end": 8.495
+        },
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] They wand you, then they wand me.",
+          "start": 5.705,
+          "end": 8.15
+        }
+      ]
+    },
+    "b11_gus_27": {
+      "text": "Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\"",
+      "file": "audio/voice/b11_gus_27.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Shoes winces at his dead radio.",
+          "start": 8.495,
+          "end": 10.735
+        },
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] Don't show me the body, D-14. Bring it back breathing.",
+          "start": 8.15,
+          "end": 11.755
+        }
+      ]
+    },
+    "b11_gus_28": {
+      "text": "Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\"",
+      "file": "audio/voice/b11_gus_28.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Shoes turns the dial. Nothing.",
+          "start": 10.735,
+          "end": 13.365
+        },
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] Nice and shiny, and still dead. One of them battery tabs is gone, man.",
+          "start": 11.755,
+          "end": 16.845
+        }
+      ]
+    },
+    "b11_gus_29": {
+      "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.",
+      "file": "audio/voice/b11_gus_29.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating.",
+          "start": 13.365,
+          "end": 18.805
+        }
+      ]
+    },
+    "b11_gus_30": {
+      "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.",
+      "file": "audio/voice/b11_gus_30.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear.",
+          "start": 18.805,
+          "end": 24.57
+        }
+      ]
+    },
+    "b11_gus_31": {
+      "text": "Tank already has a spoon. By the size of him he's had several of everybody's.",
+      "file": "audio/voice/b11_gus_31.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Tank already has a spoon. By the size of him he's had several of everybody's.",
+          "start": 24.57,
+          "end": 29.225
+        }
+      ]
+    },
+    "b11_gus_32": {
+      "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.",
+      "file": "audio/voice/b11_gus_32.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better.",
+          "start": 29.225,
+          "end": 35.93
+        }
+      ]
+    },
+    "b11_gus_33": {
+      "text": "A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it.",
+      "file": "audio/voice/b11_gus_33.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it.",
+          "start": 35.93,
+          "end": 42.03
+        }
+      ]
+    },
+    "b11_gus_34": {
+      "text": "I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes.",
+      "file": "audio/voice/b11_gus_34.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes.",
+          "start": 42.03,
+          "end": 47.61
+        }
+      ]
+    },
+    "b11_gus_35": {
+      "text": "\"Evening.\" It waves an antenna at me. Friendlier than Kroll.",
+      "file": "audio/voice/b11_gus_35.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] \"Evening.\" It waves an antenna at me. Friendlier than Kroll.",
+          "start": 47.61,
+          "end": 51.63
+        }
+      ]
+    },
+    "b11_gus_36": {
+      "text": "A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent.",
+      "file": "audio/voice/b11_gus_36.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent.",
+          "start": 51.63,
+          "end": 57.695
+        }
+      ]
+    },
+    "b11_gus_37": {
+      "text": "I wave an arm. It drops off the wire and flaps away over the marsh. The easy way out.",
+      "file": "audio/voice/b11_gus_37.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] I wave an arm. It drops off the wire and flaps away over the marsh. The easy way out.",
+          "start": 57.695,
+          "end": 63.045
+        }
+      ]
+    },
+    "b11_gus_38": {
+      "text": "\"Caw.\" Not a word back. Even the birds in here know to keep their mouths shut.",
+      "file": "audio/voice/b11_gus_38.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] \"Caw.\" Not a word back. Even the birds in here know to keep their mouths shut.",
+          "start": 63.045,
+          "end": 68.15
+        }
+      ]
+    },
+    "b11_gus_39": {
+      "text": "A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is.",
+      "file": "audio/voice/b11_gus_39.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_03",
+          "prompt": "[low, tired, dry] A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is.",
+          "start": 68.15
+        }
+      ]
+    },
+    "b11_gus_40": {
+      "text": "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
+      "file": "audio/voice/b11_gus_40.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
+          "end": 6.55
+        }
+      ]
+    },
+    "b11_gus_41": {
+      "text": "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
+      "file": "audio/voice/b11_gus_41.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] \"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
+          "start": 6.55,
+          "end": 11.845
+        }
+      ]
+    },
+    "b11_gus_42": {
+      "text": "A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
+      "file": "audio/voice/b11_gus_42.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
+          "start": 11.845,
+          "end": 17.53
+        }
+      ]
+    },
+    "b11_gus_43": {
+      "text": "I flap a hand at it. It drifts off over the stall and up into the steam.",
+      "file": "audio/voice/b11_gus_43.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] I flap a hand at it. It drifts off over the stall and up into the steam.",
+          "start": 17.53,
+          "end": 21.7
+        }
+      ]
+    },
+    "b11_gus_44": {
+      "text": "\"Go toward the light, buddy.\" It goes toward the fan instead.",
+      "file": "audio/voice/b11_gus_44.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] \"Go toward the light, buddy.\" It goes toward the fan instead.",
+          "start": 21.7,
+          "end": 25.34
+        }
+      ]
+    },
+    "b11_gus_45": {
+      "text": "Dry paper and soap just crumble. Wet, though, this would hold a shape.",
+      "file": "audio/voice/b11_gus_45.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Dry paper and soap just crumble. Wet, though, this would hold a shape.",
+          "start": 25.34,
+          "end": 30.16
+        }
+      ]
+    },
+    "b11_gus_46": {
+      "text": "Hair needs something to stick to. Something head-shaped, first.",
+      "file": "audio/voice/b11_gus_46.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Hair needs something to stick to. Something head-shaped, first.",
+          "start": 30.16,
+          "end": 34.0
+        }
+      ]
+    },
+    "b11_gus_47": {
+      "text": "Write on his kite? My answer gets its own paper, once I know what I'm asking for.",
+      "file": "audio/voice/b11_gus_47.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Write on his kite? My answer gets its own paper, once I know what I'm asking for.",
+          "start": 34.0,
+          "end": 38.67
+        }
+      ]
+    },
+    "b11_gus_48": {
+      "text": "Hair on sludge just sinks in. It needs the soap kneaded through first.",
+      "file": "audio/voice/b11_gus_48.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Hair on sludge just sinks in. It needs the soap kneaded through first.",
+          "start": 38.67,
+          "end": 43.23
+        }
+      ]
+    },
+    "b11_gus_49": {
+      "text": "The tab's only half of it. These contacts are green right through: no strip of foil talks through that. Clean them first.",
+      "file": "audio/voice/b11_gus_49.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] The tab's only half of it. These contacts are green right through: no strip of foil talks through that. Clean them first.",
+          "start": 43.23,
+          "end": 50.45
+        }
+      ]
+    },
+    "b11_gus_50": {
+      "text": "Too light. It'd float on the draft under the door. A line wants something heavy on the end.",
+      "file": "audio/voice/b11_gus_50.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Too light. It'd float on the draft under the door. A line wants something heavy on the end.",
+          "start": 50.45,
+          "end": 56.005
+        }
+      ]
+    },
+    "b11_gus_51": {
+      "text": "A cup on a string. It'd skate under the door and stop dead on the first bump. It wants weight.",
+      "file": "audio/voice/b11_gus_51.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] A cup on a string. It'd skate under the door and stop dead on the first bump. It wants weight.",
+          "start": 56.005,
+          "end": 61.775
+        }
+      ]
+    },
+    "b11_gus_52": {
+      "text": "Foil weighs less than the thread does. Something heavy, Gus.",
+      "file": "audio/voice/b11_gus_52.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Foil weighs less than the thread does. Something heavy, Gus.",
+          "start": 61.775,
+          "end": 65.66
+        }
+      ]
+    },
+    "b11_gus_53": {
+      "text": "Straight, it just dangles. Folded double, it'd hook.",
+      "file": "audio/voice/b11_gus_53.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Straight, it just dangles. Folded double, it'd hook.",
+          "start": 65.66,
+          "end": 69.395
+        }
+      ]
+    },
+    "b11_gus_54": {
+      "text": "Thread round a blade just cuts itself. I need a strip of cloth, something wide.",
+      "file": "audio/voice/b11_gus_54.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] Thread round a blade just cuts itself. I need a strip of cloth, something wide.",
+          "start": 69.395,
+          "end": 74.475
+        }
+      ]
+    },
+    "b11_gus_55": {
+      "text": "It's polished already. Any brighter and it'd signal on its own.",
+      "file": "audio/voice/b11_gus_55.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_04",
+          "prompt": "[low, tired, dry] It's polished already. Any brighter and it'd signal on its own.",
+          "start": 74.475
+        }
+      ]
+    },
+    "b11_gus_56": {
+      "text": "I give it a long look. It gives me nothing back. Fair trade.",
+      "file": "audio/voice/b11_gus_56.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I give it a long look. It gives me nothing back. Fair trade.",
+          "end": 4.82
+        }
+      ]
+    },
+    "b11_gus_57": {
+      "text": "I try it with both hands. Nothing moves but me.",
+      "file": "audio/voice/b11_gus_57.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I try it with both hands. Nothing moves but me.",
+          "start": 4.82,
+          "end": 8.425
+        }
+      ]
+    },
+    "b11_gus_58": {
+      "text": "Nothing doing. It's as stuck as I am.",
+      "file": "audio/voice/b11_gus_58.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Nothing doing. It's as stuck as I am.",
+          "start": 8.425,
+          "end": 11.38
+        }
+      ]
+    },
+    "b11_gus_59": {
+      "text": "I talk to it. Sixty days of this and it'll start answering.",
+      "file": "audio/voice/b11_gus_59.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I talk to it. Sixty days of this and it'll start answering.",
+          "start": 11.38,
+          "end": 15.51
+        }
+      ]
+    },
+    "b11_gus_60": {
+      "text": "I say something to it. The lights hum back. That's the whole conversation.",
+      "file": "audio/voice/b11_gus_60.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I say something to it. The lights hum back. That's the whole conversation.",
+          "start": 15.51,
+          "end": 20.3
+        }
+      ]
+    },
+    "b11_gus_61": {
+      "text": "Walk into that? I've had enough walls for one lifetime.",
+      "file": "audio/voice/b11_gus_61.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Walk into that? I've had enough walls for one lifetime.",
+          "start": 20.3,
+          "end": 24.105
+        }
+      ]
+    },
+    "b11_gus_62": {
+      "text": "Those two? Not unless I want to look stupid with both.",
+      "file": "audio/voice/b11_gus_62.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Those two? Not unless I want to look stupid with both.",
+          "start": 24.105,
+          "end": 27.56
+        }
+      ]
+    },
+    "b11_gus_63": {
+      "text": "I try them together. Nothing. Wrong order, or wrong idea.",
+      "file": "audio/voice/b11_gus_63.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I try them together. Nothing. Wrong order, or wrong idea.",
+          "start": 27.56,
+          "end": 32.52
+        }
+      ]
+    },
+    "b11_gus_64": {
+      "text": "That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+      "file": "audio/voice/b11_gus_64.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] That doesn't go with that. Twenty years a mechanic, and I know a part that won't fit.",
+          "start": 32.52,
+          "end": 37.45
+        }
+      ]
+    },
+    "b11_gus_65": {
+      "text": "I try it. Nothing. Wrong tool.",
+      "file": "audio/voice/b11_gus_65.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I try it. Nothing. Wrong tool.",
+          "start": 37.45,
+          "end": 40.485
+        }
+      ]
+    },
+    "b11_gus_66": {
+      "text": "Concrete. Painted, unpainted, peeling. It's all concrete in the end.",
+      "file": "audio/voice/b11_gus_66.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Concrete. Painted, unpainted, peeling. It's all concrete in the end.",
+          "start": 40.485,
+          "end": 46.02
+        }
+      ]
+    },
+    "b11_gus_67": {
+      "text": "I grab a handful of air. Plenty of that. They ration everything else.",
+      "file": "audio/voice/b11_gus_67.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I grab a handful of air. Plenty of that. They ration everything else.",
+          "start": 46.02,
+          "end": 50.62
+        }
+      ]
+    },
+    "b11_gus_68": {
+      "text": "I say it to the empty air. Even the man next door coughs back, sometimes.",
+      "file": "audio/voice/b11_gus_68.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I say it to the empty air. Even the man next door coughs back, sometimes.",
+          "start": 50.62,
+          "end": 55.775
+        }
+      ]
+    },
+    "b11_gus_69": {
+      "text": "Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days.",
+      "file": "audio/voice/b11_gus_69.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Three steps that way and I'm at a wall. Three steps back. Repeat for sixty days.",
+          "start": 55.775,
+          "end": 61.535
+        }
+      ]
+    },
+    "b11_gus_70": {
+      "text": "Nothing there to use it on.",
+      "file": "audio/voice/b11_gus_70.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Nothing there to use it on.",
+          "start": 61.535,
+          "end": 63.23
+        }
+      ]
+    },
+    "b11_gus_71": {
+      "text": "Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst night.",
+      "file": "audio/voice/b11_gus_71.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Gus Mulvaney. Forty, broke, and doing twelve years for my kid brother's worst night.",
+          "start": 63.23,
+          "end": 69.445
+        }
+      ]
+    },
+    "b11_gus_72": {
+      "text": "I pinch myself. Still here.",
+      "file": "audio/voice/b11_gus_72.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I pinch myself. Still here.",
+          "start": 69.445,
+          "end": 72.025
+        }
+      ]
+    },
+    "b11_gus_73": {
+      "text": "\"You're going to get out of here, Gus.\" I almost believe me.",
+      "file": "audio/voice/b11_gus_73.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] \"You're going to get out of here, Gus.\" I almost believe me.",
+          "start": 72.025,
+          "end": 75.78
+        }
+      ]
+    },
+    "b11_gus_74": {
+      "text": "I'd rather not.",
+      "file": "audio/voice/b11_gus_74.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] I'd rather not.",
+          "start": 75.78,
+          "end": 77.0
+        }
+      ]
+    },
+    "b11_gus_75": {
+      "text": "Not out here. It stays in my jumpsuit till it means something.",
+      "file": "audio/voice/b11_gus_75.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Not out here. It stays in my jumpsuit till it means something.",
+          "start": 77.0,
+          "end": 81.085
+        }
+      ]
+    },
+    "b11_gus_76": {
+      "text": "Wet tile, green with old soap. Everything in here sweats, including me.",
+      "file": "audio/voice/b11_gus_76.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_05",
+          "prompt": "[low, tired, dry] Wet tile, green with old soap. Everything in here sweats, including me.",
+          "start": 81.085
+        }
+      ]
+    },
+    "b11_gus_77": {
+      "text": "Wet tile and a drain. Fall on that and I'd be the morning's entertainment.",
+      "file": "audio/voice/b11_gus_77.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Wet tile and a drain. Fall on that and I'd be the morning's entertainment.",
+          "end": 4.96
+        }
+      ]
+    },
+    "b11_gus_78": {
+      "text": "I fumble it at something I can't see. Light first.",
+      "file": "audio/voice/b11_gus_78.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] I fumble it at something I can't see. Light first.",
+          "start": 4.96,
+          "end": 8.495
+        }
+      ]
+    },
+    "b11_gus_79": {
+      "text": "In this dark I can't even find my own feet.",
+      "file": "audio/voice/b11_gus_79.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] In this dark I can't even find my own feet.",
+          "start": 8.495,
+          "end": 11.215
+        }
+      ]
+    },
+    "b11_gus_80": {
+      "text": "Black. Brick, probably. I can hear it dripping.",
+      "file": "audio/voice/b11_gus_80.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Black. Brick, probably. I can hear it dripping.",
+          "start": 11.215,
+          "end": 15.305
+        }
+      ]
+    },
+    "b11_gus_81": {
+      "text": "Not a step more till I can see where I'm putting my feet.",
+      "file": "audio/voice/b11_gus_81.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Not a step more till I can see where I'm putting my feet.",
+          "start": 15.305,
+          "end": 18.28
+        }
+      ]
+    },
+    "b11_gus_82": {
+      "text": "Not in front of the CO. It stays zipped in my jumpsuit.",
+      "file": "audio/voice/b11_gus_82.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Not in front of the CO. It stays zipped in my jumpsuit.",
+          "start": 18.28,
+          "end": 22.095
+        }
+      ]
+    },
+    "b11_gus_83": {
+      "text": "Old brick, sweating. Somebody laid every one of these by hand in 1911 and never thought of me.",
+      "file": "audio/voice/b11_gus_83.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Old brick, sweating. Somebody laid every one of these by hand in 1911 and never thought of me.",
+          "start": 22.095,
+          "end": 28.72
+        }
+      ]
+    },
+    "b11_gus_84": {
+      "text": "Brick that way. The ways out are the gate on the left and the glow on the right, and Birdie only likes one of them.",
+      "file": "audio/voice/b11_gus_84.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Brick that way. The ways out are the gate on the left and the glow on the right, and Birdie only likes one of them.",
+          "start": 28.72,
+          "end": 35.02
+        }
+      ]
+    },
+    "b11_gus_85": {
+      "text": "I hold it up to the wired glass. Out on the tier, nobody's buying.",
+      "file": "audio/voice/b11_gus_85.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] I hold it up to the wired glass. Out on the tier, nobody's buying.",
+          "start": 35.02,
+          "end": 39.49
+        }
+      ]
+    },
+    "b11_gus_86": {
+      "text": "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\"",
+      "file": "audio/voice/b11_gus_86.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Shoes squints at it.",
+          "start": 39.49,
+          "end": 40.905
+        },
+        {
+          "voice": "shoes",
+          "take": "b11_shoes_01",
+          "prompt": "[easygoing, low] Can't eat it, can't play it. Keep it, D-14.",
+          "start": 16.845
+        }
+      ]
+    },
+    "b11_gus_87": {
+      "text": "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\"",
+      "file": "audio/voice/b11_gus_87.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Kroll looks at what's in my hand.",
+          "start": 40.905,
+          "end": 42.84
+        },
+        {
+          "voice": "kroll",
+          "take": "b11_kroll_01",
+          "prompt": "[hard, clipped] Put that away before I make it evidence, Mulvaney."
+        }
+      ]
+    },
+    "b11_gus_88": {
+      "text": "I keep my hands where Kroll can see them. It's the only thing he likes about me.",
+      "file": "audio/voice/b11_gus_88.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] I keep my hands where Kroll can see them. It's the only thing he likes about me.",
+          "start": 42.84,
+          "end": 46.96
+        }
+      ]
+    },
+    "b11_gus_89": {
+      "text": "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\"",
+      "file": "audio/voice/b11_gus_89.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Dunleavy glances at my hand and back at his phone.",
+          "start": 46.96,
+          "end": 49.875
+        },
+        {
+          "voice": "dunleavy",
+          "take": "b11_dunleavy_01",
+          "prompt": "[weary, muttering] That's not money, Mulvaney.",
+          "end": 2.135
+        }
+      ]
+    },
+    "b11_gus_90": {
+      "text": "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\"",
+      "file": "audio/voice/b11_gus_90.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Dunleavy steps back.",
+          "start": 49.875,
+          "end": 51.54
+        },
+        {
+          "voice": "dunleavy",
+          "take": "b11_dunleavy_01",
+          "prompt": "[weary, muttering] Hands to yourself. I've got enough problems.",
+          "start": 2.135
+        }
+      ]
+    },
+    "b11_gus_91": {
+      "text": "On Preacher's board? He'd call it cheating. He'd be right.",
+      "file": "audio/voice/b11_gus_91.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] On Preacher's board? He'd call it cheating. He'd be right.",
+          "start": 51.54,
+          "end": 55.3
+        }
+      ]
+    },
+    "b11_gus_92": {
+      "text": "Drop that down the bowl? This plumbing keeps everything. Including grudges.",
+      "file": "audio/voice/b11_gus_92.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Drop that down the bowl? This plumbing keeps everything. Including grudges.",
+          "start": 55.3,
+          "end": 60.285
+        }
+      ]
+    },
+    "b11_gus_93": {
+      "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+      "file": "audio/voice/b11_gus_93.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+          "start": 60.285,
+          "end": 65.15
+        }
+      ]
+    },
+    "b11_preacher_line_04": {
+      "text": "\"I've had thirty-one years to want things. That ain't one of them.\"",
+      "file": "audio/voice/b11_preacher_line_04.mp3",
+      "parts": [
+        {
+          "voice": "preacher_yard",
+          "take": "b11_preacher_yard_01",
+          "prompt": "[warm, slow, amused] I've had thirty-one years to want things. That ain't one of them.",
+          "start": 14.415
+        }
+      ]
+    },
+    "b11_gus_95": {
+      "text": "Tank chews, swallows, and lets it go by without comment.",
+      "file": "audio/voice/b11_gus_95.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Tank chews, swallows, and lets it go by without comment.",
+          "start": 65.15,
+          "end": 68.89
+        }
+      ]
+    },
+    "b11_gus_96": {
+      "text": "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\"",
+      "file": "audio/voice/b11_gus_96.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] Ruiz glances at what I'm holding and goes back to his notebook.",
+          "start": 68.89,
+          "end": 72.2
+        },
+        {
+          "voice": "ruiz",
+          "take": "b11_ruiz_01",
+          "prompt": "[calm, smooth, unhurried] That is not music, D-14."
+        }
+      ]
+    },
+    "b11_gus_97": {
+      "text": "The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\"",
+      "file": "audio/voice/b11_gus_97.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_06",
+          "prompt": "[low, tired, dry] The CO taps his wand on his palm.",
+          "start": 72.2
+        },
+        {
+          "voice": "co",
+          "take": "b11_co_01",
+          "prompt": "[plain, bored] Whatever that is, it goes back to your cell with you."
+        }
+      ]
+    },
+    "b11_hint_65": {
+      "text": "Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it.",
+      "file": "audio/voice/b11_hint_65.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it.",
+          "end": 6.735
+        }
+      ]
+    },
+    "b11_hint_66": {
+      "text": "Fresh air. Preacher's in the next cage; talk to him. And watch that camera.",
+      "file": "audio/voice/b11_hint_66.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] Fresh air. Preacher's in the next cage; talk to him. And watch that camera.",
+          "start": 6.735,
+          "end": 12.69
+        }
+      ]
+    },
+    "b11_hint_67": {
+      "text": "Ten minutes alone in a stall, with the guards talking outside. Listen, and look around.",
+      "file": "audio/voice/b11_hint_67.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] Ten minutes alone in a stall, with the guards talking outside. Listen, and look around.",
+          "start": 12.69,
+          "end": 19.235
+        }
+      ]
+    },
+    "b11_hint_68": {
+      "text": "Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank.",
+      "file": "audio/voice/b11_hint_68.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank.",
+          "start": 19.235,
+          "end": 26.615
+        }
+      ]
+    },
+    "b11_hint_69": {
+      "text": "Read the map in your items: left or right?",
+      "file": "audio/voice/b11_hint_69.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] Read the map in your items: left or right?",
+          "start": 26.615,
+          "end": 30.06
+        }
+      ]
+    },
+    "b11_hint_70": {
+      "text": "You made it. Nothing left to do but stand in the water and watch the sun come up.",
+      "file": "audio/voice/b11_hint_70.mp3",
+      "parts": [
+        {
+          "voice": "narrator",
+          "take": "b11_narrator_11",
+          "prompt": "[warm, dry, wry] You made it. Nothing left to do but stand in the water and watch the sun come up.",
+          "start": 30.06
+        }
+      ]
+    },
+    "ch_tank_who_corner": {
+      "text": "\"Who's the man in the corner?\"",
+      "file": "audio/voice/ch_tank_who_corner.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b11_gus_07",
+          "prompt": "[low, quiet, curious] Who's the man in the corner?"
+        }
+      ]
+    },
+    "b12_shoes_preacher": {
+      "text": "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\"",
+      "file": "audio/voice/b12_shoes_preacher.mp3",
+      "parts": [
+        {
+          "voice": "shoes",
+          "take": "b12_shoes_01",
+          "prompt": "[easygoing, low] Old Preacher. Six years. Still next door, if you've got the ears for it."
+        }
+      ]
+    },
+    "b12_gus_cell_try": {
+      "text": "I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.",
+      "file": "audio/voice/b12_gus_cell_try.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_01",
+          "prompt": "[low, tired, dry] I try it there. Nothing. Give it sixty days and I'll have tried everything on everything."
+        }
+      ]
+    },
+    "b12_gus_cell_no": {
+      "text": "No. Nothing in this cell needs that, and nothing in this cell gets it.",
+      "file": "audio/voice/b12_gus_cell_no.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_02",
+          "prompt": "[low, tired, dry] No. Nothing in this cell needs that, and nothing in this cell gets it."
+        }
+      ]
+    },
+    "b12_gus_roach": {
+      "text": "I hold it out to the roach. It waves an antenna and walks on. Not buying.",
+      "file": "audio/voice/b12_gus_roach.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_03",
+          "prompt": "[low, tired, dry] I hold it out to the roach. It waves an antenna and walks on. Not buying."
+        }
+      ]
+    },
+    "ch_shoes_who_had_this_cell": {
+      "text": "\"Who had this cell before me?\"",
+      "file": "audio/voice/ch_shoes_who_had_this_cell.mp3",
+      "parts": [
+        {
+          "voice": "gus",
+          "take": "b12_gus_04",
+          "prompt": "[quiet, friendly] Who had this cell before me?"
         }
       ]
     }

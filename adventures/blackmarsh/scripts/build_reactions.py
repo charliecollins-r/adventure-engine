@@ -492,7 +492,8 @@ JAB_DIP = 5            # polish round 6: the spring before the hop, rows his bod
 JAB_KNEE = 38          # rows from the frame's foot to his knees (gus_reach_jab's frame)
 JAB_CALF = 4           # polish round 8: rows of calf below his knees in the air, folded back toward us, the soles over
                        # them and the backs of his thighs (heels up toward his seat), so his lowest pixel is well clear of the vent
-JAB_FPS = 4            # the jab's five frames: the hit held two (0.5 s), the landing crouch after it
+JAB_FPS = 6            # the jab's seven frames (polish round 12): toes, crouch, half way up, the hit held two (1/3 s),
+                       # half way down, the landing crouch
 # Round 31 (the independent panel's round 30: "the spork stands on the fingertips of a spread hand, ~70 px under the
 # cage"): take_up's open hand (its rows above the wrist, FIST_WRIST) is drawn again as a fist seen from behind, the
 # knuckles to us and the spork's handle going down into it, in the arm's own skin inks; the hop is 4 rows higher, so
@@ -615,7 +616,14 @@ def gus_reach_up():
             air[cut - 1, x] = SOLE_INK["k"] + (255,)
     for r in runs:
         _draw(air, SOLE, SOLE_INK, int(round(r.mean())) - len(SOLE[0]) // 2, aknee + JAB_CALF - len(SOLE) + 2)
-    frames = [_shadow(f, *(JAB_SHADOW_AIR if f is air else JAB_SHADOW)) for f in (j0, dip, air, air, dip)]
+    # Polish round 12 (the first-room panel, round 3: "one frame he's standing, the next he's hanging in the air", a
+    # metre up the wall): the leap gets its arc, a frame half way up on the push-off (straight legs, the toes pointed,
+    # the whole toes frame lifted REACH_HOP // 2) and the same on the way down, at JAB_FPS 6, so the hit is a third of a
+    # second at the top of a jump; the shadow under him darker (JAB_SHADOW_AIR), on the floor he left
+    rise = np.zeros_like(j1)
+    rise[:-(REACH_HOP // 2)] = j1[REACH_HOP // 2:]
+    frames = [_shadow(f, *(JAB_SHADOW_AIR if f is air else JAB_SHADOW_RISE if f is rise else JAB_SHADOW))
+              for f in (j0, dip, rise, air, air, rise, dip)]
     S.save_sheet(frames, "sprites/gus_reach_jab.png", frame_rate=JAB_FPS, scale=2.0)
     jab_turn(jh)
     cage_spark()
@@ -638,7 +646,8 @@ SOLE = ["...kkkkk...",               # a sandal's sole seen from behind with the
         "..kkkkkkk.."]
 SOLE_INK = {"k": (30, 24, 32), "d": (62, 54, 60), "t": (96, 88, 92), "w": (222, 222, 228)}
 JAB_SHADOW = (27, 5, 2)        # standing: as wide as the character's own shadow (54 x 11 units), every other pixel
-JAB_SHADOW_AIR = (15, 3, 3)    # in the air, two feet up: smaller and fainter (one pixel in three)
+JAB_SHADOW_AIR = (19, 4, 2)    # in the air: smaller, every other pixel (polish round 12: one in three was lost on the floor)
+JAB_SHADOW_RISE = (23, 4, 2)   # half way up or down
 
 
 def _draw(cell, pattern, ink, x0, y0):
@@ -706,22 +715,41 @@ def _held_spork(cell, cx, bottom):
     return cell
 
 
+# Polish round 10 (the independent panel: lying flat under the cage his boots lay over the bunk's front leg and frame
+# edge, so his feet looked propped on the bed): in the Lights Out death he falls this many game pixels to our right of
+# where he stood, his soles on open floor short of the bunk's leg (its right edge about x 357 in 960 units; his soles
+# reached 303) and his head still a couple of pixels short of the toilet's foot, his body under the cage he jabbed
+# at. The other deaths keep gus_flat.png where they are.
+LIGHTS_OUT_FALL = 28
+
+
+def _pad(cell, left, right):
+    """The cell widened by transparent columns. A sprite stands on its bottom centre, so the drawing moves right by
+    (left - right) / 2 game pixels."""
+    h = cell.shape[0]
+    return np.concatenate([np.zeros((h, left, 4), np.uint8), cell, np.zeros((h, right, 4), np.uint8)], axis=1)
+
+
 def collapse_spork():
     """gus_collapse_spork.png: gus_collapse.png (build_caught.py) with the spork still in his fist on its first frame;
-    the Lights Out death's collapse (the other deaths' collapse has nothing in his hand)."""
+    the Lights Out death's collapse (the other deaths' collapse has nothing in his hand). The second frame (lying
+    flat) is moved LIGHTS_OUT_FALL game pixels right, the first stays where he stood; and gus_flat_spork.png, the same
+    flat frame alone, held under the card."""
     a = np.array(Image.open("sprites/gus_collapse.png").convert("RGBA"))
     side = json.load(open("sprites/gus_collapse.json"))
     fw = side["frame_width"]
     f0, f1 = a[:, :fw].copy(), a[:, fw:2 * fw].copy()
-    S.save_sheet([_held_spork(f0, *COLLAPSE_HAND), f1], "sprites/gus_collapse_spork.png", frame_rate=side["frame_rate"],
-                 scale=2.0, loop=False)
+    d = LIGHTS_OUT_FALL
+    S.save_sheet([_pad(_held_spork(f0, *COLLAPSE_HAND), d, d), _pad(f1, 2 * d, 0)], "sprites/gus_collapse_spork.png",
+                 frame_rate=side["frame_rate"], scale=2.0, loop=False)
+    flat = np.array(Image.open("sprites/gus_flat.png").convert("RGBA"))
+    S.save_sheet([_pad(flat, 2 * d, 0)], "sprites/gus_flat_spork.png", frame_rate=0, scale=2.0)
 
 
-DROPPED = ["...........oooo.",   # the spork on the floor, seen from above and a little in front: handle left, bowl and
-           "ooooooooooowwwwo",   # tines right, in SPORK's inks
-           "owwwwwwwwwwwwowo",
-           "ooooooooooowwwwo",
-           "...........oooo."]
+# the spork on the floor, seen from above: the held SPORK turned on its side, handle left, bowl and its three tines
+# right (polish round 10: the 16 x 5 drawing had no tines and read as a little key), in SPORK's inks
+DROPPED = ["".join(SPORK[len(SPORK) - 1 - x][y] for x in range(len(SPORK))) for y in range(len(SPORK[0]))]
+DROPPED[3] = "o" + DROPPED[3][1:]    # the handle's end capped in the outline ink (the held one's end is in his fist)
 
 
 def dropped_spork():

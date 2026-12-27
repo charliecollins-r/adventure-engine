@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdventureEngine } from './AdventureEngine';
 import type { Adventure } from './types';
+/** The clip sounded long enough for its line to be read (lineFloorSeconds): its end lets the next beat go at once. */
+const played = () => vi.setSystemTime(Date.now() + 15000);
 
 // Co-op timing (coop/session.ts): the host's game ('lead') runs its timed work on its own timers and voices and
 // reports each piece; a guest's game ('follow') holds its own and runs each piece only when the host's word comes, so
@@ -87,7 +89,7 @@ describe('co-op timing: the host keeps time', () => {
     both((e) => e.interact('window', 'look'));
     guest.voiceStarted(V1); guest.voiceEnded(V1);    // the guest's clip ends first: its beat still waits
     expect(guest.getFlags().stripe).toBeUndefined();
-    host.voiceStarted(V1); host.voiceEnded(V1);
+    host.voiceStarted(V1); played(); host.voiceEnded(V1);
     expect(host.getFlags().stripe).toBe('true');
     deliver();
     expect(guest.getFlags().stripe).toBe('true');
@@ -203,11 +205,13 @@ describe('co-op timing: the host keeps time', () => {
     // the guest's clip started late: its last line stayed up seconds after the host's had gone
     const { host, guest, both, deliver } = pair();
     both((e) => e.interact('bible', 'look'));
-    for (const e of [host, guest]) { e.voiceStarted(V1); e.voiceEnded(V1); }
+    for (const e of [host, guest]) e.voiceStarted(V1);
+    played();
+    for (const e of [host, guest]) e.voiceEnded(V1);
     deliver();
     for (const e of [host, guest]) expect(e.getQueuedLines()).toEqual(['And whatever Birdie brings.']);
     guest.voiceStarted(V2);                          // still playing here
-    host.voiceStarted(V2); host.voiceEnded(V2);
+    host.voiceStarted(V2); played(); host.voiceEnded(V2);
     vi.advanceTimersByTime(1000);
     expect(host.getMessages()).toContain('And whatever Birdie brings.');
     expect(guest.getMessages()).not.toContain('And whatever Birdie brings.');

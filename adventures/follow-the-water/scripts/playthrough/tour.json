@@ -183,6 +183,73 @@
     }
   },
   {
+    "name": "crash-ring-bare-hand",
+    "note": "first-room panel (Dec 27 2026): a Hand on the bare fire ring said \"It's laid. Now a spark.\" with nothing in it; the bare ring has its own line, and the ring's box sits on the painted stones",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fire_pit",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "Cold stones"
+    }
+  },
+  {
+    "name": "crash-lane-strike",
+    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "capture": "on_expect",
+    "wait": 8000,
+    "expect": {
+      "visible": [
+        "crash_path_open"
+      ],
+      "hidden": [
+        "lane_brush"
+      ]
+    }
+  },
+  {
+    "name": "crash-lane-exit",
+    "note": "first-room panel (Dec 27 2026): after the cut the way out was still a 36-unit strip at the foot; now the whole cleared lane is the exit (crash_to_swath, shown with lane_cut; the strip, crash_lane_tops, only while the tops lie there)",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "lane_cut",
+        "value": "true"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "crash_to_swath",
+        "crash_path_open"
+      ],
+      "hidden": [
+        "crash_lane_tops",
+        "lane_brush"
+      ]
+    }
+  },
+  {
     "name": "creek-start",
     "effects": [
       {
@@ -247,6 +314,63 @@
       "pose": "creek_water_kneel"
     },
     "clicks": true
+  },
+  {
+    "name": "creek-bananas-hand-cuts",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "One swipe and a hand of bananas",
+      "visible": [
+        "bananas_cut"
+      ]
+    }
+  },
+  {
+    "name": "creek-bananas-hand-held",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
+        "item": "bananas"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "I have some already"
+    }
   },
   {
     "name": "falls",
@@ -799,6 +923,42 @@
     "expect": {
       "visible": [
         "snake"
+      ]
+    }
+  },
+  {
+    "name": "river-snake-keeps-clear",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          700,
+          520
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "snake",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "snake"
+      ],
+      "line": "A fer-de-lance",
+      "hero_near": [
+        535,
+        640,
+        30
       ]
     }
   },

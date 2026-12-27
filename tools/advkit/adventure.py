@@ -646,9 +646,10 @@ def fallback_pools(pools, where="fallbacks"):
     hand, talk, use_item (an object has no `empty`, `self` or `combine`). `{object}` = the object's name and `{item}` =
     the held item's, both lower case; a line with `{item}` is used only with an item in hand. A Look with no
     interaction still says the object's description, so a `look` pool there is rarely heard. A line may be
-    `{"text": ..., "voice": clip}` (a recorded take; write its words out, no `{object}`/`{item}`)."""
+    `{"text": ..., "voice": clip}` (a recorded take; write its words out, no `{object}`/`{item}`), with an optional
+    `react` (`{"object", "frames", "fps"}`: the thing's reaction frames played once as the line is said)."""
     ok = lambda x: (isinstance(x, str) and x.strip()) or (isinstance(x, dict) and isinstance(x.get("text"), str)
-                                                       and x["text"].strip() and set(x) <= {"text", "voice"})
+                                                       and x["text"].strip() and set(x) <= {"text", "voice", "react"})
     out = {}
     for verb, lines in pools.items():
         if verb not in FALLBACK_VERBS:

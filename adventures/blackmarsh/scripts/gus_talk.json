@@ -943,5 +943,22 @@
         25
       ]
     ]
+  },
+  "work_mirror": {
+    "file": "sprites/gus_work_mirror_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        32,
+        25
+      ],
+      [
+        32,
+        25
+      ]
+    ]
   }
 }

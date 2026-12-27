@@ -1,7 +1,8 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
+import { labelOverlaps } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
-import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
@@ -21,8 +22,10 @@ import { PixelGrid, pixelGridOf } from '../pixelArt';
 import { VERB_CURSORS, useCursors } from '../cursors';
 import { useItemCursor } from '../itemCursor';
 import { roomFadeSeconds } from '../quickExit';
+import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
+import { heroWins } from '../heroClick';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
 
 /** A touch screen with no mouse (a tablet, a phone): the verb chip always shows, "Auto" included, so a tap can change
@@ -62,6 +65,10 @@ interface GameViewProps {
   fadeRooms?: boolean;
   /** How far down the current-verb label sits (picture px). Full-screen play puts it under the ☰ button. Default 6. */
   labelTop?: number;
+  /** How many screen px one picture px is (full-screen play's stage scale; 1 framed). The labels drawn in the picture
+   *  (the hover name, the exit pill, the verb chip) keep at least about 12 screen px on a short stage: at 844x390 the
+   *  picture is drawn at 0.72 and their 13 px came out about 9 (Follow the Water's first-room panel, round 2). */
+  uiScale?: number;
   /** Screen px from the picture's right edge for the verb label (default 8). */
   labelRight?: number;
   /** "Show me what I can click" (setting.hotspot_reveal): while true, every clickable thing gets a soft marker. */
@@ -94,6 +101,13 @@ function preloadViewSprites(engine: AdventureEngine, viewId: string) {
       const img = new Image(); img.src = url; img.decode?.().catch(() => {});
       preloadedSprites.set(url, img);
     }
+  }
+  // the pictures of the rooms one door away, fetched and decoded ahead, so a room change has its picture at once
+  for (const f of neighbourBackgrounds(sc, viewId)) {
+    const url = resolveAsset(sc.metadata.id, f);
+    if (preloadedSprites.has(url)) continue;
+    const img = new Image(); img.src = url; img.decode?.().catch(() => {});
+    preloadedSprites.set(url, img);
   }
 }
 
@@ -248,6 +262,7 @@ export function GameView({
   fadeRooms = true,
   labelTop = 6,
   labelRight = 8,
+  uiScale = 1,
   hideItemLabel = false,
   hideVerbLabel = false,
   heroBox,
@@ -257,27 +272,41 @@ export function GameView({
   scriptedWalk = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
+  // a picture label's font size in picture px: its own size, or larger on a short stage so it reads at 12.5 screen px
+  const labelPx = (px: number) => Math.max(px, Math.round((12.5 / (uiScale || 1)) * 10) / 10);
+  const labelK = labelPx(13) / 13;
   const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
   const verbCursors = wornCursors.verbs;
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
-  const [transitioning, setTransitioning] = useState(false);
-  const prevViewRef = useRef<string | null>(null);
-
   useEffect(() => { injectAnimationStyles(); }, []);
 
   const currentViewId = engine.getCurrentView().id;
   const enteredRef = useRef<string | null>(null);
   if (enteredRef.current !== currentViewId) { enteredRef.current = currentViewId; markViewEntered(); }
+  // The room's fade up from black (roomFade.ts). Started in the render that shows the new room (never an effect a
+  // frame later), held black until the new room's picture is decoded (bgReady), then faded up over its enter_fade.
+  const [fadeView, setFadeView] = useState<string | null>(null);
+  const [lastView, setLastView] = useState(currentViewId);
+  if (lastView !== currentViewId) {
+    setLastView(currentViewId);
+    setFadeView(fadeRooms && roomFadeSeconds(engine.getCurrentView()) > 0 ? currentViewId : null);
+  }
+  const adventureId = engine.getAdventure().metadata.id;
+  const bgFileNow = engine.getBackgroundFile();
+  const bgUrl = bgFileNow ? resolveAsset(adventureId, bgFileNow) : null;
+  const [bgReady, setBgReady] = useState<string | null>(null);   // the picture URL that is decoded and on screen
+  const pictureIn = !bgUrl || bgReady === bgUrl;
+  const fadingUp = fadeView === currentViewId && pictureIn;
   useEffect(() => {
-    const fadeMs = roomFadeSeconds(engine.getCurrentView()) * 1000;
-    if (prevViewRef.current !== null && prevViewRef.current !== currentViewId && fadeRooms && fadeMs > 0) {
-      setTransitioning(true);
-      const timer = setTimeout(() => setTransitioning(false), fadeMs);
-      prevViewRef.current = currentViewId;
-      return () => clearTimeout(timer);
-    }
-    prevViewRef.current = currentViewId;
-  }, [currentViewId]);
+    if (!fadingUp) return;
+    const t = setTimeout(() => setFadeView(null), roomFadeSeconds(engine.getCurrentView()) * 1000);
+    return () => clearTimeout(t);
+  }, [fadingUp, currentViewId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onBackground = useCallback((img: HTMLImageElement | null) => {
+    if (!img) return;
+    const url = img.getAttribute('src');
+    pictureReady(img).then(() => setBgReady(url));
+  }, []);
 
   const view = engine.getCurrentView();
   const shown = engine.getVisibleObjects();
@@ -344,7 +373,6 @@ export function GameView({
 
   const bgColor = engine.getBackgroundColor();
   const bgFile = engine.getBackgroundFile();
-  const adventureId = engine.getAdventure().metadata.id;
   const cursor = selectedItem
     ? itemCursor
     : verbCursors[activeVerb] ?? 'default';
@@ -361,10 +389,37 @@ export function GameView({
     if (!el) return;
     const { x, y } = hoverAt.current;
     // right of and under the cursor; left of it near the right edge, over it near the bottom
-    const left = x > 720, up = y > 470;
-    el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
-    el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
-    el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+    const left = x > 720;
+    const put = (up: boolean) => {
+      el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+      el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
+      el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+    };
+    const up = y > 470;
+    put(up);
+    // never under a line on screen (Blackmarsh's first-room panel, round 3: the roach's name tucked under the
+    // caption while he talked to it): the other side of the cursor, else hidden while the line is up
+    const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
+    const hits = () => { const r = el.getBoundingClientRect(); return subs.some((b) => labelOverlaps(r, b)); };
+    let hidden = false;
+    if (subs.length && hits()) { put(!up); hidden = hits(); if (hidden) put(up); }
+    el.style.visibility = hidden ? 'hidden' : 'visible';
+  };
+  // a line can come up while the mouse rests: the label is placed again after every render
+  useEffect(() => { placeHoverLabel(); });
+  /** The room's thing under a screen point if the hero weren't drawn there: the first element under it that takes
+   *  clicks and isn't part of him, if it is a thing of this view (a hotspot, a sprite, a hit pad). */
+  const thingBehindHero = (x: number, y: number): string | null => {
+    const view = viewRef.current;
+    if (!view || typeof document.elementsFromPoint !== 'function') return null;
+    for (const n of document.elementsFromPoint(x, y)) {
+      if (!view.contains(n)) return null;   // past the room (the HUD, the page): nothing behind him
+      if ((n as HTMLElement).closest('[data-character]')) continue;
+      const t = (n as HTMLElement).closest('[data-object-id], [data-object-hit-pad]');
+      if (!t || !view.contains(t)) return null;   // the floor or the painting: nothing behind him
+      return t.getAttribute('data-object-id') ?? t.getAttribute('data-object-hit-pad');
+    }
+    return null;
   };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
@@ -372,7 +427,9 @@ export function GameView({
     if (r.width && r.height) hoverAt.current = { x: ((e.clientX - r.left) / r.width) * 960, y: ((e.clientY - r.top) / r.height) * 540 };
     placeHoverLabel();
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
-    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? null;
+    // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
+    const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
+    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
     setHoveredObject((was) => (was === id ? was : id));
   };
   const hoverText = hoverName(engine, hoveredObject);
@@ -385,8 +442,8 @@ export function GameView({
     const name = obj ? engine.exitHint(obj.id) : null;
     if (!obj || !name) return null;
     const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
-    const label = { w: 30 + name.length * 7, h: 22 };
-    return { name, box, label, at: exitHintPlace(box, label, heroBox ?? null) };
+    const label = { w: (30 + name.length * 7) * labelK, h: 22 * labelK };
+    return { name, box, label, arrow: exitArrow(box, 960, 540, 40, obj.exit_arrow), at: exitHintPlace(box, label, heroBox ?? null) };
   })();
   const pillOverName = !!exitPill && exitHintOverName(exitPill.at, exitPill.label);
   useEffect(() => { onExitHintOverName?.(pillOverName); }, [pillOverName, onExitHintOverName]);
@@ -456,7 +513,12 @@ export function GameView({
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
   // a finger's tap on the hero where he stands in a way out's touch pad (he arrives on the doorway) is a tap on the way
   // out: he is never what a player taps on a doorway for (touchExits.ts). A mouse click on him is his own, as ever.
-  const heroClick = (id: string) => {
+  const heroClick = (id: string, e?: React.MouseEvent) => {
+    // A click on him where a thing of the room is behind him goes to that thing (a playtester, Dec 27 2026: at the
+    // Falls Nell stood in front of the fruit, and every click on it was a click on her): he is what the player
+    // clicks only where nothing else is under the cursor, or with an item he answers himself (heroWins, heroClick.ts)
+    const behind = e ? thingBehindHero(e.clientX, e.clientY) : null;
+    if (behind && !heroWins(engine.getAdventure(), id, selectedItem ?? null)) { onObjectClick(behind); return; }
     const at = tapRef.current;
     const pad = TOUCH_SCREEN && lastPointerWasTouch() && at
       ? touchExits.find(({ box }) => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h) : undefined;
@@ -557,7 +619,7 @@ export function GameView({
 
   // view.foreground: the painting's own pixels inside each polygon, drawn again in front of sprites and the hero
   const foregroundEls = bgFile ? engine.getForeground().map((m, i) => (
-    <img key={`fg:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
+    <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
         pointerEvents: 'none', clipPath: `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`,
         zIndex: layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7 }} />
@@ -630,8 +692,13 @@ export function GameView({
     >
       {grain && <SpriteGrainDefs grain={grain} />}
       {/* Background image */}
+      {/* a new img per picture (keyed by its URL): an img whose src changes keeps painting the old room until the
+          new picture is decoded, which showed the last room through the fade (roomFade.ts) */}
       {bgFile && (
         <img
+          key={`bg:${bgUrl}`}
+          ref={onBackground}
+          data-room-background
           src={resolveAsset(adventureId, bgFile)}
           alt=""
           onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
@@ -697,7 +764,7 @@ export function GameView({
           right: `${labelRight}px`,
           whiteSpace: 'nowrap',
           display: hideVerbLabel || (hideItemLabel && selectedItem) ? 'none' : cursorLabel ? undefined : 'none',
-          fontSize: '14px',
+          fontSize: `${labelPx(14)}px`,
           fontFamily: '"Georgia", serif',
           letterSpacing: '0.5px',
           color: '#f0d27a',
@@ -857,21 +924,21 @@ export function GameView({
       {hoverText && !exitHinted && !hideVerbLabel && !stagedMoment(engine, scriptedWalk) && !engine.getDialogue() && !engine.getActiveWidget() && (
         <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
           position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
-          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',
+          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: `${labelPx(13)}px`,
           whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 17, textShadow: '0 1px 2px #000',
         }}>{hoverText}</div>
       )}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
       {exitPill && (() => {
-        const { name, box, label, at } = exitPill;
+        const { name, label, arrow, at } = exitPill;
         return (
-          <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
+          <div data-exit-hint data-exit-arrow={arrow} style={{
             position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',
             padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
-            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
+            color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: `${labelPx(13)}px`, whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
             textShadow: '0 1px 2px #000',
-          }}>{exitArrow(box)} {name}</div>
+          }}>{arrow} {name}</div>
         );
       })()}
 
@@ -934,9 +1001,12 @@ export function GameView({
         </div>
       )}
 
-      {/* Room transition overlay */}
-      {transitioning && (
+      {/* Room transition overlay: black while the new room's picture decodes, then its fade up (roomFade.ts) */}
+      {fadeView === currentViewId && (
         <div
+          key={`room-fade:${currentViewId}:${fadingUp ? 'up' : 'hold'}`}
+          data-room-fade={fadingUp ? 'up' : 'hold'}
+          aria-hidden
           style={{
             position: 'absolute',
             top: 0,
@@ -944,7 +1014,7 @@ export function GameView({
             width: '100%',
             height: '100%',
             backgroundColor: '#000',
-            animation: `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards`,
+            animation: fadingUp ? `room-fade-in ${roomFadeSeconds(view) * 1000}ms ease-out forwards` : undefined,
             pointerEvents: 'none',
             zIndex: 20,
           }}

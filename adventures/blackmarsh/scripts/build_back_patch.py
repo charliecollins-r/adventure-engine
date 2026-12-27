@@ -30,7 +30,7 @@ GLYPHS = {"D": ["110", "101", "101", "101", "110"], "-": ["00", "00", "11", "00"
 TEXT = "D-14"
 # sheet: (columns, rows, the row of his back)
 SHEETS = {"gus_idle": (105, 3, 2), "gus_walk": (6, 3, 2), "gus_take_up": (2, 1, 0), "gus_reach_up": (2, 1, 0),
-          "gus_reach_jab": (5, 1, 0), "gus_saw_up": (4, 1, 0), "gus_take_mirror": (2, 1, 0),
+          "gus_reach_jab": (7, 1, 0), "gus_saw_up": (4, 1, 0), "gus_take_mirror": (2, 1, 0),
           # the pose objects drawn from behind (polish round 2: the crawl into the hole still showed the flat box):
           # the crawl, the grille's lift and saw, the mirror flash and the sock hook (build_gus.py, build_deeds.py);
           # the marsh's frames are stencilled by build_marsh.py as it draws them (stencil() below)

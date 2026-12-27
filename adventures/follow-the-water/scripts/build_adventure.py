@@ -353,6 +353,7 @@ EXIT_LOOKS = {
     'cave_to_ridge': "The path back up to the ridge.",
     # the five side views (Dec 18 2026)
     'crash_to_swath': "The lane my wing tore through the trees, coming in. Daylight at the end of it.",
+    'crash_lane_tops': "The lane my wing tore through the trees, coming in. Daylight at the end of it.",
     'creek_to_pool': "A side stream comes down behind the bamboo, clear as air. Somewhere up there it starts.",
     'fig_to_ruin': "A path going on east past the fig, between stones too square to be rocks.",
     'trail_to_chicle': "A path behind his shelter, and trees slashed in zigzags along it.",
@@ -369,10 +370,11 @@ EXIT_LOOKS_MET = {
 }
 
 
-def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None):
+def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None, arrow=None):
     """A way out: Move (and Hand) walks there; `when_blocked` = [(conditions, line)] said instead while they hold;
     `first` = (flag, effects): the first time through, the flag is set and the effects (lines) follow the room change,
-    a first line said on the way that the soft-lock search folds."""
+    a first line said on the way that the soft-lock search folds. `arrow` = the exit pill's `exit_arrow` where the box's
+    own place would point it wrong (exitHint.ts: the ridge's path drops off the cliff to the left)."""
     acts = ([I('look', SAY(EXIT_LOOKS_MET[id]), [F('met_tito')])] if id in EXIT_LOOKS_MET else []) + \
         [I('look', SAY(EXIT_LOOKS[id]))]
     for cond, line in (when_blocked or []):
@@ -381,10 +383,10 @@ def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None):
         flag, effects = first
         then = [*then, IF([NF(flag)], [SF(flag), *effects])]
     acts += [I('move', then), I('hand', then)]
-    return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR)
+    return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR, **({'exit_arrow': arrow} if arrow else {}))
 
 
-def top_lines(o):
+def top_lines(o, **extra):
     """Every line this thing says at the top of the picture (message.position): the fallen tops lie at the foot of the
     crash room, where a bottom subtitle box would cover the thing being talked about (round 10, Polish Lead)."""
     def walk(n):
@@ -397,6 +399,7 @@ def top_lines(o):
             for v in n:
                 walk(v)
     walk(o.get('interactions'))
+    o.update(extra)
     return o
 
 
@@ -575,6 +578,8 @@ assert (round(MACHETE_AT[0] / 2 - _mt['frame_width'] / 2),
 # walks down it to its foot, so the player sees her come in on it (a reviewer, Dec 22 2026: she stood beside it)
 FIG_IN = [VIEW('fig', at=(70, 490), walk_in=False),
           TRAVERSE([(70, 490), (74, 520), (84, 548), (98, 566)], 2.2, 'walk', facing='right')]
+ITEM_TIP = "Whatever I carry goes in my pockets: click an item, then the thing to use it on. Click it on me to eat or drink."
+RING_BARE_HAND = "Cold stones, and nothing in them yet. It wants tinder before it'll take a spark."
 crash_objs = [
     obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
         I('look', SAY("N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's "
@@ -585,9 +590,12 @@ crash_objs = [
           [F('machete_taken')]),
         I('hand', SAY("Nothing more in her I can use. My machete's over on the tin.")),
         I('talk', SAY("Thanks, old girl.")),
+        # first-room panel round 2 (the machete's one catch-all said on four of eight tries here): her own answer
+        U('machete', SAY("She's taken enough cuts for one day.")),
         U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
     ], walk_to=(340, 530, 'left')),
-    obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 605, 440, 85, 55, [
+    # the box fitted to the painted stones (first-room panel, Dec 27 2026: it sat 20 units left of the ring)
+    obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 615, 435, 95, 57, [
         I('look', SAY("A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It "
                       "burns now. Nothing in the jungle smells as good."), [pit_lit]),
         I('look', SAY("Termite crumbs in the ring with splinters off the broken wing spar on top. All it needs now is a spark."),
@@ -595,7 +603,10 @@ crash_objs = [
         I('look', SAY("A ring of stones on dry ground, sheltered by the roots. Everything else in this forest is wet "
                       "through. What I need is tinder dry enough to take a spark.")),
         I('hand', SAY("Warm. I keep it fed with splinters off the spar."), [pit_lit]),
-        I('hand', SAY("It's laid. Now a spark.")),
+        I('hand', SAY("It's laid. Now a spark."), [pit_laid]),
+        # first-room panel (Dec 27 2026): the line above was the ring's only other Hand, unconditioned, so the bare
+        # ring said "It's laid" with nothing in it; the bare ring has its own line now
+        I('hand', SAY(RING_BARE_HAND)),
         U('tinder', [REM('tinder'), SS('fire_pit', 'laid'),
                      SAY("I heap the termite crumbs in the ring and lay splinters from the broken wing spar over them. "
                          "Spruce, dry inside.")], [pit_bare]),
@@ -649,6 +660,9 @@ crash_objs = [
                       "Small muddy hand prints on the lid. Not a thief who wears shoes."), [NF('mirror_taken')]),
         I('look', SAY("Empty. I have the mirror back, and the monkey has my chocolate for good.")),
         I('hand', SAY("Nothing left in it but the smell of chocolate.")),
+        # first-room panel round 2: Talk and the machete fell through to the catch-alls here, the things tried first
+        I('talk', SAY("You had one job: hold the chocolate.")),
+        U('machete', SAY("It's open already, and empty. Chopping won't fill it.")),
     ], walk_to=(450, 600, 'left')),
     # the machete, lying across the open tin where she dropped it (owner, Dec 19 2026: the first thing a player needs,
     # in plain sight and drawn to be picked up; it used to be strapped out of sight behind the Cub's seat). Listed after
@@ -665,6 +679,7 @@ crash_objs = [
         I('look', SAY("A giant with buttress roots taller than I am. The ground under them is the only dry ground "
                       "in this clearing.")),
         I('hand', SAY("Smooth, hard bark. Nothing to climb on.")),
+        I('talk', SAY("Four hundred years standing here, and now a plane on your toes. Sorry.")),
         U('machete', SAY("Ironwood, or near enough. The machete would bounce.")),
     ], look_range=False),
     obj('canopy_hole', 'Hole in the canopy', 'The hole my wing tore in the canopy.', 320, 0, 230, 190, [
@@ -672,25 +687,34 @@ crash_objs = [
                       "the air unless they fly right over.")),
         I('hand', SAY("Out of reach, and staying that way.")),
     ], look_range=False),
-    exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
+    exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 340, 100, 380),
              (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
-    exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
+    exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (830, 330, 130, 350),
              (674, 548, 'right'), FIG_IN),
-    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
+    exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (425, 180, 115, 220),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
-    top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
-             (520, 688, 160, 32), LANE_HEAD, LANE_WALK,
+    # while the tops lie across it the way is only the strip at the frame's foot under them (the tops take the
+    # clicks); once cut, the way out is the whole cleared lane, from where its painted daylight starts to the foot
+    # (first-room panel, Dec 27 2026: a 36-unit strip after the cut). The open lane's box takes the floor's lane
+    # tongue too: a click down the lane leads out, which is what the lane is for.
+    top_lines(exit_obj('crash_lane_tops', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
+             (510, 684, 180, 36), LANE_HEAD, LANE_WALK,
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
-                                              "cut my way through.")])),
+                                              "cut my way through.")]), visible_when=[NF('lane_cut')],
+             # first-room panel round 2: daylight at its end says where it goes, so its pill names the Swath before the
+             # chop (a shut way otherwise names only a room already visited: exitHint)
+             exit_known=True),
+    top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
+             (530, 628, 170, 92), LANE_HEAD, LANE_WALK), visible_when=[F('lane_cut')]),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
     prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
     # round 22 (the panel: no payoff once the lane was cut): daylight from the open swath on the lane's foot
-    prop('crash_path_open', 'Lane', 600, 720, S('crash_path_open', pass_through=True, filter='none'), layer='floor',
+    prop('crash_path_open', 'Lane', 600, 720, S('crash_path_open', pass_through=True, filter='none', fade_in=0.3), layer='floor',
          visible_when=[F('lane_cut')]),
     # round 19: once cut, the tops leave chips, cut lengths and torn leaves either side of the lane (build_sprites.py)
     # (a step down, brightness 0.88, so its fresh chips stay the one light note on the lane, not a lit patch)
     # round 20: two cut lengths of the trunks pushed to the lane's sides, set a little up the lane where the tops lay
-    prop('lane_debris', 'Cut tops', 616, 676, S('lane_debris', pass_through=True, filter='brightness(0.88)'), layer='floor',
+    prop('lane_debris', 'Cut tops', 616, 676, S('lane_debris', pass_through=True, filter='brightness(0.88)', fade_in=0.3), layer='floor',
          visible_when=[F('lane_cut')]),
     # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
     # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
@@ -710,7 +734,10 @@ crash_objs = [
     # round 18: she stands in the lane's head, the tangle round her boots, so the low stroke lands in the tops
     # round 20: at the pile's back-left edge on the clearing's floor, its leaves in front of her shins, the low
     # strokes struck down into it from the waist
-    ], walk_to=LANE_SPOT, sprite=S('lane_brush', pass_through=False, fade_out=0.35), look_range=False,
+    # first-room panel (Dec 27 2026: the open lane popped in under the tops a frame before they went): the second
+    # strike's flag (POSED) hides the tops and shows the lane on the same step, so they cross-fade there, the tops
+    # going over 0.3 s as the lane and its cut lengths come up over 0.3 s, under the scraps' burst
+    ], walk_to=LANE_SPOT, sprite=S('lane_brush', pass_through=False, fade_out=0.3), look_range=False,
         visible_when=[NF('lane_cut')])),
     # Dec 27 2026 (the owner: the lane's chop looked weird): the leaf scraps each stroke throws up off the tops
     # (build_sprites.py leaf_scraps; LANE_HIT runs them up off the blade and fades them; presentation only)
@@ -720,6 +747,8 @@ crash_objs = [
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
 # round 19: under the bunch, facing it, so the upward stroke (CHOP_HIT) lands in it
 BANANA_SPOT = (764, 586, 'right')
+def BANANA_CUT():   # fresh effects for each interaction that cuts the bunch (the machete's, and a Hand with it on her)
+    return [ADD('bananas'), SHOW('bananas_cut'), *SFX('chop'), SAY("One swipe and a hand of bananas drops into my arm.")]
 creek_objs = [
     obj('creek_water', 'The creek', 'Clear water over stones, running left.', 250, 400, 520, 120, [
         I('look', LESSON("Clear and cold, and full of things I can't see. And leeches in the still water by the "
@@ -750,16 +779,19 @@ creek_objs = [
     obj('bananas_plant', 'Wild bananas', 'Wild banana plants with a bunch of small fruit.', 735, 250, 95, 130, [
         I('look', SAY("Wild bananas, small and freckled. Food I can name. The bunch is barely touched.")),
         I('hand', SAY("The stalk's as tough as rope. I'd need the machete."), [NHAS('machete')]),
-        I('hand', SAY("I have some already. They'll keep on the plant.")),
+        # a playtester, Dec 27 2026 (a Hand with none held got "I have some already"): that line only while she
+        # holds some; with the machete on her and none held, a Hand cuts them as the machete does (pose_props stages
+        # it the same way: a chop thing's Hand that needs the machete is its machete use)
+        I('hand', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
+        I('hand', BANANA_CUT(), [HAS('machete')]),
         U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
-        U('machete', [ADD('bananas'), SHOW('bananas_cut'), *SFX('chop'),
-                      SAY("One swipe and a hand of bananas drops into my arm.")]),
+        U('machete', BANANA_CUT()),
     ], walk_to=BANANA_SPOT),   # round 19: under the bunch, on the bank's mud (round 18's gravel spot was 250 px short)
     # round 19: the bunch with its lowest hand gone (build_sprites.py `bunch_cut`), shown from the first cut on
     prop('bananas_cut', 'Wild bananas', 782, 368, S('banana_bunch_cut', pass_through=True), visible=False),
-    exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
+    exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 350, 120, 330),
              (318, 578, 'left'), [VIEW('falls', at=(735, 525))]),
-    exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
+    exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (850, 420, 110, 280),
              (658, 576, 'right'), [VIEW('crash', at=(268, 554))]),
     exit_obj('creek_to_pool', 'Side stream', 'A side stream coming down behind the bamboo.', (590, 290, 110, 100),
              (620, 535, 'up'), [VIEW('pool', at=(380, 640))]),
@@ -819,7 +851,7 @@ falls_objs = [
         I('hand', SAY("Miles off, and a cliff between us.")),
     ], walk_to=(560, 500, 'left'), look_range=False),
     # Dec 22 2026 redraw: the way upstream is the wet stone path low on the right, past the black rock wall
-    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (870, 450, 90, 250),
+    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (790, 450, 170, 270),
              (732, 520, 'right'), [VIEW('creek', at=(322, 576))]),
 ]
 
@@ -951,9 +983,9 @@ fig_objs = [
         # polish round 1 (a grey speck in the leaves): it flashes as it lands (the loop starts on the glint) and every
         # two seconds after, so it reads as a pickup
         sprite=S('mirror_ground', sequence=[1, 2, 2, 1] + [0] * 8)),
-    exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
+    exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 300, 95, 420),
              (80, 520, 'left'), [VIEW('crash', at=(672, 564))]),   # she walks out on the trodden path
-    exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
+    exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (870, 360, 90, 320),
              (684, 540, 'right'), [VIEW('ruin', at=(300, 600))]),
 ]
 # the capuchin's sprite object stands on the branch (bottom-centre at the branch's top)
@@ -1210,7 +1242,7 @@ trail_objs = [
         I('look', SAY("My hand line, tied round the ceiba and down across the gully.")),
         I('move', CROSS), I('hand', CROSS),
         U('machete', SAY("Cut my own line? Not while I need it.")),
-    ], walk_to=(420, 472, 'right'), visible=False, look_range=False,
+    ], walk_to=(420, 472, 'right'), visible=False, look_range=False, exit_arrow='right',   # across the gully
     ),
     prop('liana_coil', 'Liana', *COIL_THROW[0], S('liana_coil', pass_through=True), visible=False),
     # the turns and the knot, there as she ties them (line_tied, set on that beat); the rest of the line with the coil
@@ -1225,10 +1257,10 @@ trail_objs = [
         I('hand', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
     ], walk_to=(420, 472, 'right'), look_range=False, color=NAV_COLOR),
-    exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
+    exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (140, 600, 320, 120),
              (420, 530, 'down'), [VIEW('crash', at=(485, 494))]),
     exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
-             (0, 420, 100, 230), (362, 466, 'left'), [VIEW('chicle', at=(470, 598))]),
+             (0, 360, 110, 320), (362, 466, 'left'), [VIEW('chicle', at=(470, 598))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
@@ -1282,14 +1314,14 @@ ridge_objs = [
         I('look', SAY("Blue hills, one behind the other. Somewhere at their feet is the river.")),
     ], look_range=False),
     exit_obj('ridge_to_cave', 'Path down', 'A path down the far side of the ridge, toward a cliff.',
-             (80, 380, 170, 90), (180, 475, 'left'), [VIEW('cave', at=(290, 570))]),
+             (70, 350, 190, 115), (180, 475, 'left'), [VIEW('cave', at=(290, 570))], arrow='left'),
     exit_obj('ridge_to_trail', 'Back to the gully', 'The path back to the hand line.', (840, 610, 120, 110),
              (860, 650, 'down'),
              # the way back is played on screen like the way over (Dec 18 2026): she comes in on the far bank and
              # goes down her line, across the stream and up to the ceiba, the crossing's path in reverse
              [ENERGY(-1), VIEW('trail', at=(436, 474), walk_in=False), *CROSS_BACK,
               IF([F('met_tito')], [SAY("Back down my line, across the stream, and up to Tito's side.")],
-                 [SAY("Back down my line, across the stream, and up to the old man's side.")])]),
+                 [SAY("Back down my line, across the stream, and up to the old man's side.")])], arrow='down'),
 ]
 
 # ── the cave: light, water, and the draft ────────────────────────────────────────────────────────────────────────
@@ -1352,7 +1384,7 @@ cave_objs = [
         I('look', SAY("Limestone teeth over the mouth, dripping. This whole hill is limestone, hollow as a "
                       "sponge.")),
     ], look_range=False),
-    exit_obj('cave_to_ridge', 'Back up to the ridge', 'The path back up to the ridge.', (0, 520, 120, 180),
+    exit_obj('cave_to_ridge', 'Back up to the ridge', 'The path back up to the ridge.', (0, 400, 195, 300),
              (285, 570, 'left'), [VIEW('ridge', at=(200, 480))]),
 ]
 
@@ -1527,12 +1559,16 @@ _SN = NELL['poses']['bitten']['snake']
 # left of its right-hand tips (the floor comes up to the logs' painted foot there, build_floors.py), so her hand ends
 # under the tips; at the warning the coil pours down off its spot to REAR_AT, just past the tips, and rears at her
 # hand, then slides back home once she is clear (snake_rear, snake_slide). The bite comes the same way.
-SNAKE_KNEEL = (600, 598)
+# Dec 27 2026 (the owner: "shouldnt be able to walk so close to the snake"): while the snake lies there the floor ends
+# at the heap's middle (build_floors.py river_snake), so the warning's kneel is in front of the heap's middle, her hand
+# under its logs' foot (620), and the coil comes out past the right-hand tips to rear at her hand (REAR_AT, the same
+# offset from the kneel as before); she backs down-left from it (RECOIL_AT), where the cane's Hand stands her too
+SNAKE_KNEEL = (540, 636)
 # polish round 1 (the blade's rap stopped short of the heap's near logs, 30 units in the air): her spot at the heap's
 # near end is a step closer, so the chop_down's blade tip comes down on the nearest log
 DRIFT_SPOT = (382, 594, 'right')
-REAR_AT = (680, 554)
-RECOIL_AT = (604, 613)   # round 28: where she stands after the warning, a step below the right front logs' foot
+REAR_AT = (620, 592)
+RECOIL_AT = (522, 650)   # round 28: where she stands after the warning, a step down from the kneel (Dec 27 2026: left)
 # the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
 # first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
 # side, which she reached by crossing in front of it)
@@ -1631,7 +1667,9 @@ river_objs = [
     ], walk_to=DRIFT_SPOT, look_range=False, sprite=S('snake', pass_through=False, sequence=list(range(11))),
         fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
     prop('snake_slide', 'Snake', 684, 486, S('snake_slide', pass_through=True), visible=False),
-    prop('torch_planted', 'Torch', *TORCH_PLANTED_AT, S('torch_planted', pass_through=True), visible=False),
+    # walk_to False: never clicked (pass-through), so no stand spot to reach on either river floor
+    prop('torch_planted', 'Torch', *TORCH_PLANTED_AT, S('torch_planted', pass_through=True), visible=False,
+         walk_to=False),
     prop('snake_rear', 'Snake', *REAR_AT, S('snake', pass_through=True, frame_rate=5, sequence=[11, 12, 13, 14]),
          visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
@@ -1818,7 +1856,7 @@ swath_objs = [
     ], look_range=False),
     # the way back is the opening at the top of the lane (owner, Dec 19 2026: she came down into the swath from the
     # top of its path, so the crash is back up it); the floor stops short of the far lane, so she walks to its top edge
-    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (420, 385, 140, 75),
+    exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (410, 375, 160, 165),
              (490, 548, 'up'), [VIEW('crash', at=(600, 676))]),
     # the swath's find (owner, Dec 19 2026: "give the swath something meaningful"): a mail sack thrown out of the Cub
     # at the first trees, lying at the lane's near edge (build_sprites.py). Picked up, the win
@@ -1882,7 +1920,7 @@ chicle_objs = [
         I('hand', [*EAT_ZAPOTE, SAY("Another one, brown-sugar sweet. My legs come back to me.")]),
         U('machete', SAY("They open fine with thumbs.")),
     ], walk_to=(492, 592, 'left')),
-    exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (890, 420, 70, 200),
+    exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (860, 380, 100, 320),
              (552, 584, 'right'), [VIEW('trail', at=(364, 466), walk_in=False)]),
 ]
 
@@ -1998,9 +2036,9 @@ ruin_objs = [
         prop(f'{b}_rest', 'Stone block', *path[-1], {**S('stone_block', pass_through=True), 'sequence': [BLOCK_REST[b]]},
              visible=False))],
     prop('stair_dust', 'Dust', *STAIR_DUST_AT, S('stair_dust', pass_through=True), visible=False),
-    exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
+    exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 380, 100, 300),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
-    exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
+    exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (880, 360, 80, 260),
              (840, 489, 'right'), [VIEW('aguada', at=(300, 598))],
              first=('aguada_seen', [SAY("That pond's too still, and one of the logs out in the lilies has eyes. "
                                         "I'll keep to the clay path, well back from the edge.")])),
@@ -2206,7 +2244,7 @@ aguada_objs = [
         I('move', [TRAVERSE([EDGE], from_here=True)]), I('hand', [TRAVERSE([EDGE], from_here=True)]),
     ], walk_to=(EDGE[0], 600, 'up'), look_range=False),
     prop('far_nell', 'Nell', *FAR_START, S('far_walk', pass_through=True, fade_in=0.3), visible=False),   # CROSS
-    exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
+    exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 400, 110, 300),
              (292, 600, 'left'), [VIEW('ruin', at=(840, 489))]),   # on the path, well off the bank's zone
 ]
 
@@ -2696,7 +2734,9 @@ objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs,
 # ── items ────────────────────────────────────────────────────────────────────────────────────────────────────────
 ITEM_FALLBACK = {
     'lighter': "Sparks won't do anything there.",
-    'machete': "Not everything needs chopping.",
+    # first-room panel round 2 (the one line on four of eight tries in the crash): a pool of three
+    'machete': ["Not everything needs chopping.", "Save the edge for something in my way.",
+                "Swinging at that would only dull the blade."],
     'tinder': "The crumbs are for a fire.",
     'bamboo_tube': "It's a pot, and it's empty. Creek water goes in it.",
     'tube_creek': "That water's for boiling, not pouring around.",
@@ -2754,7 +2794,8 @@ for it in items:
         it['wearable'] = MACHETE['wearable']
     it['icon_file'] = f'items/{it["id"]}.png'
     it.pop('icon', None)
-    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+    fb = ITEM_FALLBACK[it['id']]
+    it['fallback'] = list(fb) if isinstance(fb, list) else [fb]
 
 COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
     ('lighter', 'tinder', "Not in my pocket. Tinder goes in a fire ring, on dry ground."),
@@ -3309,7 +3350,11 @@ views = [
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12)]},
           'lighting_variants': [{'when': [drift_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.55, 0.35, 0.2, [255, 236, 170], 0.18, 0.12, 0.12),
-              light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}]}),
+              light(0.55, 0.7, 0.14, [255, 150, 60], 1.2, 0.25, 0.2)]}}],
+          # owner, Dec 27 2026 ("shouldnt be able to walk so close to the snake"): while the fer-de-lance lies by the
+          # heap the floor stops short of it (no gravel right of the heap's tips: build_floors.py river_snake), so a
+          # click by the coil walks her only to the edge; once it is rapped off the bar the whole floor comes back
+          'walk_area_variants': [{'when': [SNAKE_HERE], 'walk_area': area('river_snake')}]}),
     # the five side views (Dec 18 2026): sun on the water, motes in the shafts, the cauldron's steam, mist on the pond
     view('pool', 'The Spring Pool', pool_objs, (380, 640, 'up'),
          [motes([[380, 0], [560, 0], [560, 300], [400, 300]], 10, opacity=0.4),
@@ -3391,7 +3436,7 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'accept': {'unused-files': {'count': 7, 'why': (
+        'lint': {'hud_words': True, 'accept': {'unused-files': {'count': 7, 'why': (
                      "polish round 9: the plain kneel sheets (nell_kneel_r and the four built on it; since polish "
                      "round 10 also the two lighter kneels) are the sources build_reactions.py and build_machete.py "
                      "draw from; the game plays their _worn copies, the scabbard baked in, and the pack leaves the "
@@ -3477,7 +3522,8 @@ adventure = {
                  # whose face is hidden: the drink at the water vine (her mouth on it) and the haul up the gully's
                  # line (face down into the bank)
                  'pose_mouth': {'allow': ['water_vine_drink', 'haul']},
-                 'walk_through': {'accept': {'crash_to_swath': 'only once the tops are cut',
+                 'walk_through': {'accept': {'crash_to_swath': 'shown only once the tops are cut (visible_when lane_cut), when lane_brush is gone',
+                                             'crash_lane_tops': 'its walk runs only once the tops are cut, and by then it is hidden (crash_to_swath takes its place)',
                                              # round 26: the anona lies left of the river's way in now; the flash
                                              # hides it (FLASH) beats before she walks out to meet the launch
                                              'launch_look use_item': 'the anona is hidden by the flash first'}},
@@ -3486,7 +3532,6 @@ adventure = {
                  'voice_pending': {'narrator': "David reads the opening, every death card and the win card's close; nothing else is his"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
-        'made_by': 'an AI agent, plus some human love',
         'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
                       "picture (made through the Gemini API), and the sounds in code. Then a person played "
                       "it again and again and steered it: Nell waking under the wing of her plane, real danger for "
@@ -3496,17 +3541,17 @@ adventure = {
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
         'rooms': 15,
-        'credits': ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
-                    "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
-                    "what felt off (Nell waking under her plane's wing, her walk, real danger for grown-up players, five "
-                    "more places off the trail, an opening told like a film), and choosing the voices and the music. "
-                    "Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Jessica Anne "
-                    "Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area "
-                    "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
-                    "direction a person chose; every room bed, the opening's sounds, the chimes and the other effects "
-                    "made with ElevenLabs sound generation, the footsteps on leaf litter and stone cut from its takes; "
-                    "only the footsteps on gravel and sand made by code "
-                    "(tools/sfx.py); full list in audio/CREDITS.md."),
+        # first-room panel (Dec 27 2026: About opened on the maker line and closed on 150 words naming the AI tools
+        # five times): no made_by (the Build page carries the disclosure, CLAUDE.md User Preferences, Dec 20 2026),
+        # and short credits in the Marguerite's and Blackmarsh's shape: who did what, the agent's foundation once;
+        # the full list of recordings stays in audio/CREDITS.md
+        'credits': ("Voices cast by a person in ElevenLabs: Jessica Anne Bogart (Nell), Paul Urbina (Don Tito), Pedro "
+                    "(the boatman) and David (narrator). Music and sound made for this game with ElevenLabs, from "
+                    "directions a person chose; the footsteps on gravel and sand are made in code. Pictures drawn "
+                    "with Google Gemini. An AI agent laid the foundation: "
+                    "the story, the puzzles, the code and the picture prompts. People then spent many rounds playing "
+                    "it, judging the art and the staging, sending back what felt off, and choosing the voices and the "
+                    "music."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
@@ -3529,7 +3574,9 @@ adventure = {
             'look': ["Green, and more green, and something calling in it.", "Leaves. A whole world of leaves."],
             'hand': ["I'll leave that be. In the jungle, what you touch touches back.",
                      "Not that. I want my hands for the things that matter."],
-            'talk': ["The jungle doesn't answer. Something in it might."],
+            # first-room panel round 2 (one line said on five things in the first room): a pool of four
+            'talk': ["The jungle doesn't answer. Something in it might.", "I'm not that lost yet.",
+                     "Pruitt said talk to yourself out here. Not to the scenery.", "Hello? No. Nothing."],
             'move': ["That's not going anywhere, and neither am I that way."],
             'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
             'combine': ["Those two don't go together."],
@@ -3562,7 +3609,8 @@ adventure = {
         'passwords': [{'id': 'water', 'title': "Safe water, boiled in green bamboo", 'code': 'GREEN BAMBOO',
                        'from_dev_skip': 0, 'reveal_when': [F('water_solved')]}],
         'item_tip': (lambda t: {'text': t, 'voice': VOICES[t]} if t in VOICES else t)(
-            "My pockets are on the right: click an item, then the thing to use it on. Click it on me to eat or drink."),
+            # first-room panel (Dec 27 2026): no side named, since the tray sits right of the picture or under it
+            ITEM_TIP),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
         **({'music': 'audio/music/area_jungle.mp3', 'music_volume': 0.21} if RECORDED_MUSIC
@@ -3841,7 +3889,10 @@ def pose_props(adventure):
                     else:
                         it['then'] = [pose, *then]
                 continue
-            if it.get('verb') != 'use_item' or not any(e.get('type') in DEEDS for e in then):
+            # a Hand on a chop thing that needs the machete on her is its machete use, staged the same (the bananas)
+            hand_chop = (kind == 'chop' and it.get('verb') == 'hand'
+                         and {'type': 'has_item', 'item': 'machete'} in it.get('when', []))
+            if (it.get('verb') != 'use_item' and not hand_chop) or not any(e.get('type') in DEEDS for e in then):
                 continue
             if (oid, it.get('item')) in POSED_ON_HER:   # staged on her own sets instead (react_pass, NELL_DEEDS)
                 continue

@@ -170,11 +170,12 @@ add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 3
 add(obj("shower_drips", "Drips", "Water dripping.", 477, 570.7, 18, 437, [], color=PERSON,
         sprite=sp("shower_drip", 9, 164, 16, 8, pass_through=True)))
 # idle life for the still rooms (scripts/build_idle_life.py: drawn by code from the rooms' colours, one sprite pixel
-# per game pixel): dust in the window light, a moth at the bulb, boots passing the door gap at night, steam and a drip
+# per game pixel): dust in the window light, boots passing the door gap at night (the
+# cell's moth at the bulb is gone since Dec 27 2026: two pixels wide under the Caged Light's box, a named thing nothing
+# could reach), steam and a drip
 # in the tunnel, and the boiler's glow breathing in the dark
 for oid, name, sheet, x, y, w, h, cols, fps, extra in [
         ("cell_dust", "Dust", "cell_dust", 380, 410.7, 44, 60, 16, 3, {}),
-        ("cell_moth", "Moth", "cell_moth", 482, 96.0, 50, 34, 12, 6, {}),
         ("door_gap_light", "Light Under the Door", "door_gap", 830, 674.7, 46, 33, 24, 3, {}),
         ("chase_steam", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {}),
         ("chase_steam_dark", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {"filter": "brightness(0.35) saturate(0.7)"}),
@@ -193,7 +194,7 @@ add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False,
 o = add(obj("door_waiting", "Light Under the Door", "", 830, 674.7, 92, 88, [], color=PERSON,
             sprite=sp("door_waiting", 46, 33, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"
-add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON,
+add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON, walk_to=AT_SHOES,
         sprite=sp("chow_shoes", 56, 46, 13, 1.5, **mouth("chow_shoes", "Shoes"))))
 # The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
 # below row 134 he reads as standing behind the counter, not cut into it (owner, Dec 5 2026). The baseline keeps Gus,
@@ -204,8 +205,11 @@ _GENERAL_USE = ["That doesn't go with that. Twenty years a mechanic, and I know 
 ROOM_USE = {
     # (round 17: no {item} here, since the engine writes names in lower case and "the letter to danny" reads as a
     # template; every line true on any day, to what the room shows; ", Gus." in one room only)
-    "cell": ["I hold it up to the {object}. Nothing. Give it a month and I'll be showing the furniture my things anyway.",
-             "On the {object}? This cell has enough broken stuff in it."],
+    # (first-room panel, round 2: "On the cockroach? This cell has enough broken stuff in it." and "showing the
+    # furniture my things" at the food slot: two lines that fit anything in the cell, the roach and the mirror too,
+    # with no name in them, so they're said)
+    "cell": ["I try it there. Nothing. Give it sixty days and I'll have tried everything on everything.",
+             "No. Nothing in this cell needs that, and nothing in this cell gets it."],
     "cell_night": ["That and the {object}, in the dark, with Kroll walking? No.",
                    "I feel it against the {object}. Nothing catches. I put it away before the light comes round."],
     "yard": ["Waving that at the {object}, under a camera. Smart.",
@@ -231,7 +235,8 @@ ROOM_EMPTY = {
 for _v, _pools in ROOM_EMPTY.items():
     V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
-add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 152, 308, answers_as("metal_detector"), color=PERSON,
+# polish round 11: 20 units right, nearer the detector arch's middle, so his head is clear of Gus's at Ruiz's table
+add(obj("chow_guard", "Guard", "The CO at the detector.", 784, 512, 152, 308, answers_as("metal_detector"), color=PERSON,
         sprite=sp("chow_guard", 86, 116, 15, 1.5, **mouth("chow_guard", "CO"))))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
@@ -294,7 +299,12 @@ LIGHT = {
 for vid, lighting in LIGHT.items():
     V[vid]["ambient_lighting"] = lighting
 # evening in the cell: the slit glows orange and the low sun warms the bunk side (the stripe itself is the sunbar sprite)
-V["cell"]["lighting_variants"] = [{"when": [EVENING], "lighting": {"flicker": True, "lights": [
+# Lights Out (polish round 12): the tier goes dark as the spork goes in (tier_dark, set on the hit), the bulb's glow
+# gone and the room under a dark wash; first, so it holds in the evening too. Undo takes the flag back.
+TIER_DARK = {"when": [F("tier_dark")], "lighting": {"lights": [
+    L(0.5, 0.5, 1.0, (6, 8, 18), 0.66, 0.02, 0.02),
+    L(0.5, 0.08, 0.14, (4, 4, 10), 0.6, 0.02, 0.02, 0.5)]}}
+V["cell"]["lighting_variants"] = [TIER_DARK, {"when": [EVENING], "lighting": {"flicker": True, "lights": [
     # (round 17: evening read as morning) dusk washes the room cool and dim, deepest on the left wall where the painted
     # daylight shaft falls, the slit glows orange, and the low sun lays its stripe on the floor
     L(0.5, 0.55, 0.75, (34, 26, 70), 0.2, 0.04, 0.08),

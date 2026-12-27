@@ -3371,13 +3371,18 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 3000,
+  "wait": 9000,
   "expect": {
    "frames": {
     "chow_shoes": [
      4
     ]
-   }
+   },
+   "hero_near": [
+    490,
+    526,
+    24
+   ]
   },
   "clicks": true
  },
@@ -3408,7 +3413,7 @@
    }
   ],
   "capture": "on_expect",
-  "wait": 1200,
+  "wait": 9000,
   "expect": {
    "visible": [
     "preacher_palm"
@@ -3416,7 +3421,12 @@
    "hidden": [
     "preacher_yard"
    ],
-   "sprite_set": "palm"
+   "sprite_set": "palm",
+   "hero_near": [
+    736,
+    608,
+    24
+   ]
   },
   "clicks": true
  },
@@ -3454,6 +3464,385 @@
      1
     ]
    }
+  }
+ },
+ {
+  "name": "flush-shown",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "hand"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 8000,
+  "expect": {
+   "pose": "gus_kneel_reach",
+   "heroes": 1
+  },
+  "clicks": true
+ },
+ {
+  "name": "pipe-first-end",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_state",
+    "object": "toilet",
+    "state": "dry"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "toilet",
+    "verb": "talk"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 80000,
+  "expect": {
+   "hidden": [
+    "gus_kneel_talk"
+   ],
+   "hero_near": [
+    572,
+    664,
+    24
+   ],
+   "heroes": 1
+  },
+  "clicks": true
+ },
+ {
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "start_hiding",
+    "object": "gus_saw"
+   },
+   {
+    "type": "show_object",
+    "object": "gus_saw"
+   }
+  ],
+  "expect": {
+   "pose": "gus_saw",
+   "heroes": 1
+  },
+  "name": "r11-saw-stroke",
+  "film": {
+   "every": 0.25,
+   "max": 2
+  }
+ },
+ {
+  "name": "r11-tank-portrait",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "your cornbread"
+   }
+  ],
+  "clicks": true,
+  "wait": 11000,
+  "expect": {
+   "clear_of": {
+    "chow_guard": 0.1
+   }
+  }
+ },
+ {
+  "name": "r11-ruiz-answer",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ruiz",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "birds"
+   }
+  ],
+  "clicks": true,
+  "wait": 4500,
+  "expect": {
+   "clear_of": {
+    "hero": 0.1
+   }
+  }
+ },
+ {
+  "name": "fr2-wall-knock",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_wall",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "wait": 7000,
+  "expect": {
+   "visible": [
+    "gus_lie_back"
+   ]
+  }
+ },
+ {
+  "name": "pr12-shelf-pullup",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "wall_shelf",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "capture": "on_expect",
+  "wait": 6000,
+  "expect": {
+   "sprite_set": "take_up"
+  }
+ },
+ {
+  "name": "pr12-sink-splash",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "sink",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "capture": "on_expect",
+  "wait": 6000,
+  "expect": {
+   "sprite_set": "take_up"
+  }
+ },
+ {
+  "name": "pr12-mirror-held",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_flag",
+    "flag": "reply_read",
+    "value": "true"
+   },
+   {
+    "type": "add_item",
+    "item": "bent_spork"
+   },
+   {
+    "type": "set_view",
+    "view": "showers"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "shower_mirror",
+    "verb": "use_item",
+    "item": "bent_spork"
+   }
+  ],
+  "clicks": true,
+  "capture": "on_expect",
+  "wait": 14000,
+  "expect": {
+   "sprite_set": "work_mirror",
+   "line": "drops into my hand"
+  }
+ },
+ {
+  "name": "pr12-shoes-talk-returns",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "shoes_face",
+    "verb": "talk"
+   },
+   {
+    "do": "choose",
+    "label": "Who had this cell before me?"
+   }
+  ],
+  "clicks": true,
+  "wait_for": "dialogue",
+  "wait_for_ms": 20000,
+  "wait": 800,
+  "expect": {
+   "in_view": [
+    "[data-choice-leave]"
+   ]
+  }
+ },
+ {
+  "name": "pr12-wall-talk-after-preacher",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_preacher",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "left_wall",
+    "verb": "talk"
+   }
+  ],
+  "clicks": true,
+  "capture": "on_expect",
+  "wait": 12000,
+  "expect": {
+   "line": "Two knocks come back"
   }
  }
 ]

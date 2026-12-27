@@ -53,8 +53,9 @@ export function bandAvoids(
 /** Is a play_pose figure standing in the bottom-right corner, under the room's name beside the hint button? Points
  *  are feet in the 960x720 space; the name hides while one stands there (Tilly kneeling at Biscuit's pouf), so the
  *  HUD never sits over a pose. */
-export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85): boolean {
-  return points.some((p) => p.x / 960 >= xFrom && p.y / 720 >= yFrom);
+export function cornerCovers(points: { x: number; y: number }[], xFrom = 0.66, yFrom = 0.85, side: 'left' | 'right' = 'right'): boolean {
+  // side 'left': the name in the bottom-left corner instead (view.name_corner), the same corner mirrored
+  return points.some((p) => (side === 'left' ? p.x / 960 <= 1 - xFrom : p.x / 960 >= xFrom) && p.y / 720 >= yFrom);
 }
 
 /** A figure's box in fractions of the picture (0-1): x0..x1 across, y0 (head) .. y1 (feet) down. */
@@ -70,7 +71,9 @@ export interface PortraitPlace { side: 'left' | 'right'; top: boolean }
  * picture (about 0.19 wide, 0.36 tall with its name). It goes to the side away from the hero (the author's side when
  * he stands in the middle or isn't drawn); if it would still cover him there (he is low and wide of the middle), the
  * line goes up with its portrait, the side again chosen to miss him. `linesTop`: the line is up already (a pose under
- * the band, `message.position: "top"`).
+ * the band, `message.position: "top"`). `chosen`: the portrait names its own side (Portrait.side), tried first, the
+ * side away from him only when it would cover him (Blackmarsh's polish round 11: Tank's face, sent away from Gus,
+ * covered the CO standing at the detector).
  */
 export function portraitPlace(
   hero: FigureBox | null,
@@ -78,11 +81,14 @@ export function portraitPlace(
   linesTop = false,
   size = { w: 0.19, h: 0.36 },
   band = { from: 0.2, to: 0.8, bottom: 0.015, top: 0.09 },
+  chosen = false,
 ): PortraitPlace {
   if (!hero) return { side: preferred, top: linesTop };
   const mid = (hero.x0 + hero.x1) / 2;
   const away: 'left' | 'right' = mid < 0.42 ? 'right' : mid > 0.58 ? 'left' : preferred;
-  const order: ('left' | 'right')[] = [away, away === 'left' ? 'right' : 'left'];
+  // a side the portrait asks for itself (Portrait.side) is tried first: away from him only when it would cover him
+  const first = chosen ? preferred : away;
+  const order: ('left' | 'right')[] = [first, first === 'left' ? 'right' : 'left'];
   const rect = (side: 'left' | 'right', top: boolean): FigureBox => {
     const x0 = side === 'left' ? band.from : band.to - size.w;
     const y0 = top ? band.top : 1 - band.bottom - size.h;

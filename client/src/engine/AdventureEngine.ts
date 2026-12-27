@@ -70,6 +70,8 @@ export interface EngineSnapshot {
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
   hintsNudged?: string[];
+  /** The choices already picked in returning conversations (presentation: shown dimmed with a check). */
+  dialogueAsked?: string[];
   journal?: JournalEntry[]; journalPinned?: JournalEntry[]; journalSeq?: number;
 }
 
@@ -101,6 +103,21 @@ const MAX_VOICE_MS = 60000;
  *  for this long (or until its voice ends), and a timed line waits for it. */
 export function lineReadingSeconds(text: string): number {
   return Math.min(14, 1.2 + text.length * 0.07);
+}
+
+/** How many words a line has (for its reading floor). */
+export function wordCount(text: string): number {
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/**
+ * The least time a line stays up, voiced or not: about 2.8 words a second plus a beat to find it, 1.8 s at the least
+ * (a playtester, Dec 27 2026: some replies had gone within seconds, read only later in the journal). A quick voice
+ * holds its caption (captionTime.ts) and the next timed line or sequence beat (`after_voice`, the line queue) until
+ * then; a skip or a new action still cuts it.
+ */
+export function lineFloorSeconds(text: string): number {
+  return Math.max(1.8, wordCount(text) / 2.8 + 0.6);
 }
 
 /** traverse: a route shorter than this (960x720 units) is no walk: he stays put and turns (see the traverse case). */
@@ -194,6 +211,10 @@ export class AdventureEngine {
   /** show_dialogue.return: the conversation to bring back once the last choice's words are said (in the room it was
    *  asked in), or null. A new action drops it. */
   private _dialogueReturn: { spec: Effect; view: string } | null = null;
+  /** The choices already picked in returning conversations (show_dialogue.return), by dialogueAskedKey: shown dimmed
+   *  with a check (setting.dialogue_mark_asked). Presentation only: in snapshot() (saves, undo, checkpoints) but read
+   *  by no condition, left out of co-op's state check, and never part of the soft-lock search's state. */
+  private _dialogueAsked = new Set<string>();
   private _activeWidgetId: string | null;
   private widgetAttempts: Record<string, number>;
   private solvedWidgets: Record<string, boolean>;
@@ -260,6 +281,14 @@ export class AdventureEngine {
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
+  /** How long the lines on screen take to read at the least (lineFloorSeconds), counted from when their voice was
+   *  heard starting: a voiced line's turn doesn't end before then. */
+  private talkFloorMs = 0;
+  /** skipLine is running: the beats it lets go don't wait out a line's reading floor. */
+  private skipping = false;
+  /** When each voice clip was last heard starting (voiceStarted): a sequence beat after it waits out its line's
+   *  reading floor from then. */
+  private voiceHeardAt = new Map<string, number>();
   private talkVoice: string | null = null;
   /** The voice clip the UI says is playing now (voiceStarted / voiceEnded), and since when. */
   private voicePlaying: { file: string; at: number } | null = null;
@@ -827,8 +856,9 @@ export class AdventureEngine {
 
   /**
    * Is this object a way out (a door, a vent)? True if any of its Move interactions can change the
-   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction;
-   * Move on anything else just walks to the clicked spot.
+   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction; Move on anything
+   * else walks to its stand spot and runs its own Move if one holds now (`interactionNow`), or else just walks to the
+   * clicked spot (client/src/clickAction.ts `moveOnThing`).
    */
   isExit(objectId: string): boolean {
     const obj = this.adventure.objects.find((o) => o.id === objectId);
@@ -880,7 +910,8 @@ export class AdventureEngine {
    * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment. A way out that
    * is shut for now (boots on, a locked hour) names its room only if the player has been there (`viewHistory`): a
    * known door keeps its name, and a way out not yet open never names a room still to come (Blackmarsh's bolted grille
-   * said "→ The Pipe Chase" on day one: the independent panel's round 25).
+   * said "→ The Pipe Chase" on day one: the independent panel's round 25), unless the object says the player can see
+   * where it goes (`exit_known`: Follow the Water's lane, blocked by the Cub's fallen tops, daylight at its end).
    */
   exitHint(objectId: string): string | null {
     const obj = this.objectIndex.get(objectId);
@@ -911,7 +942,7 @@ export class AdventureEngine {
     // only when the player has already been there, so the hint never gives away a room the game hasn't opened yet.
     const now = moves.find((i) => this.evaluateConditions(i.when));
     let viewId = now ? dest(now.then) : null;
-    const seen = (id: string | null) => !!id && this.viewHistory.includes(id);
+    const seen = (id: string | null) => !!id && (obj.exit_known === true || this.viewHistory.includes(id));
     for (const m of moves) {
       if (viewId) break;
       const d = dest(m.then);
@@ -1226,7 +1257,9 @@ export class AdventureEngine {
   private noteNewLines(lines: string[], after: boolean): void {
     const now = Date.now();
     const read = lineReadingSeconds(lines.join(' ')) * 1000;
-    this.talkUntil = (after ? Math.max(this.talkUntil, now) : now) + read;
+    const start = after ? Math.max(this.talkUntil, now) : now;
+    this.talkUntil = start + read;
+    this.talkFloorMs = lineFloorSeconds(lines.join(' ')) * 1000;
     this.talkVoice = null;   // a message effect sets its voice right after
     this.lineChain = this.talkChain;
   }
@@ -1308,7 +1341,8 @@ export class AdventureEngine {
     // an unvoiced line on screen: a beat waiting out its reading time goes on, as a voiced one does when its clip ends
     const read = this.readingWaiters.filter((w) => w.lines.some((l) => shown.has(l)));
     this._messages = [];
-    for (const v of voices) this.voiceEnded(v);
+    this.skipping = true;
+    try { for (const v of voices) this.voiceEnded(v); } finally { this.skipping = false; }
     for (const w of read) w.run();
     for (const h of hurry) h.run();
   }
@@ -1654,12 +1688,19 @@ export class AdventureEngine {
     if (!matched) {
       if (verb === 'look') {
         this._messages = [obj.description];
+        this.turnToTalk({ type: 'message', text: obj.description } as Effect);   // his own words: said to us
         return { success: true, messages: [obj.description], noiseGenerated: 0 };
       }
       const item = itemId ? this.itemIndex.get(itemId) : undefined;
       const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, item?.name, obj.fallbacks,
         { objectInLine: obj.name_in_line, itemInLine: item?.name_in_line, itemFallback: item?.fallback });
       const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
+      // a catch-all is the hero's own line (setting, view and item fallbacks are written in his voice): he turns to
+      // say it as he turns for a message effect's (character.talk_facing). An object's own `fallbacks` may be that
+      // person answering in his own voice, so those leave him as he stands. Run by the click's command on every
+      // screen, so co-op games turn him alike. (The Marguerite's first room: a knife on Odile was said side-on, a
+      // Hand on the island with her back to us.)
+      if (own?.from !== 'object') this.turnToTalk({ type: 'message', text: msg } as Effect);
       // the line's own reaction (presentation only): the person who answers plays those frames of his sheet once
       if (own?.react?.frames?.length) {
         this.applyEffects([{ type: 'play_animation', object: own.react.object ?? obj.id, frames: own.react.frames,
@@ -2283,6 +2324,8 @@ export class AdventureEngine {
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
   voiceStarted(voice: string): void {
     this.voicePlaying = { file: voice, at: Date.now() };
+    this.voiceHeardAt.set(voice, Date.now());
+    if (this.voiceHeardAt.size > 32) this.voiceHeardAt.delete(this.voiceHeardAt.keys().next().value!);
     const due = this.voiceStarters.filter((w) => w.voice === voice);
     if (!due.length) return;
     this.voiceStarters = this.voiceStarters.filter((w) => !due.includes(w));
@@ -2293,7 +2336,13 @@ export class AdventureEngine {
    *  sequence beat waiting for it (`after_voice`) still waits (for its reading time). The line it belongs to is done. */
   voiceStopped(voice?: string): void {
     if (this.voicePlaying && (!voice || voice === this.voicePlaying.file)) this.voicePlaying = null;
-    if (this.talkVoice && (!voice || voice === this.talkVoice)) { this.talkUntil = Math.min(this.talkUntil, Date.now()); this.talkVoice = null; }
+    // the line's turn ends with its voice, but not before its words could be read (lineFloorSeconds); lines put away
+    // (a skip, a new action) have no turn left (talkUntil is 0)
+    if (this.talkVoice && (!voice || voice === this.talkVoice)) {
+      const heard = this.voiceHeardAt.get(this.talkVoice);
+      this.talkUntil = Math.min(this.talkUntil, Math.max(Date.now(), heard === undefined ? 0 : heard + this.talkFloorMs));
+      this.talkVoice = null;
+    }
     this.scheduleLineFlush();
   }
 
@@ -2410,11 +2459,21 @@ export class AdventureEngine {
             // following: the host's voice has ended, so the line has here too, whatever this screen's clip is doing
             // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
             if (this.timing === 'follow') this.voiceStopped(voice!);
-            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
+            this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== ended);
             this.pendingWork--; work(-1); afterWait();
           });
           const once = () => g.trigger();
-          this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
+          // the clip ended: the next beat still waits until the words could be read (lineFloorSeconds: a quick voice
+          // never takes its caption away before then; a playtester, Dec 27 2026, found replies gone too soon). A skip,
+          // a new action (cutTalk's `now`) and a game following the host's word don't wait.
+          // from when its clip was heard starting (voiceStarted); a clip never heard to start doesn't hold anything
+          const ended = () => {
+            const heard = this.voiceHeardAt.get(voice!);
+            const left = heard === undefined ? 0 : heard + lineFloorSeconds(said) * 1000 - Date.now();
+            if (left > 20 && !this.skipping && this.timing !== 'follow' && !hushed() && !this.immediateDelays) setTimeout(once, left);
+            else once();
+          };
+          this.voiceWaiters.push({ voice: voice!, run: ended, chain, now: () => g.now() });
           const readSeconds = lineReadingSeconds(said);
           setTimeout(once, readSeconds * 1000);
         } else if (forReading) {
@@ -3060,20 +3119,32 @@ export class AdventureEngine {
     this._closeupImage = null;
   }
 
-  /** The open dialogue: its prompt, the choices that show, and for a returning conversation (show_dialogue.return) its
-   *  way out: `escape`, the index Esc picks (an author's own `leave` choice, else one past the last choice), and `leave`,
-   *  the generic way out's label when the author gave none. */
-  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number } | null {
+  /** The open dialogue: its prompt, the choices that show, and its way out: `escape`, the index Esc picks (an author's
+   *  own `leave` choice in any dialogue; in a returning conversation (show_dialogue.return) with none, one past the last
+   *  choice), and `leave`, a returning conversation's generic way out's label when the author gave none. */
+  getDialogue(): { prompt: string; choices: DialogueChoice[]; portrait?: Portrait; voice?: string; leave?: string; escape?: number; asked?: boolean[] } | null {
     if (!this._dialoguePrompt) return null;
     const available = this._dialogueChoices.filter(
       c => !c.when || this.evaluateConditions(c.when)
     );
     const ret = !!this._dialogueSpec?.return;
-    const own = ret ? available.findIndex((c) => c.leave) : -1;
+    // an author's own way out (`leave`) is what Esc picks in any dialogue, a one-time menu too (Blackmarsh's first-room
+    // panel, round 2: Esc did nothing in Shoes's menu, whose only way out was "See you, Shoes.")
+    const own = available.findIndex((c) => c.leave);
     const leave = ret && own < 0 ? this.leaveLabel(this._dialogueSpec!) : null;
-    const escape = !ret ? undefined : own >= 0 ? own : available.length;
+    const escape = own >= 0 ? own : ret ? available.length : undefined;
+    // a returning conversation marks the choices already picked (a playtester, Dec 27 2026: Don Tito's nine questions
+    // looked the same after they were asked), unless setting.dialogue_mark_asked is false; never its way out
+    const marks = ret && this.adventure.setting.dialogue_mark_asked !== false
+      ? available.map((c) => !c.leave && this._dialogueAsked.has(AdventureEngine.dialogueAskedKey(this._dialogueSpec!, c))) : null;
     return { prompt: this._dialoguePrompt, choices: available, ...(this._dialoguePortrait ? { portrait: this._dialoguePortrait } : {}),
-      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}), ...(escape !== undefined ? { escape } : {}) };
+      ...(this._dialogueVoice ? { voice: this._dialogueVoice } : {}), ...(leave ? { leave } : {}), ...(escape !== undefined ? { escape } : {}),
+      ...(marks?.some(Boolean) ? { asked: marks } : {}) };
+  }
+
+  /** A returning conversation's choice, as remembered once picked: who asks (the speaker, else the prompt) and its label. */
+  private static dialogueAskedKey(spec: Effect, choice: DialogueChoice): string {
+    return `${spec.speaker ?? spec.prompt ?? ''}\u0001${choice.label}`;
   }
 
   /** A returning conversation's way out (show_dialogue.leave_label, else setting.dialogue_leave_label, else "Goodbye."). */
@@ -3114,6 +3185,7 @@ export class AdventureEngine {
     if (index >= dialogue.choices.length) return [];
     const choice = dialogue.choices[index];
     const spec = this._dialogueSpec;
+    if (spec?.return && !choice.leave) this._dialogueAsked.add(AdventureEngine.dialogueAskedKey(spec, choice));
     const view = this._currentViewId;
     this._dialoguePrompt = null;
     this._dialogueChoices = [];
@@ -4056,7 +4128,7 @@ export class AdventureEngine {
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
       score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], secrets: [...this._secrets], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
-      hintsNudged: [...this.hintsNudged],
+      hintsNudged: [...this.hintsNudged], dialogueAsked: [...this._dialogueAsked],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
     });
   }
@@ -4141,6 +4213,7 @@ export class AdventureEngine {
     if (s.pursuers) this.pursuerState = s.pursuers;
     this._checkpoint = s.checkpoint ?? null;
     this.hintsNudged = new Set(s.hintsNudged ?? []);
+    this._dialogueAsked = new Set(Array.isArray(s.dialogueAsked) ? s.dialogueAsked.filter((x: unknown) => typeof x === 'string') : []);
     if (s.journal) { this.journalLog = s.journal; this.journalPinned = s.journalPinned ?? []; this.journalSeq = s.journalSeq ?? this.journalSeq; }
     this.cyclePhaseSeen = {};
     this._messages = []; this._pendingSounds = []; this._dialoguePrompt = null; this._dialogueChoices = []; this._dialogueVoice = null; this._dialogueSpec = null; this._dialogueReturn = null;
@@ -4257,7 +4330,7 @@ export class AdventureEngine {
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
@@ -4267,18 +4340,20 @@ export class AdventureEngine {
       this.adventure.setting.fallbacks,
     ];
     let pool: { text: string; voice?: string; react?: FallbackReact }[] | undefined;
-    for (const fb of fbs) {
+    let from: 'object' | 'item' | 'view' | 'setting' = 'setting';
+    const levels = ['object', 'item', 'view', 'setting'] as const;
+    for (const [i, fb] of fbs.entries()) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
-      if (usable?.length) { pool = usable; break; }
+      if (usable?.length) { pool = usable; from = levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     const got = this.pick(pool);
     const text = got.text
       .replace(/\{object\}/g, AdventureEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, AdventureEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
-    return { text, ...(got.voice ? { voice: got.voice } : {}), ...(got.react ? { react: got.react } : {}) };
+    return { text, from, ...(got.voice ? { voice: got.voice } : {}), ...(got.react ? { react: got.react } : {}) };
   }
 
   private defaultFailLine(verb: string, name: string): string {

@@ -61,6 +61,7 @@
     "made_prompt": "A gentle one-room escape room. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_adventure.py",
     "lint": {
+      "hud_words": true,
       "locale": "en-US",
       "pickups": true,
       "clues": {
@@ -2400,7 +2401,7 @@
     ],
     "bonus_none": "Secret giggles: none found. Six are still hiding in the attic.",
     "item_tab_pulse": "every",
-    "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room to try it.",
+    "item_tip": "Ooh, that went in my Items! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,
     "sprite_grain": 0.3,
     "subtitle_style": "soft",

@@ -933,7 +933,7 @@ metadata = {
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
-    "lint": {"locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
+    "lint": {"hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
@@ -1009,10 +1009,9 @@ setting = {
     # round 18 (the skeptic): the card shows once she is downstairs, so no "yet" and no "up here"
     "bonus_none": f"Secret giggles: none found. {['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][len(GIGGLES)]} are still hiding in the attic.",
     # round 13: a child didn't find the Items tab; it pulses (with the new thing's picture) every time she gets one,
-    # and the first tip says where it is
+    # and the first tip says what to do with it (never which side: the tray moves, into the letterbox or to either edge)
     "item_tab_pulse": "every",
-    "item_tip": "Ooh, that went in my Items, up in the corner on the right! I click one, then click something in the room "
-                "to try it.",
+    "item_tip": "Ooh, that went in my Items! I click one, then click something in the room to try it.",
     "subtitle_scale": 1.2,   # a little bigger for beginner readers (round 6)
     # round 16 (Art and Sound, the skeptic: "a clean cartoon sticker on a gouache room"): paper grain on her and every
     # sprite, inside the outlines and lit like the room (0.35 already reads dirty on her face at 1920)

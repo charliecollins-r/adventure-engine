@@ -60,7 +60,7 @@ const active = (page) => page.evaluate(() => {
     inDoors: !!a.closest('[data-doors], [data-menu-foot]'),
   };
 });
-// the splash's title, its ornaments and the typed line sit on the title box's centre (2 px), and the title is never
+// the splash's title, its ornaments and the prompt sit on the title box's centre (2 px), and the title is never
 // wider than the box's inner width (it once ran past it at 1920, off to the right only, ornaments and all)
 async function splashCentred(page, label) {
   const m = await page.evaluate(() => {
@@ -70,10 +70,10 @@ async function splashCentred(page, label) {
     const h1 = document.querySelector('[data-title-name]');
     return { mid: (b.left + b.right) / 2, inner: x1 - x0, h1w: Math.max(h1.getBoundingClientRect().width, h1.scrollWidth),
       parts: [['title', h1], ...[...document.querySelectorAll('[data-splash-hair]')].map((e, i) => [`ornament ${i + 1}`, e]),
-        ['typed line', document.querySelector('[data-menu-question]')]].map(([n, e]) => [n, cx(e)]) };
+        ['prompt', document.querySelector('[data-splash-go]')]].map(([n, e]) => [n, cx(e)]) };
   });
   const off = m.parts.filter(([, c]) => Math.abs(c - m.mid) > 2).map(([n, c]) => `${n} at ${c.toFixed(1)}`);
-  check(off.length === 0, `${label}: the splash title, ornaments and line are centred on their box (${m.mid.toFixed(1)})`, off.join(', '));
+  check(off.length === 0, `${label}: the splash title, ornaments and prompt are centred on their box (${m.mid.toFixed(1)})`, off.join(', '));
   check(m.h1w <= m.inner + 0.5, `${label}: the splash title fits its box (${m.h1w.toFixed(1)} of ${m.inner.toFixed(1)} px)`);
 }
 
@@ -205,31 +205,29 @@ async function desktop(browser) {
   const { ctx, page, errors } = await newPage(browser, 1920, 1080, { permissions: ['clipboard-read', 'clipboard-write'] });
   await page.goto(`${base}/?framed`);
   await page.waitForSelector('[data-splash]');
-  // strictly in order: the prompt stays fully transparent until the typed line has finished, then fades in
+  // strictly in order: no line under the title (owner, Dec 27 2026); the prompt stays fully transparent until the title
+  // box is up and the name's wipe has had its second, then fades in
   const seq = await page.evaluate(() => new Promise((resolve) => {
     // times run from the splash's first painted frame: on a loaded machine the first frame alone can come 0.3-0.9 s
     // late, which is the browser's wait, not the reveal's (Dec 17 2026)
     let t0 = null; const bad = [];
-    let typedAt = null, goAt = null, titleAt = null;
-    const full = document.querySelector('[data-menu-question]').getAttribute('aria-label');
+    let goAt = null, titleAt = null;
+    if (document.querySelector('[data-menu-question]')) bad.push('a line under the title is back');
     const tick = (now) => {
       if (t0 === null) t0 = now;
       const t = Math.round(now - t0);
-      const typed = document.querySelector('[data-menu-question] > span')?.textContent ?? '';
       const go = Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity);
       const box = Number(getComputedStyle(document.querySelector('[data-splash-box]')).opacity);
       if (titleAt === null && box > 0.9) titleAt = t;
-      if (typedAt === null && typed === full) typedAt = t;
       if (go > 0.01 && goAt === null) goAt = t;
-      if (go > 0.01 && typed !== full) bad.push(`${t} ms: prompt at ${go.toFixed(2)} with ${typed.length}/${full.length} typed`);
-      if (typed.length > 0 && titleAt === null) bad.push(`${t} ms: typing before the title box is up`);
+      if (go > 0.01 && (titleAt === null || t < titleAt + 600)) bad.push(`${t} ms: prompt at ${go.toFixed(2)} before the title has settled`);
       const done = document.querySelector('[data-splash]')?.getAttribute('data-reveal') === 'done';
-      if ((done && go > 0.99) || t > 8000) resolve({ bad, typedAt, goAt, titleAt, end: t }); else requestAnimationFrame(tick);
+      if ((done && go > 0.99) || t > 8000) resolve({ bad, goAt, titleAt, end: t }); else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }));
-  check(seq.typedAt !== null && seq.goAt !== null && seq.goAt >= seq.typedAt && !seq.bad.length,
-    `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
+  check(seq.goAt !== null && !seq.bad.length,
+    `the reveal is in order: title box (${seq.titleAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
   check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title is up within a second', `${seq.titleAt} ms`);
   await shot(page, '01_splash_done');
   await splashCentred(page, '1920');
@@ -272,9 +270,8 @@ async function desktop(browser) {
   // the prompt's quick fade is 0.3 s; a loaded headless browser can start it a few frames late, so wait for it (1.5 s cap)
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) > 0.95, null, { timeout: 1500 }).catch(() => {});
   const skip = await page.evaluate(() => ({ reveal: document.querySelector('[data-splash]').getAttribute('data-reveal'),
-    typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label'),
     go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) }));
-  check(skip.reveal === 'done' && skip.typed && skip.go > 0.95, 'a key during the reveal finishes it at once (line and prompt shown)', JSON.stringify(skip));
+  check(skip.reveal === 'done' && skip.go > 0.95, 'a key during the reveal finishes it at once (prompt shown)', JSON.stringify(skip));
   await shot(page, '02_splash_skipped');
   await page.keyboard.press('Space');            // begins
   // the splash leaves in 0.3 s; a loaded machine can take a second more to run the timer and paint (3 s cap)
@@ -317,6 +314,7 @@ async function desktop(browser) {
       .map((e) => e.querySelector('[data-adventure-card]')?.getAttribute('data-adventure-card')));
     const before = await inView();
     check(before.length === 3, `three adventures in view, the next one faded (${before.length})`);
+    check(!(await page.$('[data-carousel-prev]')), 'no ‹ arrow on the first page (first-room panel, Dec 27 2026)');
     await page.click('[data-carousel-next]');
     await page.waitForTimeout(1500);
     const after = await inView();
@@ -376,6 +374,9 @@ async function desktop(browser) {
   await page.waitForTimeout(400);
   const panelBg = await page.$eval('[data-made-panel]', (e) => getComputedStyle(e).backgroundColor);
   check(/rgb\(/.test(panelBg) && !/rgba/.test(panelBg), 'the About panel is opaque', panelBg);
+  // first-room panel (Dec 27 2026): at 1920 the carousel's ‹ sat over the open About's difficulty
+  const arrowsShown = await page.$$eval('.ae-carousel-arrow', (els) => els.filter((e) => getComputedStyle(e).visibility !== 'hidden').length);
+  check(arrowsShown === 0, "the carousel's arrows hide while a card's About is open", `${arrowsShown} shown`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await shot(page, '04_adventures');
@@ -671,9 +672,8 @@ async function reducedMotion(browser) {
   await page.waitForSelector('[data-splash]');
   await page.waitForTimeout(150);
   const st = await page.evaluate(() => ({ reveal: document.querySelector('[data-splash]').getAttribute('data-reveal'),
-    go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity),
-    typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label') }));
-  check(st.reveal === 'done' && st.typed && st.go > 0.99, 'with reduced motion, title, line and prompt show at once', JSON.stringify(st));
+    go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity) }));
+  check(st.reveal === 'done' && st.go > 0.99, 'with reduced motion, title and prompt show at once', JSON.stringify(st));
   await page.mouse.move(1200, 700); await page.waitForTimeout(600);
   const still = await page.evaluate(() => ({ px: getComputedStyle(document.querySelector('[data-splash]')).getPropertyValue('--px'),
     title: getComputedStyle(document.querySelector('[data-title-name]')).animationName }));

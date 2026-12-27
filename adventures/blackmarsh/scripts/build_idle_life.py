@@ -6,7 +6,6 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
 
   sprites/cell_dust.png    dust turning in the light under the slit window (cell and cell_night; the night filter
                            cools it): a few pale specks circling slowly, twinkling. 16 frames.
-  sprites/cell_moth.png    a moth circling the caged ceiling light (day only: at night the bulb is off). 12 frames.
   sprites/door_gap.png     the yellow line under the door at night, read from cell_night.webp: steady, then a pair
                            of boots walks past outside and darkens it from left to right (the count). 24 frames.
   sprites/door_waiting.png the same line lit by day with a guard's boots standing in it, shown only while a knock
@@ -74,12 +73,6 @@ def dust():
         (22, 6, 2, 1, 0.0, 0), (14, 15, 3, 2, 1.3, 5), (27, 22, 2, 2, 2.1, 9), (9, 30, 3, 1, 3.7, 2),
         (20, 38, 2, 3, 0.8, 12), (31, 45, 3, 2, 4.4, 7), (13, 52, 2, 2, 5.2, 14)]
     save(idle_loop('dust', (W, H), frames=16, specks=specks), 'cell_dust', X0, Y0)
-
-
-def moth():
-    # round the caged light (its cage spans about game x 224-258, y 4-30)
-    X0, Y0, W, H = 216, 2, 50, 34
-    save(idle_loop('moth', (W, H), centre=(25, 17), radius=(21, 13), frames=12), 'cell_moth', X0, Y0)
 
 
 def door_gap():
@@ -300,7 +293,6 @@ if __name__ == '__main__':
     chess_pawn()
     blanket_thread()
     dust()
-    moth()
     door_gap()
     door_waiting()
     shower_drip()

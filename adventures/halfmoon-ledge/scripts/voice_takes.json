@@ -1,5 +1,5 @@
 {
-  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 349 takes, 12541 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026; round 19's fixes: the opening's second line re-said so it no longer names what the lamp lacks (intro_2, a new take), the clockwork's and the emptied tube's own Hands and the three two-item answers, 6 takes, 210 credits) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add. Round 20 (Dec 22 2026): the weight tube's hint pointing up to the clockwork and its nudge, 2 takes, 80 credits.",
+  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 349 takes, 12541 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026; round 19's fixes: the opening's second line re-said so it no longer names what the lamp lacks (intro_2, a new take), the clockwork's and the emptied tube's own Hands and the three two-item answers, 6 takes, 210 credits) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add. Round 20 (Dec 22 2026): the weight tube's hint pointing up to the clockwork and its nudge, 2 takes, 80 credits. First-room panel (Dec 27 2026): three more name-free Talk catch-alls and the stove's, the oil butt's and the stairs' own Talk lines, 6 takes, 199 credits; the notice's look cut in two at the pause after 'Light-Keepers' in its one take (amos_122a/b, `end`/`start` 9.2 s), so a phone shows it in two short boxes; the same words, no new take. First-room panel round 2 (Dec 27 2026): the notice's, the table's and the plate's own Talk lines, 3 takes, 122 credits (the responses' Character-Cost); Commodore's look cut in two at the pause after 'which box it is.' in its one take (amos_150a/b, `end`/`start` 10.73 s); the same words, no new take. First-room panel round 3 (Dec 27 2026): the item tip re-said with no side named (\"on the right\" was wrong when the Items tab moves left or under the picture), 1 take, 45 credits (amos_356, replacing amos_001; its raw take kept in source/werthers/).",
   "target_lufs": -16,
   "takes": [
     {
@@ -39,9 +39,10 @@
       "tag": "[worried, low]"
     },
     {
-      "take": "audio/voice/source/werthers/amos_001.mp3",
-      "clip": "amos_001",
-      "text": "My pockets are on the right: click an item, then the thing to use it on."
+      "take": "audio/voice/source/werthers/amos_356.mp3",
+      "clip": "amos_356",
+      "text": "Whatever I carry goes in my pockets: click an item, then the thing to use it on.",
+      "tag": "[dry, matter-of-fact]"
     },
     {
       "take": "audio/voice/source/werthers/amos_003.mp3",
@@ -621,9 +622,17 @@
     },
     {
       "take": "audio/voice/source/werthers/amos_122.mp3",
-      "clip": "amos_122",
-      "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
-      "tag": "[reading, dry]"
+      "clip": "amos_122a",
+      "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers.'",
+      "tag": "[reading, dry]",
+      "end": 9.2
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_122.mp3",
+      "clip": "amos_122b",
+      "text": "'No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
+      "tag": "[reading, dry]",
+      "start": 9.2
     },
     {
       "take": "audio/voice/source/werthers/amos_123.mp3",
@@ -783,9 +792,17 @@
     },
     {
       "take": "audio/voice/source/werthers/amos_150.mp3",
-      "clip": "amos_150",
-      "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
-      "tag": "[fond, wry]"
+      "clip": "amos_150a",
+      "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is.",
+      "tag": "[fond, wry]",
+      "end": 10.73
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_150.mp3",
+      "clip": "amos_150b",
+      "text": "The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
+      "tag": "[fond, wry]",
+      "start": 10.73
     },
     {
       "take": "audio/voice/source/werthers/amos_151.mp3",
@@ -2067,6 +2084,60 @@
       "take": "audio/voice/source/werthers/amos_346.mp3",
       "clip": "amos_346",
       "text": "Those matches ought to be dry by now. I'd best go down and look.",
+      "tag": "[dry, to himself]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_347.mp3",
+      "clip": "amos_347",
+      "text": "Talking to the furniture. The Board would call that a symptom.",
+      "tag": "[dry, to himself]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_348.mp3",
+      "clip": "amos_348",
+      "text": "It doesn't answer. Neither does the Board.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_349.mp3",
+      "clip": "amos_349",
+      "text": "Nineteen years alone out here, and I still wait for an answer.",
+      "tag": "[wistful, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_350.mp3",
+      "clip": "amos_350",
+      "text": "Keep it up. You and the cat are the only two in this tower who earn your keep.",
+      "tag": "[fond, gruff]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_351.mp3",
+      "clip": "amos_351",
+      "text": "I've asked it nicely for the oil before. Haskell's padlock does the answering.",
+      "tag": "[sour, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_352.mp3",
+      "clip": "amos_352",
+      "text": "I tell them I'm coming up. My knees tell them first.",
+      "tag": "[weary, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_353.mp3",
+      "clip": "amos_353",
+      "text": "I've said worse to Haskell's face. Well. To his notice. It listens better than he does.",
+      "tag": "[sour, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_354.mp3",
+      "clip": "amos_354",
+      "text": "Nineteen years of suppers at this table, and it's never once asked how my day went.",
+      "tag": "[wistful, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_355.mp3",
+      "clip": "amos_355",
+      "text": "I tell the kipper it's spoken for. Commodore heard every word.",
       "tag": "[dry, to himself]"
     }
   ]

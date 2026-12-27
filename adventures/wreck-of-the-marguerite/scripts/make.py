@@ -294,6 +294,35 @@ TOUR = [
     dict(name='launch-pomme-home', at=('after', 'basket_line', 'use_item', 'pomme'), go='launch', wait=1500,
          expect={'visible': ['odile_doll']}),
     dict(name='launch-dusk', at=('before', 'Up the shot line'), go='launch', wait=1500),
+    # first-room panel (Dec 27 2026): her catch-alls are said to us (talk_facing "camera"), never side-on or from behind:
+    # the knife's own catch-all on Odile (she stands at Odile's side, facing right) and the launch's own Hand line on
+    # the island (said where she stands, no march behind the pump)
+    # first-room panel round 2: an item on Odile gets her own shake and Ida's line about it (object fallbacks), never
+    # an item's catch-all about a thing; the island and the far boat have their own Hand lines
+    dict(name='launch-knife-odile', at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('odile', 'use_item', 'knife')], wait=900,
+         expect={'line': 'Odile shakes her head at it, kindly.'}),
+    dict(name='launch-hand-island', at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('island', 'hand')], wait=900,
+         expect={'facing': 'down', 'line': "It's a mile off."}),
+    dict(name='launch-hammer-teo', clicks=True, at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('teo', 'use_item', 'hammer')], wait=900, expect={'line': 'Teo glances at it'}),
+    dict(name='launch-hand-odile', clicks=True, at=('start',), steps=[I('odile', 'hand')], wait=2500,
+         expect={'line': "It's you going down"}),
+    dict(name='launch-talk-ida', at=('start',), steps=[I('ida', 'talk')], wait=900,
+         expect={'facing': 'down', 'line': 'Talking to myself already.'}),
+    # first-room panel round 2 (Ida stood on top of Odile through their talk when she came from the left or the
+    # pump, and took the tools with her helmet at Odile's shoulder): every approach ends at Odile's side or the
+    # bench's right, clear of her
+    dict(name='launch-talk-odile-from-pump', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [330, 650]}, I('odile', 'talk')],
+         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+    dict(name='launch-talk-odile-from-ladder', clicks=True, at=('start',), steps=[{'do': 'walk', 'to': [780, 640]}, I('odile', 'talk')],
+         wait_for='dialogue', wait=600, expect={'hero_near': [520, 560, 24]}),
+    dict(name='launch-bench-grab', clicks=True, at=('start',), steps=[I('tools_bench', 'hand')], wait=900,
+         expect={'hero_near': [764, 622, 24], 'sprite_set': 'grab_high'}),
+
+    dict(name='launch-gull', at=('start',), steps=[I('launch_gull_0', 'look')], wait=900,
+         expect={'facing': 'down', 'line': "A gull, waiting to see whether I'm lunch."}),
     # the reef and the bow
     dict(name='descent', at=('after', 'descent_to_bow', 'move'), go='descent', wait=1500),
     dict(name='bow-leak', at=('after', 'descent_to_bow', 'move'), wait=1500),
@@ -378,7 +407,8 @@ TOUR = [
     # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
     # polish round 1: her glove goes out to his shoulder (grab_high, from SULLY_SPOT) and the shove lands on it
     dict(name='react-sully-shove', clicks=True, at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
-         capture='on_expect', wait=6000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': [4, 5]}}),
+         # polish round 11: the walk to his side, the 0.5 s pose step and 1.5 s of frame 0 put the jabs past 6 s
+         capture='on_expect', wait=9000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': [4, 5]}}),
     # polish round 3: the expect asked for frame 2 (pointing up the line), which the shove never plays; its jabs are
     # frame 5 (at the charge) and 4 (at her)
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
@@ -510,6 +540,10 @@ TOUR = [
          steps=[I('bridge_to_wireless', 'move')], wait=6000),
     dict(name='purser-arrival', clicks=True, at=('after', 'to_music', 'move'), steps=[I('music_to_purser', 'move')],
          wait=6000),
+    # polish round 11: back into the music salon from the purser's office, afloat, the hose leans down to the boards
+    # behind her and meets them at a slant (it fell in a ruled vertical and turned a square corner at the floor)
+    dict(name='music-from-purser', clicks=True, at=('after', 'music_to_purser', 'move'),
+         steps=[I('purser_to_music', 'move')], wait=6000),
     dict(name='stair-from-dining-film', clicks=True, at=('after', 'porthole', 'hand'),
          steps=[I('to_dining', 'move'), I('dining_to_staircase', 'move')], film={'every': 0.25, 'max': 16}, wait=300),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time

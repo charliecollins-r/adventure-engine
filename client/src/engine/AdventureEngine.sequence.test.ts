@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdventureEngine } from './AdventureEngine';
+import { AdventureEngine, lineFloorSeconds } from './AdventureEngine';
 import type { Adventure } from './types';
 
 const obj = (id: string, interactions: unknown[]) => ({
@@ -54,6 +54,24 @@ describe('sequence', () => {
     expect(f(e, 'three')).toBe(false);        // then `wait` more
     vi.advanceTimersByTime(1000);
     expect(f(e, 'three')).toBe(true);
+  });
+
+  it('a quick voice holds the next beat until its line could be read (lineFloorSeconds), and a skip does not wait', () => {
+    const e = new AdventureEngine(adventure());
+    e.interact('monitor', 'look');
+    e.voiceStarted('audio/voice/a.mp3');
+    vi.advanceTimersByTime(500);
+    e.voiceEnded('audio/voice/a.mp3');        // "Something moves on the feed." said in half a second
+    expect(f(e, 'two')).toBe(false);
+    expect(e.getMessages()).toEqual(['Something moves on the feed.']);
+    expect(lineFloorSeconds('Something moves on the feed.')).toBeCloseTo(5 / 2.8 + 0.6, 5);
+    vi.advanceTimersByTime(lineFloorSeconds('Something moves on the feed.') * 1000 - 500);
+    expect(f(e, 'two')).toBe(true);
+    const k = new AdventureEngine(adventure());
+    k.interact('monitor', 'look');
+    k.voiceStarted('audio/voice/a.mp3');
+    k.skipLine('audio/voice/a.mp3');          // the player skips it: on at once
+    expect(f(k, 'two')).toBe(true);
   });
 
   it('never sticks: a clip that never reports back carries on after its reading time', () => {

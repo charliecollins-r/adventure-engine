@@ -11,10 +11,10 @@ audio/songs/). Real recordings replace any stand-in file by file, at the same pa
 are never written to; credits are in audio/CREDITS.md and metadata.credits.
 
 Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
-song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the win jingle -16 (an effect).
+song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the recorded win jingle -16 (an effect).
 
 The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3), two of them recorded since Dec 24 2026:
-    music_cell      the cell by day: RECORDED (ElevenLabs Music, recorded() below), a 40 s loop of a minor blues
+    music_cell      the cell by day: RECORDED (ElevenLabs Music, recorded() below), a 120 s loop (a 40 s chorus three times, the middle one hushed) of a minor blues
     music_night     the cell at night, the theme at half speed, 48 s loop
     music_yard      the yard, C major, a little hope: the tune, the harmonica answering it, an F G Em Am bridge, 63 s loop
     music_showers   the showers: sparse pad and a bell echoing off the tiles, 70 bpm, 62 s loop
@@ -23,7 +23,8 @@ The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3)
     music_dawn      the marsh at first light (the ending): RECORDED (recorded() below), the sax over organ and strings
                     turning to A major, 37 s to a held chord (a view's music loops, so it starts again from its quiet
                     opening if the card stays up)
-    win_jingle      the win sound (setting.sounds.win): the six-second fanfare alone, over the dawn cue (no applause)
+    win_jingle      the win sound (setting.sounds.win): RECORDED since Dec 27 2026 (recorded() below), a short sting in the
+                    dawn cue's band, a sax phrase turning from A minor to a held A major chord, over the dawn cue
 """
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
@@ -281,7 +282,27 @@ def music():
 
 MUSIC_LUFS = -22.0      # where the chiptune cues sat (heard at setting.music_volume 0.35, about -31)
 
-def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, eq=None):
+def hushed_passes(loop, sr, passes=3, hushed=(1,), cutoff=1400.0, gain_db=-5.0, ramp=3.0):
+    """A seamless loop played `passes` times in a row, the passes in `hushed` (0-based) heard as if from down the
+    tier: low-passed at `cutoff` Hz (zero phase, so the blend into it never combs) and `gain_db` quieter, eased in
+    and out over `ramp` seconds at each pass's downbeat. The result still wraps where the loop did (the first and
+    last passes are the loop itself). The first-room panel's round 2 (Dec 27 2026): the cell's 40 s chorus came
+    round too often for the room a player spends longest in; no new recording."""
+    from scipy.signal import butter, sosfiltfilt
+    n = len(loop)
+    x = np.tile(loop, (passes, 1))
+    soft = sosfiltfilt(butter(4, cutoff, 'low', fs=sr, output='sos'), x, axis=0) * 10 ** (gain_db / 20)
+    w = np.zeros(len(x))
+    r = int(ramp * sr)
+    for p in hushed:
+        a, b = p * n, (p + 1) * n
+        w[a:b] = 1.0
+        w[a:a + r] = np.linspace(0, 1, r)
+        w[b - r:b] = np.minimum(w[b - r:b], np.linspace(1, 0, r))
+    return x * (1 - w)[:, None] + soft * w[:, None]
+
+
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, eq=None, passes=None):
     """audio/source/music/`src` (an ElevenLabs Music take, scripts/music_takes.json) cut to a seamless loop of
     `beats` beats at `bpm` and mastered to `lufs` into audio/`dst` (Halfmoon's and the Marguerite's recorded_loop()):
     exits on a click or a hole at the wrap, or a tune that is mostly bass (read through a 200 Hz high-pass)."""
@@ -292,6 +313,8 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, eq=None)
         x = AU.eq(x, sr, **eq)
     cut = AU.loop_point(x, sr, bpm, beats)
     loop = AU.make_loop(x, sr, cut, crossfade)
+    if passes:   # a longer loop from one chorus: the middle pass hushed (hushed_passes)
+        loop = hushed_passes(loop, sr, **passes)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'loop.wav')
         with wave.open(wav, 'wb') as w:
@@ -333,20 +356,26 @@ def recorded():
     """The recorded score (Dec 24 2026, the owner's go twice): ElevenLabs Music takes in audio/source/music/
     (scripts/music_takes.json, fetched once each by tools/advkit/musicgen.py; credits.log), all in the cell theme's
     band and key. The cell's theme by day, a minor blues at 72 BPM (bass, brushes, piano, harmonica and a tenor sax),
-    cut to 48 beats (twelve bars, 40 s) from its first downbeat; it is also setting.music. The night: the same band
+    cut to 48 beats (twelve bars, 40 s) from its first downbeat and played three times as one 120 s loop, the middle
+    chorus low-passed and quieter as if heard down the tier (hushed_passes; first-room panel, round 2: the 40 s loop
+    came round too often in the room a player spends longest in); it is also setting.music. The night: the same band
     hushed at 72 BPM, 28 beats (the take thins and fades after 30 s). The yard and the showers share one piece, a
     loping 84 BPM blues with a dobro, 40 beats. The chow hall: a 92 BPM boogie shuffle with low sax honks, 48 beats.
     The pipe chase: 100 BPM, a bass ostinato and a muted tom, 56 beats; it came back mostly bass (15 dB under on a
     small speaker), so its tune is lifted before the cut (polish round 7: harder, the low shelf at 400 Hz and -24 dB
     and the band round 1.5 kHz up 10 dB, about 5.5 dB under through the high-pass; it was 9). The chow hall's boogie was then
     the bassiest (6.7 dB under; polish round 8): a gentler lift, the low shelf at 300 Hz and -8 dB, about 3 dB under. The dawn cue for the marsh ending is played once to its
-    held chord (cut at 37 s). Only the win jingle is still chiptune (audio/songs/)."""
-    recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
+    held chord (cut at 37 s). The win jingle (Dec 27 2026): a 10 s sting in the dawn cue's band, the sax's rising phrase
+    landing on a held A major chord that dies away by about 8 s; cut at 8.5 s with a 1 s fade and mastered as an effect
+    (-16 LUFS, the death sting's level), the last chiptune cue in play (its old song file, audio/songs/win_jingle.json, is gone)."""
+    # three choruses, 144 beats (120 s): the band, the band heard down the tier, the band (first-room panel, round 2)
+    recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48, passes=dict(passes=3, hushed=(1,)))
     recorded_loop('night.mp3', 'music_night.mp3', 72, 28, lufs=-26)
     recorded_loop('yard.mp3', 'music_yard.mp3', 84, 40)
     recorded_loop('chow.mp3', 'music_chow.mp3', 92, 48, eq=dict(low_shelf=(300, -8)))
     recorded_loop('escape.mp3', 'music_escape.mp3', 100, 56, lufs=-21, eq=dict(low_shelf=(400, -24), bell=(1500, 10, 5)))
     recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
+    recorded_cue('win_sting.mp3', 'win_jingle.mp3', 8.5, fade=1.0, lufs=-16.0)
 
 def intro():
     """The opening cinematic (parts/intro.py): rain on the marsh, the prison bus's diesel coming along the causeway and
@@ -369,7 +398,12 @@ def intro():
     eng *= np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
     air = sfx.np.zeros(len(tt)); h = sfx.hiss(1.0, swells=1) * sfx.decay(1.0, 0.35) * 1.4
     s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
-    sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
+    # what a laptop or phone speaker plays (first-impression panel, Dec 27 2026: the engine alone read 15.6 dB down
+    # through a 200 Hz high-pass, close to silent on small speakers): the body's rattle and the tyres on the causeway's
+    # gravel, on the same pulses and fades, then the low end shelved down and the rattle's band lifted
+    rattle = sfx.band(sfx.noise(secs), 500, 3200) * (0.4 + 0.6 * pulse) * np.clip(tt / 3.0, 0.15, 1) * np.clip((5.6 - tt) / 0.6, 0, 1)
+    bus = audio.eq(sfx.band(eng, 30, 1500) + 0.6 * rattle, sfx.SR, low_shelf=(180, -9), bell=(1000, 6, 2))
+    sfx.save(bus + air, 'audio/intro_bus.mp3', lufs=-21)
     # the gate: a chain-link gate rolled shut and a steel slam, far across the water
     gate = np.concatenate([sfx.load(FENCE, 0.6, 1.7, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
     slam = sfx.slam()

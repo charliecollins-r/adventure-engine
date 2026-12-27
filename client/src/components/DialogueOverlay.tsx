@@ -26,13 +26,15 @@ interface DialogueOverlayProps {
   leave?: string;
   /** The index Esc picks in a returning conversation (its way out); unset: Esc does nothing. */
   escape?: number;
+  /** A returning conversation's choices already picked (engine getDialogue().asked, by index): dimmed, with a check. */
+  asked?: boolean[];
 }
 
 /**
  * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
  * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
  */
-export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, avoid, portrait, adventureId, pixelArt, suggested, leave, escape }: DialogueOverlayProps) {
+export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, avoid, portrait, adventureId, pixelArt, suggested, leave, escape, asked: done }: DialogueOverlayProps) {
   // the way out of a returning conversation is the last item, one past the author's choices
   const choices: (DialogueChoice & { leave?: boolean })[] = leave ? [...asked, { label: leave, then: [], leave: true }] : asked;
   const [active, setActive] = useState<number | null>(null);
@@ -128,17 +130,22 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
 
   function renderChoice(choice: (DialogueChoice & { leave?: boolean }), i: number) {
             const on = active === i;
+            // asked before (a returning conversation): dimmed, with a check where the marker was; still pickable
+            const was = !choice.leave && !!done?.[i];
             return (
               <button
                 key={i}
                 ref={(el) => { buttons.current[i] = el; }}
                 data-choice={i}
                 data-choice-leave={choice.leave ? '' : undefined}
+                data-choice-asked={was ? '' : undefined}
+                aria-label={was ? `${choice.label} (asked)` : undefined}
                 data-choice-num={choices.length > 1 ? `${i + 1}` : undefined}
                 style={{
                   ...styles.choiceButton,
                   fontSize: `${font}px`,
                   padding: `${Math.round(font * 0.45)}px ${Math.round(font * 0.7)}px`,
+                  ...(was ? styles.choiceAsked : {}),
                   ...(on ? styles.choiceHover : {}),
                   ...(choice.leave ? { marginTop: Math.round(font * 0.35), fontStyle: 'italic', opacity: on ? 1 : 0.82 } : {}),
                 }}
@@ -147,7 +154,9 @@ export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, a
                 onFocus={() => setActive(i)}
                 onClick={() => { if (chosen.current) return; chosen.current = true; onSelect(i); }}
               >
-                <span style={{ ...styles.choiceMarker, color: on ? '#f0c850' : '#8a7448' }}>&rsaquo;</span>
+                {was
+                  ? <span aria-hidden style={{ ...styles.choiceMarker, color: on ? '#f0c850' : '#9a8a64' }}>&#10003;</span>
+                  : <span style={{ ...styles.choiceMarker, color: on ? '#f0c850' : '#8a7448' }}>&rsaquo;</span>}
                 <span>{choice.label}</span>
                 {suggested?.filter((sg) => sg.i === i).slice(0, 1).map((sg) => (
                   <span key={sg.name} data-choice-suggested={sg.name} style={{ marginLeft: 'auto', paddingLeft: '0.8em', whiteSpace: 'nowrap', fontSize: '0.72em',
@@ -258,6 +267,10 @@ const styles: Record<string, CSSProperties> = {
     color: '#ffd666',
     backgroundColor: 'rgba(192, 160, 48, 0.14)',
     borderColor: 'rgba(224, 186, 72, 0.6)',
+  },
+  // a choice already asked: a quieter colour (still 4.5:1 on the box), the check in the marker's place
+  choiceAsked: {
+    color: '#a99f8a',
   },
   choiceMarker: {
     flexShrink: 0,

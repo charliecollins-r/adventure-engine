@@ -7,7 +7,20 @@ describe('exit hint', () => {
     expect(exitArrow({ x: 0, y: 300, w: 100, h: 160 })).toBe('←');
     expect(exitArrow({ x: 840, y: 280, w: 120, h: 150 })).toBe('→');
     expect(exitArrow({ x: 415, y: 0, w: 80, h: 130 })).toBe('↑');
-    expect(exitArrow({ x: 400, y: 200, w: 80, h: 100 })).toBe('→');      // a door mid-room keeps the old arrow
+    expect(exitArrow({ x: 400, y: 200, w: 80, h: 100 })).toBe('↑');      // a way on through the middle of the picture
+    expect(exitArrow({ x: 400, y: 380, w: 120, h: 80 })).toBe('↓');      // ... low in the picture
+    expect(exitArrow({ x: 45, y: 135, w: 105, h: 270 })).toBe('←');      // a doorway in the left wall
+    expect(exitArrow({ x: 745, y: 75, w: 155, h: 322 })).toBe('→');      // ... and in the right
+  });
+  it('takes the edge a corner box runs furthest along, and an own exit_arrow first', () => {
+    // Follow the Water's crash (first-room panel, Dec 27 2026): the creek's path off the left edge down to the foot
+    expect(exitArrow({ x: 0, y: 255, w: 100, h: 285 })).toBe('←');
+    expect(exitArrow({ x: 830, y: 247.5, w: 130, h: 262.5 })).toBe('→');  // the fig's path off the right edge
+    expect(exitArrow({ x: 425, y: 135, w: 115, h: 165 })).toBe('↑');      // the game trail climbing the middle
+    expect(exitArrow({ x: 0, y: 433, w: 380, h: 107 })).toBe('↓');        // wide along the foot from the left corner
+    expect(exitArrow({ x: 0, y: 255, w: 100, h: 285 }, 960, 540, 40, 'down')).toBe('↓');
+    expect(exitArrow({ x: 400, y: 200, w: 80, h: 100 }, 960, 540, 40, 'right')).toBe('→');
+    expect(exitArrow({ x: 400, y: 200, w: 80, h: 100 }, 960, 540, 40, 'sideways')).toBe('↑');   // unknown: from the box
   });
   it('sits above the hotspot, or under it near the top', () => {
     expect(exitHintPlace({ x: 400, y: 300, w: 100, h: 50 }, { w: 80, h: 20 }, null)).toEqual({ x: 410, y: 274 });

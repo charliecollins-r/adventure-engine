@@ -42,8 +42,13 @@ def chow_count():
     return [IF([F("chow_left", "3")], [SF("chow_left", "2")], [IF([F("chow_left", "2")], [SF("chow_left", "1")], [SF("chow_left", "0")])]),
             SF("ate_chow")]
 def chow_trip():
-    """He knocks and says yes (the second and third meals): the walk, then the chow hall."""
-    return [copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, sfx="slot_clank"), *chow_count(), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)])]
+    """He knocks and says yes (the second and third meals): his "Coming.", the sock's line, the walk, then the chow
+    hall. One hand-built sequence (with the choice's own words in it: CH_SAID): since the sock's line is voiced (batch
+    11) chain_all can't move its deeds ahead of a line that reads the items they take, as SOCK_BACK's in the hall."""
+    return [SEQ(BEAT_(M('"Coming."', speaker="Gus"), *chow_count()),
+                BEAT_(copy.deepcopy(SOCK_AWAY), after_voice=True, wait=0.4),
+                BEAT_(M(CHOW_WALK, sfx="slot_clank"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.4),
+                in_view=False)]
 DOOR_BANG_ZOOM = 1.6       # the push in on the door window as Dunleavy bangs it ("Not yet.")
 DOOR_WINDOW = (835, 330)   # the day door's window (art.py SLIT_DAY), a little below for the bang
 def forced_chow():
@@ -72,14 +77,18 @@ def forced_chow():
                         {"type": "visual_cue", "cue": "shake", "shake": 8, "seconds": 0.5},
                         M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), wait=0.2)] if nag else []
         walk = (after_said(NOT_A_QUESTION, zoom_on(CENTRE, 1, 0.6), *WALK_OFF(), gap=0.3) if nag else BEAT_(*WALK_OFF(), wait=0.3))
-        return [SEQ(BEAT_(*deeds), *nagged, walk,
+        return [SEQ(BEAT_(*deeds), *nagged, walk, BEAT_(*WALK_ON(), after_voice=True, wait=0.4),
                     BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
                     in_view=False)]
     # Round 32 (the independent panel's round 31: "Cuffs through the slot, two buzzing doors..." played for about 4 s
     # while he stood idle mid-cell): his walk to the door starts on the line; the room changes once it is said (the
     # next beat's walk_out finishes the walk if he isn't there yet, and is no walk at all if he is)
+    # Batch 11: the sock's line is voiced, so it has a beat of its own before the walk's line (chain_all can't move
+    # its deeds ahead of a line that reads the items they take); a beat with no line said isn't waited for
     def WALK_OFF():
-        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
+        return [HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY)]
+    def WALK_ON():
+        return [M(CHOW_WALK, lock_input=True, sfx="slot_clank"),
                 IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), *walk_out([])]
     def call(slip):
         return DLG(CHOW_CALL, [CH("Coming.", go(slip, False)), CH("Not yet.", go(slip, True))], speaker="Dunleavy")
@@ -124,12 +133,15 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
     *same_as(I("hand", at_window("dunleavy_face", "\"Yard, Mulvaney. You want your hour or not?\"", [
         CH("Yard. Yes. Fresh air.", [M("\"Hands through the slot.\"", sfx="cuffs"), *TO_YARD]),
         CH("Not today.", [M("\"Suit yourself.\"", sfx="slot_clank"), *TO_EVENING]),
+        # Esc steps back from the door with the hour still his to take (first-room panel, round 3: the prompt ignored
+        # Esc; "Not today." gives the morning away, so it is not what Esc picks): a knock asks again
+        CH("Give me a minute.", [], leave=True),
     ]), [MORNING, YARD_DAY, NOT_OUT]), "talk", "move"),
     # evening: step-down chow (the first one is not a question: forced_chow, as the chow_call event does)
     *same_as(I("hand", chow_now(), [INV("cell"), EVENING, *CHOW_DUE]), "talk", "move"),
     *same_as(I("hand", at_window("dunleavy_face", CHOW_CALL, [
-        CH("Coming.", chow_trip()),
-        CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")]),
+        CH_SAID("Coming.", chow_trip()),
+        CH("Not tonight.", [M("\"Suit yourself. Knock before the bell if you change your mind.\"")], leave=True),   # Esc: nothing lost, a knock asks again
     ]), [EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")]), "talk", "move"),
     # night: Kroll
     I("talk", at_window("kroll_face", "\"Something to say, Mulvaney?\"", [
@@ -182,6 +194,7 @@ add(obj("door_window", "Door Window", "A narrow pane of wired glass.", 816, 141,
     *copy.deepcopy(SAW_THE_DOOR),
 ], walk_to_variants=PAY_STAND))
 
+SHOES_PREACHER = "\"Old Preacher. Six years. Still next door, if you've got the ears for it.\""
 add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food cart.", 835, 288, 10, 123, [
     # one-time mornings: his radio went to Ruiz; the morning after the sock
     I("talk", [M("\"Heard my radio's playing in Ruiz's cell. Hope it bought you something good, D-14.\"", sfx="slot_clank"),
@@ -194,11 +207,14 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("look", M("Darnell \"Shoes\" Pruitt: trusty, food-cart pilot, the only man on this tier who smiles before noon. \"Shoes\" because he's resoled half the tier with tire rubber.")),
     # the pencil and the radio are offered once Gus has a reason to want them (Preacher's kite, read): asked for when they
     # mean something, and the first day's proof stays small (no chow hall before the plan exists)
-    I("talk", [DLG("\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"", speaker="Shoes", choices=[
+    # a conversation (polish round 12): the menu comes back after each answer until "See you, Shoes." (Esc), so the
+    # questions are asked in one talk and his greeting is said once; shoes_talking holds the yard call back while it
+    # is open (setting.py yard_call)
+    I("talk", [SF("shoes_talking"), DLG("\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"", speaker="Shoes", choices=[
         CH("Got a pencil?", [M("\"For you? Writing your mama? Bring it back when you're famous.\"", sfx="slot_clank"), ADD("pencil_stub"), SF("pencil_given")], [NF("pencil_given"), F("kite_read")]),
         CH("Your radio died?", [M("\"Died on me Tuesday. Night shift without music, man, it's just me and the moths. You were a mechanic, right? Fix that and I'll make it worth your while.\"", sfx="slot_clank"), ADD("broken_radio"), SF("radio_given")], [NF("radio_given"), F("kite_read")]),
         # he says it aloud, then Shoes answers once he has (a spoken choice: c_shoes_face_radio is still to record)
-        said(CH("Here's your radio. Fixed.", shoes_return(), [HAS("fixed_radio")], words="\"Here's your radio. Fixed.\""), follow=True),
+        said(CH("Here's your radio. Fixed.", [SF("shoes_talking", "false"), *shoes_return()], [HAS("fixed_radio")], words="\"Here's your radio. Fixed.\"", ends=True), follow=True),
         # one conditional per answer, none nested (the spoken-choice pass splits words from deeds one level deep):
         # the step-down pitch; else, once he has heard the name in the showers but never been to chow, who Ruiz is
         # (Shoes's chow-hall line); else the gossip
@@ -210,8 +226,11 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
             "\"Dunleavy's in a mood. Owes somebody, is what I hear. Man jumps every time his phone buzzes.\"",
             "\"Kroll wrote up D-9 for humming. HUMMING, man.\"",
             "\"Old man next door to you, Preacher? Knows this building better than the architect did.\"")])]),
-        CH("See you, Shoes.", [M("\"Keep your head up, D-14.\"")]),
-    ])], [MORNING]),
+        # who had the cell (first-room panel, round 2): a second question on day one, and a pointer at the wall
+        CH("Who had this cell before me?", [M(SHOES_PREACHER, speaker="Shoes", sfx="slot_clank")], [NF("met_preacher")]),
+        # the way out: Esc picks it (the engine's leave choice, in a one-time menu too)
+        CH("See you, Shoes.", [SF("shoes_talking", "false"), M("\"Keep your head up, D-14.\"")], leave=True),
+    ], return_=True)], [MORNING]),
     I("use_item", one_hero_pose("gus_slot", 3) + shoes_return(), item="fixed_radio"),
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
@@ -634,7 +653,8 @@ shelf_art("request_form", "shelf_form", 9, 11, 541, SHELF_TOP)
 add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk.", 42, 242, 315, 77, [
     bend_spork("I lever the handle against the shelf lip. It bends double with a crack like a knuckle. Stiff enough to work a screw.", facing="up", set_="take_up"),
     I("look", M("A second steel shelf over the bunk, for the cellmate they promised and never sent. It holds dust and a view of the ceiling.")),
-    I("hand", M("Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.")),
+    # shown (polish round 12: told over him standing mid-floor): his hands up on the lip, twice, then the line to us
+    I("hand", [TAKE("take_up", "up", times=2, then=[M("Bolted to the wall at both ends. I hang off it for a pull-up. One. Let's call it one.")])]),
     I("talk", M("\"Nice to have the place to myself.\" Nobody argues.")),
 ]))
 
@@ -781,6 +801,7 @@ OFF_BOWL = (572, 664, "down")
 # up off his knees through the half-rise (polish round 5), then the step off the bowl
 OFF_BOWL_WALK = {"type": "traverse", "from_here": True, "path": [list(OFF_BOWL[:2])], "sprite_set": "walk", "facing": OFF_BOWL[2]}
 STEP_OFF_BOWL = {**RISE_POSE, "then": [OFF_BOWL_WALK]}
+FLUSH = {"type": "play_sound", "sound": "flush"}
 
 
 def stand_up(choice):
@@ -800,12 +821,18 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     I("look", M("A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."), [ST("toilet", "full")]),
     I("look", M("The bowl's bailed dry. Down the pipe I can hear Preacher humming a hymn. It's a phone, if you've got nobody else to call."), [ST("toilet", "dry"), F("met_preacher")]),
     I("look", M("The bowl's bailed dry. Down the pipe, someone next door is humming a hymn. It's a phone, if you've got nobody else to call."), [ST("toilet", "dry")]),
-    I("hand", [M("I flush. It roars like a jet engine and refills itself. Fine.", sfx="flush"), SS("toilet", "full")], [ST("toilet", "dry")]),
-    I("hand", M("I flush. The whole tier hears it. Somewhere, someone flushes back. It's a language. I don't speak it yet.", sfx="flush")),
+    # the flush shown (first-impression panel, Dec 27 2026: it was a sound with him standing in front of the bowl): his
+    # reach at the bowl, the roar as his hand lands (frame 1), then up and the step off it
+    I("hand", [M("I flush. It roars like a jet engine and refills itself. Fine."),
+               POSE_AT("gus_kneel_reach", 1.8, 1, FLUSH, SS("toilet", "full"), then=[STEP_OFF_BOWL])], [ST("toilet", "dry")]),
+    I("hand", [M("I flush. The whole tier hears it. Somewhere, someone flushes back. It's a language. I don't speak it yet."),
+               POSE_AT("gus_kneel_reach", 1.8, 1, FLUSH, then=[STEP_OFF_BOWL])]),
     I("talk", M("I say hello into the bowl. The water says \"blub\". The water is in the way."), [ST("toilet", "full")]),
+    # up and a step off the bowl facing us at the end (first-impression panel, Dec 27 2026: he rose where he knelt and
+    # stood with his back to us as the room's big payoff landed)
     # on_the_pipe: the yard call (events, below) waits until 20 s after the scene's last line (the pose's end runs
     # after the last voice: advkit.voice.chain); the soft-lock search runs delays at once, so it is always false there
-    I("talk", one_hero_pose("gus_kneel_talk", 7, [RISE_POSE, DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
+    I("talk", one_hero_pose("gus_kneel_talk", 7, [STEP_OFF_BOWL, DELAY(PIPE_QUIET, [SF("on_the_pipe", "false")])]) + [
         SF("on_the_pipe"),
         M("I put my head down to the dry bowl. \"Hello? Anybody down there?\""),
         pause_before(M("\"Well, now. The new man found the phone. Abel Tate, son. They call me Preacher.\""), 1.4),
@@ -896,7 +923,8 @@ add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604,
     I("use_item", M("The sink runs three seconds at a time. It's the bowl where the water's in the way."), item="styrofoam_cup"),
     bend_spork("I lean it on the sink's edge till it creases double. A flat little blade. Prison toolmaking, lesson one.", facing="up", set_="take_up"),
     I("look", M("A push-button tap that runs for exactly three seconds, cold.")),
-    I("hand", M("I splash my face. Three seconds of cold water. Today's highlight.")),
+    # shown (polish round 12): his hands at the tap, twice (the roll's soaking reach), then the line to us
+    I("hand", [TAKE("take_up", "up", times=2, then=[M("I splash my face. Three seconds of cold water. Today's highlight.")])]),
     I("talk", M("I gargle a hymn. Preacher gargles back."), [F("met_preacher")]),
     I("talk", M("I gargle a hymn. Somewhere next door, someone gargles back.")),
     # the roll held under the tap, twice (the panel's round 24: told over him standing idle)
@@ -934,10 +962,16 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 # Polish round 9 (the spork blinked out of his fist on the turn frame and never landed): it stays in his fist on the
 # turn and the collapse's first frame (build_reactions.py collapse_spork), and as he goes down (the collapse's second
 # frame, at_frame 1) it lies on the floor in front of him with a tink (dropped_spork, drawn in code; audio/spork_tink)
-LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.3, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark")], "at_frame": 2},
+# Polish round 12 (the first-room panel, round 3: he hung a metre up the wall, and the lamp glowed on while "the whole
+# tier went dark"): the leap has its arc (seven frames at 6 fps, the hit on frame 3 at the top), and the hit puts the
+# tier out (tier_dark: the cell's lighting_variants, art.py, a dark wash with the bulb's glow gone)
+LIGHTS_OUT_STEPS = ({"sprite_set": "reach_jab", "seconds": 1.2, "effects": [CUE("flash"), CUE("shake"), SHOW("cage_spark"), SF("tier_dark")], "at_frame": 3},
                     STEP_(0.2, CUE("flicker"), HIDE("cage_spark"), set_="jab_turn"),
                     {**STEP_(1.1, SHOW("dropped_spork"), SOUND("spork_tink"), set_="collapse_spork"), "at_frame": 1},
-                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
+                    # first-room panel, round 2: the fade began as he landed, so he was down under a second before
+                    # the card: he lies still 1.5 s in the dimmed room, then the dark comes, then the card
+                    STEP_(1.5, set_="flat_spork"),
+                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat_spork"))
 def lights_out(die):
     """The walk under the cage (as wet_fingers_warning walks), then the reach, the flash and the fall, held under `die`."""
     return [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk", "facing": "up",
@@ -947,9 +981,11 @@ add(obj("cage_spark", "", "", 480, 72, 22, 29, [], visible=False,
         sprite=sp("cage_spark", 11, 11, 3, 8, pass_through=True, filter="none", loop=False)))
 # the spork where it fell as he went down (Lights Out): on the floor in front of his right hand, shown only in the death's
 # collapse (16 x 5 game pixels; a sprite object stands on its position, bottom centre)
-DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46, UNDER_CAGE[1] + 14)
-add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 10, [], visible=False,
-        sprite=sp("dropped_spork", 16, 5, 1, 0, pass_through=True, filter="none")))
+# Polish round 10: he falls 28 game pixels to our right of where he stood (build_reactions.py LIGHTS_OUT_FALL, his
+# boots off the bunk's leg), so the spork lies 56 units further right too, by his hand; 16 x 7 with its tines
+DROPPED_SPORK_AT = (UNDER_CAGE[0] - 46 + 56, UNDER_CAGE[1] + 14)
+add(obj("dropped_spork", "", "", *DROPPED_SPORK_AT, 32, 14, [], visible=False,
+        sprite=sp("dropped_spork", 16, 7, 1, 0, pass_through=True, filter="none")))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
@@ -974,14 +1010,21 @@ def WALL_KNOCK(then, lying=False):
 
 
 KNOCK_BACK = "I knock twice. Two knocks come back. Preacher's still there. So am I."
-KNOCK_PHONE = [SF("knocked"), DELAY(1.2, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]
+# Before the pipe talk names him, the voice through the wall is nobody yet (first-room panel, round 2: Preacher's face
+# and name came up on the knock, through a wall, before "They call me Preacher"): its own speaker, with no portrait
+WALL_VOICE = "Voice next door"
+KNOCK_PHONE = [SF("knocked"), DELAY(1.2, [M("\"Use the phone, son. Bail your bowl.\"", speaker=WALL_VOICE)])]
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
     I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)], lying=True)], [LYING, F("met_preacher")], in_place=True),
     I("hand", [WALL_KNOCK(KNOCK_PHONE, lying=True)], [LYING], in_place=True),
     I("hand", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])], [F("met_preacher")]),
     I("hand", [WALL_KNOCK(KNOCK_PHONE)]),
-    I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
+    I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker=WALL_VOICE)], [NF("met_preacher")]),
+    # once they've talked down the pipe, "...bowl..." belongs to before (first-room panel, round 3): a hello through
+    # the wall is the knock, two back (his voiced KNOCK_BACK, as Hand does)
+    I("talk", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)], lying=True)], [LYING], in_place=True),
+    I("talk", [WALL_KNOCK([SF("knocked"), M(KNOCK_BACK)])]),
 ], color=NAV, walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
 
 # Hints: the last match wins, so they run from the least to the most urgent.
@@ -1003,7 +1046,7 @@ PICKUP_ART = ["chess_pawn_art", "blanket_thread_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + ["tray"] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + ["tray"] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for you, too."),

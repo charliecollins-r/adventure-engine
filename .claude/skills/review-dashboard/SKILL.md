@@ -107,7 +107,10 @@ with the screenshot, object or frame and fix); then a fixer per game on those fi
 Repeat until 9.6. The owner's own finds from playing are the bar for what it must catch: the hero walking to a door
 spot and then shuffling to the thing he takes (walk_to must be the reach spot), a talking mouth drawn off the lips,
 dark background left between an arm and the body, a long dead pause after the last line before the win card, a raised
-arm that reads wrong, footsteps too loud or slappy for the floor.
+arm that reads wrong, footsteps too loud or slappy for the floor. And the player's frame at odd window sizes (a
+playtester, Dec 27 2026: in a 1016x900 window the item column covered three ways out): run
+`node tools/playthrough/items-cover.cjs <id>` (every room at 1016x900, 1280x720, 1366x768, 1920x1080, 844x390 and
+900x1000) and play a stretch at one non-16:9 size, clicking the exits, things behind the hero and every question.
 
 The owner (Dec 17 2026): "make sure that they're seriously considering every little aspect of making sure the sprites
 are lined up perfectly on the background. We have lots of life on every screen... humans are going to be really

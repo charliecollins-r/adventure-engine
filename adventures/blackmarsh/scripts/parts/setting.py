@@ -141,7 +141,14 @@ WAKE_HOLD = 2.8
 adventure = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music is ElevenLabs Music, recorded for this game: the cell by day and by night, the yard and showers, the chow hall, the pipe chase and the dawn. The win jingle and a few chimes are synthesized.",
+        # plain words, the people's part first (first-impression panel, Dec 27 2026: the credits named ElevenLabs six
+        # times with library voice labels and a plan name, and the About opened "Made by an AI agent")
+        "credits": ("Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy"
+                    " (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree)"
+                    " and the narrator (David). Music and sound made for this game with ElevenLabs; the win jingle and a"
+                    " few chimes are synthesized. Pictures drawn with Google Gemini. An AI agent laid the foundation: the"
+                    " design, the words, the code and the picture prompts. People then spent many rounds playing it,"
+                    " judging the art and the staging, sending back what felt off, and choosing the voices and the music."),
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",
         "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",
@@ -154,7 +161,6 @@ adventure = {
                  "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],
         "showcase": True,   # one of the three Showcase adventures: a small badge on its card
         "version": "0.1",
-        "made_by": "an AI agent, plus some human love",
         "made_stats_title": "By the numbers",
         "made_stats": [
             {"n": "4", "label": "rooms, and a night run"},
@@ -282,7 +288,10 @@ adventure = {
     # still being said finishes first: lines wait their turn)
     "events": [{"id": "yard_call", "one_shot": True, "trigger": ALL(
         {"type": "time_after", "seconds": 70}, {"type": "time_before", "seconds": 900}, INV("cell"), MORNING, YARD_DAY, NOT_OUT,
-        {"type": "not_hiding"}, NF("on_the_pipe")),   # never during Preacher's first pipe scene, nor in the 20 s after it
+        {"type": "not_hiding"}, NF("on_the_pipe"),   # never during Preacher's first pipe scene, nor in the 20 s after it
+        # nor while Shoes's conversation is open (polish round 12: he left mid-talk, so his questions went unheard);
+        # a talk left by a click in the room keeps shoes_talking set, so by 200 s the call comes anyway
+        ANY(NF("shoes_talking"), {"type": "time_after", "seconds": 200})),
         "effects": [IF([ST("tray", "full")], [SS("tray", "eaten"), HIDE("tray"), SOUND("slot_clank"),
                     # what the tray gives (its first Hand), so a player who looked around first loses nothing
                     IF([NF("tray_kept")], [ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"),

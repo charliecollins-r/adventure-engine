@@ -24,6 +24,10 @@
 // Since the Marguerite's round 16 (the panel: "I ease the loose page out of the log" with the paper's sound over a
 // still figure) easing, sliding, drawing, pulling, working or teasing a thing out, free or loose is a hand deed too
 // ("I pull back", "I slide out of the hatch" have no thing between and stay out).
+// Since Blackmarsh's polish round 12 (Dec 27 2026: "I hang off it for a pull-up", "I splash my face", said over him
+// standing mid-floor with no sound at all) a third rule, same opt-in: a body deed, the hero's whole body or his face
+// at work (hanging off, a pull-up or push-up, splashing, climbing, stretching), in a Hand or item use, with nothing on
+// him on the same way through the action. No sound is needed for it: the words alone claim the picture.
 import { deep, list } from './util.mjs';
 
 const DEED = /\bI(?:'ll| will| just)? (?:(tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|untie|unties|knot|push|pack|wedge|throw|fold|folds|crack|cracks)\b|run (?:[\w']+ ){0,4}(?:round|around)\b|(?:ease|slide|draw|pull|work|tease) (?:[\w']+ ){1,4}(?:out|free|loose)\b)/i;
@@ -39,6 +43,7 @@ function drawn(s, id) {
 }
 const REACH_WORDS = /\bI(?:'ll| will| just)? (reach|reaches|snatch|grab|grabs|pluck|take hold)\b/i;
 const REACH = 80;
+const BODY_WORDS = /\bI(?:'ll| will| just)? (?:hang (?:off|from|on)|dangle|splash|splashes|climb|climbs|clamber|stretch|do (?:a|one|ten|some|my) (?:pull|push|sit|chin)-?ups?)\b/i;
 const HAND_LOW = 60, HAND_HIGH = 200;
 
 /** Distance from his hands' span at the stand spot (x, from y - HAND_HIGH to y - HAND_LOW) to the box [x0, y0, x1, y1]. */
@@ -102,11 +107,34 @@ export function check(s, ctx = {}) {
       if (line && gap > REACH) far.push(`${o.id} ${i.verb}${i.item ? ' ' + i.item : ''} (${Math.round(gap)} units off): "${line.text.length > 50 ? line.text.slice(0, 47) + '…' : line.text}"`);
     }
   }
+  // the body deed: on the same way through a Hand or item use, nothing on him
+  const body = [];
+  const onHimB = (e) => ['play_pose', 'traverse', 'start_hiding'].includes(e.type) || (e.type === 'set_character' && e.sprite_set);
+  for (const o of s.objects || []) {
+    if (!inScope.has(o.id) || o.id in accepted) continue;
+    for (const i of o.interactions || []) {
+      if (i.verb !== 'hand' && i.verb !== 'use_item') continue;
+      let line = null;
+      const visit = (es, shown) => {
+        const here = shown || (es || []).some((e) => e && onHimB(e));
+        for (const e of es || []) {
+          if (!e || typeof e !== 'object') continue;
+          if (!here && !line && heroLine(e) && BODY_WORDS.test(e.text)) line = e;
+          for (const k of ['then', 'else']) if (Array.isArray(e[k])) visit(e[k], here);
+          for (const b of e.beats || []) visit(b?.effects, here);
+          for (const st of e.steps || []) visit(st?.effects, true);
+        }
+      };
+      visit(i.then, false);
+      if (line) body.push(`${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}: "${line.text.length > 50 ? line.text.slice(0, 47) + '…' : line.text}"`);
+    }
+  }
   for (const c of s.combinations || []) scan(c.then, (c.items || []).join('+'), `combination ${(c.items || []).join('+')}`);
   for (const ev of s.events || []) scan(ev.effects, ev.id, `event ${ev.id}`);
   for (const p of s.patrols || []) scan(p.on_caught, p.id, `patrol ${p.id} on_caught`);
   for (const w of s.puzzle_widgets || []) scan(w.on_solve, w.id, `widget ${w.id} on_solve`);
-  const out = far.length ? [`reach out of range: ${far.length} action(s) where the hero says his hand goes to a thing from a stand spot more than ${REACH} units from it, and nothing shows the reach: ${list(far, 6)}. Play the reach on him (a play_pose with his grab set, the stand spot where its hand lands), or accept the object in metadata.lint.told_deed with why`] : [];
+  const out = body.length ? [`body deed told: ${body.length} action(s) where the hero says his body does something (hangs off a thing, splashes his face, climbs) and nothing shows it on him: ${list(body, 6)}. Play it on him (a play_pose with a sprite_set step, where he stands), or accept the object in metadata.lint.told_deed with why`] : [];
+  if (far.length) out.push(`reach out of range: ${far.length} action(s) where the hero says his hand goes to a thing from a stand spot more than ${REACH} units from it, and nothing shows the reach: ${list(far, 6)}. Play the reach on him (a play_pose with his grab set, the stand spot where its hand lands), or accept the object in metadata.lint.told_deed with why`);
   if (!found.length) return out;
   return [...out, `told deed: ${found.length} action(s) where the hero says his hands do something and a sound plays it or a thing appears, but nothing shows him doing it (no play_pose, traverse, or play_animation on a sprite at least ${SMALL} units): ${list(found, 6)}. Play it on him (play_pose with a sprite_set step, the sound on the step), or accept one in metadata.lint.told_deed with why`];
 }
