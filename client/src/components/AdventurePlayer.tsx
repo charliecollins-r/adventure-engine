@@ -66,7 +66,7 @@ import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
-import { trayPlacement, coversAny, freeTabTop, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
+import { trayPlacement, coversAny, tabSide, tabCandidates, type TrayPlace, type PxBox } from '../itemTray';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -597,8 +597,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const playerPinned = useRef(false);
   /** The room (coverKey) where the pinned tray folded itself because it covered a thing there (itemTray.ts). */
   const [coverFolded, setCoverFolded] = useState<string | null>(null);
-  /** The closed tab's top (px in the picture), moved down the edge clear of the room's things; null: its usual spot. */
-  const [tabTop, setTabTop] = useState<number | null>(null);
+  /** The closed tab's spot (px from the picture's top, and the edge), clear of the room's things; null: its usual spot. */
+  const [tabTop, setTabTop] = useState<{ top: number; side: 'left' | 'right' } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const trayEl = useRef<HTMLDivElement | null>(null);
   const trayFoldRef = useRef(TRAY_FOLD_START);
@@ -4223,6 +4223,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const coverKey = `${engine.currentViewId}|${engine.getVisibleObjects().map((o) => o.id).join(',')}|${inventoryKey}|${stageScale}|${fsWin.w}x${fsWin.h}`;
   const coverFold = trayInside && coverFolded === coverKey;
   const itemsOpen = !trayInside || itemsOpenRaw || (itemsPinned && inventory.length > 0 && (!shortStage || playerPinned.current) && !coverFold);
+  // the room's hotspots settle after this render (a room's fade, an outgoing layer, a sprite that walks in): measure
+  // again a moment later, so the fold and the tab never go by the room before
+  const [, setTrayTick] = useState(0);
+  useEffect(() => {
+    if (!fullscreen || !trayInside) return;
+    const t = [500, 1400].map((ms) => window.setTimeout(() => setTrayTick((n) => n + 1), ms));
+    return () => t.forEach((x) => window.clearTimeout(x));
+  }, [coverKey, fullscreen, trayInside]);
   useLayoutEffect(() => {
     if (!fullscreen || !trayInside) return;
     const stage = stageRef.current, tray = trayEl.current;
@@ -4246,10 +4254,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const tab = tray.querySelector('[data-items-tab]');
       if (!tab) return;
       const tb = rel(tab.getBoundingClientRect());
-      const picH = 540 * stageScale;
+      const picH = 540 * stageScale, picW = sr.width, tabH = tb.y1 - tb.y0;
       const top0 = prologueActive && !cinematic ? 0.22 * picH : Math.max(0.14 * picH, Math.ceil(50 + 26 * stageScale));
-      const top = freeTabTop(tabCandidates(top0, 0.86 * picH, tb.y1 - tb.y0), { x0: tb.x0, x1: tb.x1, h: tb.y1 - tb.y0 }, things);
-      setTabTop((was) => (was === top ? was : top));
+      // the HUD that lives on the left edge: the tab keeps off it there
+      const leftHud = Array.from(stage.querySelectorAll('[data-meters], [data-prominent-actions], [data-back-button]')).map((el) => rel(el.getBoundingClientRect()));
+      const spot = tabSide(tabCandidates(top0, 0.86 * picH, tabH), tb.x1 - tb.x0, tabH, picW, 6, things, leftHud);
+      setTabTop((was) => (was && was.top === spot.top && was.side === spot.side ? was : spot));
     }
   });
   // the band moves to the top while a play_pose figure stands under it (by default), and with
@@ -4571,7 +4581,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {trayInside && inventory.length > 0 && !endCardUp && !inDeathHold(engine) && !cinematicUp && !wakeBlack && !dialogue && (
             <div ref={trayRef} data-items-tray data-items-open={itemsOpen || undefined} data-items-covered={coverFold || undefined} data-hud-dim style={{ ...(itemsOpen ? styles.fsItems : styles.fsItemsClosed), top: `max(14%, ${Math.ceil(50 + 26 * stageScale)}px)`, ...(prologueActive && !cinematic ? { top: '22%' } : null),
               // the tab (and the column a hover opens from it) moved down the edge, clear of the room's things
-              ...(tabTop !== null && (!itemsOpen || itemsOpenRaw) ? { top: tabTop } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
+              ...(tabTop !== null && (!itemsOpen || itemsOpenRaw) ? { top: tabTop.top, ...(tabTop.side === 'left' ? { right: 'auto', left: 6, alignItems: 'flex-start' } : null) } : null) }} onMouseLeave={() => { overItems.current = false; if (!itemsPinned) closeItemsSoon(); }} onMouseEnter={() => { overItems.current = true; if (itemsOpen) openItems(); }}>
               {!itemsOpen ? (
                 <button data-items-tab data-items-pulse={itemTabPulse || undefined} data-item-arrived={arrivedItem ?? undefined} style={itemTabPulse ? { ...styles.fsItemsTab, animation: `ae-items-pulse 1s ease-in-out ${pulseEvery ? 1 : 3}`, borderColor: 'rgba(240,192,64,0.9)' } : styles.fsItemsTab} onMouseEnter={openItems} onClick={() => { if (coverFold) { openItems(); return; } playerPinned.current = true; setItemsPinned(true); setItemsOpen(shortStage); }} title="Items (I)">
                   {itemTabPulse && <style>{'@keyframes ae-items-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,64,0); transform: scale(1); } 50% { box-shadow: 0 0 16px 6px rgba(240,192,64,0.7); transform: scale(1.08); } }'}</style>}

@@ -71,17 +71,40 @@ export function blocksExit(tab: PxBox, exit: PxBox): boolean {
 }
 
 /**
- * The closed tab's top (px from the picture's top) on the right edge: the first of `candidates` where its box covers
- * none of `things`; failing that, the first that touches no way out (`exit`); failing that, the first that blocks
- * none (blocksExit); failing that, the first candidate.
+ * The closed tab's best spot among `candidates` (tops, px from the picture's top) on one edge, and how good it is:
+ * level 0 covers none of `things`; 1 touches no way out (`exit`); 2 blocks none (blocksExit); 3 the first candidate.
  */
-export function freeTabTop(candidates: number[], tab: { x0: number; x1: number; h: number }, things: { box: PxBox; exit: boolean }[]): number {
+export function tabSpot(candidates: number[], tab: { x0: number; x1: number; h: number }, things: { box: PxBox; exit: boolean }[]): { top: number; level: number } {
   const at = (top: number): PxBox => ({ x0: tab.x0, x1: tab.x1, y0: top, y1: top + tab.h });
   const none = (top: number, hit: (t: { box: PxBox; exit: boolean }, b: PxBox) => boolean) => !things.some((t) => hit(t, at(top)));
-  return candidates.find((c) => none(c, (t, b) => boxesOverlap(b, t.box)))
-    ?? candidates.find((c) => none(c, (t, b) => t.exit && boxesOverlap(b, t.box)))
-    ?? candidates.find((c) => none(c, (t, b) => t.exit && blocksExit(b, t.box)))
-    ?? candidates[0];
+  const tests: ((t: { box: PxBox; exit: boolean }, b: PxBox) => boolean)[] = [
+    (t, b) => boxesOverlap(b, t.box),
+    (t, b) => t.exit && boxesOverlap(b, t.box),
+    (t, b) => t.exit && blocksExit(b, t.box),
+  ];
+  for (let level = 0; level < tests.length; level++) {
+    const top = candidates.find((c) => none(c, tests[level]));
+    if (top !== undefined) return { top, level };
+  }
+  return { top: candidates[0], level: tests.length };
+}
+
+/** The closed tab's top on the right edge (tabSpot's top). */
+export function freeTabTop(candidates: number[], tab: { x0: number; x1: number; h: number }, things: { box: PxBox; exit: boolean }[]): number {
+  return tabSpot(candidates, tab, things).top;
+}
+
+/**
+ * Which edge the tab goes on: the right (its home) unless the left edge has a better spot (tabSpot's level), as in a
+ * room whose way out runs down the whole right edge (Wren's workshop door). `left` is checked against `leftThings`
+ * too: the HUD that lives on the left (the meters, a main action button).
+ */
+export function tabSide(candidates: number[], tabW: number, tabH: number, picW: number, edge: number, things: { box: PxBox; exit: boolean }[], leftThings: PxBox[] = []):
+  { side: 'right' | 'left'; top: number } {
+  const right = tabSpot(candidates, { x0: picW - edge - tabW, x1: picW - edge, h: tabH }, things);
+  if (right.level === 0) return { side: 'right', top: right.top };
+  const left = tabSpot(candidates, { x0: edge, x1: edge + tabW, h: tabH }, [...things, ...leftThings.map((box) => ({ box, exit: false }))]);
+  return left.level < right.level ? { side: 'left', top: left.top } : { side: 'right', top: right.top };
 }
 
 /** Candidate tops for the tab: from `top` down in `step` px while the tab still ends above `bottom`. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksExit, boxesOverlap, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
+import { blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
 
 describe('itemTray: where the full-screen item tray goes', () => {
   it('goes in the bar under the picture of a window taller than 16:9 (the playtester\'s 1016x900)', () => {
@@ -43,5 +43,14 @@ describe('itemTray: where the full-screen item tray goes', () => {
     expect(freeTabTop(c, tab, [stair, door])).toBe(200);
     expect(blocksExit({ x0: 900, y0: 0, x1: 950, y1: 60 }, stair.box)).toBe(false);
     expect(blocksExit({ x0: 900, y0: 80, x1: 950, y1: 140 }, door.box)).toBe(true);
+  });
+  it('goes to the left edge when a way out runs down the whole right edge', () => {
+    const c = tabCandidates(80, 480, 60, 20);
+    const door = { box: { x0: 820, y0: 60, x1: 960, y1: 540 }, exit: true };
+    expect(tabSide(c, 50, 60, 960, 6, [door])).toEqual({ side: 'left', top: 80 });
+    // the meters live top left: below them
+    expect(tabSide(c, 50, 60, 960, 6, [door], [{ x0: 10, y0: 60, x1: 240, y1: 140 }])).toEqual({ side: 'left', top: 140 });
+    // nothing on the right: it stays home
+    expect(tabSide(c, 50, 60, 960, 6, [])).toEqual({ side: 'right', top: 80 });
   });
 });
