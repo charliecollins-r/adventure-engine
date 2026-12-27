@@ -1,5 +1,5 @@
 {
-  "about": "Blackmarsh's recorded raw material (owner, Dec 20 2026: every third-party recording replaced with ElevenLabs; round 24, Dec 22 2026: the code-made effects, footsteps and two beds' textures replaced, with the owner's go for up to 1,000 credits). One ElevenLabs sound generation per sound, never fetched twice, fetched by hand with tools/advkit/soundgen.py (python3 ../../tools/advkit/soundgen.py --spec scripts/recorded_sources.json --raw audio/source/sfx from this folder) to audio/source/sfx/<name>.mp3, credits in audio/source/sfx/credits.log; make_audio.py reads the takes into the beds, effects and footsteps.",
+  "about": "Blackmarsh's recorded raw material (owner, Dec 20 2026: every third-party recording replaced with ElevenLabs; round 24, Dec 22 2026: the code-made effects, footsteps and two beds' textures replaced, with the owner's go for up to 1,000 credits). One ElevenLabs sound generation per sound, never fetched twice, fetched by hand with tools/advkit/soundgen.py (python3 ../../tools/advkit/soundgen.py --spec scripts/recorded_sources.json --raw audio/source/sfx from this folder) to audio/source/sfx/<name>.mp3, credits in audio/source/sfx/credits.log; make_audio.py reads the takes into the beds, effects and footsteps. The sound pass (Dec 27 2026, 904 credits): the showers', tunnel's, yard's, night's and marsh's beds, drips, the radio's sax, the chimes (pickup, score, combine), the spork and the opening's rain and bus; a take for the guard walking away came back as one slam and was dropped (its entry removed; intro_walkaway is cut from kroll_round), and score was fetched twice (--redo: the first phrase fell like the death sting).",
   "sounds": [
     {
       "name": "cough",
@@ -135,6 +135,71 @@
       "name": "bed_chow",
       "seconds": 10,
       "prompt": "A prison cafeteria's background: a murmur of many men talking low, trays and cutlery clattering, a big hard room, steady, no music"
+    },
+    {
+      "name": "bed_showers",
+      "seconds": 10,
+      "prompt": "An old prison shower room's ambience: a wall extractor fan droning steadily, a shower head dripping onto wet tiles, water trickling in old pipes, hard tiled echo, steady, no voices, no music"
+    },
+    {
+      "name": "bed_tunnel",
+      "seconds": 10,
+      "prompt": "Inside an old brick steam tunnel under a prison: steam hissing softly from leaky pipes and a big old boiler throbbing deep and slow in the walls, dark and enclosed, steady, no voices, no music"
+    },
+    {
+      "name": "bed_yard",
+      "seconds": 10,
+      "prompt": "Hot humid wind gusting across an open concrete prison exercise yard beside a Southern swamp, cicadas buzzing faintly out in the marsh, open air, steady, no voices, no music"
+    },
+    {
+      "name": "bed_night",
+      "seconds": 8,
+      "prompt": "A prison cell block late at night through a closed steel door: near-silent concrete room tone, crickets and frogs faint from the swamp outside a high barred window, the old building ticking now and then, steady, no voices, no music"
+    },
+    {
+      "name": "bed_marsh",
+      "seconds": 10,
+      "prompt": "A Southern swamp marsh at first light: a soft wind through tall reeds, still water lapping gently at a muddy bank, a few frogs and one far-off bird, peaceful, steady, no voices, no music"
+    },
+    {
+      "name": "drips",
+      "seconds": 4,
+      "prompt": "Single water drops falling one at a time into a small puddle on a concrete floor, slow separate drips with a little room echo, no music, no voices"
+    },
+    {
+      "name": "radio_sax",
+      "seconds": 3,
+      "prompt": "A few bars of a 1950s rhythm and blues tenor saxophone tune playing from a small cheap transistor radio speaker, tinny and thin, a little static, no vocals"
+    },
+    {
+      "name": "pickup",
+      "seconds": 1,
+      "prompt": "A single short soft blues harmonica note, warm and clean, a game item pickup sound, no music"
+    },
+    {
+      "name": "score",
+      "seconds": 2,
+      "prompt": "Three tenor saxophone notes climbing upward, a low note, a middle note, then a high bright note held briefly, bluesy and pleased, a short game reward sound, solo instrument"
+    },
+    {
+      "name": "combine",
+      "seconds": 1.2,
+      "prompt": "Two quick rising notes on a blues harmonica, short and bright, a game item sound, no music"
+    },
+    {
+      "name": "spork_tink",
+      "seconds": 1,
+      "prompt": "A light metal spork dropped on a concrete floor: a bright tink and a small bounce, close, no music, no voices"
+    },
+    {
+      "name": "intro_bus",
+      "seconds": 7,
+      "prompt": "An old 1950s prison bus with a rattling diesel engine coming slowly along a gravel causeway in the rain, slowing to a stop with a hiss of air brakes, no music, no voices"
+    },
+    {
+      "name": "intro_rain",
+      "seconds": 8,
+      "prompt": "Steady night rain falling on a flat swamp marsh and a gravel causeway, rain pattering on water and reeds with a low wash, no thunder, steady, no music, no voices"
     }
   ]
 }

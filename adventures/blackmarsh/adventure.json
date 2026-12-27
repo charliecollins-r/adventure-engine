@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree) and the narrator (David). Music and sound made for this game with ElevenLabs; the win jingle and a few chimes are synthesized. Pictures drawn with Google Gemini. An AI agent laid the foundation: the design, the words, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
+    "credits": "Voices cast by a person in ElevenLabs: Gus (Jerry B.), Preacher (Brother Wayne Hudson), Dunleavy (Rory), Kroll (Admiral Action), Shoes (Nate), Ruiz (Virgo), Tank (Coby), the CO (Jim Coppertree) and the narrator (David). Music and sound made for this game with ElevenLabs; only the lights' hum is made in code. Pictures drawn with Google Gemini. An AI agent laid the foundation: the design, the words, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",
@@ -45,8 +45,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "854",
-        "label": "of 855 different lines voiced (2,118 of 2,126 counting repeats)"
+        "n": "855",
+        "label": "of 856 different lines voiced (2,119 of 2,127 counting repeats)"
       },
       {
         "n": "11",
@@ -60179,7 +60179,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "I tap the wall with it. Somebody taps back. Neither of us knows what it means."
+          {
+            "text": "I tap the wall with it. Somebody taps back. Neither of us knows what it means.",
+            "voice": "audio/voice/b14_wall_tap.mp3"
+          }
         ]
       }
     },
