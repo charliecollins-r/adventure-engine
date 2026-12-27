@@ -106,7 +106,7 @@ function overlaps(page) {
       ['items tab', '[data-items-tab]'], ['items', '[data-items-tray][data-items-open]'], ['hint button', '[data-hint-button]'],
       ['menu button', '[data-hud-menu]'], ['score', '[data-score]'], ['status line', '[data-status-line]'], ['room name', '[data-room-name]'],
       ['verb label', '[data-verb-label]'], ['meters', '[data-meters]'], ['line portrait', '[data-lines] [data-portrait]'],
-      ['item tip', '[data-item-tip]'],
+      ['item tip', '[data-item-tip]'], ['verb nudge', '[data-verb-nudge="shown"]'],
     ];
     const seen = (el) => {
       for (let e = el; e && e !== document.body; e = e.parentElement) {
@@ -124,7 +124,7 @@ function overlaps(page) {
       }
     }
     // the verb label lives in the picture (GameView), not the HUD's layout: it is checked against the HUD too
-    const hud = (n) => !['subtitle', 'password banner', 'keypad', 'verb label', 'line portrait', 'item tip'].includes(n);
+    const hud = (n) => !['subtitle', 'password banner', 'keypad', 'verb label', 'line portrait', 'item tip', 'verb nudge'].includes(n);
     const out = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
@@ -132,7 +132,9 @@ function overlaps(page) {
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-      if (w > 4 && h > 4) out.push(`${a.name} over ${b.name} (${Math.round(w)}x${Math.round(h)} px)`);
+      // the right-click badge sits on the top band's edge on a phone: even a 3 px overlap shows on its frame
+      const min = a.name === 'verb nudge' || b.name === 'verb nudge' ? 1 : 4;
+      if (w > min && h > min) out.push(`${a.name} over ${b.name} (${Math.round(w)}x${Math.round(h)} px)`);
     }
     return out;
   });
