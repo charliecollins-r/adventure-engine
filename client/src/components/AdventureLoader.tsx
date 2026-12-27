@@ -1575,7 +1575,7 @@ function MenuCredits({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeRef.current?.focus(); }, []);
   const rows: [string, string][] = [
-    ['Adventure Engine', 'A free, open-source engine for point-and-click adventures in the manner of the early-90s classics, built by AI agents with a person directing them.'],
+    ['Adventure Engine', 'A free engine for point-and-click adventures in the manner of the early-90s classics, built by AI agents with a person directing them. Free to play and to build with; the engine itself is not open source.'],
     ['The gallery painting', 'Made by the project\'s maker in Gemini, then edited to hang our three games on its walls.'],
     ['Title theme', '"Invitation to Adventure", by the project\'s maker.'],
     ['Menu sounds', 'Made in code: no recordings.'],
