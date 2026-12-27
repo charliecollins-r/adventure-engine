@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bendNeeded, bendPoint, liftPoint, objectBehind, restClamp, restX, roundTurn, slackPoints, tetherPath, trailPoints } from './tetherPath';
+import { bendNeeded, bendPoint, liftPoint, objectBehind, restClamp, restX, riseShift, roundTurn, slackPoints, tetherPath, trailPoints } from './tetherPath';
 
 const nums = (d: string) => d.replace(/[A-Z]/g, ' ').trim().split(/\s+/).map(Number);
 
@@ -229,5 +229,17 @@ describe('slackPoints', () => {
     expect(slackPoints([[100, 500], [200, 520]], 0.05, 160)).toEqual([[100, 500], [200, 520]]);    // short
     expect(slackPoints([[400, 200], [600, 650]], 0.05, 160)).toEqual([[400, 200], [600, 650]]);    // steep: it hangs
     expect(slackPoints([[100, 500], [500, 600]], undefined, 160)).toEqual([[100, 500], [500, 600]]);
+  });
+});
+
+describe('riseShift (the Marguerite polish round 9: the teacup crab\'s straight rod)', () => {
+  it('leans a long steep rise toward where the line comes from', () => {
+    expect(riseShift([800, 612], [805, 360], 0.05, -1, 160)).toBeCloseTo(-25.2);
+    expect(riseShift([800, 612], [805, 360], 0.05, 1, 160)).toBeCloseTo(25.2);
+  });
+  it('leaves a short, shallow or slackless rise alone', () => {
+    expect(riseShift([800, 612], [805, 500], 0.05, -1, 160)).toBe(0);
+    expect(riseShift([500, 612], [805, 360], 0.05, -1, 160)).toBe(0);
+    expect(riseShift([800, 612], [805, 360], undefined, -1, 160)).toBe(0);
   });
 });
