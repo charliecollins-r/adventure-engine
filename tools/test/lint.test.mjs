@@ -2826,3 +2826,25 @@ test('walk then shuffle: a reach walk that starts away from the stand spot', asy
   s.metadata.lint.walk_shuffle = { ball: 'why' };
   assert.deepEqual(check(s), []);
 });
+
+test('state line with no state: a catch-all naming a state the thing may not be in', async () => {
+  const { check, find } = await import('../lint/state-line.mjs');
+  const st = (state) => ({ type: 'object_state', object: 'ring', state });
+  const say = (text) => [{ type: 'message', text }];
+  const s = { objects: [{ id: 'ring', initial_state: 'bare', interactions: [
+    { verb: 'hand', when: [st('lit')], then: say('Warm.') },
+    { verb: 'hand', when: [], then: say("It's laid. Now a spark.") },
+    { verb: 'use_item', item: 'pot', when: [st('lit')], then: say('Boils.') },
+    { verb: 'use_item', item: 'pot', when: [st('bare')], then: say('No fire.') },
+    { verb: 'use_item', item: 'pot', when: [], then: say("It's laid, not lit. A spark first.") },   // reached only laid
+    { verb: 'look', when: [], then: say("It's laid.") },                                            // no state sibling
+  ] }], views: [{ id: 'v', objects: ['ring'] }],
+    events: [{ id: 'e', trigger: [], then: [{ type: 'set_state', object: 'ring', state: 'laid' }, { type: 'set_state', object: 'ring', state: 'lit' }] }] };
+  assert.deepEqual(find(s).map((f) => [f.key, f.missed]), [['ring hand', ['bare']]]);
+  assert.match(check(s)[0], /^state line with no state: ring hand/);
+  s.objects[0].interactions[1].when = [st('laid')];   // gated: passes
+  assert.deepEqual(check(s), []);
+  s.objects[0].interactions[1].when = [];
+  s.metadata = { lint: { state_line: { 'ring hand': 'it is laid by the time anyone can reach it' } } };
+  assert.deepEqual(check(s), []);
+});
