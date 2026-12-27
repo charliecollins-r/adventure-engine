@@ -448,6 +448,7 @@ const MENU_SHELL_CSS = `
 .ae-carousel-arrow svg { width: 1.7em; height: 1.7em; }
 .ae-carousel-arrow:hover, .ae-carousel-arrow:focus-visible { transform: scale(1.08); filter: brightness(1.08); outline: none; box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 0 0.25em rgba(12,9,6,0.55), 0 0 0 0.45em rgba(242,200,107,0.55); }
 .ae-carousel-arrow:active { transform: scale(0.97); }
+.ae-carousel:has([data-made-panel]) .ae-carousel-arrow { visibility: hidden; pointer-events: none; }
 .ae-carousel-prev { left: -2em; }
 .ae-carousel-next { right: calc(var(--w) * var(--peek) * 0.5 - 2em); }
 .ae-carousel-dots { position: absolute; left: 0; right: 0; bottom: -1.05em; display: flex; justify-content: center; gap: 0.45em; pointer-events: none; }
