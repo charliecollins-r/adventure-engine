@@ -28,6 +28,7 @@
     ],
     "version": "1.0",
     "lint": {
+      "hud_words": true,
       "accept": {
         "unused-files": {
           "count": 7,

@@ -1309,7 +1309,7 @@ adventure = {
         "tags": ["theme: fairy tale", "style: pixel art", "feature: clued song", "feature: wearable items",
                  "feature: items that change", "feature: four rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
-        "lint": {"locale": "en-GB", "pickups": True,
+        "lint": {"hud_words": True, "locale": "en-GB", "pickups": True,
                  "voice_pending": {"hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
                                    "Moon": "one payoff line is voiced (the honey); the rest are subtitles",
                                    "Sir Gideon": "one payoff line is voiced (the receipt); the rest are subtitles",
@@ -1385,7 +1385,7 @@ adventure = {
         'wake': {'hold_seconds': 0, 'fade_seconds': 0.8},   # straight out of the intro's fade, no black blink
         'intro_scenes': intro_scenes(),
         'intro_title': False,
-        'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
+        'item_tip': 'Whatever I carry goes in my pockets: click an item, then the thing to use it on.',  # no side: the tray moves
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'music': 'audio/music_pond.mp3', 'music_volume': 0.25} if have('audio/music_pond.mp3') else {}),
         'music_variants': [{'when': [F('moon_rising')], 'music': 'audio/music_rise.mp3' if have('audio/music_rise.mp3') else None}],

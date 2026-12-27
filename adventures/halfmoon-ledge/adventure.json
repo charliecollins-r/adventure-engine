@@ -19,6 +19,7 @@
     ],
     "version": "2.1",
     "lint": {
+      "hud_words": true,
       "pose_hands": {
         "wind": {
           "target": [519, 452.0],

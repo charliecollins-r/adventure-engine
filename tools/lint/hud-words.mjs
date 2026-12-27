@@ -4,8 +4,9 @@
 // is the player's layout, not the adventure's: say what to do with an item, never where the tray is ("Whatever I carry
 // goes in my pockets: click an item, then the thing to use it on.").
 //
-// Reads setting.item_tip (a string or {text, voice}). An advisory note ("hud words advisory", never failing --strict)
-// until the games it names are reworded; `metadata.lint.hud_words: true` makes it a warning that counts.
+// Reads setting.item_tip (a string or {text, voice}). An advisory note ("hud words advisory", never failing --strict);
+// `metadata.lint.hud_words: true` makes it a warning that counts. Every shipped game with a tip of its own words opts in
+// (Follow the Water, the Marguerite, Halfmoon, As Big as It Looks, the Millpond, Tilly; Dec 27 2026).
 
 const SIDE = /\b(left|right|top|bottom|upper|lower|corner)\b(?!-click)/gi;
 
