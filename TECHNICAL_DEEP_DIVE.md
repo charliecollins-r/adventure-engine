@@ -140,7 +140,7 @@ All state is read through getter methods; arrays come back as copies. `snapshot(
 | `canGoBack` | `() → boolean` | Whether the view history stack has entries |
 | `getBackLabel` | `() → string \| undefined` | Custom back button text for close-up views |
 | `getHint` | `() → string \| null` | Last matching entry of the current view's `hints` array; an entry with a `nudge` returns the nudge the first time (remembered in `hintsNudged`, kept by snapshots), then its text |
-| `getStatusLine` | `() → string \| null` | The first `setting.status_line` entry whose conditions hold, with `{flag:name}` filled in |
+| `getStatusLine` | `() → string \| null` | The first `setting.status_line` entry whose conditions hold, with `{flag:name}` filled in, and `{secrets}`/`{secrets_total}` (the `setting.secrets` found this game, and how many there are) |
 | `getCharacterPlacement` / `setCharacterOverride` | | Current view's character placement, merged with any `set_character` override |
 | `getCloseupImage` / `dismissCloseup` | | Image set by `show_closeup` |
 | `getDialogue` / `selectDialogueChoice` / `dismissDialogue` | | Branching dialogue opened by `show_dialogue` |

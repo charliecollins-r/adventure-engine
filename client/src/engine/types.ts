@@ -324,7 +324,8 @@ export interface Setting {
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the adventure's own time (day, time of
-   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value;
+   *  `{secrets}` and `{secrets_total}` are the setting.secrets found this game and how many there are. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */
