@@ -171,6 +171,6 @@ if __name__ == '__main__':
             pw['effects'][:0] = [ADD(i) for i in ('pliers', 'snips', *(() if 'skillet_bright' in held else ('skillet',))) if i not in held]
         adventure['setting']['dev_skip'] = [{'label': f"Skip: {pw['title']}", 'effects': pw['effects']} for pw in adventure['setting']['passwords']]   # the proof's milestones: the same states, never typed twice
     check_score(adventure); check_views(adventure)
-    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice')))
+    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice')))
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(objects)} objects, {len(items)} items; walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps; sounds wanted: {len(USED_SFX)}")

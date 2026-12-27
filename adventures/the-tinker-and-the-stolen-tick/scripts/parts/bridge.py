@@ -55,7 +55,7 @@ bridge = [
         I('look', SAY("Bulrushes. There's a frog in there with a lot to say.")), I('hand', SAY("They come off all over you. I've been a cushion before.")), I('talk', [SAY("Evening. \"Croak,\" it says. If you say so."), *SFX('frog')])], walk_to=G(120, 214, 'left')),
     who('troll', 'Troll', "An enormous mossy troll under the arch, holding his jaw.", (306, 190), 'troll', [
         I('look', ADVANCE('troll_look', [PLAY_ANIM('troll', [1, 1, 0], 1.5), SAY("A troll, sat under the arch with his chin in his hand. He keeps poking one gold tooth with his tongue, wincing, and doing it again.")], SAY("There's moss on him older than Brindlemarch. And one gold tooth, and it's killing him."))),
-        I('hand', [PLAY_ANIM('troll', [1, 0], 1.5), BY(TROLL, "Touch me and I'll have your arm for a toothpick. I need a toothpick.")]),
+        I('hand', [POSE(STEP('startle', 0.7), facing='right'), PLAY_ANIM('troll', [1, 0], 1.5), BY(TROLL, "Touch me and I'll have your arm for a toothpick. I need a toothpick.")]),
         I('talk', T_ASK, [F('met_troll')]), I('talk', [SF('met_troll'), TALK(BY(TROLL, "Toll."), SAY("Good evening. What is it?"), BY(TROLL, "It's toll. And it's not a good evening. It's this tooth."))]),
         I('use_item', [SF('met_troll'), POSE(STEP('offer', 0.5), STEP('offer', 0.8, REM('cloves'), SF('troll_numb'), sound='paper'), facing='right', then=[
             PLAY_ANIM('troll', [2, 3, 2, 3, 2, 3], 3), HIDE('troll'), SHOW('troll_chew'), *SFX('munch'), DELAY(2.6, [HIDE('troll_chew'), SHOW('troll_numb'), TALK(BY(TROLL, "Tastes like Christmath."), BY(TROLL, "I can't feel my face. Whose face is this?"), SAY("That's the idea. Say \"ah\"."))])])], item='cloves'),
@@ -64,18 +64,18 @@ bridge = [
         sprite_kw=tk(0, sequence=[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], frame_rate=1.2), fallbacks={'use_item': [{'text': "\"That's not toll,\" says the troll.", 'react': {'frames': [1, 0], 'fps': 1.5}}, "He'd eat it, but it'd be on the wrong side.", "\"Does it stop teeth?\" It doesn't. \"Then no.\""]}, **troll_kw),
     who('troll_chew', 'Troll', "Mossback, chewing.", (306, 190), 'troll', [I('look', SAY("He's thinking about it with his whole face."))], visible=False, sprite_kw=tk(0, sequence=[2, 3], frame_rate=3), **troll_kw),
     who('troll_numb', 'Troll', "Mossback, numb and dreamy, with his mouth hanging open.", (306, 190), 'troll', [
-        I('look', SAY("His eyes have gone two different ways, and his mouth's wide open. There's the tooth. There's my moment.")), I('hand', SAY("Not with my fingers. That's what pliers are for.")), I('talk', BY(TROLL, "Hullo, tinker. You're nice. You've got a nice hat.")),
+        I('look', SAY("His eyes have gone two different ways, and his mouth's wide open. There's the tooth. There's my moment.")), I('hand', REACH('right', SAY("Not with my fingers. That's what pliers are for."))), I('talk', BY(TROLL, "Hullo, tinker. You're nice. You've got a nice hat.")),
         I('use_item', [SCORE('tooth', 4), PULL], item='pliers'), I('use_item', BY(TROLL, "Snip, snip. Hee hee."), item='snips')], visible=False, sprite_kw=tk(0, frame_when=[{'when': [], 'frame': 4}]),
         fallbacks={'use_item': ["He's too happy to care. It's the pliers I want.", "\"Pretty,\" says the troll, to the thing next to it.", "One job at a time. That tooth won't be numb for ever. Well, it might."]}, **troll_kw),
     who('troll_free', 'Mossback', "Mossback, a troll without a care.", (306, 190), 'troll', [
-        I('look', SAY("Mossback. There's a gap where that tooth was, and he's whistling through it.")), I('hand', SAY("We shake on it. I get my hand back, and all the fingers.")),
+        I('look', SAY("Mossback. There's a gap where that tooth was, and he's whistling through it.")), I('hand', [REACH('right', SAY("We shake on it. I get my hand back, and all the fingers.")), PLAY_ANIM('troll_free', [6, 6, 5], 1.5)]),
         I('talk', [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step.")], [F('witch_gone')]),
         I('talk', ADVANCE('troll_after', BY(TROLL, "Go on over. Mind the step."), BY(TROLL, "She's not a neighbour. She borrowed a cup of children once. Didn't bring it back."), BY(TROLL, "I ate a pear. I ate a pear on BOTH sides."))),
         I('use_item', BY(TROLL, "I don't want it back. I'll be sick."), item='gold_tooth')], visible=False, sprite_kw=tk(0, sequence=[6, 5, 5, 5, 5, 5, 5, 5], frame_rate=0.7),
         fallbacks={'use_item': ["\"Keep it,\" says Mossback. \"You've paid.\"", "He holds it up to the gap in his teeth to see if it fits.", "\"Is that for me? You've done enough.\""]}, **troll_kw),
     still('troll_hand', "Troll's Hand", 'troll_hand', at=ARM, visible=False, layer='front', fade_in=0.1, filter='brightness(0.9)'),
     *creature('bridge_frog', 'Frog', "A frog on the bank.", G(140, 226), "A frog on the bank, looking at the river. It's jumped once already. You can tell by the look on its face.", "It leaps, and thinks better of the river halfway.", [SAY("\"Croak.\" That's more than I got from the mayor."), *SFX('frog')],
-              sheet('sprites/frog.png', root=SCN, pass_through=False, hit_min=34, flip=True), stateless=True, flee=([G(116, 210), G(80, 232)], 0.8, 'right'), fly=sheet('sprites/frog_leap.png', root=SCN), size=(26, 24)),
+              sheet('sprites/frog.png', root=SCN, sequence=IDLE_SEQ['frog'], pass_through=False, hit_min=34, flip=True), stateless=True, flee=([G(116, 210), G(80, 232)], 0.8, 'right'), fly=sheet('sprites/frog_leap.png', root=SCN), size=(26, 24)),
 ]
 bridge_hints = [
     H("Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.", nudge="There's a bridge, and there's always somebody under a bridge."),

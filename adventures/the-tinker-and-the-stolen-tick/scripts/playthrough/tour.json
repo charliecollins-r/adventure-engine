@@ -1,138 +1,642 @@
 [
-  {
-    "name": "opening",
-    "opening": true,
-    "wait": 4000
-  },
-  {
-    "name": "room-start",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "room"
-      }
-    ]
-  },
-  {
-    "name": "room-drawer-open",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "room"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "drawer",
-        "verb": "hand"
-      }
-    ]
-  },
-  {
-    "name": "room-door-open",
-    "effects": [
-      {
-        "type": "add_item",
-        "item": "brass_key"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "door",
-        "verb": "use_item",
-        "item": "brass_key"
-      }
-    ],
-    "wait": 2500,
-    "expect": {
-      "visible": [
-        "door_open"
-      ]
-    }
-  },
-  {
-    "name": "hall",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "hall"
-      }
-    ]
-  },
-  {
-    "name": "hall-death",
-    "kind": "death",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "hall"
-      },
-      {
-        "type": "set_flag",
-        "flag": "hatch_warned",
-        "value": "true"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "hatch",
-        "verb": "move"
-      }
-    ],
-    "wait": 6000,
-    "expect": {
-      "game_over": "lose"
-    }
-  },
-  {
-    "name": "garden",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "garden"
-      }
-    ]
-  },
-  {
-    "name": "gate",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "gate"
-      }
-    ]
-  },
-  {
-    "name": "win",
-    "kind": "win",
-    "effects": [
-      {
-        "type": "set_view",
-        "view": "gate"
-      },
-      {
-        "type": "set_state",
-        "object": "gate",
-        "state": "open"
-      },
-      {
-        "type": "show_object",
-        "object": "gate_open"
-      }
-    ],
-    "steps": [
-      {
-        "do": "interact",
-        "obj": "gate",
-        "verb": "move"
-      }
-    ],
-    "wait": 12000,
-    "expect": {
-      "game_over": "win"
-    }
+ {
+  "name": "opening-wake",
+  "opening": true,
+  "settle": 0,
+  "wait": 900
+ },
+ {
+  "name": "green-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "green"
+   }
+  ]
+ },
+ {
+  "name": "tower-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "tower"
+   }
+  ]
+ },
+ {
+  "name": "loft-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "loft"
+   }
+  ]
+ },
+ {
+  "name": "church-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "church"
+   }
+  ]
+ },
+ {
+  "name": "cross-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "cross"
+   }
+  ]
+ },
+ {
+  "name": "bridge-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "bridge"
+   }
+  ]
+ },
+ {
+  "name": "garden-start",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "garden"
+   }
+  ]
+ },
+ {
+  "name": "green-ball",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "low_ball",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "wait": 600
+ },
+ {
+  "name": "green-goose-free",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "goose",
+    "verb": "use_item",
+    "item": "snips"
+   }
+  ],
+  "clicks": true,
+  "wait": 1500
+ },
+ {
+  "name": "green-sign",
+  "effects": [],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "sign",
+    "verb": "look"
+   }
+  ],
+  "clicks": true,
+  "wait": 800
+ },
+ {
+  "name": "church-read",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "church"
+   },
+   {
+    "type": "add_item",
+    "item": "sand"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "stone",
+    "verb": "use_item",
+    "item": "sand"
+   }
+  ],
+  "clicks": true,
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "ghost",
+    "stone_clean"
+   ]
   }
+ },
+ {
+  "name": "cross-fetched",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "cross"
+   },
+   {
+    "type": "add_item",
+    "item": "ball"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "grisle",
+    "verb": "use_item",
+    "item": "ball"
+   }
+  ],
+  "clicks": true,
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "grisle_sulk"
+   ]
+  }
+ },
+ {
+  "name": "bridge-numb",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "bridge"
+   },
+   {
+    "type": "add_item",
+    "item": "cloves"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "troll",
+    "verb": "use_item",
+    "item": "cloves"
+   }
+  ],
+  "clicks": true,
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "troll_numb"
+   ]
+  }
+ },
+ {
+  "name": "loft-trade",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "loft"
+   },
+   {
+    "type": "add_item",
+    "item": "gold_tooth"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "glint",
+    "verb": "use_item",
+    "item": "gold_tooth"
+   }
+  ],
+  "clicks": true,
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "glint_near"
+   ]
+  }
+ },
+ {
+  "name": "garden-counting",
+  "effects": [],
+  "dev_skip": 1
+ },
+ {
+  "name": "parlour",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   }
+  ],
+  "dev_skip": 1
+ },
+ {
+  "name": "parlour-cat",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cat",
+    "verb": "use_item",
+    "item": "catmint"
+   }
+  ],
+  "clicks": true,
+  "dev_skip": 1,
+  "wait": 1200,
+  "expect": {
+   "visible": [
+    "cat_happy"
+   ]
+  }
+ },
+ {
+  "name": "parlour-tick",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cat_happy",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "cat"
+   },
+   {
+    "type": "show_object",
+    "object": "cat_happy"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bell_jar",
+    "verb": "use_item",
+    "item": "wax"
+   }
+  ],
+  "clicks": true,
+  "dev_skip": 1,
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "tick"
+   ]
+  }
+ },
+ {
+  "name": "garden-standoff",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "add_item",
+    "item": "jar_tick"
+   },
+   {
+    "type": "set_flag",
+    "flag": "door_ready",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "parlour_out",
+    "verb": "move"
+   }
+  ],
+  "clicks": true,
+  "dev_skip": 1,
+  "wait": 2500,
+  "expect": {
+   "visible": [
+    "witch_hold"
+   ]
+  }
+ },
+ {
+  "name": "garden-curse-home",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "add_item",
+    "item": "jar_tick"
+   },
+   {
+    "type": "set_flag",
+    "flag": "door_ready",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "parlour_out",
+    "verb": "move"
+   },
+   {
+    "do": "interact",
+    "obj": "witch_hold",
+    "verb": "use_item",
+    "item": "skillet_bright"
+   }
+  ],
+  "clicks": true,
+  "dev_skip": 1,
+  "wait": 1500
+ },
+ {
+  "name": "death-beam",
+  "kind": "death",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "loft"
+   },
+   {
+    "type": "set_flag",
+    "flag": "beam_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "beam",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "waiting to be asked"
+  }
+ },
+ {
+  "name": "death-brambles",
+  "kind": "death",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "cross"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bramble_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "brambles",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "still a wolf"
+  }
+ },
+ {
+  "name": "death-river",
+  "kind": "death",
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "bridge"
+   },
+   {
+    "type": "set_flag",
+    "flag": "span_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "span",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "hard as a road"
+  }
+ },
+ {
+  "name": "death-mandrake",
+  "kind": "death",
+  "dev_skip": 0,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "garden"
+   },
+   {
+    "type": "set_flag",
+    "flag": "mandrake_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "mandrakes",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "over like a plank"
+  }
+ },
+ {
+  "name": "death-gnome",
+  "kind": "death",
+  "dev_skip": 0,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "garden"
+   },
+   {
+    "type": "set_flag",
+    "flag": "bell_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bell",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "next to the piper"
+  }
+ },
+ {
+  "name": "death-jar",
+  "kind": "death",
+  "dev_skip": 1,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "set_flag",
+    "flag": "jar_warned",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "cat_happy",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "bell_jar",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "ninety"
+  }
+ },
+ {
+  "name": "death-sip",
+  "kind": "death",
+  "dev_skip": 1,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "set_flag",
+    "flag": "sip_warned",
+    "value": "true"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cauldron",
+    "verb": "hand"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "Artist unknown"
+  }
+ },
+ {
+  "name": "death-cuckoo",
+  "kind": "death",
+  "dev_skip": 1,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "parlour"
+   },
+   {
+    "type": "add_item",
+    "item": "jar_tick"
+   },
+   {
+    "type": "set_flag",
+    "flag": "door_warned",
+    "value": "true"
+   },
+   {
+    "type": "remove_item",
+    "item": "skillet_bright"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "parlour_out",
+    "verb": "move"
+   }
+  ],
+  "clicks": true,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "lose",
+   "reason": "surprised cuckoo"
+  }
+ },
+ {
+  "name": "win",
+  "kind": "win",
+  "dev_skip": 2,
+  "effects": [
+   {
+    "type": "set_view",
+    "view": "tower"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tock",
+    "verb": "use_item",
+    "item": "jar_tick"
+   },
+   {
+    "do": "interact",
+    "obj": "keyhole",
+    "verb": "use_item",
+    "item": "winding_key"
+   }
+  ],
+  "clicks": true,
+  "film": 3,
+  "until_end_card": true,
+  "expect": {
+   "game_over": "win"
+  }
+ }
 ]

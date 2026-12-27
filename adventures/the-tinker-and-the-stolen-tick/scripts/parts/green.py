@@ -113,7 +113,7 @@ green = [
         ], (44, 150), (286, 250, 'up')),
     who('seed_clock', 'Dandelion Seeds', "Thousands of dandelion seeds, hanging in the light.", (365, 234), 'seed_clock', [
         I('look', SAY("Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time.")),
-        I('hand', SAY("They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something.")),
+        I('hand', REACH('left', SAY("They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something."), set_='scatter')),
         I('talk', SAY("Hush. She's counting on you.")),
         I('use_item', [POSE(STEP('scatter', 0.5), STEP('scatter', 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'), facing='left', then=[FACE_US, SAY("One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.")]), SCORE('seeds', 2)], [F('lore_seeds')], item='jar'),
         I('use_item', [POSE(STEP('scatter', 0.5), STEP('scatter', 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'), facing='left', then=[FACE_US, SAY("A jar full of dandelion seed. No earthly use to me. Pretty, though.")]), SCORE('seeds', 2)], item='jar'),
@@ -121,7 +121,7 @@ green = [
     # ── the living ──
     who('goose', 'Prize Goose', "A big white goose with a red rosette, tied to the cider stall.", (174, 210), 'goose', [
         I('look', SAY("A goose the size of a bolster, first prize on her chest, tied to the cider stall with a ribbon. She's looking at me as if I did it.")),
-        I('hand', [SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."), PLAY_ANIM('goose', [1, 0, 1, 0], 4)]),
+        I('hand', [SAY("I put out a hand. She looks at it the way the chandler's looking at that wick."), PLAY_ANIM('goose', [1, 0, 1, 0], 4), *SFX('goose')]),
         I('talk', ADVANCE('goose', [SF('met_goose'), TALK(BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."), SAY("You can talk."), BY(GOOSE, "I can always talk. It's generally the listening that lets people down."))],
                   BY(GOOSE, "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy."))),
         I('use_item', [POSE(STEP('snip', 0.6), STEP('snip', 0.7, HIDE('goose'), SHOW('goose_free'), HIDE('ribbon'), SF('goose_free'), SF('heard_wolf'), SCORE('goose', 2), sound='snip'), facing='left', then=[
@@ -130,7 +130,7 @@ green = [
         fallbacks={'use_item': [{'text': "She takes it, looks at it, and hands it back with her opinion.", 'react': {'frames': [1, 0, 1], 'fps': 4}}, "If it isn't the end of this ribbon, she doesn't want to know.", "She turns her beak up. There's a lot of it to turn."]}),
     who('goose_free', 'Dame Honoria', "The prize goose, at liberty.", (174, 210), 'goose_free', [
         I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected.")),
-        I('hand', [SAY("She allows it. Once."), PLAY_ANIM('goose_free', [1, 0], 3)]), I('talk', goose_talk),
+        I('hand', [SAY("She allows it. Once."), PLAY_ANIM('goose_free', [1, 0], 3), *SFX('goose')]), I('talk', goose_talk),
         I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips')],
         size=(80, 110), visible=False, sprite_kw={'speaker': GOOSE, 'filter': 'brightness(0.9)', 'talk': talk_sheet('goose_free'), 'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1], 'frame_rate': 2}, walk_to=G(214, 214, 'left'), talk_range=150, shadow=SHADOW(48),
         fallbacks={'use_item': [{'text': "\"No,\" says her whole neck.", 'react': {'frames': [1, 0, 1], 'fps': 4}}, "She's a goose of independent means now. She wants for nothing.", "She looks at it, and then at me, and then at it. I put it away."]}),
@@ -148,8 +148,8 @@ green = [
         I('look', SAY("Home. Pots on the outside, me on the inside, or under it when the weather's kind. I'd only just put my head down.")),
         I('hand', SAY("Everything I need's on my back: pliers, snips, and the good skillet.")), I('talk', SAY("Kettles mended! Pans patched! ...I'll try later."))], walk_to=G(330, 232, 'right'), look_range=False),
     *creature('green_sparrow', 'Sparrow', "A sparrow, hopping about between everybody's boots.", G(192, 240), "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.", "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
-              "You've the place to yourself. Make the most of it.", sheet('sprites/sparrow.png', root=SCN, pass_through=False, hit_min=30), stateless=True, flee=([G(170, 150), G(230, -10)], 1.5, 'right'), size=(24, 24)),
-    *creature('green_sparrow2', 'Sparrow', "A second sparrow, after crumbs.", G(206, 254), "Another one. It's found a crumb of something with currants in.", "It hops exactly as far as my arm, and one hop more.", "Leave some for the wasps.", sheet('sprites/sparrow.png', root=SCN, pass_through=False, hit_min=30, flip=True), stateless=True, flee=([G(110, 160), G(60, -10)], 1.5, 'left'), size=(24, 24)),
+              "You've the place to yourself. Make the most of it.", sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30), stateless=True, flee=([G(170, 150), G(230, -10)], 1.5, 'right'), size=(24, 24)),
+    *creature('green_sparrow2', 'Sparrow', "A second sparrow, after crumbs.", G(206, 254), "Another one. It's found a crumb of something with currants in.", "It hops exactly as far as my arm, and one hop more.", "Leave some for the wasps.", sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30, flip=True), stateless=True, flee=([G(110, 160), G(60, -10)], 1.5, 'left'), size=(24, 24)),
 ]
 green_hints = [
     H("The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works.", nudge="It all went wrong at one minute to seven. Where would a minute go missing from?"),

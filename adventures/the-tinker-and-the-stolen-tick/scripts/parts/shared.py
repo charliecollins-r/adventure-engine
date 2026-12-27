@@ -99,9 +99,14 @@ FACE_US = SET_CHAR(facing='down')
 def WALK(path, seconds, **kw): return TRAVERSE([G(*p) for p in path], seconds, 'walk', **kw)
 
 # ── things ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+MOUTHS = json.load(open(os.path.join(SCN, 'sprites/mouths.json'), encoding='utf-8'))
+def REACH(facing, *then, set_='offer', seconds=0.9, sound=None):
+    """A hand held out to somebody; what they make of it is said after."""
+    return POSE(STEP(set_, seconds, sound=sound), facing=facing, then=[*then])
 def spr(name, **kw):
     kw.setdefault('pass_through', True); b, at = None, None
     side = json.load(open(os.path.join(SCN, f'sprites/{name}.json'), encoding='utf-8'))
+    if name in MOUTHS and 'speaker' in kw: kw['talk_overlay'] = MOUTHS[name]
     if side.get('anchor'): return sheet(f'sprites/{name}.png', root=SCN, at=True, **kw)
     return sheet(f'sprites/{name}.png', root=SCN, **kw), None
 def still(id_, name, sheet_, at=None, visible=True, frame=None, layer=None, shadow=None, **kw):
@@ -128,3 +133,6 @@ def way_out(id_, name, look, box, stand, steps, to, at, seconds=0.7, before=(), 
 def RUN(id_, start, path, seconds, facing=None, **kw):
     """Put a thing at `start`, show it and send it along `path` (game pixels), so the same run can play again."""
     return [MOVE_OBJ(id_, [G(*start)[:2]], 0, facing=facing), SHOW(id_), MOVE_OBJ(id_, [G(*p)[:2] for p in path], seconds, facing=facing, **kw)]
+
+# how often each creature moves, in frames of its own slow idle
+IDLE_SEQ = {'crow': [0]*17+[1,1,1,0,1,0], 'pigeon': [0]*9+[1,0,1,0], 'sparrow': [0]*6+[1,0,1,0,0,1], 'rabbit': [0]*21+[1,0,1,0,1], 'squirrel': [0]*11+[1,0,1,0,1,0], 'frog': [0]*14+[1,1,0], 'hedgehog': [0]*16+[1,1,0,1,1], 'mouse': [0]*8+[1,0,1,0,1]}

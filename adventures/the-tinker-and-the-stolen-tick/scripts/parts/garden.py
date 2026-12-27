@@ -46,7 +46,7 @@ CUCKOO_BEATS = [
 UNARMED[-1]['beats'] += CUCKOO_BEATS
 CAST_DEATH = SEQ(BEAT(BY(WITCH, "Fidget, fidget.")), *CUCKOO_BEATS, locked=True)
 def wrong(verb, item=None, words="That's not going to stop a curse."):
-    return [I(verb, CAST_DEATH, [F('standoff_warned')], item=item), I(verb, [SF('standoff_warned'), SAY(words), BY(WITCH, "Don't fidget. It goes in crooked.")], item=item)]
+    return [I(verb, CAST_DEATH, [F('standoff_warned')], item=item), I(verb, [SF('standoff_warned'), POSE(STEP('startle', 0.8), facing='left'), SAY(words), BY(WITCH, "Don't fidget. It goes in crooked.")], item=item)]
 CLIMAX = SEQ(
     BEAT(HIDE('witch_hold'), SHOW('witch_cast'), POSE(STEP('raise', 1.2), facing='left', holds=False), BY(WITCH, "Cuckoo.")),
     BEAT(*SFX('zap'), *RUN('bolt', (240, 176), [(306, 166)], 0.4, facing='right'), POSE(STEP('raise', 5.0), facing='left'), after_voice=True, wait=0.1),
@@ -116,7 +116,7 @@ garden = [
     # ── her ──
     still('witch_walk', 'Mother Nettlebone', 'witch_walk_l', at=DOOR, visible=False, **SHE), still('witch_peer', 'Mother Nettlebone', 'witch_peer_l', at=(246, 232), visible=False, **SHE),
     who('witch_count', 'Mother Nettlebone', "The witch, sitting in the path, counting seeds.", COUNT_AT, 'witch_count_l', [
-        I('look', SAY("Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop.")), I('hand', SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed.")), I('talk', counting),
+        I('look', SAY("Three hundred years of wickedness, sat in the path with her skirts round her, going \"four thousand and nine\". She daren't stop.")), I('hand', REACH('left', SAY("Pat her on the head? I've heard what happens to people who do that. They come glazed."), set_='startle', seconds=0.6)), I('talk', counting),
         I('use_item', SAY("She'd have to look up. And there's no curse in it to send home yet."), item='skillet_bright'), I('use_item', BY(WITCH, "Put that filthy thing away, I'm counting. Four thousand and thirty."), item='skillet'), I('use_item', BY(WITCH, "MORE? You wicked, wicked boy!"), item='jar_seeds'), I('use_item', BY(WITCH, "Sand. I'll have a broom to that. After. Four thousand and fifty."), item='sand'), I('use_item', BY(WITCH, "That's MY catmint. Four thousand and seventy. I'll remember that."), item='catmint')],
         size=(100, 120), visible=False, sprite_kw={**SHE, 'sequence': [0, 1, 0, 0, 2, 3, 2, 0], 'frame_rate': 1.6}, walk_to=G(262, 240, 'left'), talk_range=170, look_range=False,
         fallbacks={'use_item': ["\"Not NOW,\" she says, and nudges a seed into line.", "She doesn't look up. She'll look up for one thing, and it isn't this.", "\"Six thousand and shoo,\" says the witch."]}),
@@ -128,7 +128,9 @@ garden = [
         size=(90, 230), visible=False, sprite_kw=SHE, walk_to=False, look_range=False, talk_range=False, name_in_line='the witch'),
     still('bolt', 'Curse', 'curse_bolt', at=(240, 176), visible=False, layer='front', filter='none'), still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=WITCH),
     *creature('garden_frog', 'Frog', "A frog by the gate.", G(56, 246), "A frog. He's either a frog or somebody who rang twice.", "Off he goes, in under the toadstools.", [SAY("Croak once if you were ever a bailiff. ...Oh, dear."), *SFX('frog')],
-              sheet('sprites/frog.png', root=SCN, pass_through=False, hit_min=34), stateless=True, flee=([G(40, 236), G(14, 244)], 0.8, 'left'), fly=sheet('sprites/frog_leap.png', root=SCN), size=(26, 24)),
+              sheet('sprites/frog.png', root=SCN, sequence=IDLE_SEQ['frog'], pass_through=False, hit_min=34), stateless=True, flee=([G(40, 236), G(14, 244)], 0.8, 'left'), fly=sheet('sprites/frog_leap.png', root=SCN), size=(26, 24)),
+    *creature('garden_moth', 'Moth', "A moth at the lit window.", G(408, 156), "A moth at her window. It's the only one of us who's keen to get in.", "It goes round to the chimney side, to think.", "It's only a lamp. You'd be disappointed.",
+              sheet('sprites/moth.png', root=SCN, pass_through=False, hit_min=30, sequence=[0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0]), stateless=True, flee=([G(396, 120), G(430, 60), G(500, 20)], 1.4, 'right'), size=(24, 22)),
 ]
 garden_hints = [
     H("I ought to see what I'm dealing with. There's a lit window round to the right of that door.", nudge="Look before you knock. Look before you do anything, here."),

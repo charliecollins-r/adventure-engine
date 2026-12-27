@@ -35,14 +35,14 @@ church = [
         I('use_item', SAY("It's as clean as it's going to get. I'd be into the granite."), [F('stone_read')], item='sand'), I('use_item', [SCORE('stone', 3), READ], item='sand'),
         I('use_item', SAY("I'd only blunt them, and it's rude."), item='snips'), I('use_item', SAY("Pliers on a gravestone. I've some shame."), item='pliers'), I('use_item', SAY("I've soot enough on the pan without giving him some."), item='skillet')], walk_to=STONE_AT, look_range=460),
     who('ghost_sulk', 'Ghost', "A pale old man you can see the wall through, sulking.", (300, 196), 'ghost_sulk', [
-        I('look', SAY("An old fellow in a long coat, and I can see the wall through him. He's got his arms folded. I didn't know you could sulk after.")), I('hand', SAY("My hand goes through, and comes back smelling of hymn books.")),
+        I('look', SAY("An old fellow in a long coat, and I can see the wall through him. He's got his arms folded. I didn't know you could sulk after.")), I('hand', REACH('left', SAY("My hand goes through, and comes back smelling of hymn books."))),
         I('talk', ADVANCE('ghost', [SF('met_ghost'), TALK(BY(GHOST, "Don't mind me. Nobody has for a hundred years."), SAY("Jory Kettle. Tinker. And you'd be...?"), BY(GHOST, "It's written down. It's written down quite clearly. It's not my fault if nobody will read it."))],
                   BY(GHOST, "My name, young man. It's on the stone. It's under the moss. I don't like to make a fuss."))),
         I('use_item', BY(GHOST, "Not on me, dear boy. On the stone! On the stone!"), item='sand')],
         size=(70, 200), sprite_kw={'speaker': GHOST, 'filter': 'opacity(0.86)'}, walk_to=G(348, 220, 'left'), talk_range=False, look_range=False,
         fallbacks={'use_item': ["It goes straight through him, and he says \"I beg your pardon\" in a hurt voice.", "He says that's very kind, but where would he put it?", "\"I couldn't possibly,\" he says. He really couldn't."]}),
     who('ghost', 'Absalom Quill', "Absalom Quill, sexton, delighted.", (300, 196), 'ghost_kind', [
-        I('look', SAY("Absalom Quill. He's gone a better colour, for no colour at all.")), I('hand', SAY("We shake hands, near enough. It's like shaking hands with a cellar.")),
+        I('look', SAY("Absalom Quill. He's gone a better colour, for no colour at all.")), I('hand', REACH('left', SAY("We shake hands, near enough. It's like shaking hands with a cellar."))),
         I('talk', LORE),
         I('use_item', BY(GHOST, "Dandelion! Ten thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest."), item='jar_seeds'), I('use_item', BY(GHOST, "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before."), item='skillet_bright'),
         I('use_item', BY(GHOST, "Catmint. That's him seen to, then."), item='catmint'), I('use_item', BY(GHOST, "You've a pan there my mother could have seen her face in, once. You want to look after that."), item='skillet'), I('use_item', BY(GHOST, "Is that him? Listen to him go! We used to set the bells by that boy."), item='jar_tick')],
@@ -50,9 +50,9 @@ church = [
         fallbacks={'use_item': ["He admires it, thoroughly, from both sides at once.", "\"Splendid,\" he says. \"What is it?\"", "He'd love to take it. His hand has other ideas."]}),
     still('ghost_joy', 'Absalom Quill', 'ghost_joy', at=(300, 196), visible=False, speaker=GHOST, filter='opacity(0.86)'),
     *creature('church_crow', 'Crow', "A crow on the wall.", G(192, 144), "A crow on the churchyard wall, like a nephew waiting for the will.", "It goes off over the corn, in no hurry, with a remark.", [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes."), *SFX('crow')],
-              sheet('sprites/crow.png', root=SCN, pass_through=False, hit_min=36), stateless=True, flee=([G(120, 100), G(-20, 60)], 1.8, 'right'), size=(30, 30)),
+              sheet('sprites/crow.png', root=SCN, sequence=IDLE_SEQ['crow'], pass_through=False, hit_min=36), stateless=True, flee=([G(120, 100), G(-20, 60)], 1.8, 'right'), size=(30, 30)),
     *creature('church_hedgehog', 'Hedgehog', "A hedgehog under the yew.", G(116, 204), "A hedgehog, snuffling through the needles. It's the only bed out here with somebody getting out of it.", "It rolls up. I respect that. I've had mornings.", "Good hunting.",
-              sheet('sprites/hedgehog.png', root=SCN, pass_through=False, hit_min=34), stateless=True, enter=([G(60, 200)], 4.0, 'right'), flee=([G(84, 200), G(40, 196)], 3.0, 'left'), size=(26, 22)),
+              sheet('sprites/hedgehog.png', root=SCN, sequence=IDLE_SEQ['hedgehog'], pass_through=False, hit_min=34), stateless=True, enter=([G(60, 200)], 4.0, 'right'), flee=([G(84, 200), G(40, 196)], 3.0, 'left'), size=(26, 22)),
 ]
 church_hints = [
     H("There's somebody over by that mossy stone, and he looks as if he'd like to be asked.", nudge="I'm not as alone in here as I'd like."),

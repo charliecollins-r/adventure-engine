@@ -5,7 +5,7 @@ TOCK_ASK = DLG('"One thing. At a time. If you please."', [
     CH('"Who are you?"', [BY(TOCK, "Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.")], words="Who are you?"),
     CH('"Where\'s your brother now?"', [BY(TOCK, "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.")], words="Where's your brother now?"),
     CH('"How do I carry a tick?"', [BY(TOCK, "In something with a lid. He is quick. Something you can see through, or he frets.")], words="How do I carry a tick?"),
-    CH('"What happens if I just open her jar?"', [BY(TOCK, "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off."), BY(TOCK, "It is what she's stored that will hurt you. On his own, he is only a tick.")], words="What happens if I just open her jar?"),
+    CH('"What happens if I just open her jar?"', [TALK(BY(TOCK, "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off."), BY(TOCK, "It is what she's stored that will hurt you. On his own, he is only a tick."))], words="What happens if I just open her jar?"),
     CH('"And the winding key?"', [BY(TOCK, "Up. In a beak. The moment the clock stopped, in she came. She likes things that shine, and she doesn't like to be asked.")], [NHAS('winding_key')], words="And the winding key?"),
 ], return_=True, speaker=TOCK, leave_label='"I\'ll fetch him home."')
 
@@ -20,8 +20,9 @@ from .opening import WIN_CARD
 def FINALE(name): return CUTSCENE(name, then=[WIN_CARD])
 WIND = SEQ(
     BEAT(POSE(STEP('turn_key', 1.0, SHOW('key_in_works'), sound='key_in'), STEP('turn_key', 1.6, sound='ratchet'), facing='right')),
-    BEAT(BY(TOCK, "Ready? After you."), wait=2.8), BEAT(*SFX('tick_tock'), PLAY_ANIM('tock', [1, 1, 1, 1], 2), after_voice=True, wait=0.3),
-    BEAT(SET_CHAR(facing='down'), SAY("Seven o'clock. Right on time."), wait=1.6), BEAT(IF([F('ball_returned')], [FINALE('seven_six')], [FINALE('seven')]), after_voice=True, wait=0.5), locked=True)
+    BEAT(BY(TOCK, "Ready? After you.", lock=True), wait=2.8), BEAT(*SFX('tick_tock'), PLAY_ANIM('tock', [1, 1, 1, 1], 2), after_voice=True, wait=0.3),
+    BEAT(FACE_US, SAY("Seven o'clock. Right on time.", lock=True), wait=1.6),
+    BEAT(TRAVERSE([G(262, 224), G(120, 226), G(40, 214)], 2.3, 'walk', facing='left', from_here=True, fade_out=0.35, hide_at_end=True, then=[IF([F('ball_returned')], [FINALE('seven_six')], [FINALE('seven')])]), after_voice=True, wait=0.2), locked=True)
 
 tower = [
     way_out('tower_out', 'Way Out', "Back out onto the green, and all that lovely quiet.", (24, 66, 76, 226), (50, 218, 'left'), [(50, 218), (34, 212), (22, 208)], 'green', (114, 200), arrow='left', talk="I'll be in and out. Mind the draught."),
@@ -43,7 +44,7 @@ tower = [
         I('use_item', [SCORE('home', 1), WIND], item='winding_key')], walk_to=SPOT('turn_key', 294, 135, 'right', floor_y=212), look_range=200),
     who('tock', 'Tock', "A small brass creature with a round white face, sitting alone in the clock.", (247.5, 150), 'tock', [
         I('look', SAY("A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her."), [NF('tick_home')]), I('look', SAY("Tick and Tock, side by side. It's like looking at a full set of spoons.")),
-        I('hand', [SAY("I offer her a finger. She shakes it. Once. Precisely.")], [F('met_tock')]), I('hand', SAY("I wouldn't. She looks as though she'd wind up.")),
+        I('hand', [REACH('right', SAY("I offer her a finger. She shakes it. Once. Precisely.")), PLAY_ANIM('tock', [0, 1, 0], 2)], [F('met_tock')]), I('hand', REACH('right', SAY("I wouldn't. She looks as though she'd wind up."), set_='startle', seconds=0.6)),
         I('talk', BY(TOCK, "Now the key. In the hole. To the right. Until it argues."), [F('tick_home')]), I('talk', TOCK_ASK, [F('met_tock')]), I('talk', QUEST),
         I('use_item', [POSE(STEP('jar_on', 0.7), STEP('offer', 0.8, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'), facing='right', then=[PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2), TALK(BY(TOCK, "There you are. You're fast."), SAY("He's always been fast, by the sound of it."), BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."))])], item='jar_tick'),
         I('use_item', BY(TOCK, "A lid. Good. Now put my brother in it."), item='jar'), I('use_item', BY(TOCK, "A dandelion clock. No relation."), item='jar_seeds'), I('use_item', BY(TOCK, "That is the one. Keep it safe. He first, then the key. It has always been that order."), item='winding_key'),
@@ -56,7 +57,7 @@ tower = [
     obj('barrel', 'Cobwebbed Barrel', "An old barrel with a cobweb on it.", *BOX(444, 160, 480, 232), [
         I('look', SAY("Tallow for the gears. The spider's been at it longer than the clockmaker.")), I('hand', SAY("I'd have to go through the spider, and she's only just got it how she likes it.")), I('talk', SAY("No, you stay there."))], walk_to=G(418, 226, 'right')),
     *creature('tower_mouse', 'Mouse', "A mouse on the works.", G(184, 206), "A mouse, running along the bottom beam, having the time of its life now there's nothing to dodge.", "Gone under the oak. There's a crumb on my side of it, and he's thinking.",
-              "Enjoy it. It'll be all teeth again by seven.", sheet('sprites/mouse.png', root=SCN, pass_through=False, hit_min=34), stateless=True, enter=([G(330, 206)], 3.0, 'left'), flee=([G(150, 204), G(96, 206)], 1.0, 'left'), size=(24, 20)),
+              "Enjoy it. It'll be all teeth again by seven.", sheet('sprites/mouse.png', root=SCN, sequence=IDLE_SEQ['mouse'], pass_through=False, hit_min=34), stateless=True, enter=([G(330, 206)], 3.0, 'left'), flee=([G(150, 204), G(96, 206)], 1.0, 'left'), size=(24, 20)),
 ]
 for o in tower:                                                            # no silent None voices in pools
     for pool in o.get('fallbacks', {}).values():

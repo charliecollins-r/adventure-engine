@@ -33,7 +33,7 @@ def crowd(goose=True, jar=True, ball=True, seeds=True):
     return L
 
 def narr(i, pause=0.3): return {'text': NARR[i], 'pause': pause}
-JORY = lambda k, at, **kw: {'file': J[k]['file'], 'frame_width': J[k]['frame_width'], 'frame_height': J[k]['frame_height'], 'columns': J[k]['columns'], 'frame_rate': 0, 'frames': [0], 'scale': SCALE, 'at': list(G(*at)[:2]), 'fade': 0, **kw}
+JORY = lambda k, at, **kw: {'file': J[k]['file'], 'frame_width': J[k]['frame_width'], 'frame_height': J[k]['frame_height'], 'columns': J[k]['columns'], 'rows': J[k]['rows'], 'frame_rate': 0, 'frames': [0], 'scale': SCALE, 'at': list(G(*at)[:2]), 'fade': 0, **kw}
 WAKE_AT = (132, 238)
 sound = lambda n, d, v=0.5: [{'file': snd(n), 'delay': d, 'volume': v}] if snd(n) else []
 KINGDOM = 'backgrounds/intro_kingdom.webp' if have('backgrounds/intro_kingdom.webp') else 'backgrounds/cross.webp'
@@ -66,7 +66,7 @@ def SEVEN(all_six):
     ball = [placed('ball', 0, until=2.4), placed('ball', 0, delay=2.4, until=2.9, move={'to': list(G(245, 186)[:2]), 'seconds': 0.45})] if all_six else []
     return [{'background': 'backgrounds/green.webp', **music('seven'), 'music_loop': False, 'music_volume': 0.5, 'fade_in': 0.5, 'camera': {'from': {'zoom': 1.12, 'x': -60, 'y': -60}, 'to': {'zoom': 1.0, 'x': 0, 'y': 0}, 'seconds': 4},
              'sprites': [placed('clock_seven', 0, delay=0.7), placed('clock_door_open', 0, delay=1.2), fig('cuckoo', (114, 94), None, frame_rate=5, delay=1.3, until=7.4, fade=0.1),
-                         *turn('ciderwife', (184, 157), 3.4), *turn('chandler', (264, 157), 4.0), *turn('jamseller', (348, 157), 4.6), placed('cloves_bowl'), fig('goose_free', (174, 210), None, frame_rate=2), *turn('mayor', (84, 212), 1.9),
+                         *turn('ciderwife', (184, 157), 3.4), *turn('chandler', (264, 157), 4.0), *turn('jamseller', (348, 157), 4.6), placed('cloves_bowl'), JORY('idle', (134, 206), delay=1.4, fade=0.3), fig('goose_free', (174, 210), None, frame_rate=2), *turn('mayor', (84, 212), 1.9),
                          fig('dandelion_girl', (316, 236), 0, until=3.2), fig('dandelion_girl', (316, 236), 1, delay=3.2), *ring, *jug, *ball, fig('donkey', (450, 262), None, frames=[0, 1, 2, 1, 2], frame_rate=2), fig('farmwife', (28, 254), 0, until=5.2), fig('farmwife', (28, 254), 1, delay=5.2), fig('farmer', (58, 250), 0, until=5.2), fig('farmer', (58, 250), 1, delay=5.2),
                          placed('seed_clock', 0, until=2.6), placed('seed_clock', 0, delay=2.6, until=5.4, move={'to': [960, 420], 'seconds': 2.8}, fade=0.8)],
              'effects': [{'type': 'particles', 'kind': 'drift', 'region': {'x': 560, 'y': 200, 'width': 400, 'height': 420}, 'count': 26, 'angle': -20, 'speed': 60, 'size': [2, 3], 'color': [255, 244, 210], 'opacity': 0.9, 'delay': 2.6},

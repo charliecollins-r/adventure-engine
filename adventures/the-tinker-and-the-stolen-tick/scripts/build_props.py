@@ -55,6 +55,14 @@ for x in range(16):
 bw = patch('green', 199, 143, 221, 158); q = bw.astype(int); keep = (q[..., 0] > q[..., 2] + 14) | ndimage.binary_dilation(q[..., 0] > q[..., 2] + 30); keep[:2] = False; bw[~keep, 3] = 0
 bw[1:6, 3:19] = np.where(heap[..., 3:] > 0, heap, bw[1:6, 3:19]); put('cloves_bowl', bw, 199, 143)
 wx = patch('green', 272, 145, 292, 158); q = wx.astype(int); keep = ndimage.binary_dilation((q[..., 0] > 150) & (q[..., 0] > q[..., 2] + 60)); keep[11:] = False; wx[~keep, 3] = 0; put('wax_slab', wx, 272, 145)
+# a moth at the witch's lit window: two wingbeats, drawn in code
+mo = []
+for up in (0, 1):
+    f = blank(9, 7)
+    for x, y in ((4, 2), (4, 3), (4, 4)): dot(f, x, y, (84, 62, 58))
+    for x, y in (((1, 1), (2, 1), (2, 2), (3, 2), (3, 3), (5, 3), (5, 2), (6, 2), (6, 1), (7, 1)) if up else ((1, 4), (2, 4), (2, 3), (3, 3), (3, 2), (5, 2), (5, 3), (6, 3), (6, 4), (7, 4))): dot(f, x, y, (226, 208, 170) if (x + y) % 3 else (176, 150, 122))
+    mo.append(f)
+S.save_sheet([np.pad(f, ((0, 0), (0, 1), (0, 0))) for f in mo], 'sprites/moth.png', frame_rate=5, scale=2.0)
 def seeds(w, h, n, seed, big=.35):
     r = np.random.default_rng(seed); f = blank(w, h)
     for _ in range(n):
@@ -192,6 +200,11 @@ def dome(lit, spark):
         dot(f, spark[0] - 1, spark[1] - 1, (110, 62, 40)); dot(f, spark[0] + 2, spark[1] - 1, (110, 62, 40)); [dot(f, spark[0] + d, spark[1] + 2, (110, 62, 40)) for d in (0, 1)]
     return f
 MT = 108                                                                   # the mantel's top row
+def hard(f):
+    """Glass in whole pixels: what was half see-through becomes a dither, never a soft edge."""
+    f = f.copy(); a = f[..., 3]; yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[yy % 4, xx % 4] / 16; f[..., 3] = np.where((a == 255) | ((a > 0) & (a / 255 > b)), 255, 0); return f
+_dome = dome
+def dome(*a): return hard(_dome(*a))
 put('bell_jar', [dome(True, (12, 22)), dome(True, (10, 15)), dome(True, (15, 19)), dome(True, (13, 12))], 176, MT - 33, 9)
 put('bell_jar_empty', dome(False, (0, 0)), 176, MT - 33)
 fire = low('parlour')[134:196, 146:200]; ff = []

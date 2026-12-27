@@ -2,8 +2,8 @@
   "file": "sprites/rabbit.png",
   "frame_width": 14,
   "frame_height": 20,
-  "columns": 1,
+  "columns": 2,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 3,
   "scale": 2.0
 }

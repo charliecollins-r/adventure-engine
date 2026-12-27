@@ -23,10 +23,12 @@ def _engine_root():
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 from advkit.cover import cover_main
 
+# the Fair Green, close: the juggler, his ring of balls stopped in the air, and Jory reaching for the low one
 SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
-    "panels": [{"view": "garden", "centre": 960, "hero": False}],   # one panel: the garden, the crow on its wall
+    "layout": "card",
+    "panels": [{"view": "green", "centre": 1000, "hero": {"at": [578, 659], "facing": "left", "sprite_set": "pluck"}}],
 }
 
 if __name__ == '__main__':

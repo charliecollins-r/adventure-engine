@@ -51,7 +51,8 @@
         "hatch",
         "ladder"
       ]
-    }
+    },
+    "cover": "covers/cover.webp"
   },
   "setting": {
     "initial_view": "green",
@@ -333,11 +334,13 @@
         "lines": [
           {
             "text": "Brindlemarch, Midsummer evening. The Great Clock was a minute from striking seven.",
-            "pause": 1.6
+            "pause": 1.6,
+            "voice": "audio/voice/narr_001.mp3"
           },
           {
             "text": "Out on the fen, Mother Nettlebone turned three hundred, and decided that was quite enough birthdays.",
-            "pause": 0.3
+            "pause": 0.3,
+            "voice": "audio/voice/narr_002.mp3"
           }
         ],
         "hold": 10.0,
@@ -495,11 +498,13 @@
         "lines": [
           {
             "text": "So she took the Tick out of the clock.",
-            "pause": 0.2
+            "pause": 0.2,
+            "voice": "audio/voice/narr_003.mp3"
           },
           {
             "text": "And everything that kept the hours stopped.",
-            "pause": 0.7
+            "pause": 0.7,
+            "voice": "audio/voice/narr_004.mp3"
           }
         ],
         "hold": 6.2,
@@ -620,7 +625,7 @@
             "file": "sprites/sparrow.png",
             "frame_width": 20,
             "frame_height": 11,
-            "columns": 1,
+            "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
             "at": [412, 677],
@@ -647,7 +652,7 @@
             "file": "sprites/sparrow.png",
             "frame_width": 20,
             "frame_height": 11,
-            "columns": 1,
+            "columns": 2,
             "frame_rate": 0,
             "scale": 2.0,
             "at": [384, 640],
@@ -759,6 +764,7 @@
             "frame_width": 126,
             "frame_height": 35,
             "columns": 2,
+            "rows": 1,
             "frame_rate": 0,
             "frames": [
               0
@@ -783,7 +789,8 @@
         "lines": [
           {
             "text": "Except one tinker, asleep with his head in an iron skillet. Iron turns aside a witch's work.",
-            "pause": 0.5
+            "pause": 0.5,
+            "voice": "audio/voice/narr_005.mp3"
           }
         ],
         "hold": 6.4,
@@ -949,6 +956,21 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/jory_idle.png",
+              "frame_width": 46,
+              "frame_height": 90,
+              "columns": 2,
+              "rows": 3,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [268, 549],
+              "fade": 0.3,
+              "delay": 1.4
             },
             {
               "file": "sprites/goose_free.png",
@@ -1254,7 +1276,8 @@
           "lines": [
             {
               "text": "\"...clusion!\"",
-              "pause": 1.9
+              "pause": 1.9,
+              "voice": "audio/voice/mayor_001.mp3"
             }
           ],
           "hold": 9.5,
@@ -1419,6 +1442,21 @@
               "frames": [
                 0
               ]
+            },
+            {
+              "file": "sprites/jory_idle.png",
+              "frame_width": 46,
+              "frame_height": 90,
+              "columns": 2,
+              "rows": 3,
+              "frame_rate": 0,
+              "frames": [
+                0
+              ],
+              "scale": 2.0,
+              "at": [268, 549],
+              "fade": 0.3,
+              "delay": 1.4
             },
             {
               "file": "sprites/goose_free.png",
@@ -1771,7 +1809,8 @@
           "lines": [
             {
               "text": "\"...clusion!\"",
-              "pause": 1.9
+              "pause": 1.9,
+              "voice": "audio/voice/mayor_001.mp3"
             }
           ],
           "hold": 9.5,
@@ -1852,6 +1891,14 @@
         ]
       }
     ],
+    "sounds": {
+      "item_pickup": "audio/item_pickup.mp3",
+      "combine": "audio/combine.mp3",
+      "score": "audio/score.mp3",
+      "win": "audio/win.mp3",
+      "death": "audio/death.mp3",
+      "secret": "audio/secret.mp3"
+    },
     "ambient_audio": "audio/beds/village.mp3",
     "music": "audio/music/village.mp3",
     "music_volume": 0.26,
@@ -4947,7 +4994,8 @@
         "witch_hold",
         "bolt",
         "cuckoo",
-        "garden_frog"
+        "garden_frog",
+        "garden_moth"
       ],
       "character": {
         "x": 80,
@@ -7087,6 +7135,7 @@
                 {
                   "sprite_set": "lift",
                   "seconds": 0.65,
+                  "sound": "audio/sfx/paper.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -7113,7 +7162,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself."
+                  "text": "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
+                  "voice": "audio/voice/jory_004.mp3"
                 }
               ]
             }
@@ -7331,6 +7381,7 @@
                 {
                   "sprite_set": "lift",
                   "seconds": 0.65,
+                  "sound": "audio/sfx/squish.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -7957,6 +8008,7 @@
                 {
                   "sprite_set": "pluck",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/pluck.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -8153,6 +8205,7 @@
                 {
                   "sprite_set": "pluck",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/pluck.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -8252,6 +8305,7 @@
                 {
                   "sprite_set": "pluck",
                   "seconds": 0.7500000000000001,
+                  "sound": "audio/sfx/pluck.mp3",
                   "effects": [
                     {
                       "type": "hide_object",
@@ -8296,6 +8350,7 @@
                 {
                   "sprite_set": "pluck",
                   "seconds": 0.7500000000000001,
+                  "sound": "audio/sfx/pluck.mp3",
                   "effects": [
                     {
                       "type": "hide_object",
@@ -8317,7 +8372,8 @@
             },
             {
               "type": "message",
-              "text": "Sorry. I'll give it back."
+              "text": "Sorry. I'll give it back.",
+              "voice": "audio/voice/jory_005.mp3"
             }
           ]
         },
@@ -8509,8 +8565,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "scatter",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "They slip through my fingers. All those little parasols, and not one of them wants holding. You'd need to scoop them up in something."
+                }
+              ]
             }
           ]
         },
@@ -8568,7 +8636,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it."
+                  "text": "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.",
+                  "voice": "audio/voice/jory_006.mp3"
                 }
               ]
             },
@@ -8617,7 +8686,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "A jar full of dandelion seed. No earthly use to me. Pretty, though."
+                  "text": "A jar full of dandelion seed. No earthly use to me. Pretty, though.",
+                  "voice": "audio/voice/jory_007.mp3"
                 }
               ]
             },
@@ -8714,6 +8784,10 @@
                 0
               ],
               "fps": 4
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/goose.mp3"
             }
           ]
         },
@@ -8749,7 +8823,8 @@
                         {
                           "type": "message",
                           "text": "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me.",
-                          "speaker": "Honoria"
+                          "speaker": "Honoria",
+                          "voice": "audio/voice/goose_003.mp3"
                         }
                       ]
                     },
@@ -8770,7 +8845,8 @@
                         {
                           "type": "message",
                           "text": "I can always talk. It's generally the listening that lets people down.",
-                          "speaker": "Honoria"
+                          "speaker": "Honoria",
+                          "voice": "audio/voice/goose_004.mp3"
                         }
                       ]
                     }
@@ -8782,7 +8858,8 @@
                 {
                   "type": "message",
                   "text": "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
-                  "speaker": "Honoria"
+                  "speaker": "Honoria",
+                  "voice": "audio/voice/goose_005.mp3"
                 }
               ]
             }
@@ -8845,7 +8922,8 @@
                         {
                           "type": "message",
                           "text": "At last. I shall tell you something for that, as you seem the sort who needs telling.",
-                          "speaker": "Honoria"
+                          "speaker": "Honoria",
+                          "voice": "audio/voice/goose_001.mp3"
                         }
                       ]
                     },
@@ -8856,7 +8934,8 @@
                         {
                           "type": "message",
                           "text": "That wolf at the crossroads? Chases anything round. Can't help himself. A disgrace to the waistcoat.",
-                          "speaker": "Honoria"
+                          "speaker": "Honoria",
+                          "voice": "audio/voice/goose_002.mp3"
                         }
                       ]
                     }
@@ -8971,6 +9050,10 @@
               "object": "goose_free",
               "frames": [1, 0],
               "fps": 3
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/goose.mp3"
             }
           ]
         },
@@ -9007,7 +9090,8 @@
                             {
                               "type": "message",
                               "text": "Gentleman Grisle. Red waistcoat, lovely manners, ate my cousin. But roll something past him and he's a puppy. He would rather die than have it known. So I tell everybody.",
-                              "speaker": "Honoria"
+                              "speaker": "Honoria",
+                              "voice": "audio/voice/goose_007.mp3"
                             }
                           ]
                         }
@@ -9036,7 +9120,8 @@
                             {
                               "type": "message",
                               "text": "I saw a green thread come in off the fen, thin as spite, and go up the tower. Then the band stopped, and the mayor stopped, and I thought: well, that's an improvement.",
-                              "speaker": "Honoria"
+                              "speaker": "Honoria",
+                              "voice": "audio/voice/goose_008.mp3"
                             }
                           ]
                         }
@@ -9065,7 +9150,8 @@
                             {
                               "type": "message",
                               "text": "My dear boy. Do I look as though I know what time it is? Breakfast, not breakfast. That is a goose's clock, and nobody can steal it.",
-                              "speaker": "Honoria"
+                              "speaker": "Honoria",
+                              "voice": "audio/voice/goose_009.mp3"
                             }
                           ]
                         }
@@ -9094,7 +9180,8 @@
                             {
                               "type": "message",
                               "text": "You've been talking to the dead. It shows. You've got moss on your cuffs and a look of having been listened to.",
-                              "speaker": "Honoria"
+                              "speaker": "Honoria",
+                              "voice": "audio/voice/goose_010.mp3"
                             }
                           ]
                         }
@@ -9130,7 +9217,8 @@
                             {
                               "type": "message",
                               "text": "Well? Wind it, boy. Some of us have a prize to collect.",
-                              "speaker": "Honoria"
+                              "speaker": "Honoria",
+                              "voice": "audio/voice/goose_011.mp3"
                             }
                           ]
                         }
@@ -9148,7 +9236,8 @@
               ],
               "return": true,
               "speaker": "Honoria",
-              "leave_label": "\"Good evening, Dame Honoria.\""
+              "leave_label": "\"Good evening, Dame Honoria.\"",
+              "voice": "audio/voice/goose_006.mp3"
             }
           ]
         },
@@ -9553,10 +9642,24 @@
         "file": "sprites/sparrow.png",
         "frame_width": 20,
         "frame_height": 11,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
         "pass_through": false,
         "hit_min": 30
       },
@@ -9628,10 +9731,24 @@
         "file": "sprites/sparrow.png",
         "frame_width": 20,
         "frame_height": 11,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
         "pass_through": false,
         "hit_min": 30,
         "flip": true
@@ -9808,6 +9925,10 @@
                   "walk_in": false
                 }
               ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/ladder.mp3"
             }
           ]
         },
@@ -9840,6 +9961,10 @@
                   "walk_in": false
                 }
               ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/ladder.mp3"
             }
           ]
         },
@@ -10112,7 +10237,8 @@
             {
               "type": "message",
               "text": "Not yet. There is nothing in there to run. You'd only strip the teeth. First, my brother.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_009.mp3"
             }
           ]
         },
@@ -10137,6 +10263,7 @@
                         {
                           "sprite_set": "turn_key",
                           "seconds": 1.0,
+                          "sound": "audio/sfx/key_in.mp3",
                           "effects": [
                             {
                               "type": "show_object",
@@ -10160,7 +10287,9 @@
                     {
                       "type": "message",
                       "text": "Ready? After you.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "lock_input": true,
+                      "voice": "audio/voice/tock_004.mp3"
                     }
                   ]
                 },
@@ -10194,103 +10323,129 @@
                     },
                     {
                       "type": "message",
-                      "text": "Seven o'clock. Right on time."
+                      "text": "Seven o'clock. Right on time.",
+                      "lock_input": true,
+                      "voice": "audio/voice/jory_008.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 0.5,
+                  "wait": 0.2,
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "ball_returned",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [524, 597],
+                        [240, 603],
+                        [80, 571]
                       ],
+                      "seconds": 2.3,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true,
+                      "fade_out": 0.35,
+                      "hide_at_end": true,
                       "then": [
                         {
-                          "type": "play_cutscene",
-                          "cutscene": "seven_six",
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "ball_returned",
+                              "value": "true"
+                            }
+                          ],
                           "then": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Seven O'Clock",
-                              "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
-                              "image": "backgrounds/win_card.webp",
-                              "celebrate": true,
-                              "voice_parts": true,
-                              "epilogue": [
+                              "type": "play_cutscene",
+                              "cutscene": "seven_six",
+                              "then": [
                                 {
-                                  "when": [
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Seven O'Clock",
+                                  "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                  "image": "backgrounds/win_card.webp",
+                                  "celebrate": true,
+                                  "voice_parts": true,
+                                  "epilogue": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "ball_returned",
-                                      "value": "true"
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ball_returned",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "The juggler caught all six, and nobody knows why he winked.",
+                                      "voice": "audio/voice/jory_010.mp3"
+                                    },
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "ball_returned",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "The juggler's still looking under things for the sixth.",
+                                      "voice": "audio/voice/jory_011.mp3"
+                                    },
+                                    {
+                                      "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                      "narrator": true,
+                                      "voice": "audio/voice/narr_006.mp3"
                                     }
                                   ],
-                                  "text": "The juggler caught all six, and nobody knows why he winked."
-                                },
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "ball_returned",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "The juggler's still looking under things for the sixth."
-                                },
-                                {
-                                  "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
-                                  "narrator": true
+                                  "voice": "audio/voice/jory_009.mp3"
                                 }
                               ]
                             }
-                          ]
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "play_cutscene",
-                          "cutscene": "seven",
-                          "then": [
+                          ],
+                          "else": [
                             {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "Seven O'Clock",
-                              "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
-                              "image": "backgrounds/win_card.webp",
-                              "celebrate": true,
-                              "voice_parts": true,
-                              "epilogue": [
+                              "type": "play_cutscene",
+                              "cutscene": "seven",
+                              "then": [
                                 {
-                                  "when": [
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "Seven O'Clock",
+                                  "reason": "The whole fair got its evening back, and I got a kettle to mend by eight.",
+                                  "image": "backgrounds/win_card.webp",
+                                  "celebrate": true,
+                                  "voice_parts": true,
+                                  "epilogue": [
                                     {
-                                      "type": "flag_is",
-                                      "flag": "ball_returned",
-                                      "value": "true"
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "ball_returned",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "The juggler caught all six, and nobody knows why he winked.",
+                                      "voice": "audio/voice/jory_010.mp3"
+                                    },
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "ball_returned",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "The juggler's still looking under things for the sixth.",
+                                      "voice": "audio/voice/jory_011.mp3"
+                                    },
+                                    {
+                                      "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
+                                      "narrator": true,
+                                      "voice": "audio/voice/narr_006.mp3"
                                     }
                                   ],
-                                  "text": "The juggler caught all six, and nobody knows why he winked."
-                                },
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "ball_returned",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "The juggler's still looking under things for the sixth."
-                                },
-                                {
-                                  "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
-                                  "narrator": true
+                                  "voice": "audio/voice/jory_009.mp3"
                                 }
                               ]
                             }
@@ -10370,8 +10525,30 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I offer her a finger. She shakes it. Once. Precisely."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I offer her a finger. She shakes it. Once. Precisely."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "tock_new",
+              "frames": [
+                0,
+                1,
+                0
+              ],
+              "fps": 2
             }
           ]
         },
@@ -10380,8 +10557,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I wouldn't. She looks as though she'd wind up."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.6
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I wouldn't. She looks as though she'd wind up."
+                }
+              ]
             }
           ]
         },
@@ -10398,7 +10587,8 @@
             {
               "type": "message",
               "text": "Now the key. In the hole. To the right. Until it argues.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_010.mp3"
             }
           ]
         },
@@ -10436,7 +10626,8 @@
                             {
                               "type": "message",
                               "text": "Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_012.mp3"
                             }
                           ]
                         }
@@ -10465,7 +10656,8 @@
                             {
                               "type": "message",
                               "text": "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_013.mp3"
                             }
                           ]
                         }
@@ -10494,7 +10686,8 @@
                             {
                               "type": "message",
                               "text": "In something with a lid. He is quick. Something you can see through, or he frets.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_014.mp3"
                             }
                           ]
                         }
@@ -10521,14 +10714,32 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
-                              "speaker": "Tock"
-                            },
-                            {
-                              "type": "message",
-                              "text": "It is what she's stored that will hurt you. On his own, he is only a tick.",
-                              "speaker": "Tock"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
+                                      "speaker": "Tock",
+                                      "voice": "audio/voice/tock_015.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "It is what she's stored that will hurt you. On his own, he is only a tick.",
+                                      "speaker": "Tock",
+                                      "voice": "audio/voice/tock_016.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -10557,7 +10768,8 @@
                             {
                               "type": "message",
                               "text": "Up. In a beak. The moment the clock stopped, in she came. She likes things that shine, and she doesn't like to be asked.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_017.mp3"
                             }
                           ]
                         }
@@ -10575,7 +10787,8 @@
               ],
               "return": true,
               "speaker": "Tock",
-              "leave_label": "\"I'll fetch him home.\""
+              "leave_label": "\"I'll fetch him home.\"",
+              "voice": "audio/voice/tock_011.mp3"
             }
           ]
         },
@@ -10601,7 +10814,8 @@
                     {
                       "type": "message",
                       "text": "You. Are. Late.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_005.mp3"
                     }
                   ]
                 },
@@ -10611,7 +10825,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "I'm the only one who isn't."
+                      "text": "I'm the only one who isn't.",
+                      "voice": "audio/voice/jory_012.mp3"
                     }
                   ]
                 },
@@ -10622,7 +10837,8 @@
                     {
                       "type": "message",
                       "text": "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_003.mp3"
                     }
                   ]
                 },
@@ -10633,7 +10849,8 @@
                     {
                       "type": "message",
                       "text": "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_006.mp3"
                     }
                   ]
                 },
@@ -10644,7 +10861,8 @@
                     {
                       "type": "message",
                       "text": "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_007.mp3"
                     }
                   ]
                 },
@@ -10654,7 +10872,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."
+                      "text": "A tick and a key. I've had worse mending jobs. I once had a bishop's kettle.",
+                      "voice": "audio/voice/jory_013.mp3"
                     }
                   ]
                 },
@@ -10665,7 +10884,8 @@
                     {
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_008.mp3"
                     }
                   ]
                 }
@@ -10729,7 +10949,8 @@
                         {
                           "type": "message",
                           "text": "There you are. You're fast.",
-                          "speaker": "Tock"
+                          "speaker": "Tock",
+                          "voice": "audio/voice/tock_018.mp3"
                         }
                       ]
                     },
@@ -10750,7 +10971,8 @@
                         {
                           "type": "message",
                           "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
-                          "speaker": "Tock"
+                          "speaker": "Tock",
+                          "voice": "audio/voice/tock_019.mp3"
                         }
                       ]
                     }
@@ -10769,7 +10991,8 @@
             {
               "type": "message",
               "text": "A lid. Good. Now put my brother in it.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_020.mp3"
             }
           ]
         },
@@ -10781,7 +11004,8 @@
             {
               "type": "message",
               "text": "A dandelion clock. No relation.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_021.mp3"
             }
           ]
         },
@@ -10793,7 +11017,8 @@
             {
               "type": "message",
               "text": "That is the one. Keep it safe. He first, then the key. It has always been that order.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_022.mp3"
             }
           ]
         },
@@ -10805,7 +11030,8 @@
             {
               "type": "message",
               "text": "In your ears. Not mine. I like to hear myself coming.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_023.mp3"
             }
           ]
         }
@@ -10919,8 +11145,30 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I offer her a finger. She shakes it. Once. Precisely."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I offer her a finger. She shakes it. Once. Precisely."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "tock",
+              "frames": [
+                0,
+                1,
+                0
+              ],
+              "fps": 2
             }
           ]
         },
@@ -10929,8 +11177,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I wouldn't. She looks as though she'd wind up."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.6
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I wouldn't. She looks as though she'd wind up."
+                }
+              ]
             }
           ]
         },
@@ -10947,7 +11207,8 @@
             {
               "type": "message",
               "text": "Now the key. In the hole. To the right. Until it argues.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_010.mp3"
             }
           ]
         },
@@ -10985,7 +11246,8 @@
                             {
                               "type": "message",
                               "text": "Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_012.mp3"
                             }
                           ]
                         }
@@ -11014,7 +11276,8 @@
                             {
                               "type": "message",
                               "text": "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_013.mp3"
                             }
                           ]
                         }
@@ -11043,7 +11306,8 @@
                             {
                               "type": "message",
                               "text": "In something with a lid. He is quick. Something you can see through, or he frets.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_014.mp3"
                             }
                           ]
                         }
@@ -11070,14 +11334,32 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "message",
-                              "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
-                              "speaker": "Tock"
-                            },
-                            {
-                              "type": "message",
-                              "text": "It is what she's stored that will hurt you. On his own, he is only a tick.",
-                              "speaker": "Tock"
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Don't. She keeps a whole kingdom's ticking in there. You would be an old man before the lid was off.",
+                                      "speaker": "Tock",
+                                      "voice": "audio/voice/tock_015.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.35,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "It is what she's stored that will hurt you. On his own, he is only a tick.",
+                                      "speaker": "Tock",
+                                      "voice": "audio/voice/tock_016.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
                             }
                           ]
                         }
@@ -11106,7 +11388,8 @@
                             {
                               "type": "message",
                               "text": "Up. In a beak. The moment the clock stopped, in she came. She likes things that shine, and she doesn't like to be asked.",
-                              "speaker": "Tock"
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_017.mp3"
                             }
                           ]
                         }
@@ -11124,7 +11407,8 @@
               ],
               "return": true,
               "speaker": "Tock",
-              "leave_label": "\"I'll fetch him home.\""
+              "leave_label": "\"I'll fetch him home.\"",
+              "voice": "audio/voice/tock_011.mp3"
             }
           ]
         },
@@ -11150,7 +11434,8 @@
                     {
                       "type": "message",
                       "text": "You. Are. Late.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_005.mp3"
                     }
                   ]
                 },
@@ -11160,7 +11445,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "I'm the only one who isn't."
+                      "text": "I'm the only one who isn't.",
+                      "voice": "audio/voice/jory_012.mp3"
                     }
                   ]
                 },
@@ -11171,7 +11457,8 @@
                     {
                       "type": "message",
                       "text": "That is true. You have iron on you. Her spells slide off it. I beg your pardon. I am Tock. I'm half of myself.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_003.mp3"
                     }
                   ]
                 },
@@ -11182,7 +11469,8 @@
                     {
                       "type": "message",
                       "text": "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_006.mp3"
                     }
                   ]
                 },
@@ -11193,7 +11481,8 @@
                     {
                       "type": "message",
                       "text": "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_007.mp3"
                     }
                   ]
                 },
@@ -11203,7 +11492,8 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."
+                      "text": "A tick and a key. I've had worse mending jobs. I once had a bishop's kettle.",
+                      "voice": "audio/voice/jory_013.mp3"
                     }
                   ]
                 },
@@ -11214,7 +11504,8 @@
                     {
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
-                      "speaker": "Tock"
+                      "speaker": "Tock",
+                      "voice": "audio/voice/tock_008.mp3"
                     }
                   ]
                 }
@@ -11278,7 +11569,8 @@
                         {
                           "type": "message",
                           "text": "There you are. You're fast.",
-                          "speaker": "Tock"
+                          "speaker": "Tock",
+                          "voice": "audio/voice/tock_018.mp3"
                         }
                       ]
                     },
@@ -11299,7 +11591,8 @@
                         {
                           "type": "message",
                           "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
-                          "speaker": "Tock"
+                          "speaker": "Tock",
+                          "voice": "audio/voice/tock_019.mp3"
                         }
                       ]
                     }
@@ -11318,7 +11611,8 @@
             {
               "type": "message",
               "text": "A lid. Good. Now put my brother in it.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_020.mp3"
             }
           ]
         },
@@ -11330,7 +11624,8 @@
             {
               "type": "message",
               "text": "A dandelion clock. No relation.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_021.mp3"
             }
           ]
         },
@@ -11342,7 +11637,8 @@
             {
               "type": "message",
               "text": "That is the one. Keep it safe. He first, then the key. It has always been that order.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_022.mp3"
             }
           ]
         },
@@ -11354,7 +11650,8 @@
             {
               "type": "message",
               "text": "In your ears. Not mine. I like to hear myself coming.",
-              "speaker": "Tock"
+              "speaker": "Tock",
+              "voice": "audio/voice/tock_023.mp3"
             }
           ]
         }
@@ -11640,10 +11937,25 @@
         "file": "sprites/mouse.png",
         "frame_width": 16,
         "frame_height": 11,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
         "pass_through": false,
         "hit_min": 34
       },
@@ -11721,6 +12033,10 @@
                   "walk_in": false
                 }
               ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/ladder.mp3"
             }
           ]
         },
@@ -11752,6 +12068,10 @@
                   "walk_in": false
                 }
               ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/ladder.mp3"
             }
           ]
         },
@@ -11997,6 +12317,10 @@
             {
               "type": "message",
               "text": "Coo. It says \"coo\" back, and I feel I've let myself down."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/pigeon.mp3"
             }
           ]
         }
@@ -12006,12 +12330,27 @@
         "file": "sprites/pigeon.png",
         "frame_width": 22,
         "frame_height": 18,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
         "pass_through": false,
-        "hit_min": 36
+        "hit_min": 36,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
       },
       "look_range": false
     },
@@ -12143,6 +12482,10 @@
                   "wait": 1.4,
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/far_thud.mp3"
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "shake": 3,
@@ -12160,7 +12503,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Ding, Dong, Down",
-                      "reason": "The beam had been up there two hundred years and had only been waiting to be asked. You went down past the great bell, which, being stopped, did not even ring. Next time, let the magpie come to you."
+                      "reason": "The beam had been up there two hundred years and had only been waiting to be asked. You went down past the great bell, which, being stopped, did not even ring. Next time, let the magpie come to you.",
+                      "voice": "audio/voice/narr_007.mp3"
                     }
                   ]
                 }
@@ -12360,6 +12704,10 @@
                   "wait": 1.4,
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/far_thud.mp3"
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "shake",
                       "shake": 3,
@@ -12377,7 +12725,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Ding, Dong, Down",
-                      "reason": "The beam had been up there two hundred years and had only been waiting to be asked. You went down past the great bell, which, being stopped, did not even ring. Next time, let the magpie come to you."
+                      "reason": "The beam had been up there two hundred years and had only been waiting to be asked. You went down past the great bell, which, being stopped, did not even ring. Next time, let the magpie come to you.",
+                      "voice": "audio/voice/narr_007.mp3"
                     }
                   ]
                 }
@@ -12602,8 +12951,31 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "She's over there, and I'm over here, and between us there's a hole with a bell in it."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "glint",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 4
             }
           ]
         },
@@ -12641,7 +13013,8 @@
                             {
                               "type": "message",
                               "text": "Mine. Found it. It was in a clock, and the clock wasn't using it. Finders, chack, keepers.",
-                              "speaker": "Glint"
+                              "speaker": "Glint",
+                              "voice": "audio/voice/glint_006.mp3"
                             }
                           ]
                         }
@@ -12670,7 +13043,8 @@
                             {
                               "type": "message",
                               "text": "Brass! It offers me brass! I've a nest full of brass. I sit on brass.",
-                              "speaker": "Glint"
+                              "speaker": "Glint",
+                              "voice": "audio/voice/glint_007.mp3"
                             }
                           ]
                         }
@@ -12699,7 +13073,8 @@
                             {
                               "type": "message",
                               "text": "On that beam? In those boots? No, no. I come to you. You do not come to me. It's quicker than you coming down again.",
-                              "speaker": "Glint"
+                              "speaker": "Glint",
+                              "voice": "audio/voice/glint_008.mp3"
                             }
                           ]
                         }
@@ -12728,7 +13103,8 @@
                             {
                               "type": "message",
                               "text": "There's a big green mouth under the bridge with one good tooth in it. I've looked. He closed it.",
-                              "speaker": "Glint"
+                              "speaker": "Glint",
+                              "voice": "audio/voice/glint_009.mp3"
                             }
                           ]
                         }
@@ -12740,7 +13116,8 @@
               ],
               "return": true,
               "speaker": "Glint",
-              "leave_label": "\"I'll see what I can find.\""
+              "leave_label": "\"I'll see what I can find.\"",
+              "voice": "audio/voice/glint_003.mp3"
             }
           ]
         },
@@ -12761,7 +13138,8 @@
                     {
                       "type": "message",
                       "text": "Chack! Who's that? What's that? Is it shiny?",
-                      "speaker": "Glint"
+                      "speaker": "Glint",
+                      "voice": "audio/voice/glint_010.mp3"
                     }
                   ]
                 },
@@ -12782,7 +13160,8 @@
                     {
                       "type": "message",
                       "text": "Pots. Tin. Common. I'm Glint, and I've a key, and it's mine, and you can't have it. Unless. Have you any gold? Only gold. I have standards.",
-                      "speaker": "Glint"
+                      "speaker": "Glint",
+                      "voice": "audio/voice/glint_011.mp3"
                     }
                   ]
                 }
@@ -12825,7 +13204,8 @@
                     {
                       "type": "message",
                       "text": "Is that... is it... bite it. Bite it! Chack! GOLD!",
-                      "speaker": "Glint"
+                      "speaker": "Glint",
+                      "voice": "audio/voice/glint_004.mp3"
                     }
                   ]
                 },
@@ -12861,6 +13241,7 @@
                             {
                               "sprite_set": "offer",
                               "seconds": 0.8,
+                              "sound": "audio/sfx/key_in.mp3",
                               "effects": [
                                 {
                                   "type": "remove_item",
@@ -12895,7 +13276,8 @@
                                     {
                                       "type": "message",
                                       "text": "There. Take it. Nasty heavy brassy thing. I never liked it.",
-                                      "speaker": "Glint"
+                                      "speaker": "Glint",
+                                      "voice": "audio/voice/glint_005.mp3"
                                     }
                                   ]
                                 },
@@ -12905,7 +13287,8 @@
                                   "effects": [
                                     {
                                       "type": "message",
-                                      "text": "The winding key. And a very satisfied magpie."
+                                      "text": "The winding key. And a very satisfied magpie.",
+                                      "voice": "audio/voice/jory_014.mp3"
                                     }
                                   ]
                                 }
@@ -12936,7 +13319,8 @@
             {
               "type": "message",
               "text": "Red. Round. Not gold. What does it do? Nothing? Chack.",
-              "speaker": "Glint"
+              "speaker": "Glint",
+              "voice": "audio/voice/glint_012.mp3"
             }
           ]
         },
@@ -12948,7 +13332,8 @@
             {
               "type": "message",
               "text": "It's a big dirty pan! I can see it from here!",
-              "speaker": "Glint"
+              "speaker": "Glint",
+              "voice": "audio/voice/glint_013.mp3"
             }
           ]
         },
@@ -12960,7 +13345,8 @@
             {
               "type": "message",
               "text": "Ooh. Ooh! ...No. It's iron underneath. I can smell iron. Nearly had me, chack.",
-              "speaker": "Glint"
+              "speaker": "Glint",
+              "voice": "audio/voice/glint_014.mp3"
             }
           ]
         },
@@ -12972,7 +13358,8 @@
             {
               "type": "message",
               "text": "Sparkly! Sparkly! ...It's sand. You've brought me sand.",
-              "speaker": "Glint"
+              "speaker": "Glint",
+              "voice": "audio/voice/glint_015.mp3"
             }
           ]
         },
@@ -12984,7 +13371,8 @@
             {
               "type": "message",
               "text": "Shiny! Alive, though. I don't keep things that answer back.",
-              "speaker": "Glint"
+              "speaker": "Glint",
+              "voice": "audio/voice/glint_016.mp3"
             }
           ]
         }
@@ -13120,8 +13508,31 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "She moves the tooth to her other side."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "She moves the tooth to her other side."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "glint_near",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 4
             }
           ]
         },
@@ -13147,14 +13558,16 @@
                 {
                   "type": "message",
                   "text": "It's warm. It's gold right through. I'm going to put it in the middle, chack, and tell everyone it was my grandmother's.",
-                  "speaker": "Glint"
+                  "speaker": "Glint",
+                  "voice": "audio/voice/glint_017.mp3"
                 }
               ],
               "else": [
                 {
                   "type": "message",
                   "text": "Go away. I'm looking at my tooth.",
-                  "speaker": "Glint"
+                  "speaker": "Glint",
+                  "voice": "audio/voice/glint_018.mp3"
                 }
               ]
             }
@@ -13465,6 +13878,10 @@
             {
               "type": "message",
               "text": "It creaks. It's the first thing out here that's sounded its age."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/tree_creak.mp3"
             }
           ]
         }
@@ -13899,7 +14316,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "\"Absalom Quill, Sexton. He Rang True.\""
+                      "text": "\"Absalom Quill, Sexton. He Rang True.\"",
+                      "voice": "audio/voice/jory_015.mp3"
                     }
                   ]
                 },
@@ -13923,7 +14341,8 @@
                     {
                       "type": "message",
                       "text": "Oh! Oh, say it again! No, don't, I'll cry, and I've nothing to do it with.",
-                      "speaker": "Absalom"
+                      "speaker": "Absalom",
+                      "voice": "audio/voice/ghost_001.mp3"
                     }
                   ]
                 },
@@ -13942,7 +14361,8 @@
                     {
                       "type": "message",
                       "text": "A hundred years, dear boy, and not a soul has read me. Ask me anything. I buried half this kingdom, and they do talk.",
-                      "speaker": "Absalom"
+                      "speaker": "Absalom",
+                      "voice": "audio/voice/ghost_002.mp3"
                     }
                   ]
                 }
@@ -14027,8 +14447,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "My hand goes through, and comes back smelling of hymn books."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "My hand goes through, and comes back smelling of hymn books."
+                }
+              ]
             }
           ]
         },
@@ -14064,7 +14496,8 @@
                         {
                           "type": "message",
                           "text": "Don't mind me. Nobody has for a hundred years.",
-                          "speaker": "Absalom"
+                          "speaker": "Absalom",
+                          "voice": "audio/voice/ghost_003.mp3"
                         }
                       ]
                     },
@@ -14085,7 +14518,8 @@
                         {
                           "type": "message",
                           "text": "It's written down. It's written down quite clearly. It's not my fault if nobody will read it.",
-                          "speaker": "Absalom"
+                          "speaker": "Absalom",
+                          "voice": "audio/voice/ghost_004.mp3"
                         }
                       ]
                     }
@@ -14097,7 +14531,8 @@
                 {
                   "type": "message",
                   "text": "My name, young man. It's on the stone. It's under the moss. I don't like to make a fuss.",
-                  "speaker": "Absalom"
+                  "speaker": "Absalom",
+                  "voice": "audio/voice/ghost_005.mp3"
                 }
               ]
             }
@@ -14111,7 +14546,8 @@
             {
               "type": "message",
               "text": "Not on me, dear boy. On the stone! On the stone!",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_006.mp3"
             }
           ]
         }
@@ -14131,7 +14567,17 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Absalom",
-        "filter": "opacity(0.86)"
+        "filter": "opacity(0.86)",
+        "talk_overlay": {
+          "file": "sprites/ghost_sulk_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [25, 20]
+          ]
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -14177,8 +14623,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "We shake hands, near enough. It's like shaking hands with a cellar."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "We shake hands, near enough. It's like shaking hands with a cellar."
+                }
+              ]
             }
           ]
         },
@@ -14220,7 +14678,8 @@
                                     {
                                       "type": "message",
                                       "text": "Seeds! Spill seed at a witch's feet, and she must count every grain before she can take another step. It's the way they're made.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_008.mp3"
                                     }
                                   ]
                                 },
@@ -14231,7 +14690,8 @@
                                     {
                                       "type": "message",
                                       "text": "The more, the better. A handful of barley's no use. She'll have it counted before you've got your boots off.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_009.mp3"
                                     }
                                   ]
                                 },
@@ -14242,7 +14702,8 @@
                                     {
                                       "type": "message",
                                       "text": "Seed, mind. Something that would grow. Sand, she'd only sweep.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_010.mp3"
                                     }
                                   ]
                                 }
@@ -14286,7 +14747,8 @@
                                     {
                                       "type": "message",
                                       "text": "Herself. She's not looked in a glass since the old king's day. She'll not have one facing out in the house.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_011.mp3"
                                     }
                                   ]
                                 },
@@ -14297,7 +14759,8 @@
                                     {
                                       "type": "message",
                                       "text": "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_012.mp3"
                                     }
                                   ]
                                 }
@@ -14341,7 +14804,8 @@
                                     {
                                       "type": "message",
                                       "text": "There's the cat. Sootkin. He watches what she can't.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_013.mp3"
                                     }
                                   ]
                                 },
@@ -14352,7 +14816,8 @@
                                     {
                                       "type": "message",
                                       "text": "But he would sell his soul for catmint. Did, I'm told. He got a very good price.",
-                                      "speaker": "Absalom"
+                                      "speaker": "Absalom",
+                                      "voice": "audio/voice/ghost_014.mp3"
                                     }
                                   ]
                                 }
@@ -14386,7 +14851,8 @@
                             {
                               "type": "message",
                               "text": "Stopped? My dear boy, I stopped in the year of the wet harvest. One hardly notices a second go.",
-                              "speaker": "Absalom"
+                              "speaker": "Absalom",
+                              "voice": "audio/voice/ghost_015.mp3"
                             }
                           ]
                         }
@@ -14415,7 +14881,8 @@
                             {
                               "type": "message",
                               "text": "Gnomes? She never bought a gnome in her life. Oh. Oh, dear. I did wonder where that piper went.",
-                              "speaker": "Absalom"
+                              "speaker": "Absalom",
+                              "voice": "audio/voice/ghost_016.mp3"
                             }
                           ]
                         }
@@ -14434,7 +14901,8 @@
               ],
               "return": true,
               "speaker": "Absalom",
-              "leave_label": "\"Rest well, Mister Quill.\""
+              "leave_label": "\"Rest well, Mister Quill.\"",
+              "voice": "audio/voice/ghost_007.mp3"
             }
           ]
         },
@@ -14446,7 +14914,8 @@
             {
               "type": "message",
               "text": "Dandelion! Ten thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest.",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_017.mp3"
             }
           ]
         },
@@ -14458,7 +14927,8 @@
             {
               "type": "message",
               "text": "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before.",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_018.mp3"
             }
           ]
         },
@@ -14470,7 +14940,8 @@
             {
               "type": "message",
               "text": "Catmint. That's him seen to, then.",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_019.mp3"
             }
           ]
         },
@@ -14482,7 +14953,8 @@
             {
               "type": "message",
               "text": "You've a pan there my mother could have seen her face in, once. You want to look after that.",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_020.mp3"
             }
           ]
         },
@@ -14494,7 +14966,8 @@
             {
               "type": "message",
               "text": "Is that him? Listen to him go! We used to set the bells by that boy.",
-              "speaker": "Absalom"
+              "speaker": "Absalom",
+              "voice": "audio/voice/ghost_021.mp3"
             }
           ]
         }
@@ -14623,10 +15096,35 @@
         "file": "sprites/crow.png",
         "frame_width": 24,
         "frame_height": 18,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
         "pass_through": false,
         "hit_min": 36
       },
@@ -14698,10 +15196,33 @@
         "file": "sprites/hedgehog.png",
         "frame_width": 18,
         "frame_height": 13,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
         "pass_through": false,
         "hit_min": 34
       },
@@ -14929,7 +15450,8 @@
                     {
                       "type": "message",
                       "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_004.mp3"
                     }
                   ]
                 }
@@ -14969,7 +15491,8 @@
                     {
                       "type": "message",
                       "text": "Ah, ah. That way's closed. For your own safety. I'm so very fond of tinkers.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_004.mp3"
                     }
                   ]
                 }
@@ -15175,7 +15698,8 @@
             {
               "type": "message",
               "text": "I shouldn't. There's nothing down there but my larder, and I find I've lost my appetite.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_008.mp3"
             }
           ]
         },
@@ -15192,7 +15716,8 @@
             {
               "type": "message",
               "text": "I shouldn't. There's nothing down there but my larder, and I find I've lost my appetite.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_008.mp3"
             }
           ]
         },
@@ -15244,7 +15769,8 @@
                     {
                       "type": "message",
                       "text": "One does so hate to eat alone.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_009.mp3"
                     }
                   ]
                 },
@@ -15308,6 +15834,10 @@
                         [392, 571]
                       ],
                       "seconds": 0.7
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/boot_drop.mp3"
                     }
                   ]
                 },
@@ -15318,7 +15848,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "A Shortcut, He Said",
-                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
+                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers.",
+                      "voice": "audio/voice/narr_008.mp3"
                     }
                   ]
                 }
@@ -15444,7 +15975,8 @@
                     {
                       "type": "message",
                       "text": "One does so hate to eat alone.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_009.mp3"
                     }
                   ]
                 },
@@ -15508,6 +16040,10 @@
                         [392, 571]
                       ],
                       "seconds": 0.7
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/boot_drop.mp3"
                     }
                   ]
                 },
@@ -15518,7 +16054,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "A Shortcut, He Said",
-                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers."
+                      "reason": "It was certainly short. A wolf in a waistcoat is still a wolf, and those were a great many boots. Keep to the road, and find out what he likes better than travellers.",
+                      "voice": "audio/voice/narr_008.mp3"
                     }
                   ]
                 }
@@ -15871,6 +16408,10 @@
                   "fps": 2
                 },
                 {
+                  "type": "play_sound",
+                  "sound": "audio/sfx/acorn.mp3"
+                },
+                {
                   "type": "message",
                   "text": "An acorn rolls off the stump and across the road. His eyes go after it. All of him very nearly does."
                 }
@@ -15889,9 +16430,32 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Ah. No. I do the reaching.",
-              "speaker": "Grisle"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Ah. No. I do the reaching.",
+                  "speaker": "Grisle",
+                  "voice": "audio/voice/wolf_010.mp3"
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "grisle",
+              "frames": [
+                2,
+                2,
+                0
+              ],
+              "fps": 2
             }
           ]
         },
@@ -15929,7 +16493,8 @@
                             {
                               "type": "message",
                               "text": "I could. But I'm so comfortable, and you're so... well turned out. The road's closed. The shortcut, on the other hand, is always open.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_012.mp3"
                             }
                           ]
                         }
@@ -15958,7 +16523,8 @@
                             {
                               "type": "message",
                               "text": "Oh, brambles. Seclusion. Dinner. It comes out by the bridge, eventually. In a manner of speaking.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_013.mp3"
                             }
                           ]
                         }
@@ -15987,7 +16553,8 @@
                             {
                               "type": "message",
                               "text": "Thank you. It belonged to a gentleman. He was very generous. Towards the end.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_014.mp3"
                             }
                           ]
                         }
@@ -16016,7 +16583,8 @@
                             {
                               "type": "message",
                               "text": "Who said that? Was it a goose? It was a goose. I have never, in my life, chased anything that wasn't running away.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_015.mp3"
                             }
                           ]
                         }
@@ -16035,7 +16603,8 @@
               ],
               "return": true,
               "speaker": "Grisle",
-              "leave_label": "\"I'll think about it.\""
+              "leave_label": "\"I'll think about it.\"",
+              "voice": "audio/voice/wolf_011.mp3"
             }
           ]
         },
@@ -16056,7 +16625,8 @@
                     {
                       "type": "message",
                       "text": "Good evening. A traveller! On his own! How perfectly delightful. Gentleman Grisle. No T in it, if you're writing home.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_016.mp3"
                     }
                   ]
                 },
@@ -16077,7 +16647,8 @@
                     {
                       "type": "message",
                       "text": "The road's closed, I fear. But there's a shortcut, just through the brambles there. Very quiet. Everyone who takes it says so. Or would.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_017.mp3"
                     }
                   ]
                 }
@@ -16106,7 +16677,8 @@
                       "steps": [
                         {
                           "sprite_set": "throw",
-                          "seconds": 1.1
+                          "seconds": 1.1,
+                          "sound": "audio/sfx/throw.mp3"
                         }
                       ],
                       "facing": "right"
@@ -16153,7 +16725,8 @@
                     {
                       "type": "message",
                       "text": "I am not a dog. I am NOT a...",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_005.mp3"
                     }
                   ]
                 },
@@ -16279,7 +16852,8 @@
                             {
                               "type": "message",
                               "text": "I am not a dog.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_006.mp3"
                             }
                           ]
                         },
@@ -16290,7 +16864,8 @@
                             {
                               "type": "message",
                               "text": "You will tell no one.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_007.mp3"
                             }
                           ]
                         },
@@ -16300,7 +16875,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Tell them what? ...Good boy."
+                              "text": "Tell them what? ...Good boy.",
+                              "voice": "audio/voice/jory_016.mp3"
                             }
                           ]
                         }
@@ -16323,7 +16899,8 @@
             {
               "type": "message",
               "text": "Catmint? I beg your pardon. Do I look like a cat?",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_018.mp3"
             }
           ]
         },
@@ -16335,7 +16912,8 @@
             {
               "type": "message",
               "text": "Do put that away. One thinks of blacksmiths.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_019.mp3"
             }
           ]
         },
@@ -16347,7 +16925,8 @@
             {
               "type": "message",
               "text": "I see somebody very handsome in there. Do go on.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_020.mp3"
             }
           ]
         }
@@ -16559,7 +17138,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "speaker": "Grisle",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/wolf_napkin_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [24, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -16694,9 +17283,32 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "If you pat me, I shall eat your arm. I shall be sorry, but I'll eat it.",
-              "speaker": "Grisle"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "If you pat me, I shall eat your arm. I shall be sorry, but I'll eat it.",
+                  "speaker": "Grisle",
+                  "voice": "audio/voice/wolf_021.mp3"
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "grisle_sulk",
+              "frames": [
+                1,
+                0,
+                1
+              ],
+              "fps": 3
             }
           ]
         },
@@ -16712,7 +17324,8 @@
             {
               "type": "message",
               "text": "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_022.mp3"
             }
           ]
         },
@@ -16738,7 +17351,8 @@
                 {
                   "type": "message",
                   "text": "We needn't mention it.",
-                  "speaker": "Grisle"
+                  "speaker": "Grisle",
+                  "voice": "audio/voice/wolf_023.mp3"
                 }
               ],
               "else": [
@@ -16760,14 +17374,16 @@
                     {
                       "type": "message",
                       "text": "That troll's tooth. I did offer to see to it once. But he's seen how I eat.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_024.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "message",
                       "text": "Go on. The road's open. Some of us are thinking.",
-                      "speaker": "Grisle"
+                      "speaker": "Grisle",
+                      "voice": "audio/voice/wolf_025.mp3"
                     }
                   ]
                 }
@@ -16805,7 +17421,8 @@
                           "steps": [
                             {
                               "sprite_set": "throw",
-                              "seconds": 1.1
+                              "seconds": 1.1,
+                              "sound": "audio/sfx/throw.mp3"
                             }
                           ],
                           "facing": "right"
@@ -16844,7 +17461,8 @@
                         {
                           "type": "message",
                           "text": "Oh, for pity's sake.",
-                          "speaker": "Grisle"
+                          "speaker": "Grisle",
+                          "voice": "audio/voice/wolf_026.mp3"
                         }
                       ]
                     },
@@ -16980,7 +17598,8 @@
                               "steps": [
                                 {
                                   "sprite_set": "throw",
-                                  "seconds": 1.1
+                                  "seconds": 1.1,
+                                  "sound": "audio/sfx/throw.mp3"
                                 }
                               ],
                               "facing": "right"
@@ -17019,7 +17638,8 @@
                             {
                               "type": "message",
                               "text": "Oh, for pity's sake.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_026.mp3"
                             }
                           ]
                         },
@@ -17145,7 +17765,8 @@
                         {
                           "type": "message",
                           "text": "Tinker? ...Tell no one. Please.",
-                          "speaker": "Grisle"
+                          "speaker": "Grisle",
+                          "voice": "audio/voice/wolf_027.mp3"
                         }
                       ]
                     }
@@ -17159,7 +17780,8 @@
                             {
                               "type": "message",
                               "text": "No. No more. I've a reputation. I've a waistcoat.",
-                              "speaker": "Grisle"
+                              "speaker": "Grisle",
+                              "voice": "audio/voice/wolf_028.mp3"
                             }
                           ]
                         },
@@ -17190,7 +17812,8 @@
             {
               "type": "message",
               "text": "It's ticking. It's round, and it's ticking. You're a cruel young man.",
-              "speaker": "Grisle"
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_029.mp3"
             }
           ]
         }
@@ -17210,7 +17833,18 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Grisle",
-        "fade_in": 0.25
+        "fade_in": 0.25,
+        "talk_overlay": {
+          "file": "sprites/wolf_sulk_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [7, 16],
+            [7, 16]
+          ]
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -17280,10 +17914,38 @@
         "file": "sprites/rabbit.png",
         "frame_width": 14,
         "frame_height": 20,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
         "pass_through": false,
         "hit_min": 36
       },
@@ -17364,10 +18026,29 @@
         "file": "sprites/squirrel.png",
         "frame_width": 20,
         "frame_height": 18,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
         "pass_through": false,
         "hit_min": 34,
         "flip": true
@@ -17751,7 +18432,8 @@
                             {
                               "type": "message",
                               "text": "I said. Toll.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_006.mp3"
                             },
                             {
                               "type": "play_pose",
@@ -17766,6 +18448,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flick.mp3"
                                 },
                                 {
                                   "type": "traverse",
@@ -17808,7 +18494,8 @@
                                           "type": "game_over",
                                           "result": "lose",
                                           "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                          "voice": "audio/voice/narr_009.mp3"
                                         }
                                       ]
                                     }
@@ -17923,7 +18610,8 @@
                             {
                               "type": "message",
                               "text": "Toll.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_007.mp3"
                             },
                             {
                               "type": "play_pose",
@@ -17938,6 +18626,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flop.mp3"
                                 },
                                 {
                                   "type": "play_pose",
@@ -18064,7 +18756,8 @@
                             {
                               "type": "message",
                               "text": "I said. Toll.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_006.mp3"
                             },
                             {
                               "type": "play_pose",
@@ -18079,6 +18772,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flick.mp3"
                                 },
                                 {
                                   "type": "traverse",
@@ -18121,7 +18818,8 @@
                                           "type": "game_over",
                                           "result": "lose",
                                           "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it."
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                          "voice": "audio/voice/narr_009.mp3"
                                         }
                                       ]
                                     }
@@ -18236,7 +18934,8 @@
                             {
                               "type": "message",
                               "text": "Toll.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_007.mp3"
                             },
                             {
                               "type": "play_pose",
@@ -18251,6 +18950,10 @@
                                 {
                                   "type": "hide_object",
                                   "object": "troll_hand"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flop.mp3"
                                 },
                                 {
                                   "type": "play_pose",
@@ -18465,7 +19168,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "A bag of river sand. Gritty. It'd take the skin off a turnip."
+                  "text": "A bag of river sand. Gritty. It'd take the skin off a turnip.",
+                  "voice": "audio/voice/jory_017.mp3"
                 }
               ]
             }
@@ -18683,6 +19387,16 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.7
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "play_animation",
               "object": "troll",
               "frames": [1, 0],
@@ -18691,7 +19405,8 @@
             {
               "type": "message",
               "text": "Touch me and I'll have your arm for a toothpick. I need a toothpick.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_008.mp3"
             }
           ]
         },
@@ -18758,7 +19473,8 @@
                             {
                               "type": "message",
                               "text": "No. I sit under here with my face in my hands for the fun of it.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_011.mp3"
                             }
                           ]
                         }
@@ -18792,7 +19508,8 @@
                             {
                               "type": "message",
                               "text": "You come at me with those pliers, I'll bite 'em. And whatever's on the end of 'em. Not while I can feel it.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_012.mp3"
                             }
                           ]
                         }
@@ -18821,7 +19538,8 @@
                             {
                               "type": "message",
                               "text": "Time? Never had the use of it. There's toll, and there's not toll.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_013.mp3"
                             }
                           ]
                         }
@@ -18833,7 +19551,8 @@
               ],
               "return": true,
               "speaker": "Mossback",
-              "leave_label": "\"I'll come back.\""
+              "leave_label": "\"I'll come back.\"",
+              "voice": "audio/voice/troll_009.mp3"
             }
           ]
         },
@@ -18854,7 +19573,8 @@
                     {
                       "type": "message",
                       "text": "Toll.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_007.mp3"
                     }
                   ]
                 },
@@ -18904,6 +19624,7 @@
                 {
                   "sprite_set": "offer",
                   "seconds": 0.8,
+                  "sound": "audio/sfx/paper.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -18964,7 +19685,8 @@
                             {
                               "type": "message",
                               "text": "Tastes like Christmath.",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_015.mp3"
                             }
                           ]
                         },
@@ -18975,7 +19697,8 @@
                             {
                               "type": "message",
                               "text": "I can't feel my face. Whose face is this?",
-                              "speaker": "Mossback"
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_016.mp3"
                             }
                           ]
                         },
@@ -19006,7 +19729,8 @@
             {
               "type": "message",
               "text": "You come at me with those pliers, I'll bite 'em. Not while I can feel it.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_017.mp3"
             }
           ]
         },
@@ -19030,7 +19754,8 @@
             {
               "type": "message",
               "text": "Is that me? No wonder nobody visits.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_019.mp3"
             }
           ]
         },
@@ -19196,8 +19921,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Not with my fingers. That's what pliers are for."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Not with my fingers. That's what pliers are for."
+                }
+              ]
             }
           ]
         },
@@ -19243,6 +19980,7 @@
                         {
                           "sprite_set": "pull",
                           "seconds": 0.5,
+                          "sound": "audio/sfx/tooth_pop.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -19283,7 +20021,8 @@
                     {
                       "type": "message",
                       "text": "It's gone all numb. Do your worst.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_004.mp3"
                     }
                   ]
                 },
@@ -19293,7 +20032,8 @@
                     {
                       "type": "message",
                       "text": "Oh. Oh, that's... it's stopped.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_005.mp3"
                     }
                   ]
                 },
@@ -19307,7 +20047,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Most things have. You're the first that's glad of it."
+                      "text": "Most things have. You're the first that's glad of it.",
+                      "voice": "audio/voice/jory_018.mp3"
                     }
                   ]
                 },
@@ -19318,7 +20059,8 @@
                     {
                       "type": "message",
                       "text": "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over.",
-                      "speaker": "Mossback"
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_003.mp3"
                     }
                   ]
                 }
@@ -19411,8 +20153,30 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "We shake on it. I get my hand back, and all the fingers."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "offer",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "We shake on it. I get my hand back, and all the fingers."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "troll_free",
+              "frames": [
+                6,
+                6,
+                5
+              ],
+              "fps": 1.5
             }
           ]
         },
@@ -19439,7 +20203,8 @@
             {
               "type": "message",
               "text": "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_023.mp3"
             }
           ]
         },
@@ -19510,7 +20275,8 @@
             {
               "type": "message",
               "text": "I don't want it back. I'll be sick.",
-              "speaker": "Mossback"
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_027.mp3"
             }
           ]
         }
@@ -19649,10 +20415,29 @@
         "file": "sprites/frog.png",
         "frame_width": 16,
         "frame_height": 11,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
         "pass_through": false,
         "hit_min": 34,
         "flip": true
@@ -20161,6 +20946,10 @@
                         "y": 603,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/rustle.mp3"
                     }
                   ]
                 },
@@ -20214,7 +21003,8 @@
                     {
                       "type": "message",
                       "text": "Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_001.mp3"
                     }
                   ]
                 },
@@ -20233,7 +21023,8 @@
                     {
                       "type": "message",
                       "text": "What's all this on my nice clean... seeds. SEEDS. Oh, no. Oh, you horrible little... no, no, no.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_002.mp3"
                     }
                   ]
                 },
@@ -20262,7 +21053,8 @@
                     {
                       "type": "message",
                       "text": "One. Two. Three. Four, and don't you dare blow. Five.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_003.mp3"
                     }
                   ]
                 },
@@ -20279,7 +21071,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "She'll not take another step till she's counted the lot. And she's left the door open."
+                      "text": "She'll not take another step till she's counted the lot. And she's left the door open.",
+                      "voice": "audio/voice/jory_019.mp3"
                     }
                   ]
                 }
@@ -20342,6 +21135,10 @@
                         "y": 603,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/rustle.mp3"
                     }
                   ]
                 },
@@ -20443,7 +21240,8 @@
                       "steps": [
                         {
                           "sprite_set": "gnomed",
-                          "seconds": 2.6
+                          "seconds": 2.6,
+                          "sound": "audio/sfx/glaze.mp3"
                         }
                       ],
                       "facing": "down",
@@ -20452,7 +21250,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Garden Variety",
-                          "reason": "You went in at the end of the row, next to the piper. You have a little fishing rod, and you look very surprised, and so did all the others. She will not stay out for a bell. Give her something to do."
+                          "reason": "You went in at the end of the row, next to the piper. You have a little fishing rod, and you look very surprised, and so did all the others. She will not stay out for a bell. Give her something to do.",
+                          "voice": "audio/voice/narr_010.mp3"
                         }
                       ]
                     }
@@ -20516,6 +21315,10 @@
                         "y": 603,
                         "facing": "left"
                       }
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/rustle.mp3"
                     }
                   ]
                 },
@@ -20885,7 +21688,8 @@
                         },
                         {
                           "sprite_set": "stiff",
-                          "seconds": 2.0
+                          "seconds": 2.0,
+                          "sound": "audio/sfx/flop.mp3"
                         }
                       ],
                       "facing": "left",
@@ -20894,7 +21698,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Root Cause",
-                          "reason": "It said DO NOT PULL. It said you knew why. The mandrake screamed, once, and you went over like a plank with your hat still in the air. If you must hear a thing like that, don't."
+                          "reason": "It said DO NOT PULL. It said you knew why. The mandrake screamed, once, and you went over like a plank with your hat still in the air. If you must hear a thing like that, don't.",
+                          "voice": "audio/voice/narr_011.mp3"
                         }
                       ]
                     }
@@ -20992,7 +21797,8 @@
               "steps": [
                 {
                   "sprite_set": "ears",
-                  "seconds": 1.2
+                  "seconds": 1.2,
+                  "sound": "audio/sfx/squish.mp3"
                 },
                 {
                   "sprite_set": "heave",
@@ -21245,7 +22051,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody."
+                  "text": "One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.",
+                  "voice": "audio/voice/jory_020.mp3"
                 }
               ]
             }
@@ -21936,6 +22743,7 @@
                 {
                   "sprite_set": "scatter",
                   "seconds": 1.2,
+                  "sound": "audio/sfx/scatter.mp3",
                   "effects": [
                     {
                       "type": "show_object",
@@ -21967,7 +22775,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "There. A whole clock of seed, right where she'll put her foot. And one empty jar, which is what I came with."
+                  "text": "There. A whole clock of seed, right where she'll put her foot. And one empty jar, which is what I came with.",
+                  "voice": "audio/voice/jory_021.mp3"
                 }
               ]
             }
@@ -22120,7 +22929,18 @@
         "frame_rate": 3,
         "scale": 2.0,
         "speaker": "Mother Nettlebone",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_walk_l_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [14, 20],
+            [13, 22]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -22150,7 +22970,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "speaker": "Mother Nettlebone",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_peer_l_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [13, 23]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -22189,8 +23019,20 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.6
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed."
+                }
+              ]
             }
           ]
         },
@@ -22337,7 +23179,20 @@
           3,
           2,
           0
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/witch_count_l_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 4,
+          "anchor": [
+            [18, 26],
+            [19, 26],
+            [19, 22],
+            [20, 22]
+          ]
+        }
       },
       "fallbacks": {
         "use_item": [
@@ -22374,7 +23229,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "speaker": "Mother Nettlebone",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_glare_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [33, 23]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -22404,7 +23269,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "speaker": "Mother Nettlebone",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_cast_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [81, 20]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -22434,7 +23309,18 @@
         "frame_rate": 4,
         "scale": 2.0,
         "speaker": "Mother Nettlebone",
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_horror_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [24, 21],
+            [24, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -22626,7 +23512,8 @@
                     {
                       "type": "message",
                       "text": "Cuckoo.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_004.mp3"
                     }
                   ]
                 },
@@ -22714,7 +23601,8 @@
                     {
                       "type": "message",
                       "text": "Oh. Oh, I've let myself go.",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_005.mp3"
                     }
                   ]
                 },
@@ -22810,7 +23698,8 @@
                     {
                       "type": "message",
                       "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
-                      "speaker": "Mother Nettlebone"
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_006.mp3"
                     }
                   ]
                 },
@@ -22824,7 +23713,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Gran always said that pan would save my life. She meant the breakfasts."
+                      "text": "Gran always said that pan would save my life. She meant the breakfasts.",
+                      "voice": "audio/voice/jory_022.mp3"
                     }
                   ]
                 }
@@ -22924,7 +23814,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -22944,6 +23835,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -23047,7 +23948,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23070,6 +23972,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -23171,7 +24083,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23192,6 +24105,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -23295,7 +24218,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23318,6 +24242,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -23419,7 +24353,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23440,6 +24375,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -23543,7 +24488,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23566,6 +24512,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -23667,7 +24623,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23688,6 +24645,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -23791,7 +24758,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23814,6 +24782,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -23915,7 +24893,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -23936,6 +24915,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -24039,7 +25028,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -24062,6 +25052,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -24163,7 +25163,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -24184,6 +25185,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -24287,7 +25298,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -24310,6 +25322,16 @@
               "value": "true"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "That's not going to stop a curse."
             },
@@ -24411,7 +25433,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -24432,6 +25455,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -24535,7 +25568,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Cuckoo",
-                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                          "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                          "voice": "audio/voice/narr_012.mp3"
                         }
                       ]
                     }
@@ -24556,6 +25590,16 @@
               "type": "set_flag",
               "flag": "standoff_warned",
               "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "startle",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -24579,7 +25623,18 @@
         "frame_rate": 1.4,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Mother Nettlebone"
+        "speaker": "Mother Nettlebone",
+        "talk_overlay": {
+          "file": "sprites/witch_hold_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [31, 20],
+            [32, 20]
+          ]
+        }
       },
       "look_range": false,
       "talk_range": false,
@@ -24709,10 +25764,29 @@
         "file": "sprites/frog.png",
         "frame_width": 16,
         "frame_height": 11,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 3,
         "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
         "pass_through": false,
         "hit_min": 34
       },
@@ -24733,6 +25807,96 @@
           "frame_rate": 0,
           "scale": 2.0
         }
+      }
+    },
+    {
+      "id": "garden_moth",
+      "name": "Moth",
+      "description": "A moth at the lit window.",
+      "position": {
+        "x": 816,
+        "y": 416
+      },
+      "size": {
+        "width": 24,
+        "height": 22
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Moth"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A moth at her window. It's the only one of us who's keen to get in."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It goes round to the chimney side, to think."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's only a lamp. You'd be disappointed."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/moth.png",
+        "frame_width": 10,
+        "frame_height": 7,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 30,
+        "sequence": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "look_range": false,
+      "leave": {
+        "path": [
+          [792, 320],
+          [860, 160],
+          [1000, 53]
+        ],
+        "seconds": 1.4,
+        "facing": "right"
       }
     },
     {
@@ -24875,6 +26039,10 @@
                         {
                           "type": "show_object",
                           "object": "witch_hold"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/needle.mp3"
                         }
                       ]
                     },
@@ -24991,6 +26159,10 @@
                         {
                           "type": "show_object",
                           "object": "witch_hold"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/needle.mp3"
                         }
                       ]
                     },
@@ -25280,7 +26452,8 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Cuckoo",
-                              "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                              "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                              "voice": "audio/voice/narr_012.mp3"
                             }
                           ]
                         }
@@ -25456,7 +26629,8 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Cuckoo",
-                              "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers."
+                              "reason": "A puff of green feathers, and out of your boots hopped a small, surprised cuckoo in a very good hat. Her curse has to land somewhere. Next time, give it a face to go home to. Hers.",
+                              "voice": "audio/voice/narr_012.mp3"
                             }
                           ]
                         }
@@ -25883,6 +27057,7 @@
                 {
                   "sprite_set": "scatter",
                   "seconds": 0.7,
+                  "sound": "audio/sfx/fizz.mp3",
                   "effects": [
                     {
                       "type": "transform_item",
@@ -26070,7 +27245,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "Ash and elbow. Gran used to say you could see your face in this pan. You can. It's got soot on it, but it's mine."
+                  "text": "Ash and elbow. Gran used to say you could see your face in this pan. You can. It's got soot on it, but it's mine.",
+                  "voice": "audio/voice/jory_023.mp3"
                 }
               ]
             }
@@ -26292,7 +27468,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me."
+                  "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.",
+                  "voice": "audio/voice/jory_024.mp3"
                 }
               ]
             }
@@ -26596,7 +27773,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Old Before His Time",
-                          "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first."
+                          "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
+                          "voice": "audio/voice/narr_013.mp3"
                         }
                       ]
                     }
@@ -26633,7 +27811,8 @@
                       "steps": [
                         {
                           "sprite_set": "pluck",
-                          "seconds": 0.6
+                          "seconds": 0.6,
+                          "sound": "audio/sfx/tick_swell.mp3"
                         },
                         {
                           "sprite_set": "startle",
@@ -26761,14 +27940,16 @@
                       "steps": [
                         {
                           "sprite_set": "ears",
-                          "seconds": 1.3
+                          "seconds": 1.3,
+                          "sound": "audio/sfx/squish.mp3"
                         }
                       ],
                       "facing": "left"
                     },
                     {
                       "type": "message",
-                      "text": "A thumb of wax in each ear first."
+                      "text": "A thumb of wax in each ear first.",
+                      "voice": "audio/voice/jory_025.mp3"
                     }
                   ]
                 },
@@ -26871,6 +28052,10 @@
                           "object": "tick"
                         }
                       ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/tick_zip.mp3"
                     }
                   ]
                 },
@@ -26883,7 +28068,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"
+                      "text": "Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?",
+                      "voice": "audio/voice/jory_026.mp3"
                     }
                   ]
                 }
@@ -27068,8 +28254,34 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Quick! He's through my fingers and back before I've shut them. I need something with a lid."
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "pluck",
+                  "seconds": 0.9,
+                  "sound": "audio/sfx/tick_zip.mp3"
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Quick! He's through my fingers and back before I've shut them. I need something with a lid."
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "tick",
+              "frames": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "fps": 9
             }
           ]
         },
@@ -27134,7 +28346,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face."
+                  "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
+                  "voice": "audio/voice/jory_027.mp3"
                 }
               ]
             }
@@ -27281,7 +28494,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "A Moment's Refreshment",
-                          "reason": "\"The Tinker, Thirsty.\" Artist unknown. Pigeons have since given it mixed reviews. The label said one sip, and the label was right. Do leave the green ones alone."
+                          "reason": "\"The Tinker, Thirsty.\" Artist unknown. Pigeons have since given it mixed reviews. The label said one sip, and the label was right. Do leave the green ones alone.",
+                          "voice": "audio/voice/narr_014.mp3"
                         }
                       ]
                     }
@@ -28010,6 +29224,16 @@
         "directions": [
           "down"
         ],
+        "talk_overlay": {
+          "file": "sprites/jory_ears_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 17]
+          ]
+        },
         "scale": 2.0
       },
       "snip": {
@@ -28451,7 +29675,8 @@
                     {
                       "type": "message",
                       "text": "Is it me, or has the fair gone very polite?",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/jory_003.mp3"
                     }
                   ]
                 }
@@ -28463,7 +29688,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."
+                  "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+                  "voice": "audio/voice/jory_002.mp3"
                 }
               ]
             }

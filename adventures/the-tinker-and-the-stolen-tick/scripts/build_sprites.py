@@ -295,6 +295,7 @@ def mouth(name, pts, width=3, row='down'):
     j['talk_overlay'] = spec
 mouth('idle', [IDLE_M, (IDLE_M[0], IDLE_M[1] - 1)])
 wo_ = JORY['walk']; mouth('walk', [(wo_['frame_width'] // 2 + IDLE_M[0] - JORY['idle']['frame_width'] // 2, wo_['frame_height'] - JORY['idle']['frame_height'] + IDLE_M[1])] * 4)
+mouth('ears', [(28, 17)])
 def side_mouth(c):
     """The lips of a face in profile: the darkest warm pixel near the front of the jaw."""
     r, g, b = (c[..., i].astype(int) for i in range(3)); a = c[..., 3] > 0; skin = a & (r > 200) & (r > g + 40) & (g > b)
@@ -404,6 +405,11 @@ gh = [ghost(wd(b, 80, 261)) for b in ((72, 270, 206, 540), (338, 270, 508, 540),
 cats = [M(wd(b, 27, 148)) for b in ((36, 600, 272, 758), (300, 576, 594, 760), (618, 600, 918, 750))]; other('sootkin', [cats[0], shift(cats[0], (0, 9), dx=-1), cats[1], cats[2], shift(cats[2], (0, 10), dy=1)], at=[c.shape[1] / 2 for c in (cats[0], cats[0], cats[1], cats[2], cats[2])])
 other('gnomes', [np.hstack([np.pad(c, ((27 - c.shape[0], 0), (1, 2), (0, 0))) for c in (wd((976, 548, 1086, 760), 26, 203), wd((1104, 548, 1212, 760), 26, 203), wd((1232, 548, 1342, 760), 26, 203))])])
 
+# ── the creatures never stopped: a head dips or turns a pixel now and then (played as a slow sprite.sequence) ────────
+for n_, head, dx, dy in (('crow', 8, 1, 0), ('pigeon', 7, 0, 1), ('sparrow', 5, 0, 1), ('rabbit', 9, 1, 0), ('squirrel', 8, 0, 1), ('frog', 6, 0, 1), ('hedgehog', 13, 1, 0), ('mouse', 6, 1, 0)):
+    m = json.load(open(f'sprites/{n_}.json')); c = np.array(Image.open(f'sprites/{n_}.png').convert('RGBA'))[:, :m['frame_width']]
+    S.save_sheet([c, shift(c, (0, head), dx=dx, dy=dy)], f'sprites/{n_}.png', frame_rate=3, scale=SCALE)
+
 # ── one frame alone, for whoever is stopped or caught in one pose: its box is the figure, not the widest frame ───────
 def alone(name, sheet_, frame, talk=False):
     m = json.load(open(f'sprites/{sheet_}.json')); w, h = m['frame_width'], m['frame_height']; im = np.array(Image.open(f'sprites/{sheet_}.png').convert('RGBA')); f = im[:h, frame * w:(frame + 1) * w]
@@ -412,6 +418,16 @@ def alone(name, sheet_, frame, talk=False):
     if talk: t = np.array(Image.open(f'sprites/{sheet_}_talk.png').convert('RGBA')); S.save(np.vstack([t[r * h:(r + 1) * h, frame * w:(frame + 1) * w][box] for r in range(3)]), f'sprites/{name}_talk.png')
 for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwife', 'chandler', 'jamseller'): alone(f'{n_}_still', n_, 0)
 alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, True); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2)
+
+# ── mouths drawn by code on the poses whose sheet had none: a frame's lips, in cells from its top left ───────────────
+MOUTHS = {'witch_walk_l': [(15, 20), (14, 22)], 'witch_peer_l': [(14, 23)], 'witch_count_l': [(19, 26), (20, 26), (20, 22), (21, 22)], 'witch_glare': [(34, 23)], 'witch_hold': [(32, 20), (33, 20)], 'witch_cast': [(82, 20)], 'witch_horror': [(25, 21)] * 2,
+          'ghost_sulk': [(26, 20)], 'wolf_sulk': [(8, 16)] * 2, 'wolf_napkin': [(25, 18)]}
+SPECS = {}
+for n_, pts in MOUTHS.items():
+    m = json.load(open(f'sprites/{n_}.json')); sh = np.asarray(Image.open(f'sprites/{n_}.png').convert('RGBA'))
+    cols_ = ((74, 66, 128), (130, 122, 190)) if n_ == 'ghost_sulk' else ((34, 18, 26), (92, 44, 48))
+    SPECS[n_] = S.drawn_mouth_overlay(sh, m['frame_width'], m['frame_height'], m['columns'], pts, width=3, lip_from=3, colours=cols_, out=f'sprites/{n_}_mouth.png')[1]
+json.dump(SPECS, open('sprites/mouths.json', 'w'), indent=1)
 
 # ── portraits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 BACK = {'nettlebone': (58, 34, 66), 'mossback': (30, 52, 52), 'grisle': (44, 52, 44), 'absalom': (52, 48, 86), 'glint': (120, 92, 62), 'honoria': (86, 116, 76), 'tock': (52, 44, 62)}

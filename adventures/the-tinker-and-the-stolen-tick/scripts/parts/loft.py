@@ -41,7 +41,7 @@ loft = [
         I('look', SAY("The seven o'clock bell. Two tons of bronze, holding its breath.")), I('hand', SAY("Out of reach, over a very great deal of nothing.")), I('talk', SAY("Dong? No. Suit yourself."))], walk_to=G(240, 226, 'right'), look_range=False),
     who('pigeons', 'Pigeon', "A pigeon on the bell's yoke.", (372, 22), 'pigeon', [
         I('look', SAY("A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you.")), I('hand', SAY("Not for all the tea in the tin."), in_place=True), I('talk', [SAY("Coo. It says \"coo\" back, and I feel I've let myself down."), *SFX('pigeon')])],
-        size=(30, 30), sprite_kw={'hit_min': 36}, walk_to=False, look_range=False),
+        size=(30, 30), sprite_kw={'hit_min': 36, 'sequence': IDLE_SEQ['pigeon']}, walk_to=False, look_range=False),
     obj('beam', 'Rotten Beam', "A grey old beam out across the shaft.", *BOX(268, 200, 404, 226), [
         I('look', SAY("A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down.")),
         *WARNED('beam_warned', [WARN], [FALL], verb='move'), *WARNED('beam_warned', [WARN], [FALL], verb='hand'),
@@ -50,7 +50,7 @@ loft = [
         I('look', SAY("Spoons, buttons, a thimble, somebody's best buckle. It's my cart, with an egg in it.")), I('hand', SAY("It's at the wrong end of a very bad beam.")), I('talk', SAY("Nice place."))], walk_to=G(240, 226, 'right'), look_range=False),
     who('glint', 'Magpie', "A magpie with a very bright eye.", (430, 178), 'magpie', [
         I('look', SAY("A magpie on a nest of other people's cutlery. She's sitting on something brass, as long as my hand, with a clover on the end.")),
-        I('hand', SAY("She's over there, and I'm over here, and between us there's a hole with a bell in it.")),
+        I('hand', [REACH('right', SAY("She's over there, and I'm over here, and between us there's a hole with a bell in it.")), PLAY_ANIM('glint', [1, 0, 1, 0], 4)]),
         I('talk', GLINT_ASK, [F('met_glint')]), I('talk', [SF('met_glint'), TALK(BY(MAGPIE, "Chack! Who's that? What's that? Is it shiny?"), SAY("It's Jory Kettle. Parts of me are shiny."), BY(MAGPIE, "Pots. Tin. Common. I'm Glint, and I've a key, and it's mine, and you can't have it. Unless. Have you any gold? Only gold. I have standards."))]),
         I('use_item', [SCORE('key', 4), SF('met_glint'), TRADE], item='gold_tooth'),
         I('use_item', BY(MAGPIE, "Red. Round. Not gold. What does it do? Nothing? Chack."), item='ball'), I('use_item', BY(MAGPIE, "It's a big dirty pan! I can see it from here!"), item='skillet'), I('use_item', BY(MAGPIE, "Ooh. Ooh! ...No. It's iron underneath. I can smell iron. Nearly had me, chack."), item='skillet_bright'),
@@ -59,7 +59,7 @@ loft = [
         fallbacks={'use_item': [{'text': "\"Not gold,\" she says, before I've got it all the way out of my pocket.", 'react': {'frames': [1, 0, 1], 'fps': 5}}, "She looks at it with one eye, then the other, to be fair. No.", "\"Common,\" says Glint."]}),
     who('glint_key', 'Magpie', "Glint, with the key in her beak.", (430, 178), 'magpie_key', [I('look', SAY("She's got it. She's bringing it."))], size=(50, 50), visible=False, sprite_kw={'speaker': MAGPIE}, walk_to=False),
     who('glint_near', 'Glint', "Glint, admiring a tooth.", (286, 208), 'magpie', [
-        I('look', SAY("Glint, sat on the boards with a troll's tooth, turning it to the light. I've never seen anybody so happy with somebody else's dentistry.")), I('hand', SAY("She moves the tooth to her other side.")),
+        I('look', SAY("Glint, sat on the boards with a troll's tooth, turning it to the light. I've never seen anybody so happy with somebody else's dentistry.")), I('hand', [REACH('right', SAY("She moves the tooth to her other side.")), PLAY_ANIM('glint_near', [1, 0, 1, 0], 4)]),
         I('talk', ADVANCE('glint_after', BY(MAGPIE, "It's warm. It's gold right through. I'm going to put it in the middle, chack, and tell everyone it was my grandmother's."), BY(MAGPIE, "Go away. I'm looking at my tooth.")))],
         size=(50, 50), visible=False, sprite_kw={'speaker': MAGPIE, 'talk': talk_sheet('magpie'), 'sequence': [0, 0, 1, 0, 0, 0, 1], 'frame_rate': 3, 'hit_min': 44}, walk_to=G(238, 222, 'right'), fallbacks={'use_item': ["She has everything she wants. It's a restful thing to see.", "\"Is it gold? No? Then hush.\"", "She doesn't look up."]}),
     still('beam_gone', 'Broken Beam', 'beam_gone', visible=False, layer='floor'), still('beam_piece', 'Falling Beam', 'beam_piece', visible=False),

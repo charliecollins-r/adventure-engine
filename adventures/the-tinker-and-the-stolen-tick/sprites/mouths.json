@@ -1,0 +1,160 @@
+{
+ "witch_walk_l": {
+  "file": "sprites/witch_walk_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    14,
+    20
+   ],
+   [
+    13,
+    22
+   ]
+  ]
+ },
+ "witch_peer_l": {
+  "file": "sprites/witch_peer_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    13,
+    23
+   ]
+  ]
+ },
+ "witch_count_l": {
+  "file": "sprites/witch_count_l_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 4,
+  "anchor": [
+   [
+    18,
+    26
+   ],
+   [
+    19,
+    26
+   ],
+   [
+    19,
+    22
+   ],
+   [
+    20,
+    22
+   ]
+  ]
+ },
+ "witch_glare": {
+  "file": "sprites/witch_glare_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    33,
+    23
+   ]
+  ]
+ },
+ "witch_hold": {
+  "file": "sprites/witch_hold_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    31,
+    20
+   ],
+   [
+    32,
+    20
+   ]
+  ]
+ },
+ "witch_cast": {
+  "file": "sprites/witch_cast_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    81,
+    20
+   ]
+  ]
+ },
+ "witch_horror": {
+  "file": "sprites/witch_horror_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    24,
+    21
+   ],
+   [
+    24,
+    21
+   ]
+  ]
+ },
+ "ghost_sulk": {
+  "file": "sprites/ghost_sulk_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    25,
+    20
+   ]
+  ]
+ },
+ "wolf_sulk": {
+  "file": "sprites/wolf_sulk_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 2,
+  "anchor": [
+   [
+    7,
+    16
+   ],
+   [
+    7,
+    16
+   ]
+  ]
+ },
+ "wolf_napkin": {
+  "file": "sprites/wolf_napkin_mouth.png",
+  "frame_width": 3,
+  "frame_height": 3,
+  "shapes": 4,
+  "columns": 1,
+  "anchor": [
+   [
+    24,
+    18
+   ]
+  ]
+ }
+}

@@ -598,7 +598,20 @@
     17,
     75
    ]
-  ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_ears_mouth.png",
+   "frame_width": 3,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     27,
+     17
+    ]
+   ]
+  }
  },
  "snip": {
   "file": "sprites/jory_snip.png",
