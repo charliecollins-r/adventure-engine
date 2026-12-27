@@ -232,6 +232,14 @@ for _o in objects:
     if _o["id"] in PEOPLE_FALLBACKS and "fallbacks" not in _o:
         _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
 assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
+# Preacher's name only once Gus has it (first-impression panel, Dec 27 2026: any item on the wall said "Preacher taps
+# back" on day one). A fallback line carries no condition, so the wall's catch-all says "Somebody", and after
+# met_preacher every item the wall doesn't answer itself gets the recorded Preacher line (its take, b11_gus_93)
+PREACHER_TAP = "I tap the wall with it. Preacher taps back. Neither of us knows what it means."
+_wall = next(o for o in objects if o["id"] == "left_wall")
+_had = {i.get("item") for i in _wall["interactions"] if i["verb"] == "use_item"}
+_wall["interactions"] += [I("use_item", M(PREACHER_TAP, voice=VOICES[PREACHER_TAP]), [F("met_preacher")], item=_it["id"])
+                          for _it in adventure["items"] if _it["id"] not in _had]
 
 # Every person answers on screen (parts/reactions.py, the owner's "what the words say, the screen shows"): their own
 # frames played on the click, Ruiz's look up and Tank's nod drawn by build_reactions.py, Gus's own beats; after the

@@ -45,8 +45,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "848",
-        "label": "of 849 different lines voiced (2,064 of 2,072 counting repeats)"
+        "n": "849",
+        "label": "of 850 different lines voiced (2,098 of 2,106 counting repeats)"
       },
       {
         "n": "11",
@@ -59060,6 +59060,618 @@
                 }
               ],
               "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "styrofoam_cup",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "butter_foil",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spork",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bent_spork",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "blanket_thread",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bread_pawn",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fishing_line",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "reply_kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "danny_letter",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pencil_stub",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "order_kite",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "broken_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "toothpaste",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "cleaned_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "fixed_radio",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "stamp_book",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_mirror",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "soap_bar",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hair_clump",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "toilet_paper",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wet_paper",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "blank_head",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dummy_head",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sheet_strip",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hacksaw_blade",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wrapped_blade",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "penlight",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "steel_spoon",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "pie_tin",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ruiz_marker",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "white_king",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tunnel_map",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_preacher",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tap the wall with it. Preacher taps back. Neither of us knows what it means.",
+              "voice": "audio/voice/b11_gus_93.mp3"
             }
           ]
         }
