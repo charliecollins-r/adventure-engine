@@ -11,6 +11,7 @@ import { depthScaleAt } from '../engine/walkable';
 import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
+import { boxClipPath, maskBox } from '../engine/foregroundLight';
 import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
@@ -627,12 +628,14 @@ export function GameView({
   const foregroundEls = bgFile ? engine.getForeground().flatMap((m, i) => {
     const clip = `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`;
     const z = layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7;
+    const box = roomLight ? maskBox(m.polygon, VIEW_WIDTH, VIEW_HEIGHT) : null;
     return [
       <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
         style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
           pointerEvents: 'none', clipPath: clip, zIndex: z }} />,
-      ...(roomLight ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
-        heroRef={heroLightRef} clipPath={clip} zIndex={z} />] : []),
+      // the light canvas covers only the mask's box and draws only the lights that reach it (none: no canvas)
+      ...(roomLight && box ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
+        heroRef={heroLightRef} box={box} clipPath={boxClipPath(m.polygon, box, VIEW_WIDTH, VIEW_HEIGHT)} zIndex={z} />] : []),
     ];
   }) : [];
 
