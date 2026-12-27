@@ -9787,7 +9787,7 @@
     ],
     "film": {
       "every": 0.25,
-      "max": 10
+      "max": 9
     },
     "wait": 500,
     "expect": {

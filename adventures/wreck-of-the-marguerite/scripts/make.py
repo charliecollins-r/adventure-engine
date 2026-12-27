@@ -384,7 +384,8 @@ TOUR = [
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
     dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
-         film={'every': 0.25, 'max': 10}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+         # polish round 9: the film ends at 9 s so the shot lands inside the line even on a loaded machine
+         film={'every': 0.25, 'max': 9}, wait=500, expect={'line': 'jabs a finger at the charge'}),
     dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
          capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
     dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
