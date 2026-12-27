@@ -1,18 +1,19 @@
 {
  "phase": "Phase 6: first review round",
- "updated": "2026-12-27T23:11:22Z",
+ "updated": "2026-12-27T23:22:06Z",
  "spend": {
   "gemini_usd": 2.412,
   "elevenlabs_credits": 21059
  },
  "panels": [],
- "next": "capture round 1, then the whole-game, polish and first-room panels",
+ "next": "capture round 1 (running), then the whole-game, polish and first-room panels",
  "blockers": [
-  "ElevenLabs: the current key is spent again (expected); the lines in voice_waiting need the owner's next key"
+  "ElevenLabs: the key in use is spent (8 credits left); the 341 lines in voice_waiting need about 8,800 credits on the owner's next key"
  ],
  "caps": {
-  "gemini_usd": 6.0,
-  "elevenlabs_credits": 26100
+  "pictures_usd": 6.0,
+  "elevenlabs_credits": 26100,
+  "elevenlabs_note": "owner, Dec 27 2026: \"You can spend the rest of the 11 Labs credits that are currently on there, on Tinker.\" (the key in use that day, past the 26,100 if need be)"
  },
  "design_reviews": [
   8.7,
