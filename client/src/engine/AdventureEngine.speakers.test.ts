@@ -240,6 +240,24 @@ describe('character.talk_facing', () => {
       expect(e.getCharacterPlacement()?.facing).toBe('down');
     } finally { vi.useRealTimers(); }
   });
+  it('"camera": a catch-all or a plain description is his own line too, so he turns for it; an object\'s own fallbacks are left be', () => {
+    // the Marguerite's first room (Dec 27 2026): a knife on Odile (the item's catch-all) was said side-on, a Hand on
+    // the island (the adventure's catch-all) with her back to us
+    const e = make({ talk_facing: 'camera', sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'],
+      talk_overlay: { file: 'm.png', frame_width: 4, frame_height: 4, directions: ['down'] } } } });
+    const slot = e['adventure'].objects.find((o) => o.id === 'slot')!;
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    e.interact('slot', 'talk');                          // no talk answer: the engine's own catch-all
+    expect(e.getCharacterPlacement()?.facing).toBe('down');
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    e.interact('slot', 'look');                          // no look answer: its description
+    expect(e.getCharacterPlacement()?.facing).toBe('down');
+    slot.fallbacks = { talk: ['"Not now, son."'] };     // a person answering in his own voice
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'right' });
+    e.interact('slot', 'talk');
+    expect(e.getMessages()).toEqual(['"Not now, son."']);
+    expect(e.getCharacterPlacement()?.facing).toBe('right');
+  });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });
     e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });

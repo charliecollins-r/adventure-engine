@@ -425,6 +425,12 @@ async function main(argv) {
         else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
         else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
       }
+      // facing: the way the hero faces at the shot ("down": she says her line to us, Ground Rule 27; the Marguerite's
+      // first room, Dec 27 2026: catch-alls were said side-on or with her back to us)
+      if (x.facing) {
+        const f = e.getCharacterPlacement() && e.getCharacterPlacement().facing;
+        if (f !== x.facing) miss.push(`the hero faces "${f}", expected "${x.facing}"`);
+      }
       // sprite_set: the set the hero is drawn in at the shot (a stop afloat must show her floating, not standing)
       if (x.sprite_set) {
         const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
