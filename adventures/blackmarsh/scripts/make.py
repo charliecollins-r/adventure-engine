@@ -237,7 +237,8 @@ def proof_status(strict=False):
 # music (about 2.7 MB at 128 kbps) and the round 11 voice lines (20 clips, about 0.6 MB). Dec 10 2026: 31.8 MB, after
 # voice batch 4 (133 clips: Ruiz, Tank, the CO, the death cards and Gus's last silent lines, about 3.7 MB). Dec 22 2026:
 # 33.4 MB at 48 kbps after the later batches and Gus's mouths, over the budget; voices at mono 44 kbps measure 29.8 MB.
-PACK_BUDGET_MB = 30.8
+# Dec 27 2026: 34.5 MB after voice batch 11 (the hints in David's voice); the owner chose a higher budget over a lower bitrate.
+PACK_BUDGET_MB = 35.5
 VOICE_KBPS = 44       # voice clips (audio/voice/) mono at this rate in the package; music and effects as pack-adventure does
 
 def pack():
