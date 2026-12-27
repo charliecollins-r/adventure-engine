@@ -7,11 +7,115 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+
+## Dec 27 2026: The Marguerite's polish round 10 fixes (the hose afloat, the log page)
+
+The Polish Lead's round 10 (9.55) found the prone hose still wrong in a few rooms. All in the generator, no paid generation ($0):
+
+- **Afloat the hose hangs from under her belly** (`PRONE_TRAIL` [[32, 4], [50, 106]] on every prone set): its far point was at her hip's lower edge, so a line running on behind her lay along the underside of her legs and showed again at her stocking toe (cabin 14, the teacup, the wireless room, the music salon), as if tied to her foot. Now it drops about 20 game pixels under her belly first, and her legs lie clear of it.
+- **Cabin 14**: the hose comes in at the door's foot (95, 525) and onto the boards (`HOSE_IN_VIA`), not across the room at waist height.
+- **The bridge arrival**: just inside the door, right of the fallen bell (never over it), along the back of the boards and up to her in a U (`HOSE_IN_VIA['bridge']`, afloat), not one ruled diagonal with a hard corner.
+- **The teacup**: more slack in the dining saloon (`HOSE_SLACK`, 0.14), so the drop under her leans into its floor run.
+- **The music salon**: the hose comes in at the left edge's floor and past the music stand's foot, never over its top.
+- **The log page** reaches Items as it leaves her glove (`GRAB`: with a held prop the `add_item` moves to the pose's `then`), not while it still shows in her hand.
+
+Filmed through the tour (cabin 14's seahorse film, cabin14-empty, dining-teacup, music, wireless, bridge, pose-log-page). No proof run (paused; the hose is presentation only).
+
+---
+
+## Dec 27 2026: The Marguerite's first room (Teo's launch) answers in its own world
+
+A six-reviewer panel on the launch alone (the first room of every top adventure should be 9+) scored it 8.77. Its fixes:
+
+- **Shared: catch-alls turn the hero to camera** (`AdventureEngine.interact()`, `fallbackEntry()` now says which pool answered, `from`): a click answered by the setting's, a view's or an item's catch-all, or a Look answered by the object's `description`, is the hero's own line, so `talk_facing: "camera"` turns her for it as it does for a message effect's; an object's own `fallbacks` (a person answering in his own voice) leave her be. A knife on Odile was said side-on and a Hand on the island with her back to us. Test in `AdventureEngine.speakers.test.ts`; `tour.cjs` can `expect` `facing`, and three new launch stops expect her facing down (`launch-knife-odile`, `launch-hand-island`, `launch-gull`).
+- **Deck catch-alls**: the launch has its own `view.fallbacks` (`LAUNCH_FALLBACKS`, look, hand, talk, move, use_item, empty look and hand), so the seabed's lines ("I'll leave that to the fish.") no longer answer on a sunny deck.
+- **The gulls** answer Look, Hand and Talk where she stands, and a Hand sends one off on the wind, back next visit (`advkit.adventure.creature`, stateless); they said only "Gull.".
+- **Odile's landing line** is about Pomme and her papa's promise (`ODILE_LANDING`); the inquiry's blame was said three times in the first minute.
+- **"I'm going down."** walks her to the ladder and over the side once she has the tools and the riddle; before that Teo says what's missing (two new lines) as the talk ends.
+- **The bag tip on deck**: its first sentence is said as her first item lands on deck (the tools, or the photograph if it comes first); the reef's landing keeps only "Talk to me to talk to Teo on the line." Both are cut from the one v4 take.
+- **Talk spot and scenery**: Teo and Odile have a `talk_range` (a Talk from further off walks her to their side); the island, the Corbetts' boat and the wheelhouse are `walk_to: false`, answered where she stands.
+- **The hose on deck**: a tether from the coil's free end along the planks to her helmet (`HOSE_FROM['launch']`, rest close beside her).
+- **The About**: no maker line in its header (`made_by` dropped, so it reads "Made with Adventure Engine"), and the credits no longer list internal fixes.
+
+Voices: batch v15, 13 takes (Ida's ten, Teo's two, Odile's one), eleven_v4, one generation each, 341 credits by the responses' character cost; the old landing take and the whole bag-tip clip removed; still fully voiced, 1,369 of 1,369. No Gemini. The proof cache is stale (the new choice and the gulls' visits), as it already was for engine and tool changes; no proof run (paused by the owner).
+
+---
+
+## Dec 27 2026: Blackmarsh's first room, after the first-impression panel
+
+The first-impression panel on the cell (the card, the opening and day one until Gus first leaves) scored 9.08, with the Director at 8.9 and the Polish Lead at 8.7. The fixes:
+
+- **The right-click badge** (`VerbNudge.tsx`, shared): it sat top-centre over the cell's caged light, the room's key light and its warned death, and swallowed the light's hover name and clicks for the whole first visit. It now takes the first spot along the top whose box covers no clickable thing (`client/src/nudgePlace.ts`: the middle, then out from it), and lets clicks through if every spot covers one. Tested (`nudgePlace.test.ts`), and checked at 1920x1080 and 844x390: it sits left of the light, and the light's hover name shows.
+- **Small type** (shared): the full-screen status chip grows with the picture (`client/src/hudType.ts`: 13 px on a 960-wide stage, 15 at 1080p, never past 18), as do the death card's buttons and score (`deathButtonPx`, `deathScorePx` in `EndScreen.tsx`: 24 px and 19 px at 1080p).
+- **The phone About's "↓ more"** sits on a solid pill of the panel's dark, so it never covers a line (`AdventureCard.tsx`).
+- **The opening**: the slam-to-cell dissolve ghosted the door window's narrow strip over the shelf and grille as a pale bar. The cell scene now starts pushed in 3.8x on the cell door's own wired window and pulls back to the whole cell over 3 s, so the strip dissolves onto the same strip (`parts/intro.py`). A fade through black was tried first, but the showcase checklist rightly fails an opening whose scenes don't blend.
+- **The bus** under the opening's first caption was nearly all bass: 15.6 dB down through the small-speaker filter. It now has a body rattle and tyre layer, its low end is shelved and its band lifted with `advkit.audio.eq` (`make_audio.py`), and it is 6.4 dB down.
+- **Staging**: after the first pipe talk Gus gets up and steps off the bowl facing us (`STEP_OFF_BOWL`, where he used to rise with his back to us as the payoff landed). The flush is shown: his reach at the bowl, the roar as his hand lands, then up and off it. There are two new tour stops, `flush-shown` and `pipe-first-end`.
+- **Words**: any item on the left wall said "Preacher taps back" before Gus knows the name. Its catch-all now says "Somebody taps back" (a caption). An object's fallback lines carry no conditions, so after `met_preacher` every item the wall doesn't answer itself gets a `use_item` with the recorded Preacher line, keeping its take (`b11_gus_93`, voice batch 11, merged the same day; `parts/sound.py`). `metadata.lint.reveals` for Preacher was tried and left off: it reports 118 later-game lines whose paths don't state `met_preacher`.
+- **The card's credits** use plain words, with the people's part first: the cast by role, without library voice labels, a model or a plan name; ElevenLabs is named once, for the music and sound. The About no longer opens "Made by an AI agent" (`made_by` dropped; the honest frame is in the credits, as CLAUDE.md asks).
+- **The moth** at the bulb was a named object nothing could reach: two pixels wide, under the Caged Light's box. It is gone (`build_idle_life.py`, `sprites/cell_moth.png`).
+
+Not done: the cell's 40 s music loop needs the owner's yes to record. The tray drawn across Gus's chest at the slot could not be reproduced: in a walking view every sprite is sorted by its foot, the tray's is at y 464, and his is never above the floor's top. The intro check's length row fails on this busy machine for this build (about 35.5 s) and for the commit before it (36.9 s). The showcase checklist, which counts by the scenes, is unchanged.
+
+Checks: the validator `--showcase --strict` (0 errors, 10 accepted warnings), `make.py check --strict`, tsc, Vitest, the two new tour stops by eye, the badge measured in a browser, and the intro frames by eye.
+
+---
+
+## Dec 27 2026: Follow the Water: a Hand on the creek's bananas answers what she holds
+
+A playtester: "Bananas give the wrong reply. At the Creek, taking them by hand got 'I have some already' when I had none. Using the machete worked." The bunch's Hand had two answers: no machete ("The stalk's as tough as rope. I'd need the machete."), then an unconditional "I have some already. They'll keep on the plant." So with the machete on her and no bananas held, a Hand said she had some.
+
+- `build_adventure.py`: "I have some already" now needs `has_item bananas` (its voiced take kept, the words unchanged), and with the machete on her and none held a Hand cuts a hand of them, exactly as the machete does (`BANANA_CUT()`, shared by both). `pose_props` stages a chop thing's Hand that needs the machete as its machete use, so the Hand plays the same high stroke and the bunch shows its cut hand. No line was added or reworded.
+- Every other fruit and pickup was checked for the same mistake (every "already" or "enough" answer in the game): the termite nest, the lianas, the stumps, the cane and the fire ring each gate theirs on what she holds, and the other foods are eaten where they lie.
+- The tour has `creek-bananas-hand-cuts` (machete, no bananas: the take line and the cut bunch) and `creek-bananas-hand-held` (with some: "I have some already").
+
+Checks: the validator `--showcase --strict`, `make.py check --strict` (no tour), route-check, the two tour stops, check-docs. No paid generation, no proof run (paused by the owner).
+
+---
+
+## Dec 27 2026: Follow the Water: Nell keeps clear of the river's snake
+
+The owner: "shouldnt be able to walk so close to the snake on follow the water? lol". The river's floor ran round the driftwood heap's right end up to the cane, over the gravel where the barba amarilla lies coiled (its feet at (684, 486)), so a click beside it walked her onto the coil.
+
+- `build_floors.py` draws a second river mask, `river_snake`: the river's floor less everything right of the heap's tips (x 630 on, top to the frame's foot); traced with the usual inset its right edge is x 605, so her whole figure stays left of the coil's left edge and well in front of it, about a body length away. The warning's kneel (`SNAKE_KNEEL`, (600, 598)) is the floor's corner.
+- `build_adventure.py` gives the river `walk_area_variants: [{when: [flag_not snake_gone], walk_area: river_snake}]`: while the snake is there a click by it walks her only to that edge; once she raps the heap and it slides into the river the whole floor comes back. The warning and the bite are unchanged (their scripted walks still take her round to the heap's end), and so is every answer; the cane's Hand already stands her at `RECOIL_AT` while the snake lies there, which is on the new floor.
+- `torch_planted` (the pass-through torch the bite plants in the gravel) has `walk_to: false`: never clicked, and the validator measured its stand point on the variant floor, which the base floor couldn't reach.
+- The tour has `river-snake-keeps-clear`: a walk to the gravel beside the coil, then a Look at it; she must stand near (603, 600).
+
+Checks: the validator `--showcase --strict`, `make.py check --strict` (no tour), pixel art, route-check, `play.cjs --mouse` to a win, the river tour stops, check-docs, the tool tests, the build clips; the floor proved with `preview-hotspots.mjs river --floor <variant> --check --mask floor_masks/river_snake.png --clean --ghosts` and `--walks` (its one note, the cane's own walk_to off the variant, is the spot used only once the snake is gone; while it lies there the cane's `walk_to_variants` stand her at `RECOIL_AT`). No paid generation, no line changed, no proof run (paused by the owner).
+
+---
+
+## Dec 27 2026: The other adventures' exits audited against their paintings
+
+The owner's exit audit, carried on in menu order after Follow the Water (The Harvest left out). Every way out of the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond and Wren was drawn on its painting (`preview-hotspots.mjs`). Most already cover their painted door, gate, stair or edge; three games had boxes short of what is painted (boxes only, in each generator: no walk spot, line or puzzle changed).
+
+- The Marguerite: the boiler room's way forward to the stokehold (900,380,60,200 → 900,130,60,450): the bulkhead doorway is painted from above the air pocket's silver ceiling down to the floor, and only its lower part answered.
+- The Millpond: its four edge paths were 46-48 units wide, a thin target on the frame's edge: the pond's way to the garden (0,632,46,88 → 0,632,64,88) and round the mill (914,598,46,122 → 896,590,64,130), the garden's way back (912,470,48,170 → 896,460,64,190), the race's way back (0,600,48,120 → 0,590,64,130).
+- Left as they are: Halfmoon's keeper's-room stair box covers its centre post and right-hand treads but not the left treads above the oil butt (a box that reached them would also cover the floor in front of the butt, where he walks to the tap; one box can't take that shape), Blackmarsh's chow hall door below the detector's box (the CO and Ruiz stand over it and answer as the way out), As Big's walnut boat (the box is the boat, not a way out of its own).
+
+Checks: `make.py check --strict` for both, the validator `--showcase --strict`, route-check, `play.cjs moon-in-the-millpond --mouse` to a win. Not run: the soft-lock proofs (paused; no puzzle change).
+
+---
 ## Dec 27 2026: the splash has no line under its title
 
 The owner asked to rethink the splash's subtitle and take it out ("can still maybe have the click anywhere to begin"). The typed line ("Point-and-click adventures by yourself or with your friends - plus some modern conveniences!") and its typing cursor are gone; the reveal is now the dissolve, the title's wipe, and "Click anywhere to begin" fading in 1.25 s in (`GO_START_MS` in `client/src/components/AdventureLoader.tsx`, a beat after the 1.0 s wipe), at once after a click, a key or under reduced motion. `tools/playthrough/menu.cjs` checks the new order (the prompt never before the title has settled, and fails if a line under the title comes back); CLAUDE.md, TECHNICAL_DEEP_DIVE.md and tools/README.md say the same.
 
 
+
+## Dec 27 2026: Follow the Water's exits cover the whole painted way out
+
+The owner: "generally audit the exits and make sure they are BIG ENOUGH to cover each exit properly. for example the one in the fig on the left side is not tall enough...same with in the crash the left exit isn't tall enough." Every way out of the fourteen walking views was drawn on its painting (`preview-hotspots.mjs`) and checked against the painted path, stair or gap. Eighteen were short of what is painted; each is now drawn from above the opening's top (the light gap a trail disappears into) to the frame's foot and as wide as the path, still off the floor and off the other hotspots (`build_adventure.py`, boxes only: no walk spot, arrival, line or puzzle changed).
+
+- The crash: the creek path (0,470,100,230 → 0,340,100,380), the fig path (840,380,120,200 → 830,330,130,350), the game trail's stair (415,190,80,180 → 425,180,115,220, its right-hand steps were outside), the lane (520,688,160,32 → 510,684,180,36).
+- The fig: back to the crash (0,470,80,230 → 0,300,95,420, the trail's bend and the light gap above it), on east (880,400,80,220 → 870,360,90,320).
+- The creek: downstream (0,380,110,180 → 0,350,120,330), back to the crash (880,470,80,230 → 850,420,110,280). The falls: the stone steps down to the right (870,450,90,250 → 790,450,170,270). The trail: behind the shelter (0,420,100,230 → 0,360,110,320), back down (160,650,280,70 → 140,600,320,120). The ridge: the path down (80,380,170,90 → 70,350,190,115). The cave: the stair up (0,520,120,180 → 0,400,195,300). The swath: the lane up (420,385,140,75 → 410,375,160,165). The chicle grove: back to camp (890,420,70,200 → 860,380,100,320). The ruin: to the fig (0,420,90,200 → 0,380,100,300), on (900,400,60,180 → 880,360,80,260). The reservoir: back to the ruin (0,440,90,200 → 0,400,110,300).
+- Right-hand exits now run lower, below where the item column hangs (a playtester's report: at the crash, the fig and the chicle grove the column lay over the way out; the column itself is being fixed in the player).
+- First-Try Checklist: an exit's box covers the whole painted way out.
+
+Checks: `make.py check --strict` (`FTW_NO_TOUR=1`), the validator `--showcase --strict` (no covered hotspot), route-check, `play.cjs --mouse`. Not run: the soft-lock proof (paused; no puzzle change).
+
+---
 
 ## Dec 27 2026: Follow the Water's falls slip ends in front of the plants
 
@@ -78,6 +182,24 @@ The first-room panel scored the keeper's room 8.98 (Critic 9.0, Player 9.1, Desi
 - **About credits** without file paths or the voice library's name ("Amos, an old and cranky Down East voice").
 
 Not done here: the coat hook's drip and the beam's falloff (the panel's +0.05 items).
+
+---
+
+## Dec 27 2026: Blackmarsh fully voiced (batch 11), and its win sting recorded
+
+The owner approved voicing the rest of Blackmarsh with the hints in the narrator's voice ("Yes, hints as narrator"; about 8,300 credits proposed, a hard cap of 8,500). `voice.py --report`: 1,741 voiced and 336 not (657 of 830 different lines) → **2,088 of 2,088**, only the ten `{item}`/`{object}` catch-alls left as captions by design.
+
+- **What was recorded** (232 lines, `scripts/voice_cues.json` ids `b11_*` and `ch_tank_who_corner`): the 70 hints and 64 nudges in the platform narrator David's voice (`ppLqTilh7rH7fbUVlXsf`, `[warm, dry, wry]`: second person, steering the player; six of the hints, each room's first, carry no nudge, and `voice.py --report` does not see a hint without a `nudge` or `voice`, so they were found by reading the views); Gus's catch-alls, the eleven item-combination misses, the creatures (the cockroach, the crow, the rat, the moth), the chase's wheels and gauge, the chow hall's arch, tray and table lines and the bunk's prompt; Tank's two lines, Preacher's four in the yard (dry, `preacher_yard`); and the people's catch-all answers split into parts, Gus's narration in his voice and the quoted words in the speaker's own (Shoes, Kroll, Dunleavy, Ruiz, the CO), joined by `install_voice.py`. Gus's question to Tank ("Who's the man in the corner?") was recorded too once Tank's answer had a voice (the validator's `choice-voice` warning), and that answer's two-line branch became two IFs so `chain_all` says each in turn.
+- **How**: 22 takes, one per voice and a dozen or so lines (one tag each, lines on separate lines), Eleven v4 through the API's `with-timestamps` endpoint with the environment's key; each take cut apart at its own character timings, each cut snapped to the middle of the quietest stretch between the two lines (every boundary had a pause of 110 ms or more), the cuts written as `start`/`end` on the parts. Each clip was checked by length against its words (5th to 95th percentile: Gus 2.2-4.4 words a second, the narrator 2.3-3.6, against 2.1-4.0 for Gus in the older batches) and every word's aligned length: one hint's parenthesis, "(talk into the dry toilet)", was aligned in 70 ms, i.e. skipped, and was re-recorded alone as a sentence (`b11_narrator_10`). The six nudge-less hints and Gus's question are three more takes. Raw takes in `audio/voice/source/b11_*.mp3`, mastered to -16 LUFS by `install_voice.py` (0 sounds off the loudness table).
+- **Credits: 7,997** by the `character-cost` headers (`audio/voice/source/b11_credits.log`: the narrator 4,636, Gus 2,947 with the question, the rest of the cast 414), about 0.44 a character with one tag a take; plus the win sting, about 150 estimated (the Music API sends no cost header): **about 8,150 in all**, under the 8,500 cap.
+- **The catch-alls play their voice**: `parts/sound.py` turns every fallback line with a take into `{text, voice}` (setting, views, objects and items; a person's line keeps its `react`), as Halfmoon's generator does.
+- **The chow walk's sock line has its own beat**: "First the sock goes behind the bowl…" is voiced now, and `chain_all` can't move its deeds (the blades leave his items) ahead of a line that reads them, so `cell.py` builds those two sequences by hand (`chow_trip()` opens with his "Coming." itself, `CH_SAID` in `_kit.py`; the forced chow's `WALK_OFF`/`WALK_ON` beats), as SOCK_BACK's in the hall already was. No item, flag or order changed; the proof's six segments were already stale and were not re-run.
+- **`voices.json` is merged, not rewritten**: `install_voice.py` rewrites the map from the cues alone, which would drop entries the committed map has from other installers (its text keys differ for 30-odd lines); the batch added its 232 entries to the committed map instead.
+- **The win jingle is recorded**: one 10 s ElevenLabs Music take (`audio/source/music/win_sting.mp3`, `scripts/music_takes.json` `win_sting`: a tenor sax phrase over organ, upright bass and strings, A minor lifting to a held A major chord, the dawn cue's band), cut at 8.5 s with a 1 s fade and mastered to -16 LUFS by `make_audio.py` `recorded()` (-16.9 on a small speaker); the chiptune song file is gone.
+- **The package is over its budget**: 33.4 MB against `PACK_BUDGET_MB` 30.8 (the batch's clips are 5.3 MB of it at 44 kbps; 28.1 MB without them). Left for the owner: raise the budget or lower `VOICE_KBPS`.
+- Checks: `make.py check --strict` passed (proof status stale, a warning), validator `--showcase --strict` clean, `route-check` wins (165 steps, 34 points), `chow_paths.py` 13 of 13, `check-docs`, `node --test tools/test/*.test.mjs` 339 passed, `make-build-clips --check` ok.
+
+---
 
 ## Dec 27 2026: the menu's Credits no longer call the engine open source
 

@@ -156,9 +156,12 @@ def tank_talk():
         CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_rising"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.35), STEP_(0.5, SF("tank_standing")), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45), MOVE_OBJ("tank_stand_legs", [TANK_LEGS_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
+        # since batch 11 every line here is voiced, Gus's question too: one voiced line a branch, so the "Manners
+        # first." branch is two IFs (chain_all says each after the one before)
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
-            [M("\"Manners first.\"", speaker="Tank"), M("He taps the bare spot beside his tray where my cornbread ought to be.")],
-            [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")])]),
+            [M("\"Manners first.\"", speaker="Tank")],
+            [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")]),
+            IF([F("chow_left", "2")], [M("He taps the bare spot beside his tray where my cornbread ought to be.")])]),
     ])
 
 add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 156, [

@@ -294,6 +294,17 @@ TOUR = [
     dict(name='launch-pomme-home', at=('after', 'basket_line', 'use_item', 'pomme'), go='launch', wait=1500,
          expect={'visible': ['odile_doll']}),
     dict(name='launch-dusk', at=('before', 'Up the shot line'), go='launch', wait=1500),
+    # first-room panel (Dec 27 2026): her catch-alls are said to us (talk_facing "camera"), never side-on or from behind:
+    # the knife's own catch-all on Odile (she stands at Odile's side, facing right) and the launch's own Hand line on
+    # the island (said where she stands, no march behind the pump)
+    dict(name='launch-knife-odile', at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('odile', 'use_item', 'knife')], wait=900,
+         expect={'facing': 'down', 'line': 'Nothing there that needs cutting.'}),
+    dict(name='launch-hand-island', at=('before', 'The reef and the bow'), go='launch',
+         steps=[I('island', 'hand')], wait=900,
+         expect={'facing': 'down', 'line': "Teo's boat, Teo's things."}),
+    dict(name='launch-gull', at=('start',), steps=[I('launch_gull_0', 'look')], wait=900,
+         expect={'facing': 'down', 'line': "A gull, waiting to see whether I'm lunch."}),
     # the reef and the bow
     dict(name='descent', at=('after', 'descent_to_bow', 'move'), go='descent', wait=1500),
     dict(name='bow-leak', at=('after', 'descent_to_bow', 'move'), wait=1500),

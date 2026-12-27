@@ -148,7 +148,13 @@ FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((668, 625),
                          FLOORS['crash'][1] + [(566, 575, 110, 145),   # round 20: the fallen tops (Gemini), top to foot:
                                                (676, 600, 24, 120),    # the big crowns, the stub at the right,
                                                (532, 620, 34, 100)])   # the palm's foot (its fronds behind her shins)
-PAINTING = {'crash_uncut': 'crash'}
+# the river while the fer-de-lance lies coiled behind the heap's right end (owner, Dec 27 2026: "shouldnt be able to
+# walk so close to the snake"): no gravel right of the heap's tips, top to the frame's foot, so with the trace's
+# sideways inset her whole figure stays left of the coil's left edge and about a body length in front of it (the
+# warning's kneel, SNAKE_KNEEL, is the floor's corner); its walk_area_variant holds until `snake_gone`
+SNAKE_CLEAR = (630, 400, 330, 320)
+FLOORS['river_snake'] = (FLOORS['river'][0], FLOORS['river'][1] + [SNAKE_CLEAR])
+PAINTING = {'crash_uncut': 'crash', 'river_snake': 'river'}
 
 
 def mask_for(room):
