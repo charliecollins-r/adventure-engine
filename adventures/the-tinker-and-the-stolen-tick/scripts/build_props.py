@@ -78,7 +78,13 @@ for f, k in ((s2, pick[:4]), (s3, pick[4:8])):
     for i in k: glint(f, xs[i], ys[i], False)
 put('seed_clock', [sd, s2, s3], 319, 172, 1.1, sequence=[0, 0, 1, 0, 0, 0, 2])
 board = patch('green', 176, 160, 208, 182); im = Image.fromarray(board)       # the sign: painted blank, lettered here
-pixfont.draw(im, (15, 11), 'CLOVES', fill=(58, 30, 32), anchor='mm'); put('sign_cloves', np.array(im), 176, 160)
+im = np.array(im)
+for y_, words in ((8, (5, 3)), (12, (6, 3, 3)), (16, (9,))):                # too small to letter: three painted lines, as the close-up reads
+    x_ = 16 - (sum(words) + 2 * (len(words) - 1)) // 2
+    for w_ in words:
+        for k_ in range(w_): dot(im, x_ + k_, y_, (58, 30, 32)); (k_ % 2 == 0) and dot(im, x_ + k_, y_ - 1, (74, 42, 40))
+        x_ += w_ + 2
+put('sign_cloves', im, 176, 160)
 # seven o'clock: the face struck, the little door open
 face7 = patch('green', 86, 12, 139, 65)
 g0 = np.array(Image.open('backgrounds/raw/green.png').convert('RGB')); bare = P.fit(P.read(g0)[0], (480, 270)); face7[..., :3] = bare[12:65, 86:139, :3]
@@ -148,7 +154,7 @@ def lettered(x, y, w, h, t):
     return d
 dx0, dy0, dx1, dy1 = 354, 112, 395, 193; op = patch('garden', dx0, dy0, dx1, dy1); door = op.copy(); purple = (op[..., 0].astype(int) > op[..., 1].astype(int) + 26) & (op[..., 2].astype(int) > op[..., 1].astype(int) + 14)
 purple = ndimage.binary_fill_holes(ndimage.binary_closing(purple, iterations=2)); lab, n = ndimage.label(purple); sz = ndimage.sum(purple, lab, range(1, n + 1)); purple = lab == int(np.argmax(sz)) + 1
-R = low('parlour'); inside = R[142:142 + (dy1 - dy0), 336:336 + (dx1 - dx0)].astype(float); inside = np.clip(inside * [.92, .72, .66] + np.array([26, 11, 0]) * np.linspace(.4, 1.4, dy1 - dy0)[:, None, None], 0, 255)   # her empty chair in the firelight
+R = low('parlour'); inside = R[84:84 + 2 * (dy1 - dy0):2, 330:330 + 2 * (dx1 - dx0):2].astype(float); inside = np.clip(inside * [.92, .72, .66] + np.array([26, 11, 0]) * np.linspace(.4, 1.4, dy1 - dy0)[:, None, None], 0, 255)   # her empty chair in the firelight
 inside = inside.astype(np.uint8)
 xs = np.nonzero(purple.any(0))[0]; a, b = xs.min(), xs.max(); lw = max(8, (b - a) // 4)
 for y in range(op.shape[0]):

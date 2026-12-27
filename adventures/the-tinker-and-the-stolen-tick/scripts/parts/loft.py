@@ -40,7 +40,7 @@ loft = [
     obj('great_bell', 'Great Bell', "The great bell, green at the edges.", *BOX(334, 54, 428, 144), [
         I('look', SAY("The seven o'clock bell. Two tons of bronze, holding its breath.")), I('hand', SAY("Out of reach, over a very great deal of nothing.")), I('talk', SAY("Dong? No. Suit yourself."))], walk_to=G(240, 226, 'right'), look_range=False),
     who('pigeons', 'Pigeon', "A pigeon on the bell's yoke.", (372, 22), 'pigeon', [
-        I('look', SAY("A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you.")), I('hand', SAY("Not for all the tea in the tin."), in_place=True), I('talk', [SAY("Coo. It says \"coo\" back, and I feel I've let myself down."), *SFX('pigeon')])],
+        I('look', SAY("A pigeon, up on the yoke, looking down at a long drop with no interest at all. That's wings for you.")), I('hand', [SAY("Not for all the tea in the tin."), PLAY_ANIM('pigeons', [1, 0, 1, 0], 4), *SFX('pigeon')], in_place=True), I('talk', [SAY("Coo. It says \"coo\" back, and I feel I've let myself down."), *SFX('pigeon')])],
         size=(30, 30), sprite_kw={'hit_min': 36, 'sequence': IDLE_SEQ['pigeon']}, walk_to=False, look_range=False),
     obj('beam', 'Rotten Beam', "A grey old beam out across the shaft.", *BOX(268, 200, 404, 226), [
         I('look', SAY("A beam out over the drop to that nest, and more worm in it than wood. I can see the floor through it. It's a long way down.")),

@@ -49,6 +49,7 @@ green = [
         I('hand', SAY("I wave a hand in front of her. She goes on smiling at seven o'clock.")),
         *sorry('cider', "Evening, missus. Don't get up.", "Sorry about the cloves, missus. It's for a sore tooth. Well, it will be.", "I'll bring you a pan-mending, for the cloves. I've not forgotten."),
         I('use_item', SAY("There'd be a charge for the mug, and another for looking."), item='jar')], (50, 128), (200, 196, 'up')),
+    still('sign_paint', 'Painted Sign', 'sign_cloves', layer='floor'),
     obj('sign', 'Painted Sign', "The board on the cider stall.", *BOX(177, 160, 208, 181), [
         I('look', [SF('read_sign'), CLOSEUP('closeups/sign_cloves.png'), SAY("\"Cider, hot. Cloves for the toothache.\" That's a woman who knows her customers.")]),
         I('hand', SAY("It's hung square. I like that in a sign.")), I('talk', SAY("I read signs. I don't answer them."))], walk_to=G(192, 196, 'up'), look_range=260),
@@ -132,7 +133,7 @@ green = [
         I('look', SAY("Dame Honoria, at large. She's had a turn round the green and found it all much as she expected.")),
         I('hand', [SAY("She allows it. Once."), PLAY_ANIM('goose_free', [1, 0], 3), *SFX('goose')]), I('talk', goose_talk),
         I('use_item', SAY("I've done my snipping. She'll keep the feathers."), item='snips')],
-        size=(80, 110), visible=False, sprite_kw={'speaker': GOOSE, 'filter': 'brightness(0.9)', 'talk': talk_sheet('goose_free'), 'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1], 'frame_rate': 2}, walk_to=G(214, 214, 'left'), talk_range=150, shadow=SHADOW(48),
+        size=(80, 110), visible=False, sprite_kw={'speaker': GOOSE, 'filter': 'brightness(0.82) sepia(0.1)', 'talk': talk_sheet('goose_free'), 'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1], 'frame_rate': 2}, walk_to=G(214, 214, 'left'), talk_range=150, shadow=SHADOW(48),
         fallbacks={'use_item': [{'text': "\"No,\" says her whole neck.", 'react': {'frames': [1, 0, 1], 'fps': 4}}, "She's a goose of independent means now. She wants for nothing.", "She looks at it, and then at me, and then at it. I put it away."]}),
     obj('ribbon', 'Ribbon', "The ribbon that ties the goose to the cider stall.", *BOX(160, 172, 172, 192), [
         I('look', SAY("Red satin, tied to the stall in a double bow. Whoever did that had been pecked and was hurrying.")), I('hand', SAY("It's pulled tight as a drum. It wants cutting, not untying.")), I('talk', SAY("Hold still. No, you're very good at it.")),
@@ -146,7 +147,7 @@ green = [
         fallbacks={'use_item': ["She sniffs it. It isn't hay. The matter is closed.", {'text': "She'd eat it, and then we'd both be sorry.", 'react': {'frames': [1, 2, 1], 'fps': 3}}, "Donkeys never lend and never borrow. It's why they've so few worries."]}),
     obj('cart', "Tinker's Cart", "My cart: pots, pans, and everything I own.", *BOX(354, 98, 456, 214), [
         I('look', SAY("Home. Pots on the outside, me on the inside, or under it when the weather's kind. I'd only just put my head down.")),
-        I('hand', SAY("Everything I need's on my back: pliers, snips, and the good skillet.")), I('talk', SAY("Kettles mended! Pans patched! ...I'll try later."))], walk_to=G(330, 232, 'right'), look_range=False),
+        I('hand', SAY("Everything I need's on my back: pliers, snips, and the good skillet.")), I('talk', SAY("Kettles mended! Pans patched! ...I'll try later."))], walk_to=G(400, 230, 'left'), look_range=False),
     *creature('green_sparrow', 'Sparrow', "A sparrow, hopping about between everybody's boots.", G(192, 240), "A sparrow, going in and out of the mayor's shadow. Birds don't keep the hours. They just keep turning up.", "Off it goes. It'll be back. There's a whole fair's crumbs, and no competition.",
               "You've the place to yourself. Make the most of it.", sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30), stateless=True, flee=([G(170, 150), G(230, -10)], 1.5, 'right'), size=(24, 24)),
     *creature('green_sparrow2', 'Sparrow', "A second sparrow, after crumbs.", G(206, 254), "Another one. It's found a crumb of something with currants in.", "It hops exactly as far as my arm, and one hop more.", "Leave some for the wasps.", sheet('sprites/sparrow.png', root=SCN, sequence=IDLE_SEQ['sparrow'], pass_through=False, hit_min=30, flip=True), stateless=True, flee=([G(110, 160), G(60, -10)], 1.5, 'left'), size=(24, 24)),

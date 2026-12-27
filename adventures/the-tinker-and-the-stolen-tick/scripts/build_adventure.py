@@ -64,7 +64,7 @@ def view(id_, name, mod, at, **kw):
 WARM, SHADE, WOOD_F, INSIDE = 'none', 'brightness(0.82) saturate(0.86) hue-rotate(-8deg)', 'brightness(0.94)', 'brightness(0.86) sepia(0.12) saturate(1.08)'
 garden_floor = floor('garden'); busy = json.loads(json.dumps(garden_floor)); busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((152, 220), (238, 220), (238, 238), (152, 238))]]
 views = [
-    view('green', 'The Fair Green', green, (*opening.WAKE_AT, 'right'), ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)), particles=[{'kind': 'twinkle', 'region': {'x': 600, 'y': 450, 'width': 190, 'height': 170}, 'count': 5, 'color': [255, 246, 210], 'size': [2, 3], 'opacity': 0.8}]),
+    view('green', 'The Fair Green', green, (*opening.WAKE_AT, 'right'), look_range=520, talk_range=240, ambient_lighting=L(light(0.08, 0.5, 0.34, GOLD, 0.25, 0.12, 0.22)), particles=[{'kind': 'twinkle', 'region': {'x': 600, 'y': 450, 'width': 190, 'height': 170}, 'count': 5, 'color': [255, 246, 210], 'size': [2, 3], 'opacity': 0.8}]),
     view('tower', 'The Clock Tower', tower, (62, 218, 'right'), sprite_filter=SHADE, ambient_lighting=L(light(0.06, 0.55, 0.3, GOLD, 0.2, 0.15, 0.24), light(0.32, 0.2, 0.2, [255, 226, 160], 0.3, 0.12, 0.14))),
     view('loft', 'The Bell Loft', loft, (190, 226, 'right'), sprite_filter=WOOD_F, ambient_lighting=L(light(0.5, 0.38, 0.36, [255, 238, 190], 0.2, 0.14, 0.2)), particles=[{'kind': 'drift', 'region': {'x': 180, 'y': 420, 'width': 420, 'height': 240}, 'count': 12, 'angle': -60, 'speed': 6, 'size': [2, 2], 'color': [255, 240, 200], 'opacity': 0.5}]),
     view('church', 'The Churchyard', church, (420, 206, 'left'), sprite_filter=WOOD_F, ambient_lighting=L(light(0.57, 0.44, 0.1, [255, 190, 110], 0.5, 0.25, 0.3)), particles=[{'kind': 'drift', 'region': {'x': 40, 'y': 380, 'width': 300, 'height': 200}, 'count': 9, 'angle': 80, 'speed': 9, 'size': [2, 3], 'color': [150, 190, 90], 'opacity': 0.6}]),
@@ -151,6 +151,12 @@ adventure = {
                  'tagline': "The whole kingdom has stopped mid-sentence. One tinker didn't get the message.", 'difficulty': 'medium', 'difficulty_rating': 6, 'estimated_minutes': 45, 'play_time': '35-50 min', 'rooms': 8, 'version': '0.5', 'audience': 'all', 'generated_by': 'scripts/build_adventure.py',
                  'tags': ['theme: fairy tale', 'theme: witches', 'theme: talking animals', 'style: pixel art', 'feature: warned deaths', 'feature: trades', 'feature: secrets', 'feature: narrated opening', 'feature: voiced'], 'credits': CREDITS,
                  'lint': {'locale': 'en-GB', 'told_deed': True, 'pickups': True, 'secrets_off_route': True, 'early_hint': True, 'climax_hold': True, 'reactions_strict': True,
+                          'pose_fit': {'hide_pose': 'crouched behind the chest-high woodpile, so shorter than standing and drawn behind the logs, not at the bell'},
+                          'stand_spot': {k: w for ks, w in ((('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'), (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'), (('seed_clock', 'cart'), 'the seeds hang loose in the air round whoever stands there')) for k in ks},
+                          'vanish': {'tick': 'gone into the jar, which Jory holds up lit on the next step'}, 'pop_in': {'glint_near': 'lands there at the end of glint_key flying in', 'witch_count': 'swaps with witch_peer on the same spot', 'tick': 'ends the run of tick_run on the same spot'},
+                          'deed_before_pose': ['witch_hold', 'bell_jar'], 'reactions': {'fireplace': 'the fire is always burning (sprite fire)'}, 'item_promise': {'allow': ['parlour_out']},
+                          'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
+                          'accept': {'stand-spot': {'count': 27, 'why': 'where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)'}, 'deed-before-its-pose': {'count': 2, 'why': 'a swap of the witch and of the jar on the pose\'s own first frame'}, 'sprite-not-lit-like-its-room': {'count': 7, 'why': 'a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms'}},
                           'traverse_floor': ['beam', 'brambles', 'span', 'door', 'cross_east', 'to_church', 'to_tower', 'to_cross', 'church_out', 'tower_out', 'cross_west', 'bridge_west', 'garden_west', 'parlour_out', 'hatch', 'ladder']},
                  **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}), **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.mp4') else {})},
     'setting': setting, 'views': views, 'items': items, 'combinations': combos, 'objects': objects, 'character': character,
@@ -169,7 +175,12 @@ if __name__ == '__main__':
         for pw in adventure['setting']['passwords']:                            # his own pack comes with the opening, which a code skips
             held = {e.get('item') for e in pw['effects'] if e['type'] == 'add_item'}
             pw['effects'][:0] = [ADD(i) for i in ('pliers', 'snips', *(() if 'skillet_bright' in held else ('skillet',))) if i not in held]
-        adventure['setting']['dev_skip'] = [{'label': f"Skip: {pw['title']}", 'effects': pw['effects']} for pw in adventure['setting']['passwords']]   # the proof's milestones: the same states, never typed twice
+# the proof's milestones: the same states, less everything the puzzles don't turn on (who was chatted to, what was looked at,
+        # whose wares were borrowed in which order): a milestone that asks for those makes another player's route look stuck
+        TURNS = {'wolf_fetched', 'toll_paid', 'stone_read', 'seeds_down', 'witch_counting', 'cat_happy', 'jar_open', 'have_tick', 'witch_gone'}
+        LOOSE = {'ball', 'low_ball', 'goose', 'goose_free', 'ribbon', 'jar_stall', 'grisle', 'grisle_sulk'}
+        need = lambda e: e['type'] != 'add_score' and not (e['type'] == 'set_flag' and e['flag'] not in TURNS) and e.get('item') not in LOOSE and e.get('object') not in LOOSE - {'grisle', 'grisle_sulk'}
+        adventure['setting']['dev_skip'] = [{'label': f"Skip: {pw['title']}", 'effects': [e for e in pw['effects'] if need(e)]} for pw in adventure['setting']['passwords']]
     check_score(adventure); check_views(adventure)
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('message', 'voice'), ('prompt', 'voice'), ('reason', 'voice')))
     write_json(adventure, OUT)

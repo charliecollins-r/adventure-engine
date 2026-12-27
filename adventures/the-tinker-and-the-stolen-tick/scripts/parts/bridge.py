@@ -20,7 +20,7 @@ FLICK = SEQ(
 
 PULL_AT = G(232, 202, 'right')
 PULL = SEQ(
-    BEAT(POSE(STEP('pull', 1.5, sound='tooth_creak'), STEP('pull', 1.2, sound='tooth_creak'), STEP('pull', 0.5, HIDE('troll'), SHOW('troll_free'), ADD('gold_tooth'), SF('toll_paid'), CUE('shake', shake=3), sound='tooth_pop'), STEP('sit_up', 0.9), facing='right'), BY(TROLL, "It's gone all numb. Do your worst.")),
+    BEAT(POSE(STEP('pull', 1.5, sound='tooth_creak'), STEP('pull', 1.2, sound='tooth_creak'), STEP('pull', 0.5, HIDE('troll_numb'), SHOW('troll_free'), ADD('gold_tooth'), SF('toll_paid'), CUE('shake', shake=3), sound='tooth_pop'), STEP('sit_up', 0.9), facing='right'), BY(TROLL, "It's gone all numb. Do your worst.")),
     BEAT(BY(TROLL, "Oh. Oh, that's... it's stopped."), wait=4.3), BEAT(FACE_US, SAY("Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
     BEAT(BY(TROLL, "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over."), after_voice=True, wait=0.4), locked=True)
 

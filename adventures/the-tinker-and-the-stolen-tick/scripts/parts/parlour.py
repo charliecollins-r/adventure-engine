@@ -13,7 +13,7 @@ AGE = SEQ(BEAT(HIDE('bell_jar'), SHOW('bell_jar_empty'), CUE('flash', color=[255
     DIE('Old Before His Time', "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.")])), locked=True)
 SNATCH = SEQ(BEAT(POSE(STEP('pluck', 0.6, sound='tick_swell'), STEP('startle', 0.5), STEP('grey', 1.4, CUE('shake', shake=3)), facing='left')), BEAT(FACE_US, SAY("I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open."), wait=2.1), locked=True)
 LIFT = SEQ(
-    BEAT(POSE(STEP('ears', 1.3, sound='squish'), facing='left'), SAY("A thumb of wax in each ear first.")),
+    BEAT(POSE(STEP('ears', 2.3, sound='squish'), facing='left'), SAY("A thumb of wax in each ear first.")),
     BEAT(POSE(STEP('pluck', 0.7), STEP('pluck', 1.3, HIDE('bell_jar'), SHOW('bell_jar_empty'), SF('jar_open'), SCORE('lift', 2), CUE('flash', color=[255, 226, 130]), CUE('shake', shake=4), sound='tick_roar'), facing='left'), after_voice=True, wait=0.3),
     BEAT(*RUN('tick_run', (189, 100), [(250, 60), (360, 90), (420, 200), (300, 210), (190, 150), (226, 86)], 3.0, facing='right', then=[HIDE('tick_run'), SHOW('tick')]), *SFX('tick_zip'), wait=1.4),
     BEAT(FACE_US, SAY("Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"), wait=3.3), locked=True)

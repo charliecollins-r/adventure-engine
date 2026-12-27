@@ -285,7 +285,6 @@ hero('gnomed', [fright, glaze, gn[0], gn[1]], fps=2.2, directions=('down',), loo
 burst = de((44, 385, 336, 757)); clothes = de((398, 396, 676, 757)); boots = de((722, 512, 1020, 752)); boots2 = de((1046, 512, 1344, 752))
 body_mid = lambda c, f: c.shape[1] * f
 hero('cuckooed', [burst, clothes, boots, boots2, boots, boots2], fps=2, loop=False, at=[body_mid(burst, .55), None, body_mid(boots, .48), body_mid(boots2, .48), body_mid(boots, .48), body_mid(boots2, .48)])
-other('gnome_jory', [gn[1]])
 # his mouth, drawn by code in the sheet's own colours (Ground Rule 27): the front of idle and walk, and each pose he may speak from
 ox = (JORY['idle']['frame_width'] // 2) - int(round(feet_mid(front))); IDLE_M = (face.at[0] + ox, JORY['idle']['frame_height'] - front.shape[0] + face.at[1])
 def mouth(name, pts, width=3, row='down'):
@@ -428,6 +427,8 @@ for n_, pts in MOUTHS.items():
     cols_ = ((74, 66, 128), (130, 122, 190)) if n_ == 'ghost_sulk' else ((34, 18, 26), (92, 44, 48))
     SPECS[n_] = S.drawn_mouth_overlay(sh, m['frame_width'], m['frame_height'], m['columns'], pts, width=3, lip_from=3, colours=cols_, out=f'sprites/{n_}_mouth.png')[1]
 json.dump(SPECS, open('sprites/mouths.json', 'w'), indent=1)
+
+for f_ in ('ghost.png', 'ghost.json', 'ghost_talk.png'): os.remove(f'sprites/{f_}')                 # only their single frames are used
 
 # ── portraits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 BACK = {'nettlebone': (58, 34, 66), 'mossback': (30, 52, 52), 'grisle': (44, 52, 44), 'absalom': (52, 48, 86), 'glint': (120, 92, 62), 'honoria': (86, 116, 76), 'tock': (52, 44, 62)}

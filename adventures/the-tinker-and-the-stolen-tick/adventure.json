@@ -33,6 +33,55 @@
       "early_hint": true,
       "climax_hold": true,
       "reactions_strict": true,
+      "pose_fit": {
+        "hide_pose": "crouched behind the chest-high woodpile, so shorter than standing and drawn behind the logs, not at the bell"
+      },
+      "stand_spot": {
+        "great_bell": "out over the shaft: he cannot get nearer, and says so",
+        "nest": "out over the shaft: he cannot get nearer, and says so",
+        "glint": "out over the shaft: he cannot get nearer, and says so",
+        "beam": "out over the shaft: he cannot get nearer, and says so",
+        "foxgloves": "the bed is behind the grass verge; he does not touch them",
+        "seed_clock": "the seeds hang loose in the air round whoever stands there",
+        "cart": "the seeds hang loose in the air round whoever stands there"
+      },
+      "vanish": {
+        "tick": "gone into the jar, which Jory holds up lit on the next step"
+      },
+      "pop_in": {
+        "glint_near": "lands there at the end of glint_key flying in",
+        "witch_count": "swaps with witch_peer on the same spot",
+        "tick": "ends the run of tick_run on the same spot"
+      },
+      "deed_before_pose": [
+        "witch_hold",
+        "bell_jar"
+      ],
+      "reactions": {
+        "fireplace": "the fire is always burning (sprite fire)"
+      },
+      "item_promise": {
+        "allow": [
+          "parlour_out"
+        ]
+      },
+      "edge_copies": {
+        "garden|green": "only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%"
+      },
+      "accept": {
+        "stand-spot": {
+          "count": 27,
+          "why": "where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)"
+        },
+        "deed-before-its-pose": {
+          "count": 2,
+          "why": "a swap of the witch and of the jar on the pose's own first frame"
+        },
+        "sprite-not-lit-like-its-room": {
+          "count": 7,
+          "why": "a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms"
+        }
+      },
       "traverse_floor": [
         "beam",
         "brambles",
@@ -2075,10 +2124,6 @@
             "object": "troll_free"
           },
           {
-            "type": "show_object",
-            "object": "troll_numb"
-          },
-          {
             "type": "add_score",
             "id": "ball",
             "points": 1
@@ -2353,10 +2398,6 @@
           {
             "type": "show_object",
             "object": "troll_free"
-          },
-          {
-            "type": "show_object",
-            "object": "troll_numb"
           },
           {
             "type": "show_object",
@@ -2754,10 +2795,6 @@
             "object": "troll_free"
           },
           {
-            "type": "show_object",
-            "object": "troll_numb"
-          },
-          {
             "type": "add_score",
             "id": "ball",
             "points": 1
@@ -2916,81 +2953,13 @@
           },
           {
             "type": "set_flag",
-            "flag": "ball_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "goose_free",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "heard_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_tock",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_troll",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "read_sign",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "toll_paid",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_cider",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_jam",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_wax",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_look_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_numb",
             "value": "true"
           },
           {
             "type": "set_flag",
             "flag": "wolf_fetched",
             "value": "true"
-          },
-          {
-            "type": "hide_object",
-            "object": "goose"
-          },
-          {
-            "type": "show_object",
-            "object": "goose_free"
           },
           {
             "type": "hide_object",
@@ -3002,57 +2971,11 @@
           },
           {
             "type": "hide_object",
-            "object": "jar_stall"
-          },
-          {
-            "type": "hide_object",
-            "object": "low_ball"
-          },
-          {
-            "type": "hide_object",
-            "object": "ribbon"
-          },
-          {
-            "type": "hide_object",
             "object": "troll"
           },
           {
             "type": "show_object",
             "object": "troll_free"
-          },
-          {
-            "type": "show_object",
-            "object": "troll_numb"
-          },
-          {
-            "type": "add_score",
-            "id": "ball",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "met_tock",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "goose",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "cloves",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "wolf",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "tooth",
-            "points": 4
           },
           {
             "type": "add_item",
@@ -3061,10 +2984,6 @@
           {
             "type": "add_item",
             "item": "wax"
-          },
-          {
-            "type": "add_item",
-            "item": "ball"
           },
           {
             "type": "add_item",
@@ -3089,86 +3008,6 @@
           },
           {
             "type": "set_flag",
-            "flag": "ball_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "ghost_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "goose_free",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "heard_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_cat",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_done",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_mirror",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_seeds",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_ghost",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_glint",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_tock",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_troll",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "read_sign",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "saw_mirror",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "saw_witch",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "seeds_down",
             "value": "true"
           },
@@ -3180,36 +3019,6 @@
           {
             "type": "set_flag",
             "flag": "toll_paid",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_cider",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_jam",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_seeds",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_wax",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_look_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_numb",
             "value": "true"
           },
           {
@@ -3244,31 +3053,11 @@
           },
           {
             "type": "hide_object",
-            "object": "goose"
-          },
-          {
-            "type": "show_object",
-            "object": "goose_free"
-          },
-          {
-            "type": "hide_object",
             "object": "grisle"
           },
           {
             "type": "show_object",
             "object": "grisle_sulk"
-          },
-          {
-            "type": "hide_object",
-            "object": "jar_stall"
-          },
-          {
-            "type": "hide_object",
-            "object": "low_ball"
-          },
-          {
-            "type": "hide_object",
-            "object": "ribbon"
           },
           {
             "type": "show_object",
@@ -3288,81 +3077,7 @@
           },
           {
             "type": "show_object",
-            "object": "troll_numb"
-          },
-          {
-            "type": "show_object",
             "object": "witch_count"
-          },
-          {
-            "type": "add_score",
-            "id": "ball",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "met_tock",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "goose",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "cloves",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "wolf",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "tooth",
-            "points": 4
-          },
-          {
-            "type": "add_score",
-            "id": "sand",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "key",
-            "points": 4
-          },
-          {
-            "type": "add_score",
-            "id": "stone",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "seeds",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "skillet",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "catmint",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "spill",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "lure",
-            "points": 3
           },
           {
             "type": "remove_item",
@@ -3375,10 +3090,6 @@
           {
             "type": "add_item",
             "item": "wax"
-          },
-          {
-            "type": "add_item",
-            "item": "ball"
           },
           {
             "type": "add_item",
@@ -3415,27 +3126,7 @@
           },
           {
             "type": "set_flag",
-            "flag": "ball_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "cat_happy",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "door_ready",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "ghost_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "goose_free",
             "value": "true"
           },
           {
@@ -3445,82 +3136,7 @@
           },
           {
             "type": "set_flag",
-            "flag": "heard_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "hold_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "jar_open",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_cat",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_done",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_mirror",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lore_seeds",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_ghost",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_glint",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_tock",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_troll",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "met_wolf",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "read_sign",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "saw_mirror",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "saw_mirrors",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "saw_witch",
             "value": "true"
           },
           {
@@ -3530,47 +3146,12 @@
           },
           {
             "type": "set_flag",
-            "flag": "standoff",
-            "value": "false"
-          },
-          {
-            "type": "set_flag",
             "flag": "stone_read",
             "value": "true"
           },
           {
             "type": "set_flag",
             "flag": "toll_paid",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_cider",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_jam",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_seeds",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "took_wax",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_look_1",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "troll_numb",
             "value": "true"
           },
           {
@@ -3626,31 +3207,11 @@
           },
           {
             "type": "hide_object",
-            "object": "goose"
-          },
-          {
-            "type": "show_object",
-            "object": "goose_free"
-          },
-          {
-            "type": "hide_object",
             "object": "grisle"
           },
           {
             "type": "show_object",
             "object": "grisle_sulk"
-          },
-          {
-            "type": "hide_object",
-            "object": "jar_stall"
-          },
-          {
-            "type": "hide_object",
-            "object": "low_ball"
-          },
-          {
-            "type": "hide_object",
-            "object": "ribbon"
           },
           {
             "type": "show_object",
@@ -3669,100 +3230,6 @@
             "object": "troll_free"
           },
           {
-            "type": "show_object",
-            "object": "troll_numb"
-          },
-          {
-            "type": "add_score",
-            "id": "ball",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "met_tock",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "goose",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "cloves",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "wolf",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "tooth",
-            "points": 4
-          },
-          {
-            "type": "add_score",
-            "id": "sand",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "key",
-            "points": 4
-          },
-          {
-            "type": "add_score",
-            "id": "stone",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "seeds",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "skillet",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "catmint",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "spill",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "lure",
-            "points": 3
-          },
-          {
-            "type": "add_score",
-            "id": "cat",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "lift",
-            "points": 2
-          },
-          {
-            "type": "add_score",
-            "id": "tick",
-            "points": 1
-          },
-          {
-            "type": "add_score",
-            "id": "curse",
-            "points": 2
-          },
-          {
             "type": "remove_item",
             "item": "skillet"
           },
@@ -3773,10 +3240,6 @@
           {
             "type": "add_item",
             "item": "wax"
-          },
-          {
-            "type": "add_item",
-            "item": "ball"
           },
           {
             "type": "add_item",
@@ -3816,6 +3279,7 @@
         "to_tower",
         "to_cross",
         "ciderwife",
+        "sign_paint",
         "sign",
         "bowl",
         "chandler",
@@ -4007,6 +3471,8 @@
           "nudge": "He's ticking fit to burst. Somebody's waiting for him."
         }
       ],
+      "look_range": 520,
+      "talk_range": 240,
       "ambient_lighting": {
         "flicker": false,
         "lights": [
@@ -6996,6 +6462,36 @@
       }
     },
     {
+      "id": "sign_paint",
+      "name": "Painted Sign",
+      "description": "Painted Sign.",
+      "position": {
+        "x": 384,
+        "y": 485
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sign_cloves.png",
+        "frame_width": 32,
+        "frame_height": 22,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
+    },
+    {
       "id": "sign",
       "name": "Painted Sign",
       "description": "The board on the cider stall.",
@@ -9268,7 +8764,7 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Honoria",
-        "filter": "brightness(0.9)",
+        "filter": "brightness(0.82) sepia(0.1)",
         "talk": {
           "file": "sprites/goose_free_talk.png",
           "rows": 3
@@ -9578,9 +9074,9 @@
         }
       ],
       "walk_to": {
-        "x": 660,
-        "y": 619,
-        "facing": "right"
+        "x": 800,
+        "y": 613,
+        "facing": "left"
       },
       "look_range": false
     },
@@ -11051,7 +10547,7 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Tock",
-        "filter": "brightness(0.84)",
+        "filter": "brightness(0.74)",
         "talk": {
           "file": "sprites/tock_talk.png",
           "rows": 3
@@ -11671,7 +11167,7 @@
         "scale": 2.0,
         "pass_through": false,
         "speaker": "Tock",
-        "filter": "brightness(0.84)",
+        "filter": "brightness(0.74)",
         "talk": {
           "file": "sprites/tock_talk.png",
           "rows": 3
@@ -12306,6 +11802,21 @@
             {
               "type": "message",
               "text": "Not for all the tea in the tin."
+            },
+            {
+              "type": "play_animation",
+              "object": "pigeons",
+              "frames": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/pigeon.mp3"
             }
           ],
           "in_place": true
@@ -19984,7 +19495,7 @@
                           "effects": [
                             {
                               "type": "hide_object",
-                              "object": "troll"
+                              "object": "troll_numb"
                             },
                             {
                               "type": "show_object",
@@ -27940,7 +27451,7 @@
                       "steps": [
                         {
                           "sprite_set": "ears",
-                          "seconds": 1.3,
+                          "seconds": 2.3,
                           "sound": "audio/sfx/squish.mp3"
                         }
                       ],
