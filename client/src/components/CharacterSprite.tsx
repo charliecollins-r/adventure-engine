@@ -274,7 +274,8 @@ export function CharacterSprite({
       backgroundRepeat: 'no-repeat',
       imageRendering: rendering,
       pointerEvents: 'none',
-      zIndex: layerZ !== undefined ? layerZ + 1 : 6,
+      // a far-side picture (`behind`) goes under her, over her shadow: only what pokes out past the body shows
+      zIndex: box.behind ? (layerZ !== undefined ? Math.max(0, layerZ - 1) : 4) : layerZ !== undefined ? layerZ + 1 : 6,
       ...(fade !== undefined ? { opacity: fade } : {}),
       transform: mirrored ? 'scaleX(-1)' : undefined,
       filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
@@ -283,12 +284,15 @@ export function CharacterSprite({
         animation: `kq-char-bob ${spriteSet.bob.period}s ease-in-out infinite`,
       } : {}),
     };
-    return <div key={itemId} data-wearable={itemId} style={overlayStyle} />;
+    return <div key={itemId} data-wearable={itemId} data-wearable-behind={box.behind ? '' : undefined} style={overlayStyle} />;
   });
+  const behindElements = overlayElements.filter((el) => el && el.props['data-wearable-behind'] !== undefined);
+  const frontElements = overlayElements.filter((el) => el && el.props['data-wearable-behind'] === undefined);
 
   return (
     <>
       {shadowStyle && <div style={shadowStyle} />}
+      {behindElements}
       {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
           attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, !spriteSet.tether_front && !spriteSet.tether_trail && tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
@@ -312,7 +316,7 @@ export function CharacterSprite({
           }} />
         )}
       </div>
-      {overlayElements}
+      {frontElements}
     </>
   );
 }

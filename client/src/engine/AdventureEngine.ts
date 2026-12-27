@@ -4339,11 +4339,19 @@ export class AdventureEngine {
       this.adventure.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.adventure.setting.fallbacks,
     ];
+    // On empty ground or the hero (`where`) with an item in hand: the view's and the adventure's `empty`/`self`
+    // `use_item` pools, then the held item's own `fallback` (its lines are written for "things it doesn't fit"), before
+    // the player's stock lines (the first-room panel: the stock "You can't use that here." spoke unvoiced, in the
+    // second person, in a game whose every other line is the hero's recorded voice)
+    // (a line that names the thing, `{object}`, has no thing to name here and is left out)
+    if (where && verb === 'use_item' && extra.itemFallback?.length) {
+      fbs.push({ use_item: extra.itemFallback.filter((l) => !/\{object\}/i.test(AdventureEngine.fallbackText(l).text)) });
+    }
     let pool: { text: string; voice?: string; react?: FallbackReact }[] | undefined;
     let from: 'object' | 'item' | 'view' | 'setting' = 'setting';
-    const levels = ['object', 'item', 'view', 'setting'] as const;
+    const levels = ['object', 'item', 'view', 'setting', 'item'] as const;
     for (const [i, fb] of fbs.entries()) {
-      const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
+      const pools: FallbackPools | undefined = fb ? (where && i < 4 ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
       if (usable?.length) { pool = usable; from = levels[i]; break; }

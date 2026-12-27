@@ -337,6 +337,27 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
     `${fbSilent.length} of ${fbLines.length} catch-all line(s) silent: ${list(fbSilent.map((l) => `"${l.text.slice(0, 40)}"`), 3)}`,
     `${fbLines.length - fbSilent.length} of ${fbLines.length} catch-all lines voiced`);
 
+  // a click on nothing (empty ground, the sky) or on the hero answers in the hero's words, never the player's stock
+  // second-person lines ("You can't use that here."; Follow the Water's first-room panel): `empty` and `self` pools for
+  // look, hand and talk, and an item there answered by `empty.use_item`/`self.use_item` or the held item's own
+  // `fallback` (the engine reads it after those pools). Printed, not a warning (`warn: false`): older games miss parts.
+  {
+    const fbs = st.fallbacks || {};
+    const gaps = [];
+    // the hero clickable as an object (a view's character.object_id): its own interactions answer for `self`
+    const heroObjs = new Set((s.views || []).map((v) => v.character?.object_id).filter(Boolean));
+    const heroVerbs = new Set((s.objects || []).filter((o) => heroObjs.has(o.id)).flatMap((o) => (o.interactions || []).map((i) => i.verb)));
+    for (const where of ['empty', 'self']) {
+      const missing = ['look', 'hand', 'talk'].filter((v) => !fbs[where]?.[v]?.length && !(where === 'self' && heroVerbs.has(v)));
+      if (missing.length) gaps.push(`${where} has no ${missing.join(', ')}`);
+    }
+    const bare = (s.items || []).filter((i) => !i.fallback?.some((l) => !/\{object\}/i.test(typeof l === 'string' ? l : l?.text ?? '')));
+    if (!fbs.empty?.use_item?.length && bare.length) gaps.push(`an item on bare ground gets the stock line (${list(bare.map((i) => i.id), 4)}: no fallback without {object})`);
+    rows.push({ status: gaps.length ? 'fail' : 'pass', warn: false,
+      item: 'Clicks on nothing or on the hero answer in the hero\'s words (setting.fallbacks.empty and .self, or the hero\'s own object, for look, hand, talk; an item there: empty.use_item or each item\'s own fallback)',
+      detail: gaps.join('; ') });
+  }
+
   // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');

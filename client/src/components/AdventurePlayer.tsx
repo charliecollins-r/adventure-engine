@@ -2392,13 +2392,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // A click on the player character (clicks pass through him to whatever is behind): the adventure's "self" lines.
     // A view's own `fallbacks.self` answers even during a prologue.
     if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
-      const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self');
+      const heldItem = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
+      const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self', '', heldItem?.name ?? '', undefined,
+        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback });
       if (own) { engine.showMessage(own.text, own.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     }
     // The opening has no unvoiced filler: an empty click there just clears the line.
     if (prologueActive) { setSelectedItem(null); bump(); return; }
     const pick = (pool: string[]) => engine.narrate(pool[Math.floor(Math.random() * pool.length)]);
-    const ownEmpty = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'empty');
+    const held = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
+    const ownEmpty = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'empty', '', held?.name ?? '', undefined,
+      { itemInLine: held?.name_in_line, itemFallback: held?.fallback });
     if (ownEmpty) { engine.showMessage(ownEmpty.text, ownEmpty.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     if (selectedItem) {
       engine.showMessage(
@@ -4608,7 +4612,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {/* (not while a conversation is open: its panel sits top centre, and on a phone the meters lay over it) */}
           {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !dialogue && engine.getMeters().length > 0 && (
             <div ref={meterRef} data-meters data-hud-blackout style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
-              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
+              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen compact={stageScale * 960 < 760} />
             </div>
           )}
           {/* the game's main action (setting.actions prominent): a big button bottom left that never fades with the HUD
