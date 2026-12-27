@@ -118,14 +118,16 @@
         "item": "lighter"
       }
     ],
-    "wait": 600,
+    "wait": 5000,
     "expect": {
       "pose": "fire_pit_kneel_lighter",
       "hidden": [
         "machete_tin"
       ]
     },
-    "clicks": true
+    "clicks": true,
+    "capture": "on_expect",
+    "note": "First-room round 3's confirm: the lighter's kneel is two steps (the lighter in her fist, then its sparks as the fire takes), so a fixed 600 ms check landed on the spark frame on a loaded machine; shot as soon as the first step shows (on_expect, up to 5 s)"
   },
   {
     "name": "crash-tinder-laid",
@@ -360,7 +362,7 @@
   },
   {
     "name": "crash-lane-strike",
-    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown",
+    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown; first-room round 3's confirm: the chop is three strokes timed to the take, the tops going on \"comes apart\" about 7 s after the click, after her walk up, so the 8 s cap missed it on a loaded machine: up to 15 s",
     "effects": [
       {
         "type": "add_item",
@@ -377,7 +379,7 @@
     ],
     "clicks": true,
     "capture": "on_expect",
-    "wait": 8000,
+    "wait": 15000,
     "expect": {
       "visible": [
         "crash_path_open"

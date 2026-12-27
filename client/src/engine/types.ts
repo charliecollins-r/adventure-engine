@@ -37,8 +37,8 @@ export interface Metadata {
   made_stats?: { n: string; label: string }[];
   /** The heading of that block. Default "How it was made". */
   made_stats_title?: string;
-  /** Marks one of the Showcase adventures that ship with the engine (The Harvest, Tilly, Blackmarsh): its card wears a
-   *  small "★ Showcase" badge and the first one leads the Play an adventure page. The card is otherwise the same. */
+  /** Marks one of the Showcase adventures that ship with the engine (Tilly, Blackmarsh). No card shows a badge for it
+   *  (since Dec 17 2026); the card is the same as any other. */
   showcase?: boolean;
   /** A short badge on the card in the Showcase badge's place, e.g. "First community adventure" (32 characters at most).
    *  Read only for the adventures that ship in adventures/manifest.json; a package's or Workshop item's is ignored. */
@@ -324,7 +324,8 @@ export interface Setting {
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
   /** A small chip at the top left of the picture saying where the player is in the adventure's own time (day, time of
-   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value. */
+   *  day, schedule). The first entry whose `when` holds is shown; `{flag:name}` in its text is that flag's value;
+   *  `{secrets}` and `{secrets_total}` are the setting.secrets found this game and how many there are. */
   status_line?: { when: Condition[]; text: string }[];
   /** The game clock: seconds of play (it stops during the intro, dialogue, puzzle widgets, close-ups and death screens).
    *  Patrols run on it. `show: true` puts the elapsed time (m:ss) in the title bar, so players can learn a patrol's rhythm. */

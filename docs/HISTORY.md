@@ -18,6 +18,147 @@ Round 3 averaged 8.92 (Polish 8.7, Player 8.8). Its fixes:
 - **The full-screen item tip fits its words** (`client/src/fitLines.ts`): the phone's shorter touch words sat balanced in a box sized for the space; the box now shrinks to the widest line.
 - **The opening's narration reads on a landscape phone** (`IntroCinematic.tsx`): 11.6px on screen at 844x390 (the stage scales its 16px by 0.72), now 7vh up to 27 stage px on a screen under 560 px tall, about 19.5px on screen, the desktop size unchanged; `intro.cjs --viewport WxH` films it at any window.
 
+## Dec 27 2026: the Marguerite's first room, round 9: the tools taken on screen, Talk on near things, the climb frame's holes
+
+The first-room panel's round 9 (day scope; dusk is out, the owner's call) scored the launch 9.00, four of six ready (Director 8.9 and Polish 8.9 not). Worked, in the Marguerite's own files:
+
+- **"Give me the tools." is shown, not told** (the director and the polish lead). On the shipped route Ida stood by the pump while the hammer and knife vanished off the bench six metres away. The choice now ends the talk, walks her to the bench (a `traverse` with `from_here` to the bench Hand's own stand spot, facing it) and plays the bench Hand's `grab_high` reach; the items, the `tools` flag and the pickup sound land on the pose's second step as her glove closes (`TOOLS_TAKE`, shared with the bench Hand), and Teo's "Signal hammer and your knife…" (then the bag tip) is said in the pose's `then`. The same flags as before, set by the same deed; only when they are set moved (to the end of a scripted walk and a pose, which the soft-lock search applies at once), so no proof was run. The route drops the "That's all for now." that followed (`make_route.py`); route-check still wins. Tour stops `launch-tools-from-teo-reach` (the tools still on the bench as her glove goes out) and `launch-tools-from-teo-taken` (gone, Teo's line up).
+- **The over-the-rail frame at 200%** (the polish lead). The square notch the lifted leg left under the standing thigh (rows 69-70, the sea showing through her knee) is closed in a diagonal with its own outline (`build_climb.py` `KNEE`), the cuff's two see-through cells (26, 13) and (28, 13) are closed with the darkest of their four neighbours (`close_pinholes()`), and the rope's two-cell tail below her boots, a speck on the sill, is dropped (`drop_specks()`).
+- **Teo's tin is on the sill from the start** (the designer: it popped in on the second Look). No `visible_when`; the second Look names it. Tour stop `launch-tin-from-the-start`.
+- **Talk on near things in their own words** (the critic). "Nobody out there can hear me over the pump." answered the phonograph, the wheelhouse and the bench, all a few steps off. Each near thing now answers Talk where she stands (`LAUNCH_NEAR_TALK`: the phonograph, the wheelhouse, the bench, the pump, the ladder); "out there" stays for the island, the Corbetts' launch and the open deck. The island's item line ends "stays with me" (it said "stays there"). Batch v23 in Emese's voice, 6 takes, one generation each through `tools/advkit/voicegen.py`, 171 credits by the responses' character cost; the island's old take removed. `voice.py --report`: 1,426 voiced, 0 not, 0 unused.
+- **The gull is waved off** (the director): a Hand on a gull plays her `glove_up` frame and her standing frame twice, turned to the gull's side of the deck, as it goes off on the wind (`GULL_FLAP`). Tour stop `launch-hand-gull`.
+- **Not done:** the two seconds of sea after the liner sinks (scene 1's `hold` is `SINK_END + 0.5`, 8.84 s): the narrator's first line runs about 6.5 s with its 0.8 s pause and ends near 8.1 s, so trimming to 7.6 s would cut under it; left. The hose meeting her boot needs a shared tether field (rounds 6-9); left.
+
+No Gemini. No soft-lock proof (staging, lines and a prop always shown; the flags are the same).
+
+---
+## Dec 27 2026: Tilly's win painting: one drawing on the fridge, the chair still open
+
+The win card's painting showed two balloon drawings on the fridge, neither in the clue's red, yellow, blue, green, while Tilly holds the clue in her hand (polish round 2). One masked Gemini edit through the API (`tools/advkit/imagegen.py`) asked for three boxes at once: the upper drawing turned into a crayon Biscuit asleep on a pink cushion, the lower drawing painted out, and a chair under Tilly. The fridge came out right; the chair did not, and a second call with the chair box alone failed again (she floats, or her legs were painted again with nothing under them). Two calls, $0.134, both logged in `closeups/edit_raw/imagegen-log.jsonl` so `imagegen.py spent` counts them.
+
+- `build_win_cocoa.py` now merges ONLY the fridge's two boxes from `closeups/edit_raw/win_cocoa_fridge.webp` into the scaled painting (`advkit.edits.merge`: lined up on the painting, 787 of 800 matches, feathered, a light sharpen); the chair box is not merged, so a rebuild reproduces the picture.
+- The runbook's `win_chair` step is the chair alone: one box under her, widened to take in her whole skirt and the left end of the cat's chair, and a prompt for a second matching chair pushed against the cat's or the cat's chair widened into a bench under both (`scripts/runbook.json`, `RUNBOOK.md`, the mask regenerated from the new painting).
+- Docs: `scripts/README.md`.
+
+No ElevenLabs, no soft-lock proof (a picture only).
+
+---
+## Dec 27 2026: Tilly's polish round 2 fixes: two secrets, hints that fit a touch screen, an opening that says what it shows
+
+The whole-game polish review's round 2 scored Tilly 9.35 (the bar is above 9.4). Its list, worked in Tilly's own files:
+
+- **Two secrets, as a kids' game has** (the owner: one or two; it had eight). Kept the two with a staged moment of her own: "Galloped to the moon" (the ride on Pepper) and "Ate a very old raisin". The armchair, petting Biscuit, the soldiers, showing Biscuit the drawing, Mr. Buttons's bedtime and the note on the back stay in the game as funny lines and poses, uncounted. No `secrets_label` any more, so the toast reads "A secret: Galloped to the moon" (it read "Attic secrets: Galloped to the moon"); the chip and the card say "Secrets: 1 of 2"; the About's count follows `SECRETS`. Both still read flags the game already sets (`giggle_ride`, `giggle_raisin`). route-check's note that the route finds both is unchanged in kind (the route plays the extras; neither is needed to win).
+- **Hints that fit a touch screen.** Five voiced hints said "click": now "I'll try my magnet on my yo-yo.", "I'll try my fishing rod on the crack.", "I'll try it on the toy chest.", "I'll go through it and down for cocoa." and "I'll look at Grandpa's drawing in my Items." Re-recorded in Aspyn's voice, one take each through the HTTP API (`tools/advkit/voicegen.py`, 166 credits, raw takes in `audio/voice/source/r27b/`); the five old clips and their own raw takes removed. `voice.py --report`: 217 of 217.
+- **The opening says what it shows.** Scene 2 said "Grandpa locks the round door" over a shot of the door alone, and no picture of Grandpa exists. The line is now "Click! The round door is locked, and Grandpa creaks off downstairs." (the shot shows the locked door; the click and the stair creaks are heard), re-recorded in David (`intro_narr_03b`, 51 credits, `scripts/narrator_takes.json`, `docs/voice/narrator_batch.json`).
+- **The sparkle nudge waits instead of being dropped.** It read `asking_grandpa` once at 40 s and was lost for good if Grandpa was answering. Now `sparkle_nudge` only makes it due (`sparkle_due`) and a repeatable event, `sparkle_say`, says it once nothing holds it back (not while Grandpa answers, not once the crack is found, not on the walk-out); `sparkle_said` stops it after once.
+- **She kneels at the pouf, not on its rim.** `tilly_pet` drew her knees over the pouf's near rim. Biscuit's loaf sits a little further left on the cushion (`LOAF_AT` (850, 660) → (828, 667), her hotspot with it) and the pose 24 units left and lower (`PET_NUDGE`), so Tilly kneels on the boards against the pouf's left side with her fingers still at Biscuit's ear (`build_walkout_poses.py` re-run: `tilly_pet`, `biscuit_trot_a/b`, `biscuit_trot.json`).
+- **design.md is the truth again**: the two secrets (no bonus giggles), every line voiced, the narrator's lines as recorded, hints in device-neutral words.
+- **Owner ask, not done:** the win painting (Tilly floats with no chair; the fridge shows two balloon drawings that aren't the clue). One masked Gemini edit now does both: the chair, the lower drawing painted out, the upper one turned into a crayon drawing of Biscuit (`scripts/runbook.json` `win_chair`, three magenta boxes, `RUNBOOK.md` rebuilt). Gemini waits on the owner's yes (the project's spending cap).
+- Docs: `ADVENTURE_SCHEMA.md` and `ADVENTURE_BUILDER.md` quote Tilly's chip as "Secrets: {secrets} of {secrets_total}"; `scripts/README.md`; `test-starts.json` regenerated.
+
+Credits: 217 ElevenLabs (166 Aspyn, 51 David). No Gemini. No soft-lock proof was run: the changes are lines, secrets nothing reads, a hint event and two sprite places.
+
+---
+## Follow the Water's first room: round 3's confirm fixes (Dec 27 2026)
+
+The first-room panel's round 3 scored the crash 9.20, all six ready (Critic 9.2, Player 9.2, Designer 9.3, Director 9.2, Polish 9.0, Builder 9.3) against a 9.5 goal. Its game-side list, in Follow the Water's scripts (the hover label over Nell and the touch item tip's box are shared player code, fixed apart):
+
+- **The valley's burnt pines read as trees, not scratches** (Director, Polish). They were pure-black strokes one game pixel wide with no shading. `build_rooms.py` `char_snags()` (`SNAGS`) re-tones them in whole game pixels from the shot's own light: every near-black pixel in the ridge's box becomes a hazed charcoal (the ridge is miles off), and each trunk (a vertical run of three or more) gains a sunlit column of warm ash on its right, the sun's side in this shot, below a one-pixel tip. Only those 765 pixels change; the landmark stays where Don Tito's words put it. No Gemini. (The confirm round before had skipped this as a picture repair; a re-tone of the shot's own pixels in its build script is not a repair of a wrong picture.)
+- **The machete has its own answers where the lighter does** (Critic, Designer): on the hummingbird ("Put that away. It weighs less than a letter, and it was here first."), the canopy hole, the fire ring and the three paths out (the trail, the creek, the fig), in `ITEM_LINES`; the hummingbird's said where she stands like its other answers.
+- **The cut log is off her boots after the chop** (Director, Polish): `build_sprites.py` `lane_debris()` draws the left log shorter, two columns left and five rows further down the lane, so its top lies about 18 units in front of her feet at the chop's stand spot.
+- **No standing in the ferns under the wing** (a reviewer's walk to the far left): `build_floors.py` cuts the fronds spilling off the clump under the wing onto the ground at its foot (`[185, 500, 55, 85]`, top to the floor's edge), so the floor's left tip starts on the bare earth at x 264, right of them; the creek's arrival (268, 554) is still on it.
+- **The two flaky tour stops were real timing misses, not load alone**: `crash-kneel-at-fire` checked at a fixed 600 ms, but the lighter's kneel is two steps (the lighter in her fist, then its sparks) and the check landed on the second; it now shoots on the first step (`capture: "on_expect"`, up to 5 s). `crash-lane-strike` capped at 8 s, but the chop is three strokes timed to the take, the tops going on "comes apart" about 7 s after the click plus her walk up; up to 15 s. Both pass.
+- **Left for shared code:** the opening's captions on a phone (844x390) are the intro's own size (`IntroCinematic.tsx` `narration`, `clamp(13px, 1.9vw, 22px)` inside the scaled picture); no adventure setting reaches them (`setting.subtitle_scale` is the game's subtitles only).
+
+Voices: batch v12, six lines in Nell's voice (no tag), one generation each, never retried, 177 credits by the character-cost headers, through `tools/advkit/voicegen.py`; raw takes in `audio/voice/source/v12/`. No soft-lock proof (lines, a floor's edge on scenery and presentation: no move's reads changed; route-check still wins).
+
+---
+## Dec 27 2026: the Marguerite's first room, round 8: a night opening graded in code, the tin behind the glass, the deck's floor
+
+The first-room panel's round 8 (day scope; dusk is out, the owner's call) listed seven things. Worked:
+
+- **The opening's first shot.** It was the day sea under an 80% shade: about 3 s nearly black, dither rows banding the sky, the liner about 200 px wide at 1280 and its lit funnel reading like a figure. The night is now its own picture graded in code from the day sea's source in whole game pixels (`scripts/build_intro_night.py` → `backgrounds/intro_night.webp`): a smooth per-row sky from deep blue to a lighter horizon, the island a dark silhouette, the sea mapped by luminance onto night ramps, a moon drawn in code with a halo. No shade. The camera opens at 1.6x on the liner, which enters already in shot (from x 90, was -200), and pushes to 1.85x on the strike; twinkles in the sky only. `build_rooms.py` no longer installs the day `intro_sea.webp` (deleted; its source stays). `intro.cjs` passes; the opening is unchanged in length (about 29 s, 31.9 s measured with the page's own start). No new picture.
+- **Teo's tobacco tin** sat over the window frame's right edge like a red sticker. It rests on the inner sill inside the frame, graded 35% toward the cabin behind the glass, with the pane's sheen across its lid's corner and a shadow on the back wall (`build_tin.py` `behind_glass()`, `with_shadow()`). The launch's twinkle emitter is split into two regions of sea, so no glint lands on the wheelhouse's white planks.
+- **The deck's floor.** The clear planks in front of the bench and by Odile answered the room's Look: the launch polygon (`build_floors.py`) now runs to the bench's feet and round Odile, still off the strip behind Teo and off her; proved with `preview-hotspots … launch --check --mask … --clean --ghosts --walks` (ok). The tour's `launch-floor-middle` stands her at the floor's new top.
+- **Move on the island and the wheelhouse** answered "That's staying put". Each has its own line in Ida's voice (batch v22: "Move an island? I can barely move in these boots." and "Teo built that wheelhouse round his kettle. It isn't going anywhere."), and the ladder's gate line reads "Odile's mother remembered something about that night. I should ask before I go." (re-recorded; its old take deleted). 87 ElevenLabs credits. Tour stops `launch-move-island` and `launch-move-wheelhouse`.
+- **The over_rail frame's raised glove** was a pink square above the hoop. The hand above the hoop's top is cut and the fist redrawn in her own skin tones with a rounded top, two finger creases and a shaded side (`build_climb.py` `drop_top_fist()`).
+- **Teo's line on the landing**: polled every 0.2 s in the browser, she reaches the reef spot 14.3 s after the ladder click and "If I need Teo, I only have to talk to myself. The line's in my hose." is on screen by 15.1 s, voiced (`ida_766cb418`).
+- **The VerbNudge** sat on the wheelhouse's brass stack: the wheelhouse's box now covers the stack (y 36), so the badge takes its next spot.
+- Tour stops `launch-over-the-side` and `launch-over-the-side-climb` shoot on their expect (a busy machine shot them a step early or late); the Odile talk stops wait up to 20 s for her back story.
+- Rounds 5-7's day items were re-read; the one still open is the hose meeting her boot when she faces us (round 6), which needs a new tether field: left.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/` (`build_intro_night.py`, `build_adventure.py`, `build_tin.py`, `build_climb.py`, `build_floors.py`, `build_rooms.py`, `make.py`, `voice_takes.json`, `README.md`), the rebuilt sprites, mask and backgrounds, three new takes.
+
+---
+## Dec 27 2026: Blackmarsh's sound pass: every bed, chime and opening sound recorded, the last line voiced
+
+Blackmarsh ships as one of the five built-in adventures. Its music and voices were recorded, but some of its sound was still made in code (`scripts/make_audio.py` with `tools/sfx.py`): the showers', tunnel's, yard's and marsh's beds whole, the night's room tone, every drip, the far slam in the cell, the chimes (`pickup` on 34 items, `score` on 103 awards, `combine` on 18 recipes), Shoes's radio (`radio_sax`, 39 plays), the spork, and the opening's rain, bus, gate slam and the guard walking away. Now:
+
+- **Recorded (ElevenLabs sound generation, one take each, `scripts/recorded_sources.json`, 904 credits by the responses' character cost, `audio/source/sfx/credits.log`):** five beds (`bed_showers`, `bed_tunnel`, `bed_yard`, `bed_night`, `bed_marsh`), `drips`, `radio_sax` (a tinny transistor R&B sax line), the chimes in the score's instruments (`pickup`, one harmonica note; `combine`, two rising; `score`, the tenor sax's climb, cut to 1.1 s), `spork_tink`, `intro_rain` and `intro_bus`.
+- **Two takes not used (77 credits):** the guard walking away came back as a single slam with a long tail, so `intro_walkaway.mp3` is six of `kroll_round`'s recorded steps, each quieter, and the entry is gone; the first `score` phrase fell stepwise to a held low note like the shared death sting, so it was fetched once more with a reworded prompt (`--redo`).
+- **How they are laid in (`make_audio.py`):** each bed re-cut (`grained()`) from the take's steady stretches (`spliced()`), its one event placed once a loop (the yard's gust as recorded, about 12 dB over the wind; the marsh's bird; the night's building tick), every layer levelled against the others (`lv()`, `BED` and `EVENT`) before the bed is mastered to -30 LUFS; the night's room tone is the cell block's take re-cut another way with no tube hum; the seeds and levels are chosen so `audio.py --check` hears no call come back (self-correlation 0.28-0.44; a low-passed night and two ticks read 0.6-0.9); the far slam in the cell and the opening's gate is `door_slam`'s take, Preacher's far flush in the chase `flush`'s, the drone over the marsh `drone_buzz`'s; the bus has 1.5 s of its rolling laid in front so it stops as the picture does (`BUS_STOP`, 7.8 s; 0.4 dB under through the small-speaker filter, was 6.4). The synth recipes they replaced (`radio_sax()`, `spork_tink()`, `kroll_round()` and four already unused) are gone. `grained()` counts each join's crossfade, so a short take can't leave a bed short. Every bed is written at a fixed 64 kbps (`save_bed()`, measured again after encoding: the encoder's low-pass took 3.5 dB off the hiss-heavy tunnel): at VBR the dense recorded beds came out near 130 kbps and the package at 36.3 MB, over its 35.5 budget.
+- **Still made in code, on purpose:** the fluorescent tubes' 120 Hz hum under the cell's and the chow hall's recorded room tone (a tube's mains hum is that tone).
+- **The last silent line voiced:** the left wall's catch-all before Gus has Preacher's name, "I tap the wall with it. Somebody taps back. Neither of us knows what it means.", in Gus's voice ("Jerry B."), batch 14 (`b14_wall_tap`, one take, Eleven v4 through the API, 42 credits, `audio/voice/source/b14_credits.log`); installed with `install_voice.py` and only its entry merged into `voices.json`. `voice.py --report`: 2,142 lines voiced, 0 not.
+- **Owner rulings kept:** no bunk creaks, nothing removed by the owner brought back; the steps, the effects already recorded and the music untouched.
+- Credits: `audio/CREDITS.md` (a row for the pass, the made-in-code note down to the hum), `metadata.credits` ("only the lights' hum is made in code"), design.md, `scripts/README.md`, CLAUDE.md.
+
+---
+## Dec 27 2026: The Harvest is abandoned
+
+The owner: "yeah lets abandon the harvest - hurts a little bit but its just not there...it was a great way to at least build the engine though." It had been paused and off the menu since Dec 20 2026; now it is retired for good. Its folder stays in the repository as a record, and nothing a player, builder or CI sees uses it.
+
+- **What it gave the engine.** In the owner's words, it "was a great way to at least build the engine." Patrols and the game clock, pursuers, meters, cycles, checkpoints, cutscenes and a playable prologue, wearables, `object.line` with `traverse.along`, `view.foreground`, `sprite.glow`, the message styles, the soft-lock search's milestones, cache and hint trail, `advkit.edits` and `advkit.wiring` were all built for it first. Its hand-patched JSON taught the rule every game now follows: one generator on the engine, nothing patched afterwards.
+- **The Build page's gallery** (`tools/make-build-clips.mjs`) reads and films only the five games on the Play page. `--check` fails any tile from another game, with no exemption. Re-sourced tiles, each looked at frame by frame:
+  - Filmed live:
+    - the rope (Follow the Water's gully crossing on her liana line, with `play_pose`'s old foreground tile folded into it);
+    - `move_object` (Blackmarsh's crow flying off the yard wire);
+    - `camera_zoom` (Blackmarsh's treeline, the camera leaning in on the mirror's flash);
+    - wearables (Follow the Water's torch held into the cave mouth);
+    - the cutscene (Halfmoon's `lamp_lit`, the schooner turning away);
+    - the death (Follow the Water's falls);
+    - patrols (the Marguerite's Sully along the stern);
+    - `sprite.glow` (Halfmoon's lit lens and flame);
+    - Pattern 20 (Follow the Water's driftwood fire, two ways to light it).
+  - Stills: the close-up (Tilly's toy chest), a radio voice (Teo on the Marguerite's hose telephone), the journal (the Marguerite's keepsakes).
+  - Diagrams: combinations (Tilly's magnet and yo-yo), meters, cycles (Blackmarsh's camera sweep), checkpoints, music (Halfmoon's `music_variants`).
+  - Example diagrams, since no shipped game uses them: a playable prologue, the rhythm widget, pursuers, CCTV, `meter_transfer`, `clear_checkpoint` and the pursuer effects.
+  - Pattern 29 (point of no return) borrows the cutscene's footage.
+  - Re-read from a shipped game: `set_animation`, `equip_item`, `not_has_item`.
+  - The orphaned clips (`cctv`, `p_29`, `play_pose`, `prologue`) are deleted.
+  - The header's game count is computed from the tiles, so it reads five.
+- **CI** (`.github/workflows/ci.yml`) no longer validates, route-checks or runs `make.py check` on it.
+- **Tests that read its data** now use a shipped game or an inline fixture:
+  - `AdventureEngine.helmet.test.ts` became `AdventureEngine.wornLamp.test.ts`: the Marguerite's lamp on her chest point.
+  - `talkSignal.test.ts` uses Teo's radio lines.
+  - `AdventureEngine.cutscene.test.ts` keeps its inline prologue.
+  - `lobby.test.ts` uses another id.
+- **Docs.**
+  - CLAUDE.md:
+    - its User Preferences entry now says abandoned, with the owner's words;
+    - the engine-purity preference is shortened to the rule it taught;
+    - its long Current State section is a short record;
+    - its rows in the layout and the Adventures table are updated;
+    - its gotchas, key commands and roadmap item are removed.
+  - ADVENTURE_BUILDER.md, TECHNICAL_DEEP_DIVE.md, docs/ADVENTURE_SCHEMA.md, docs/ART_GUIDE.md, CONTRIBUTING.md, tools/README.md, tools/playthrough/README.md, the agent guide and the review skill now give a shipped game's example where they used one of its examples, or mark the mention as history.
+  - The genre map's "Like The Harvest." is gone, and `types.ts`'s showcase comment is updated.
+- **Shipping.** The desktop app, its Windows package and the GitHub Pages staging read `adventures/manifest.json`, which has not listed it since Dec 20 2026, so none of them ship it. On the dev server, from a full checkout, `?play=the-harvest` still opens it.
+
+---
+## Dec 27 2026: Tilly's polish pass toward 9.4: every line voiced, one secret tally, her mouth on her poses
+
+The independent whole-game polish review scored Tilly 9.1 (the other four shipped games are at 9.6); the owner wants it above 9.4 with them. Its list, worked:
+
+- **Every line voiced.** The 28 catch-alls, the item tip and the two win-card parts (the raisin, Biscuit's chair) in Aspyn's voice, one generation per take on the HTTP API (797 credits, `scripts/voice_takes.json`, raw takes in `audio/voice/source/r27/`); every `setting.fallbacks` line is `{text, voice}` (`VOICED_POOL()`). `voice.py --report`: 217 of 217 (137 of 137 different lines). The item tip names no input ("I pick one, then pick something in the room to try it."), so it reads right on a phone; the shared tip code is unchanged.
+- **The strict showcase bar is clean.** The narrator's close said "cocoa" a third time on a card that already says it twice: it is now "And that is how Tilly opened the round door, just in time for the very first cup.", re-recorded by David (50 credits, `scripts/narrator_takes.json`, `docs/voice/narrator_batch.json`). `validate-adventure --showcase --strict` exits 0.
+- **One tally of hidden things.** The six secret giggles were bonus points on one line and the attic secrets another; a parent read two counters. All eight are now `setting.secrets` named by the deed ("Galloped to the moon", "Made Biscuit purr", the teddy's bedtime, Grandpa's back note…), with the giggle sound; no bonus points (`max_bonus`, `bonus_format` gone). The chip counts them during play with a new status-line token, `{secrets}` of `{secrets_total}` (engine `getStatusLine`, a test in `AdventureEngine.secrets.test.ts`, ADVENTURE_SCHEMA → Status line), so no counter flag can drift from a password's start (route-check compared one).
+- **She talks on screen in her poses (Ground Rule 27).** `talk_facing: "camera"`; a mouth painted by code on all 18 tug frames (`scripts/build_pose_talk.py`, in `make.py art` after `build_sprites.py`), used by the tug and the unhook; the armchair's line starts on the seated step (the sit sheet has a mouth) and the climbs are silent by `metadata.lint.pose_mouth.allow`; the shelf reach's line waits for the pose's `then`, so she says it to us after the reach instead of over its last frames.
+- **Staging.** The sparkle nudge waits while Grandpa answers at the door (`asking_grandpa`); the walk-out is one locked beat (`metadata.lint.climax_hold`); her spot for petting Biscuit moved to (690, 690) so she no longer stands on the pouf after.
+- **The rain bed comes round every 36 s**, not 18 (`make_ambience.py`: the recorded loop, then the same loop backwards; rain reads the same either way).
+- **The runbook keeps only what needs the owner**: three pictures (the climb onto the chest, the win chair, a half-open lid). The foley, purr, rain, item tip, catch-alls, silent lines and narrator steps are done and removed; RUNBOOK.md rebuilt.
+- **Tour:** stop 25 is shot at 0.5 s (the reach replays at 2x after stop 04 took the magnet, so at 1.2 s the magnet had gone); stop 26 at 3 s while the pose still shows; a new stop 27 checks her line after the reach.
+- **Checks:** tsc; Vitest (the four failing files are the sparse checkout's missing Harvest and fonts); `make.py check --strict`; the validator `--showcase --strict` exit 0; route-check wins (20 of 20); `play.cjs --mouse` wins (67 steps); tour 28 stops, 0 step errors; `items-cover.cjs` 0 errors; `audio.py --check` 0 off the table; package 11.9 MB of 12. Measured under a machine load of 16-29: `intro.cjs` 34.8 s and 41.4 s on two runs (the scenes' own holds sum to about 25 s; the validator's opening row passes), `footsteps.cjs` 24 and then 17 of 51 off a plant frame (11 before, at lower load; the walk is unchanged): both timing under load, not the data. Not reproduced: the item tray's name sizes and the temporary Test menu (shared player code), the "hide-and-seek" wrap (a browser hyphen break). No soft-lock proof was run: the changes are lines, staging, secrets nothing reads and a flag only the sparkle nudge reads; route-check and the mouse play still win.
+
+---
 ## Dec 27 2026: the builder docs made single-shot ready (a cold read's fifteen findings)
 
 The owner wants a dark factory: a fresh agent handed the agent guide (or the Build page's prompt) and a theme should build an adventure whose first human play is "remarkably functional and beautiful like our sample adventures". A fresh agent cold-read the builder docs and wrote a concept doc from them; it found fifteen places where the docs would not get it there. Each was checked against the repository first, then fixed:

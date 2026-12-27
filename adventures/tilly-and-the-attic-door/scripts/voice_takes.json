@@ -1,5 +1,5 @@
 {
-  "_note": "The hint and lock takes (Dec 2026): Aspyn (ElevenLabs voice qrcHUXM58k6UZG4mHyR0), Eleven v4, one take each, recorded with a short performance tag before the text ([curious], [thinking], [puzzled], [patient], [thoughtful], [slowly, carefully], [proud], [excited], [remembering], [helpful]); 954 credits. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to every line with exactly this text (audio/voice/voices.json).",
+  "_note": "The hint and lock takes (Dec 2026): Aspyn (ElevenLabs voice qrcHUXM58k6UZG4mHyR0), Eleven v4, one take each, recorded with a short performance tag before the text ([curious], [thinking], [puzzled], [patient], [thoughtful], [slowly, carefully], [proud], [excited], [remembering], [helpful]); 954 credits. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to every line with exactly this text (audio/voice/voices.json). Batch r27 (Dec 27 2026, the whole-game polish round): the 28 catch-alls (fb_*), the item tip and the win card's two epilogue captions (win_raisin, win_chair), Aspyn, Eleven v4, one generation each with a short performance tag, 797 credits.",
   "target_lufs": -16,
   "takes": [
     {
@@ -49,14 +49,18 @@
       "text": "Wait! There was a drawing in the chest lid. I should look at it!"
     },
     {
-      "take": "audio/voice/source/hint_combine.mp3",
-      "clip": "hint_combine",
-      "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!"
+      "take": "audio/voice/source/r27b/hint_combine_try.mp3",
+      "clip": "hint_combine_try",
+      "text": "I'll try my magnet on my yo-yo. I can tie them together!",
+      "tag": "[thinking, then excited]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
-      "take": "audio/voice/source/hint_fish.mp3",
-      "clip": "hint_fish",
-      "text": "I click my fishing rod, then the crack. Time to go fishing!"
+      "take": "audio/voice/source/r27b/hint_fish_try.mp3",
+      "clip": "hint_fish_try",
+      "text": "I'll try my fishing rod on the crack. Time to go fishing!",
+      "tag": "[excited]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/win_1.mp3",
@@ -167,11 +171,11 @@
       "end": 5.754
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_attic_hint_2",
-      "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
-      "start": 5.754,
-      "end": 11.379
+      "take": "audio/voice/source/r27b/hint_star_key.mp3",
+      "clip": "hint_star_key",
+      "text": "A little key with a star! I'll try it on the toy chest. It has a star too.",
+      "tag": "[curious]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_0.mp3",
@@ -202,11 +206,11 @@
       "end": 26.331
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_attic_hint_5",
-      "text": "The door is open! I click it to go down for cocoa.",
-      "start": 26.331,
-      "end": 29.847
+      "take": "audio/voice/source/r27b/hint_door_open.mp3",
+      "clip": "hint_door_open",
+      "text": "The door is open! I'll go through it and down for cocoa.",
+      "tag": "[happy]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_0.mp3",
@@ -223,10 +227,11 @@
       "end": 37.683
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_chest_closeup_hint_2",
-      "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
-      "start": 37.683
+      "take": "audio/voice/source/r27b/hint_drawing_back.mp3",
+      "clip": "hint_drawing_back",
+      "text": "I'll look at Grandpa's drawing in my Items. There's writing on the back!",
+      "tag": "[curious]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_1.mp3",
@@ -694,10 +699,166 @@
       "text": "\"For my best puzzle-solver. The cocoa's warm. Love, Grandpa.\" ...He knew I'd do it!",
       "start": 8.94,
       "end": 15.855
+    },
+    {
+      "take": "audio/voice/source/r27/fb_hand_1.mp3",
+      "clip": "fb_hand_1",
+      "text": "I give it a wiggle. Nothing happens."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_hand_2.mp3",
+      "clip": "fb_hand_2",
+      "text": "I poke it. Boop. Nothing."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_hand_3.mp3",
+      "clip": "fb_hand_3",
+      "text": "Hmm. It doesn't do anything when I touch it."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_talk_1.mp3",
+      "clip": "fb_talk_1",
+      "text": "I ask it for the door's colors. It keeps the secret."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_talk_2.mp3",
+      "clip": "fb_talk_2",
+      "text": "\"Psst!\" No answer. Wrong listener."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_talk_3.mp3",
+      "clip": "fb_talk_3",
+      "text": "Grandpa says everything up here has a story. Not this one, I guess."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_move_1.mp3",
+      "clip": "fb_move_1",
+      "text": "Bonk! Not that way. Grandpa's round door goes down to the cocoa."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_move_2.mp3",
+      "clip": "fb_move_2",
+      "text": "That's not a door. The door is the round one!"
+    },
+    {
+      "take": "audio/voice/source/r27/fb_use_item_1.mp3",
+      "clip": "fb_use_item_1",
+      "text": "Hmm. That doesn't do anything there."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_use_item_2.mp3",
+      "clip": "fb_use_item_2",
+      "text": "Nope! That's not what it's for."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_use_item_3.mp3",
+      "clip": "fb_use_item_3",
+      "text": "Those two don't go together."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_look_1.mp3",
+      "clip": "fb_empty_look_1",
+      "text": "Nothing special there. Just attic. And some dust bunnies."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_look_2.mp3",
+      "clip": "fb_empty_look_2",
+      "text": "Nothing there. Just the rain going pitter-patter."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_look_3.mp3",
+      "clip": "fb_empty_look_3",
+      "text": "I look and look. Nope, nothing."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_hand_1.mp3",
+      "clip": "fb_empty_hand_1",
+      "text": "I wave at nothing. Hi, nothing!"
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_hand_2.mp3",
+      "clip": "fb_empty_hand_2",
+      "text": "My hand finds only air."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_hand_3.mp3",
+      "clip": "fb_empty_hand_3",
+      "text": "Nothing there to grab."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_talk_1.mp3",
+      "clip": "fb_empty_talk_1",
+      "text": "\"Hello?\" The attic is quiet. Just the rain."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_talk_2.mp3",
+      "clip": "fb_empty_talk_2",
+      "text": "\"Anybody there?\" Just me and the raindrops."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_use_item_1.mp3",
+      "clip": "fb_empty_use_item_1",
+      "text": "There's nothing there to use it on."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_empty_use_item_2.mp3",
+      "clip": "fb_empty_use_item_2",
+      "text": "I need to use it ON something!"
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_look_1.mp3",
+      "clip": "fb_self_look_1",
+      "text": "That's me! Tilly. I have very good pigtails."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_look_2.mp3",
+      "clip": "fb_self_look_2",
+      "text": "That's me. Freckles and all."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_hand_1.mp3",
+      "clip": "fb_self_hand_1",
+      "text": "I give myself a big hug."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_hand_2.mp3",
+      "clip": "fb_self_hand_2",
+      "text": "I tickle myself. Hee hee!"
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_talk_1.mp3",
+      "clip": "fb_self_talk_1",
+      "text": "\"Hi, Tilly!\" Hi, me!"
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_talk_2.mp3",
+      "clip": "fb_self_talk_2",
+      "text": "I tell myself a joke. I laugh. It was a good one."
+    },
+    {
+      "take": "audio/voice/source/r27/fb_self_use_item_1.mp3",
+      "clip": "fb_self_use_item_1",
+      "text": "I don't need that on me. I need it on something!"
+    },
+    {
+      "take": "audio/voice/source/r27/item_tip.mp3",
+      "clip": "item_tip",
+      "text": "Ooh, that went in my Items! I pick one, then pick something in the room to try it."
+    },
+    {
+      "take": "audio/voice/source/r27/win_raisin.mp3",
+      "clip": "win_raisin",
+      "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"
+    },
+    {
+      "take": "audio/voice/source/r27/win_chair.mp3",
+      "clip": "win_chair",
+      "text": "She gets her own chair, right next to mine."
     }
   ],
   "_note5": "Round 18 (the builder): win_note, Grandpa's note read in her voice for the win card, is declared here like every other cut (from the b5 take that reads the back of the drawing: the silence after \"There's writing on the back!\" to the take's next cut); master_audio.py used to cut it with hand-typed seconds.",
   "_note2": "Round 11: drawing_unpin_head and drawing_thanks are cut (drawing_take_along too, retired in round 19) (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid.",
   "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7.",
-  "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits."
+  "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits.",
+  "_note6": "Dec 27 2026 (the polish review's round 2: five hints said 'click' on a touch game): reworded device-neutral ('try it on', 'look at') and re-recorded in Aspyn's voice, one take each through the HTTP API (tools/advkit/voicegen.py, raw takes in audio/voice/source/r27b/); the old clips and their own raw takes removed."
 }

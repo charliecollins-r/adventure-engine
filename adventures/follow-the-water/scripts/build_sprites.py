@@ -2090,7 +2090,10 @@ def lane_debris(w=96, h=22, seed=20):
                 for dy, c in face:
                     a[t + dy, xx] = (*c, 255)
             a[t + 1: t + 3, x + e + 2 * side] = (*ink, 255)   # the hacked end, narrower than the log
-    log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
+    # first-room round 3 (the Director and Polish Lead: after the chop she stands at the tops' back-left edge and this
+    # log lay right at her boots, so she seemed to stand on it): shorter, two columns further left and five rows
+    # further down the lane, its top about 18 units in front of her feet at the chop's stand spot
+    log(2, 16, 18, 6)                                   # down the lane's left side, rising toward the clearing
     # round 25 (the panel: the second cut log read as the first): the right one lies at a slant (about 18 degrees,
     # a pixel every three columns), thicker, and forked: a branch splitting off its top and ending in an ochre break
     # round 28 (the panel: it lay half under the fern at the lane's right, so "shorter" didn't read): drawn 5 game

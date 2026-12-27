@@ -393,7 +393,7 @@ Create `adventures/my-first-escape/adventure.json`:
 |---|---|---|
 | **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One gentle room, no deaths: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
 | **Blackmarsh Supermax** (`adventures/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
-| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a three-zone maze of 25 hand-shaped rooms with a breath meter, a knocked rhythm and a hunter | `FEATURES.md`, `REVAMP.md` |
+| **The Light at Halfmoon Ledge** (`adventures/halfmoon-ledge/`) | Four small screens done thoroughly: a threat you watch come closer (the schooner, stage by stage), a lamp with no manual, a hook and line made from two odd things, recorded music that turns with the story (`music_variants`), a cutscene, five warned deaths | `design.md`, `scripts/build_adventure.py` |
 | **Follow the Water** (`adventures/follow-the-water/`) | The house style in 480x270 pixel art and the model opening: fifteen screens, Water and Energy meters, warned deaths staged on the hero where she stands, creatures that come and go (`enter`/`leave`), footsteps by floor | `design.md`, `scripts/build_adventure.py` |
 | **The Wreck of the Marguerite** (`adventures/wreck-of-the-marguerite/`) | Two ways of moving with their own click box and shadow, a tether, a worn lamp, a rival on a patrol, checkpoints, a climax staged at marks in the recorded lines | `design.md`, `scripts/build_adventure.py` |
 
@@ -532,7 +532,7 @@ Open your background image in any image editor and find the **bounding box** of 
 
 The background image is rendered with `object-fit: cover`, which scales the image to fill the 960x540 viewport (may crop edges). The conversion depends on your image resolution:
 
-**For 1376x768 images** (current Harvest backgrounds):
+**For 1376x768 images** (what Gemini draws for 16:9):
 ```
 json_x = img_x × (960 / 1376)  ≈  img_x × 0.698
 json_y = img_y × (720 / 768)   ≈  img_y × 0.9375
@@ -952,7 +952,7 @@ Effects change the game world. They execute in order within a `then` array.
 | Type | Fields | What It Does |
 |------|--------|-------------|
 | `delay_then` | `seconds`, `effects`, `chain`? | Wait N seconds, then apply nested effects. `chain: true` drops it if the room changes first, so a conversation's later lines never turn up in another room. **Timed lines wait their turn**: a line from a `delay_then`, an event, a patrol warning, a sequence beat or a pose's `then` that comes due while another line is still being said (its voice playing, or its words within their reading time) waits until that line has finished; the rest of the effects apply on time. The player's clicks still interrupt; `"interrupt": true` on a `message` says it at once anyway (an urgent warning). So never time a delay to a clip's length. Full rules: ADVENTURE_SCHEMA → Timed lines wait their turn. **Talk is always skippable**: a click, Esc, Space or Enter skips the line being said, the same click again is "next line", and a new action drops the rest of the last one's lines (never its flags, items or states; a `lock_input` staged moment skips only line by line): ADVENTURE_SCHEMA → Skipping talk |
-| `sequence` | `beats`, `in_view`?, `lock_input`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains (`lock_input: true`: a locked moment with no locked line, clicks held as in Skipping talk: a climax told in pictures, its poses and the cutscene they start included): each beat `{wait?, after_voice?, at_voice?, effects}` runs after the one before, once its line has ended (`after_voice`: the clip, or the line's reading time if it has no voice) and then `wait` more seconds; `at_voice: N` runs it N seconds into the previous beat's clip (a mark in the recording: the CLINK as the key comes up). `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. The Harvest's Curator sighting, the leap over the gap, the override |
+| `sequence` | `beats`, `in_view`?, `lock_input`? | A staged moment, beat by beat, instead of hand-timed `delay_then` chains (`lock_input: true`: a locked moment with no locked line, clicks held as in Skipping talk: a climax told in pictures, its poses and the cutscene they start included): each beat `{wait?, after_voice?, at_voice?, effects}` runs after the one before, once its line has ended (`after_voice`: the clip, or the line's reading time if it has no voice) and then `wait` more seconds; `at_voice: N` runs it N seconds into the previous beat's clip (a mark in the recording: the CLINK as the key comes up). `in_view: true` drops the rest if the player leaves the room. Run state changes in the first beat. Halfmoon's lamp lit, Follow the Water's gully crossing, the Marguerite's climax at the stern |
 | `play_cutscene` | `cutscene`, `wake`?, `then`? | Play a named cinematic from `setting.cutscenes` (same format as the intro), then apply `then`. `wake: true` ends a playable prologue with the wake-up (see ADVENTURE_SCHEMA → Cutscenes and a playable prologue) |
 | `conditional_effect` | `when`, `then`, `else` | If conditions met, do `then`; otherwise do `else` |
 | `trigger_event` | `event` | Fire a named event (not implemented yet; condition-triggered events work) |
@@ -1055,7 +1055,7 @@ The engine never removes an item by itself. You decide, per interaction:
 - **Use it up (an ingredient):** add `{ "type": "remove_item", "item": "..." }` to that interaction's `then`.
 - **Combinations:** `"consumes": true` removes both inputs; `false` keeps them.
 
-The same item can be both. In The Harvest, the surgical probe cuts a restraint strap free in the lab and is **kept**, then is jammed into a fan in the vents and **consumed**. Before you write a `remove_item`, check that nothing later still needs the item. That's the most common way to soft-lock a player. Full reference: [ADVENTURE_SCHEMA.md → Item Consumption](docs/ADVENTURE_SCHEMA.md#item-consumption-tools-vs-ingredients).
+The same item can be both. In Follow the Water, the torch lights the cave's dark opening and is **kept**, then goes into the driftwood to light the signal fire and is **consumed**. Before you write a `remove_item`, check that nothing later still needs the item. That's the most common way to soft-lock a player. Full reference: [ADVENTURE_SCHEMA.md → Item Consumption](docs/ADVENTURE_SCHEMA.md#item-consumption-tools-vs-ingredients).
 
 ### Dual-Purpose Items
 
@@ -1106,7 +1106,7 @@ To combine items, the player clicks one item in inventory, then clicks the other
 
 Players often don't think to combine, so **teach it with a hint**. A view hint that fires when the player holds one part, e.g. *"A line alone won't catch, and a hook alone won't hold you. Try combining them: select one item in your inventory, then click the other."*, and specific failure messages when they try to use a single part on the target. Give the crafted result its own icon that shows both parts, so the change is visible in the inventory bar.
 
-Worked example (The Harvest): `restraint_strap` + `carcass_hook` → `grappling_line` (`consumes: true`), used on the walkway gap.
+Worked example (The Light at Halfmoon Ledge): `iron_hook` + `twine` → `hook_line` (`consumes: true`), used to fish the lost crank up the weight tube.
 
 ---
 
@@ -1175,7 +1175,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
 
 ### Mazes (Classic Adventure Style)
 
-A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's first vent maze was built this way (its design notes: `adventures/the-harvest/vent-maze-design.md`; the game now has 25 hand-shaped rooms instead, `REVAMP.md`, but the method stands):
+A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The method:
 
 - **Fixed compass.** The camera always faces north. The left opening is west, the right is east, the tunnel straight ahead is north, and a strip along the bottom edge goes back south. Walking west lands you in the next cell still facing north, so the passage you came through is now on your right. Draw the in-game map north-up and it matches the screens one-to-one.
 - **Few frames, many cells.** Classify each cell by which of N/W/E it shows: left + forward, right + forward, left turn, right turn, dead end, and so on. Generate one frame per class, mirror the left-handed ones for the right-handed classes, and point every cell's `background_file` at its class frame. South needs no art; it's behind the viewer.
@@ -1184,7 +1184,7 @@ A maze is just many views that **share background files**. Nothing in the engine
 - **Make the map the key.** Give the player a map item whose examine shows a `show_closeup` image of the grid, and add a per-cell hint that only fires `has_item` map and names the right direction from that cell.
 - **Art.** Make the generic frames as edits of one "hero" frame, mirror for the right-handed variants, and preview each against the shared hotspot boxes with `tools/preview-hotspots.mjs --image`. The full step-by-step recipe, with prompts, is in [docs/ART_GUIDE.md → Case Study: The Vent Maze](docs/ART_GUIDE.md#case-study-the-vent-maze-rooms-that-belong-together).
 - **Fairness.** Make every passage two-way, and have nothing in a generic cell consume or block. Getting lost should cost time, never progress. Then prove it with `tools/softlock-search.mjs`.
-- **Bigger mazes.** Add zones with their own checkpoints, a breath meter, ducts on cycles, patrols you hide from and a pursuer behind the walls: The Harvest's maze declares them one zone per generator module (`scripts/maze/`). See "Breath, rhythms, checkpoints and hunters" below.
+- **Bigger mazes.** Add zones with their own checkpoints, a breath meter, ducts on cycles, patrols you hide from and a pursuer behind the walls, one zone per generator module. See "Breath, rhythms, checkpoints and hunters" below. Keep a maze rare and short: a room that is only a passage is a room a player has to sit through.
 
 ### Locked Navigation
 
@@ -1452,9 +1452,9 @@ A keypad is a modal panel the player opens from a world object. They press keys,
 ```
 
 Design notes:
-- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (The Harvest puts the glyphs on displays across a gap), and let wrong guesses cost something (noise, or like The Harvest an alarm and a hunter drone after six wrong codes) so brute force is possible but unattractive.
+- **The solution is knowledge, not a flag.** Anyone who knows the code can enter it. Hide the *clue* behind your puzzle (the Marguerite's safe combination is the purser's riddle on a ledger page, shown beside the dials once she has it), and let wrong guesses cost something (time, noise, or an alarm and a guard after a few wrong codes, `on_max_fail`) so brute force is possible but unattractive.
 - **`max_attempts` never locks.** It just fires `on_max_fail` and resets the count, so a keypad can't soft-lock the game.
-- **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline. See `adventures/the-harvest/scripts/extract_glyphs.py`.
+- **Make the right keys indistinguishable from the decoys.** If your code glyphs come from painted art, render every key through the same pipeline, so the answer's keys don't stand out by their look.
 - **After solving**, switch the object's interaction with a flag set in `on_solve`, or with the `widget_solved` condition.
 
 Full reference: [ADVENTURE_SCHEMA.md → Puzzle Widgets](docs/ADVENTURE_SCHEMA.md#puzzle-widgets). Dials, combination locks, toggle panels and sequence puzzles are specified there but not implemented yet.
@@ -1523,7 +1523,7 @@ The player character is an optional root-level `character` block of named sprite
 - A set drawn another way in its frame (a prone swim drawn high in a wide frame, a crouch, a crawl) gives its own `hitbox` (the body's box in its frame pixels, `{x, y, width, height}`, or one per direction) and `shadow` (or `false` for none): clicks on him and his shadow follow the body, and a click beside it reaches what is behind him. Without them a set clicks and casts a shadow as a standing figure (ADVENTURE_SCHEMA → A click box and shadow per movement mode).
 - Leave `character` off close-up views; they show no player.
 - **Intro stand-up:** a set named exactly `standup` plays once during the opening fade-in, then the engine switches to the set named `idle`. Use those two names if you want this.
-- Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: ADVENTURE_SCHEMA → Character Sprite → Wearables).
+- Change the sprite during play with `set_character`. Something worn or carried is a `wearable` on the item instead, following a body point on every frame (Follow the Water's torch in her hand, the Marguerite's lamp on her breastplate: ADVENTURE_SCHEMA → Character Sprite → Wearables).
 
 Making the frames (prompts, keying, sizing) is covered in [Creating Sprite Sheets](#creating-sprite-sheets) and [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
@@ -1559,7 +1559,7 @@ Full reference: [ADVENTURE_SCHEMA.md → Walkable Areas](docs/ADVENTURE_SCHEMA.m
 
 ### Breath, rhythms, checkpoints and hunters
 
-These general features built The Harvest's maze (Follow the Water's Water and Energy and the Marguerite's air use the meters too). Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
+General features for pressure and danger (Follow the Water's Water and Energy and the Marguerite's air are meters, Blackmarsh's yard camera a cycle, the Marguerite's checkpoints save a long dive). Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
 
 - **Meters** (`meters`): a HUD counter with a `max`, a `cost_per_move` (taken on every `set_view` while `active_when` holds; close-ups are free), `warnings` (a line and a sound at a value) and `on_empty` (usually a `game_over`). Refill with `meter_set` in a view's **`on_enter`** effects (a room with air). `meter_transfer` pours one meter into another (a lung-sac into your breath). Conditions: `meter_below`, `meter_above`.
 - **Cycles** (`cycles`): a rhythm on the game clock with named phases (a lung breathing in and out). Gate an exit with `cycle_is`; make a sprite follow it with `sprite.sync_cycle`, or pick a still frame by state with `sprite.frame_when`. Give a timing-critical exit `walk_to: false` so it acts the moment the player clicks.
@@ -1581,7 +1581,7 @@ Every line the player reads or hears is a `message` effect. A few fields shape h
 ```
 
 - **`voice`**: a clip that says the line. Give a scene's lines a cast and record each line once (the agent guide, "Sound and Voices").
-- **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Harvest uses all three.
+- **`style`**: `"radio"` (a transmission, with a radio filter on the voice), `"comms"` (the hero on his suit mic) or `"telepathic"` (a voice inside his head: violet text, a shimmering doubled voice). The Marguerite's Teo talks down the hose telephone in `radio`.
 - **`lock_input: true`**: a line the player must hear. Clicks in the picture are ignored while it plays. Keep it for story beats.
 - **`journal: true`**: pins a key line (a plan, a code) in the player's journal (☰ → Journal, or J), so it can be read again after the subtitle fades. Every line is logged there anyway; `setting.journal: false` turns the journal off.
 - **`portrait`**: a framed talking head beside the subtitle, as the classics did it. Use it when the speaker is hard to see: a face at a door slit, a voice through a wall (Blackmarsh's guards and Preacher). `show_dialogue` takes it too. Easier: name the line's **`speaker`** and give each speaker their face once in `setting.speakers` (`{"Kroll": {"portrait": "portraits/kroll.png", "variants": [{"when": [night], "portrait": "portraits/kroll_night.png"}]}}`): every line of theirs is framed with it.
@@ -1594,7 +1594,7 @@ Settings for the subtitles, all in `setting`:
 | `subtitle_style` | `"soft"` | Outlined words over the picture with no box; `"band"` puts light text on a dark box; `"box"` is a classic adventure talk box: a translucent dark panel with a thin double rule, sized to the words, naming the speaker (`message.speaker`) at its top left |
 | `subtitle_max_lines` | `1` | How many lines show at once; each new line replaces the last. `0` = no cap |
 | `subtitle_scale` | `1` | Bigger text (Tilly: 1.3) |
-| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (The Harvest); the band, its portrait and a code's banner are tested against his whole drawn figure (camera pushes included) at both edges, and slide to the side away from him when neither edge is clear (Blackmarsh's yard; with a portrait, the words keep at least a quarter of the picture beside it). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor), `"bottom"` at the foot with its portrait (a camera to watch up high: Blackmarsh's yard); while the hero hides in a pose, the pose's feet count as his |
+| `subtitle_avoid` | unset | Unset: the subtitles move to the top while a `play_pose` figure stands under them. `true`: also while the hero or a patrol does (Follow the Water, Halfmoon); the band, its portrait and a code's banner are tested against his whole drawn figure (camera pushes included) at both edges, and slide to the side away from him when neither edge is clear (Blackmarsh's yard; with a portrait, the words keep at least a quarter of the picture beside it). `false`: never; a view's own `subtitle_position: "top"` keeps that room's band at the top (a pickup on its floor), `"bottom"` at the foot with its portrait (a camera to watch up high: Blackmarsh's yard); while the hero hides in a pose, the pose's feet count as his |
 | `exit_hints` | `false` | Hovering a door shows the room it leads to, only while it would open now (Blackmarsh's cell door) |
 | `item_tip` | on | A one-time tip on the first pickup; a string gives your own wording, `{text, voice}` says it out loud too, `false` turns it off |
 | `sprite_grain` | off | Paper grain on the sprites (0-1, about 0.35), so flat sprite art sits in a painted room; a view's `sprite_grain` overrides it, a sprite's `grain: false` opts out |
@@ -1625,7 +1625,7 @@ Names are filled in as they read mid-sentence: lower case, but a possessive ("Du
 
 A catch-all line can be voiced: write `{"text": "Nope, that stays put.", "voice": "audio/voice/fb_hand_1.mp3"}` in place of the string. In a fully voiced game these are the clicks a player makes most, so record them too (with the words written out: a take can't say a filled-in `{object}`). `voice.py --report` counts them.
 
-A view can have its own `fallbacks` (the same shape as the adventure's), which win over the adventure's in that room. Its `self` lines also answer a click on the hero during a playable prologue (The Harvest's spacewalk: "Suit's green across the board. Tether's clipped. Beard's regrettable.").
+A view can have its own `fallbacks` (the same shape as the adventure's), which win over the adventure's in that room. Its `self` lines also answer a click on the hero during a playable prologue.
 
 ### Poses and Staging
 
@@ -1649,17 +1649,17 @@ Other staging tools:
 | Tool | What it's for | Example |
 |---|---|---|
 | `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Blackmarsh: lights out finds Gus in his bunk |
-| `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | The Harvest's rope across the gap; Tilly walking out |
+| `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | Follow the Water's gully crossing on her liana line; Tilly walking out |
 | `move_object` | Run a sprite object (an animal, a guard) along a path instead of popping it away; `hide_at_end` when it has gone out of the room | A cat that runs off through a doorway when petted |
 | `object.enter` / `object.leave` | A creature that walks in as she arrives, or runs off when she reaches for it, and is back next visit, with no flag or `on_enter` (presentation only; ADVENTURE_SCHEMA → Coming and going). Use `move_object` instead when its going matters to a puzzle | Follow the Water's coatis walking into the ruin, the toucan flying off west |
-| `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by that rope) | The Harvest's Stasis Hold |
-| `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | The Harvest's Security Hub monitor |
+| `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by a rope, a gate that opens) | Blackmarsh's chase gate; the Marguerite afloat |
+| `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | Blackmarsh's treeline, for the drone's answering flash |
 | `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Blackmarsh: going to bed |
-| view `enter_camera` | An opening shot: start close on a point and ease out while the room is already playable | The Harvest's spacewalk |
-| view `camera_drift` | The picture never quite sits still (floating in orbit) | The Harvest's spacewalk |
-| sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; The Harvest's Curator |
-| sprite `hit_min` | A bigger click pad for a tiny pickup | The Harvest's specimen tag |
-| `character.tether` | A safety line from a fixed point to the hero; its `anchor` names a body point per frame (sprite set `anchors`), so the line stays on his helmet through a fall; `rest` lays it on the floor (`rest_floor`: the floor line while he swims above it), a sprite set's `tether_front` draws it in front of him, and `tether_trail` lays it back along his body on side-on frames (a prone swimmer's hose over her shoulders and past her boots) | The Harvest's spacewalk; the Marguerite's air hose |
+| view `enter_camera` | An opening shot: start close on a point and ease out while the room is already playable | (none of the five yet) |
+| view `camera_drift` | The picture never quite sits still (floating in orbit, a marsh breathing) | Blackmarsh's marsh |
+| sprite `fade_in` / `fade_out` | A door easing open; a figure slipping away | Tilly's door; Follow the Water's fallen tops cleared from the lane |
+| sprite `hit_min` | A bigger click pad for a tiny pickup | Halfmoon's gulls |
+| `character.tether` | A safety line from a fixed point to the hero; its `anchor` names a body point per frame (sprite set `anchors`), so the line stays on his helmet through a fall; `rest` lays it on the floor (`rest_floor`: the floor line while he swims above it), a sprite set's `tether_front` draws it in front of him, and `tether_trail` lays it back along his body on side-on frames (a prone swimmer's hose over her shoulders and past her boots) | The Marguerite's air hose |
 | `character.set_shadows` | A view's own shadow per sprite set (`{"float": false}`): wins over the set's `shadow`, so a swimmer's seabed shadow isn't drawn on an indoor wall | The Marguerite's interiors |
 
 **Every adventure opens with a narrated animated intro** (owner, Dec 16 and 19 2026): 20-30 seconds of `setting.intro_scenes` in two or three scenes that blend like a film (`"transition": "dissolve"`, best on a matching shape: smoke into smoke), 3-6 short lines of back story read by the platform's one narrator (who, where, when; captions until the takes are recorded), the inciting event shown with a sprite moving along a path or particles, a few sounds and an impact, ending on the first room's painting so play starts on the same picture. The same narrator reads the death cards and closes the win card (an epilogue part with `"narrator": true`). Reuse pictures you already have; the player can skip it. Full reference: [ADVENTURE_SCHEMA.md → Intro Cinematic](docs/ADVENTURE_SCHEMA.md#intro-cinematic); `validate-adventure.mjs --showcase` checks it (the opening row).
@@ -1726,7 +1726,7 @@ Named events triggered by conditions. Each has an `id`, a `trigger` (any conditi
                { "type": "play_sound", "sound": "curator" } ] }
 ```
 
-**Noise, guards and hiding** is one recipe (none of the showcases uses noise today: The Harvest cut it, and its danger is patrols and pursuers): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/ADVENTURE_SCHEMA.md` → "Pattern: noise, guards and hiding".
+**Noise, guards and hiding** is one recipe (none of the five uses noise today: their danger is patrols, clocks and warned deaths): loud actions `add_noise`, events at noise thresholds warn and finally end the game, `hiding_spot` objects with a noise-gated HAND interaction reset the level with `set_noise`, and a keypad's `on_max_fail` can summon a guard sprite that blocks an object until the player leaves the room. Set `setting.sounds.noise` to hear every noise jump. The full recipe with JSON is in `docs/ADVENTURE_SCHEMA.md` → "Pattern: noise, guards and hiding".
 
 ### View Hints
 
@@ -1784,7 +1784,7 @@ An adventure that runs on a day loop or a schedule shows where the player is in 
 ]
 ```
 
-`{flag:name}` is replaced with that flag's value. Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off. The Items tab on the right edge also pulses for about 3 s on that first pickup (`setting.item_tab_pulse: false` turns it off; `"every"` pulses it for every new item, showing the item's icon). `setting.exit_hints: true` names the room a door leads to when the player hovers it, but only while it would open; and `delay_then` takes `chain: true` for a conversation's later lines, which then stay in the room they were said in.
+`{flag:name}` is replaced with that flag's value; `{secrets}` and `{secrets_total}` with how many `setting.secrets` are found this game and how many there are (Tilly's "Secrets: {secrets} of {secrets_total}"). Players also get a one-time tip the first time they pick something up ("Click an item to use it on something, or on another item to combine. Right-click it to look."); `setting.item_tip: false` turns it off. The Items tab on the right edge also pulses for about 3 s on that first pickup (`setting.item_tab_pulse: false` turns it off; `"every"` pulses it for every new item, showing the item's icon). `setting.exit_hints: true` names the room a door leads to when the player hovers it, but only while it would open; and `delay_then` takes `chain: true` for a conversation's later lines, which then stay in the room they were said in.
 
 ### Hiding Spots
 
@@ -1967,7 +1967,6 @@ Add your adventure's folder name to `adventures/manifest.json`:
 
 ```json
 [
-  "the-harvest",
   "tilly-and-the-attic-door",
   "blackmarsh",
   "my-first-escape"
@@ -2049,8 +2048,8 @@ You can write a one-room escape by hand. An adventure with eighty objects, a day
 harder. A line gets fixed in one place and not in another. A renamed flag breaks a puzzle three rooms away. Nobody
 remembers how a sprite sheet was cut. Blackmarsh (four rooms and a pipe chase, about 80 objects, 34 items, a four-day
 prison break that is proven winnable) is built from scripts instead. Its
-[`scripts/README.md`](adventures/blackmarsh/scripts/README.md) is the model to copy. The Harvest is a second, messier
-example (see [A second example: The Harvest](#a-second-example-the-harvest)).
+[`scripts/README.md`](adventures/blackmarsh/scripts/README.md) is the model to copy (and see
+[A half-generated adventure](#a-half-generated-adventure) for the road not to take).
 
 ### When to switch from hand-written JSON
 
@@ -2360,7 +2359,7 @@ should take minutes. So prove the game in stages, each one exhaustive, each star
    ```
 
 Every stage must say `exhaustive` and `SOFT-LOCKED states: 0`. Put the commands in `make.py prove`, so re-proving is
-one command. `--then '<effects JSON>'` runs extra effects after the shortcut (The Harvest uses it to start the vent maze).
+one command. `--then '<effects JSON>'` runs extra effects after the shortcut (to start a segment one step further on).
 
 **Keep the shortcuts honest.** If a change of flags breaks a shortcut, the search starts from a state no player can
 reach, and its proof means nothing. Fix the shortcut in the generator. The shortcuts are also testing buttons in the
@@ -2412,35 +2411,25 @@ node tools/pack-adventure.mjs adventures/blackmarsh --with-sources   # the whole
 package leaves the scripts and raw pictures out. `--with-sources` packs the whole folder (minus caches) for another
 builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 MB to play and 18.2 MB with its sources.
 
-### A second example: The Harvest
+### A half-generated adventure
 
-The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
-[`scripts/make.py`](adventures/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
-`adventure`, `check`, `idempotence`, `prove` and `play`. Its `adventure.json` is generated in two parts that each
-patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the three-zone
-maze with the ending (`build_maze.py`, one module per zone in `scripts/maze/`). Each generator writes its lines in their final words and declares its death sounds
-and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
-"voice pass", death sounds, footsteps); they were folded into the generators, and an adventure should never need one.
+An adventure that starts as hand-written JSON and grows scripts piece by piece shows the other road, and its costs.
+Our first flagship went that way (it is retired now, and taught us the engine): its `adventure.json` was generated in
+parts that each patched it in place, and for a while passes patched the built file afterwards (a 1,000-line
+search-and-replace "voice pass", death sounds, footsteps). Each needed a fixed run order, and a rebuild could undo a hand
+edit nobody remembered. Two checks follow from that:
 
-That makes two checks necessary that Blackmarsh doesn't need:
+- **Idempotence.** Copy the folder to a temp dir and run the adventure steps twice: the second run must change nothing,
+  and the committed `adventure.json` must match a fresh rebuild. A difference is a hand edit a script will undo, or a
+  script that wasn't re-run.
+- **A list of what is hand-written.** Blackmarsh's **[`FEATURES.md`](adventures/blackmarsh/FEATURES.md)** is the
+  shape: each row is something you see or hear, with the id to search for in `adventure.json`, the schema section that
+  explains it, and the script that writes it, or **by hand**. For a big adventure that others will learn from, write
+  one. It is the fastest way to answer "how did they do that?".
 
-```bash
-python3 adventures/the-harvest/scripts/make.py idempotence   # the adventure steps twice on a COPY: the 2nd run must change nothing
-python3 adventures/the-harvest/scripts/make.py prove         # the maze zone by zone and the first floor in three legs, from dev_skip shortcuts
-```
-
-`idempotence` copies the whole folder to a temp dir and runs the adventure steps twice. It fails if the second run
-changes anything. It also reports how far the committed `adventure.json` is from a fresh rebuild. A difference is a hand
-edit that a script will undo, or a script that wasn't re-run. `prove` uses the maze's zones as milestones. The zones are
-joined by one-way doors, each zone's start is a checkpoint, and "Skip: Gut" and "Skip: Core" are its shortcuts.
-
-The Harvest also has **[`FEATURES.md`](adventures/the-harvest/FEATURES.md)**, a learner's map of the first twenty
-minutes. Each row is something you see or hear, with the id to search for in `adventure.json`, the schema section that
-explains it, and the script that writes it, or **by hand**. For a big adventure that others will learn from, write one.
-It is the fastest way to answer "how did they do that?".
-
-The lesson: an adventure that is all generated (Blackmarsh) needs only `check --strict`. A half-generated one needs a fixed
-script order, an idempotence check, and a list of what is hand-written. If you can, start generated.
+The lesson: an adventure that is all generated (Blackmarsh, Follow the Water, every game on the Play page) needs only
+`check --strict`. Fold every after-pass into the generator that writes the thing, write each line in its final words
+there, and start generated.
 
 ### Worked example: change one puzzle
 
@@ -2544,7 +2533,7 @@ For complete documentation of all 30 patterns with JSON examples, see [`docs/ADV
 
 ## Art Direction
 
-The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters, portraits and item icons drawn with big, hard, visible pixels on one shared grid (Blackmarsh is built this way). Painted rooms (The Harvest, Tilly) are an option you choose; their prompts are in [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
+The Adventure Engine's default look is **1990 VGA pixel art**: rooms, characters, portraits and item icons drawn with big, hard, visible pixels on one shared grid (Blackmarsh is built this way). Painted rooms (Tilly) are an option you choose; their prompts are in [docs/ART_GUIDE.md](docs/ART_GUIDE.md).
 
 ### Style Guidelines
 

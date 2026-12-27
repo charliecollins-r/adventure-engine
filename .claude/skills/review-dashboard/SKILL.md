@@ -56,7 +56,7 @@ browse panel (`WorkshopBrowser.tsx`); the Polish Lead and the Builder check it a
 builders (owner, Dec 27 2026: "never trust text from developers"): any builder text rendered as markup, a link or a
 style, or a new surface showing package words without a hostile fixture in `tools/playthrough/workshop-browse.cjs`, is a
 red finding. The menu has no rooms and no win; its reviews live in `reviews/menu/`, in addition to the adventures',
-never instead of them. The Harvest is paused and off the menu (CLAUDE.md): don't review it unless asked. An adventure
+never instead of them. The Harvest is abandoned (Dec 27 2026, CLAUDE.md): never review it. An adventure
 whose `reviews/<id>/latest.json` is newer than its last commit under `adventures/<id>/` doesn't need a new run; say so
 and reuse it, unless a fresh run was asked for.
 
@@ -66,8 +66,7 @@ The panel reviews what a player sees, never the agent's opinion. For each advent
 (`cd client && npm run dev`):
 
 - **A playthrough log with screenshots** of the winning route: the shared harness, `node tools/playthrough/play.cjs
-  <id> <out-dir>`, playing the adventure's `scripts/playthrough/route.json` (The Harvest also has its own suites,
-  `scripts/playthrough/run-all.cjs`). An adventure with no route gets one first (`softlock-search.mjs --emit-route`
+  <id> <out-dir>`, playing the adventure's `scripts/playthrough/route.json`. An adventure with no route gets one first (`softlock-search.mjs --emit-route`
   is a start) with a `tour.json` beside it.
 - **A tour**: `node tools/playthrough/tour.cjs <id> <out-dir>`: every room in every state, every person and pose,
   every death and the win; `film` stops for staged beats.

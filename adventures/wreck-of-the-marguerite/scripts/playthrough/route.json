@@ -17,10 +17,6 @@
     "label": "Give me the tools."
   },
   {
-    "do": "choose",
-    "label": "That's all for now."
-  },
-  {
     "do": "interact",
     "obj": "odile",
     "verb": "talk"

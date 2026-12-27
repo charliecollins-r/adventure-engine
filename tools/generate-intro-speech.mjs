@@ -10,9 +10,9 @@
  * Run it on your own machine; the key is read from the environment and never written anywhere:
  *
  *   export ELEVENLABS_API_KEY=...            # Windows PowerShell: $env:ELEVENLABS_API_KEY="..."
- *   node tools/generate-intro-speech.mjs adventures/the-harvest --list-voices
- *   node tools/generate-intro-speech.mjs adventures/the-harvest --style radio --voice <voice_id> --dry-run
- *   node tools/generate-intro-speech.mjs adventures/the-harvest --style radio --voice <voice_id>
+ *   node tools/generate-intro-speech.mjs adventures/tilly-and-the-attic-door --list-voices
+ *   node tools/generate-intro-speech.mjs adventures/tilly-and-the-attic-door --style narration --voice <voice_id> --dry-run
+ *   node tools/generate-intro-speech.mjs adventures/tilly-and-the-attic-door --style narration --voice <voice_id>
  *
  * Options:
  *   --style <s>        narration | radio | card (default: every unvoiced line)
