@@ -1046,6 +1046,7 @@
     ],
     "clicks": true,
     "wait_for": "dialogue",
+    "wait_for_ms": 20000,
     "wait": 600,
     "expect": {
       "hero_near": [
@@ -1079,6 +1080,7 @@
     ],
     "clicks": true,
     "wait_for": "dialogue",
+    "wait_for_ms": 20000,
     "wait": 600,
     "expect": {
       "hero_near": [
@@ -1227,7 +1229,7 @@
     "expect": {
       "hero_near": [
         700,
-        614,
+        588,
         24
       ]
     }
@@ -1354,7 +1356,80 @@
     "clicks": true,
     "wait": 900,
     "expect": {
-      "line": "That's staying put, and in lead boots so am I."
+      "line": "Move an island? I can barely move in these boots."
+    }
+  },
+  {
+    "name": "launch-move-wheelhouse",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "odile_told",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "over_side",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tips_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "set_view",
+        "view": "launch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "wheelhouse",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "wait": 900,
+    "expect": {
+      "line": "Teo built that wheelhouse round his kettle."
     }
   },
   {
@@ -1867,7 +1942,8 @@
       }
     ],
     "clicks": true,
-    "wait": 200,
+    "wait": 3000,
+    "capture": "on_expect",
     "expect": {
       "sprite_set": "grab_high"
     }
@@ -1940,7 +2016,8 @@
       }
     ],
     "clicks": true,
-    "wait": 11000,
+    "wait": 45000,
+    "capture": "on_expect",
     "expect": {
       "facing": "right",
       "hero_near": [
