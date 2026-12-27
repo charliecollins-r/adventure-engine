@@ -29,6 +29,8 @@ export interface AdventureInfo {
   coverSrc?: string;
   /** metadata.cover_video: the cover's live loop (paths in the order to try), played over it on hover or focus */
   coverVideo?: string[];
+  /** metadata.cover_focus: the cover's subject, % of its height from the top, kept in view when the card crops it */
+  coverFocus?: number;
   /** metadata.made_by: who made it, in the maker's words ("an AI agent, plus some human love") */
   madeBy?: string;
   /** metadata.author: the maker line when there is no made_by */
@@ -149,6 +151,11 @@ function coverUrl(a: AdventureInfo): string | undefined {
   return a.cover ? resolveAsset(a.id, a.cover) : undefined;
 }
 
+/** metadata.cover_focus as a percentage (0-100), or undefined when it is missing or not a finite number. */
+export function coverFocus(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : undefined;
+}
+
 /** metadata.cover_video as a list (it may be one path or several). */
 export function coverVideos(v: unknown): string[] | undefined {
   const list = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string' && x.trim() !== '');
@@ -184,7 +191,7 @@ function CoverVideo({ a, live }: { a: AdventureInfo; live: boolean }) {
   return (
     <video ref={ref} data-card-video muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}
       onPlaying={() => { if (live) setPlaying(true); }} onPause={() => setPlaying(false)} onError={() => setPlaying(false)}
-      style={{ ...s.video, opacity: playing && live ? 1 : 0 }}>
+      style={{ ...s.video, ...(a.coverFocus !== undefined ? { objectPosition: `50% ${a.coverFocus}%` } : null), opacity: playing && live ? 1 : 0 }}>
       {files.map((f) => <source key={f} src={resolveAsset(a.id, f)} type={VIDEO_TYPE[f.split('.').pop()!.toLowerCase()]} />)}
     </video>
   );
@@ -388,7 +395,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
       // visitor must not see that card lifted and lit as if it were special (round 2)
       onFocus={(e) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
       <div data-card-cover className="ae-card-cover" onClick={coverClick} title={a.tagline || undefined}>
-        <div data-card-art className="ae-card-art" style={{ backgroundImage: img ? `url("${img}")` : undefined }}>
+        <div data-card-art className="ae-card-art" style={{ backgroundImage: img ? `url("${img}")` : undefined, ...(a.coverFocus !== undefined ? { backgroundPosition: `50% ${a.coverFocus}%` } : null) }}>
           <CoverVideo a={a} live={(hover || focused || preview) && !open} />
           {!img && <NoCover title={a.title} />}
         </div>

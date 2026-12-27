@@ -827,8 +827,9 @@ export class AdventureEngine {
 
   /**
    * Is this object a way out (a door, a vent)? True if any of its Move interactions can change the
-   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction;
-   * Move on anything else just walks to the clicked spot.
+   * view or end the game. In walking views, Move on an exit walks to it and runs the interaction; Move on anything
+   * else walks to its stand spot and runs its own Move if one holds now (`interactionNow`), or else just walks to the
+   * clicked spot (client/src/clickAction.ts `moveOnThing`).
    */
   isExit(objectId: string): boolean {
     const obj = this.adventure.objects.find((o) => o.id === objectId);

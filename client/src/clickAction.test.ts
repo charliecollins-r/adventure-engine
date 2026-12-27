@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from './clickAction';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick, moveOnThing } from './clickAction';
 
 describe('clickActionKey: what counts as the same click (Skipping talk)', () => {
   it('the same thing, verb and item is the same click', () => {
@@ -68,5 +68,18 @@ describe('emptyClickWalks: a click on no thing (setting.floor_click)', () => {
     expect(emptyClickWalks({ ...on, verb: 'look', floorClick: 'verb' })).toBe(false);
     expect(emptyClickWalks({ ...on, verb: 'move', floorClick: 'verb' })).toBe(true);
     expect(emptyClickWalks({ ...on, verb: 'look', floorClick: 'walk' })).toBe(true);
+  });
+});
+
+describe('moveOnThing: Move on a thing in a walking view', () => {
+  it('a way out or a carried route walks to it and runs its Move', () => {
+    expect(moveOnThing({ isExit: true, movesAlong: false, ownMove: true })).toBe('route');
+    expect(moveOnThing({ isExit: false, movesAlong: true, ownMove: true })).toBe('route');
+  });
+  it('a thing with its own Move answer walks him over, then says it (the oil butt that won\'t shift)', () => {
+    expect(moveOnThing({ isExit: false, movesAlong: false, ownMove: true })).toBe('answer');
+  });
+  it('anything else only walks to the clicked spot, silently, as before', () => {
+    expect(moveOnThing({ isExit: false, movesAlong: false, ownMove: false })).toBe('walk');
   });
 });

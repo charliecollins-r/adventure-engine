@@ -17,8 +17,6 @@ interface InventoryPanelProps {
   iconPx?: number;
   /** Full screen: the strip's item names in px (scaled with the picture by the player). Default 12. */
   labelPx?: number;
-  /** Full screen: the hovered item's label size when it is the selected one ("Using X"). Default 15. */
-  usingPx?: number;
 }
 
 function itemStyle(selected: boolean, hovered: boolean, combineTarget = false): CSSProperties {
@@ -52,7 +50,6 @@ export function InventoryPanel({
   showCombineTip,
   vertical,
   labelPx = 12,
-  usingPx = 15,
   iconPx,
 }: InventoryPanelProps) {
   // full-screen strip: icons grow with the picture (about 4x the label size, 48 px at a 12 px label); the strip folds away
@@ -136,12 +133,13 @@ export function InventoryPanel({
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
-            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${Math.round(labelPx * 1.25)}px` }}>{item.name}</span>}
+            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${Math.round(labelPx * 1.45)}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
                 "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
-            {vertical && hovered === item.id && (
-              <span data-item-label style={{ ...styles.flyout, fontSize: `${selectedItem === item.id ? usingPx : labelPx + 1}px` }}>
-                {selectedItem === item.id ? `Using ${item.name}` : combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
+            {/* the selected item has no flyout: its "Using X" is already at the top centre (one label, never two) */}
+            {vertical && hovered === item.id && selectedItem !== item.id && (
+              <span data-item-label style={{ ...styles.flyout, fontSize: `${Math.round(labelPx * 1.3)}px` }}>
+                {combineTarget ? `${item.name}: combine with ${selected!.name}` : item.name}
               </span>
             )}
           </button>
