@@ -778,7 +778,8 @@ ENDING_UP = [SF('climax'), TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope
 # first-room panel round 2 (the gate said "Miss Marchand wants a word with you first" to a player who had just had a
 # long word with her: it waits on one question, so it names it) (batch v16)
 TEO_RIDDLE_GATE = "Ask Miss Marchand what her mother remembered."
-LADDER_RIDDLE_GATE = "I never asked Odile what her mother remembered."
+# round 8 (the player: "I never asked…" read as a regret, not a pointer to a question still to ask): batch v22
+LADDER_RIDDLE_GATE = "Odile's mother remembered something about that night. I should ask before I go."
 TEO_DECK_HAND = "Hands off the help, love. I've a pump to turn."
 ODILE_DECK_HAND = "I'm all right, Miss Varga. It's you going down, not me."
 
@@ -943,7 +944,10 @@ launch_objs = [
     # behind the pump): the scenery answers where she stands (walk_to False: never walked to, for any verb)
     # First-room panel round 6 (the player and the polish lead: the box ran to y 460, so the deck in front of the cabin,
     # and her chest standing there, said "Wheelhouse"): down to the cabin's painted base, about y 420
-    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 80, 145, 340, [
+    # Round 8 (the polish lead: the right-click badge sat over the wheelhouse's brass stack for the first minute): the box
+    # takes in the stack and its whistle (from y 36), so the badge, which sits only where it covers nothing clickable
+    # (nudgePlace.ts), moves out from the middle into the open sky
+    obj('wheelhouse', 'Wheelhouse', 'The launch\'s little wheelhouse.', 395, 36, 145, 384, [
         # first-room panel round 5 (the designer: off the two must-dos the deck was all one-time Look lines, nothing
         # for a curious player): a second look finds Teo's tobacco tin and the picture in its lid, a secret
         # (`teo_tin`, read by nothing but the secret, so the search never sees it; the first look's flag only picks
@@ -955,7 +959,9 @@ launch_objs = [
     # First-room panel round 6 (the designer: the second Look found a tin and a picture nothing drew): Teo's tobacco
     # tin stands open in the wheelhouse window from that Look on, the picture in its lid (build_tin.py; shown by the
     # flag the Look already sets, so nothing new for the saves or the search; the wheelhouse answers its clicks)
-    prop('teo_tin_sprite', "Teo's tobacco tin", 478, 240, S('teo_tin', pass_through=True), visible_when=[F('teo_tin')]),
+    # round 8: on the inner sill inside the frame (the tin cells 230-241 of the glass's 223-243, its shadow on the back
+    # wall in 242-243), not over the frame's right edge
+    prop('teo_tin_sprite', "Teo's tobacco tin", 474, 240, S('teo_tin', pass_through=True), visible_when=[F('teo_tin')]),
     obj('corbett_launch', "The Corbetts' launch", 'A black steam launch across the water.', 780, 170, 80, 60, [
         I('look', SAY("The Corbetts' boat, standing off and waiting for slack water. Somebody on deck is "
                       "watching us through a glass.")),
@@ -3084,7 +3090,9 @@ LAUNCH_DUSK_SPRITES = 'brightness(0.7) sepia(0.3) saturate(1.05) hue-rotate(-10d
 SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
 views = [
     view('launch', "Teo's Launch", launch_objs, (470, 640, 'down'),
-         [twinkle({'x': 300, 'y': 210, 'width': 660, 'height': 160}, 12, (255, 255, 255), 190)],
+         # round 8 (the polish lead: glints on the wheelhouse's bare white planks): the sea either side of it only
+         [twinkle({'x': 300, 'y': 210, 'width': 92, 'height': 160}, 3, (255, 255, 255), 190),
+          twinkle({'x': 545, 'y': 210, 'width': 415, 'height': 160}, 9, (255, 255, 255), 190)],
          lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
                 # at dusk the noon sea goes violet and the sun low and gold behind the island
                 # first-room panel round 7 (the critic and the director: at dusk Ida, Teo and Odile stayed daylight
@@ -3369,6 +3377,9 @@ LAUNCH_NEAR_MOVE = {
 LAUNCH_FAR_MOVE = {
     'gull': "A gull goes where the wind and the fish say. Not where I say.",
     'corbett_launch': "If I could shove the Corbetts' launch out to sea from here, I would.",
+    # round 8 (the critic: the island and the wheelhouse still said the stock "That's staying put"): batch v22, Emese
+    'island': "Move an island? I can barely move in these boots.",
+    'wheelhouse': "Teo built that wheelhouse round his kettle. It isn't going anywhere.",
 }
 for _o in [*launch_objs, *LIFE_OBJS]:
     if _o['id'] in LAUNCH_FAR or _o['id'].startswith('launch_gull_'):
@@ -3786,8 +3797,13 @@ def NARR(text, clip, **kw):
 
 LINER_L, LINER_D, REEF = S('liner_lit'), S('liner_dark'), S('intro_reef')
 TURTLE = S('turtle')
-WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
-SEA_CAM_END = {'zoom': 1.4, 'x': 45, 'y': 10}   # on the liner at the strike (LINER_X, WATERLINE_Y), pan inside its clamp
+WATERLINE_Y = 428   # the breaker line in intro_night.webp, in 960x720 units (the picture cover-fitted)
+SEA_CAM_END = {'zoom': 1.85, 'x': 45, 'y': -15}   # on the liner at the strike (LINER_X, WATERLINE_Y), pan inside its clamp
+# First-room panel round 8 (the director: the first ~3 s nearly black, the liner ~200 px wide at 1280, its lit funnel
+# reading as a figure): the shot opens already close (1.6x) on her as she steams in from the left, in frame from the
+# first frame, and follows her to the strike, pushing in to 1.85x, so the ship is about twice the size it was
+SEA_CAM_START = {'zoom': 1.6, 'x': -170, 'y': -15}
+LINER_FROM_X = 90   # her feet at the first frame (she was off the frame's left edge, at -200, for the first 1.5 s)
 # first-room panel round 5 (the director: the shot barely moved for about 13 s): it eases back as it drifts along her,
 # from close on the anchor to the bow whole, and holds 2 s less after the last line
 BOW_CAM = ({'zoom': 1.35, 'x': -80, 'y': 20}, {'zoom': 1.1, 'x': 50, 'y': 0})
@@ -3800,7 +3816,7 @@ SINK_FPS = 5.5
 SINK_END = round(4.7 + (2 + LINER_D['columns']) / SINK_FPS, 2)
 INTRO_MUSIC = 0.3   # the opening's music gain (the intro's own mixer; the rooms play it at music_volume)
 INTRO = [
-    {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
+    {'background': 'backgrounds/intro_night.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
      # the ghost waltz from the first frame, the salon's piano as she steams in (the intro's mixer ducks it under
      # David); it plays on over her bow on the bottom, and the launch's shot turns to the folk band, which is handed
@@ -3809,11 +3825,12 @@ INTRO = [
      # first-room panel round 3 (the critic and the director: the strike was a speck in a wide night sea): the wide
      # shot holds while she steams in, then pushes in on her as she strikes, about 1.4x on her bow over the humps,
      # so the sea she isn't in is cropped away by the time she goes under
-     'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'delay': 3.2, 'seconds': 2.2},
-     # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"): the lit liner and the reef's surf
-     # are sprites, drawn over the shade, so they stand out of the dark
-     'effects': [{'type': 'shade', 'color': [3, 7, 30], 'from': 0.84, 'to': 0.84, 'seconds': 1, 'direction': 'none'},
-                 {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
+     'camera': {'from': SEA_CAM_START, 'to': SEA_CAM_END, 'seconds': 5.4},
+     # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"; round 8: at 0.84 the screen was
+     # nearly black and the day sky's dither rows banded through): the picture is graded to night itself
+     # (build_intro_night.py: a smooth night sky, a moon, the sea moonlit), so no shade is laid over it; the stars
+     # twinkle over the sky the closer camera shows (to the horizon at y 360)
+     'effects': [{'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 330], 'count': 40,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
                  {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
                  # the spray where her bow strikes the humps, dying as she goes under (round 8: it ran on over an
@@ -3826,7 +3843,8 @@ INTRO = [
      # down through the same line in place, the sea swallowing her bow first
      'sprites': [
          {**{k: LINER_L[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
-          'at': [-200, WATERLINE_Y], 'move': {'to': [LINER_X, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
+          'at': [LINER_FROM_X, WATERLINE_Y], 'move': {'to': [LINER_X, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7,
+          'fade': 0.05},
          {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
           'at': [LINER_X, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
           'frame_rate': SINK_FPS, 'delay': 4.7, 'fade': 0.05, 'spin': 3},   # she tips bow down as she goes

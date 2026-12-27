@@ -21,6 +21,23 @@ The first-room panel's round 3 scored the crash 9.20, all six ready (Critic 9.2,
 Voices: batch v12, six lines in Nell's voice (no tag), one generation each, never retried, 177 credits by the character-cost headers, through `tools/advkit/voicegen.py`; raw takes in `audio/voice/source/v12/`. No soft-lock proof (lines, a floor's edge on scenery and presentation: no move's reads changed; route-check still wins).
 
 ---
+## Dec 27 2026: the Marguerite's first room, round 8: a night opening graded in code, the tin behind the glass, the deck's floor
+
+The first-room panel's round 8 (day scope; dusk is out, the owner's call) listed seven things. Worked:
+
+- **The opening's first shot.** It was the day sea under an 80% shade: about 3 s nearly black, dither rows banding the sky, the liner about 200 px wide at 1280 and its lit funnel reading like a figure. The night is now its own picture graded in code from the day sea's source in whole game pixels (`scripts/build_intro_night.py` → `backgrounds/intro_night.webp`): a smooth per-row sky from deep blue to a lighter horizon, the island a dark silhouette, the sea mapped by luminance onto night ramps, a moon drawn in code with a halo. No shade. The camera opens at 1.6x on the liner, which enters already in shot (from x 90, was -200), and pushes to 1.85x on the strike; twinkles in the sky only. `build_rooms.py` no longer installs the day `intro_sea.webp` (deleted; its source stays). `intro.cjs` passes; the opening is unchanged in length (about 29 s, 31.9 s measured with the page's own start). No new picture.
+- **Teo's tobacco tin** sat over the window frame's right edge like a red sticker. It rests on the inner sill inside the frame, graded 35% toward the cabin behind the glass, with the pane's sheen across its lid's corner and a shadow on the back wall (`build_tin.py` `behind_glass()`, `with_shadow()`). The launch's twinkle emitter is split into two regions of sea, so no glint lands on the wheelhouse's white planks.
+- **The deck's floor.** The clear planks in front of the bench and by Odile answered the room's Look: the launch polygon (`build_floors.py`) now runs to the bench's feet and round Odile, still off the strip behind Teo and off her; proved with `preview-hotspots … launch --check --mask … --clean --ghosts --walks` (ok). The tour's `launch-floor-middle` stands her at the floor's new top.
+- **Move on the island and the wheelhouse** answered "That's staying put". Each has its own line in Ida's voice (batch v22: "Move an island? I can barely move in these boots." and "Teo built that wheelhouse round his kettle. It isn't going anywhere."), and the ladder's gate line reads "Odile's mother remembered something about that night. I should ask before I go." (re-recorded; its old take deleted). 87 ElevenLabs credits. Tour stops `launch-move-island` and `launch-move-wheelhouse`.
+- **The over_rail frame's raised glove** was a pink square above the hoop. The hand above the hoop's top is cut and the fist redrawn in her own skin tones with a rounded top, two finger creases and a shaded side (`build_climb.py` `drop_top_fist()`).
+- **Teo's line on the landing**: polled every 0.2 s in the browser, she reaches the reef spot 14.3 s after the ladder click and "If I need Teo, I only have to talk to myself. The line's in my hose." is on screen by 15.1 s, voiced (`ida_766cb418`).
+- **The VerbNudge** sat on the wheelhouse's brass stack: the wheelhouse's box now covers the stack (y 36), so the badge takes its next spot.
+- Tour stops `launch-over-the-side` and `launch-over-the-side-climb` shoot on their expect (a busy machine shot them a step early or late); the Odile talk stops wait up to 20 s for her back story.
+- Rounds 5-7's day items were re-read; the one still open is the hose meeting her boot when she faces us (round 6), which needs a new tether field: left.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/` (`build_intro_night.py`, `build_adventure.py`, `build_tin.py`, `build_climb.py`, `build_floors.py`, `build_rooms.py`, `make.py`, `voice_takes.json`, `README.md`), the rebuilt sprites, mask and backgrounds, three new takes.
+
+---
 ## Dec 27 2026: Blackmarsh's sound pass: every bed, chime and opening sound recorded, the last line voiced
 
 Blackmarsh ships as one of the five built-in adventures. Its music and voices were recorded, but some of its sound was still made in code (`scripts/make_audio.py` with `tools/sfx.py`): the showers', tunnel's, yard's and marsh's beds whole, the night's room tone, every drip, the far slam in the cell, the chimes (`pickup` on 34 items, `score` on 103 awards, `combine` on 18 recipes), Shoes's radio (`radio_sax`, 39 plays), the spork, and the opening's rain, bus, gate slam and the guard walking away. Now:

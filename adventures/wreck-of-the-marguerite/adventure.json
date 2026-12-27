@@ -380,38 +380,25 @@
     "intro_title": false,
     "intro_scenes": [
       {
-        "background": "backgrounds/intro_sea.webp",
+        "background": "backgrounds/intro_night.webp",
         "fade_in": 0.8,
         "sound": "audio/intro_night.mp3",
         "music": "audio/music/ghost_waltz.mp3",
         "music_volume": 0.3,
         "camera": {
           "from": {
-            "zoom": 1.15,
-            "x": -20,
-            "y": -40
+            "zoom": 1.6,
+            "x": -170,
+            "y": -15
           },
           "to": {
-            "zoom": 1.4,
+            "zoom": 1.85,
             "x": 45,
-            "y": 10
+            "y": -15
           },
-          "delay": 3.2,
-          "seconds": 2.2
+          "seconds": 5.4
         },
         "effects": [
-          {
-            "type": "shade",
-            "color": [
-              3,
-              7,
-              30
-            ],
-            "from": 0.84,
-            "to": 0.84,
-            "seconds": 1,
-            "direction": "none"
-          },
           {
             "type": "particles",
             "motion": "twinkle",
@@ -419,9 +406,9 @@
               0,
               0,
               960,
-              220
+              330
             ],
-            "count": 30,
+            "count": 40,
             "color": [
               255,
               255,
@@ -468,7 +455,7 @@
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [-200, 428],
+            "at": [90, 428],
             "move": {
               "to": [525, 428],
               "seconds": 4.6
@@ -2196,10 +2183,13 @@
           [418, 496],
           [418, 719],
           [800, 719],
-          [804, 644],
-          [787, 616],
-          [554, 614],
-          [529, 595],
+          [804, 642],
+          [784, 588],
+          [670, 588],
+          [660, 598],
+          [639, 604],
+          [546, 602],
+          [522, 587],
           [514, 577],
           [520, 475]
         ],
@@ -2219,12 +2209,30 @@
           "region": {
             "x": 300,
             "y": 210,
-            "width": 660,
+            "width": 92,
             "height": 160
           },
           "anchor": "bright",
           "threshold": 190,
-          "count": 12,
+          "count": 3,
+          "color": [
+            255,
+            255,
+            255
+          ],
+          "opacity": 0.75
+        },
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 545,
+            "y": 210,
+            "width": 415,
+            "height": 160
+          },
+          "anchor": "bright",
+          "threshold": 190,
+          "count": 9,
           "color": [
             255,
             255,
@@ -2241,7 +2249,7 @@
           "nudge_voice": "audio/voice/ida_44aaeaa3.mp3"
         },
         {
-          "text": "I never asked Odile what her mother remembered.",
+          "text": "Odile's mother remembered something about that night. I should ask before I go.",
           "when": [
             {
               "type": "flag_is",
@@ -2255,7 +2263,7 @@
             }
           ],
           "nudge": "Her mother remembered one thing.",
-          "voice": "audio/voice/ida_80b7b819.mp3",
+          "voice": "audio/voice/ida_3648df37.mp3",
           "nudge_voice": "audio/voice/ida_499b9b0a.mp3"
         },
         {
@@ -15678,11 +15686,11 @@
       "description": "The launch's little wheelhouse.",
       "position": {
         "x": 395,
-        "y": 80
+        "y": 36
       },
       "size": {
         "width": 145,
-        "height": 340
+        "height": 384
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -15746,8 +15754,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's staying put, and in lead boots so am I.",
-              "voice": "audio/voice/ida_d75d807e.mp3"
+              "text": "Teo built that wheelhouse round his kettle. It isn't going anywhere.",
+              "voice": "audio/voice/ida_36f9024f.mp3"
             }
           ]
         }
@@ -15768,7 +15776,7 @@
       "name": "Teo's tobacco tin",
       "description": "Teo's tobacco tin.",
       "position": {
-        "x": 478,
+        "x": 474,
         "y": 240
       },
       "size": {
@@ -15781,7 +15789,7 @@
       },
       "sprite": {
         "file": "sprites/teo_tin.png",
-        "frame_width": 12,
+        "frame_width": 14,
         "frame_height": 13,
         "columns": 1,
         "rows": 1,
@@ -15910,8 +15918,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That's staying put, and in lead boots so am I.",
-              "voice": "audio/voice/ida_d75d807e.mp3"
+              "text": "Move an island? I can barely move in these boots.",
+              "voice": "audio/voice/ida_883fff3a.mp3"
             }
           ]
         }
@@ -16059,7 +16067,7 @@
       ],
       "walk_to": {
         "x": 764,
-        "y": 626,
+        "y": 618,
         "facing": "left"
       },
       "sprite": {
@@ -16159,8 +16167,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I never asked Odile what her mother remembered.",
-              "voice": "audio/voice/ida_80b7b819.mp3"
+              "text": "Odile's mother remembered something about that night. I should ask before I go.",
+              "voice": "audio/voice/ida_3648df37.mp3"
             }
           ]
         },
@@ -16176,8 +16184,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I never asked Odile what her mother remembered.",
-              "voice": "audio/voice/ida_80b7b819.mp3"
+              "text": "Odile's mother remembered something about that night. I should ask before I go.",
+              "voice": "audio/voice/ida_3648df37.mp3"
             }
           ]
         },

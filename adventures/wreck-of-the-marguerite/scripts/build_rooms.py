@@ -593,7 +593,9 @@ for room in [r for r in ROOMS if r in sys.argv[1:]] or ROOMS:
                 np.stack([sand_back, sand_fill, target, sand_foot]))
     low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
-    if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
+    # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp; and the opening's day
+    # sea is only a source since first-room panel round 8: build_intro_night.py grades it into intro_night.webp
+    if room not in ('win', 'intro_sea'):
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
     print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
     if room == 'win':
