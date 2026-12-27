@@ -184,7 +184,9 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: 'monospace',
     color: '#6a5a3a',
     backgroundColor: 'transparent',
-    border: '1px solid #2a2018',
+    // longhands, never the `border` shorthand: the menu's buttons set borderColor over it (React warns on the mix when
+    // a style changes, as the ☰ menu returns to the doors: the menu suite failed on it now and then)
+    borderWidth: 1, borderStyle: 'solid', borderColor: '#2a2018',
     borderRadius: '3px',
     cursor: 'pointer',
   },
@@ -229,7 +231,7 @@ const styles: Record<string, CSSProperties> = {
     border: '1px solid rgba(120,100,60,0.5)', borderRadius: '4px', padding: '4px 9px', letterSpacing: '0.5px',
   },
   fsButton: {
-    pointerEvents: 'auto', background: 'rgba(8,8,6,0.55)', border: '1px solid rgba(120,100,60,0.45)', color: '#b8a878',
+    pointerEvents: 'auto', background: 'rgba(8,8,6,0.55)', borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(120,100,60,0.45)', color: '#b8a878',
     fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
   },
   fsMenu: {
@@ -240,7 +242,7 @@ const styles: Record<string, CSSProperties> = {
   // the ☰ menu's buttons: light text at 14 px (the old 12 px brown on black read at about 2.9:1)
   fsMenuButton: {
     padding: '6px 14px', fontSize: '14px', fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
-    color: '#eadfbd', backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(170,145,90,0.6)', borderRadius: '4px', cursor: 'pointer',
+    color: '#eadfbd', backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(170,145,90,0.6)', borderRadius: '4px', cursor: 'pointer',
   },
   fsMenuNote: { fontSize: '13px', lineHeight: 1.45, fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', color: '#d8cba4' },
   fsTray: {
@@ -295,7 +297,7 @@ const styles: Record<string, CSSProperties> = {
   },
   fsItemsTab: {
     pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', cursor: 'pointer',
-    background: 'rgba(10, 9, 7, 0.72)', border: '1px solid rgba(120, 100, 60, 0.55)', borderRadius: '6px',
+    background: 'rgba(10, 9, 7, 0.72)', borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(120, 100, 60, 0.55)', borderRadius: '6px',
     fontFamily: '"Georgia", serif', color: '#e0c060', letterSpacing: '1px',
   },
   fsItemsHead: { fontFamily: 'monospace', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#8a7a5a', padding: '6px 8px 0' },
@@ -532,18 +534,25 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // band's size depends on its words, the screen and where it sits; a portrait framed in the bottom-right corner sat
   // over "Cell D-14, Night", Blackmarsh polish round 8); opacity only, so the name keeps its box and the measure
   // stays stable
+  // The status chip ("Day 1 · Morning · …") fades the same way under the line, a portrait or an open conversation
+  // panel: on a phone held sideways (844x390) it drew over the top-left corner of Ruiz's dialogue panel (Blackmarsh
+  // polish round 9)
   const [nameUnderLine, setNameUnderLine] = useState(false);
+  const [chipUnderLine, setChipUnderLine] = useState(false);
   const measureNameUnderLine = useCallback(() => {
-    const name = document.querySelector('[data-room-name]');
-    let hit = false;
-    if (name) {
-      const a = name.getBoundingClientRect();
-      for (const b of Array.from(document.querySelectorAll('[data-subtitle-style], [data-portrait]'))) {
+    const under = (sel: string, over: string) => {
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      const a = el.getBoundingClientRect();
+      return Array.from(document.querySelectorAll(over)).some((b) => {
         const r = b.getBoundingClientRect();
-        if (r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0) hit = true;
-      }
-    }
+        return r.width > 1 && Math.min(a.right, r.right) - Math.max(a.left, r.left) > 0 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 0;
+      });
+    };
+    const hit = under('[data-room-name]', '[data-subtitle-style], [data-portrait]');
+    const chip = under('[data-status-line]', '[data-subtitle-style], [data-portrait], [data-dialogue-panel]');
     setNameUnderLine((was) => (was === hit ? was : hit));
+    setChipUnderLine((was) => (was === chip ? was : chip));
   }, []);
   // after every render, and on a slow tick for what changes size without one (fonts loading, the window resizing)
   useLayoutEffect(measureNameUnderLine);
@@ -3792,7 +3801,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             <span style={styles.score} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</span>
           )}
           {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
-            <span data-status-line style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }) }}>{statusLine}</span>
+            <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? styles.fsStatus : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
           )}
           {adventure.setting.clock?.show && !prologueActive && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>

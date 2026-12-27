@@ -1360,6 +1360,7 @@ A line a timer brings never talks over a line still being said. When a `message`
 - **The player's clicks interrupt**, as players expect: a line their click brings is said at once, cutting off the line being said. A timed line already waiting comes after it. A click can also skip a line, or drop the rest of what his last action was saying (see [Skipping talk](#skipping-talk)).
 - **Waiting lines keep their order**, and the same words already waiting are not queued twice (a repeating warning). At most four wait; the oldest drops out.
 - **Stale lines are dropped**: on an Undo, a restart or a cutscene; when the game ends; a chained `delay_then` line (`chain: true`) when the room changes or a newer chain starts; a `sequence` with `in_view` when its room is left; a patrol, cycle or pursuer line when the player leaves the room it was said in. Other delayed lines and events still come in the next room.
+- **A line from an earlier action is not said over a staged death**: while a `play_pose` or `traverse` whose `then` ends the game plays, a timed line scheduled by an earlier click or room entry (a guard's aside 1.6 s after the door) goes to the journal unsaid; the death's own lines (its steps' `effects`, its `then`) and lines from the same action are said as usual (Blackmarsh's polish round 9).
 - **A line that comes with the game's end** (a `game_over` in the same effect list) is said at once.
 - **`message.interrupt: true`** says a timed line at once, cutting off the line being said: an urgent warning.
 
