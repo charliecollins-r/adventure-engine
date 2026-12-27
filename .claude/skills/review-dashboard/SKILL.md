@@ -1,6 +1,6 @@
 ---
 name: review-dashboard
-description: Run the six-reviewer review panel on every game component (the nine adventures in adventures/manifest.json, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
+description: Run the six-reviewer review panel on every game component (the five adventures in adventures/manifest.json, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
 ---
 
 # Review dashboard
@@ -30,7 +30,8 @@ ready before then.
 
 The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
 `adventures` names, so nothing breaks). The set: every adventure in `adventures/manifest.json`, in its order (Follow
-the Water, the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond, The Harvest, Wren),
+the Water, the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly: the five that ship, owner, Dec 27 2026; The Harvest, As
+Big as It Looks, the Millpond and Wren are off the menu and get no rounds unless the owner asks),
 then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
 with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
 (`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/AdventureLoader.tsx`,

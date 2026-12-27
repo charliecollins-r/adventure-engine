@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""README.md's review-panel picture: every round of the panel for each of the eight adventures on the Play page
-(adventures/manifest.json's order), from reviews/.
+"""README.md's review-panel picture: every round of the panel for each of the five adventures on the Play page
+(adventures/manifest.json's order; As Big as It Looks, the Millpond and Wren left the menu on Dec 27 2026), from reviews/.
 
-One small chart per game, two rows of four: the average score by round (the line), the spread from the lowest
+One small chart per game, two rows of three: the average score by round (the line), the spread from the lowest
 reviewer to the highest (the band), and the bar every reviewer has to reach (9, dashed). Over
-each chart, its rounds and findings; under all eight, the six reviewers. A round's line point is its
+each chart, its rounds and findings; under all five, the six reviewers. A round's line point is its
 recorded `average` when the file has one (the five-reviewer games keep the polish lead's score apart), else the
 mean of its personas; a round saved with its average alone (no per-reviewer scores) has no band there. The panel changed size over
 the month (five personas, then up to twelve, six reviewers since Dec 20 2026): each round is drawn
@@ -26,9 +26,8 @@ OUT = os.path.join(ROOT, "docs", "images", "readme-panel.svg")
 
 GAMES = [("follow-the-water", "Follow the Water"), ("wreck-of-the-marguerite", "The Wreck of the Marguerite"),
          ("halfmoon-ledge", "The Light at Halfmoon Ledge"), ("blackmarsh", "Blackmarsh Supermax"),
-         ("tilly-and-the-attic-door", "Tilly and the Attic Door"), ("as-big-as-it-looks", "As Big as It Looks"),
-         ("moon-in-the-millpond", "The Moon Fell in the Millpond"), ("wren-and-the-frozen-flame", "Wren and the Frozen Flame")]
-PER_ROW = 4
+         ("tilly-and-the-attic-door", "Tilly and the Attic Door")]
+PER_ROW = 3
 PANELISTS = [  # (id, name, what they judge): the six reviewers, each with the older personas it folded in
     ("critic", "Critic", "is it good, is it human?"),
     ("player", "Player", "first minutes, fair puzzles"),
@@ -41,8 +40,8 @@ BAR = 9.0
 Y0, Y1 = 5.5, 10.0          # the score axis
 
 W, H = 1200, 748
-PW, PH = 226, 170           # one chart's plot area
-LEFT, TOP, GAP = 62, 92, 56
+PW, PH = 320, 170           # one chart's plot area
+LEFT, TOP, GAP = 62, 92, 58
 ROW_H = PH + 116            # one row of charts, its titles and round numbers
 
 
@@ -125,7 +124,7 @@ def main():
         parts.append(f'<rect class="chip" x="{x:.1f}" y="{y + 14}" width="{cw - 10:.1f}" height="54" rx="8"/>'
                      f'<text class="cn" x="{x + 12:.1f}" y="{y + 36}">{escape(name)}</text>'
                      f'<text class="cw" x="{x + 12:.1f}" y="{y + 56}">{escape(what)}</text>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for the eight adventures, round by round">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="The review panel's scores for the five adventures, round by round">
 <style>
   .bg {{ fill: #ffffff; }}
   text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
