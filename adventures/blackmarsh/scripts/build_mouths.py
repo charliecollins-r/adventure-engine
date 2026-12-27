@@ -33,7 +33,7 @@ MOUTHS = {
     'face_shoes': (10, 94, [(6, 60)] * 3),
     'shower_kroll': (34, 133, [(29, 24), (30, 24), (29, 24), (28, 24)]),        # under the moustache
     'shower_dunleavy': (56, 125, [(25, 21), (27, 22)]),                        # in profile by the bar; then to us
-    'dunleavy_smoke': (64, 201, [None, (22, 71), (26, 73), (26, 73)]),         # hand at his lips; the cigarette in them; the watch, smoking, then on duty
+    'dunleavy_smoke': (64, 201, [None, (22, 71), (22, 71), (22, 71)]),         # hand at his lips; the cigarette in them; the watch, smoking, then on duty (one head for the loop since polish round 9: the watch wears the profile's)
     'chow_guard': (86, 116, [(45, 21), (34, 21), None, (45, 21)]),            # the CO at the detector (read 10% larger, polish round 6); the wand raised turns his head; the yawn covers it
     'chow_shoes': (56, 46, [(29, 19), (20, 19), None, (29, 20)]),              # the sneeze; the grin opens wider
     'preacher': (41, 108, [(20, 18), None, (23, 19), (21, 18)]),               # the cough

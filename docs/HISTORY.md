@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Blackmarsh polish round 9 fixes
+
+The Polish Lead's round 9 on Blackmarsh, fixed with code-drawn art only (no paid generation, no voiced line reworded).
+
+- **Lights Out**: the bent spork stays in Gus's fist on the turn frame (`gus_jab_turn.png`) and on the first frame of the collapse (a Lights Out-only set, `gus_collapse_spork`); on the collapse's second frame (`at_frame` 1) a code-drawn `dropped_spork` lies by his hand on the floor with a tink (`audio/spork_tink.mp3`, `make_audio.py`) (`build_reactions.py`, `parts/cell.py`, `parts/reactions.py`).
+- **Dunleavy's smoke loop**: one head for the loop (the hand-to-mouth drawing pasted 2 columns over so its crown is the profile's; the arms-crossed watch and the on-duty column wear the profile's head above the collar, `one_head`), and each cigarette is placed from a lip point measured per drawing (`STICK`), so it meets the lip on every frame; the mouth overlay's points follow (`build_props.py`, `build_mouths.py`).
+- **The king's raised arm** has a short sleeve with a hem and an elbow crease on the front and three-quarter frames (`build_marsh.py` `sleeve()`).
+- **Ruiz's talk spot** moved to (690, 576): his chest and fist end short of the standing CO's baton; a conversation panel moved aside is now held short of the hero's figure (`roomBeside()` in `DialogueOverlay.tsx`), so his head is never under it.
+- **The status chip** fades under a conversation panel, a line or a portrait as the room name does (`chipUnderLine` in `AdventurePlayer.tsx`; tour `clear_of: {"chip": 0}`, `tour.cjs`); at 844x390 it drew over Ruiz's panel.
+- **Engine**: a timed line scheduled by an earlier action is not said over a death staged since (`timerAction`, `overDeath()` in `AdventureEngine.ts`): Dunleavy's "Twenty minutes. I smoke slow." no longer comes up over Lights, Camera, Lockdown; tested in `AdventureEngine.heropose.test.ts`; ADVENTURE_SCHEMA → Timed lines wait their turn.
+- **The ☰ menu's buttons** use border longhands instead of the `border` shorthand under `borderColor` (no visual change); React's warning made `menu.cjs` fail now and then.
+- **Tour**: `react-ruiz-talk` plays by clicks and waits for the dialogue (its old `capture: on_expect` turned clicks off); both Ruiz stops are set in the evening (the chip said "Yard day" in the chow hall); `win-marsh-film` gives the route's 34 points (its card said 0 of 34).
+
+---
+
 ## Dec 27 2026: Recorded stone footsteps for Follow the Water and Wren
 
 The owner: "please rerecord a stone-stepping sound for like the cave scene and stuff or wherever else you used it. needs to be more real sounding." The stone steps were made in code (`tools/sfx.py` `footstep('stone')`: a synthetic thud, 0.30 s, most of its energy under 200 Hz) in Follow the Water (the ruin's plaza and stair, the cave mouth, the falls' ledge, the Old Steps) and Wren (the Warm House's flagstones).

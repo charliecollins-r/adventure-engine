@@ -9841,7 +9841,8 @@
       "door_bang": "audio/door_bang.mp3",
       "mirror_rattle": "audio/mirror_rattle.mp3",
       "cart_squeak": "audio/cart_squeak.mp3",
-      "steam_hiss": "audio/steam_hiss.mp3"
+      "steam_hiss": "audio/steam_hiss.mp3",
+      "spork_tink": "audio/spork_tink.mp3"
     },
     "pixel_art": {
       "width": 480,
@@ -10799,6 +10800,18 @@
         ],
         "loop": false
       },
+      "collapse_spork": {
+        "file": "sprites/gus_collapse_spork.png",
+        "frame_width": 125,
+        "frame_height": 129,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "loop": false
+      },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
         "frame_width": 91,
@@ -11225,6 +11238,7 @@
         "toilet",
         "sink",
         "cell_mirror",
+        "dropped_spork",
         "ceiling_light",
         "cage_spark",
         "left_wall",
@@ -12381,6 +12395,7 @@
         "toilet",
         "sink",
         "cell_mirror",
+        "dropped_spork",
         "ceiling_light",
         "cage_spark",
         "left_wall",
@@ -57690,6 +57705,37 @@
       }
     },
     {
+      "id": "dropped_spork",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 378,
+        "y": 570
+      },
+      "size": {
+        "width": 32,
+        "height": 10
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/dropped_spork.png",
+        "frame_width": 16,
+        "frame_height": 5,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      }
+    },
+    {
       "id": "ceiling_light",
       "name": "Caged Light",
       "description": "A bulb in a steel cage.",
@@ -57841,8 +57887,19 @@
                       ]
                     },
                     {
-                      "sprite_set": "collapse",
-                      "seconds": 1.1
+                      "sprite_set": "collapse_spork",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "dropped_spork"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "spork_tink"
+                        }
+                      ],
+                      "at_frame": 1
                     },
                     {
                       "sprite_set": "flat",
@@ -57973,8 +58030,19 @@
                       ]
                     },
                     {
-                      "sprite_set": "collapse",
-                      "seconds": 1.1
+                      "sprite_set": "collapse_spork",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "dropped_spork"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "spork_tink"
+                        }
+                      ],
+                      "at_frame": 1
                     },
                     {
                       "sprite_set": "flat",
@@ -71460,8 +71528,8 @@
         }
       ],
       "walk_to": {
-        "x": 730,
-        "y": 580,
+        "x": 690,
+        "y": 576,
         "facing": "right"
       },
       "sprite": {
@@ -74107,8 +74175,8 @@
         }
       ],
       "walk_to": {
-        "x": 730,
-        "y": 580,
+        "x": 690,
+        "y": 576,
         "facing": "right"
       },
       "sprite": {
@@ -78334,11 +78402,11 @@
             [21, 71],
             [21, 71],
             [21, 71],
-            [25, 73],
-            [25, 73],
-            [25, 73],
-            [25, 73],
-            [25, 73]
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71]
           ]
         }
       },

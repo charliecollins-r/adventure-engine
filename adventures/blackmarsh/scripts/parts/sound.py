@@ -103,7 +103,7 @@ adventure["setting"]["sounds"] = {
     **{k: f"audio/{k}.mp3" for k in ("slot_clank", "door_slam", "pipe_knock", "flush", "cough_pipe", "saw_rasp", "drone_buzz",
                                       "camera_servo", "padlock_snap", "kroll_round", "door_clunk", "valve_roar",
                                       "radio_sax", "cuffs", "lighter", "paper_tear", "fence_rattle", "tray_clank", "siren_distant",
-                                      "door_bang", "mirror_rattle", "cart_squeak", "steam_hiss")}}
+                                      "door_bang", "mirror_rattle", "cart_squeak", "steam_hiss", "spork_tink")}}
 
 # Effects are sfx= tags on the lines that make them. These sounds belong to a thing appearing instead:
 # breakfast clanks through the slot whenever the tray comes back; the padlock snaps as the gate swings open.

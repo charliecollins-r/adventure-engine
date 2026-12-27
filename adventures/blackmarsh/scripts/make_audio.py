@@ -173,7 +173,16 @@ EFFECTS = {   # file: (recipe, loudness); take(name): its ElevenLabs take (recor
     'mirror_rattle': (lambda: take('mirror_rattle'), -21),   # the shower mirror wobbling on its last screw
     'cart_squeak': (lambda: take('cart_squeak'), -21),     # a mop cart's dry wheel across the tiles
     'steam_hiss': (lambda: take('steam_hiss'), -20),               # the tunnel's steam answering back
+    'spork_tink':   (lambda: spork_tink(), -21),      # the bent spork dropped on the concrete as he falls (Lights Out, polish round 9)
 }
+
+def spork_tink():
+    """A light metal spork dropped on concrete: a bright tink, a smaller bounce, a last tick."""
+    n = int(0.7 * sfx.SR); out = sfx.np.zeros(n)
+    for at, g in ((0.0, 1.0), (0.16, 0.45), (0.27, 0.2)):
+        hit = sfx.tone([2650, 4130, 6020], 0.35, [0.06, 0.035, 0.02], [1, 0.6, 0.35]) + 0.3 * sfx.noise(0.35, 3000, 9000) * sfx.decay(0.35, 0.004)
+        s0 = int(at * sfx.SR); out[s0:s0 + len(hit)] += g * hit[:n - s0]
+    return out
 
 def radio_sax():
     """A few bars of saxophone out of a cheap transistor speaker: an FM brass line, band-passed thin, with hiss."""

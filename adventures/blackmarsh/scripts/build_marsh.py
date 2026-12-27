@@ -281,6 +281,48 @@ def deltoid(f, edge):
         f[y, x_from] = OUTLINE
 
 
+SLEEVE = 8           # polish round 9: the raised arm came out of the shirt bare (a stub of sleeve under it, while his
+                     # other shoulder wears a short sleeve to mid upper arm, about 8 rows): the sleeve carried this many
+                     # rows up the arm, then a hem row; and an elbow crease where the arm bends
+
+
+def sleeve(f, edge):
+    """The raised arm's short sleeve (in place): over the arm's pixels left of `edge`, the sleeve's own orange carried
+    SLEEVE rows up from its top row (each column's colour from that row, the outline kept), a darker hem row over it;
+    then a one-pixel elbow crease, a step darker skin two pixels in from the arm's outer edge where it bends most."""
+    reg = f[:, :edge - 1]
+    rgb = reg[..., :3].astype(int)
+    orange = (reg[..., 3] > 0) & (rgb[..., 0] - rgb[..., 1] > 70) & (rgb[..., 2] < 60)   # the jumpsuit, not skin in shadow
+    rows = np.nonzero(orange.sum(1) >= 3)[0]
+    if not len(rows):
+        return
+    top = int(rows.min())
+    src = reg[top].copy()
+    fill = src[orange[top]][len(src[orange[top]]) // 2]             # a middle sleeve pixel, for columns with none
+    def outline(px):
+        return int(px[:3].astype(int).sum()) < 200
+    for y in range(top - SLEEVE - 1, top):
+        xs = np.nonzero(reg[y, :, 3])[0]
+        if not len(xs):
+            continue
+        for x in xs[1:-1] if len(xs) > 2 else []:
+            if outline(reg[y, x]):
+                continue
+            c = src[x] if orange[top, x] else fill
+            if y == top - SLEEVE - 1:                                  # the hem
+                c = c.copy(); c[:3] = (c[:3].astype(int) * 3 // 5).astype(np.uint8)
+            reg[y, x] = c
+    # the elbow: the arm's outer edge furthest left above the sleeve
+    above = range(max(0, top - SLEEVE - 16), top - SLEEVE - 1)
+    lefts = [(int(np.nonzero(reg[y, :, 3])[0].min()), y) for y in above if reg[y, :, 3].any()]
+    if lefts:
+        xl, ye = min(lefts)
+        for dy, dx in ((-1, 2), (0, 2), (1, 3)):
+            px = reg[ye + dy, xl + dx]
+            if px[3] and not outline(px):
+                px[:3] = (px[:3].astype(int) * 3 // 4).astype(np.uint8)
+
+
 def raise_near_arm(fig, edge, take):
     """A figure facing us (or three-quarter) with its near arm (his right, the viewer's left) raised, the fist at his
     head: everything left of `edge` below ARM_TOP cleared (the hanging forearm and hand) and outlined where it met the
@@ -299,6 +341,7 @@ def raise_near_arm(fig, edge, take):
     x0 = edge - TAKE_EDGE
     B.paste(f, arm, x0, 0)
     deltoid(f, edge)
+    sleeve(f, edge)
     fy = int(np.nonzero(arm[..., 3].any(1))[0].min())
     fx = x0 + int(round(np.nonzero(arm[fy + 2, :, 3])[0].mean()))
     return f, fy, fx
