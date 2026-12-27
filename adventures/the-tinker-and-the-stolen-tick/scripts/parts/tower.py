@@ -1,0 +1,73 @@
+"""The Clock Tower: Tock, the quest, the two warnings; at the end the Tick set home and the clock wound."""
+from .shared import *
+
+TOCK_ASK = DLG('"One thing. At a time. If you please."', [
+    CH('"Who are you?"', [BY(TOCK, "I am Tock. I go second. It is a responsible position. My brother is the Tick. He goes first, and never looks where."), SF('asked_tock')], words="Who are you?"),
+    CH('"Where\'s your brother now?"', [BY(TOCK, "Out on the fen. In her parlour. In a jar. I can hear him from here. He is... hurrying. He was never meant to do it alone.")], words="Where's your brother now?"),
+    CH('"How do I carry a tick?"', [BY(TOCK, "In something with a lid. He is quick. Something you can see through, or he frets.")], words="How do I carry a tick?"),
+    CH('"What happens if I just open her jar?"', [BY(TOCK, "Don't. Not with your ears open. She keeps a whole kingdom's ticking in there. All at once, it would age you to dust."), BY(TOCK, "It is what she's stored that will hurt you. On his own, he is only a tick.")], words="What happens if I just open her jar?"),
+    CH('"And the winding key?"', [BY(TOCK, "Up. In a beak. The moment the clock stopped shining, in she came. She likes things that shine, and she doesn't like to be asked.")], [NHAS('winding_key')], words="And the winding key?"),
+], return_=True, speaker=TOCK, leave_label='"I\'ll fetch him home."')
+
+QUEST = TALK(
+    BY(TOCK, "You. Are. Late."), SAY("I'm the only one who isn't."), BY(TOCK, "That is true. I beg your pardon. I'm not myself. I'm half of myself."),
+    BY(TOCK, "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else."),
+    BY(TOCK, "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak."),
+    SAY("A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."), BY(TOCK, "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust."),
+    deeds=[SF('met_tock'), SCORE('met_tock', 2)])
+
+from .opening import WIN_CARD
+def FINALE(name): return CUTSCENE(name, then=[WIN_CARD])
+WIND = SEQ(
+    BEAT(POSE(STEP('turn_key', 1.0, SHOW('key_in_works'), sound='key_in'), STEP('turn_key', 1.6, sound='ratchet'), facing='right')),
+    BEAT(BY(TOCK, "Ready? After you."), wait=2.8), BEAT(*SFX('tick_tock'), PLAY_ANIM('tock', [1, 1, 1, 1], 2), after_voice=True, wait=0.3),
+    BEAT(SET_CHAR(facing='down'), SAY("Seven o'clock. Right on time."), wait=1.6), BEAT(IF([F('ball_returned')], [FINALE('seven_six')], [FINALE('seven')]), after_voice=True, wait=0.5), locked=True)
+
+tower = [
+    way_out('tower_out', 'Way Out', "Back out onto the green, and all that lovely quiet.", (24, 66, 76, 226), (50, 218, 'left'), [(50, 218), (34, 212), (22, 208)], 'green', (114, 200), arrow='left', talk="I'll be in and out. Mind the draught."),
+    obj('ladder', 'Ladder', "A ladder up to the bell loft.", *BOX(354, 8, 414, 206), [
+        I('look', SAY("A ladder, up through the ceiling to the bells. There's something up there going \"chack\".")),
+        *[I(v, [TRAVERSE([G(389, 212), G(385, 190), G(379, 140), G(373, 88), G(370, 60)], 2.4, 'climb', facing='up', fade_out=0.4, hide_at_end=True, then=[VIEW('loft', at=G(172, 226)[:2], walk_in=False)]), *SFX('ladder')]) for v in ('move', 'hand')],
+        I('talk', SAY("Chack yourself."))], color=NAV_COLOR, walk_to=G(389, 212, 'up'), look_range=False, exit_arrow='up'),
+    obj('sunbeam', 'Sunbeam', "A shaft of gold light, full of dust that's forgotten to fall.", *BOX(108, 4, 200, 108), [
+        I('look', SAY("Dust in a sunbeam, and not a speck of it falling. You could comb it.")), I('hand', SAY("I put a hand in. It leaves a hand-shaped hole.")), I('talk', SAY("As you were."))], walk_to=G(176, 218, 'up'), look_range=False),
+    still('dust', 'Hanging Dust', 'hanging_dust', layer='floor'),
+    obj('works', 'Clockwork', "The works of the Great Clock: wheels, drums and weights, all stopped.", *BOX(168, 48, 328, 204), [
+        I('look', SAY("Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round.")),
+        I('hand', SAY("I give the big wheel a push. It gives me a look.")), I('talk', SAY("You and me both, friend. Seven o'clock and nowhere to be.")),
+        I('use_item', SAY("Nothing here wants pliers. It's not broken. It's bereaved."), item='pliers'), I('use_item', SAY("Wax won't make it go. It'd only go quietly."), item='wax')], walk_to=G(212, 216, 'up'), look_range=False),
+    obj('keyhole', 'Winding Hole', "A brass plate with a square keyhole.", *BOX(280, 120, 312, 150), [
+        I('look', SAY("Where the winding key goes. It's a big square hole, and there's a big square nothing in it."), [NHAS('winding_key')]), I('look', SAY("Where the winding key goes. And here's me with a winding key.")),
+        I('hand', SAY("My finger's the wrong shape, and I'm fond of it.")), I('talk', SAY("Anybody in there? Just the dark.")),
+        I('use_item', BY(TOCK, "Not yet. There is nothing in there to run. You'd only strip the teeth. First, my brother."), [NF('tick_home')], item='winding_key'),
+        I('use_item', [SCORE('home', 1), WIND], item='winding_key')], walk_to=SPOT('turn_key', 294, 135, 'right', floor_y=212), look_range=200),
+    who('tock', 'Tock', "A small brass creature with a round white face, sitting alone in the clock.", (247.5, 150), 'tock', [
+        I('look', SAY("A little walnut of a thing with a clock's face and no numbers, sat in the works with her hands in her lap. She's looking at the place beside her."), [NF('tick_home')]), I('look', SAY("Tick and Tock, side by side. It's like looking at a full set of spoons.")),
+        I('hand', [SAY("I offer her a finger. She shakes it. Once. Precisely.")], [F('met_tock')]), I('hand', SAY("I wouldn't. She looks as though she'd wind up.")),
+        I('talk', BY(TOCK, "Now the key. In the hole. To the right. Until it argues."), [F('tick_home')]), I('talk', TOCK_ASK, [F('met_tock')]), I('talk', QUEST),
+        I('use_item', [POSE(STEP('lift', 0.5), STEP('lift', 0.8, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'), facing='right', then=[PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2), TALK(BY(TOCK, "There you are. You're fast."), SAY("He's always been fast, by the sound of it."), BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."))])], item='jar_tick'),
+        I('use_item', BY(TOCK, "A lid. Good. Now put my brother in it."), item='jar'), I('use_item', BY(TOCK, "A dandelion clock. No relation."), item='jar_seeds'), I('use_item', BY(TOCK, "That is the one. Keep it safe. He first, then the key. It has always been that order."), item='winding_key'),
+        I('use_item', BY(TOCK, "In your ears. Not mine. I like to hear myself coming."), item='wax')],
+        size=(70, 90), sprite_kw={'speaker': TOCK, 'filter': 'brightness(0.84)', 'talk': talk_sheet('tock'), 'frame_when': [{'when': [F('tick_home')], 'frame': 1}, {'when': [], 'frame': 0}], 'hit_min': 60}, walk_to=G(216, 214, 'right'), talk_range=170,
+        fallbacks={'use_item': [{'text': "She looks at it for exactly one second. Then she looks at me.", 'voice': None}, "She says it's very nice, and is it her brother? It isn't."]}),
+    still('jar_on_works', 'Jar with the Tick', 'jar_on_works', visible=False), still('key_in_works', 'Winding Key', 'key_in_works', visible=False), 
+    obj('tools', "Clockmaker's Tools", "Hammers and pincers on the wall, all in order of size.", *BOX(426, 94, 474, 134), [
+        I('look', SAY("Somebody's hung those in order of size. I could be happy here.")), I('hand', SAY("Another man's tools. You don't. You just don't.")), I('talk', SAY("Evening, all."))], walk_to=G(418, 218, 'right')),
+    obj('barrel', 'Cobwebbed Barrel', "An old barrel with a cobweb on it.", *BOX(444, 160, 480, 232), [
+        I('look', SAY("Tallow for the gears. The spider's been at it longer than the clockmaker.")), I('hand', SAY("I'd have to go through the spider, and she's stopped politely.")), I('talk', SAY("No, you stay there."))], walk_to=G(418, 226, 'right')),
+    *creature('tower_mouse', 'Mouse', "A mouse on the works.", G(184, 206), "A mouse, running along the bottom beam, having the time of its life now there's nothing to dodge.", "Gone under the oak. There's a crumb on my side of it, and he's thinking.",
+              "Enjoy it. It'll be all teeth again by seven.", sheet('sprites/mouse.png', root=SCN, pass_through=False, hit_min=34), stateless=True, enter=([G(330, 206)], 3.0, 'left'), flee=([G(150, 204), G(96, 206)], 1.0, 'left'), size=(24, 20)),
+]
+for o in tower:                                                            # no silent None voices in pools
+    for pool in o.get('fallbacks', {}).values():
+        for i, l in enumerate(pool):
+            if isinstance(l, dict) and l.get('voice', 1) is None: pool[i] = l['text']
+tower_hints = [
+    H("There's somebody small sat in the works. I should have a word with her.", nudge="It's a clock with a face in it. Two, if you count the big one."),
+    H("Up the ladder for the key, or out along the east road for the Tick. Either way, the goose has been to more places than I have.", [F('met_tock')], nudge="A key up a ladder, and a brother out on the fen."),
+    H("There's a magpie up there with the key. She'll only take gold for it.", [F('met_glint'), NHAS('winding_key'), NHAS('gold_tooth')], nudge="Gold. Who do I know with gold in their mouth?"),
+    H("Up the ladder with the tooth. Glint wants gold, and I've got gold.", [HAS('gold_tooth')], nudge="I've something shiny in my pocket, and it isn't mine to keep."),
+    H("Set the jar down beside Tock. They've waited long enough.", [HAS('jar_tick')], nudge="There's a space beside her just his size."),
+    H("The winding key, in the brass plate. To the right, until it argues.", [F('tick_home')], nudge="Two of them, side by side. All it wants now is winding."),
+    H("He's home, but there's no winding him without the key. Glint has it, up in the loft.", [F('tick_home'), NHAS('winding_key')], nudge="Tick, tock, and no key. Up. In a beak."),
+]

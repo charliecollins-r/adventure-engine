@@ -24,6 +24,7 @@ def _engine_root():
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 from advkit import floors
 
 ROOMS = {
@@ -41,8 +42,9 @@ ROOMS = {
 }
 for v, poly in ROOMS.items():
     pic = os.path.join(SCN, 'backgrounds', f'{v}.webp'); out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{v}.png')
-    m = Image.new('L', (480, 270)); ImageDraw.Draw(m).polygon(poly, fill=255); m = np.repeat(np.repeat(np.asarray(m) > 0, 4, 0), 4, 1)
+    m = Image.new('L', (480, 270)); ImageDraw.Draw(m).polygon(poly, fill=255); m = ndimage.binary_dilation(np.asarray(m) > 0, np.hypot(*np.mgrid[-5:6, -6:7] / np.array([5, 6])[:, None, None]) <= 1)   # the ground goes on a little past where his feet may: half a boot
+    m = np.repeat(np.repeat(m, 4, 0), 4, 1)
     os.makedirs(os.path.dirname(out), exist_ok=True); floors.save_floor_mask(m, pic, out)
-    area = floors.walk_area_from_mask(out, inset=(18, 10)); bad = floors.check_floor(area['floor'], out, inset=8)
+    area = floors.walk_area_from_mask(out, inset=(10, 10)); bad = floors.check_floor(area['floor'], out, inset=8)
     if bad: sys.exit(f'{v}: the floor leaves the mask: {bad[:5]}')
     print(f'{v}: {len(area["floor"])} points')

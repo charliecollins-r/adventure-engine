@@ -1,0 +1,126 @@
+"""What every room's file uses: the game grid, Jory's sprite sets and poses, who speaks, staged moments, sounds."""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); SCRIPTS = os.path.dirname(HERE); SCN = os.path.dirname(SCRIPTS)
+ROOT = os.environ.get('ADVENTURE_ENGINE') or os.path.normpath(os.path.join(SCRIPTS, '../../..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from advkit.adventure import *
+from advkit import voice as voicekit, floors, walk
+have = lambda rel: os.path.exists(os.path.join(SCN, rel))
+VOICES = json.load(open(os.path.join(SCN, 'audio/voice/voices.json'), encoding='utf-8')) if have('audio/voice/voices.json') else {}
+MARKS = json.load(open(os.path.join(SCN, 'audio/voice/marks.json'), encoding='utf-8')) if have('audio/voice/marks.json') else {}
+NAV_COLOR = 'rgba(100,150,255,0.30)'
+PIXEL, SCALE = {'width': 480, 'height': 270}, 2.0
+
+# ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+def G(x, y, *facing):
+    """A game pixel (480x270) as 960x720 units, with a facing if one is given."""
+    return (round(x * 2), round(y * 8 / 3), *facing)
+def BOX(x0, y0, x1, y1):
+    """A hotspot box, given as game pixels, as obj()'s x, y, w, h."""
+    return round(x0 * 2), round(y0 * 8 / 3), round((x1 - x0) * 2), round((y1 - y0) * 8 / 3)
+
+# ── sounds: a deed's sound by name; silent until make_audio.py has made it ───────────────────────────────────────────
+_SEQ = SEQ
+def SEQ(*beats, in_view=True, locked=False):
+    """A locked moment can't be walked out of, so it is not tied to the room; an unlocked one is."""
+    return _SEQ(*beats, in_view=False if locked else in_view, locked=locked)
+USED_SFX = set()
+def SFX(*names):
+    USED_SFX.update(names)
+    return [SOUND(f'audio/sfx/{n}.mp3') for n in names if have(f'audio/sfx/{n}.mp3')]
+def snd(name):
+    USED_SFX.add(name)
+    return f'audio/sfx/{name}.mp3' if have(f'audio/sfx/{name}.mp3') else None
+
+# ── words ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+TOCK, WITCH, TROLL, WOLF, GHOST, MAGPIE, GOOSE = 'Tock', 'Mother Nettlebone', 'Mossback', 'Grisle', 'Absalom', 'Glint', 'Honoria'
+def SAY(text, lock=False, **kw):
+    """Jory, to us."""
+    return M(text, **({'lock_input': True} if lock else {}), **kw)
+def BY(who, text, lock=False, **kw):
+    return M(text, speaker=who, **({'lock_input': True} if lock else {}), **kw)
+def TALK(*lines, deeds=(), lock=False, gap=0.35, in_view=True):
+    """Lines in turn, each once the one before has been said; every deed (flags, items) lands in the first beat, so a talk
+    walked out of drops only words."""
+    flat = [l for l in lines if l]
+    if lock:
+        for l in flat:
+            if l.get('type') == 'message': l['lock_input'] = True
+    beats = [BEAT(*deeds, flat[0])] + [BEAT(l, after_voice=True, wait=gap) for l in flat[1:]]
+    return SEQ(*beats, in_view=in_view, locked=lock)
+def ADVANCE(id_, *steps):
+    """Something said differently each time it is asked: the steps in turn, the last one kept."""
+    out = steps[-1] if isinstance(steps[-1], list) else [steps[-1]]
+    for i in range(len(steps) - 2, -1, -1):
+        s = steps[i] if isinstance(steps[i], list) else [steps[i]]
+        out = [IF([NF(f'{id_}_{i + 1}')], [SF(f'{id_}_{i + 1}'), *s], out)]
+    return out
+def mark(clip_text, word, default):
+    """Seconds into a recorded line at which a word lands (audio/voice/marks.json), else a default."""
+    return MARKS.get(clip_text, {}).get(word, default)
+
+# ── Jory ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+J = json.load(open(os.path.join(SCN, 'sprites/jory.json'), encoding='utf-8'))
+def _set(k):
+    s = J[k]; keep = ('file', 'columns', 'rows', 'frame_rate', 'frame_width', 'frame_height', 'directions', 'loop', 'talk_overlay')
+    d = {q: s[q] for q in keep if q in s}; d['scale'] = SCALE
+    d.setdefault('frame_rate', 0); return d
+SETS = {k: _set(k) for k in J}
+PACE = walk.numbers(J['walk']['stride_px'] * SCALE, columns=4, seconds_across=8.4)
+SETS['walk'].update(frame_rate=PACE['frame_rate'], walk_stride=J['walk']['stride_px'] * SCALE)
+for k in ('flat', 'stiff', 'fall'): SETS[k]['shadow'] = False
+def reach(set_, frame=0):
+    """How far ahead of his feet and how high the reaching hand is, in 960x720 units."""
+    h = J[set_]['hand'][frame]; return h[0] * 2, h[1] * 8 / 3
+def SPOT(set_, x, y, facing, frame=0, floor_y=None):
+    """Where he stands so the hand of `set_` lands on game pixel (x, y). floor_y: the row his feet must keep to instead."""
+    ax, ay = J[set_]['hand'][frame]; return G(x - ax if facing == 'right' else x + ax, floor_y or y + ay, facing)
+def STEP(set_, seconds, *deeds, sound=None, at_frame=None):
+    st = {'sprite_set': set_, 'seconds': seconds}
+    if sound and snd(sound): st['sound'] = snd(sound)
+    if deeds: st['effects'] = list(deeds)
+    if at_frame is not None: st['at_frame'] = at_frame
+    return st
+def POSE(*steps, facing=None, then=(), holds=False):
+    """A deed on his own body, where he stands: STEP()s, then `then`. holds: it only lasts as long as the line said over it."""
+    e = {'type': 'play_pose', 'steps': list(steps)}
+    if facing: e['facing'] = facing
+    if holds: e['ends_with_line'] = True
+    if then: e['then'] = list(then)
+    return e
+def TAKE(set_, facing, *deeds, seconds=1.0, sound=None, then=()):
+    """The hand goes out (a beat), then the thing is in it."""
+    return POSE(STEP(set_, 0.35), STEP(set_, max(0.4, seconds - 0.35), *deeds, sound=sound), facing=facing, then=then)
+FACE_US = SET_CHAR(facing='down')
+def WALK(path, seconds, **kw): return TRAVERSE([G(*p) for p in path], seconds, 'walk', **kw)
+
+# ── things ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+def spr(name, **kw):
+    kw.setdefault('pass_through', True); b, at = None, None
+    side = json.load(open(os.path.join(SCN, f'sprites/{name}.json'), encoding='utf-8'))
+    if side.get('anchor'): return sheet(f'sprites/{name}.png', root=SCN, at=True, **kw)
+    return sheet(f'sprites/{name}.png', root=SCN, **kw), None
+def still(id_, name, sheet_, at=None, visible=True, frame=None, layer=None, shadow=None, **kw):
+    """A drawn thing with no clicks of its own."""
+    extra = {k: kw.pop(k) for k in ('visible_with', 'visible_when', 'line') if k in kw}
+    if frame is not None: kw['frame_when'] = [{'when': [], 'frame': frame}]
+    b, a = spr(sheet_, **kw); x, y = (a['x'], a['y']) if at is None else G(*at)
+    if layer: extra['layer'] = layer
+    if shadow: extra['shadow'] = shadow
+    return prop(id_, name, x, y, b, visible=visible, **extra)
+def who(id_, name, desc, at, sheet_, acts, size=(60, 160), sprite_kw=None, **kw):
+    """Someone (or something) drawn who answers clicks."""
+    b, _ = spr(sheet_, pass_through=False, **(sprite_kw or {})); x, y = G(*at)
+    return obj(id_, name, desc, x, y, *size, acts, sprite=b, **kw)
+SHADOW = lambda w=56: {'width': w, 'height': 9, 'color': 'rgba(30,24,60,0.7)', 'opacity': 0.55, 'offset_y': -3}
+def talk_sheet(name, rows=3): return {'file': f'sprites/{name}_talk.png', 'rows': rows}
+def way_out(id_, name, look, box, stand, steps, to, at, seconds=0.7, before=(), extra=(), arrow=None, view_kw=None, shut=(), **kw):
+    """One way to leave a room, everywhere: Move or Hand walks him to its edge and out; Look says where it goes. `shut`:
+    interactions that answer first."""
+    go = [TRAVERSE([G(*p) for p in steps], seconds, 'walk', fade_out=0.35, hide_at_end=True, then=[*before, VIEW(to, at=G(*at)[:2], **(view_kw or {})), *extra])]
+    acts = [*shut, I('look', SAY(look)), I('move', go), I('hand', go), I('talk', SAY(kw.pop('talk', "It's a way out. It leads; I follow. We don't chat.")))]
+    if arrow: kw['exit_arrow'] = arrow
+    return obj(id_, name, look, *BOX(*box), acts, color=NAV_COLOR, walk_to=G(*stand), look_range=False, **kw)
+def RUN(id_, start, path, seconds, facing=None, **kw):
+    """Put a thing at `start`, show it and send it along `path` (game pixels), so the same run can play again."""
+    return [MOVE_OBJ(id_, [G(*start)[:2]], 0, facing=facing), SHOW(id_), MOVE_OBJ(id_, [G(*p)[:2] for p in path], seconds, facing=facing, **kw)]

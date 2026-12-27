@@ -385,6 +385,15 @@ gh = [ghost(wd(b, 80, 261)) for b in ((72, 270, 206, 540), (338, 270, 508, 540),
 cats = [M(wd(b, 27, 148)) for b in ((36, 600, 272, 758), (300, 576, 594, 760), (618, 600, 918, 750))]; other('sootkin', [cats[0], shift(cats[0], (0, 9), dx=-1), cats[1], cats[2], shift(cats[2], (0, 10), dy=1)], at=[c.shape[1] / 2 for c in (cats[0], cats[0], cats[1], cats[2], cats[2])])
 other('gnomes', [np.hstack([np.pad(c, ((27 - c.shape[0], 0), (1, 2), (0, 0))) for c in (wd((976, 548, 1086, 760), 26, 203), wd((1104, 548, 1212, 760), 26, 203), wd((1232, 548, 1342, 760), 26, 203))])])
 
+# ── one frame alone, for whoever is stopped or caught in one pose: its box is the figure, not the widest frame ───────
+def alone(name, sheet_, frame, talk=False):
+    m = json.load(open(f'sprites/{sheet_}.json')); w, h = m['frame_width'], m['frame_height']; im = np.array(Image.open(f'sprites/{sheet_}.png').convert('RGBA')); f = im[:h, frame * w:(frame + 1) * w]
+    a = f[..., 3] > 0; ys, xs = np.nonzero(a); half = max(w // 2 - xs.min(), xs.max() + 1 - w // 2); box = (slice(ys.min(), h), slice(w // 2 - half, w // 2 + half))
+    S.save_sheet([f[box]], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
+    if talk: t = np.array(Image.open(f'sprites/{sheet_}_talk.png').convert('RGBA')); S.save(np.vstack([t[r * h:(r + 1) * h, frame * w:(frame + 1) * w][box] for r in range(3)]), f'sprites/{name}_talk.png')
+for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwife', 'chandler', 'jamseller'): alone(f'{n_}_still', n_, 0)
+alone('ghost_sulk', 'ghost', 0); alone('ghost_kind', 'ghost', 1, True); alone('ghost_joy', 'ghost', 2); alone('wolf_prick', 'wolf', 2); alone('magpie_key', 'magpie', 2)
+
 # ── portraits ────────────────────────────────────────────────────────────────────────────────────────────────────────
 BACK = {'nettlebone': (58, 34, 66), 'mossback': (30, 52, 52), 'grisle': (44, 52, 44), 'absalom': (52, 48, 86), 'glint': (120, 92, 62), 'honoria': (86, 116, 76), 'tock': (52, 44, 62)}
 def portrait(who, cell):

@@ -1,0 +1,86 @@
+"""The Troll Bridge: Mossback's tooth, the toll, the sand, and a river as hard as a road."""
+from .shared import *
+
+RAMP = [(52, 178), (82, 158), (118, 126), (150, 98), (172, 90)]
+CROSS = [*RAMP, (430, 90), (480, 116), (504, 130)]
+GO = [TRAVERSE([G(*p) for p in CROSS], 5.6, 'walk', facing='right', then=[VIEW('garden', at=G(40, 214)[:2])])]
+GRAB = SEQ(
+    BEAT(TRAVERSE([G(*p) for p in RAMP] + [G(196, 90)], 2.3, 'walk', facing='right')),
+    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.35), *SFX('slap'), CUE('shake', shake=3), POSE(STEP('tip', 1.0), facing='right'), wait=2.3),
+    BEAT(BY(TROLL, "Toll."), wait=0.6), BEAT(HIDE('troll_hand'), TRAVERSE([G(196, 90), *[G(*p) for p in RAMP[::-1]], G(64, 188)], 1.7, 'walk', facing='right'), after_voice=True, wait=0.2),
+    BEAT(FACE_US, SAY("He's put me back where he found me. That's a big hand. That was only most of it."), wait=1.8), locked=True)
+FLICK = SEQ(
+    BEAT(TRAVERSE([G(*p) for p in RAMP] + [G(214, 90)], 2.4, 'walk', facing='right')),
+    BEAT(*RUN('troll_hand', (206, 176), [(206, 112)], 0.3), BY(TROLL, "I said. Toll."), POSE(STEP('tip', 0.9), facing='right'), wait=2.4),
+    BEAT(*SFX('flick'), HIDE('troll_hand'), TRAVERSE([G(214, 90), G(270, 50), G(330, 70), G(376, 150), G(392, 226)], 1.1, 'fall', facing='right'), after_voice=True, wait=0.1),
+    BEAT(*SFX('hard_smack'), CUE('shake', shake=6), POSE(STEP('flat', 1.7), facing='right', then=[DIE('Hard Water', "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.")]), wait=1.1), locked=True)
+
+PULL_AT = G(232, 202, 'right')
+PULL = SEQ(
+    BEAT(POSE(STEP('pull', 1.5, sound='tooth_creak'), STEP('pull', 1.2, sound='tooth_creak'), STEP('pull', 0.5, HIDE('troll'), SHOW('troll_free'), ADD('gold_tooth'), SF('toll_paid'), CUE('shake', shake=3), sound='tooth_pop'), STEP('sit_up', 0.9), facing='right'), BY(TROLL, "Ith gone all numb. Do your wortht.")),
+    BEAT(BY(TROLL, "Ohhhh. Ohhh, that's... it's STOPPED."), wait=4.3), BEAT(FACE_US, SAY("Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
+    BEAT(BY(TROLL, "That's toll. That's toll for life, that is. Keep the tooth. I never want to see it again. Go over."), after_voice=True, wait=0.4), locked=True)
+
+T_ASK = DLG('"What."', [
+    CH('"What\'s the toll?"', [BY(TROLL, "Dunno. Gold, it used to be. Now I can't think for this tooth. Whatever it is, you haven't got it.")], words="What's the toll?"),
+    CH('"Does it hurt?"', [BY(TROLL, "No. I sit under here with my face in my hands for the fun of it. It's been a hundred years and it's been the same tooth.")], words="Does it hurt?"),
+    CH('"I could pull it for you."', [SF('offered_pull'), BY(TROLL, "You come at me with those pliers, I'll bite 'em. And whatever's on the end of 'em. Not while I can feel it.")], words="I could pull it for you."),
+    CH('"Why haven\'t you stopped, like everyone else?"', [BY(TROLL, "Time? Never had the use of it. There's toll, and there's not toll.")], words="Why haven't you stopped, like everyone else?"),
+], return_=True, speaker=TROLL, leave_label='"I\'ll come back."')
+
+tk = lambda frames, **k: {'speaker': TROLL, 'talk': talk_sheet('troll'), **k}
+troll_kw = dict(size=(130, 200), look_range=False, talk_range=False, walk_to=PULL_AT)
+bridge = [
+    obj('willows', 'Willows', "Willows trailing over the far bank.", *BOX(284, 10, 432, 88), [
+        I('look', SAY("Weeping willows. They've stopped too, so at least they've cheered up.")), I('hand', SAY("They're over there. I'm over here. There's a troll in between.")), I('talk', SAY("There, there."))], walk_to=False, look_range=False),
+    way_out('bridge_west', 'Road to the Wood', "The road back into the Wending Wood.", (0, 60, 40, 196), (22, 176, 'left'), [(22, 176), (2, 168), (-20, 164)], 'cross', (440, 196), arrow='left', talk="Back I go."),
+    obj('span', 'Bridge', "The troll's bridge, up and over to the fen.", *BOX(96, 78, 480, 112), [
+        I('look', SAY("Good old stone, broad enough for a cart, and no rail on this side. You'd only fall off it once."), [NF('toll_paid')]), I('look', SAY("Over the top, and on to the fen. There's a green light in the mist over there. It's not a friendly green.")),
+        *[I(v, GO, [F('toll_paid')]) for v in ('move', 'hand')], *WARNED('span_warned', [SF('met_troll'), GRAB], [FLICK], verb='move'), *WARNED('span_warned', [SF('met_troll'), GRAB], [FLICK], verb='hand'), I('talk', SAY("Bridges don't answer. It's what's under them."))],
+        color=NAV_COLOR, walk_to=G(64, 186, 'right'), look_range=False, exit_arrow='right', exit_known=True),
+    obj('river', 'Stopped River', "A river, stopped in mid-tumble, like green glass.", *BOX(292, 186, 480, 268), [
+        I('look', SAY("The river's stopped with all its waves up. Every drop's hanging where it was thrown. I've never seen water look surprised.")), I('hand', SAY("I rap on it. It rings. I'd not care to fall on that.")), I('talk', SAY("You were saying?")),
+        I('use_item', SAY("I can't fill a jar from that. I could chip one."), item='jar'), I('use_item', SAY("It bounces. Three times. I fetch it back before anyone in a waistcoat hears."), item='ball')], walk_to=G(276, 218, 'right'), look_range=False),
+    obj('beach', 'Sandy Beach', "A little beach of fine, sparkling sand.", *BOX(164, 214, 316, 266), [
+        I('look', SAY("Sand, fine as sugar and sharp as a landlord. It sparkles. You could scour the bottom out of a pot with that.")),
+        I('hand', SAY("I've a bagful. Any more and I'd be stealing the beach."), [HAS('sand')]),
+        I('hand', [POSE(STEP('kneel', 0.6), STEP('kneel', 0.9, ADD('sand'), SCORE('sand', 1), sound='scoop'), facing='right', then=[FACE_US, SAY("A bag of river sand. Gritty. It'd take the skin off a turnip.")])]), I('talk', SAY("Shore. Nice to meet you.")),
+        I('use_item', SAY("In the jar, it'd be a jar of sand. I've a bag for that, and the bag's not glass."), item='jar')], walk_to=G(212, 238, 'right'), look_range=False),
+    obj('ferns', 'Ferns', "Ferns at the foot of the bridge.", *BOX(118, 136, 188, 178), [
+        I('look', SAY("Ferns, and behind them a neat row of bones, sorted by size. He's tidy, I'll give him that.")), I('hand', SAY("I'd only disturb the filing.")), I('talk', SAY("Nobody home. Nobody left, anyway."))], walk_to=G(156, 204, 'up')),
+    obj('rushes', 'Bulrushes', "Bulrushes, stiff as pokers.", *BOX(6, 164, 96, 262), [
+        I('look', SAY("Bulrushes. There's a frog in there with a lot to say.")), I('hand', SAY("They come off all over you. I've been a cushion before.")), I('talk', [SAY("Evening. \"Rrrk,\" it says. I couldn't agree more."), *SFX('frog')])], walk_to=G(120, 214, 'left')),
+    who('troll', 'Troll', "An enormous mossy troll under the arch, holding his jaw.", (306, 190), 'troll', [
+        I('look', ADVANCE('troll_look', [PLAY_ANIM('troll', [1, 1, 0], 1.5), SAY("A troll. He fills the arch like a cork. He keeps poking one gold tooth with his tongue and wincing, and then doing it again. We've all had one of those.")], SAY("There's moss on him older than Brindlemarch. And one gold tooth, and it's killing him."))),
+        I('hand', [PLAY_ANIM('troll', [1, 0], 1.5), BY(TROLL, "Touch me and I'll have your arm for a toothpick. I need a toothpick.")]),
+        I('talk', T_ASK, [F('met_troll')]), I('talk', [SF('met_troll'), TALK(BY(TROLL, "Toll."), SAY("Good evening. What is it?"), BY(TROLL, "It's toll. It's not good, and it's not evening. It's been the same evening since it started, and so's my tooth."))]),
+        I('use_item', [SF('met_troll'), POSE(STEP('lift', 0.5), STEP('lift', 0.8, REM('cloves'), SF('troll_numb'), sound='paper'), facing='right', then=[
+            PLAY_ANIM('troll', [2, 3, 2, 3, 2, 3], 3), HIDE('troll'), SHOW('troll_chew'), *SFX('munch'), DELAY(2.6, [HIDE('troll_chew'), SHOW('troll_numb'), TALK(BY(TROLL, "Tathte like Chrithmath."), BY(TROLL, "I can't feel my fathe."), SAY("That's the idea. Say \"ah\"."))])])], item='cloves'),
+        I('use_item', BY(TROLL, "You come at me with those pliers, I'll bite 'em. Not while I can feel it."), item='pliers'), I('use_item', BY(TROLL, "Pan. What's in it? Nothing? Then why're you showing me a pan."), item='skillet'), I('use_item', BY(TROLL, "Is that me? No wonder nobody visits."), item='skillet_bright'),
+        I('use_item', BY(TROLL, "I'm a TROLL. I've got sand. I've got sand in places you haven't got."), item='sand'), I('use_item', SAY("Stop up a tooth that sore with wax, and he'd stop me up with a bridge."), item='wax')],
+        sprite_kw=tk(0, sequence=[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], frame_rate=1.2), fallbacks={'use_item': [{'text': "\"That's not toll,\" says Mossback.", 'react': {'frames': [1, 0], 'fps': 1.5}}, "He'd eat it, but it'd be on the wrong side.", "\"Does it stop teeth?\" It doesn't. \"Then no.\""]}, **troll_kw),
+    who('troll_chew', 'Troll', "Mossback, chewing.", (306, 190), 'troll', [I('look', SAY("He's thinking about it with his whole face."))], visible=False, sprite_kw=tk(0, sequence=[2, 3], frame_rate=3), **troll_kw),
+    who('troll_numb', 'Troll', "Mossback, numb and dreamy, with his mouth hanging open.", (306, 190), 'troll', [
+        I('look', SAY("His eyes have gone two different ways, and his mouth's wide open. There's the tooth. There's my moment.")), I('hand', SAY("Not with my fingers. That's what pliers are for.")), I('talk', BY(TROLL, "Hullo, tinker. You're nithe. You've got a nithe hat.")),
+        I('use_item', [SCORE('tooth', 4), PULL], item='pliers'), I('use_item', BY(TROLL, "Thnip, thnip. Hee hee."), item='snips')], visible=False, sprite_kw=tk(0, frame_when=[{'when': [], 'frame': 4}]),
+        fallbacks={'use_item': ["He's too happy to care. It's the pliers I want.", "\"Pretty,\" says Mossback, to the thing next to it.", "One job at a time. That tooth won't be numb for ever. Well, it might."]}, **troll_kw),
+    who('troll_free', 'Mossback', "Mossback, a troll without a care.", (306, 190), 'troll', [
+        I('look', SAY("Mossback. There's a gap where that tooth was, and he's whistling through it.")), I('hand', SAY("We shake on it. I get my hand back, and all the fingers.")),
+        I('talk', [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step.")], [F('witch_gone')]),
+        I('talk', ADVANCE('troll_after', BY(TROLL, "Go on over. Mind the step."), BY(TROLL, "She's not a neighbour. She borrowed a cup of children once. Didn't bring it back."), BY(TROLL, "I ate a pear. I ate a pear on BOTH sides."))),
+        I('use_item', BY(TROLL, "I don't want it back. I'll be sick."), item='gold_tooth')], visible=False, sprite_kw=tk(0, sequence=[6, 5, 5, 5, 5, 5, 5, 5], frame_rate=0.7),
+        fallbacks={'use_item': ["\"Keep it,\" says Mossback. \"You've paid.\"", "He holds it up to the gap in his teeth to see if it fits.", "\"Is that for me? You've done enough.\""]}, **troll_kw),
+    still('troll_hand', "Troll's Hand", 'troll_hand', at=(206, 176), visible=False, layer='front', filter='brightness(0.72)'),
+    *creature('bridge_frog', 'Frog', "A frog on the bank.", G(140, 226), "A frog on the bank, looking at the river. It's jumped once already. You can tell by the look on its face.", "It leaps, and thinks better of the river halfway.", [SAY("Rrrk. I've had worse conversations tonight."), *SFX('frog')],
+              sheet('sprites/frog.png', root=SCN, pass_through=False, hit_min=34, flip=True), stateless=True, flee=([G(116, 210), G(80, 232)], 0.8, 'right'), fly=sheet('sprites/frog_leap.png', root=SCN), size=(26, 24)),
+]
+bridge_hints = [
+    H("Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.", nudge="There's a bridge, and there's always somebody under a bridge."),
+    H("It's his tooth that's the trouble. The cider-wife's sign says cloves are for the toothache.", [F('met_troll'), NHAS('cloves'), NF('troll_numb')], nudge="I read something about toothache, not an hour ago. Or no time at all ago."),
+    H("The cloves, for his tooth.", [HAS('cloves'), NF('troll_numb')], nudge="I've a twist of something in my pocket that stops a tooth from minding."),
+    H("He's numb. The pliers, now, before he can feel it.", [F('troll_numb'), NF('toll_paid')], nudge="He said not while he could feel it."),
+    H("That sand's gritty enough for a gravestone, or a very sooty pan.", [F('toll_paid'), NHAS('sand')], nudge="There's something on that beach I'd be glad of later."),
+    H("Glint wanted gold, and I've a gold tooth. Back to the bell loft. The fen's over the bridge, when I've been to see Absalom about witches.", [F('toll_paid'), HAS('gold_tooth'), HAS('sand')], nudge="One gold tooth. Who do I know with standards?"),
+    H("Over the bridge to the fen, with a jar of seeds and a clean pan.", [F('toll_paid'), NHAS('gold_tooth'), HAS('sand'), NF('witch_gone')], nudge="The way's open. Have I got everything Absalom said?"),
+    H("West, and home, before he frets himself out of the jar.", [HAS('jar_tick')], nudge="He wants his sister."),
+]

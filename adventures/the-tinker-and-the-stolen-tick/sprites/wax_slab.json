@@ -1,0 +1,13 @@
+{
+  "file": "sprites/wax_slab.png",
+  "frame_width": 20,
+  "frame_height": 13,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    564.0,
+    421.3
+  ]
+}

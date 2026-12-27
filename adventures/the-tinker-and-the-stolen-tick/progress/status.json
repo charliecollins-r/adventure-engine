@@ -1,14 +1,14 @@
 {
- "phase": "3 Art (8 rooms, Jory, the whole cast and items drawn)",
- "updated": "2026-12-27T21:48:50Z",
+ "phase": "Phase 3: the playable foundation (wired and winnable; no sound yet)",
+ "updated": "2026-12-27T22:16:39Z",
  "spend": {
   "gemini_usd": 2.144,
   "elevenlabs_credits": 0
  },
  "panels": [],
- "next": "key and install the sheets, then the playable build; three pictures wait for Gemini",
+ "next": "browser play and fixes, stand-in sound, then voices",
  "blockers": [
-  "Gemini: HTTP 429, the Google project's own monthly spend cap is reached (this game has spent $2.14 of its $6.00). Raise the project's spend cap in Google AI Studio, or wait for the month to turn. Still to draw: jory_poses_c, intro_kingdom, win_card, and any redraws the reviews ask for."
+  "Gemini: the project's own monthly spending cap is reached (HTTP 429); three pictures wait (Jory's extra poses, the kingdom opening, the win card)"
  ],
  "caps": {
   "gemini_usd": 6.0,

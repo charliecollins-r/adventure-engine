@@ -1,0 +1,64 @@
+"""The Churchyard: Absalom Quill, and what the dead know about witches."""
+from .shared import *
+
+READ = SEQ(
+    BEAT(POSE(STEP('scrub', 1.4, sound='scrub'), STEP('scrub', 1.4, SHOW('stone_half'), sound='scrub'), STEP('scrub', 1.2, HIDE('stone_half'), SHOW('stone_clean'), SF('stone_read'), HIDE('ghost_sulk'), SHOW('ghost_joy'), sound='scrub'), facing='right')),
+    BEAT(FACE_US, SAY("\"Absalom Quill, Sexton. He Rang True.\""), wait=4.1), BEAT(PLAY_ANIM('ghost_joy', [0, 0, 0, 0, 0, 0], 2), BY(GHOST, "Oh! Oh, say it again! No, don't, I'll cry, and I've nothing to do it with."), after_voice=True, wait=0.3),
+    BEAT(HIDE('ghost_joy'), SHOW('ghost'), BY(GHOST, "A hundred years, dear boy, and not a soul has read me. Ask me anything. I buried half this kingdom, and they do talk."), after_voice=True, wait=0.3), locked=True)
+
+LORE = DLG('"Ask, dear boy, ask. I\'ve all the time in the world, and so, just now, has everybody."', [
+    CH('"How do you get a witch out of her house?"', [SF('lore_seeds'), TALK(BY(GHOST, "Seeds! Spill seed at a witch's feet, and she must count every grain before she can take another step. It's the way they're made."), BY(GHOST, "The more, the better. A handful of barley's no use. She'll have it counted before you've got your boots off."), BY(GHOST, "Seed, mind. Something that would grow. Sand, she'd only sweep."))], words="How do you get a witch out of her house?"),
+    CH('"What is a witch afraid of?"', [SF('lore_mirror'), TALK(BY(GHOST, "Herself. She's not looked in a glass since the old king's day. She'll not have one facing out in the house."), BY(GHOST, "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest."))], words="What is a witch afraid of?"),
+    CH('"Does she live alone?"', [SF('lore_cat'), TALK(BY(GHOST, "There's the cat. Sootkin. He watches what she can't."), BY(GHOST, "But he would sell his soul for catmint. Did, I'm told. He got a very good price."))], words="Does she live alone?"),
+    CH('"Why haven\'t you stopped?"', [BY(GHOST, "Stopped? My dear boy, I stopped in the year of the wet harvest. One hardly notices a second go.")], words="Why haven't you stopped?"),
+    CH('"What about these gnomes she keeps?"', [BY(GHOST, "Gnomes? She never bought a gnome in her life. Oh. Oh, dear. I did wonder where that piper went.")], [F('saw_gnomes')], words="What about these gnomes she keeps?"),
+], return_=True, speaker=GHOST, leave_label='"Rest well, Mister Quill."')
+
+STONE_AT = SPOT('scrub', 226, 160, 'right', floor_y=212)
+church = [
+    way_out('church_out', 'Lych-Gate', "Back through the lych-gate to the green.", (400, 66, 472, 200), (430, 200, 'right'), [(430, 200), (438, 190), (440, 182)], 'green', (64, 200), arrow='right', talk="It's a gate. It's heard every kind of goodbye."),
+    obj('church_wall', 'Church', "The little grey church, its window lit by the last of the sun.", *BOX(134, 36, 392, 142), [
+        I('look', SAY("Smaller than the tavern, and older. There's a bat stopped halfway out of the porch, thinking about it.")), I('hand', SAY("Shut up for Midsummer. Everyone's at the fair, being good somewhere else.")), I('talk', SAY("I'll keep it down."))], walk_to=G(300, 214, 'up'), look_range=False),
+    obj('yew', 'Yew Tree', "A yew as old as the kingdom.", *BOX(0, 0, 130, 176), [
+        I('look', SAY("They say yews were here before the church, and they've never been sure about it.")), I('hand', SAY("Poison, every bit, bar the red round the berry. I don't care for those odds.")), I('talk', [SAY("It creaks. It's the first thing out here that's sounded its age."), *SFX('tree_creak')])], walk_to=G(140, 220, 'left'), look_range=False),
+    obj('foxgloves', 'Foxgloves', "Tall purple foxgloves.", *BOX(6, 156, 78, 250), [
+        I('look', SAY("Foxgloves. You'll notice no fox ever wears them.")), I('hand', SAY("Pretty, and bad for the heart. I've known people like that.")), I('talk', SAY("Ding, ding, ding. No?"))], walk_to=G(150, 226, 'left')),
+    obj('old_stones', 'Leaning Stones', "Old gravestones, leaning.", *BOX(316, 136, 344, 178), [
+        I('look', SAY("\"Gone Before.\" Before what, it doesn't say. Before tonight, anyway. Lucky.")), I('hand', SAY("Leave them lean. They've been standing a long time.")), I('talk', SAY("Don't get up."))], walk_to=G(330, 212, 'up')),
+    obj('old_stone2', 'Leaning Stone', "An old stone, worn smooth.", *BOX(138, 138, 168, 178), [
+        I('look', SAY("Worn quite smooth. Whoever it was, they've been forgotten very thoroughly and very gently.")), I('hand', SAY("Cold on this side, warm on that.")), I('talk', SAY("Evening."))], walk_to=G(172, 218, 'up')),
+    still('stone_half', 'Half-Scrubbed Stone', 'stone_half', visible=False, layer='floor'), still('stone_clean', 'Clean Stone', 'stone_clean', visible=False, layer='floor'),
+    obj('stone', 'Mossy Headstone', "A headstone, grown over with a hundred years of moss.", *BOX(218, 118, 272, 200), [
+        I('look', SAY("\"Absalom Quill, Sexton. He Rang True.\" You could shave in it now."), [F('stone_read')]), I('look', SAY("Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.")),
+        I('hand', SAY("Clean as a plate. I do good work, when it's outdoors."), [F('stone_read')]), I('hand', [POSE(STEP('scrub', 1.1), facing='right', then=[FACE_US, SAY("My fingers won't shift that. It's grown in. I'd want something gritty.")]), SF('tried_stone')]),
+        I('talk', SAY("Who are you, then? Somebody was.")),
+        I('use_item', SAY("It's as clean as it's going to get. I'd be into the granite."), [F('stone_read')], item='sand'), I('use_item', [SCORE('stone', 3), READ], item='sand'),
+        I('use_item', SAY("I'd only blunt them, and it's rude."), item='snips'), I('use_item', SAY("Pliers on a gravestone. I've some shame."), item='pliers'), I('use_item', SAY("I've soot enough on the pan without giving him some."), item='skillet')], walk_to=STONE_AT, look_range=260),
+    who('ghost_sulk', 'Ghost', "A pale old man you can see the wall through, sulking.", (300, 196), 'ghost_sulk', [
+        I('look', SAY("An old fellow in a long coat, and I can see the wall through him. He's got his arms folded. I didn't know you could sulk after.")), I('hand', SAY("My hand goes through, and comes back smelling of hymn books.")),
+        I('talk', ADVANCE('ghost', [SF('met_ghost'), TALK(BY(GHOST, "Don't mind me. Nobody has for a hundred years."), SAY("Jory Kettle. Tinker. And you'd be...?"), BY(GHOST, "It's written down. It's written down quite clearly. It's not my fault if nobody will read it."))],
+                  BY(GHOST, "My name, young man. It's on the stone. It's under the moss. I don't like to make a fuss."))),
+        I('use_item', BY(GHOST, "Not on me, dear boy. On the stone! On the stone!"), item='sand')],
+        size=(70, 200), sprite_kw={'speaker': GHOST, 'filter': 'opacity(0.86)'}, walk_to=G(326, 216, 'left'), talk_range=150, look_range=False,
+        fallbacks={'use_item': ["It goes straight through him, and he says \"I beg your pardon\" in a hurt voice.", "He says that's very kind, but where would he put it?", "\"I couldn't possibly,\" he says. He really couldn't."]}),
+    who('ghost', 'Absalom Quill', "Absalom Quill, sexton, delighted.", (300, 196), 'ghost_kind', [
+        I('look', SAY("Absalom Quill. He's gone a better colour, for no colour at all.")), I('hand', SAY("We shake hands, near enough. It's like shaking hands with a cellar.")),
+        I('talk', LORE),
+        I('use_item', BY(GHOST, "Dandelion! A thousand if there's one! Oh, that's wicked. That is a clock for a witch. She'll be there till the harvest."), item='jar_seeds'), I('use_item', BY(GHOST, "Oh, she'd see herself in that. Point it at her when she's cross, dear boy, not before."), item='skillet_bright'),
+        I('use_item', BY(GHOST, "Catmint. That's him seen to, then."), item='catmint'), I('use_item', BY(GHOST, "You've a pan there my mother could have seen her face in, once. You want to look after that."), item='skillet'), I('use_item', BY(GHOST, "Is that him? Listen to him go! We used to set the bells by that boy."), item='jar_tick')],
+        size=(80, 200), visible=False, sprite_kw={'speaker': GHOST, 'talk': talk_sheet('ghost_kind'), 'filter': 'opacity(0.86)'}, walk_to=G(330, 216, 'left'), talk_range=150, look_range=False,
+        fallbacks={'use_item': ["He admires it, thoroughly, from both sides at once.", "\"Splendid,\" he says. \"What is it?\"", "He'd love to take it. His hand has other ideas."]}),
+    still('ghost_joy', 'Absalom Quill', 'ghost_joy', at=(300, 196), visible=False, speaker=GHOST, filter='opacity(0.86)'),
+    *creature('church_crow', 'Crow', "A crow on the wall.", G(192, 144), "A crow on the churchyard wall. They're not allowed in, and they're not allowed far.", "It goes off over the corn, in no hurry, with a remark.", [SAY("Seen a tick about? Caw, it says. That's a no, or a very rude yes."), *SFX('crow')],
+              sheet('sprites/crow.png', root=SCN, pass_through=False, hit_min=36), stateless=True, flee=([G(120, 100), G(-20, 60)], 1.8, 'right'), size=(30, 30)),
+    *creature('church_hedgehog', 'Hedgehog', "A hedgehog under the yew.", G(116, 204), "A hedgehog, snuffling through the needles. It's the only bed out here with somebody getting out of it.", "It rolls up. I respect that. I've had mornings.", "Good hunting.",
+              sheet('sprites/hedgehog.png', root=SCN, pass_through=False, hit_min=34), stateless=True, enter=([G(60, 200)], 4.0, 'right'), flee=([G(84, 200), G(40, 196)], 3.0, 'left'), size=(26, 22)),
+]
+church_hints = [
+    H("There's somebody over by that mossy stone, and he looks as if he'd like to be asked.", nudge="I'm not as alone in here as I'd like."),
+    H("He wants his name read. It's under the moss, and I'll need something gritty to scrub it with.", [F('met_ghost')], nudge="It's written down quite clearly. It's just been upholstered."),
+    H("Sand would shift that moss. There's a beach of it by the troll's bridge.", [F('tried_stone'), NHAS('sand')], nudge="Gritty. Where have I seen grit?"),
+    H("The sand, on the stone, and plenty of elbow.", [HAS('sand'), NF('stone_read')], nudge="I've a bag of the grittiest stuff in Brindlemarch."),
+    H("Absalom knows about witches. I should ask him everything on his list.", [F('stone_read')], nudge="He's waited a hundred years for a chat. I could give him five minutes."),
+    H("Seeds to keep her busy, a mirror to turn her curse, catmint for the cat. I've my shopping list.", [F('lore_done')], nudge="Seeds, mirrors, cats. In that order."),
+]

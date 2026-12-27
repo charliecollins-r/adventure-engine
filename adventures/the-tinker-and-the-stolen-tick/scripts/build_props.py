@@ -54,6 +54,7 @@ for x in range(16):
         if y >= 4 - int(3.4 * math.sin(math.pi * (x + .5) / 16)): dot(heap, x, y, [(58, 34, 30), (92, 56, 40), (40, 24, 28)][(x * 3 + y * 5) % 3])
 bw = patch('green', 199, 143, 221, 158); q = bw.astype(int); keep = (q[..., 0] > q[..., 2] + 14) | ndimage.binary_dilation(q[..., 0] > q[..., 2] + 30); keep[:2] = False; bw[~keep, 3] = 0
 bw[1:6, 3:19] = np.where(heap[..., 3:] > 0, heap, bw[1:6, 3:19]); put('cloves_bowl', bw, 199, 143)
+wx = patch('green', 272, 145, 292, 158); q = wx.astype(int); keep = ndimage.binary_dilation((q[..., 0] > 150) & (q[..., 0] > q[..., 2] + 60)); keep[11:] = False; wx[~keep, 3] = 0; put('wax_slab', wx, 272, 145)
 def seeds(w, h, n, seed, big=.35):
     r = np.random.default_rng(seed); f = blank(w, h)
     for _ in range(n):
@@ -164,7 +165,7 @@ def swing(k):
     for y, x in zip(*np.nonzero(f0[..., 3])):
         x2 = x + int(round((y - 4) / 60 * k)); dot(f, min(39, max(0, x2)), y, f0[y, x])
     return f
-put('bell_swing', [swing(-7), swing(0), swing(7), swing(0)], 113, 68, 7)
+put('bell_rest', swing(0), 113, 68); put('bell_swing', [swing(-7), swing(0), swing(7), swing(0)], 113, 68, 7)
 root = icon('mandrake', 26); put('mandrake_up', root, 196, 162)
 
 # ── the parlour ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -245,3 +246,20 @@ def plaque(name, lines_, wood=((150, 104, 66), (126, 84, 56), (92, 58, 46)), ink
 plaque('sign_cloves', ['CIDER, HOT', 'CLOVES FOR THE', 'TOOTHACHE']); plaque('label_mandrake', ['MANDRAKE.', 'DO NOT PULL.', '(YOU KNOW WHY.)']); plaque('label_catmint', ['CATMINT', '(NOT FOR SOOTKIN)'])
 PAPER = ((232, 214, 176), (220, 198, 158), (204, 180, 142)); plaque('label_stillwater', ['STILLWATER.', 'ONE SIP', 'STOPS A BODY.'], PAPER)
 print('wrote the props and close-ups')
+# ── the opening's theft: the face from behind with no minute hand, and the hand as its own shuddering sprite ─────────
+nh = np.array(Image.open('backgrounds/source/loft_nohands.png').convert('RGB')); full = low('loft'); th = nh.copy()
+sys.path.insert(0, HERE)
+def handcell(deg):
+    a = math.radians(deg); f = blank(40, 76); cx, cy = 20, 58
+    for y in range(76):
+        for x in range(40):
+            dx, dy = math.sin(a), -math.cos(a); u = (x - cx) * dx + (y - cy) * dy; v = abs((x - cx) * dy - (y - cy) * dx)
+            if -12 <= u <= 52 and v <= (1.5 if u < 47 else max(.5, 3 * (52 - u) / 5)) or (-3 <= u <= 3 and v <= 3.5): f[y, x] = (62, 36, 44, 255)
+    return f
+put('hand_minute', [handcell(6), handcell(9), handcell(4), handcell(6)], 220, 43)
+a = math.radians(150.5)
+for y in range(60, 150):
+    for x in range(200, 290):
+        u = (x - 239.8) * math.sin(a) - (y - 101.2) * math.cos(a); v = abs(-(x - 239.8) * math.cos(a) - (y - 101.2) * math.sin(a))
+        if -8 <= u <= 34 and v <= (1.7 if u < 26 else max(.5, 5 * (34 - u) / 8)): th[y, x] = (62, 36, 44)
+Image.fromarray(np.repeat(np.repeat(th, 4, 0), 4, 1)).save('backgrounds/loft_theft.webp', lossless=True)
