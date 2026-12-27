@@ -74,9 +74,11 @@ describe('the showcases: nobody else moves the hero\'s mouth', () => {
     expect(his.length).toBeGreaterThan(50);
     expect(his.filter((l) => heroMouthMoves(l, r.scn.character)).length).toBeGreaterThan(0);
   });
-  it('The Harvest: telepathic and radio lines never move the pilot\'s mouth', () => {
-    const r = lines('the-harvest'); if (!r) return;
-    for (const l of r.out.filter((x) => x.style === 'telepathic' || x.style === 'radio')) expect(heroMouthMoves(l, r.scn.character)).toBe(false);
+  it('The Wreck of the Marguerite: Teo\'s radio lines never move Ida\'s mouth', () => {
+    const r = lines('wreck-of-the-marguerite'); if (!r) return;
+    const radio = r.out.filter((x) => x.style === 'telepathic' || x.style === 'radio');
+    expect(radio.length).toBeGreaterThan(0);
+    for (const l of radio) expect(heroMouthMoves(l, r.scn.character)).toBe(false);
   });
 });
 
