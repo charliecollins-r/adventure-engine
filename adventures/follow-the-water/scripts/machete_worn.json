@@ -11,12 +11,13 @@
   ],
   "side": {
    "sprite_file": "sprites/machete_worn_side.png",
-   "frame_width": 1,
-   "frame_height": 1,
+   "frame_width": 17,
+   "frame_height": 20,
    "pivot": [
-    0.5,
+    13.0,
     0.5
-   ]
+   ],
+   "behind": true
   },
   "back": {
    "sprite_file": "sprites/machete_worn_back.png",

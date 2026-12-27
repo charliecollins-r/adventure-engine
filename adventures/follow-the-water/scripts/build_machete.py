@@ -12,7 +12,7 @@ sprites/<kneel prop>_worn.png   the pose props' kneel and crouch sheets with it 
 
 sprites/machete_worn.png        facing us: on her left hip's edge (our right), angled out along the thigh, the grip above the belt
 sprites/machete_worn_back.png   from behind: the same on our left
-sprites/machete_worn_side.png   side-on: empty (her left hip is the far one, hidden behind her)
+sprites/machete_worn_side.png   side-on: on the far hip, drawn under her (`behind`): the tip behind her seat
 scripts/machete_worn.json       the pictures' pivots and each set's `hip` point per row and column, measured here on
                                 every frame (the belt's foot over the trousers' near edge), read by build_adventure.py
 Run from the adventure folder after build_sprites.py (make.py art does).
@@ -95,9 +95,32 @@ def points(name, fw, fh, directions):
 _side = np.asarray(Image.open('sprites/nell_idle.png').convert('RGBA'))[89:178, 0:45]
 SIDE_TOP, SIDE_BELT = int(np.nonzero((_side[..., 3] > 0).any(1))[0][0]), 36
 front, front_p = scabbard()
-# side-on her left hip is the far one, behind her near arm and thigh (a slung scabbard drawn over the arm read as a
-# stick across her): an empty picture, so the engine draws nothing there
-side, side_p = np.zeros((1, 1, 4), np.uint8), [0.5, 0.5]
+
+
+def far_sheath(length=20, back=13, forward=2):
+    """Side-on, drawn facing right: the sheath on her far hip, its mouth at the belt `forward` pixels in front of the
+    hip point and its tip `back` pixels behind, `length` rows down. Drawn under her (the side picture's `behind`), so
+    only the tip that pokes out behind her seat and between her arm and thigh shows, frame by frame (the first-room
+    panel: "the buckled machete pops off when she faces left"; the empty side picture had it vanish side-on both ways,
+    and a slung scabbard drawn over her read as a stick across her, polish round 1)."""
+    w = back + 4
+    a = np.zeros((length, w, 4), np.uint8)
+
+    def px(y, x, c):
+        a[y, x, :3], a[y, x, 3] = c, 255
+    for y in range(length):
+        d = w - 4 - round(y * back / (length - 1))
+        if y < length - 3:
+            px(y, d, INK); px(y, d + 1, LEATHER); px(y, d + 2, LEATHER_LIT); px(y, d + 3, INK)
+        elif y < length - 1:
+            px(y, d, INK); px(y, d + 1, LEATHER); px(y, d + 2, INK)
+        else:
+            px(y, d + 1, INK)
+    return a, [w - 2.0 - forward, 0.5]
+
+
+# side-on her left hip is the far one: the sheath drawn behind her (`behind`), only its tip showing past her body
+side, side_p = far_sheath()
 back = front[:, ::-1].copy()
 back_p = [front.shape[1] - front_p[0], front_p[1]]
 Image.fromarray(front).save('sprites/machete_worn.png')
@@ -151,7 +174,7 @@ for name in KNEEL_PROPS:
 out = {'wearable': {'slot': 'hip', 'sprite_file': 'sprites/machete_worn.png', 'frame_width': front.shape[1],
                     'frame_height': front.shape[0], 'anchor': 'hip', 'pivot': front_p,
                     'side': {'sprite_file': 'sprites/machete_worn_side.png', 'frame_width': side.shape[1],
-                             'frame_height': side.shape[0], 'pivot': side_p},
+                             'frame_height': side.shape[0], 'pivot': side_p, 'behind': True},
                     'back': {'sprite_file': 'sprites/machete_worn_back.png', 'frame_width': back.shape[1],
                              'frame_height': back.shape[0], 'pivot': back_p},
                     'poses': {'kneel': {'sprite_file': 'sprites/machete_worn_kneel.png', 'frame_width': kneel_pic.shape[1],
