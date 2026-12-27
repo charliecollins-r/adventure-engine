@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: the menu's Credits no longer call the engine open source
+
+The menu's Credits said "A free, open-source engine", but the README's License keeps the engine, tools and app the owner's (free to play, build with and publish; not free to copy or redistribute). The line now reads "A free engine … Free to play and to build with; the engine itself is not open source." `tools/check-docs.mjs` gains `openSourceClaims`: the README, the builder docs, CONTRIBUTING, docs/STEAM.md, the menu, card and cursor components, the desktop app's main file and every adventure's card words may not call the engine open source (a line saying it is not is fine), with a test. It was the only such claim in the repository.
+
+---
+
 ## Dec 27 2026: The Marguerite's polish round 9 fixes
 
 The Polish Lead's round 9 on the Marguerite found the hose and the boxes still wrong in places, and two shared layout faults on a phone. Every fix is in code (no paid generation, $0), filmed through real clicks:
