@@ -69,6 +69,9 @@ export function slackPoints(points: Pt[], slack: number | undefined, minRun: num
  *  Marguerite's polish round 9: the teacup crab's three hundred pixels of straight line down past her suit). Returns
  *  that shift (signed, screen px), or 0 when there is no slack or the rise is short or shallow. Decide it with the
  *  figure at rest, so a bob keeps its points. */
+/** The shortest rise (960x720 units) riseShift leans: polish round 11 (the Marguerite's music salon: a rise of about
+ *  125 units, under the old 160, still fell in a ruled vertical and turned a square corner onto the boards). */
+export const RISE_MIN = 80;
 export function riseShift(from: Pt, to: Pt, slack: number | undefined, toward: -1 | 1, minRun: number): number {
   if (!slack) return 0;
   const dx = to[0] - from[0], dy = from[1] - to[1];

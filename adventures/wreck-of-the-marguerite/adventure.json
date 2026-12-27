@@ -2113,16 +2113,16 @@
           "front_anchor": "hose_front",
           "sag": 6,
           "color": [
-            30,
-            32,
-            34
+            90,
+            94,
+            97
           ],
           "width": 3,
           "slack": 0.05,
           "via": [],
           "rest": true,
-          "rest_behind": 30,
-          "rest_side": 40
+          "rest_behind": 8,
+          "rest_side": 4
         }
       },
       "walk_area": {
@@ -5242,7 +5242,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [95, 525],
+          "from": [90, 485],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
@@ -5253,9 +5253,19 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
-            [165, 562]
+            [165, 562],
+            {
+              "at": [185, 602],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            }
           ],
           "rest": true,
           "rest_behind": 60,
@@ -6645,7 +6655,7 @@
             34
           ],
           "width": 3,
-          "slack": 0.05,
+          "slack": 0.14,
           "via": [
             [130, 540],
             {
@@ -7689,7 +7699,17 @@
               ]
             },
             {
-              "at": [234, 262],
+              "at": [238, 300],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [330, 282],
               "when": [
                 {
                   "type": "flag_is",

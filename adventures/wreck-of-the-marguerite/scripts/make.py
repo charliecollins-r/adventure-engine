@@ -389,7 +389,8 @@ TOUR = [
     # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
     # polish round 1: her glove goes out to his shoulder (grab_high, from SULLY_SPOT) and the shove lands on it
     dict(name='react-sully-shove', clicks=True, at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
-         capture='on_expect', wait=6000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': [4, 5]}}),
+         # polish round 11: the walk to his side, the 0.5 s pose step and 1.5 s of frame 0 put the jabs past 6 s
+         capture='on_expect', wait=9000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': [4, 5]}}),
     # polish round 3: the expect asked for frame 2 (pointing up the line), which the shove never plays; its jabs are
     # frame 5 (at the charge) and 4 (at her)
     dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
@@ -521,6 +522,10 @@ TOUR = [
          steps=[I('bridge_to_wireless', 'move')], wait=6000),
     dict(name='purser-arrival', clicks=True, at=('after', 'to_music', 'move'), steps=[I('music_to_purser', 'move')],
          wait=6000),
+    # polish round 11: back into the music salon from the purser's office, afloat, the hose leans down to the boards
+    # behind her and meets them at a slant (it fell in a ruled vertical and turned a square corner at the floor)
+    dict(name='music-from-purser', clicks=True, at=('after', 'music_to_purser', 'move'),
+         steps=[I('purser_to_music', 'move')], wait=6000),
     dict(name='stair-from-dining-film', clicks=True, at=('after', 'porthole', 'hand'),
          steps=[I('to_dining', 'move'), I('dining_to_staircase', 'move')], film={'every': 0.25, 'max': 16}, wait=300),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time

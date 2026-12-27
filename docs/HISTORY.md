@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: the Marguerite's polish round 11 (the hose on the game grid)
+
+The Polish Lead's round 11 (9.56) found the hose wrong in five places. The fixes:
+
+- **Tethers are drawn on the game grid in pixel-art games** (engine, `client/src/engine/pixelTether.ts`, tested in `pixelTether.test.ts`). `TetherLine` used to draw a smooth anti-aliased SVG line, which read as drawn on top of the pixel art. Under `setting.pixel_art` the same path is now sampled, brushed onto the game grid in whole cells and drawn as three crisp layers: a dark one-pixel outline, the body in the tether's colour, and a lit top edge in that colour toward white. The `bob` moves in whole-pixel steps. Follow the Water's gully hand line is drawn the same way; The Harvest is painted and unchanged.
+- **The launch:** the hose stood straight up in open air beside her helmet, and it was the deep rooms' near-black beside Teo's grey coil. Topside the line is now the coil's own grey (`HOSE_TOPSIDE`, sampled from `launch.webp`), and it hangs from the back of her helmet behind her to the planks (`rest_side` 4, `rest_behind` 8).
+- **The music salon from the purser's office:** the rise fell in a ruled vertical and turned a square corner on the floor. A hose rise under 80 units now leans too (`RISE_MIN` in `tetherPath.ts`, was 160), the lean point sits halfway toward her, and the salon has slack (`HOSE_SLACK`). There is a new tour stop, `music-from-purser`.
+- **Cabin 14:** a straight taut span over the bunk, and the hose's cut end showed outside the doorway. It now comes out of the doorway's dark (`HOSE_FROM`), has an afloat via on the boards (`HOSE_IN_VIA`) and slack.
+- **The wireless room, afloat:** the line ran along the underside of her legs. It now climbs over the wall's corner onto the receiver's top and rises to her belly from below.
+- **`react-sully-shove`:** the tour stop is now 9 s (was 6), so the shot lands on his jab.
+
+Files: `client/src/engine/pixelTether.ts` (+ test), `client/src/components/TetherLine.tsx`, `client/src/engine/tetherPath.ts`, the Marguerite's `scripts/build_adventure.py` and `scripts/make.py`, `docs/ADVENTURE_SCHEMA.md`, `TECHNICAL_DEEP_DIVE.md`, `CLAUDE.md`. No paid generation.
+
 ## Dec 27 2026: four fixes from the first playtest outside the family (shared player)
 
 A playtester outside the family played Follow the Water and reported four things that got in the way. All four were in the shared player, so the fixes help every game:

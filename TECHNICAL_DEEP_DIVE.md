@@ -1188,6 +1188,7 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator a
 | `client/src/screenPower.ts` | `powerOnLook(elapsed, seconds)`: the CRT warm-up of a `screen_feed.power_on` (a line across the glass, static, the picture fading in), pure and tested |
 | `client/src/components/RhythmWidget.tsx` | The rhythm widget overlay (long/short presses) |
 | `client/src/components/TetherLine.tsx` | A safety tether from a fixed point to the hero or a sprite |
+| `client/src/engine/pixelTether.ts` | A tether's path laid on the game grid in pixel-art games (outline, body, lit edge as cell rectangles; `TetherLine` draws them crisp, its bob in whole-pixel steps) |
 | `client/src/components/ObjectRunner.tsx` | `move_object` runs: a sprite object drawn along its path |
 | `client/src/clickAction.ts` | What counts as the same click (skipping talk line by line) |
 | `client/src/engine/hotspotReveal.ts`, `music.ts` | Hotspot reveal markers; which music plays (see [Events and Small Systems](#events-and-small-systems)) |

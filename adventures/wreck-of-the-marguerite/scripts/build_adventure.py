@@ -2541,6 +2541,10 @@ def _edge_dist(poly, x, y):
 
 
 HOSE = (30, 32, 34)
+# polish round 11 (the launch's hose was the deep rooms' near-black beside Teo's painted grey coil, so it read as a
+# second hose): topside the line is the painted coil's own mid grey (launch.webp, the coil's body; its black outline
+# and lit edge are drawn by the engine on the game grid, engine/pixelTether.ts)
+HOSE_TOPSIDE = {'launch': (90, 94, 97)}
 # Where the air hose comes into each room (owner, Dec 19 2026: "the air pipe always needs to be coming essentially from
 # that porthole that we entered the ship in from, unless there's a different entrance"). The rooms make a tree from the
 # shot line (outside) and from the stair hall's porthole (inside): each room has one way back toward where she came
@@ -2560,7 +2564,9 @@ HOSE_FROM = {
     'stern': (0, 668),          # from the funnel
     'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
-    'cabin14': (95, 525),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470)
+    'cabin14': (90, 485),       # the cabin door's foot, from the ballroom (polish round 10: was its middle, 470;
+                                # polish round 11: at (95, 525) its cut end lay on the boards outside the doorway's
+                                # dark, in front of the hatbox: now inside the dark, so it comes in through the door)
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
     'galley': (280, 500),       # the arch's foot, from the dining saloon
     'music': (0, 470),          # the left edge's floor, from the stair hall (polish round 10: at (70, 402), the
@@ -2611,7 +2617,10 @@ HOSE_SEABED = {'promenade': 668}     # outside: the sand at the hull's foot (pol
 HOSE_IN_VIA = {
     # polish round 10 (afloat the line crossed the cabin to the door as one taut span at waist height): off the door's
     # foot onto the boards between the hatbox and her boots, so it rests on the floor and rises to her from there
-    'cabin14': [(165, 562)],
+    # polish round 11 (afloat over the lower bunk it still ran from there to her belly in one straight taut span):
+    # on along the boards toward the rug, so it lies on the floor and rises to her from there, slack (HOSE_SLACK);
+    # no further right: she arrives afloat by the photograph, and a point past her laid the line out and back in a U
+    'cabin14': [(165, 562), {'at': [185, 602], 'when': [AFLOAT]}],
     'staircase': [(332, 520), (322, 652)],     # down the wainscot under the porthole to the boards, clear of the banister
     # off the doorway's foot behind the plate rack, in front of the tables (polish round 5: afloat the second point,
     # right of where she floats, laid the line on past her and back in a crossing loop: in boots only)
@@ -2635,7 +2644,10 @@ HOSE_IN_VIA = {
     # sets' faces)
     'wireless': [{'at': p, 'when': [F('hose_bridge')]} for p in ([400, 668], [720, 676], [858, 612], [700, 562],
                                                                   [400, 562])]
-                + [{'at': p, 'when': [AFLOAT]} for p in ([212, 606], [200, 452], [234, 262])],
+                # polish round 11 (from that arc's top at (234, 262), level with her shins, the line ran on along
+                # the underside of her legs to her belly, strapped to them): over the wall's corner onto the
+                # receiver's top and along it, so it rises to her belly from below, clear of her legs
+                + [{'at': p, 'when': [AFLOAT]} for p in ([212, 606], [200, 452], [238, 300], [330, 282])],
     # polish round 7 (afloat arriving, the hose arced from her back down across the ledger's open pages): from the
     # arch's foot behind the waste basket, along the boards in front of the desk's leg and the inkwell, and up past
     # the desk's right-hand pedestal, clear of the book
@@ -2653,7 +2665,9 @@ HOSE_IN_VIA = {
 FLOAT_SETS = ('float', 'swim', 'grab_float', 'saw_float', 'reach_float', 'dip_float')
 # polish round 10 (the teacup tap: from the floor under her the line still rose some 300 px near-vertical in front of
 # the iron door): more slack in the dining saloon, so the long rise leans well into its floor run (riseShift)
-HOSE_SLACK = {'dining': 0.14}
+# polish round 11 (back from the purser's office the salon's rise fell from under her in a ruled vertical and turned
+# a square corner onto the boards): the same slack, so it leans down into the floor run and meets it at a slant
+HOSE_SLACK = {'dining': 0.14, 'music': 0.14, 'cabin14': 0.14}
 HOSE_SAG = dict.fromkeys(('purser', 'engine', 'boiler', 'cabin14', 'dining', 'galley', 'music', 'bridge', 'hold'), 120)
 
 
@@ -2669,7 +2683,7 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
             v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose',
                                         'front_anchor': 'hose_front',   # round 12: swimming toward it, her waist
                                         'sag': 6 if id in HOSE_VIA else HOSE_SAG.get(id, 60),
-                                        'color': list(HOSE), 'width': 3,
+                                        'color': list(HOSE_TOPSIDE.get(id, HOSE)), 'width': 3,
                                         # polish round 8: a long run over the floor lies slack, never ruled straight
                                         'slack': HOSE_SLACK.get(id, 0.05),
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
@@ -2687,7 +2701,10 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
             if id == 'launch':
                 # on deck (first-room panel, Dec 27 2026) the hose drops close beside her to the planks, as a hose
                 # hangs off a standing diver's helmet in the air; under water the 120 slant reads as floating line
-                v['character']['tether'].update({'rest_side': 40, 'rest_behind': 30})
+                # polish round 11 (at 40 beside her it stood straight up in open air to the side of her helmet, a
+                # stiff rod in gravity): it hangs from the back of the helmet down behind her, under her far leg
+                # facing us and close behind her back side-on, so only the run along the planks shows
+                v['character']['tether'].update({'rest_side': 4, 'rest_behind': 8})
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
