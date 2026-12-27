@@ -720,6 +720,8 @@ crash_objs = [
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
 # round 19: under the bunch, facing it, so the upward stroke (CHOP_HIT) lands in it
 BANANA_SPOT = (764, 586, 'right')
+def BANANA_CUT():   # fresh effects for each interaction that cuts the bunch (the machete's, and a Hand with it on her)
+    return [ADD('bananas'), SHOW('bananas_cut'), *SFX('chop'), SAY("One swipe and a hand of bananas drops into my arm.")]
 creek_objs = [
     obj('creek_water', 'The creek', 'Clear water over stones, running left.', 250, 400, 520, 120, [
         I('look', LESSON("Clear and cold, and full of things I can't see. And leeches in the still water by the "
@@ -750,10 +752,13 @@ creek_objs = [
     obj('bananas_plant', 'Wild bananas', 'Wild banana plants with a bunch of small fruit.', 735, 250, 95, 130, [
         I('look', SAY("Wild bananas, small and freckled. Food I can name. The bunch is barely touched.")),
         I('hand', SAY("The stalk's as tough as rope. I'd need the machete."), [NHAS('machete')]),
-        I('hand', SAY("I have some already. They'll keep on the plant.")),
+        # a playtester, Dec 27 2026 (a Hand with none held got "I have some already"): that line only while she
+        # holds some; with the machete on her and none held, a Hand cuts them as the machete does (pose_props stages
+        # it the same way: a chop thing's Hand that needs the machete is its machete use)
+        I('hand', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
+        I('hand', BANANA_CUT(), [HAS('machete')]),
         U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
-        U('machete', [ADD('bananas'), SHOW('bananas_cut'), *SFX('chop'),
-                      SAY("One swipe and a hand of bananas drops into my arm.")]),
+        U('machete', BANANA_CUT()),
     ], walk_to=BANANA_SPOT),   # round 19: under the bunch, on the bank's mud (round 18's gravel spot was 250 px short)
     # round 19: the bunch with its lowest hand gone (build_sprites.py `bunch_cut`), shown from the first cut on
     prop('bananas_cut', 'Wild bananas', 782, 368, S('banana_bunch_cut', pass_through=True), visible=False),
@@ -3847,7 +3852,10 @@ def pose_props(adventure):
                     else:
                         it['then'] = [pose, *then]
                 continue
-            if it.get('verb') != 'use_item' or not any(e.get('type') in DEEDS for e in then):
+            # a Hand on a chop thing that needs the machete on her is its machete use, staged the same (the bananas)
+            hand_chop = (kind == 'chop' and it.get('verb') == 'hand'
+                         and {'type': 'has_item', 'item': 'machete'} in it.get('when', []))
+            if (it.get('verb') != 'use_item' and not hand_chop) or not any(e.get('type') in DEEDS for e in then):
                 continue
             if (oid, it.get('item')) in POSED_ON_HER:   # staged on her own sets instead (react_pass, NELL_DEEDS)
                 continue

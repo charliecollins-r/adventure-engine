@@ -7759,12 +7759,57 @@
         },
         {
           "verb": "hand",
-          "when": [],
+          "when": [
+            {
+              "type": "has_item",
+              "item": "bananas"
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "I have some already. They'll keep on the plant.",
               "voice": "audio/voice/nell_0ade5434.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "machete"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "bananas_plant_chop_up",
+                  "seconds": 0.35
+                },
+                {
+                  "object": "bananas_plant_chop_high",
+                  "seconds": 0.6,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "bananas"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "bananas_cut"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "One swipe and a hand of bananas drops into my arm.",
+              "voice": "audio/voice/nell_6ab7488b.mp3"
             }
           ]
         },

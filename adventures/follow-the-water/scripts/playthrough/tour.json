@@ -249,6 +249,63 @@
     "clicks": true
   },
   {
+    "name": "creek-bananas-hand-cuts",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "One swipe and a hand of bananas",
+      "visible": [
+        "bananas_cut"
+      ]
+    }
+  },
+  {
+    "name": "creek-bananas-hand-held",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "creek"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
+        "item": "bananas"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "bananas_plant",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 1500,
+    "expect": {
+      "line": "I have some already"
+    }
+  },
+  {
     "name": "falls",
     "effects": [
       {

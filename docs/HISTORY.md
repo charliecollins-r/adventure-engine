@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 27 2026: Follow the Water: a Hand on the creek's bananas answers what she holds
+
+A playtester: "Bananas give the wrong reply. At the Creek, taking them by hand got 'I have some already' when I had none. Using the machete worked." The bunch's Hand had two answers: no machete ("The stalk's as tough as rope. I'd need the machete."), then an unconditional "I have some already. They'll keep on the plant." So with the machete on her and no bananas held, a Hand said she had some.
+
+- `build_adventure.py`: "I have some already" now needs `has_item bananas` (its voiced take kept, the words unchanged), and with the machete on her and none held a Hand cuts a hand of them, exactly as the machete does (`BANANA_CUT()`, shared by both). `pose_props` stages a chop thing's Hand that needs the machete as its machete use, so the Hand plays the same high stroke and the bunch shows its cut hand. No line was added or reworded.
+- Every other fruit and pickup was checked for the same mistake (every "already" or "enough" answer in the game): the termite nest, the lianas, the stumps, the cane and the fire ring each gate theirs on what she holds, and the other foods are eaten where they lie.
+- The tour has `creek-bananas-hand-cuts` (machete, no bananas: the take line and the cut bunch) and `creek-bananas-hand-held` (with some: "I have some already").
+
+Checks: the validator `--showcase --strict`, `make.py check --strict` (no tour), route-check, the two tour stops, check-docs. No paid generation, no proof run (paused by the owner).
+
+---
+
 ## Dec 27 2026: Follow the Water: Nell keeps clear of the river's snake
 
 The owner: "shouldnt be able to walk so close to the snake on follow the water? lol". The river's floor ran round the driftwood heap's right end up to the cane, over the gravel where the barba amarilla lies coiled (its feet at (684, 486)), so a click beside it walked her onto the coil.
