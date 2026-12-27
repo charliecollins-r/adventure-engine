@@ -1770,8 +1770,11 @@ export interface WearableOverlay {
   /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
   back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
   /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
-   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
-  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. `behind: true`
+   *  draws it under the hero instead of over her: a thing on the far side of the body, of which only what pokes out
+   *  past her shows, frame by frame (Follow the Water's scabbard on her far hip: its tip behind her seat and the
+   *  swinging arm, where an empty side picture had it vanish whenever she turned side-on). */
+  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number; behind?: boolean };
   /** While it is worn, the hero is drawn from these sprite sets instead (set name → carry set: `{"idle":
    *  "idle_torch", "walk": "walk_torch"}`): a body that holds the thing (an arm up with a torch). Presentation only;
    *  each carry set has the same columns and timing as the set it stands in for, its own `anchors`, and is used only

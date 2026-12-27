@@ -8,7 +8,10 @@ import type { MeterView } from '../engine/AdventureEngine';
  * the value, the meter's `tip` (what it tracks and how to keep it up) or, without one, that travel uses it up.
  * `unit` is the HUD's text size in px (it scales with the picture).
  */
-export default function MeterGauge({ meters, unit, fullscreen }: { meters: MeterView[]; unit: number; fullscreen: boolean }) {
+/** `compact`: a picture drawn small (a phone, under 760 CSS px wide): smaller words and pips and no "20/20" (the pips say
+ *  it, the label and tooltip keep the number), so the panel is about 60% of its size over the room (the first-room panel
+ *  on an 844x390 phone: a third of the picture's width over the Cub's tail). */
+export default function MeterGauge({ meters, unit, fullscreen, compact = false }: { meters: MeterView[]; unit: number; fullscreen: boolean; compact?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [flash, setFlash] = useState<Record<string, number>>({});
   const last = useRef<Record<string, number>>({});
@@ -23,7 +26,7 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
   }, [meters]);
   if (!meters.length) return null;
 
-  const u = fullscreen ? Math.max(14, Math.round(unit * 1.45)) : 13;   // label size: about 19px at 1080p
+  const u = fullscreen ? (compact ? 12 : Math.max(14, Math.round(unit * 1.45))) : 13;   // label size: about 19px at 1080p
   const pip = Math.round(u * 0.95);
   const css = '@keyframes ae-meter-flash { 0% { transform: scale(1); } 30% { transform: scale(1.18); } 100% { transform: scale(1); } }'
     + '@keyframes ae-meter-low { 0%,100% { box-shadow: 0 0 0 0 rgba(230,80,50,0); } 50% { box-shadow: 0 0 14px 3px rgba(230,80,50,0.75); } }';
@@ -50,7 +53,7 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
             style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: Math.round(u * 0.5), cursor: 'help', outline: 'none',
               borderRadius: 4, padding: '2px 4px', margin: '-2px -4px',
               animation: hot ? 'ae-meter-low 1.6s ease-in-out infinite' : undefined }}>
-            <span style={{ fontFamily: 'Georgia, serif', fontSize: u, color: hot ? '#ff8a6a' : '#e8d8b0', minWidth: `${Math.round(u * 3.6)}px`, letterSpacing: '0.5px' }}>{m.label}</span>
+            <span style={{ fontFamily: 'Georgia, serif', fontSize: u, color: hot ? '#ff8a6a' : '#e8d8b0', minWidth: `${Math.round(u * (compact ? 3.3 : 3.6))}px`, letterSpacing: '0.5px' }}>{m.label}</span>
             <span key={fresh ? flash[m.id] : 'still'} style={{ display: 'inline-flex', gap: Math.max(2, Math.round(pip * 0.22)), alignItems: 'center',
               animation: fresh ? 'ae-meter-flash 0.6s ease-out' : undefined }}>
               {m.style === 'bar'
@@ -68,10 +71,10 @@ export default function MeterGauge({ meters, unit, fullscreen }: { meters: Meter
                     );
                   })}
             </span>
-            <span style={{ fontFamily: 'Georgia, serif', fontSize: Math.round(u * 0.8), color: hot ? '#ff8a6a' : '#b8a888', fontVariantNumeric: 'tabular-nums' }}>{m.value}/{m.max}</span>
+            {!compact && <span style={{ fontFamily: 'Georgia, serif', fontSize: Math.round(u * 0.8), color: hot ? '#ff8a6a' : '#b8a888', fontVariantNumeric: 'tabular-nums' }}>{m.value}/{m.max}</span>}
             {open === m.id && (
               <div role="tooltip" data-meter-tip={m.id} style={{ position: 'absolute', left: 0, top: '100%', marginTop: Math.round(u * 0.5), zIndex: 90,
-                width: Math.round(u * 18), background: 'rgba(12,10,6,0.95)', border: `1px solid ${color}`, borderRadius: 6,
+                width: Math.max(200, Math.round(u * 18)), background: 'rgba(12,10,6,0.95)', border: `1px solid ${color}`, borderRadius: 6,
                 padding: `${Math.round(u * 0.5)}px ${Math.round(u * 0.7)}px`, boxShadow: '0 4px 16px rgba(0,0,0,0.6)', pointerEvents: 'none' }}>
                 <div style={{ fontFamily: 'Georgia, serif', fontSize: u, color: '#f0e0b8', marginBottom: 4 }}>{m.label}: {m.value} of {m.max}{low ? ' (low!)' : m.alert ? ' (going down!)' : ''}</div>
                 {say && <div style={{ fontSize: Math.round(u * 0.78), lineHeight: 1.4, color: '#d8c8a0' }}>{say}</div>}

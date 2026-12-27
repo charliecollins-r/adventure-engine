@@ -3580,8 +3580,12 @@ adventure = {
             'move': ["That's not going anywhere, and neither am I that way."],
             'use_item': ["The {item} won't help there.", "That's no use for the {item}."],
             'combine': ["Those two don't go together."],
+            # the first-room panel's confirm round: Talk off the floor (the canopy, the sky) gave the engine's stock
+            # second-person line; two of the Talk pool's own takes answer there. An item on empty ground answers with
+            # the item's own `fallback` (the engine reads it after the empty pools), so `empty` has no use_item pool.
             'empty': {'look': ["Ferns, leaf litter, a beetle the size of my thumb."],
-                      'hand': ["Leaf litter, wet through."]},
+                      'hand': ["Leaf litter, wet through."],
+                      'talk': ["The jungle doesn't answer. Something in it might.", "Hello? No. Nothing."]},
             'self': {'look': ["Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."]},
         },
         'max_score': 22,

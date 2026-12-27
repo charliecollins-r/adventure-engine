@@ -199,6 +199,37 @@
     }
   },
   {
+    "name": "crash-machete-facing-left",
+    "note": "first-room panel, confirm round (Dec 27 2026): the buckled machete popped off her hip whenever she faced left or right; the side picture is now the sheath on her far hip drawn under her (side.behind), its tip showing behind her seat",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "hide_object",
+        "object": "machete_tin"
+      },
+      {
+        "type": "set_character",
+        "x": 600,
+        "y": 530,
+        "facing": "left",
+        "sprite_set": "idle"
+      }
+    ],
+    "wait": 1200,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
     "name": "crash-lane-strike",
     "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown",
     "effects": [

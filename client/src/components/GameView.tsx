@@ -11,6 +11,7 @@ import { depthScaleAt } from '../engine/walkable';
 import { pickSize } from '../engine/sizes';
 import { keptSheets } from '../heroSheets';
 import { AmbientCanvas } from './AmbientCanvas';
+import { boxClipPath, maskBox } from '../engine/foregroundLight';
 import { ParticleCanvas } from './ParticleCanvas';
 import { CharacterSprite } from './CharacterSprite';
 import { CctvFeed, ScreenFeedEl } from './CctvFeed';
@@ -225,8 +226,8 @@ const ANIMATION_KEYFRAMES = `
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes ae-touch-exit {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 0.95; }
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
 }
 @keyframes wt-arrow-bob {
   0%, 100% { transform: translateY(0); }
@@ -627,12 +628,14 @@ export function GameView({
   const foregroundEls = bgFile ? engine.getForeground().flatMap((m, i) => {
     const clip = `polygon(${m.polygon.map(([x, y]) => `${(x / 9.6).toFixed(3)}% ${(y / 7.2).toFixed(3)}%`).join(', ')})`;
     const z = layered ? (m.baseline !== undefined ? depthZ(m.baseline) + 1 : FOREGROUND_Z) : 7;
+    const box = roomLight ? maskBox(m.polygon, VIEW_WIDTH, VIEW_HEIGHT) : null;
     return [
       <img key={`fg:${bgUrl}:${i}`} data-foreground={i} src={resolveAsset(adventureId, bgFile)} alt="" aria-hidden
         style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: view.background_fit ?? 'cover',
           pointerEvents: 'none', clipPath: clip, zIndex: z }} />,
-      ...(roomLight ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
-        heroRef={heroLightRef} clipPath={clip} zIndex={z} />] : []),
+      // the light canvas covers only the mask's box and draws only the lights that reach it (none: no canvas)
+      ...(roomLight && box ? [<AmbientCanvas key={`fglight:${bgUrl}:${i}`} lighting={roomLight} width={VIEW_WIDTH} height={VIEW_HEIGHT}
+        heroRef={heroLightRef} box={box} clipPath={boxClipPath(m.polygon, box, VIEW_WIDTH, VIEW_HEIGHT)} zIndex={z} />] : []),
     ];
   }) : [];
 
@@ -829,15 +832,25 @@ export function GameView({
       ))}
       {!hideVerbLabel && !stagedMoment(engine, scriptedWalk) && touchExits.map(({ id, box }) => {
         const m = touchExitMarker(box);
-        const glyph = m.dir === 'left' ? '\u2039' : m.dir === 'right' ? '\u203A' : m.dir === 'up' ? '\u02C4' : m.dir === 'down' ? '\u02C5' : '\u2022';
+        // a tap-sized marker on every screen: at least 30 CSS px across however small the picture is drawn (the
+        // first-room panel on an 844x390 phone: 26 stage units drawn at 0.72 were a faint 19 px ring with a tiny glyph)
+        const size = Math.max(26, Math.round(30 / (uiScale || 1)));
+        // a way out inside the picture (a path into the distance, a doorway) points up above two thirds of the stage and
+        // down below, as the desktop's exit hint does (exitHint.ts), not a dot that reads as a button
+        const dir = m.dir ?? (m.y < 480 ? 'up' : 'down');
+        const rot = dir === 'left' ? 180 : dir === 'up' ? -90 : dir === 'down' ? 90 : 0;
         return (
           <div key={`touch-exit-mark:${id}`} data-touch-exit-marker={id} data-touch-exit-dir={m.dir ?? 'none'} aria-hidden style={{
             position: 'absolute', left: `${m.x * SCALE_X}px`, top: `${m.y * SCALE_Y}px`, transform: 'translate(-50%, -50%)',
-            width: 26, height: 26, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'rgba(13,13,10,0.5)', border: '1px solid rgba(240,210,122,0.6)', color: '#f0d27a',
-            fontFamily: 'Georgia, serif', fontSize: '22px', lineHeight: 1, paddingBottom: 2, boxSizing: 'border-box',
-            pointerEvents: 'none', zIndex: 15, animation: 'ae-touch-exit 3.2s ease-in-out infinite', textShadow: '0 1px 2px #000',
-          }}>{glyph}</div>
+            width: size, height: size, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(13,13,10,0.62)', border: `${Math.max(1, Math.round(size / 18))}px solid rgba(240,210,122,0.8)`,
+            boxShadow: '0 1px 4px rgba(0,0,0,0.6)', boxSizing: 'border-box',
+            pointerEvents: 'none', zIndex: 15, animation: 'ae-touch-exit 3.2s ease-in-out infinite',
+          }}>
+            <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 10 10" style={{ transform: `rotate(${rot}deg)`, overflow: 'visible' }}>
+              <path d="M3.5 1.5 L7 5 L3.5 8.5" fill="none" stroke="#f0d27a" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
         );
       })}
 

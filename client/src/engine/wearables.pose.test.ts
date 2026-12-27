@@ -28,3 +28,17 @@ describe('placeWearable with a set wear_pose', () => {
     expect(placeWearable(plain, kneel, at)!.file).toBe('side.png');
   });
 });
+
+// Follow the Water's first-room panel: the empty side picture had the scabbard vanish side-on; a far-hip side picture
+// with `behind: true` is drawn under her, so only its tip past her body shows
+describe('placeWearable with a side picture behind the hero', () => {
+  const far = { ...scabbard, side: { sprite_file: 'far.png', frame_width: 17, frame_height: 20, pivot: [13, 0.5], behind: true } } as WearableOverlay;
+  const walk: SpriteSet = { file: 'w.png', columns: 1, rows: 1, anchors: { hip: [[[20, 36]]] } };
+  it('marks the box behind, facing either way', () => {
+    expect(placeWearable(far, walk, at)).toMatchObject({ file: 'far.png', behind: true, mirrored: false });
+    expect(placeWearable(far, walk, { ...at, facing: 'left', mirrored: true })).toMatchObject({ behind: true, mirrored: true });
+  });
+  it('leaves the front picture in front', () => {
+    expect(placeWearable(far, walk, { ...at, facing: 'down' })!.behind).toBeUndefined();
+  });
+});

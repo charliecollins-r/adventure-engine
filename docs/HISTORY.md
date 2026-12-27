@@ -20,6 +20,33 @@ The confirmation round on the keeper's room was red at 9.13 (Polish Lead 8.9 not
 
 No soft-lock proof was run (no puzzle changed: the new interactions only say lines and stage poses).
 
+## Dec 27 2026: Follow the Water's first room, confirm round: the scabbard side-on, an item on bare ground, the phone's markers and meters
+
+The first-room panel's confirm round was green at 9.13 (Critic 9.1, Player 9.2, Designer 9.2, Director 9.1, Polish 9.0, Builder 9.2); the owner wants the crash at 9.5. Its list, worked:
+
+- **The machete stays on her side-on (Director).** The scabbard's side picture was empty (her left hip is the far one side-on), so the buckled machete popped off her hip whenever she faced left or right. The side picture is now a sheath angled down and back from the far hip (`build_machete.py` `far_sheath()`, whole game pixels, the front sheath's leather), and a wearable's `side` picture takes `behind: true` (shared engine): drawn under the hero, over her shadow, so only the tip behind her seat and between her swinging arm and thigh shows, frame by frame, facing either way, torch carry sets included (`engine/wearables.ts` `WearableBox.behind`, `CharacterSprite`; tested in `wearables.pose.test.ts`). A tour stop, `crash-machete-facing-left`.
+- **An item on bare ground answers in her voice (Critic, Polish, Builder).** On empty ground or the hero with an item in hand, the engine now reads the held item's own `fallback` after the `empty`/`self` `use_item` pools (shared: `fallbackEntry`, its `{object}` lines left out; `AdventurePlayer` passes the item for empty and self clicks; tested), so the machete on the ferns says "Not everything needs chopping." in her recorded voice instead of the stock, unvoiced "You can't use that here."; every Follow the Water item has a voiced fallback, so no new takes. The Marguerite, Halfmoon, As Big and the Millpond have a fallback on every item too and get the same answers. `fallbacks.empty.talk` gives Talk on the sky or canopy two of her recorded Talk lines (it got the stock second-person line). The showcase checklist has a row for it (printed, not a warning, since older games miss parts: `empty` and `self` (or the hero's own object) for look, hand and talk, and an item there); Halfmoon fails it on `empty.talk` and `self` hand/talk, the Marguerite on `empty.talk`.
+- **The phone (Player, Polish; shared player code).** The touch way-out markers are at least 30 CSS px across on any picture (`max(26, 30 / uiScale)` stage units), an SVG chevron on a darker disc with a firmer ring (they were a faint 19 px ring with a tiny Georgia glyph), and a way out inside the picture points up or down by height, as the desktop's exit hint does, not a dot (the crash's trail). The meters' panel is compact on a picture under 760 CSS px wide (`MeterGauge` `compact`: 12 px words, smaller pips, no "20/20"), about 55% of its width over the Cub's tail.
+- **Skipped, with reasons.** The valley's burnt ridge (Designer, 0.05): it is the game's landmark, planted on purpose (Don Tito: "Over the ridge, where the old pines burned"; the canopy Look names the lightning), and a picture repair in code is against the rules. Scene 2's engine bed (Director, 0.05): the owner's ruling allows only quieter; at 0.4 it fell off the loudness table (-31.4 heard), so it stays at 0.6, untouched.
+
+Voices: two takes recorded for a Hand and a Talk on Nell herself (batch v11, 56 credits by the character-cost headers) turned out not to be needed (the hero is an object with her own Hand and Talk lines) and were not installed. No Gemini. No soft-lock proof (presentation, catch-all lines and the player's frame: nothing a move reads changed).
+
+---
+## Dec 27 2026: Lit foreground masks without the frame-rate cost
+
+The round-6 fix that lights every `view.foreground` mask like its room (bafadf7) gave each mask its own full-size lighting canvas, so every frame drew each room light over the whole 960x540 canvas once per mask, and composited one more full-screen layer per mask. In headless Chromium (software rendering) Follow the Water's trail fell from about 40 fps to 18, the falls from 56 to 45 and the Marguerite's launch at dusk from 56 to 48.
+
+The look is kept, and the cost is gone:
+
+- **A mask's light canvas is the size of the mask.** `client/src/engine/foregroundLight.ts` (new, pure, `foregroundLight.test.ts`) gives the mask's whole-pixel box on the lighting canvas (`maskBox`), the clip-path in percent of that box (`boxClipPath`) and the room's lights that can land on it at their largest pulse (`lightingForBox`, radius × 1.08; a light that follows the hero always may). `AmbientCanvas` takes the `box`, places the canvas over it and draws in the room canvas's own pixels, so its pixels are the room canvas's there. With no light in reach there is no canvas (the trail's third fern, the launch by day).
+- **Every lighting canvas fills only each light's own square** within it and skips a light whose circle misses it this frame (past its radius the gradient is transparent, so the picture is the same). This is what makes the room's own canvas cheaper than before bafadf7.
+- **Flicker comes from the clock** (`flickerAt(t)`, the same rate as 0.1 a frame at 60 fps), not a frame count kept by each canvas, so the room's light and a mask's light flicker in step (they drifted a frame apart on Blackmarsh's chow-hall rail).
+
+Frames a second, headless Chromium at 1280x720, the median of three to six 5 s runs per room, old (before bafadf7) / bafadf7 / now: trail 40 / 18 / 57; falls 56 / 45 / 58; Blackmarsh's chow hall 45 / 45 / 53; the launch by day 53 / 57 / 58; the launch at dusk 56 / 48 / 58. Screenshots on a paused clock against bafadf7: the trail at most 2 levels off anywhere, the launch at dusk the same to the pixel, the falls and the launch by day different only in particles and gulls outside the masks; the chow-hall rail differs inside the mask by up to 20 levels where the two flickers used to drift, and its seam against the wall is no wider than before.
+
+Files: `client/src/engine/foregroundLight.ts`, `foregroundLight.test.ts` (new); `client/src/components/AmbientCanvas.tsx`, `GameView.tsx`; `TECHNICAL_DEEP_DIVE.md` (engine-drawn art); `docs/ADVENTURE_SCHEMA.md` (view.foreground).
+
+---
 ## Dec 27 2026: The Marguerite's first-room panel round 6: lit cut-outs, an open deck, down behind the hull
 
 Round 6 on the launch was red at 8.90 (Polish 8.6, Director 8.8, Player 8.9, Critic and Designer 9.0, Builder 9.1). Its fixes:

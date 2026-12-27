@@ -284,6 +284,16 @@
             "text": "Leaf litter, wet through.",
             "voice": "audio/voice/nell_2f42bc60.mp3"
           }
+        ],
+        "talk": [
+          {
+            "text": "The jungle doesn't answer. Something in it might.",
+            "voice": "audio/voice/nell_4e02f491.mp3"
+          },
+          {
+            "text": "Hello? No. Nothing.",
+            "voice": "audio/voice/nell_0dd9fd85.mp3"
+          }
         ]
       },
       "self": {
@@ -4580,9 +4590,10 @@
         "pivot": [2.0, 5.5],
         "side": {
           "sprite_file": "sprites/machete_worn_side.png",
-          "frame_width": 1,
-          "frame_height": 1,
-          "pivot": [0.5, 0.5]
+          "frame_width": 17,
+          "frame_height": 20,
+          "pivot": [13.0, 0.5],
+          "behind": true
         },
         "back": {
           "sprite_file": "sprites/machete_worn_back.png",
