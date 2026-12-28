@@ -1226,7 +1226,7 @@ scene('hard_water', 'bridge', 262, 101, [('troll', 0, 306, 190, False), ('jory_f
 scene(
     'a_shortcut_he_said',
     'cross',
-    124,
+    142,
     86,
     [('boots_tunnel', 0, None, None, False), ('wolf_napkin', 0, 334, 205, False), ('boot_tossed', 0, 262, 206, False)],
 )
@@ -1241,7 +1241,7 @@ def rod(f):
     dot(f, 384, 202, (250, 240, 226))
 
 
-scene('garden_variety', 'garden', 232, 78, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod)
+scene('garden_variety', 'garden', 240, 78, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod)
 
 
 def cap(f):
@@ -1260,7 +1260,7 @@ scene(
         ('door_open', 0, None, None, False),
         ('seeds_spilled', 0, None, None, False),
         ('witch_cast', 0, 196, 232, False),
-        ('jory_cuckooed', 2, 336, 232, False),
+        ('jory_cuckooed', 2, 290, 244, False),
     ],
     1.05,
 )
@@ -1307,7 +1307,7 @@ scene(
 scene(
     'a_moments_refreshment',
     'parlour',
-    210,
+    184,
     106,
     [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)],
     1.04,
