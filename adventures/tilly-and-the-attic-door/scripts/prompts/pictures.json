@@ -1,0 +1,71 @@
+{
+ "about": "Every picture the agent made for this game through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own Gemini pictures (sprites/raw, backgrounds/source, closeups/raw, edit_raw) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
+ "total_usd_est": 0.335,
+ "pictures": [
+  {
+   "out": "backgrounds/edit_raw/chest_closeup_round_door_no_lantern.webp",
+   "prompt": "inline: the entry for this picture in backgrounds/edit_raw/imagegen-log.jsonl",
+   "refs": [
+    "backgrounds/edit_masks/chest_closeup_door_lantern_masked.png",
+    "backgrounds/attic.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "made": "2026-12-17",
+   "use": "an agent's masked edit (see its log entry)"
+  },
+  {
+   "out": "closeups/raw/win_cocoa_chair_edit.webp",
+   "prompt": "inline: the entry for this picture in closeups/raw/imagegen-log.jsonl",
+   "refs": [
+    "closeups/edit_masks/win_cocoa_raw_chair_masked.png",
+    "closeups/raw/win_cocoa_raw.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "made": "2026-12-17",
+   "use": "an agent's masked edit (see its log entry)"
+  },
+  {
+   "out": "closeups/edit_raw/win_cocoa_fridge.webp",
+   "prompt": "inline: the entry for this picture in closeups/edit_raw/imagegen-log.jsonl",
+   "refs": [
+    "closeups/edit_masks/win_cocoa_chair_masked.png",
+    "closeups/win_cocoa.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "made": "2026-12-27",
+   "use": "an agent's masked edit (see its log entry)"
+  },
+  {
+   "out": "closeups/edit_raw/win_cocoa_chair_2.webp",
+   "prompt": "inline: the entry for this picture in closeups/edit_raw/imagegen-log.jsonl",
+   "refs": [
+    "closeups/edit_masks/win_cocoa_chair_only_masked.png",
+    "closeups/win_cocoa.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "made": "2026-12-27",
+   "use": "an agent's masked edit (see its log entry)"
+  },
+  {
+   "out": "backgrounds/raw/intro_grandpa_lock.png",
+   "prompt": "scripts/prompts/intro_grandpa_lock.txt",
+   "refs": [
+    "backgrounds/attic.webp",
+    "closeups/win_cocoa.webp"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "made": "2026-12-28",
+   "use": "the opening's second scene (Dec 28 2026, the owner's go): Grandpa setting the colour lock on the round door, mug of cocoa in hand; first try; installed as backgrounds/intro_grandpa_lock.webp by scripts/build_intro_picture.py"
+  }
+ ]
+}
