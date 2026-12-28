@@ -441,7 +441,7 @@ def body_anchor(im):
     return x + w, y + h                                                       # her right edge, her knees
 sh, FW_, FH_ = sheet(fish, [body_anchor(f) for f in fish], pad=4)
 # 3 fps, the line's 7 s: lower and wiggle until "CLINK!" (about 4.7 s in), the key on the magnet, then she holds it up
-order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2, 2, 3, 3, 3, 3]
+order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 4, 2, 2, 3, 3, 3, 3]   # 4: the turn (below), at the CLINK
 # Dec 28 2026 (the independent panel's director and polish lead: "the magnet never goes down the crack"): Gemini's
 # wiggle frame (raw 1) swings the string 65 px right, which lands the magnet on the right plank's broken lip, off the
 # gap and the key. The wiggle is drawn from frame 0 instead (the magnet hangs straight down over the key glint): the
@@ -457,6 +457,53 @@ def sway(cell, dx, hand=(44.5, 198), top=456):
     return out
 cells = [sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)) for k in range(4)]
 SWAYS = [sway(cells[0], -7), sway(cells[0], 7)]
+# Dec 28 2026 (the polish lead, round 5): the lifting frame (raw 2) has a second, pale string from the top of her fist
+# down across her sleeve, a loose end beside the real one. Painted out with the hand's and sleeve's own colours (the
+# pixel four to its right that isn't pale).
+def no_loose_string(cell, pts=((36, 77), (47, 120), (66, 168))):
+    c = np.asarray(cell).copy()
+    lum = lambda px: int(px[0]) * 3 + int(px[1]) * 6 + int(px[2])
+    for y in range(pts[0][1], pts[-1][1] + 1):
+        x0 = int(round(np.interp(y, [p[1] for p in pts], [p[0] for p in pts])))
+        # the hand or sleeve beside it: the first solid, not-dark pixel to its right
+        ref = next((c[y, x] for x in range(x0 + 4, x0 + 12) if c[y, x, 3] > 250 and c[y, x, :3].max() > 120), None)
+        if ref is None:
+            continue
+        for x in range(x0 - 3, x0 + 4):
+            if c[y, x, 3] > 0 and (c[y, x, :3].min() > 170 or lum(c[y, x]) > lum(ref) + 300):
+                c[y, x] = ref
+        if y >= pts[1][1]:                                                    # over the sleeve: its grey edges too
+            for x in range(x0 - 1, x0 + 2):
+                if c[y, x, 3] > 250 and abs(lum(c[y, x]) - lum(ref)) > 250:
+                    c[y, x] = ref
+    for y in range(pts[-1][1] - 4, pts[-1][1] + 6):                           # its loose tip past the sleeve
+        for x in range(pts[-1][0] - 4, pts[-1][0] + 5):
+            if not c[y, x - 6, 3]:
+                c[y, x, 3] = 0
+    return Image.fromarray(c, 'RGBA')
+cells[2] = no_loose_string(cells[2])
+# The turn (the polish lead, round 5: side-on lowering cut straight to facing us with the key up): one in-between at
+# the CLINK, drawn from the two frames she already has: her side-on body still reaching with the yo-yo (raw 0) under
+# her face turned to us (raw 2's head, right of its raised hand), the magnet coming up halfway with the key on it.
+TURN_LIFT = 40                                    # the magnet hangs this much lower than in the lifting frame
+def turn_cell(side, front):
+    s_, f_ = np.asarray(side).copy(), np.asarray(front)
+    s_[190:, :80] = 0                             # the side-on string and magnet below the yo-yo
+    # her turned face and hair: left of the face only what joins it (the left pigtail), never the raised fist or the
+    # sleeve, which stand apart from the hair in the lifting frame below its pigtail
+    head = f_[:128].copy()
+    head[110:, :85] = 0
+    lab, _ = ndimage.label(head[..., 3] > 128)
+    keep = np.isin(lab, [v for v in np.unique(lab[:, 85:]) if v])
+    keep = ndimage.binary_dilation(keep, iterations=2)          # the soft edge pixels round what is kept
+    head[~keep] = 0
+    s_[:128] = np.where(head[..., 3:] > 0, head, s_[:128])
+    out = Image.fromarray(s_, 'RGBA')
+    MAG_TOP = 226                                 # the magnet's top in the lifting frame (its string above left out)
+    out.alpha_composite(Image.fromarray(f_[MAG_TOP:325, :80].copy(), 'RGBA'), (0, MAG_TOP + TURN_LIFT))
+    ImageDraw.Draw(out).line([(45, 198), (28, MAG_TOP + TURN_LIFT + 1)], fill=(122, 78, 48, 255), width=2)
+    return out
+cells.append(turn_cell(cells[0], cells[2]))       # raw index 4: the turn
 loop = Image.new('RGBA', (FW_ * len(order), FH_))
 n_sway = 0
 for j, k in enumerate(order):
@@ -497,7 +544,7 @@ def twinkle(im, cx, cy, r):
     a = np.clip(star + halo, 0, 1)
     px[..., 0], px[..., 1], px[..., 2], px[..., 3] = 255, 246, 190, a * 255
     g = Image.fromarray(px.astype(np.uint8), 'RGBA'); im.alpha_composite(g)
-KEY_AT = {2: (42, 280), 3: (62, 86)}            # the key in each raw frame, in the sheet's frame pixels
+KEY_AT = {2: (42, 280), 3: (62, 86), 4: (42, 320)}   # the key in each raw frame (4: the turn, TURN_LIFT lower)
 # Gemini's key on the magnet is a few dark pixels, lost under the twinkle at her size: the item icon (the star key the
 # player is about to get) is stuck to the magnet's poles in the lifting frames, big enough to read (round 6), and the
 # twinkle sits on its bow instead of over it.
@@ -508,10 +555,10 @@ KEY_ON_MAGNET = (40, 292)                         # the icon's centre, just unde
 for j, k in enumerate(order):
     if k in KEY_AT:
         cell = loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))
-        if k == 2:
-            cell.alpha_composite(KEY_ICON, (KEY_ON_MAGNET[0] - KEY_ICON.width // 2,
-                                            KEY_ON_MAGNET[1] - KEY_ICON.height // 2))
-            twinkle(cell, KEY_ON_MAGNET[0] - 12, KEY_ON_MAGNET[1] - 10, (30, 46, 38)[j % 3])
+        if k in (2, 4):
+            ky = KEY_ON_MAGNET[1] + (TURN_LIFT if k == 4 else 0)
+            cell.alpha_composite(KEY_ICON, (KEY_ON_MAGNET[0] - KEY_ICON.width // 2, ky - KEY_ICON.height // 2))
+            twinkle(cell, KEY_ON_MAGNET[0] - 12, ky - 10, (30, 46, 38)[j % 3])
         else:
             twinkle(cell, *KEY_AT[k], (52, 80, 64)[j % 3])
         loop.paste(cell, (j * FW_, 0))

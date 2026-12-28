@@ -189,6 +189,7 @@ def BISCUIT_PEEKS(after=0.0, slow=False):
     # the peek plays in the loaf's place (instead_of) and the loaf comes back after; her "mrrp" is on the peek's
     # frame where her eyes open (sprite.frame_sounds), not a delay timed beside it
     return [DELAY(after, [play_pose(steps=[("biscuit_peek", PEEK_S)], hide_player=False, instead_of=["biscuit_loaf"])])]
+YOYO_YAWN = "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
 # her yawn (build_yawn.py): shut, opening, wide open held, closing, shut, at 4 fps (2.5 s)
 YAWN_FPS, YAWN_FRAMES = 4, [0, 1, 2, 2, 2, 2, 2, 2, 1, 0]
 YAWN_S = round(len(YAWN_FRAMES) / YAWN_FPS, 2)
@@ -499,8 +500,11 @@ biscuit_cat = obj(
         I("talk", SEQ(BEAT(SAY("\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.", "biscuit_cat_3")),
                       BEAT(play_pose(steps=[("biscuit_yawn", YAWN_S)], hide_player=False, instead_of=["biscuit_loaf"]),
                            at_voice=MARK("biscuit_cat_3", "yawns")))),
-        U("yoyo", [SAY("Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."),
-                   *BISCUIT_PEEKS(0.6)]),
+        # Dec 28 2026 (the independent panel's round 5: she opened her eyes and shut them again for the yo-yo, the
+        # raisin and the CLINK): the yo-yo gets her yawn instead (biscuit_yawn); the new words wait for a take
+        # (scripts/pending_lines_dec29.json) and are a caption meanwhile
+        U("yoyo", [SAY(YOYO_YAWN),
+                   DELAY(0.6, [play_pose(steps=[("biscuit_yawn", YAWN_S)], hide_player=False, instead_of=["biscuit_loaf"])])]),
         U("magnet_on_string", SAY("I dangle the magnet right over Biscuit's nose. Her whiskers twitch. That's all I get. Rude!")),
         # round 15: she opens her eyes at it as she sniffs (her peek), then back to her nap
         U("magnet", [SAY("Biscuit sniffs the magnet. It doesn't stick to cats. Good!"), *BISCUIT_PEEKS(0.5)]),
@@ -535,7 +539,10 @@ armchair = obj(
             # Dec 27 2026 (Ground Rule 27): the line starts as she sits (its step's effects), where her mouth moves
             # (tilly_sit's talk_overlay); the 0.75 s climb and the climb down are silent. The sit holds 6.2 s, past
             # the 5.7 s take
-            play_pose(steps=[("tilly_climb", 0.75),
+            # Dec 28 2026 (the polish lead, round 5: the lean beside the chair cut straight to sitting): the climb holds
+            # its last frame (sitting sideways on the cushion) a moment, then cross-dissolves into the sit (tilly_climb's
+            # fade_out under tilly_sit's fade_in), and the sit into the climb down the same way. Presentation only.
+            play_pose(steps=[("tilly_climb", 1.0),
                              {"object": "tilly_sit", "seconds": 6.2,
                               "effects": [SAY("I climb into Grandpa's big chair. My feet don't even reach the floor!",
                                               "armchair_1", lock=True)]},
@@ -565,7 +572,9 @@ SWAY_FULL = list(range(SWAY["columns"]))                       # out to about 5 
 SWAY_SOFT = [0, 13, 14, 15, 16, 17, 18, 19, 20]                # the last, smaller swing only
 lantern = obj(
     "lantern", "Hanging Lantern", "An old oil lantern hanging from the rafters.",
-    370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", interactions=[
+    # round 5 (the independent panel's polish lead: from the floor point nearest it, (408, 515), she stood on the round
+    # door's bottom rim): as far down the floor as it goes under the lantern, the floor crack's lip (536)
+    370, 22, 76, 150, color="rgba(255, 200, 100, 0.25)", label="Lantern", walk_to=(408, 536, "down"), interactions=[
         I("look", SAY("Grandpa's old lantern. It makes the whole attic glow like honey.")),
         # Dec 28 2026 (round 4: the tiptoes were told, never shown): she goes up on her tiptoes under it, arms high,
         # and the lantern sways in the air she stirs; then she says it, down again, to us
@@ -670,7 +679,7 @@ attic_art = [
                  scale=PET["scale"], loop=False),
          shadow={"width": 50, "height": 9, "opacity": 0.75, "color": "rgba(45,25,30,0.8)", "offset_y": -2}),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
-         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
+         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"], fade_in=0.35, fade_out=0.35)),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231, talk_overlay=MOUTHS["tilly_tug"])),   # build_pose_talk.py
     # the yo-yo off Pepper's nose: the tug sheet's reach (frame 0) and its lift (frame 3), turned to face the horse, her
@@ -690,9 +699,9 @@ attic_art = [
       for i, seg in enumerate(TROT["segments"])],
     prop("tilly_climb", "Tilly climbing into the armchair", 783.0, 598.6, visible=False,
          spr=art("tilly_climb", 519, 703, 4, 5, scale=0.274, loop=False,
-                 frame_sounds={"3": "audio/sfx/cushion.mp3"})),   # the cushion as she lands on it
+                 frame_sounds={"3": "audio/sfx/cushion.mp3"}, fade_out=0.35)),   # the cushion as she lands on it
     prop("tilly_climb_down", "Tilly climbing down from the armchair", 783.0, 598.6, visible=False,
-         spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False)),
+         spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False, fade_in=0.35)),
 ]
 
 
@@ -782,6 +791,10 @@ for _o in objects:
 # a player who never looks gets it on the win card (WIN_CARD's epilogue)
 DREW = ("Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his "
         "lock!")                                                                                       # drawing_code
+# Dec 28 2026 (the independent panel's round 5: the room's Look, the pickup and the item's Look each said "like the
+# buttons on his lock"): the item's own Look says what she sees up close instead; a caption until its take is in
+# (scripts/pending_lines_dec29.json). DREW stays the room's Look and the hints' nudge
+DREW_UP_CLOSE = "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
 BACK_NOTE = f"I turn the drawing over. There's writing on the back! {NOTE} ...He knew I'd do it!"
 items = [
     pocket("magnet", "Horseshoe Magnet", "A red horseshoe magnet. It sticks to metal things!", "gear",
@@ -801,7 +814,7 @@ items = [
      # Look shows the front big and says what it shows (the balloons, the hint's "look again" lands here), then
      # turns it over once that is said: Grandpa's note on the back (pinned in the journal)
      "examine": [I("look", SEQ(BEAT({"type": "show_closeup", "image": "closeups/grandpas_drawing.webp"},
-                                    SAY(DREW, "drawing_code")),
+                                    SAY(DREW_UP_CLOSE)),
                                BEAT({**M(BACK_NOTE), "journal": True}, SF("drawing_turned"), after_voice=True,
                                     wait=0.6), in_view=False))]},
 ]
@@ -828,7 +841,10 @@ color_lock = {
     "config": {
         "title": "Puzzle lock",
         # round 11: short for a pre-reader; "left to right" is hers to find (her solve line says it)
-        "prompt": "Copy Grandpa's balloons!",
+        # round 5 (the independent panel's player and designer): the lock named the balloons before any had been seen;
+        # until the drawing is seen it says only what the panel is, and the clue's word comes once she has found it
+        "prompt": "Four colours, in the right order.",
+        "prompt_variants": [{"when": [F("drawing_seen")], "prompt": "Copy Grandpa's balloons!"}],
         # the painted panel's 8 buttons in 8 colours, in the painting's order: red, orange / yellow, pink / green,
         # blue / teal, purple (2 columns, four rows). The painting had two yellows and two blues; round 12's
         # re-review asked for one button per colour, so build_paint_edits.py recolours those two dots on the wall
@@ -907,6 +923,9 @@ attic = {
     "id": "attic",
     "name": "Grandpa's Attic",
     "background_key": "attic",
+    # Dec 28 2026 (the polish lead, round 5: 'Grandpa's Attic' bottom right sat on Biscuit's pouf, and on a phone on
+    # Tilly's legs beside it): the name goes to the bottom left, bare floor left of the crack
+    "name_corner": "left",
     # Dec 28 2026 (the independent panel's player: the "Round Door" hover name sat on the lock's bottom row, the very
     # buttons the puzzle is about): the painted colour panel, part of the door's hotspot, is kept clear of the name
     "hover_clear": [[465, 318, 48, 103]],
@@ -1101,6 +1120,8 @@ metadata = {
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
     "lint": {"hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
+             # Dec 28 2026: the yo-yo's old take waits for its replacement (scripts/pending_lines_dec29.json)
+             "accept": {"unused-voice": {"count": 1, "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"}},
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
@@ -1285,7 +1306,11 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     # the sounds tell: the door is locked, and he creaks off down the stairs (re-recorded in David, intro_narr_03b)
     ("intro_narr_01", "A rainy evening at Grandpa's house."),
     ("intro_narr_02", "All week, Tilly has wondered what is behind the little round door in the attic."),
-    ("intro_narr_03b", "Click! The round door is locked, and Grandpa creaks off downstairs."),
+    # Dec 28 2026 (the independent panel, round 5: he "creaks off downstairs" while shot 2 still held him at the
+    # lock): the same take cut in two at its pause (scripts/narrator_takes.json, no new recording); shot 2 ends on
+    # "locked," and dissolves onto the attic's empty door as "and Grandpa creaks off downstairs" is said over it
+    ("intro_narr_03c", "Click! The round door is locked,"),
+    ("intro_narr_03d", "and Grandpa creaks off downstairs."),
     ("intro_narr_04", "Now it's just Tilly, Biscuit, and the rain."),
 ]
 NL = [NARR(c, t) for c, t in INTRO_LINES]
@@ -1358,6 +1383,7 @@ _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 fr
 # The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
 # intro mixer's 0.7, about -23.5 LUFS as heard: too hot for a bed, whose range is -40 to -28). 0.3 lands it near -31.
 _INTRO_RAIN = {"file": "audio/attic_rain.mp3", "loop": True, "volume": 0.3}
+_HOLD_DOOR = 1.8                                         # shot 3 holds the empty door through the dissolve
 _WINDOW_SHOT = {"zoom": 2.2, "x": 250, "y": -190}        # the round window, rain on the glass
 _POUF_SHOT = {"zoom": 2.0, "x": 230, "y": 160}           # the patchwork chair and Biscuit asleep on the pouf
 INTRO = [{
@@ -1385,10 +1411,11 @@ INTRO = [{
     # door shot (the same door, the same place in the frame), and the pull back hands over to her
     "background": "backgrounds/intro_grandpa_lock.webp",
     # Dec 28 2026 (the independent panel's round 3: an 8 s still of him "creaking off" while he stood there): the
-    # line starts at once, so "Click!" lands on the bolt, and the scene ends as it ends ("…creaks off downstairs"),
-    # dissolving over 1.8 s onto the attic's own door with no one at it while his steps go down the stairs: he is
-    # gone as the words say. About 5.8 s on screen, was 8.7; the push in reaches its end as the dissolve begins.
-    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": _GP_END, "seconds": 5.8},
+    # line starts at once, so "Click!" lands on the bolt; since round 5 the scene ends on "locked," (about 3.1 s) and
+    # dissolves over 1.8 s onto the attic's own door with no one at it as "and Grandpa creaks off downstairs" is said
+    # and his steps go down the stairs: he is gone as the words say.
+    # Round 5: the scene ends on "locked," (about 3.1 s), the push in with it; the creaks go with the next shot
+    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": _GP_END, "seconds": 3.1},
     "effects": [
         {"type": "particles", "motion": "fall", "area": [862, 40, 86, 150], "count": 18, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.5, "speed": 140},                          # rain past the round window, top right
@@ -1398,32 +1425,34 @@ INTRO = [{
     ],
     "sounds": [_INTRO_RAIN,
                {"file": "audio/sfx/lock_click.mp3", "cue": "line:1", "volume": 0.4},   # heard ~-25, mid effect range
-               {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7},
-               # Grandpa going down: his first steps near, then the stairs further down through the floor (recorded
-               # in ElevenLabs, make_recorded_sfx.py)
-               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 3.0, "volume": 0.6},     # on "creaks off"
-               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 4.8, "volume": 0.45}],  # in the dissolve
+               {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7}],
     "lines": [{**NL[2], "pause": 0.3}],
     "hold": 4.5, "tail": 0.0, "transition": "dissolve", "transition_seconds": 1.8,
 }, {
     "background": "backgrounds/attic.webp",
-    "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
+    # round 5: the empty door holds while he "creaks off downstairs" (the dissolve and the line), then pulls back
+    "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8, "delay": _HOLD_DOOR},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES + [
         {**_intro_shadow(), "size": _K_FROM, "at": [_WALK_FROM[0], _shadow_y(_WALK_FROM[1], _K_FROM)],
-         "move": {"to": [_START[0], _shadow_y(_START[1], _K_START)], "size": _K_START, "seconds": _WALK_S}},
+         "move": {"to": [_START[0], _shadow_y(_START[1], _K_START)], "size": _K_START, "seconds": _WALK_S, "delay": _HOLD_DOOR}},
         {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
          "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
-         "size": _K_FROM, "at": list(_WALK_FROM), "move": {"to": list(_START), "size": _K_START, "seconds": _WALK_S},
+         "size": _K_FROM, "at": list(_WALK_FROM), "move": {"to": list(_START), "size": _K_START, "seconds": _WALK_S, "delay": _HOLD_DOOR},
          "flip": True,
-         "until": _WALK_S, "fade": 0.05},
+         "until": _HOLD_DOOR + _WALK_S, "fade": 0.05},
         {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
          "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
-         "size": _K_START, "at": list(_START), "delay": _WALK_S, "fade": 0.05},
+         "size": _K_START, "at": list(_START), "delay": _HOLD_DOOR + _WALK_S, "fade": 0.05},
     ],
-    "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
-               for i in range(int(_WALK_S / _STEP))],
-    "lines": [{**NL[3], "pause": 0.9}],
+    # Grandpa going down: his first steps near, then the stairs further down through the floor (recorded in
+    # ElevenLabs, make_recorded_sfx.py), under "and Grandpa creaks off downstairs" and the empty door
+    "sounds": [_INTRO_RAIN,
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 0.5, "volume": 0.6},       # on "creaks off"
+               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 2.2, "volume": 0.45}]
+              + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(_HOLD_DOOR + 0.15 + i * _STEP, 2), "volume": 0.8}
+                 for i in range(int(_WALK_S / _STEP))],
+    "lines": [{**NL[3], "pause": 0.2}, {**NL[4], "pause": 0.6}],
     "hold": 4.4, "tail": 0.5, "transition": "cut",
 }]
 setting["intro_title"] = False      # the card already named the game: the intro opens on the rain

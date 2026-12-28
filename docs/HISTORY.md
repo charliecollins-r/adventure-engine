@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for the independent panel's round 5 (Dec 28 2026)
+
+An independent review-only panel at 7eef9615 scored the whole game 9.13, the first room 9.15 and the polish pass 8.9 (the Polish Lead the only reviewer under 9). Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed):
+
+- **A click during a line wins over the old action's walk back** (engine, every game): pet Biscuit, click the toy shelf during the purr, and she set off, then walked back to the pouf and the shelf never answered: the pet pose's `then` carried a `traverse` back to her stand spot, which ran after the player's walk and overrode it. `startWalk()` now calls `engine.noteWalk()`; a `play_pose` or `traverse` that a walk overtook runs its `then` through `dropHeroMoves()` (every deed and line, no walk or hero pose). Tests: `AdventureEngine.walkoff.test.ts`; in the browser the new `play.cjs --click-during a,b` (Tilly `biscuit_cat:hand,toy_shelf` and Halfmoon pass; it fails with the fix taken out).
+- **The room's name keeps off Biscuit and off Tilly's legs**: the attic's name sits bottom left (`name_corner: "left"`), and either corner's name steps aside while the hero's feet are under it, not only a pose's (shared player code: a phone's crop put it over her legs).
+- **The fishing turns before it rises**: a frame between the side-on kneel and facing us (`build_sprites.py` `turn_cell`: her side-on body with her face turned to us, the magnet half way up), and the loose second string from her fist in the key-up frame cleaned away (`no_loose_string`).
+- **The armchair dissolves**: the climb, the sit and the climb down cross-fade (`fade_in`/`fade_out` 0.35 on the pose sprites; the climb a little longer), so she no longer jumps from leaning beside the chair to sitting in it.
+- **Grandpa goes as the narrator says he goes**: the opening's third line, one take, is cut in two at its pause (`intro_narr_03c` "Click! The round door is locked," and `intro_narr_03d` "and Grandpa creaks off downstairs."; no new recording); shot 2 ends on "locked," and dissolves onto the empty door as he creaks off, with his steps; shot 3 holds the door 1.8 s before pulling back (`_HOLD_DOOR`). About 26.5 s.
+- **The lock doesn't name its clue before it is found**: a keypad's `prompt_variants` (new, `[{when, prompt}]`, `engine.widgetPrompt`): "Four colours, in the right order." until the drawing is seen, then "Copy Grandpa's balloons!".
+- **Fewer repeated beats**: the yo-yo on Biscuit gets her yawn ("Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."), and the drawing's item Look says what she sees up close instead of the room Look's "like the buttons on his lock"; both captions until recorded (`scripts/pending_lines_dec29.json`, 2 lines, about 70 credits; the old yo-yo take accepted as unused until then).
+- **The lantern reach stands off the door's rim**: its stand spot (408, 536), as far down as the floor goes under it (the crack's lip; 21 units, not the 40 asked).
+- **Tools**: `play.cjs` presses verb keys by name from the game's own verb order (with `simple_verbs` key 3 is Move, not Hand).
+
 ## Tilly and the Attic Door: fixes for the independent panel's round 4 (Dec 28 2026)
 
 An independent review-only panel at e401192a scored the whole game 8.92, the first room 9.00 (the Director 8.9, the Polish Lead 8.8) and the polish pass 8.7. Its fixes, no Gemini and no ElevenLabs, no line's words changed:

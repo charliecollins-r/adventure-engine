@@ -16,7 +16,7 @@
       "style: painterly",
       "feature: poses",
       "theme: no deaths",
-      "style: fully voiced"
+      "style: voiced"
     ],
     "showcase": true,
     "version": "1.0",
@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "217",
-        "label": "lines, every one voiced"
+        "n": "216",
+        "label": "lines voiced (of 218)"
       },
       {
         "n": "2",
@@ -64,6 +64,12 @@
       "hud_words": true,
       "locale": "en-US",
       "pickups": true,
+      "accept": {
+        "unused-voice": {
+          "count": 1,
+          "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"
+        }
+      },
       "clues": {
         "color_lock": "drawing_seen=true"
       },
@@ -546,7 +552,7 @@
             "x": 60,
             "y": -10
           },
-          "seconds": 5.8
+          "seconds": 3.1
         },
         "effects": [
           {
@@ -612,24 +618,12 @@
             "cue": "line:1",
             "delay": 0.35,
             "volume": 0.7
-          },
-          {
-            "file": "audio/sfx/stair_creak.mp3",
-            "cue": "line:1",
-            "delay": 3.0,
-            "volume": 0.6
-          },
-          {
-            "file": "audio/sfx/stair_creak_far.mp3",
-            "cue": "line:1",
-            "delay": 4.8,
-            "volume": 0.45
           }
         ],
         "lines": [
           {
-            "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
-            "voice": "audio/voice/intro_narr_03b.mp3",
+            "text": "Click! The round door is locked,",
+            "voice": "audio/voice/intro_narr_03c.mp3",
             "pause": 0.3
           }
         ],
@@ -651,7 +645,8 @@
             "x": 0,
             "y": 0
           },
-          "seconds": 2.8
+          "seconds": 2.8,
+          "delay": 1.8
         },
         "ambient_lighting": {
           "flicker": true,
@@ -794,7 +789,8 @@
             "move": {
               "to": [488, 641.81],
               "size": 0.9047,
-              "seconds": 1.67
+              "seconds": 1.67,
+              "delay": 1.8
             }
           },
           {
@@ -809,10 +805,11 @@
             "move": {
               "to": [488, 640],
               "size": 0.9047,
-              "seconds": 1.67
+              "seconds": 1.67,
+              "delay": 1.8
             },
             "flip": true,
-            "until": 1.67,
+            "until": 3.4699999999999998,
             "fade": 0.05
           },
           {
@@ -827,7 +824,7 @@
             "scale": 0.293,
             "size": 0.9047,
             "at": [488, 640],
-            "delay": 1.67,
+            "delay": 3.4699999999999998,
             "fade": 0.05
           }
         ],
@@ -838,31 +835,48 @@
             "volume": 0.3
           },
           {
+            "file": "audio/sfx/stair_creak.mp3",
+            "cue": "line:1",
+            "delay": 0.5,
+            "volume": 0.6
+          },
+          {
+            "file": "audio/sfx/stair_creak_far.mp3",
+            "cue": "line:1",
+            "delay": 2.2,
+            "volume": 0.45
+          },
+          {
             "file": "audio/steps/wood_step_1.mp3",
-            "delay": 0.15,
+            "delay": 1.95,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_2.mp3",
-            "delay": 0.55,
+            "delay": 2.35,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_3.mp3",
-            "delay": 0.95,
+            "delay": 2.75,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_4.mp3",
-            "delay": 1.35,
+            "delay": 3.15,
             "volume": 0.8
           }
         ],
         "lines": [
           {
+            "text": "and Grandpa creaks off downstairs.",
+            "voice": "audio/voice/intro_narr_03d.mp3",
+            "pause": 0.2
+          },
+          {
             "text": "Now it's just Tilly, Biscuit, and the rain.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.9
+            "pause": 0.6
           }
         ],
         "hold": 4.4,
@@ -1123,6 +1137,7 @@
       "id": "attic",
       "name": "Grandpa's Attic",
       "background_key": "attic",
+      "name_corner": "left",
       "hover_clear": [
         [
           465,
@@ -1860,8 +1875,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
-                      "voice": "audio/voice/drawing_code.mp3"
+                      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
                     }
                   ]
                 },
@@ -3769,8 +3783,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.",
-              "voice": "audio/voice/b5_biscuit_cat_yoyo.mp3"
+              "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
             },
             {
               "type": "delay_then",
@@ -3780,8 +3793,8 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "object": "biscuit_peek",
-                      "seconds": 3.0
+                      "object": "biscuit_yawn",
+                      "seconds": 2.5
                     }
                   ],
                   "instead_of": [
@@ -4042,7 +4055,7 @@
               "steps": [
                 {
                   "object": "tilly_climb",
-                  "seconds": 0.75
+                  "seconds": 1.0
                 },
                 {
                   "object": "tilly_sit",
@@ -4329,7 +4342,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 408,
+        "y": 536,
+        "facing": "down"
+      }
     },
     {
       "id": "wall_lamp",
@@ -5679,7 +5697,9 @@
             [131, 110],
             [131, 110]
           ]
-        }
+        },
+        "fade_in": 0.35,
+        "fade_out": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5982,7 +6002,8 @@
         "loop": false,
         "frame_sounds": {
           "3": "audio/sfx/cushion.mp3"
-        }
+        },
+        "fade_out": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6012,7 +6033,8 @@
         "frame_rate": 5,
         "scale": 0.274,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "fade_in": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6056,7 +6078,19 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons!",
+        "prompt": "Four colours, in the right order.",
+        "prompt_variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "drawing_seen",
+                "value": "true"
+              }
+            ],
+            "prompt": "Copy Grandpa's balloons!"
+          }
+        ],
         "keys": [
           {
             "value": "Red",

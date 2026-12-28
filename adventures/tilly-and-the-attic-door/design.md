@@ -10,14 +10,15 @@ and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 The opening (about 25 s, measured by `tools/playthrough/intro.cjs`, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
 narrated intro) shows what happened before play in three shots: the attic painting with the room's own sprites, and,
 since Dec 28 2026 (the owner's go), one new picture of Grandpa himself (`backgrounds/intro_grandpa_lock.webp`, one
-Gemini picture, `scripts/prompts/pictures.json`). The platform narrator, David, warm and gentle, reads four lines of back
-story (all recorded: `audio/voice/intro_narr_01`, `_02`, `_03b`, `_04`). Shot 1: close on the round window
+Gemini picture, `scripts/prompts/pictures.json`). The platform narrator, David, warm and gentle, reads five lines of back
+story (all recorded: `audio/voice/intro_narr_01`, `_02`, `_03c`, `_03d`, `_04`; the middle two are one take cut at its
+pause). Shot 1: close on the round window
 in the rain, drifting down over the patchwork chair to Biscuit asleep on her pouf ("A rainy evening at Grandpa's
 house." / "All week, Tilly has wondered what is behind the little round door in the attic."). A dissolve to shot 2:
 Grandpa at the round door, a mug of cocoa in one hand, pressing a colour button as his lock clicks shut and the buttons
-twinkle ("Click! The round door is locked, and Grandpa creaks off downstairs.", his steps creaking away). A dissolve,
-onto the same door in the same place in the frame, to shot 3: the camera pulls back from the door to the whole
-attic as Tilly walks over from the window and stops where play starts her ("Now it's just Tilly, Biscuit, and the
+twinkle ("Click! The round door is locked,"). A dissolve, onto the same door in the same place in the frame with no
+one at it, as he goes ("and Grandpa creaks off downstairs.", his steps creaking away), to shot 3: the camera holds the
+empty door, then pulls back to the whole attic as Tilly walks over from the window and stops where play starts her ("Now it's just Tilly, Biscuit, and the
 rain."). It cuts onto the room, and she says her three intro lines, all voiced (the first two hold clicks; the third
 plays while she can already click). The narrator also closes the win card, on his own line after hers ("And that is how
 Tilly opened the round door, just in time for the very first cup.", `win_narr`).
