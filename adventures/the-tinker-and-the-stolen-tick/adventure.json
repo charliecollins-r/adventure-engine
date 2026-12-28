@@ -19444,11 +19444,6 @@
                       "value": "true"
                     },
                     {
-                      "type": "add_score",
-                      "id": "met_tock",
-                      "points": 2
-                    },
-                    {
                       "type": "message",
                       "text": "You have iron on you, and my brother in a jar. I am Tock. I'm half of myself. Set him down.",
                       "speaker": "Tock"
@@ -20195,11 +20190,6 @@
                       "type": "set_flag",
                       "flag": "met_tock",
                       "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "met_tock",
-                      "points": 2
                     },
                     {
                       "type": "message",

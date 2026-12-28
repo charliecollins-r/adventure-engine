@@ -221,7 +221,7 @@ tower = [
                 'talk',
                 TALK(
                     BY(TOCK, "You have iron on you, and my brother in a jar. I am Tock. I'm half of myself. Set him down."),
-                    deeds=[SF('met_tock'), SCORE('met_tock', 2)],
+                    deeds=[SF('met_tock')],
                 ),
                 [HAS('jar_tick'), NF('met_tock')],
             ),
