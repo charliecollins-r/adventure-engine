@@ -44,6 +44,37 @@ describe('selfAnswers: a click (or hover) on the hero answers as him', () => {
     expect(selfAnswers(withOwn, { fallbacks: { self: { look: ['x'] } } }, 'use_item', 'table', 'key')).toBe(true);
     expect(selfAnswers(withOwn, { fallbacks: {} }, 'use_item', 'table', 'key')).toBe(false);
   });
+  // Halfmoon's first-room panel round 4: with the dry matches in hand Amos's coat read "Table", since the table has a
+  // words-only line for the matches; an item with on_self is his, and only a real puzzle use behind him wins
+  it('keeps an item with on_self on him over a words-only answer behind him, not over a puzzle use', () => {
+    const room = { setting: {}, items: [{ id: 'matches', on_self: ['Not on me.'] }, { id: 'stick' }], objects: [
+      { id: 'table', name: 'Table', position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, interactions: [
+        { verb: 'use_item', item: 'matches', then: [{ type: 'message', text: 'Not near my letter.' }] },
+        { verb: 'use_item', item: 'stick', then: [{ type: 'message', text: 'No.' }] }] },
+      { id: 'lamp', name: 'Lamp', position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, interactions: [
+        { verb: 'use_item', item: 'matches', then: [{ type: 'set_flag', flag: 'lit' }] }] },
+    ] } as never;
+    const view = { fallbacks: { self: { look: ['Me.'] } } };
+    expect(selfAnswers(room, view, 'use_item', 'table', 'matches')).toBe(true);
+    expect(selfAnswers(room, view, 'use_item', 'lamp', 'matches')).toBe(false);
+    // no on_self: any use_item behind him still goes to the thing, as before
+    expect(selfAnswers(room, { fallbacks: { self: { use_item: ['Not on me.'] } } }, 'use_item', 'table', 'stick')).toBe(false);
+  });
+});
+
+describe('heroWins with an item that has on_self (first-room panels round 4)', () => {
+  const game = { items: [{ id: 'kipper', on_self: ['It is his supper.'] }], objects: [
+    { id: 'amos', name: 'Amos', position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, interactions: [] },
+    { id: 'table', name: 'Table', position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, interactions: [
+      { verb: 'use_item', item: 'kipper', then: [{ type: 'message', text: 'Back on the table...' }] }] },
+    { id: 'dish', name: 'Dish', position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, interactions: [
+      { verb: 'use_item', item: 'kipper', then: [{ type: 'remove_item', item: 'kipper' }] }] },
+  ] } as never;
+  it('stays with him over a words-only answer, goes to a puzzle use behind him', () => {
+    expect(heroWins(game, 'amos', 'kipper')).toBe(true);
+    expect(heroWins(game, 'amos', 'kipper', 'table')).toBe(true);
+    expect(heroWins(game, 'amos', 'kipper', 'dish')).toBe(false);
+  });
 });
 
 // A 4x4-frame, two-column, one-row sheet: the figure is the middle two columns of each frame, frame 1 also its

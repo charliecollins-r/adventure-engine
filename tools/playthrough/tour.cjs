@@ -58,7 +58,8 @@
 //   expect "in_view": [CSS selector, …] (each matches an element drawn wholly inside the window: a phone's way out of a
 //   long conversation, "[data-choice-leave]", and its scroll cue, "[data-dialogue-more-cue]"),
 //   "hover": "hero" | object id | [x, y] (a 960x720 point: the dish beside his legs), "hold": item id (in hand first) (the mouse rests on it before the check; with expect "hover_name": "Amos" | null, the
-//   name shown beside the cursor),
+//   name shown beside the cursor), "hover_click": true (then a real mouse click there, so expect "line" reads what it
+//   answers; "hover_click_wait" ms after it, default 1200),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -438,9 +439,24 @@ async function main(argv) {
         return b && b.width ? { x: b.x + b.width / 2, y: b.y + b.height * (h === 'hero' ? 0.4 : 0.5) } : null;
       }, stop.hover);
       if (!at) r.bad.push(`hover: ${stop.hover} is not drawn`);
-      else { await page.mouse.move(at.x, at.y); await page.waitForTimeout(300); }
+      else {
+        await page.mouse.move(at.x, at.y); await page.waitForTimeout(300);
+        // "hover_click": true: then a real mouse click there, so expect "line" reads what that click answers (with the
+        // item in hand: Halfmoon's first-room panel round 4, the matches on his coat answered as the table behind him)
+        if (stop.hover_click) {
+          const name = await page.evaluate(() => document.querySelector('[data-hover-name]')?.textContent?.trim() || null);
+          await page.mouse.click(at.x, at.y);
+          await page.waitForTimeout(stop.hover_click_wait ?? 1200);
+          r.said.push(...await page.evaluate(() => window.__engine.getMessages()));
+          await page.mouse.move(at.x, at.y);   // the label shows again for the hover_name check
+          await page.waitForTimeout(300);
+          // the name is checked before the click (the line said over him hides the label)
+          const want = stop.expect?.hover_name;
+          if (want !== undefined && name !== want) r.bad.push(`expect: the hover name is ${JSON.stringify(name)}, expected ${JSON.stringify(want)}`);
+        }
+      }
     }
-    const ex = stop.expect;
+    const ex = stop.hover_click && stop.expect ? { ...stop.expect, hover_name: undefined } : stop.expect;   // checked before the click
     const check = () => page.evaluate(({ x, before, said, heroMatch }) => {
       const e = window.__engine;
       const shown = new Set(e.getVisibleObjects().map((o) => o.id));

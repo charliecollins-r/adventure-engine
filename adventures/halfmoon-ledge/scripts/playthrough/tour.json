@@ -38,6 +38,51 @@
     "note": "first-room panel round 2 (every reviewer): the mouse on his coat names him, never the table or the letter behind him (heroClick.ts selfAnswers, the same test a click there makes)"
   },
   {
+    "name": "hover-amos-dry-matches",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 600,
+    "hold": "dry_matches",
+    "hover": "hero",
+    "hover_click": true,
+    "expect": {
+      "hover_name": "Amos",
+      "line": "A match is for the lamp"
+    },
+    "note": "first-room panel round 4 (the Player, the Polish Lead): at his start spot in front of the table, the dry matches on his coat name him and answer with their on_self line, never the table's (heroClick.ts: an item with on_self is his; only a puzzle use behind him wins)"
+  },
+  {
+    "name": "hover-amos-kipper",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 600,
+    "hold": "kipper",
+    "hover": "hero",
+    "hover_click": true,
+    "expect": {
+      "hover_name": "Amos",
+      "line": "Commodore who wants it"
+    },
+    "note": "first-room panel round 4: the kipper on his coat is his own line, and no walk to the table"
+  },
+  {
     "name": "hover-dish-beside-amos",
     "effects": [],
     "steps": [
@@ -126,10 +171,11 @@
     "expect": {
       "line": "She's still coming",
       "clear_of": {
-        "hero": 0.1
+        "hero": 0.1,
+        "cat": 0.05
       }
     },
-    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is)"
+    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is); round 4 (the Director): the window's Looks sit in the top band, so the box no longer covers Commodore (or the oil butt beside him) either"
   },
   {
     "name": "coat-hook-drip",

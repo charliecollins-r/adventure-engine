@@ -7,6 +7,16 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 28 2026: Halfmoon's keeper's room, first-room panel round 4 (items on Amos are his; catch-alls that fit)
+
+Round 4 averaged 9.03 (Polish Lead 8.9, not ready). Its fixes:
+
+- **An item with `on_self` is the hero's to take (shared engine).** At his start spot in front of the table, the kipper, the warm kipper, the dry matches or the full can held over Amos's coat read "Table", and a click said the table's line (the kipper even walked him to it), so their new `on_self` takes were never heard: `heroWins` counted only a `use_item` on his own object, and `selfAnswers` gave the click to any `use_item` behind him, a words-only line included. Now an item with its own `on_self` lines counts as him taking it, and only a real puzzle use behind him (`isPuzzleUse`: a `use_item` that does more than speak, sound or react) wins over him; an item without `on_self` keeps the old rule, so no other game changes (only Halfmoon writes `on_self`). Click and hover ask the same test (`client/src/heroClick.ts`, vitest cases in `heroClick.test.ts`). Tour stops `hover-amos-dry-matches` and `hover-amos-kipper` hold the item, hover his coat, click with the real mouse (`tools/playthrough/tour.cjs` `hover_click`, new) and expect "Amos" and the item's own line.
+- **Catch-alls that answer the wrong thing, gone (recorded takes only).** "That can stay where it is." left the key's, twine's, crank's and wick's pools, and Commodore's "doesn't move for words" hint the kipper's and warm kipper's; the empty can's Look ("It rattles: one dead moth") left its pool. Each closes on the shared "Not tonight. I've a lamp to light.", the item's own recorded on-self line (the kippers) or a recorded crank line; `voice.py --report` unchanged (605 of 605). Five second lines that would widen the short pools are written for the next batch, not recorded: `adventures/halfmoon-ledge/scripts/pending_lines_dec29.json`.
+- **Hand on the stove is a touch.** "I touched it anyway" was said with his hands held out over the iron for 1.2 s; now a 0.45 s touch with the hiss and a snatch back, the pose ending on idle.
+- **The window's Looks go to the top band.** At 844x390, said from the window spot in front of the table, the low box slid beside him five lines tall over Commodore and the oil butt; at the top it is a wide band of three over the arch and the shelf, the glass's lower half and her lantern in view (`TOP` in `build_adventure.py`; tour stop `phone-window-look` now also clear of the cat).
+- **Skipped: the sky's checkerboard.** The one-pixel dither on the opening's clouds and the card is in the raw painting (`backgrounds/raw/ending_480.png`, read on its grid), not made by a build step (the code's own Bayer dither is the fog band and the beam's falloff), so it stays until a re-prompt.
+
 ## Dec 27 2026: Halfmoon's keeper's room, first-room panel round 3 (the hero's click on his pixels, items on Amos in his voice)
 
 Round 3 averaged 8.92 (Polish 8.7, Player 8.8). Its fixes:

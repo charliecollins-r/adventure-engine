@@ -4598,8 +4598,8 @@
           "voice": "audio/voice/amos_017.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4637,8 +4637,8 @@
           "voice": "audio/voice/amos_299.mp3"
         },
         {
-          "text": "The oil can. It rattles: one dead moth, no oil.",
-          "voice": "audio/voice/amos_256.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4719,8 +4719,8 @@
           "voice": "audio/voice/amos_378.mp3"
         },
         {
-          "text": "Commodore doesn't move for words. He moves for supper.",
-          "voice": "audio/voice/amos_005.mp3"
+          "text": "It's my supper, but it's Commodore who wants it.",
+          "voice": "audio/voice/amos_390.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4762,8 +4762,8 @@
           "voice": "audio/voice/amos_379.mp3"
         },
         {
-          "text": "Commodore doesn't move for words. He moves for supper.",
-          "voice": "audio/voice/amos_005.mp3"
+          "text": "Warm as it is, it's not my supper now. It's his.",
+          "voice": "audio/voice/amos_391.mp3"
         },
         {
           "text": "Not tonight. I've a lamp to light.",
@@ -4809,8 +4809,8 @@
           "voice": "audio/voice/amos_055.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4887,8 +4887,8 @@
           "voice": "audio/voice/amos_304.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ],
       "on_self": [
@@ -4965,8 +4965,8 @@
           "voice": "audio/voice/amos_306.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_331.mp3"
         }
       ],
       "on_self": [
@@ -5094,7 +5094,7 @@
             {
               "type": "message",
               "text": "She's in the broken water now, white all round her. One more sea.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_056.mp3"
             }
           ]
@@ -5112,7 +5112,7 @@
             {
               "type": "message",
               "text": "I can count her sails now. She can't see the rock under her, and she can't see me.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_057.mp3"
             }
           ]
@@ -5130,7 +5130,7 @@
             {
               "type": "message",
               "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_058.mp3"
             }
           ]
@@ -5148,7 +5148,7 @@
             {
               "type": "message",
               "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_059.mp3"
             }
           ]
@@ -5160,7 +5160,7 @@
             {
               "type": "message",
               "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.",
-              "position": "bottom",
+              "position": "top",
               "voice": "audio/voice/amos_060.mp3"
             }
           ]
@@ -5603,17 +5603,18 @@
           "then": [
             {
               "type": "play_pose",
+              "facing": "left",
               "steps": [
                 {
                   "sprite_set": "reach_low",
-                  "seconds": 0.54
+                  "seconds": 0.45,
+                  "sound": "audio/hiss.mp3"
                 },
                 {
-                  "sprite_set": "reach_low",
-                  "seconds": 0.66
+                  "sprite_set": "idle",
+                  "seconds": 0.45
                 }
-              ],
-              "facing": "left"
+              ]
             },
             {
               "type": "message",
