@@ -627,7 +627,7 @@ SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'moss
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
 SPEAKERS[GOOSE]['variants'].append(
-    {'when': [F('goose_named'), NF('goose_free')], 'portrait': {'image': 'portraits/honoria.png', 'name': 'Dame Honoria'}}
+    {'when': [F('met_goose'), NF('goose_free')], 'portrait': {'image': 'portraits/honoria.png', 'name': 'Dame Honoria'}}
 )
 SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}

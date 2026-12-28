@@ -533,17 +533,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -733,17 +733,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -929,17 +929,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -1126,17 +1126,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -1346,11 +1346,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -1392,6 +1387,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -1699,11 +1699,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -1745,6 +1740,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -2056,11 +2056,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -2102,6 +2097,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -2422,11 +2422,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -2468,6 +2463,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -2797,11 +2797,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -2843,6 +2838,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -3185,11 +3185,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -3231,6 +3226,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -3585,11 +3585,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -3631,6 +3626,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -3996,11 +3996,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -4042,6 +4037,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -4417,11 +4417,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -4463,6 +4458,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -4847,11 +4847,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -4908,6 +4903,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -5293,11 +5293,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -5354,6 +5349,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -5739,11 +5739,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -5800,6 +5795,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -6273,17 +6273,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -6484,17 +6484,17 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
    {
     "type": "set_flag",
     "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -6701,11 +6701,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -6747,6 +6742,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -7094,11 +7094,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -7140,6 +7135,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -7474,11 +7474,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -7520,6 +7515,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {
@@ -7906,11 +7906,6 @@
    },
    {
     "type": "set_flag",
-    "flag": "goose_named",
-    "value": "true"
-   },
-   {
-    "type": "set_flag",
     "flag": "goose_roams",
     "value": "true"
    },
@@ -7967,6 +7962,11 @@
    {
     "type": "set_flag",
     "flag": "met_glint",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_goose",
     "value": "true"
    },
    {

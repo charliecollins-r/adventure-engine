@@ -76,8 +76,8 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
 
 
 GLASS_LINE = "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."
-FREED = (206, 230)  # where she takes herself, once she can: out from under the stall
-GOOSE_AT = SPOT('snip', 166, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
+FREED = (194, 236)  # where she takes herself, once she can: out from under the stall
+GOOSE_AT = SPOT('snip', 163, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
 CHAIN_AT = SPOT('pluck', 81, 0, 'left', floor_y=243)  # his medal, up from the grass before the crate
 CLOVES_AT = SPOT('lift', 221, 0, 'right', floor_y=205)  # the bowl, from its left
 WAVE_AT = SPOT('pluck', 195, 0, 'left', floor_y=201)  # her face, from the bowl's end of the counter
@@ -230,8 +230,8 @@ WHO_SHE_IS = [BY(GOOSE, "Dame Honoria. First prize, nine years running, and they
 AND_SO = [SAY("So I've found. He's asked me not to mention it."), BY(GOOSE, "Then I shall have to.")]
 THANKED = [
     IF(
-        [NF('goose_named')],
-        [SF('goose_named'), IF([F('wolf_fetched')], [TALK(*WHO_SHE_IS, *HER_THANKS, *AND_SO)], [TALK(*WHO_SHE_IS, *HER_THANKS)])],
+        [NF('met_goose')],
+        [SF('met_goose'), IF([F('wolf_fetched')], [TALK(*WHO_SHE_IS, *HER_THANKS, *AND_SO)], [TALK(*WHO_SHE_IS, *HER_THANKS)])],
         [IF([F('wolf_fetched')], [TALK(*HER_THANKS, *AND_SO)], [TALK(*HER_THANKS)])],
     )
 ]
@@ -245,7 +245,7 @@ SNIP = I(
                     'snip',
                     0.7,
                     HIDE('goose'),
-                    *RUN('rosette', (170, 204), [(169, 209), (168, 216)], 0.4),
+                    *RUN('rosette', (170, 204), [(165, 209), (161, 216)], 0.4),
                     HIDE('ribbon'),
                     SF('goose_free'),
                     IF([NF('seeds_down')], [SF('goose_roams')]),
@@ -259,7 +259,7 @@ SNIP = I(
         ),
         # she shakes herself out, and walks off as far as she cares to
         BEAT(PLAY_ANIM('goose_free', [1, 0, 1, 0, 1, 0], 8), *SFX('goose'), wait=1.3),
-        BEAT(MOVE_OBJ('goose_free', [G(188, 222)[:2], G(*FREED)[:2]], 2.2), wait=0.8),
+        BEAT(MOVE_OBJ('goose_free', [G(180, 224)[:2], G(*FREED)[:2]], 2.2), wait=0.8),
         BEAT(SHOW('goose_there'), wait=2.1),  # under her as she stops, so no frame between the walk and the standing goose is empty
         BEAT(HIDE('goose_there'), *THANKED, wait=0.3),
         locked=True,
@@ -833,7 +833,16 @@ green = [
                     "Thousands of them, hung in the light like gold dust. There's a dandelion clock for you: the only one in Brindlemarch still telling the time."
                 ),
             ),
-            I('hand', SAY("I've a whole jar of them. I'll leave the rest for the girl."), [HAS('jar_seeds')]),
+            I(
+                'hand',
+                REACH(
+                    'left',
+                    PLAY_ANIM('seed_clock', [1, 2, 1, 2, 0], 5),
+                    SAY("I've a whole jar of them. I'll leave the rest for the girl."),
+                    set_='offer_open',
+                ),
+                [HAS('jar_seeds')],
+            ),
             I(
                 'hand',
                 REACH(
@@ -908,25 +917,39 @@ green = [
             I('talk', [SET_CHAR(facing='right'), BY(GOOSE, "Snips first, boy. Then the kingdom.")], [HAS('jar_tick')]),
             I(
                 'talk',
-                ADVANCE(
-                    'goose',
-                    [
+                [
+                    SET_CHAR(facing='right'),
+                    BY(
+                        GOOSE,
+                        "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
+                    ),
+                ],
+                [F('met_goose')],
+            ),
+            I(
+                'talk',
+                SEQ(  # who she is comes last, and her name goes up with it
+                    BEAT(
                         SET_CHAR(facing='right'),
+                        BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."),
+                    ),
+                    BEAT(SAY("You can talk."), after_voice=True, wait=0.3),
+                    BEAT(
+                        SET_CHAR(facing='right'),
+                        BY(GOOSE, "I can always talk. It's generally the listening that lets people down."),
+                        after_voice=True,
+                        wait=0.3,
+                    ),
+                    BEAT(
                         SF('met_goose'),
-                        TALK(
-                            BY(GOOSE, "You. Boy with the saucepans. You're moving. Nobody else has the courtesy to. Untie me."),
-                            SAY("You can talk."),
-                            BY(GOOSE, "I can always talk. It's generally the listening that lets people down."),
-                        ),
-                    ],
-                    [
-                        SET_CHAR(facing='right'),
-                        SF('goose_named'),
                         BY(
                             GOOSE,
                             "Dame Honoria. First prize, nine years running, and they tie me up like a common duck. You've snips in your apron, boy.",
                         ),
-                    ],
+                        after_voice=True,
+                        wait=0.3,
+                    ),
+                    locked=True,
                 ),
             ),
             SNIP,
@@ -998,7 +1021,7 @@ green = [
             'sequence': [0, 0, 0, 1, 0, 0, 0, 0, 1, 1],
             'frame_rate': 2,
         },
-        walk_to=SPOT('offer', 191, 0, 'right', floor_y=234),
+        walk_to=SPOT('offer', 180, 0, 'right', floor_y=237),
         talk_range=150,
         shadow=SHADOW(48),
         fallbacks={
@@ -1013,7 +1036,7 @@ green = [
         'rosette',
         'First-Prize Rosette',
         "The prize goose's rosette, on the grass.",
-        (168, 216),
+        (161, 216),
         'rosette',
         [
             I('look', SAY("First prize, face up in the grass. She hasn't looked down at it once.")),
@@ -1032,7 +1055,7 @@ green = [
         'rosette_dusk',
         'Rosette',
         'rosette',
-        at=(168, 216),
+        at=(161, 216),
         visible_when=[F('seven'), F('goose_free')],
         layer='floor',
         filter='brightness(0.5) saturate(0.7)',
@@ -1254,7 +1277,7 @@ HOME_GREEN_TIED = {
 }
 FIRST_PICKUP = {  # he starts with three things: the fourth is the first he has taken
     'id': 'first_pickup',
-    'trigger': ALL({'type': 'item_count', 'count': 4}, INV('green'), NF('toll_paid')),
+    'trigger': ALL(ANY(F('took_cider'), F('took_wax'), F('took_jam'), F('ball_taken')), INV('green'), NF('toll_paid')),
     'one_shot': True,
     'effects': [
         DELAY(

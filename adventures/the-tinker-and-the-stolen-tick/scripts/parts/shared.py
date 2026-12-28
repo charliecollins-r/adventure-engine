@@ -79,6 +79,15 @@ def _legs(e):
     return [here, *(_legs(_next_leg(e)) if _next_leg(e) else [])]
 
 
+_I = I
+
+
+def I(verb, then, when=None, item=None, **kw):
+    """One answer of a thing (advkit's I). A staged Hand is several effects where a line is one: lists in the list are laid flat."""
+    then = [e for t in (then if isinstance(then, (list, tuple)) else [then]) for e in (t if isinstance(t, (list, tuple)) else [t])]
+    return _I(verb, then, when, item=item, **kw)
+
+
 _DIE = DIE
 
 
