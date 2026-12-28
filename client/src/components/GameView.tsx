@@ -561,7 +561,31 @@ export function GameView({
   const walkArea = engine.getWalkArea();
   const layered = !!walkArea;
   const basePlacement = engine.getCharacterPlacement();
-  const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  // A pose whose sprite fades in (`fade_in`) stands in for him as a cross-dissolve: he fades out over the same time
+  // instead of popping off, and fades back in over its `fade_out` when it ends (Tilly up onto the toy chest and down
+  // again, the independent panel's round 4: she popped from the floor onto the lid). Presentation only.
+  const poseShown = engine.getHeroPosesShown()[0] ?? null;
+  const poseFadeRef = useRef<{ pose: string | null; kind: 'out' | 'in' | null; start: number; ms: number }>({ pose: null, kind: null, start: 0, ms: 0 });
+  if (poseShown !== poseFadeRef.current.pose) {
+    const was = poseFadeRef.current.pose;
+    const find = (id: string | null) => (id ? engine.getAdventure().objects.find((o) => o.id === id) : undefined);
+    const ms = !was && poseShown ? (find(poseShown)?.sprite?.fade_in ?? 0) * 1000
+      : was && !poseShown ? (find(was)?.sprite?.fade_out ?? 0) * 1000 : 0;
+    poseFadeRef.current = { pose: poseShown, kind: ms > 0 && !reducedMotion() ? (poseShown ? 'out' : 'in') : null, start: performance.now(), ms };
+  }
+  const poseFade = poseFadeRef.current;
+  const poseFadeT = poseFade.kind ? Math.min(1, (performance.now() - poseFade.start) / poseFade.ms) : 1;
+  const [, setPoseFadeTick] = useState(0);
+  useEffect(() => {
+    if (!poseFade.kind || poseFadeT >= 1) return undefined;
+    const r = requestAnimationFrame(() => setPoseFadeTick((t) => t + 1));
+    return () => cancelAnimationFrame(r);
+  });
+  const heroFadingOut = poseFade.kind === 'out' && poseFadeT < 1;
+  const heroFade = heroFadingOut ? 1 - poseFadeT : poseFade.kind === 'in' && poseFadeT < 1 ? poseFadeT : undefined;
+  const placement0 = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  const placement = placement0 && heroFade !== undefined
+    ? { ...placement0, opacity: Math.min(placement0.opacity ?? 1, heroFade) } : placement0;
   // the hero's feet on the lighting canvas, for a light that follows him (LightSource.follow, AmbientCanvas)
   heroLightRef.current = placement ? { x: placement.x * SCALE_X, y: placement.y * SCALE_Y } : null;
   const charConfig = engine.getAdventure().character;
@@ -809,7 +833,7 @@ export function GameView({
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}
-      {!layered && !heroHidden && characterEl}
+      {!layered && (!heroHidden || heroFadingOut) && characterEl}
       {keepSheets}
       {!layered && patrolEls}
       {!layered && foregroundEls}
@@ -821,7 +845,7 @@ export function GameView({
           {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
           {runnerEls}
           {lineEls}
-          {!heroHidden && characterEl}
+          {(!heroHidden || heroFadingOut) && characterEl}
           {patrolEls}
           {foregroundEls}
         </div>
