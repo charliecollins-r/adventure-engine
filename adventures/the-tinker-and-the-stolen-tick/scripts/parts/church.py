@@ -54,6 +54,7 @@ LORE = DLG(
                     BY(
                         GHOST,
                         "Seeds! Spill seed at a witch's feet, and she must count every grain before she can take another step. It's the way they're made.",
+                        journal=True,
                     ),
                     BY(GHOST, "The more, the better. A handful of barley's no use. She'll have it counted before you've got your boots off."),
                     BY(GHOST, "Seed, mind. Something that would grow. Sand, she'd only sweep."),
@@ -69,7 +70,7 @@ LORE = DLG(
                 SF('lore_mirror'),
                 TALK(
                     BY(GHOST, "Herself. She's not looked in a glass since the old king's day. She'll not have one facing out in the house."),
-                    BY(GHOST, "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest."),
+                    BY(GHOST, "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest.", journal=True),
                 ),
             ],
             [NF('witch_gone')],

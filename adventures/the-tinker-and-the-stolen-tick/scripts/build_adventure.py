@@ -101,7 +101,7 @@ items = [
     ),
     it(
         'skillet_bright',
-        'Mirror-Bright Skillet',
+        'Bright Skillet',
         "You could shave in it. I may.",
         "My skillet, scoured till it shines. There's a face in it. It needs a wash, but it's a good clear likeness.",
         "I get a very good picture of it, upside down.",
@@ -128,7 +128,7 @@ items = [
     ),
     it(
         'jar_seeds',
-        'Jar of Dandelion Clock',
+        'Jar of Seeds',
         "Ten thousand seeds, corked.",
         "A jar packed with dandelion seed, all gold and fluff. A dandelion clock, children say, tells the time. This one could tell it for a week.",
         "I'm not wasting my o'clock on that.",
@@ -166,7 +166,7 @@ items = [
     ),
     it(
         'sand',
-        'Bag of River Sand',
+        'River Sand',
         "Gritty. Good for scouring.",
         "River sand, sharp and sparkling. Good for scouring. It'd have the moss off a church or the soot off a chimney.",
         "I'd only make it sandy.",
@@ -262,6 +262,33 @@ puffs = lambda x, y, col, **k: {
 }
 
 
+# a click on nothing, indoors: the evening is outside
+NOTHING = {
+    'tower': {
+        'look': [
+            "Good plain stone. It's been here longer than the clock.",
+            "Dust, and the light it's hanging in.",
+            "Only wall. It's very good at it.",
+        ],
+        'hand': ["Cold stone. It doesn't mind me.", "I pat the wall. It's a well-kept wall."],
+        'talk': ["My voice goes up the tower, and doesn't come back down.", "I say good evening to the wall, in case it's particular."],
+        'use_item': ["The wall's in no need of mending.", "I'd want something to use it on, and that's a wall."],
+    },
+    'loft': {
+        'look': ["Boards and cobwebs. The cobwebs are better made.", "Nothing there but two hundred years of pigeon."],
+        'hand': ["I get a cobweb. I give it back.", "A splinter, if I'm not careful."],
+        'talk': ["I keep it low. There's a big bell up here, and I'd not like to start it.", "One pigeon listens. It's not much of a crowd."],
+        'use_item': ["There's only rafters there.", "Nothing up here wants that. She'd take it, mind, if it shone."],
+    },
+    'parlour': {
+        'look': ["Purple wallpaper. She must have chosen it.", "Only wall. I keep an eye on it anyway."],
+        'hand': ["I'd sooner touch as little as I can in here.", "I put my hands back in my pockets, where they're safe."],
+        'talk': ["I'd whisper, but there's nobody I'd like to hear me.", "Not in here. Walls have ears, and I'd believe it of these."],
+        'use_item': ["There's nothing there to use it on, and I'm glad.", "Not on the wallpaper. She'd know."],
+    },
+}
+
+
 def view(id_, name, mod, at, **kw):
     objs = getattr(mod, id_)
     return {
@@ -273,6 +300,7 @@ def view(id_, name, mod, at, **kw):
         'character': {'x': G(*at[:2])[0], 'y': G(*at[:2])[1], 'facing': at[2], 'sprite_set': 'idle'},
         'walk_area': floor(id_),
         'hints': getattr(mod, f'{id_}_hints'),
+        **({'fallbacks': {'empty': NOTHING[id_]}} if id_ in NOTHING else {}),
         **kw,
     }
 

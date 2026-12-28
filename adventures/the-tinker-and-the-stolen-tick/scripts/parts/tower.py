@@ -53,9 +53,9 @@ QUEST = TALK(
         TOCK,
         "Mother Nettlebone has taken the Tick out of the clock. She turned three hundred this evening, and she doesn't care to turn anything else.",
     ),
-    BY(TOCK, "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak."),
+    BY(TOCK, "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.", journal=True),
     SAY("A tick and a key. I've had worse mending jobs. I once had a bishop's kettle."),
-    BY(TOCK, "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust."),
+    BY(TOCK, "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.", journal=True),
     deeds=[SF('met_tock'), SCORE('met_tock', 2)],
 )
 
@@ -278,7 +278,7 @@ tower = [
         'tools',
         "Clockmaker's Tools",
         "Hammers and pincers on the wall, all in order of size.",
-        *BOX(426, 94, 474, 134),
+        *BOX(426, 94, 474, 190),  # both racks, and the coil of rope on its peg
         [
             I('look', SAY("Somebody's hung those in order of size. I could be happy here.")),
             I('hand', SAY("Another man's tools. You don't. You just don't.")),

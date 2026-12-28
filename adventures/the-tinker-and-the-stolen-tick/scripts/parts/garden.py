@@ -172,6 +172,7 @@ STANDOFF = [
     *caught(
         BEAT(HIDE('witch_glare'), SHOW('witch_hold'), *SFX('needle'), after_voice=True, wait=0.3),
         BEAT(BY(THREAT, "Hold still, dear.", position='top'), wait=0.7),
+        BEAT(ZOOM(BETWEEN, 1, 1.2), after_voice=True, wait=0.2),  # and back: the whole garden to look round, with the verb and the names up
     ),
 ]
 STANCE = TRAVERSE([G(*STAND_AT)], 0.4, 'walk', facing='left', from_here=True)  # wherever he has got to, the last of it is played from here
@@ -864,6 +865,8 @@ for o in garden:
         there = {i['verb'] for i in o['interactions'] if not i.get('in_place')}
         own = {i['verb'] for i in o['interactions'] if i.get('in_place') and F('standoff') in i.get('when', [])}
         o['interactions'][:0] = [I(v, SAY(HELD[v], position='top'), [F('standoff')], in_place=True) for v in HELD if v in there - own]
+        if not any(i['verb'] == 'move' and F('standoff') in i.get('when', []) for i in o['interactions']):  # running for the gate is an answer too
+            o['interactions'][:0] = stand('move')
 garden_hints = [
     H(
         "I ought to see what I'm dealing with. There's a lit window round to the right of that door.",

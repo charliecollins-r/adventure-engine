@@ -9051,6 +9051,27 @@
           "nudge": "Tick, tock, and no key. Up. In a beak."
         }
       ],
+      "fallbacks": {
+        "empty": {
+          "look": [
+            "Good plain stone. It's been here longer than the clock.",
+            "Dust, and the light it's hanging in.",
+            "Only wall. It's very good at it."
+          ],
+          "hand": [
+            "Cold stone. It doesn't mind me.",
+            "I pat the wall. It's a well-kept wall."
+          ],
+          "talk": [
+            "My voice goes up the tower, and doesn't come back down.",
+            "I say good evening to the wall, in case it's particular."
+          ],
+          "use_item": [
+            "The wall's in no need of mending.",
+            "I'd want something to use it on, and that's a wall."
+          ]
+        }
+      },
       "sprite_filter": "brightness(0.82) saturate(0.86) hue-rotate(-8deg)",
       "ambient_lighting": {
         "flicker": false,
@@ -9216,6 +9237,26 @@
           "nudge": "Nothing more to be had up here but the view."
         }
       ],
+      "fallbacks": {
+        "empty": {
+          "look": [
+            "Boards and cobwebs. The cobwebs are better made.",
+            "Nothing there but two hundred years of pigeon."
+          ],
+          "hand": [
+            "I get a cobweb. I give it back.",
+            "A splinter, if I'm not careful."
+          ],
+          "talk": [
+            "I keep it low. There's a big bell up here, and I'd not like to start it.",
+            "One pigeon listens. It's not much of a crowd."
+          ],
+          "use_item": [
+            "There's only rafters there.",
+            "Nothing up here wants that. She'd take it, mind, if it shone."
+          ]
+        }
+      },
       "foreground": [
         {
           "polygon": [
@@ -11035,6 +11076,26 @@
           "nudge": "I've what I came for, and a door that's open."
         }
       ],
+      "fallbacks": {
+        "empty": {
+          "look": [
+            "Purple wallpaper. She must have chosen it.",
+            "Only wall. I keep an eye on it anyway."
+          ],
+          "hand": [
+            "I'd sooner touch as little as I can in here.",
+            "I put my hands back in my pockets, where they're safe."
+          ],
+          "talk": [
+            "I'd whisper, but there's nobody I'd like to hear me.",
+            "Not in here. Walls have ears, and I'd believe it of these."
+          ],
+          "use_item": [
+            "There's nothing there to use it on, and I'm glad.",
+            "Not on the wallpaper. She'd know."
+          ]
+        }
+      },
       "sprite_filter": "brightness(0.86) sepia(0.12) saturate(1.08)",
       "ambient_lighting": {
         "flicker": false,
@@ -11158,7 +11219,7 @@
     },
     {
       "id": "skillet_bright",
-      "name": "Mirror-Bright Skillet",
+      "name": "Bright Skillet",
       "description": "You could shave in it. I may.",
       "icon": "key",
       "icon_file": "items/skillet_bright.png",
@@ -11230,7 +11291,7 @@
     },
     {
       "id": "jar_seeds",
-      "name": "Jar of Dandelion Clock",
+      "name": "Jar of Seeds",
       "description": "Ten thousand seeds, corked.",
       "icon": "key",
       "icon_file": "items/jar_seeds.png",
@@ -11328,7 +11389,7 @@
     },
     {
       "id": "sand",
-      "name": "Bag of River Sand",
+      "name": "River Sand",
       "description": "Gritty. Good for scouring.",
       "icon": "key",
       "icon_file": "items/sand.png",
@@ -19920,6 +19981,7 @@
                       "type": "message",
                       "text": "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.",
                       "speaker": "Tock",
+                      "journal": true,
                       "voice": "audio/voice/tock_007.mp3"
                     }
                   ]
@@ -19943,6 +20005,7 @@
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
                       "speaker": "Tock",
+                      "journal": true,
                       "voice": "audio/voice/tock_008.mp3"
                     }
                   ]
@@ -20668,6 +20731,7 @@
                       "type": "message",
                       "text": "Bring my brother home. In something with a lid. And find the winding key. It went up to the loft. In a beak.",
                       "speaker": "Tock",
+                      "journal": true,
                       "voice": "audio/voice/tock_007.mp3"
                     }
                   ]
@@ -20691,6 +20755,7 @@
                       "type": "message",
                       "text": "One warning. Don't open her jar with your ears open. A whole kingdom's ticking, all at once. It would age you to dust.",
                       "speaker": "Tock",
+                      "journal": true,
                       "voice": "audio/voice/tock_008.mp3"
                     }
                   ]
@@ -21541,7 +21606,7 @@
       },
       "size": {
         "width": 96,
-        "height": 107
+        "height": 256
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -24925,6 +24990,7 @@
                                       "type": "message",
                                       "text": "Seeds! Spill seed at a witch's feet, and she must count every grain before she can take another step. It's the way they're made.",
                                       "speaker": "Absalom",
+                                      "journal": true,
                                       "voice": "audio/voice/ghost_008.mp3"
                                     }
                                   ]
@@ -25025,6 +25091,7 @@
                                       "type": "message",
                                       "text": "And here's why. A curse that meets a witch's own face goes home to her. All of it. With interest.",
                                       "speaker": "Absalom",
+                                      "journal": true,
                                       "voice": "audio/voice/ghost_012.mp3"
                                     }
                                   ]
@@ -33174,6 +33241,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -33495,6 +33581,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -34660,6 +34765,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -34830,6 +34954,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -35178,6 +35321,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -35405,6 +35567,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -35570,6 +35751,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -35683,6 +35883,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -36399,6 +36618,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -36737,6 +36975,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [
             {
@@ -36970,6 +37227,25 @@
       "initial_state": "default",
       "initially_visible": false,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [
@@ -44067,6 +44343,25 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -44182,6 +44477,25 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with my back to her.",
+              "position": "top",
+              "voice": "audio/voice/jory_1066.mp3"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [],
@@ -44435,6 +44749,18 @@
                                   "voice": "audio/voice/witch_043.mp3"
                                 }
                               ]
+                            },
+                            {
+                              "wait": 0.2,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1,
+                                  "seconds": 1.2
+                                }
+                              ]
                             }
                           ],
                           "lock_input": true,
@@ -44584,6 +44910,18 @@
                                   "speaker": "The witch",
                                   "position": "top",
                                   "voice": "audio/voice/witch_043.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.2,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1,
+                                  "seconds": 1.2
                                 }
                               ]
                             }
