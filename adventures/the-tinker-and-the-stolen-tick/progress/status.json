@@ -1,8 +1,8 @@
 {
- "phase": "round 3 fixes in; round 4 capture and the proof",
- "updated": "2026-12-28T04:43:55Z",
+ "phase": "round 4 fixes in; checks and the proof",
+ "updated": "2026-12-28T06:29:43Z",
  "spend": {
-  "gemini_usd": 4.288,
+  "gemini_usd": 4.489,
   "elevenlabs_credits": 21059
  },
  "panels": [
@@ -71,12 +71,32 @@
    "scores": {
     "polish": 9.0
    }
+  },
+  {
+   "kind": "whole",
+   "round": 4,
+   "commit": "06e44c34",
+   "average": 9.28,
+   "scores": {
+    "critic": 9.35,
+    "player": 9.4,
+    "designer": 9.3,
+    "director": 9.25,
+    "builder": 9.1
+   }
+  },
+  {
+   "kind": "polish",
+   "round": 4,
+   "commit": "06e44c34",
+   "average": 9.1,
+   "scores": {
+    "polish": 9.1
+   }
   }
  ],
  "next": "a fresh panel of six and the first-room panel",
- "blockers": [
-  "voices: nothing is recorded until the wording is final (Dec 29 or later, on the owner's account)"
- ],
+ "blockers": [],
  "caps": {
   "pictures_usd": 6.0,
   "elevenlabs_credits": 26100,
