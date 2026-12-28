@@ -1,6 +1,6 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
-import { chooseLabelSpot, heroHeadRect } from '../hoverLabel';
+import { chooseLabelSpot, heroHeadRect, type Rect as LabelRect } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -422,20 +422,30 @@ export function GameView({
       .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
     // and off the hero's face (heroHeadRect), unless the name is his own
     const heroEl = room?.querySelector('[data-character]');
+    const faces: LabelRect[] = [];
     const heroBox = heroEl && (!own || engine.getCharacterPlacement()?.object_id !== own) ? heroHeadRect(heroEl.getBoundingClientRect()) : null;
-    if (heroBox) sprites.push(heroBox as DOMRect);
+    if (heroBox) faces.push(heroBox);
+    // and off a pose drawn in his place (its fade out too, after isPosing() has let go: Tilly's polish lead, round 8)
+    if (room) for (const id of engine.getHeroPoseObjects()) {
+      if (id === own) continue;
+      const sel = CSS.escape(id);   // a pose is a pass-through sprite (data-sprite-object); a clickable one has data-object-id
+      const n = room.querySelector(`[data-frame][data-sprite-object="${sel}"], [data-frame][data-object-id="${sel}"]`);
+      const r = n?.getBoundingClientRect();
+      const head = r && r.width > 0 && r.height > 0 ? heroHeadRect(r) : null;
+      if (head) faces.push(head);
+    }
     // a view's hover_clear boxes (960x720), painted details the name keeps off as it keeps off sprites
     if (bounds) for (const [bx, by, bw, bh] of engine.getCurrentView().hover_clear ?? []) {
       const sx = bounds.width / 960, sy = bounds.height / 720;
       sprites.push({ left: bounds.left + bx * sx, top: bounds.top + by * sy, right: bounds.left + (bx + bw) * sx, bottom: bounds.top + (by + bh) * sy } as DOMRect);
     }
-    if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
+    if (!subs.length && !sprites.length && !faces.length) { el.style.visibility = 'visible'; return; }
     const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
     // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
-    if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
+    if ((sprites.length || faces.length) && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
     const rects = tries.map((t) => { put(t.up, t.left); return el.getBoundingClientRect(); });
     const inRoom = (r: DOMRect) => !bounds || (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom);
-    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites);
+    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites, faces);
     const at = tries[Math.max(0, pick)];
     put(at.up, at.left);
     el.style.visibility = pick < 0 ? 'hidden' : 'visible';

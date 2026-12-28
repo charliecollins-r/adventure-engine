@@ -33,4 +33,12 @@ describe('heroHeadRect: the name keeps off the hero\'s face', () => {
     const above = { left: 510, top: 260, right: 600, bottom: 280 };
     expect(chooseLabelSpot([onFace, above], [], [head])).toBe(1);
   });
+  it('never sits on a face, even when every spot is on a sprite (a pose fading out on the chest)', () => {
+    const head = heroHeadRect({ left: 500, top: 300, right: 560, bottom: 500 })!;
+    const onFace = { left: 510, top: 320, right: 600, bottom: 340 };
+    const above = { left: 510, top: 260, right: 600, bottom: 280 };
+    const shelf = { left: 400, top: 250, right: 700, bottom: 290 };
+    expect(chooseLabelSpot([onFace, above], [], [shelf], [head])).toBe(1);
+    expect(chooseLabelSpot([onFace], [], [], [head])).toBe(-1);
+  });
 });

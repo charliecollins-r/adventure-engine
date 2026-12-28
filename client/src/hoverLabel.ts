@@ -13,14 +13,17 @@ export function labelOverlaps(a: Rect, b: Rect, slack = 1): boolean {
 }
 
 /**
- * Which of the label's candidate spots to use: the first that covers no line and no sprite; else the first that
- * covers no line (a sprite under the name is a lesser harm than a line); -1 when every spot covers a line (hide it).
+ * Which of the label's candidate spots to use: the first that covers no line, no face and no sprite; else the first
+ * that covers no line and no face (a sprite under the name is a lesser harm); -1 when every spot covers a line or a
+ * face (hide it).
  * `spots` are in order of preference (the usual spot first).
  */
-export function chooseLabelSpot(spots: Rect[], lines: Rect[], sprites: Rect[]): number {
+export function chooseLabelSpot(spots: Rect[], lines: Rect[], sprites: Rect[], faces: Rect[] = []): number {
   const clearOf = (r: Rect, of: Rect[]) => !of.some((b) => labelOverlaps(r, b));
-  const best = spots.findIndex((r) => clearOf(r, lines) && clearOf(r, sprites));
-  return best >= 0 ? best : spots.findIndex((r) => clearOf(r, lines));
+  // a face is kept clear like a line (Tilly's polish lead, round 8: "Toy Shelf" across her face on the chest): never
+  // covered, the name hidden when every spot would cover one
+  const best = spots.findIndex((r) => clearOf(r, lines) && clearOf(r, faces) && clearOf(r, sprites));
+  return best >= 0 ? best : spots.findIndex((r) => clearOf(r, lines) && clearOf(r, faces));
 }
 
 /**

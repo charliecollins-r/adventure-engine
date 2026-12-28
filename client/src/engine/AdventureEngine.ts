@@ -769,6 +769,10 @@ export class AdventureEngine {
   /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
    *  a pose object stands in for him). */
   getPosingObjects(): string[] { return [...this._posing]; }
+  /** Every object the adventure shows in the hero's place (play_pose steps that hide him, start_hiding poses): the
+   *  hover name keeps off whichever of them is drawn, its fade out included (GameView; Tilly's polish lead, round 8:
+   *  "Toy Shelf" across her face as the shelf reach faded out on the chest). */
+  getHeroPoseObjects(): string[] { return [...this.heroPoses]; }
   /** How many times faster the player draws a pose (1: as authored): a pose object's sprite, or with no id the set
    *  played on the hero. More than 1 only for a pose seen before (setting.pose_replay_speed). */
   getPoseSpeed(object?: string): number {
