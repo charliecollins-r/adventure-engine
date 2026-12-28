@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import { touchExitVerb, lastPointerWasTouch, plainWayOut } from '../touchExits';
 import { itemTipFor } from '../itemTip';
+import { fitToLines } from '../fitLines';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, keepOffThings, covers, HIDES_HERO, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
-import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
-import { selfAnswers } from '../heroClick';
+import { heroFigureBox } from '../engine/hitbox';
+import { heroOwnsClick, onHeroPixels } from '../heroHit';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, wordCount, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -15,7 +16,7 @@ import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick, moveOnThing } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
-import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
+import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, lockedLineHoldsClick, momentHoldsClick, thingClickIsEmpty } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -52,7 +53,7 @@ import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startin
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
 import { endBonusLine, secretToast, secretsTally } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, saveReady, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
@@ -245,6 +246,16 @@ const styles: Record<string, CSSProperties> = {
     position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 210, padding: '12px', borderRadius: '6px',
     background: 'rgba(10,9,7,0.94)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
     maxHeight: 'calc(100% - 56px)', overflowY: 'auto', boxSizing: 'border-box',   // a long menu on a short window scrolls inside itself
+  },
+  // a short window: the panel from just under the ☰ to the foot, and its buttons a little tighter (still 13 px text)
+  fsMenuShort: { top: 40, right: 56, padding: '8px 10px', maxHeight: 'calc(100% - 46px)' },
+  fsMenuButtonShort: { padding: '4px 12px', fontSize: '13px' },
+  // the cue at the foot of a menu that scrolls: stuck to the panel's visible bottom over a fade, a tap scrolls on
+  fsMenuMore: {
+    position: 'sticky', bottom: 0, display: 'block', width: '100%', margin: '-6px 0 0', padding: '18px 0 4px',
+    border: 'none', cursor: 'pointer', textAlign: 'center', fontSize: '13px', letterSpacing: 1,
+    fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', color: '#f0d27a',
+    background: 'linear-gradient(to bottom, rgba(10,9,7,0), rgba(10,9,7,0.97) 55%)',
   },
   // the ☰ menu's buttons: light text at 14 px (the old 12 px brown on black read at about 2.9:1)
   fsMenuButton: {
@@ -512,6 +523,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   hudMenuOpenRef.current = hudMenuOpen;   // a game of one: the clock (patrols, meters, clock events) waits while the ☰ menu is open
   const [controlsOpen, setControlsOpen] = useState(false);
   useEffect(() => { if (!hudMenuOpen) setControlsOpen(false); }, [hudMenuOpen]);
+  // A ☰ menu taller than the window scrolls inside itself with a cue at its foot ("More ▾", a tap scrolls on) while
+  // anything is below the fold (Tilly at 844x390, panel Dec 27 2026: it ran off at "Save game" with no sign of more)
+  const hudMenuRef = useRef<HTMLDivElement | null>(null);
+  const [hudMenuMore, setHudMenuMore] = useState(false);
+  const checkHudMenuMore = useCallback(() => {
+    const m = hudMenuRef.current;
+    setHudMenuMore(!!m && m.scrollHeight - m.scrollTop - m.clientHeight > 6);
+  }, []);
+  useLayoutEffect(() => {
+    if (!hudMenuOpen) { setHudMenuMore(false); return; }
+    checkHudMenuMore();
+    const m = hudMenuRef.current;
+    if (!m || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(checkHudMenuMore);
+    ro.observe(m);
+    Array.from(m.children).forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, [hudMenuOpen, controlsOpen, fsWin.h, checkHudMenuMore]);
   // Esc closes the ☰ menu (before anything else reads the key)
   useEffect(() => {
     if (!hudMenuOpen) return;
@@ -804,6 +833,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
   (window as unknown as Record<string, unknown>).__setDebug = (on: boolean) => { setDebugMode(on); };
+  // the tour's `hold`: an item in hand before a hover check (tools/playthrough/tour.cjs)
+  (window as unknown as Record<string, unknown>).__holdItem = (id: string | null) => { setSelectedItem(id); };
 
   const [standingUp, setStandingUp] = useState(() => dev.skipIntro || prologueActive);
   const [introVoiceDurationMs, setIntroVoiceDurationMs] = useState<number | null>(null);
@@ -1921,6 +1952,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       overlay: !!(e.getDialogue() || e.getActiveWidget()), coop: !!coopRef.current,
       walking: !w ? 'none' : w.locked ? 'scripted' : 'player', ms: performance.now(),
       staged: e.isLockedMoment() || e.isStaging(),
+      talking: e.isTalking() || e.getQueuedLines().length > 0,
     });
     if (held.staged && turn !== 'wait') stagedHeldRef.current = null;
     if (turn === 'run') objectClickRef.current(held.objectId, { verb: held.verb, item: held.item });
@@ -1928,6 +1960,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (w?.locked && !held.staged) { w.held = held; return; }      // another crossing follows: it plays as that one ends
       window.setTimeout(() => playHeld(held), 120);
     }
+  };
+  /** A click on the picture's input lock (a `lock_input` line being said): the room's thing under it, if the opening
+   *  holds it (heldClick.ts `lockedLineHoldsClick`), is held as a staged click and played when the moment ends. */
+  const holdLockedClick = (x: number, y: number) => {
+    const e = engineRef.current;
+    if (typeof document.elementsFromPoint !== 'function') return;
+    let objectId: string | null = null;
+    for (const n of document.elementsFromPoint(x, y)) {
+      if ((n as HTMLElement).closest('[data-input-locked]')) continue;
+      if ((n as HTMLElement).closest('[data-character]')) continue;
+      const t = (n as HTMLElement).closest('[data-object-id], [data-object-hit-pad]');
+      objectId = t ? t.getAttribute('data-object-id') ?? t.getAttribute('data-object-hit-pad') : null;
+      break;
+    }
+    if (!lockedLineHoldsClick({ objectId, heroObject: e.getCharacterPlacement()?.object_id, coop: !!coopRef.current,
+      opening: !playerActedRef.current || prologueRef.current.active })) return;
+    const verb = activeVerb === 'auto' ? e.smartVerb(objectId!) : activeVerb;
+    const held: HeldClick = { objectId: objectId!, verb, item: selectedItem ?? undefined, viewId: e.getCurrentView().id,
+      at: performance.now(), staged: true, opening: true };
+    stagedHeldRef.current = held;
+    playHeld(held);
   };
   /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
   const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
@@ -2031,6 +2084,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (!area) return false;
       const superseding = !!exitRef.current;
       const exit = !walkRef.current && !superseding && !prefersReducedMotion() ? engine.getHidingExit() : null;
+      engine.noteWalk(); // a pose or scripted walk still to end keeps its deeds but never walks him back over this one
       if (!superseding) engine.stopHiding(); // walking brings him out of hiding (at once, in the engine; exit_steps are only shown)
       const placed = engine.getCharacterPlacement()!;
       const from = drawnAt() ?? { x: placed.x, y: placed.y };
@@ -2174,13 +2228,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, adventure]);
 
-  /** Is this point (960x720) on the player character's figure? His current set's `hitbox` (a prone swimmer is a long
-   *  low box), else roughly the middle of his frame, feet to head (engine/hitbox.ts). */
+  /** Is this point (960x720) on the player character's figure? His drawn pixels, inside his current set's `hitbox` if
+   *  it has one (a prone swimmer is a long low box); the middle of his frame until the sheet is read (heroHit.ts). */
   const onCharacter = useCallback((pt: { x: number; y: number }) => {
-    const pl = engine.getCharacterPlacement();
-    if (!pl) return false;
-    const area = engine.getWalkArea();
-    return inBox(heroBodyBox(adventure.character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), pt);
+    // his drawn pixels (heroHit.ts, the hover's test too), the body box only until his sheet has been read
+    return onHeroPixels(engine, adventure.metadata.id, pt);
   }, [engine, adventure]);
 
   /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
@@ -2189,11 +2241,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   clickPlanRef.current = (objectId, verb, itemId) => {
     // A view with its own `fallbacks.self` answers a click on the player even when a hotspot sits behind him
     // (and that click is its own action, not the hotspot's: clickAction.ts); an item too, with a `self.use_item` pool,
-    // unless the thing behind him takes that item itself (heroClick.ts `selfAnswers`, which the hover name asks too)
+    // unless the thing takes that item itself, is drawn in front of him there, or the point is off his drawn pixels
+    // (heroHit.ts `heroOwnsClick`, which the hover name asks too)
     const pt = clickPointRef.current;
     const held = itemId ? adventure.items.find((i) => i.id === itemId) : undefined;
-    const own = pt && selfAnswers(adventure, engine.getCurrentView(), verb, objectId, itemId) && onCharacter(pt)
-      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback })
+    const own = pt && heroOwnsClick(engine, adventure.metadata.id, verb, objectId, itemId, pt)
+      ? engine.fallbackEntry(verb, 'self', '', held?.name ?? '', undefined, { itemInLine: held?.name_in_line, itemFallback: held?.fallback, itemSelf: held?.on_self })
       : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
@@ -2242,7 +2295,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (!stamp && !coopRef.current && engine.isLockedMoment()) {
         // a click on a thing mid-moment only skips the line: never answered after it, with a line gone stale (round 19).
         // A way out is still held; so is anything in the opening, before the player's first action (heldClick.ts)
-        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening: !playerActedRef.current || prologueRef.current.active,
+        const opening = !playerActedRef.current || prologueRef.current.active;
+        if (!as && thingClickIsEmpty({ locked: true, coop: false, opening,
           exit: engine.isExit(objectId) && verb !== 'look' && verb !== 'talk' && !itemId })) {
           skipTalk(true);
           return;
@@ -2252,7 +2306,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           && (verb === 'look' ? !!engine.getLookApproach(objectId, from) : verb === 'talk' ? !!engine.getTalkApproach(objectId, from) : true);
         if (holdsForMoment({ locked: true, coop: false, verb, movesHero })) {
           const held: HeldClick = { objectId, verb: as ? as.verb : verb === 'use_item' ? activeVerb : verb, item: itemId,
-            viewId: engine.getCurrentView().id, at: performance.now(), staged: true };
+            viewId: engine.getCurrentView().id, at: performance.now(), staged: true, opening };
           stagedHeldRef.current = held;
           playHeld(held);
           return;
@@ -2402,7 +2456,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (point && onCharacter(point) && (!prologueActive || engine.getCurrentView().fallbacks?.self)) {
       const heldItem = selectedItem ? adventure.items.find((i) => i.id === selectedItem) : undefined;
       const own = engine.fallbackEntry(selectedItem ? 'use_item' : plainVerb, 'self', '', heldItem?.name ?? '', undefined,
-        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback });
+        { itemInLine: heldItem?.name_in_line, itemFallback: heldItem?.fallback, itemSelf: heldItem?.on_self });
       if (own) { engine.showMessage(own.text, own.voice); setSelectedItem(null); playPendingSounds(); bump(); return; }
     }
     // The opening has no unvoiced filler: an empty click there just clears the line.
@@ -2587,6 +2641,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** A new game: from the start, or from a password's state (setting.passwords). */
   const restartFrom = useCallback((password: Password | null) => {
     undoRef.current = null;
+    saveDue.current = { auto: false, slot: null };   // a save due in the old game is not this one's
     cancelAnimationFrame(rafRef.current);
     walkRef.current = null;
     setPose(null);
@@ -2609,6 +2664,30 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     bump();
   }, [adventure, bump]);
   const handleRestart = useCallback(() => restartFrom(null), [restartFrom]);
+  // A save waits until the moment has played out (saves.ts saveReady, AdventureEngine.canSave): a snapshot holds the
+  // state, never the delays, beats, poses and cutscene still to come, and a restore drops them, so a save taken in the
+  // middle came back with nothing left to finish it (the Tinker's build, Dec 28 2026). The autosave and a ☰ Save made
+  // mid-moment are due here and written the first time the game is at rest; a restart, a restore or a death drops them.
+  const saveDue = useRef<{ auto: boolean; slot: number | null }>({ auto: false, slot: null });
+  const saveReadyNow = () => saveReady(engineRef.current, { busy: !!walkRef.current || !!exitRef.current || inputLockedRef.current || cinematicUp
+    || performance.now() < darkUntilRef.current, talking: talkingNow() });
+  const saveReadyRef = useRef(saveReadyNow);
+  saveReadyRef.current = saveReadyNow;
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const due = saveDue.current;
+      if (!due.auto && due.slot === null) return;
+      if (engineRef.current.isGameOver()) { due.auto = false; due.slot = null; return; }
+      if (!saveReadyRef.current()) return;
+      if (due.auto) writeSave(adventure.metadata.id, saveEntryRef.current('auto'));
+      if (due.slot !== null) {
+        const slot = due.slot;
+        setCodeToast(writeSave(adventure.metadata.id, saveEntryRef.current(slot)) ? `Game saved · slot ${slot}` : 'The game could not be saved here');
+      }
+      due.auto = false; due.slot = null;
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [adventure]);
   // the autosave: kept each time he enters a room (not the first room as the game opens, not in an opening or after
   // the end), so the card's Continue and ☰ Restore always have the last room
   const autosaveView = useRef<string | null>(null);
@@ -2618,7 +2697,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (autosaveView.current === viewNow) return;
     autosaveView.current = viewNow;
     if (!savesOn(adventure) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
-    writeSave(adventure.metadata.id, saveEntry('auto'));
+    saveDue.current.auto = true;   // written once the moment has played out (saveReady)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewNow]);
   // and each time he scores (a one-room game has no room changes to autosave on)
@@ -2629,7 +2708,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (scoreNow <= autosaveScore.current) { autosaveScore.current = scoreNow; return; }
     autosaveScore.current = scoreNow;
     if (!savesOn(adventure) || prologueActive || cinematicUp || e.isGameOver() || dev.isDev) return;
-    writeSave(adventure.metadata.id, saveEntry('auto'));
+    saveDue.current.auto = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scoreNow]);
 
@@ -2638,7 +2717,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const e = engineRef.current;
     return { slot, room: e.getCurrentView().name, score: e.getScore(), ...(adventure.setting.max_score ? { maxScore: adventure.setting.max_score } : {}), at: new Date().toISOString(), snap: e.snapshot() };
   };
-  const saveTo = (slot: number) => writeSave(adventure.metadata.id, saveEntry(slot));
+  const saveEntryRef = useRef(saveEntry);
+  saveEntryRef.current = saveEntry;
+  /** ☰ Save game: written now if the game is at rest, else once the moment has played out ('later'). */
+  const saveTo = (slot: number): boolean | 'later' => {
+    if (saveReadyNow()) return writeSave(adventure.metadata.id, saveEntry(slot));
+    saveDue.current.slot = slot;
+    return 'later';
+  };
   /** ☰ Restore game: a new game put back exactly as saved (sounds, walks and poses of the old one stop). */
   const restoreSave = useCallback((entry: SaveEntry) => {
     restartFrom(null);
@@ -3029,6 +3115,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // an exit hint's label in the bottom-right corner hides the room's name meanwhile (exitHintOverName, GameView)
   const [exitPillOverName, setExitPillOverName] = useState(false);
   const nameLeft = engine.getCurrentView().name_corner === 'left';
+  // the figures the room's name keeps off: the poses standing in his place, and the hero himself where he is drawn
+  // (Tilly's polish round 5: on a phone 'Grandpa's Attic' sat over her legs as she stood by Biscuit's pouf)
+  const heroAt = engine.isHiding() ? null : (pose?.x !== undefined && pose?.y !== undefined ? { x: pose.x, y: pose.y } : engine.getCharacterPlacement());
+  const nameFeet = [...engine.getPoseFeet(), ...(heroAt ? [{ x: heroAt.x, y: heroAt.y }] : [])];
   // the room's name is drawn inside the scaled stage: on a phone its 13 px came out about 7 screen px, unreadable over
   // the Marguerite's rope coil (first-room panel round 3). Like the hover names (GameView labelPx), it never reads
   // under 12.5 screen px, and on a short stage it sits on a soft dark backing, so a busy floor never swallows it.
@@ -3771,10 +3861,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
-      {secretShown && !gameOverResult && (<>
-        <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
-        <div key={secretShown.key} data-secret-toast role="status" style={styles.secretToast}>✦ {secretShown.text}</div>
-      </>)}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
@@ -3783,7 +3869,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       {saveScreen && (
         <SaveScreen mode={saveScreen} adventure={adventure.metadata.title} saves={listSaves(adventure.metadata.id)}
           fits={(e) => saveFits(adventure, e)} onClose={() => setSaveScreen(null)}
-          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
+          onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(ok === 'later' ? `Saving to slot ${slot} once this moment is over` : `Game saved · slot ${slot}`); } return !!ok; }}
           onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
       {testStartsOpen && testStarts && (
@@ -3842,6 +3928,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onSubmit={onWidgetSubmitUI}
           onClose={onWidgetCloseUI}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
+          prompt={engine.widgetPrompt(activeWidget)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
           crispReference={!!adventure.setting.pixel_art}
           shared={coopOn ? {
@@ -3921,10 +4008,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {(adventure.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</span>
           )}
-          {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
+          {/* no chip over an end card (Tilly's "Secrets: 2 of 2" sat on her win card, panel Dec 27 2026) */}
+          {statusLine && !prologueActive && !cinematicUp && !wakeBlack && !endCardUp && (
             <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${statusPx(stageScale)}px` } : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
           )}
-          {adventure.setting.clock?.show && !prologueActive && (
+          {adventure.setting.clock?.show && !prologueActive && !endCardUp && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
           {!fullscreen && <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen={false} />}
@@ -3932,7 +4020,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
   // The ☰ menu's buttons (full screen): the HUD's readable face at 14 px, well over 4.5:1 on the panel; the framed
   // (dev) layout keeps its small bar buttons.
-  const menuButton: React.CSSProperties = fullscreen ? styles.fsMenuButton : styles.chromeButton;
+  // a short window (a phone on its side, 844x390) gets the compact menu: tighter buttons, so more of it shows at once
+  const shortMenu = fullscreen && fsWin.h < 560;
+  const menuButton: React.CSSProperties = fullscreen ? (shortMenu ? { ...styles.fsMenuButton, ...styles.fsMenuButtonShort } : styles.fsMenuButton) : styles.chromeButton;
   const menuBorder = fullscreen ? 'rgba(170,145,90,0.6)' : '#2a2018';
   const titleRight = (
         // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
@@ -4090,6 +4180,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
   // setting.item_tip: its words (a string, or {text, voice}), else the default for the verbs in use
   const itemTipText = itemTipLine.text;
+  // the full-screen tip's box fits its own balanced lines (fitLines.ts; Follow the Water's first-room round 3: the
+  // phone's shorter touch words sat in a box sized for two full lines), measured again whenever it lays out anew
+  const tipTextRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => { fitToLines(tipTextRef.current); });
   const itemTipUp = itemTip === 'shown' && !itemTipHeld && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget;
   const viewport = (
     <>
@@ -4224,23 +4318,26 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* view.name_corner "left": the room's name in the bottom-left corner, for a room whose bottom right holds a
                 thing to click (the Marguerite's launch sack) */}
             <div style={styles.hintCorner}>
-            {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet(), undefined, undefined, 'left') && !exitPillOverName && (
+            {nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(nameFeet, undefined, undefined, 'left') && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, marginLeft: '8px', ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             </div>
             <div data-hud-blackout style={styles.hintCorner}>
             {/* The room's name sits beside the hint button on a dark backing: readable on pale walls, never under the button,
                 and outside the camera moves (camera_drift, enter_camera) that scale the picture */}
-            {/* hidden while a pose kneels in this corner (cornerCovers), so the name never sits over a figure */}
+            {/* hidden while a pose kneels or the hero stands in this corner (cornerCovers), so the name never sits over a figure */}
             {/* and faded while the subtitle band or a portrait runs into it (a two-line line at the bottom, 1920x1080), back after */}
-            {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(engine.getPoseFeet()) && !exitPillOverName && (
+            {!nameLeft && engine.getCurrentView().name && !cinematicUp && !cornerCovers(nameFeet) && !exitPillOverName && (
               <span data-room-name style={{ ...styles.roomName, ...roomNameFit, ...(nameUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{engine.getCurrentView().name}</span>
             )}
             <button
               data-hint-button data-hint-pulse={hintPulse && !cinematicUp ? '' : undefined}
               aria-label="Hint"
               title="Hint"
-              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}) }}
+              style={{ ...styles.hintTab, ...(hintPulse && !cinematicUp ? { animation: 'ae-hint-pulse 1.8s ease-in-out infinite', color: '#f0c040' } : {}),
+                // faded with the room's name while a pose kneels in this corner (Tilly's petting, Dec 28 2026: her shoes
+                // beside the ?), back as the pose ends; a click during a pose is held anyway
+                ...(!nameLeft && cornerCovers(engine.getPoseFeet()) ? { opacity: 0, pointerEvents: 'none' as const, transition: 'opacity 0.3s' } : null) }}
               onClick={() => { setHintPulse(false); handleHint(); }}
               onMouseEnter={(e) => {
                 (e.target as HTMLElement).style.color = '#f0c040';
@@ -4269,6 +4366,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => {
               e.preventDefault(); e.stopPropagation();
+              // in the opening a click on a thing is also held and played once the staged moment is over, never lost
+              // (heldClick.ts `lockedLineHoldsClick`; Tilly's round 3: the shelf clicked during her second line)
+              holdLockedClick(e.clientX, e.clientY);
               // a click skips the line being said (only the line: the staged moment carries on, and never the action)
               if (performance.now() - lastSayAt.current >= 300 && skipTalk(true)) return;
               // a click that can't act yet still gets an answer: a small "listening" ear where the player clicked
@@ -4463,6 +4563,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       return b ? [b] : [];
     });
   })();
+  // message.about: the things the line describes, as drawn (a sprite's frame, else the hotspot's box), kept clear too
+  const aboutFigs: FigureBox[] = (() => {
+    if (!subKey || !fullscreen) return [];
+    const ids = new Set(shownLines.flatMap((m) => engine.getLineAbout(m)));
+    if (!ids.size) return [];
+    return engine.getVisibleObjects().flatMap((o) => {
+      if (!ids.has(o.id)) return [];
+      const sp = o.sprite;
+      const k = sp?.scale ?? 1, w = (sp?.frame_width ?? 0) * k, h = (sp?.frame_height ?? 0) * k;
+      const raw: FigureBox = sp && w && h
+        ? { x0: (o.position.x - w / 2) / 960, x1: (o.position.x + w / 2) / 960, y0: o.position.y / 720 - h / 540, y1: o.position.y / 720 }
+        : { x0: o.position.x / 960, x1: (o.position.x + (o.size?.width ?? 0)) / 960, y0: o.position.y / 720, y1: (o.position.y + (o.size?.height ?? 0)) / 720 };
+      const b = zoomBox(raw, fxCam);
+      return b ? [b] : [];
+    });
+  })();
   const portraitBandH = () => 1 - bandTopFraction(wrappedLineCount(shownLines, fsPicW * (PORTRAIT_BAND_W - 0.21) - 1.6 * fsLine, fsLine) + (boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0), fsLine, fsPicH);
   const lineBoxes = (() => {
     if (!subKey) return null;
@@ -4483,7 +4599,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     : lineBoxes;
   const forcedTop = engine.getCurrentView().subtitle_position === 'top' || shownLines.some((m) => engine.getLinePosition(m) === 'top');
   const wantTop = linesUp || !!portraitAt?.top;
-  const edgeTop = edgeParts && heroSeen ? chooseEdge(heroSeen, edgeParts, wantTop, { top: !keepLow, bottom: !forcedTop }, speakerFigs) : wantTop;
+  const edgeHero = edgeParts && heroSeen ? chooseEdge(heroSeen, edgeParts, wantTop, { top: !keepLow, bottom: !forcedTop }, speakerFigs) : wantTop;
+  // then off the thing the line is about (message.about): the other edge if it is clear of both, else aside of it
+  const aboutKept = edgeParts && aboutFigs.length && avoid !== false
+    ? keepOffThings(aboutFigs, heroSeen, edgeParts, edgeHero, { top: !keepLow, bottom: !forcedTop }, sideEdge) : null;
+  const edgeTop = aboutKept ? aboutKept.top : edgeHero;
   const lineSide = stickySide(lineSideRef.current, subKey, edgeTop);
   lineSideRef.current = lineSide;
   const linesTop = lineSide.top;
@@ -4495,7 +4615,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     portraitBandH(), portraitFrac, portraitAt!.side, linesTop, topAt));
   const asideNow = lineBoxes && heroSeen && !portraitClear
     ? (linePortrait ? slideAsidePortrait(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : slideAside(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom, 0.3, 0.6, 0.02, sideEdge)) : null;
-  const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
+  const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside
+    : asideNow ?? (aboutKept && aboutKept.top === linesTop ? aboutKept.aside : null);
   lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
   // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps
   // off his figure, slid aside if both hide him (the panel: PIPE TALK over Gus's torso); its box is about 120 px tall
@@ -4508,6 +4629,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const aside = slideAside(heroSeen, box(top), w - 0.005, w, 0.03, 0.03);
     return { at: top ? 'top' : 'bottom', ...(aside ? { x0: aside.x0 } : {}) };
   })();
+  // a found secret's toast (top centre): drawn here, after the line's place is known, so that it keeps off what the
+  // line is about (message.about), going to the foot of the picture while the line is at the top and the toast's own
+  // box would cover the thing (the Marguerite's tin, on a phone)
+  const toastLow = (() => {
+    if (!secretShown || !fullscreen || !aboutFigs.length || !linesTop) return false;
+    const picTop = Math.max(0, (fsWin.h - fsPicH) / 2), picLeft = Math.max(0, (fsWin.w - fsPicW) / 2);
+    const w = Math.min(0.9 * fsWin.w, secretShown.text.length * 8 + 50), h = 36;
+    const box: FigureBox = { x0: (fsWin.w / 2 - w / 2 - picLeft) / fsPicW, x1: (fsWin.w / 2 + w / 2 - picLeft) / fsPicW, y0: (12 - picTop) / fsPicH, y1: (12 + h - picTop) / fsPicH };
+    return aboutFigs.some((t) => covers(t, box) > HIDES_HERO);
+  })();
+  const secretToastEl = secretShown && !gameOverResult ? (<>
+    <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
+    <div key={secretShown.key} data-secret-toast data-low={toastLow ? 'yes' : undefined} role="status" style={toastLow ? { ...styles.secretToast, top: 'auto', bottom: '12px' } : styles.secretToast}>✦ {secretShown.text}</div>
+  </>) : null;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -4652,7 +4787,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>
           )}
           {hudMenuOpen && (
-            <div data-hud-menu-panel role="menu" aria-label="Game menu" style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
+            <div data-hud-menu-panel ref={hudMenuRef} onScroll={checkHudMenuMore} role="menu" aria-label="Game menu" style={shortMenu ? { ...styles.fsMenu, ...styles.fsMenuShort } : styles.fsMenu} onClick={(e) => e.stopPropagation()}>
               <div style={{ ...styles.title, marginBottom: 4 }}>{adventure.metadata.title}</div>
               {(adventure.setting.max_score || engine.getScore() > 0) && (
                 <div style={{ ...styles.score, fontSize: '13px', color: '#c8b88a', marginLeft: 0, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
@@ -4710,6 +4845,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 );
               })()}
               {titleRight}
+              {hudMenuMore && (
+                <button data-hud-menu-more aria-label="More of the menu below" style={styles.fsMenuMore}
+                  onClick={() => { const m = hudMenuRef.current; if (m) m.scrollBy({ top: Math.round(m.clientHeight * 0.7), behavior: 'smooth' }); }}>
+                  More ▾
+                </button>
+              )}
             </div>
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
@@ -4770,7 +4911,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 ...(softSubs ? { ...styles.fsSoftPanel, width: 'auto', maxWidth: '100%', margin: '0 auto' } : { width: '100%' }),
                 ...(boxSubs ? { ...styles.fsBoxPanel, maxWidth: '100%', margin: '0 auto', padding: `${Math.round(fsLine * 0.5)}px ${Math.round(fsLine * 0.8)}px`,
                   ...(pixelBox ? { borderRadius: 0, boxShadow: 'none', borderWidth: 3 * Math.max(1, Math.round(stageScale)) } : null) } : null) }}>
-                <p style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
+                <p ref={tipTextRef} style={{ ...styles.messageText, ...lineSize, margin: 0, textWrap: 'balance' } as CSSProperties}>{itemTipText}</p>
               </div>
             </div>
           )}
@@ -4787,6 +4928,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         {revealBanner(bannerPlace)}
         {overlays}
+        {secretToastEl}
       </div>
     );
   }
@@ -4857,6 +4999,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       </div>
 
       {overlays}
+      {secretToastEl}
 
       {/* Close game column wrapper */}
       </div>

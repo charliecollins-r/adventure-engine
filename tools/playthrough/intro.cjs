@@ -9,7 +9,7 @@
 // (metadata.lint.opening; metadata.lint.opening_legacy allows 40), plus 2 s of page overhead; it lands in
 // setting.initial_view. A second load presses Escape: the intro goes at once and lands in the same room.
 //
-//   node tools/playthrough/intro.cjs <adventure-id> [out-dir] [--every s] [--base http://localhost:5173]
+//   node tools/playthrough/intro.cjs <adventure-id> [out-dir] [--every s] [--viewport WxH] [--base http://localhost:5173]
 //
 // out-dir (default playthrough-out/<id>/intro) gets a screenshot as each caption first shows (intro_line_NN.png),
 // one every `--every` seconds (intro_film_NN.png, default 2; 0 for none) and the first moment of play
@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseArgs, adventureInfo } = require('./common.cjs');
 
-const USAGE = 'usage: node tools/playthrough/intro.cjs <adventure-id> [out-dir] [--every s] [--base http://localhost:5173]';
+const USAGE = 'usage: node tools/playthrough/intro.cjs <adventure-id> [out-dir] [--every s] [--viewport WxH] [--base http://localhost:5173]';
 const base = (f) => (f ? String(f).split('/').pop() : null);
 const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 
@@ -49,6 +49,15 @@ function expectations(adv) {
 }
 
 async function main(argv) {
+  // --viewport WxH: the window (default 1280x720); a landscape phone, 844x390, reads its captions' size there
+  let vp = { width: 1280, height: 720 };
+  const vi = argv.indexOf('--viewport');
+  if (vi >= 0) {
+    const m = /^(\d+)x(\d+)$/.exec(argv[vi + 1] || '');
+    if (!m) { console.error(USAGE); return 2; }
+    vp = { width: +m[1], height: +m[2] };
+    argv = argv.slice(0, vi).concat(argv.slice(vi + 2));
+  }
   const { pos, opts, base: BASE } = parseArgs(argv, USAGE, { every: 2 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'intro');
@@ -65,7 +74,7 @@ async function main(argv) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = async () => {
-    const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const p = await browser.newPage({ viewport: vp });
     p.on('pageerror', (e) => check(false, 'page error: ' + e.message));
     await p.addInitScript(() => {
       window.__plays = []; const op = HTMLMediaElement.prototype.play;

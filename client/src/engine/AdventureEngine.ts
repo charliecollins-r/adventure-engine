@@ -128,6 +128,24 @@ function chainsHeroPose(effects: Effect[] | undefined): boolean {
   return (effects ?? []).some((e) => e.type === 'play_pose' || (e.type === 'traverse' && chainsHeroPose(e.then)));
 }
 
+/** A `then` left over from an action the player has walked away from (a pose or scripted walk cut short by a walk):
+ *  its deeds stay (state, sounds, lines), but nothing that moves the hero or puts a pose in his place, so the old
+ *  action can't pull him back from the walk the player started (Tilly's polish round 5: pet Biscuit, click the shelf
+ *  while she purrs, and the pet pose's walk back to the pouf overrode the walk to the shelf and lost the click).
+ *  A traverse gives way to its own `then`; a pose on him to its steps' effects and its `then`. */
+export function dropHeroMoves(effects: Effect[] | undefined): Effect[] {
+  const out: Effect[] = [];
+  for (const e of effects ?? []) {
+    if (e.type === 'traverse') { out.push(...dropHeroMoves(e.then)); continue; }
+    if (e.type === 'play_pose' && (e.hide_player !== false || (e.steps ?? []).some((st) => st.sprite_set))) {
+      out.push(...dropHeroMoves([...(e.steps ?? []).flatMap((st) => st.effects ?? []), ...(e.then ?? [])]));
+      continue;
+    }
+    out.push(e);
+  }
+  return out;
+}
+
 export class AdventureEngine {
   private adventure: Adventure;
   private _currentViewId: string;
@@ -371,6 +389,8 @@ export class AdventureEngine {
   /** Lines given `position: "bottom"` in so many words: held at the foot even while setting.subtitle_avoid would lift
    *  them for the hero (a line about something high in the room, Halfmoon's window). */
   private bottomLines = new Set<string>();
+  /** message.about: the objects each line is about (its subtitle keeps off them). */
+  private lineAbout = new Map<string, string[]>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -1230,6 +1250,11 @@ export class AdventureEngine {
     return this.bottomLines.has(text);
   }
 
+  /** The objects a line is about (message.about), by id: the full-screen subtitle keeps off them. */
+  getLineAbout(text: string): string[] {
+    return this.lineAbout.get(text) ?? [];
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1455,6 +1480,8 @@ export class AdventureEngine {
     if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
     if (e.position === 'bottom') this.bottomLines.add(e.text); else this.bottomLines.delete(e.text);
+    const about = e.about === undefined ? [] : ([] as string[]).concat(e.about).filter((id) => typeof id === 'string' && id);
+    if (about.length) this.lineAbout.set(e.text, about); else this.lineAbout.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
       if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });
@@ -2145,6 +2172,12 @@ export class AdventureEngine {
   }
 
   /** The open rhythm widget's phrases and timing. */
+  /** A keypad's prompt as it reads now: the first of `prompt_variants` whose conditions hold, else `prompt`. */
+  widgetPrompt(w: PuzzleWidget): string | undefined {
+    const cfg = w.config;
+    return (cfg.prompt_variants ?? []).find((v) => this.evaluateConditions(v.when ?? []))?.prompt ?? cfg.prompt;
+  }
+
   getRhythmSetup(): RhythmSetup | null {
     const w = this.getActiveWidget();
     if (!w || w.widget_type !== 'rhythm') return null;
@@ -2193,6 +2226,13 @@ export class AdventureEngine {
 
   /** Come out of hiding (the player starts walking). */
   stopHiding(): void { this.endHiding(); }
+
+  /** Walks the player has started (noteWalk): a pose or scripted walk begun before one finds, when it ends, that
+   *  the player walked off, and its `then` keeps its deeds without walking him back (dropHeroMoves). */
+  private walkSeq = 0;
+  /** The player starts a walk of his own (a click on the floor or on a thing he walks to): the player calls it,
+   *  in every co-op screen alike, since each replays the same command. Presentation and timing only, never state. */
+  noteWalk(): void { this.walkSeq++; }
 
   /** The hiding pose's way out (object.exit_steps) for the player to show before a walk: its steps whose sprite
    *  objects are in this room, or null (not hiding, no pose, no steps). Read it before stopHiding(); it changes
@@ -2320,6 +2360,20 @@ export class AdventureEngine {
     for (const h of this.held.values()) if (h.due) return false;   // follow: its time has come here, not the host's word yet
     if (this._pendingCutscene || this._traverse || this._walkIn || this._lineRider !== null || this.getObjectMoves().length > 0) return false;
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
+  }
+
+  /**
+   * May a saved game be taken now (setting.saves: the autosave and ☰ Save game)? A snapshot holds the state, never the
+   * timed work still to come: a delay's effects, a sequence's next beats, a pose's or walk's `then`, a cutscene's.
+   * restore() drops that work, so a save taken mid-moment comes back with the moment half played and nothing left to
+   * finish it (a climax with nothing to click, an item that was to land a beat later lost for good; the Tinker's
+   * build, Dec 28 2026). So a save waits until the game is at rest (isAtRest), no staged moment holds clicks
+   * (isLockedMoment), no pose plays and no timer the engine set is still to run (isBusy: delays, beats, walk ends,
+   * object runs), no conversation is waiting to come back (show_dialogue.return), and the game isn't over.
+   */
+  canSave(): boolean {
+    if (this._posing.size > 0 || (this._heroPose && this._heroPose.frame === undefined)) return false;   // a held last frame is state
+    return !this._gameOver && !this._dialogueReturn && this.isAtRest() && !this.isLockedMoment() && !this.isBusy();
   }
 
   /** Is something staged being shown now: a pose in someone's place, one of the hero's own sets played on him, a
@@ -2589,6 +2643,7 @@ export class AdventureEngine {
     const releaseMoment = () => { if (holdsMoment && this.lockedPoses.epoch === holdEpoch) this.lockedPoses.n = Math.max(0, this.lockedPoses.n - 1); };
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     const death = this.stageDeath(run.then);
+    const walkAt = this.walkSeq;   // a walk of the player's since: `then` keeps its deeds, never walks him back
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
@@ -2677,7 +2732,7 @@ export class AdventureEngine {
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)
       out.push(...this.asTimed(null, () => {
         const before = this._gameOver;
-        const msgs = this.applyEffects(run.then);
+        const msgs = this.applyEffects(this.walkSeq !== walkAt ? dropHeroMoves(run.then) : run.then);
         // `then` ended the game in the same room: the death card shows him on the set's last frame
         if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
         this.unstageDeath(death);
@@ -3727,11 +3782,15 @@ export class AdventureEngine {
             if (e.hide_at_end || e.then?.length) {
               const then = e.then ?? [], hide = !!e.hide_at_end, room = this._currentViewId;
               const death = this.stageDeath(then);
+              const walkAt = this.walkSeq;
               this.later(secs, () => {
                 // gone out through the door: hidden as a pose hides him (the next room shows him again), never by
                 // the hiding mechanic, and not at all if the room has already changed under the route
                 if (hide && this._currentViewId === room && !this._isHiding) { this._isHiding = true; this._poseOnly = true; }
-                this.asTimed(null, () => { const msgs = this.applyEffects(then); this.unstageDeath(death); return msgs; });
+                // the player walked off meanwhile (a co-op guest's walk, a click the route let through): keep the
+                // deeds, never walk him back or pose him where he no longer is
+                const left = this.walkSeq !== walkAt ? dropHeroMoves(then) : then;
+                this.asTimed(null, () => { const msgs = this.applyEffects(left); this.unstageDeath(death); return msgs; });
               });
             }
           }
@@ -4368,11 +4427,13 @@ export class AdventureEngine {
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[]; itemSelf?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact; from: 'object' | 'item' | 'view' | 'setting' } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
+    // On the hero with an item in hand, the item's own `on_self` lines come first (in the object's slot, which a
+    // click on him never uses)
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
-      where ? undefined : objectFallbacks,
+      where === 'self' && verb === 'use_item' && extra.itemSelf?.length ? { self: { use_item: extra.itemSelf } } : where ? undefined : objectFallbacks,
       !where && verb === 'use_item' && extra.itemFallback?.length ? { use_item: extra.itemFallback } : undefined,
       this.adventure.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.adventure.setting.fallbacks,
@@ -4392,7 +4453,7 @@ export class AdventureEngine {
       const pools: FallbackPools | undefined = fb ? (where && i < 4 ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
       const usable = itemName ? p : p?.filter((l) => !/\{item\}/i.test(l.text));
-      if (usable?.length) { pool = usable; from = levels[i]; break; }
+      if (usable?.length) { pool = usable; from = i === 0 && where ? 'item' : levels[i]; break; }
     }
     if (!pool?.length) return null;   // ({item} lines are left out above unless an item is in hand)
     const got = this.pickFresh(pool);

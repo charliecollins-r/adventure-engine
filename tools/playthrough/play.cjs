@@ -30,7 +30,18 @@
 // (the view's character.object_id) is empty in a moment (heldClick.ts heroClickIsEmpty): it passes when it is skipped and
 // never answered (Follow the Water's round 29). A walk the moment plays itself (a traverse in its locked sequence:
 // Blackmarsh's Gus up off the bunk and over to the room's middle) is not the click slipping through: the held click
-// starts from where that walk ends (Blackmarsh's round 27). Frames in <out-dir>/shots.
+// starts from where that walk ends (Blackmarsh's round 27). A locked moment the held click itself starts once the
+// opening is over (Tilly's chest says "Locked!" with lock_input) is not the opening still playing. The hero is counted
+// as the page draws him (his element and the poses in the page), not as the engine has him a render ahead.
+// Frames in <out-dir>/shots.
+// --early-click <obj>:<verb>:line clicks while one of the opening's `lock_input` lines is being said (the picture's
+// input lock takes the click) instead of in a pause: the click skips that line and must still be held and played once
+// the moment is over (heldClick.ts lockedLineHoldsClick; Tilly's round 3 lost it). Verb `auto` presses no verb key
+// (a `setting.simple_verbs` game clicks with the thing's own verb).
+// --click-during a[:verb],b[:verb] (verbs default auto) plays no route: the opening skipped, it clicks `a`, and while
+// a's line is said (and its pose plays) clicks `b` with the real mouse; it fails if the hero sets off for `b` and is
+// walked back (a's pose or walk taking over), or if b's answer is never said (Tilly's polish round 5). Frames in
+// <out-dir>/shots, the log in click-during.md.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -184,11 +195,24 @@ function routeStart(adventure, step) {
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043] [--early-click obj[:verb]]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043] [--early-click obj[:verb]] [--click-during a[:verb],b[:verb]]';
+
+/** The number key that picks `verb` by name, in the player's own order (AdventurePlayer VERB_ORDER): a
+ *  `setting.simple_verbs` game puts its smart `auto` first, so key 3 is Move there, not Hand (Tilly's polish round 5). */
+async function verbKey(page, verb) {
+  const simple = await page.evaluate(() => !!window.__engine.getAdventure().setting?.simple_verbs);
+  const order = simple ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
+  const i = order.indexOf(verb);
+  if (i < 0) throw new Error(`no verb \`${verb}\` (the verbs: ${order.join(', ')})`);
+  return String(i + 1);
+}
 
 /** --early-click: a click during the opening's staged moment is held, and the hero is drawn once, where he should be. */
 async function earlyClick(page, out, spec) {
-  const [obj, verb = 'hand'] = spec.split(':');
+  const [obj, verb0 = 'hand', mode = ''] = spec.split(':');
+  const duringLine = mode === 'line';
+  // `auto`: no verb key; the verb is the one the thing answers to (simple_verbs), read once the click is placed
+  let verb = verb0;
   const fails = [];
   // a walk the locked moment plays itself (a traverse inside the opening's sequence: Blackmarsh's Gus up off the bunk
   // and over to the room's middle) is the moment's own, not the held click's: every traverse the UI takes while the
@@ -209,7 +233,10 @@ async function earlyClick(page, out, spec) {
     const e = window.__engine; const p = e.getCharacterPlacement() || {};
     return { locked: e.isLockedMoment(), staging: e.isStaging(), inputLocked: !!(window.__inputLocked && window.__inputLocked()),
       wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
-      heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
+      // what is drawn: the hero's own element and each pose standing in for him that is in the page (an engine read
+      // alone counted a pose the page hadn't drawn yet beside the hero it was about to replace: Tilly's round 4)
+      heroes: document.querySelectorAll('[data-character]').length
+        + e.getHeroPosesShown().filter((id) => document.querySelector(`[data-object-id="${id}"]`)).length,
       set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
       items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id,
       walk: (window.__momentWalks || []).slice(-1)[0] || null };
@@ -220,14 +247,18 @@ async function earlyClick(page, out, spec) {
   for (let t = 0; t < 2400; t++) {
     const s = await sample();
     if (!s.wake && !first) first = s.set;   // how the room shows him as it comes up (sitting under the wing)
-    if ((s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake) {
-      if (!keyed) { await page.keyboard.press(String(['look', 'move', 'hand', 'talk'].indexOf(verb) + 1)); keyed = true; }
-      pt = await page.evaluate(reachPoint, obj);
+    const when = duringLine ? s.locked && s.inputLocked && !!s.line && !s.wake
+      : (s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake;
+    if (when) {
+      if (!keyed && verb !== 'auto') await page.keyboard.press(await verbKey(page, verb));
+      keyed = true;
+      pt = await page.evaluate(reachPoint, [obj, duringLine]);
       if (pt.x !== undefined) { at = s; break; }
     }
     await page.waitForTimeout(30);
   }
   if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
+  if (verb === 'auto') verb = await page.evaluate((o) => window.__engine.smartVerb(o), obj);
   const seat = at.set;
   let home = [at.x, at.y];
   const STANDING = new Set(['idle', 'standup', 'stand', '-']);
@@ -270,8 +301,11 @@ async function earlyClick(page, out, spec) {
   }, [obj, verb]);
   const startView = at.view;
   await page.mouse.click(pt.x, pt.y);
-  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
+  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} ${duringLine ? `while the opening's locked line "${at.line}" was said` : 'in a pause of the opening'}; the hero sat as \`${seat}\` at (${home})`];
   let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
+  // once the opening's moment is over, a locked moment after it is the held click's own (Tilly's chest: "Locked!"
+  // said with lock_input), not the opening still playing
+  let openingOver = false;
   const said = (s) => answer?.text && s.line && answer.text.startsWith(s.line.slice(0, 40));
   for (let t = 0; t < 600; t++) {
     const s = await sample();
@@ -281,19 +315,21 @@ async function earlyClick(page, out, spec) {
       log.push(`${f}: ${s.set} at (${s.x}, ${s.y})${s.locked ? ' [moment]' : ''}${s.staging ? ' [staging]' : ''} | ${s.line}`);
     }
     if (s.heroes > 1) fails.push(`the hero is drawn ${s.heroes} times (${s.set} at ${s.x},${s.y})`);
+    if (!s.locked) openingOver = true;
+    const openingLocked = s.locked && !openingOver;
     let away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
-    if (s.locked && away && !moved && s.walk) {
+    if (openingLocked && away && !moved && s.walk) {
       // the moment's own walk: on its way he is not away; at its end, that is where the held click starts from
       if (Math.hypot(s.x - s.walk.x, s.y - s.walk.y) <= 4) home = [s.walk.x, s.walk.y];
       away = false;
     }
-    if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
+    if (openingLocked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
     if (s.view !== startView && targets.includes(s.view)) moved = true;
     // a pose the opening put him in (Follow the Water's seated `sit`), never his own standing set: a hero who opens
     // standing (the Marguerite's `idle`) is back in it at rest wherever he walked
     if (moved && s.set === seat && !STANDING.has(seat)) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
-    if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
+    if (said(s)) { if (openingLocked) answeredEarly = true; else answered = true; }
     if (answer?.inRange && answered && !s.locked && restFor > 10) break;
     if (answer?.hero && !s.locked && restFor > 20) break;   // the hero's own: wait a little past the moment for nothing
     restFor = s.rest && !s.locked ? restFor + 1 : 0;
@@ -324,16 +360,112 @@ async function earlyClick(page, out, spec) {
   return { fails: [...new Set(fails)], log };
 }
 
+/** --click-during a[:verb],b[:verb]: the opening skipped, click `a`; while its answer's line is said (and its pose
+ *  plays, if it has one) click `b` with the real mouse. `b` must win: its answer said, or the hero at its stand spot at
+ *  rest, never walked back to `a` (Tilly's polish round 5: the pet pose's walk back to the pouf overrode the walk to the
+ *  shelf and the click was lost; engine dropHeroMoves). */
+async function clickDuring(page, out, spec) {
+  const [sa = '', sb = ''] = spec.split(',');
+  const [a, va = 'auto'] = sa.split(':');
+  const [b, vb = 'auto'] = sb.split(':');
+  const fails = [], log = [];
+  if (!a || !b) return { fails: ['usage: --click-during a[:verb],b[:verb]'], log };
+  for (let i = 0; i < 4; i++) {
+    const btn = page.locator('[data-skip-prologue], [data-skip-intro]').first();
+    if (!(await btn.count())) break;
+    await btn.click().catch(() => {});
+    await page.waitForTimeout(600);
+  }
+  await idle(page, { maxMs: 60000, still: 600 });
+  const answerOf = (o, v) => page.evaluate(([o, v]) => {
+    const e = window.__engine;
+    const verb = v === 'auto' ? e.smartVerb(o) : v;
+    const ob = (e.getAdventure().objects || []).find((x) => x.id === o);
+    const it = (ob?.interactions || []).find((i) => i.verb === verb && e.conditionsHold(i.when));
+    const first = (effs) => {
+      for (const f of [].concat(effs || [])) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'message' && f.text) return f.text;
+        const k = first(f.beats ? f.beats.map((bt) => bt.effects).flat() : f.then || f.effects || f.steps?.map((st) => st.effects).flat());
+        if (k) return k;
+      }
+      return null;
+    };
+    const st = e.getApproach(o);
+    return { verb, text: it ? first(it.then) : null, stand: st ? { x: Math.round(st.x), y: Math.round(st.y) } : null };
+  }, [o, v]);
+  const hero = () => page.evaluate(() => {
+    const e = window.__engine; const p = e.getCharacterPlacement() || {};
+    return { x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: e.getMessages()[0] || '', posing: e.isPosing(), poses: e.getHeroPosesShown().length,
+      rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()) };
+  });
+  const click = async (o, v) => {
+    if (v !== 'auto') await page.keyboard.press(await verbKey(page, v));
+    const pt = await page.evaluate(reachPoint, [o, false]);
+    if (pt.x === undefined) return `a real click can't reach \`${o}\` (${pt.blocked || 'not shown'})`;
+    await page.mouse.click(pt.x, pt.y);
+    return null;
+  };
+  const A = await answerOf(a, va);
+  const errA = await click(a, va);
+  if (errA) return { fails: [errA], log };
+  log.push(`clicked \`${a}\` (${A.verb}); its answer: "${(A.text || '').slice(0, 60)}"`);
+  // wait for a's line (and its pose, if one comes) to be up
+  let up = null;
+  for (let t = 0; t < 300; t++) {
+    const h = await hero();
+    if (h.line && (h.posing || h.poses)) { up = h; break; }
+    if (h.line && t > 120) { up = h; break; }
+    await page.waitForTimeout(50);
+  }
+  if (!up) return { fails: [`\`${a}\` never said a line to click through`], log };
+  await page.waitForTimeout(500);
+  const B = await answerOf(b, vb);
+  await page.screenshot({ path: path.join(out, 'shots', 'during-000.png') }).catch(() => {});
+  const errB = await click(b, vb);
+  if (errB) return { fails: [errB], log };
+  log.push(`clicked \`${b}\` (${B.verb}) while "${up.line.slice(0, 50)}" was said${up.posing || up.poses ? ' and the pose played' : ''}; its answer: "${(B.text || '').slice(0, 60)}"; its stand spot: ${B.stand ? `(${B.stand.x}, ${B.stand.y})` : 'none'}`);
+  let said = false, restFor = 0, nearest = Infinity, back = false, k = 1, last = null;
+  for (let t = 0; t < 500; t++) {
+    const h = await hero();
+    last = h;
+    if (B.text && h.line && B.text.startsWith(h.line.slice(0, 40))) said = true;
+    if (B.stand) {
+      const d = Math.hypot(h.x - B.stand.x, h.y - B.stand.y);
+      if (d < nearest) nearest = d;
+      if (nearest < 200 && d > nearest + 60) back = true;
+    }
+    if (t % 10 === 0) {
+      const f = `during-${String(k++).padStart(3, '0')}.png`;
+      await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
+      log.push(`${f}: (${h.x}, ${h.y})${h.posing ? ' [pose]' : ''} | ${h.line.slice(0, 50)}`);
+    }
+    restFor = h.rest ? restFor + 1 : 0;
+    if (restFor > 20 && t > 40) break;
+    await page.waitForTimeout(50);
+  }
+  log.push(`at rest at (${last.x}, ${last.y}); \`${b}\`'s answer ${said ? 'said' : 'never said'}`);
+  if (back) fails.push(`the hero set off for \`${b}\` and was walked back (nearest ${Math.round(nearest)} units from its stand spot): the old action's walk took over`);
+  if (B.text && !said) fails.push(`\`${b}\`'s answer ("${B.text.slice(0, 40)}") was never said: the click was lost`);
+  if (!B.text && B.stand && Math.hypot(last.x - B.stand.x, last.y - B.stand.y) > 40) fails.push(`the hero ended at (${last.x}, ${last.y}), not at \`${b}\`'s stand spot`);
+  return { fails: [...new Set(fails)], log };
+}
+
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
  *  the object's own hotspots; else what takes the clicks at its middle. Runs in the page. */
-function reachPoint(obj) {
+function reachPoint(arg) {
+  // [obj, throughLock]: with throughLock the picture's input lock (a lock_input line's click catcher) is looked through
+  const [obj, throughLock] = Array.isArray(arg) ? arg : [arg, false];
+  const elementFromPoint = (x, y) => throughLock
+    ? document.elementsFromPoint(x, y).find((el) => !el.closest('[data-input-locked]')) || null
+    : document.elementFromPoint(x, y);
   const els = [...document.querySelectorAll('[data-object-hotspot]')].filter((el) => el.dataset.objectId === obj);
   if (!els.length) return { none: true };
   const owner = (el) => { const h = el && el.closest('[data-object-hotspot]'); return h ? h.dataset.objectId : null; };
   const isHero = (el) => !!(el && el.closest('[data-character]'));
   // what a click here would hit if the hero weren't standing on it
-  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el)) || null;
+  const beneath = (x, y) => document.elementsFromPoint(x, y).find((el) => !isHero(el) && !el.closest('[data-input-locked]')) || null;
   const name = (el) => !el ? 'nothing' : owner(el) ? `\`${owner(el)}\`` : `<${el.tagName.toLowerCase()}${[...el.attributes].filter((a) => a.name.startsWith('data-')).map((a) => ' ' + a.name).join('')}>`;
   let middle = null, underHero = false;
   for (const el of els) {
@@ -346,7 +478,7 @@ function reachPoint(obj) {
     pts.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
     for (const [x, y] of pts) {
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-      const top = document.elementFromPoint(x, y);
+      const top = elementFromPoint(x, y);
       if (owner(top) === obj && !isHero(top)) return { x, y };
       if (isHero(top) && owner(beneath(x, y)) === obj) underHero = true;
     }
@@ -364,7 +496,8 @@ async function main(argv) {
   const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
   const filmLog = [];
   const ei0 = argv.indexOf('--early-click');
-  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1)) && (ei0 < 0 || (i !== ei0 && i !== ei0 + 1))), USAGE, { settle: 3000 });
+  const ci0 = argv.indexOf('--click-during');
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1)) && (ei0 < 0 || (i !== ei0 && i !== ei0 + 1)) && (ci0 < 0 || (i !== ci0 && i !== ci0 + 1))), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -389,6 +522,15 @@ async function main(argv) {
     const text = [`# ${title}: a click during the opening`, '', ...r.log.map((l) => `- ${l}`), '', r.fails.length ? r.fails.map((f) => `> ERROR: ${f}`).join('\n') : 'OK: the click was held through the opening, then played; the hero drawn once throughout.', ''].join('\n');
     fs.writeFileSync(path.join(out, 'early-click.md'), text);
     console.log(r.fails.length ? r.fails.join('\n') : 'early click: OK');
+    await browser.close();
+    return { failures: r.fails.length, won: true };
+  }
+  if (ci0 >= 0) {
+    await load(page, base, id, false, opts.settle);
+    const r = await clickDuring(page, out, String(argv[ci0 + 1] || ''));
+    const text = [`# ${title}: a click during a line`, '', ...r.log.map((l) => `- ${l}`), '', r.fails.length ? r.fails.map((f) => `> ERROR: ${f}`).join('\n') : 'OK: the second click won; the first action never walked the hero back.', ''].join('\n');
+    fs.writeFileSync(path.join(out, 'click-during.md'), text);
+    console.log(r.fails.length ? r.fails.join('\n') : 'click during a line: OK');
     await browser.close();
     return { failures: r.fails.length, won: true };
   }

@@ -594,7 +594,10 @@ crash_objs = [
         # first-room panel round 2 (the machete's one catch-all said on four of eight tries here): her own answer
         U('machete', SAY("She's taken enough cuts for one day.")),
         U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
-    ], walk_to=(340, 530, 'left')),
+    # first-room round 4 (the Director and Polish Lead: at (340, 546) she stood side-on against the cockpit with the
+    # wing at her head, cramped): a step down and right, in front of the cockpit's nose, clear of the strut and wing;
+    # round 5 (the Director and Polish Lead: at 410 the bent prop blade ran behind her legs): further right
+    ], walk_to=(440, 566, 'left')),
     # the box fitted to the painted stones (first-room panel, Dec 27 2026: it sat 20 units left of the ring)
     obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 615, 435, 95, 57, [
         I('look', SAY("A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It "
@@ -4220,6 +4223,14 @@ ITEM_LINES = {
     ('crash_hummingbird', 'lighter'): "Leave the hummingbird out of it. One of us should have a good day.",
     # the strip at the frame's foot is the same tangle as the tops above it: their answer
     ('crash_lane_tops', 'lighter'): "Green leaves and wet vine. It would smoke at me and sulk.",
+    # first-room panel round 3's confirm (Critic, Designer: the lighter had its own lines on the living things and the
+    # sky, the machete still fell to its pool there): the machete's own answers on the crash's things it can't help
+    ('crash_hummingbird', 'machete'): "Put that away. It weighs less than a letter, and it was here first.",
+    ('canopy_hole', 'machete'): "The nearest branch up there is fifty feet off. The machete's about two.",
+    ('fire_pit', 'machete'): "Stones don't need cutting. When the fire wants splinters, the spar has plenty.",
+    ('to_trail', 'machete'): "Something's kept this trail open for me. No need to cut it.",
+    ('to_creek', 'machete'): "The path's open. Mud doesn't need a machete, it needs boots.",
+    ('to_fig', 'machete'): "The way to the fig is clear already. I'll keep the edge for what isn't.",
     ('waterfall', 'torch'): "Spray and a flame don't mix. I'd lose the torch over the lip.",
     ('waterfall', 'mirror'): "There's sun on the lip, but nobody down there to see it. The river's where the boats are.",
     ('creek_water', 'mirror'): "Under the canopy the creek never sees the sun. No flash here.",
@@ -4565,6 +4576,13 @@ FORWARD = {('machete_tin', 'hand', None): ('tin', MACHETE_SPOT, [{'type': 'objec
 def forward_uses(adventure):
     objs = {o['id']: o for o in adventure['objects']}
     for (src, verb, item), (dst, (x, y, facing), cond) in FORWARD.items():
+        # first-room round 4 (the Polish Lead: "after the chop she stands about a figure-width off where she chopped"):
+        # the walk goes to the source's own spot as snapped onto the floor (snap_to_floors), which is where its pose
+        # props are drawn; the raw spot (LANE_SPOT's y 636, off the floor's edge at 608) left her idle 28 units below
+        # the chop's feet once the pose ended
+        wt = objs[src].get('walk_to')
+        if wt and (abs(wt['x'] - x) + abs(wt['y'] - y)) <= 40:
+            x, y = wt['x'], wt['y']
         it = next(i for i in objs[src]['interactions'] if i['verb'] == verb and i.get('item') == item)
         copy = json.loads(json.dumps(it))
         copy['when'] = [*copy.get('when', []), *cond]

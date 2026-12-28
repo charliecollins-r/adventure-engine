@@ -82,10 +82,13 @@ export function riseShift(from: Pt, to: Pt, slack: number | undefined, toward: -
 /** Where a resting line meets the floor (screen px): under the clip `x`, or `restBehind` (960x720 units, times `scaleX`)
  *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. On a
  *  front or back frame (`behind` 0), `restSide` units to the side the line comes from (`toward` -1 left, 1 right), so
- *  it rises behind his shoulder instead of dropping out between his legs. */
+ *  it rises behind his shoulder instead of dropping out between his legs. There it is never nearer than `minSidePx`
+ *  (screen px; TetherLine gives half the figure's drawn frame and a little): a line drawn behind a figure that comes
+ *  down under it is hidden by the body all the way up, and shows only where it meets the floor at a boot, as if
+ *  plugged into the heel (the Marguerite's launch, panel Dec 27 2026: `rest_side` 4 with Ida facing us). */
 export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefined, scaleX: number,
-  restSide?: number, toward: -1 | 1 = 1): number {
-  if (behind === 0) return x + toward * (restSide ?? 0) * scaleX;
+  restSide?: number, toward: -1 | 1 = 1, minSidePx = 0): number {
+  if (behind === 0) return x + toward * Math.max((restSide ?? 0) * scaleX, minSidePx);
   return x + behind * (restBehind ?? 0) * scaleX;
 }
 

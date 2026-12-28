@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteSave, hasSave, lastFinish, recordFinish, recordSecrets, secretsEverFound, latestSave, listSaves, saveFits, savedAgo, writeSave, type SaveEntry } from './saves';
+import { deleteSave, hasSave, lastFinish, recordFinish, recordSecrets, secretsEverFound, latestSave, listSaves, saveFits, saveReady, savedAgo, writeSave, type SaveEntry } from './saves';
 import type { Adventure } from './engine/types';
 
 const store = new Map<string, string>();
@@ -54,6 +54,16 @@ describe('saves', () => {
     expect(savedAgo('2026-12-11T11:59:30Z', now)).toBe('just now');
     expect(savedAgo('2026-12-11T11:40:00Z', now)).toBe('20 min ago');
     expect(savedAgo('2026-12-11T09:00:00Z', now)).toBe('3 h ago');
+  });
+});
+
+describe('saveReady: a save waits until the moment has played out', () => {
+  const engine = (ok: boolean) => ({ canSave: () => ok });
+  it('needs the engine at rest and the screen idle', () => {
+    expect(saveReady(engine(true), { busy: false, talking: false })).toBe(true);
+    expect(saveReady(engine(false), { busy: false, talking: false })).toBe(false);   // a beat, pose or locked line to come
+    expect(saveReady(engine(true), { busy: true, talking: false })).toBe(false);     // a walk, a room fade, a cinematic
+    expect(saveReady(engine(true), { busy: false, talking: true })).toBe(false);     // a voice still playing
   });
 });
 

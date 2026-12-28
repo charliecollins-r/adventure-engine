@@ -10,7 +10,7 @@
   "credits_per_char_cautious": 2.2,
   "totals": {
     "lines": 128,
-    "chars": 17016,
+    "chars": 17000,
     "credits_estimate": 11060,
     "credits_cautious": 37435,
     "draft_lines": 0,
@@ -1144,13 +1144,13 @@
           "where": [
             "intro_scenes[1].lines[0]"
           ],
-          "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-          "prompt": "[measured storyteller, unhurried, a little wry] Click! Grandpa locks the round door and creaks off downstairs.",
+          "text": "Click! The round door is locked, and Grandpa creaks off downstairs.",
+          "prompt": "[measured storyteller, unhurried, a little wry] Click! The round door is locked, and Grandpa creaks off downstairs.",
           "status": "recorded",
-          "clip": "intro_narr_03",
-          "install_as": "audio/voice/intro_narr_03.mp3",
-          "chars": 62,
-          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 19 2026"
+          "clip": "intro_narr_03b",
+          "install_as": "audio/voice/intro_narr_03b.mp3",
+          "chars": 67,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 27 2026 (reworded to what the shot shows)"
         },
         {
           "kind": "intro",
@@ -1180,7 +1180,7 @@
         }
       ],
       "to_record": 5,
-      "chars": 289,
+      "chars": 306,
       "drafts": [],
       "draft_lines": 0,
       "draft_chars": 0

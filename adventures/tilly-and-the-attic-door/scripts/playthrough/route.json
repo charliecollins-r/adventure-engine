@@ -215,12 +215,6 @@
  },
  {
   "do": "interact",
-  "obj": "floor_crack",
-  "verb": "hand",
-  "wait": 3000
- },
- {
-  "do": "interact",
   "obj": "round_door",
   "verb": "use_item",
   "item": "little_key"
@@ -248,7 +242,7 @@
  },
  {
   "do": "interact",
-  "obj": "balloon_drawing",
+  "obj": "bare_lid",
   "verb": "talk"
  },
  {

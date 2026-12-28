@@ -26,8 +26,8 @@ import { roomFadeSeconds } from '../quickExit';
 import { neighbourBackgrounds, pictureReady } from '../roomFade';
 import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
-import { heroWins, selfAnswers } from '../heroClick';
-import { heroBodyBox, inBox } from '../engine/hitbox';
+import { selfPoolFor } from '../heroClick';
+import { heroClickTarget, heroOwnsClick, onHeroPixels, preloadHeroSheet } from '../heroHit';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
 
 /** hoveredObject while the mouse is on the hero where a click answers as him (`selfAnswers`): his name shows. */
@@ -410,10 +410,15 @@ export function GameView({
     const subs = typeof document !== 'undefined' ? Array.from(document.querySelectorAll('[data-subtitle-style]'), (n) => n.getBoundingClientRect()) : [];
     const own = el.getAttribute('data-hover-name');
     const room = viewRef.current;
+    const bounds = room?.getBoundingClientRect();
     const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
       .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    // a view's hover_clear boxes (960x720), painted details the name keeps off as it keeps off sprites
+    if (bounds) for (const [bx, by, bw, bh] of engine.getCurrentView().hover_clear ?? []) {
+      const sx = bounds.width / 960, sy = bounds.height / 720;
+      sprites.push({ left: bounds.left + bx * sx, top: bounds.top + by * sy, right: bounds.left + (bx + bw) * sx, bottom: bounds.top + (by + bh) * sy } as DOMRect);
+    }
     if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
-    const bounds = room?.getBoundingClientRect();
     const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
     // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
     if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
@@ -426,6 +431,8 @@ export function GameView({
   };
   // a line can come up while the mouse rests: the label is placed again after every render
   useEffect(() => { placeHoverLabel(); });
+  // the hero's sheet read for its pixels before the mouse reaches him (heroHit.ts; once per sheet)
+  useEffect(() => { preloadHeroSheet(engine, adventureId); });
   /** The room's thing under a screen point if the hero weren't drawn there: the first element under it that takes
    *  clicks and isn't part of him, if it is a thing of this view (a hotspot, a sprite, a hit pad). */
   const thingBehindHero = (x: number, y: number): string | null => {
@@ -440,13 +447,11 @@ export function GameView({
     }
     return null;
   };
-  /** Is this picture point (960x540) on the hero's body, over `objectId`, where a click answers as him? */
+  /** Is this picture point (960x540) on the hero's drawn pixels, over `objectId`, where a click answers as him?
+   *  heroHit.ts `heroOwnsClick`, the test the click asks too. */
   const overSelf = (at: { x: number; y: number }, objectId: string): boolean => {
-    const pl = engine.getCharacterPlacement();
     const verb = activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;   // the verb the click would run
-    if (!pl || !selfAnswers(engine.getAdventure(), engine.getCurrentView(), verb, objectId, selectedItem)) return false;
-    const area = engine.getWalkArea();
-    return inBox(heroBodyBox(engine.getAdventure().character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), { x: at.x, y: (at.y * 720) / 540 });
+    return heroOwnsClick(engine, adventureId, verb, objectId, selectedItem, { x: at.x, y: (at.y * 720) / 540 });
   };
   const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
@@ -456,11 +461,25 @@ export function GameView({
     const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
     // over the hero: the thing behind him is what a click there reaches (heroClick), so its name shows
     const overHero = !el && !!(e.target as HTMLElement).closest?.('[data-character]');
+    const world = { x: hoverAt.current.x, y: (hoverAt.current.y * 720) / 540 };
     let id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? (overHero ? thingBehindHero(e.clientX, e.clientY) : null);
-    // ...unless a click there answers as him (a view's `fallbacks.self`: heroClick.ts `selfAnswers`, as the click asks
-    // it, on the same body box): then he is what the name says (Halfmoon's first-room panel round 2: "Table" over
-    // Amos's coat). Over the bare floor nothing is named, as before.
+    // a hero whose placement names an object takes clicks himself: the name is whoever heroClick gives the click to
+    // (heroHit.ts heroClickTarget: his drawn pixels, the thing behind him, a puzzle target), so hover and click agree
+    // (Follow the Water's first-room panel round 3: "The Cub" over Nell with the lighter, and her "Out of fuel…")
+    if (overHero && charClickable && placement?.object_id) {
+      const to = heroClickTarget(engine, adventureId, placement.object_id, id, selectedItem ?? null, world);
+      id = to === 'hero' ? placement.object_id : to;
+      setHoveredObject((was) => (was === id ? was : id));
+      return;
+    }
+    // ...unless a click there answers as him (a view's `fallbacks.self`, on his drawn pixels, the thing not drawn in
+    // front of him: heroHit.ts, as the click asks it): then he is what the name says (Halfmoon's first-room panel
+    // round 2: "Table" over Amos's coat; round 3: never the cat's dish beside his legs). Over bare floor, nothing.
     if (id && overSelf(hoverAt.current, id)) id = HERO_HOVER;
+    // over bare floor on his drawn pixels, where an empty click answers as him (a `self` pool for the verb or the
+    // held item: AdventurePlayer's empty click), his name shows too
+    else if (!id && !charClickable && placement && onHeroPixels(engine, adventureId, world)
+      && selfPoolFor(engine.getAdventure(), engine.getCurrentView(), activeVerb === 'auto' ? 'look' : activeVerb, selectedItem)) id = HERO_HOVER;
     setHoveredObject((was) => (was === id ? was : id));
   };
   const hoverText = hoveredObject === HERO_HOVER
@@ -542,7 +561,31 @@ export function GameView({
   const walkArea = engine.getWalkArea();
   const layered = !!walkArea;
   const basePlacement = engine.getCharacterPlacement();
-  const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  // A pose whose sprite fades in (`fade_in`) stands in for him as a cross-dissolve: he fades out over the same time
+  // instead of popping off, and fades back in over its `fade_out` when it ends (Tilly up onto the toy chest and down
+  // again, the independent panel's round 4: she popped from the floor onto the lid). Presentation only.
+  const poseShown = engine.getHeroPosesShown()[0] ?? null;
+  const poseFadeRef = useRef<{ pose: string | null; kind: 'out' | 'in' | null; start: number; ms: number }>({ pose: null, kind: null, start: 0, ms: 0 });
+  if (poseShown !== poseFadeRef.current.pose) {
+    const was = poseFadeRef.current.pose;
+    const find = (id: string | null) => (id ? engine.getAdventure().objects.find((o) => o.id === id) : undefined);
+    const ms = !was && poseShown ? (find(poseShown)?.sprite?.fade_in ?? 0) * 1000
+      : was && !poseShown ? (find(was)?.sprite?.fade_out ?? 0) * 1000 : 0;
+    poseFadeRef.current = { pose: poseShown, kind: ms > 0 && !reducedMotion() ? (poseShown ? 'out' : 'in') : null, start: performance.now(), ms };
+  }
+  const poseFade = poseFadeRef.current;
+  const poseFadeT = poseFade.kind ? Math.min(1, (performance.now() - poseFade.start) / poseFade.ms) : 1;
+  const [, setPoseFadeTick] = useState(0);
+  useEffect(() => {
+    if (!poseFade.kind || poseFadeT >= 1) return undefined;
+    const r = requestAnimationFrame(() => setPoseFadeTick((t) => t + 1));
+    return () => cancelAnimationFrame(r);
+  });
+  const heroFadingOut = poseFade.kind === 'out' && poseFadeT < 1;
+  const heroFade = heroFadingOut ? 1 - poseFadeT : poseFade.kind === 'in' && poseFadeT < 1 ? poseFadeT : undefined;
+  const placement0 = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  const placement = placement0 && heroFade !== undefined
+    ? { ...placement0, opacity: Math.min(placement0.opacity ?? 1, heroFade) } : placement0;
   // the hero's feet on the lighting canvas, for a light that follows him (LightSource.follow, AmbientCanvas)
   heroLightRef.current = placement ? { x: placement.x * SCALE_X, y: placement.y * SCALE_Y } : null;
   const charConfig = engine.getAdventure().character;
@@ -554,8 +597,14 @@ export function GameView({
     // A click on him where a thing of the room is behind him goes to that thing (a playtester, Dec 27 2026: at the
     // Falls Nell stood in front of the fruit, and every click on it was a click on her): he is what the player
     // clicks only where nothing else is under the cursor, or with an item he answers himself (heroWins, heroClick.ts)
+    // Since the first-room panels' round 3 only his drawn pixels are him (heroHit.ts heroClickTarget, the hover's test
+    // too): off them the click is the thing behind, or a click on the floor there; a puzzle target behind him wins.
     const behind = e ? thingBehindHero(e.clientX, e.clientY) : null;
-    if (behind && !heroWins(engine.getAdventure(), id, selectedItem ?? null)) { onObjectClick(behind); return; }
+    const r = viewRef.current?.getBoundingClientRect();
+    const pt = e && r && r.width ? { x: ((e.clientX - r.left) / r.width) * COORD_SPACE_W, y: ((e.clientY - r.top) / r.height) * COORD_SPACE_H } : null;
+    const to = heroClickTarget(engine, adventureId, id, behind, selectedItem ?? null, pt);
+    if (to === null) { if (pt && onEmptyClick) onEmptyClick(pt); return; }
+    if (to !== 'hero') { onObjectClick(to); return; }
     const at = tapRef.current;
     const pad = TOUCH_SCREEN && lastPointerWasTouch() && at
       ? touchExits.find(({ box }) => at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h) : undefined;
@@ -784,7 +833,7 @@ export function GameView({
 
       {/* Character sprite (classic views); walking views draw it in the depth layer below */}
       {!layered && lineEls}
-      {!layered && !heroHidden && characterEl}
+      {!layered && (!heroHidden || heroFadingOut) && characterEl}
       {keepSheets}
       {!layered && patrolEls}
       {!layered && foregroundEls}
@@ -796,7 +845,7 @@ export function GameView({
           {fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
           {runnerEls}
           {lineEls}
-          {!heroHidden && characterEl}
+          {(!heroHidden || heroFadingOut) && characterEl}
           {patrolEls}
           {foregroundEls}
         </div>

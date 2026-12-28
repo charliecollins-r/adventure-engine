@@ -49,14 +49,18 @@
       "text": "Wait! There was a drawing in the chest lid. I should look at it!"
     },
     {
-      "take": "audio/voice/source/hint_combine.mp3",
-      "clip": "hint_combine",
-      "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!"
+      "take": "audio/voice/source/r27b/hint_combine_try.mp3",
+      "clip": "hint_combine_try",
+      "text": "I'll try my magnet on my yo-yo. I can tie them together!",
+      "tag": "[thinking, then excited]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
-      "take": "audio/voice/source/hint_fish.mp3",
-      "clip": "hint_fish",
-      "text": "I click my fishing rod, then the crack. Time to go fishing!"
+      "take": "audio/voice/source/r27b/hint_fish_try.mp3",
+      "clip": "hint_fish_try",
+      "text": "I'll try my fishing rod on the crack. Time to go fishing!",
+      "tag": "[excited]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/win_1.mp3",
@@ -167,11 +171,11 @@
       "end": 5.754
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_attic_hint_2",
-      "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
-      "start": 5.754,
-      "end": 11.379
+      "take": "audio/voice/source/r27b/hint_star_key.mp3",
+      "clip": "hint_star_key",
+      "text": "A little key with a star! I'll try it on the toy chest. It has a star too.",
+      "tag": "[curious]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_0.mp3",
@@ -202,11 +206,11 @@
       "end": 26.331
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_attic_hint_5",
-      "text": "The door is open! I click it to go down for cocoa.",
-      "start": 26.331,
-      "end": 29.847
+      "take": "audio/voice/source/r27b/hint_door_open.mp3",
+      "clip": "hint_door_open",
+      "text": "The door is open! I'll go through it and down for cocoa.",
+      "tag": "[happy]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_0.mp3",
@@ -223,10 +227,11 @@
       "end": 37.683
     },
     {
-      "take": "audio/voice/source/b5/tilly_take_0.mp3",
-      "clip": "b5_chest_closeup_hint_2",
-      "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
-      "start": 37.683
+      "take": "audio/voice/source/r27b/hint_drawing_back.mp3",
+      "clip": "hint_drawing_back",
+      "text": "I'll look at Grandpa's drawing in my Items. There's writing on the back!",
+      "tag": "[curious]",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0"
     },
     {
       "take": "audio/voice/source/b5/tilly_take_1.mp3",
@@ -854,5 +859,6 @@
   "_note5": "Round 18 (the builder): win_note, Grandpa's note read in her voice for the win card, is declared here like every other cut (from the b5 take that reads the back of the drawing: the silence after \"There's writing on the back!\" to the take's next cut); master_audio.py used to cut it with hand-typed seconds.",
   "_note2": "Round 11: drawing_unpin_head and drawing_thanks are cut (drawing_take_along too, retired in round 19) (start/end) from existing takes, no new recording: the short take of the drawing after a Look, and her thanks without the repeat about the lid.",
   "_note3": "Round 11 item answers (Dec 5 2026): shelf_key, light_key, light_yoyo, window_rod, armchair_rod, shelf_drawing and light_drawing, Aspyn, Eleven v4, one take each with a performance tag ([thoughtful], [matter-of-fact], [mischievous], [playful], [excited, then ...], [proud], [wondering]); ElevenLabs flow 4Kte05dtqETafiiaTNY7.",
-  "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits."
+  "_note4": "Batch b5 (Dec 10 2026): every line left silent, and the two Pepper lines re-recorded for the nose strap the yo-yo hangs on (rocking_horse_1n, rocking_horse_2n). Tilly: Aspyn (qrcHUXM58k6UZG4mHyR0); Grandpa: Frank Sullivan - Warm & Authentic (bRlp5mUWs01wX4H4oW4X), warm and a little raspy, calling up the stairs (fx: the distance). Eleven v4, one generation each, never retried: Tilly's lines in nine takes of five to ten lines (audio/voice/source/b5/tilly_take_N.mp3), each with its cue in brackets (scripts/runbook.json's cues) and a [pause] between lines, cut apart at the takes' word timings snapped to the silence between lines (start/end); Grandpa's kettle line alone, his other five in one take. About 4,040 credits.",
+  "_note6": "Dec 27 2026 (the polish review's round 2: five hints said 'click' on a touch game): reworded device-neutral ('try it on', 'look at') and re-recorded in Aspyn's voice, one take each through the HTTP API (tools/advkit/voicegen.py, raw takes in audio/voice/source/r27b/); the old clips and their own raw takes removed."
 }

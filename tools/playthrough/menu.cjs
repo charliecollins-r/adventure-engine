@@ -711,14 +711,18 @@ async function backFromGame(browser) {
   try {
     const { ctx, page, errors } = await newPage(b, 1280, 800);
     const id = 'tilly-and-the-attic-door';
+    // ?skipIntro: Tilly's narrated opening (about 22 s) hides the HUD while it plays, so on a busy machine the ☰ was
+    // still hidden when the test reached for it (a 30 s timeout); the room's music and bed start the same way after it
     const playTilly = async () => {
       await page.waitForFunction(() => window.__engine, null, { timeout: 20000 });
       await page.waitForTimeout(2500);
       await page.mouse.click(640, 300);   // a gesture in the game (its music and room bed start)
       await page.waitForTimeout(1500);
+      await page.mouse.move(1200, 60);    // the HUD fades at rest: bring it up and wait for the ☰
+      await page.locator('[data-hud-menu]').waitFor({ state: 'visible', timeout: 30000 });
     };
     // 1. the ☰ menu's Menu button
-    await page.goto(`${base}/?play=${id}`);
+    await page.goto(`${base}/?play=${id}&skipIntro`);
     await playTilly();
     await page.click('[data-hud-menu]');
     await page.waitForTimeout(300);
@@ -736,7 +740,7 @@ async function backFromGame(browser) {
     check(s.theme && s.volume > 0.2, 'after ☰ → Menu, the title theme plays (faded in)', JSON.stringify(s));
     check(!s.others.length, "after ☰ → Menu, none of the game's sounds play on", s.others.join(', '));
     // 2. an ending: the end screen's Main menu
-    await page.goto(`${base}/?play=${id}`);
+    await page.goto(`${base}/?play=${id}&skipIntro`);
     await playTilly();
     await page.evaluate(() => { window.__engine.runEffects([{ type: 'game_over', result: 'win', reason: 'Test ending.' }]); window.__bump && window.__bump(); });
     const btn = page.locator('button', { hasText: /^Main menu$/ });

@@ -16,14 +16,14 @@
       "style: painterly",
       "feature: poses",
       "theme: no deaths",
-      "style: fully voiced"
+      "style: voiced"
     ],
     "showcase": true,
     "version": "1.0",
-    "made_by": "an AI agent, plus some human love",
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures made in Gemini, her two poses, the two songs, and choosing the voices for Tilly and Grandpa. Agents wrote the script and the build scripts and tested every change.",
     "cover": "covers/cover.webp",
+    "cover_focus": 80,
     "cover_video": [
       "covers/cover_live.webm",
       "covers/cover_live.mp4"
@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "217",
-        "label": "lines, every one voiced"
+        "n": "216",
+        "label": "lines voiced (of 218)"
       },
       {
         "n": "2",
@@ -51,19 +51,25 @@
         "label": "songs made for it"
       },
       {
-        "n": "8",
-        "label": "attic secrets to find"
+        "n": "2",
+        "label": "secrets to find"
       }
     ],
     "play_time": "10-20 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
+    "credits": "Voices cast by a person in ElevenLabs: Aspyn (Tilly), Frank Sullivan (Grandpa) and David (the narrator). Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs Sound Effects, made for this game; the footsteps, chimes and the lock's button notes are made in code. Pictures drawn with Google Gemini. An AI agent laid the foundation: the story, the puzzles, the code and the picture prompts. People then spent many rounds playing it, judging the art and the staging, sending back what felt off, and choosing the voices and the music.",
     "made_prompt": "A gentle one-room escape room. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_adventure.py",
     "lint": {
       "hud_words": true,
       "locale": "en-US",
       "pickups": true,
+      "accept": {
+        "unused-voice": {
+          "count": 1,
+          "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"
+        }
+      },
       "clues": {
         "color_lock": "drawing_seen=true"
       },
@@ -87,11 +93,16 @@
         ]
       },
       "climax_hold": true,
+      "widget_verb": {
+        "round_door": "her Look ends on pressing the buttons, so the lock opens after her line"
+      },
+      "secrets_off_route": true,
       "pose_fit": {
         "tilly_raisin": "kneels over the crack: shorter than standing, anchored on the crack's edge where she leans",
         "tilly_fish": "kneels at the crack; the floor is cut away under it, so her walk_to stands 47 units to its right (the magnet hangs over the gap)",
         "tilly_reach_shelf": "stands on the closed toy chest under the shelf: her feet on the lid, above her walk_to on the floor in front of it, at her size there (true-size reference)",
-        "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she kneels a step right of her walk_to, where her hand reaches Biscuit's ear",
+        "tilly_reach_hold": "the reach's last frames, the magnet held to her chest, up on the same chest at the reach's own anchor",
+        "tilly_pet": "kneels against the pouf's front (shorter than standing); the floor stops at the pouf's left side, so she steps right from her walk_to to the kneel's feet (a from_here traverse) and kneels where her hand reaches Biscuit's ear",
         "tilly_climb": "climbs onto the armchair: the frame holds her reach up the seat, anchored at the chair, off the floor",
         "tilly_climb_down": "the climb in reverse, on the armchair"
       }
@@ -264,71 +275,28 @@
             "conditions": [
               {
                 "type": "flag_is",
-                "flag": "giggle_ride",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_chair",
+                "flag": "giggle_teddy",
                 "value": "true"
               },
               {
                 "type": "flag_is",
                 "flag": "giggle_raisin",
                 "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_pet",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_soldiers",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "giggle_biscuit_drawing",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "teddy_said_night",
-                "value": "true"
-              },
-              {
-                "type": "flag_is",
-                "flag": "drawing_turned",
-                "value": "true"
               }
             ]
           }
         ],
-        "text": "Attic secrets: {secrets} of {secrets_total}"
+        "text": "Secrets: {secrets} of {secrets_total}"
       }
     ],
-    "secrets_label": "Attic secrets",
     "secrets": [
       {
-        "id": "ride",
-        "title": "Galloped to the moon",
+        "id": "teddy",
+        "title": "Heard Mr. Buttons whisper",
         "when": [
           {
             "type": "flag_is",
-            "flag": "giggle_ride",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "chair",
-        "title": "Sat in Grandpa's big chair",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_chair",
+            "flag": "giggle_teddy",
             "value": "true"
           }
         ],
@@ -345,66 +313,6 @@
           }
         ],
         "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "pet",
-        "title": "Made Biscuit purr",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_pet",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "soldiers",
-        "title": "Put the soldiers at ease",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_soldiers",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "biscuit_drawing",
-        "title": "Showed Biscuit the balloons",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "giggle_biscuit_drawing",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "bedtime",
-        "title": "Night night, Mr. Buttons",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "teddy_said_night",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
-      },
-      {
-        "id": "back_note",
-        "title": "Grandpa's note on the back",
-        "when": [
-          {
-            "type": "flag_is",
-            "flag": "drawing_turned",
-            "value": "true"
-          }
-        ],
-        "sound": "audio/sfx/giggle.mp3"
       }
     ],
     "item_tab_pulse": "every",
@@ -414,9 +322,10 @@
     },
     "subtitle_scale": 1.2,
     "sprite_grain": 0.3,
+    "subtitle_avoid": true,
     "subtitle_style": "soft",
     "music": "audio/music_attic.mp3",
-    "music_volume": 0.2,
+    "music_volume": 0.3,
     "music_when": [
       {
         "type": "flag_not",
@@ -436,7 +345,7 @@
         "background": "backgrounds/attic.webp",
         "fade_in": 1.5,
         "music": "audio/music_attic.mp3",
-        "music_volume": 0.2,
+        "music_volume": 0.3,
         "camera": {
           "from": {
             "zoom": 2.2,
@@ -554,8 +463,8 @@
             "frame_height": 320,
             "columns": 20,
             "frame_rate": 2,
-            "scale": 0.19,
-            "at": [850, 660],
+            "scale": 0.2375,
+            "at": [828, 667],
             "frames": [
               0,
               1,
@@ -631,167 +540,38 @@
         "transition_seconds": 1.6
       },
       {
-        "background": "backgrounds/attic.webp",
+        "background": "backgrounds/intro_grandpa_lock.webp",
         "camera": {
           "from": {
-            "zoom": 1.9,
-            "x": -64,
-            "y": 10
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
           },
           "to": {
-            "zoom": 1.8,
-            "x": -64,
-            "y": 10
+            "zoom": 1.15,
+            "x": 60,
+            "y": -10
           },
-          "seconds": 7
+          "seconds": 3.1
         },
-        "ambient_lighting": {
-          "flicker": true,
-          "lights": [
-            {
-              "x": 0.43,
-              "y": 0.16,
-              "radius": 0.3,
-              "color": [
-                255,
-                190,
-                90
-              ],
-              "pulse_speed": 1.6,
-              "pulse_amount": 0.18,
-              "alpha": 0.32,
-              "phase": 0
-            },
-            {
-              "x": 0.5,
-              "y": 0.21,
-              "radius": 0.12,
-              "color": [
-                255,
-                210,
-                120
-              ],
-              "pulse_speed": 0.7,
-              "pulse_amount": 0.1,
-              "alpha": 0.22,
-              "phase": 1.1
-            },
-            {
-              "x": 0.87,
-              "y": 0.22,
-              "radius": 0.2,
-              "color": [
-                120,
-                160,
-                255
-              ],
-              "pulse_speed": 0.35,
-              "pulse_amount": 0.25,
-              "alpha": 0.22,
-              "phase": 2.0
-            },
-            {
-              "x": 0.4,
-              "y": 0.9,
-              "radius": 0.05,
-              "color": [
-                255,
-                220,
-                110
-              ],
-              "pulse_speed": 1.2,
-              "pulse_amount": 0.6,
-              "alpha": 0.35,
-              "phase": 0.4
-            }
-          ]
-        },
-        "sprites": [
-          {
-            "file": "sprites/window_rain.png",
-            "frame_width": 140,
-            "frame_height": 140,
-            "columns": 8,
-            "frame_rate": 8,
-            "scale": 1,
-            "at": [834, 253]
-          },
-          {
-            "file": "sprites/yoyo_on_horse.png",
-            "frame_width": 52,
-            "frame_height": 126,
-            "columns": 1,
-            "frame_rate": 0,
-            "scale": 0.6977,
-            "at": [561.6, 447.2]
-          },
-          {
-            "file": "sprites/magnet_on_shelf.png",
-            "frame_width": 66,
-            "frame_height": 62,
-            "columns": 1,
-            "frame_rate": 0,
-            "scale": 0.6977,
-            "at": [215.6, 274.7]
-          },
-          {
-            "file": "sprites/key_glint.png",
-            "frame_width": 34,
-            "frame_height": 47,
-            "columns": 1,
-            "frame_rate": 0,
-            "scale": 0.6977,
-            "at": [388.6, 668.4]
-          },
-          {
-            "file": "sprites/biscuit_loaf.png",
-            "frame_width": 318,
-            "frame_height": 320,
-            "columns": 20,
-            "frame_rate": 2,
-            "scale": 0.19,
-            "at": [850, 660],
-            "frames": [
-              0,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              16,
-              17,
-              18,
-              19
-            ],
-            "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
-          }
-        ],
         "effects": [
           {
             "type": "particles",
             "motion": "fall",
             "area": [
-              792,
-              92,
-              84,
-              120
+              862,
+              40,
+              86,
+              150
             ],
-            "count": 26,
+            "count": 18,
             "color": [
               200,
               215,
               245
             ],
             "size": 1.4,
-            "alpha": 0.55,
+            "alpha": 0.5,
             "speed": 140
           },
           {
@@ -805,10 +585,10 @@
             "type": "particles",
             "motion": "twinkle",
             "area": [
-              470,
-              322,
-              40,
-              96
+              478,
+              314,
+              72,
+              176
             ],
             "count": 9,
             "color": [
@@ -838,45 +618,35 @@
             "cue": "line:1",
             "delay": 0.35,
             "volume": 0.7
-          },
-          {
-            "file": "audio/sfx/stair_creak.mp3",
-            "cue": "line:1",
-            "delay": 1.5,
-            "volume": 0.6
-          },
-          {
-            "file": "audio/sfx/stair_creak_far.mp3",
-            "cue": "line:1",
-            "delay": 3.2,
-            "volume": 0.45
           }
         ],
         "lines": [
           {
-            "text": "Click! Grandpa locks the round door and creaks off downstairs.",
-            "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 1.0
+            "text": "Click! The round door is locked,",
+            "voice": "audio/voice/intro_narr_03c.mp3",
+            "pause": 0.3
           }
         ],
-        "hold": 7.0,
-        "tail": 1.2,
-        "transition": "cut"
+        "hold": 4.5,
+        "tail": 0.0,
+        "transition": "dissolve",
+        "transition_seconds": 1.8
       },
       {
         "background": "backgrounds/attic.webp",
         "camera": {
           "from": {
-            "zoom": 1.8,
-            "x": -64,
-            "y": 10
+            "zoom": 2.299,
+            "x": 20.8,
+            "y": -18.8
           },
           "to": {
             "zoom": 1.0,
             "x": 0,
             "y": 0
           },
-          "seconds": 2.8
+          "seconds": 2.8,
+          "delay": 1.8
         },
         "ambient_lighting": {
           "flicker": true,
@@ -982,8 +752,8 @@
             "frame_height": 320,
             "columns": 20,
             "frame_rate": 2,
-            "scale": 0.19,
-            "at": [850, 660],
+            "scale": 0.2375,
+            "at": [828, 667],
             "frames": [
               0,
               1,
@@ -1019,7 +789,8 @@
             "move": {
               "to": [488, 641.81],
               "size": 0.9047,
-              "seconds": 1.67
+              "seconds": 1.67,
+              "delay": 1.8
             }
           },
           {
@@ -1034,10 +805,11 @@
             "move": {
               "to": [488, 640],
               "size": 0.9047,
-              "seconds": 1.67
+              "seconds": 1.67,
+              "delay": 1.8
             },
             "flip": true,
-            "until": 1.67,
+            "until": 3.4699999999999998,
             "fade": 0.05
           },
           {
@@ -1052,7 +824,7 @@
             "scale": 0.293,
             "size": 0.9047,
             "at": [488, 640],
-            "delay": 1.67,
+            "delay": 3.4699999999999998,
             "fade": 0.05
           }
         ],
@@ -1063,31 +835,48 @@
             "volume": 0.3
           },
           {
+            "file": "audio/sfx/stair_creak.mp3",
+            "cue": "line:1",
+            "delay": 0.5,
+            "volume": 0.6
+          },
+          {
+            "file": "audio/sfx/stair_creak_far.mp3",
+            "cue": "line:1",
+            "delay": 2.2,
+            "volume": 0.45
+          },
+          {
             "file": "audio/steps/wood_step_1.mp3",
-            "delay": 0.15,
+            "delay": 1.95,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_2.mp3",
-            "delay": 0.55,
+            "delay": 2.35,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_3.mp3",
-            "delay": 0.95,
+            "delay": 2.75,
             "volume": 0.8
           },
           {
             "file": "audio/steps/wood_step_4.mp3",
-            "delay": 1.35,
+            "delay": 3.15,
             "volume": 0.8
           }
         ],
         "lines": [
           {
+            "text": "and Grandpa creaks off downstairs.",
+            "voice": "audio/voice/intro_narr_03d.mp3",
+            "pause": 0.2
+          },
+          {
             "text": "Now it's just Tilly, Biscuit, and the rain.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.9
+            "pause": 0.6
           }
         ],
         "hold": 4.4,
@@ -1118,6 +907,16 @@
             "value": "true"
           },
           {
+            "type": "set_flag",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sparkle_said",
+            "value": "true"
+          },
+          {
             "type": "set_state",
             "object": "floor_crack",
             "state": "empty"
@@ -1143,21 +942,6 @@
           {
             "type": "hide_object",
             "object": "yoyo_on_horse"
-          },
-          {
-            "type": "set_animation",
-            "object": "floor_crack",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "rocking_horse",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "toy_shelf",
-            "value": ""
           },
           {
             "type": "add_score",
@@ -1232,6 +1016,16 @@
             "value": "true"
           },
           {
+            "type": "set_flag",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "sparkle_said",
+            "value": "true"
+          },
+          {
             "type": "set_state",
             "object": "floor_crack",
             "state": "empty"
@@ -1250,6 +1044,14 @@
             "type": "set_state",
             "object": "toy_shelf",
             "state": "empty"
+          },
+          {
+            "type": "hide_object",
+            "object": "balloon_drawing"
+          },
+          {
+            "type": "show_object",
+            "object": "bare_lid"
           },
           {
             "type": "show_object",
@@ -1278,22 +1080,7 @@
           },
           {
             "type": "set_animation",
-            "object": "floor_crack",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "rocking_horse",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
             "object": "toy_chest",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "toy_shelf",
             "value": ""
           },
           {
@@ -1350,6 +1137,15 @@
       "id": "attic",
       "name": "Grandpa's Attic",
       "background_key": "attic",
+      "name_corner": "left",
+      "hover_clear": [
+        [
+          465,
+          318,
+          48,
+          103
+        ]
+      ],
       "objects": [
         "round_door",
         "toy_shelf",
@@ -1365,6 +1161,7 @@
         "top_spin",
         "magnet_on_shelf",
         "key_glint",
+        "old_raisins",
         "chest_open",
         "chest_lift",
         "pepper_gone",
@@ -1381,10 +1178,14 @@
         "biscuit_trot_b",
         "biscuit_trot_c",
         "lantern",
+        "lantern_sway",
         "wall_lamp",
         "biscuit_peek",
+        "biscuit_peek_slow",
+        "biscuit_yawn",
         "tilly_pet",
-        "tilly_reach_shelf"
+        "tilly_reach_shelf",
+        "tilly_reach_hold"
       ],
       "hints": [
         {
@@ -1460,7 +1261,7 @@
           "nudge_voice": "audio/voice/floor_crack_2.mp3"
         },
         {
-          "text": "I click my magnet in my Items, then my yo-yo. I can tie them together!",
+          "text": "I'll try my magnet on my yo-yo. I can tie them together!",
           "when": [
             {
               "type": "has_item",
@@ -1473,10 +1274,10 @@
           ],
           "nudge": "The magnet can't reach. If only it was on a long string...",
           "nudge_voice": "audio/voice/floor_crack_6.mp3",
-          "voice": "audio/voice/hint_combine.mp3"
+          "voice": "audio/voice/hint_combine_try.mp3"
         },
         {
-          "text": "I click my fishing rod, then the crack. Time to go fishing!",
+          "text": "I'll try my fishing rod on the crack. Time to go fishing!",
           "when": [
             {
               "type": "has_item",
@@ -1490,10 +1291,10 @@
           ],
           "nudge": "Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, though.",
           "nudge_voice": "audio/voice/floor_crack_1.mp3",
-          "voice": "audio/voice/hint_fish.mp3"
+          "voice": "audio/voice/hint_fish_try.mp3"
         },
         {
-          "text": "A little key with a star! I'll click it, then click the toy chest. It has a star too.",
+          "text": "A little key with a star! I'll try it on the toy chest. It has a star too.",
           "when": [
             {
               "type": "has_item",
@@ -1502,7 +1303,7 @@
           ],
           "nudge": "A tiny key with a star on it. The toy chest has a star on its lock too!",
           "nudge_voice": "audio/voice/little_key_1.mp3",
-          "voice": "audio/voice/b5_attic_hint_2.mp3"
+          "voice": "audio/voice/hint_star_key.mp3"
         },
         {
           "text": "Here it comes... the magnet is pulling something up!",
@@ -1595,7 +1396,7 @@
           "nudge_voice": "audio/voice/b5_attic_hint_4.mp3"
         },
         {
-          "text": "The door is open! I click it to go down for cocoa.",
+          "text": "The door is open! I'll go through it and down for cocoa.",
           "when": [
             {
               "type": "object_state",
@@ -1605,7 +1406,7 @@
           ],
           "nudge": "The door is open! I can smell the cocoa from here.",
           "nudge_voice": "audio/voice/round_door_2.mp3",
-          "voice": "audio/voice/b5_attic_hint_5.mp3"
+          "voice": "audio/voice/hint_door_open.mp3"
         }
       ],
       "background_file": "backgrounds/attic.webp",
@@ -1670,6 +1471,7 @@
           }
         ]
       },
+      "sprite_filter": "sepia(0.16) saturate(1.04) brightness(0.97) contrast(0.96)",
       "particles": [
         {
           "kind": "drift",
@@ -1818,7 +1620,8 @@
                 "phase": 2.0
               }
             ]
-          }
+          },
+          "sprite_filter": "sepia(0.16) saturate(1.04) brightness(0.97) contrast(0.96)"
         }
       ]
     },
@@ -1829,6 +1632,7 @@
       "back_label": "Attic",
       "objects": [
         "balloon_drawing",
+        "bare_lid",
         "teddy_bear",
         "toy_boat",
         "lid_lining"
@@ -1854,7 +1658,7 @@
           "voice": "audio/voice/lock_look_again.mp3"
         },
         {
-          "text": "I click Grandpa's drawing in my Items to look at it. There's writing on the back!",
+          "text": "I'll look at Grandpa's drawing in my Items. There's writing on the back!",
           "when": [
             {
               "type": "has_item",
@@ -1872,7 +1676,7 @@
             }
           ],
           "nudge": "Grandpa's drawing is in my Items now... I wonder what's on the back?",
-          "voice": "audio/voice/b5_chest_closeup_hint_2.mp3",
+          "voice": "audio/voice/hint_drawing_back.mp3",
           "nudge_voice": "audio/voice/b5_chest_closeup_nudge.mp3"
         },
         {
@@ -1909,6 +1713,39 @@
           "flag": "chest_visited",
           "value": "true"
         }
+      ],
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 163,
+            "y": 345,
+            "width": 16,
+            "height": 16
+          },
+          "count": 1,
+          "period": [2.8, 4.2],
+          "size": [3.2, 4.2],
+          "color": [
+            255,
+            240,
+            205
+          ],
+          "opacity": 0.95,
+          "first": 1.2,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "teddy_said_night",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "giggle_teddy",
+              "value": "true"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -1928,14 +1765,12 @@
     "drawing_turned": "false",
     "fishing": "false",
     "asking_grandpa": "false",
+    "sparkle_due": "false",
+    "sparkle_said": "false",
     "key_caught": "false",
     "drawing_taken": "false",
-    "giggle_ride": "false",
-    "giggle_chair": "false",
-    "giggle_raisin": "false",
-    "giggle_pet": "false",
-    "giggle_soldiers": "false",
-    "giggle_biscuit_drawing": "false"
+    "giggle_teddy": "false",
+    "giggle_raisin": "false"
   },
   "items": [
     {
@@ -2040,8 +1875,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
-                      "voice": "audio/voice/drawing_code.mp3"
+                      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door."
                     }
                   ]
                 },
@@ -2120,9 +1954,41 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
-              "voice": "audio/voice/round_door_1.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
+                      "voice": "audio/voice/round_door_1.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "object_state",
+                          "object": "round_door",
+                          "state": "locked"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "open_widget",
+                          "widget": "color_lock"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -2166,13 +2032,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 500],
-                        [394, 474],
-                        [392, 446]
+                        [398, 482],
+                        [396, 460],
+                        [393, 446],
+                        [392, 436]
                       ],
-                      "seconds": 1.8,
+                      "seconds": 2.2,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.9,
+                      "fade_out": 0.55,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2295,13 +2162,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 500],
-                        [394, 474],
-                        [392, 446]
+                        [398, 482],
+                        [396, 460],
+                        [393, 446],
+                        [392, 436]
                       ],
-                      "seconds": 1.8,
+                      "seconds": 2.2,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.9,
+                      "fade_out": 0.55,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2648,8 +2516,7 @@
       },
       "visual": {
         "color": "rgba(220, 80, 60, 0.3)",
-        "label": "Shelf",
-        "animation": "glimmer"
+        "label": "Shelf"
       },
       "initial_state": "has_magnet",
       "initially_visible": true,
@@ -2697,7 +2564,7 @@
               "steps": [
                 {
                   "object": "tilly_reach_shelf",
-                  "seconds": 4.5,
+                  "seconds": 3.0,
                   "at_frame": 4,
                   "effects": [
                     {
@@ -2714,25 +2581,25 @@
                       "points": 2
                     }
                   ]
+                },
+                {
+                  "object": "tilly_reach_hold",
+                  "seconds": 4.88,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I take the magnet. It tries to grab my hair clip!",
+                      "voice": "audio/voice/toy_shelf_1.mp3"
+                    }
+                  ]
                 }
               ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I take the magnet. It tries to grab my hair clip!",
-                  "voice": "audio/voice/toy_shelf_1.mp3"
-                }
-              ]
+              "ends_with_line": true
             },
             {
               "type": "set_state",
               "object": "toy_shelf",
               "state": "empty"
-            },
-            {
-              "type": "set_animation",
-              "object": "toy_shelf",
-              "value": ""
             }
           ]
         },
@@ -2773,23 +2640,6 @@
               "type": "message",
               "text": "\"At ease, soldiers.\" They look very relieved.",
               "voice": "audio/voice/b5_toy_shelf_talk.mp3"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_soldiers",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_soldiers",
-                  "value": "true"
-                }
-              ]
             }
           ]
         },
@@ -2809,7 +2659,7 @@
               "steps": [
                 {
                   "object": "tilly_reach_shelf",
-                  "seconds": 4.5,
+                  "seconds": 3.0,
                   "at_frame": 4,
                   "effects": [
                     {
@@ -2826,25 +2676,25 @@
                       "points": 2
                     }
                   ]
+                },
+                {
+                  "object": "tilly_reach_hold",
+                  "seconds": 4.88,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I take the magnet. It tries to grab my hair clip!",
+                      "voice": "audio/voice/toy_shelf_1.mp3"
+                    }
+                  ]
                 }
               ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "I take the magnet. It tries to grab my hair clip!",
-                  "voice": "audio/voice/toy_shelf_1.mp3"
-                }
-              ]
+              "ends_with_line": true
             },
             {
               "type": "set_state",
               "object": "toy_shelf",
               "state": "empty"
-            },
-            {
-              "type": "set_animation",
-              "object": "toy_shelf",
-              "value": ""
             }
           ]
         },
@@ -2917,8 +2767,7 @@
       },
       "visual": {
         "color": "rgba(230, 200, 150, 0.3)",
-        "label": "Horse",
-        "animation": "glimmer"
+        "label": "Horse"
       },
       "initial_state": "has_yoyo",
       "initially_visible": true,
@@ -2992,11 +2841,6 @@
                           "state": "no_yoyo"
                         },
                         {
-                          "type": "set_animation",
-                          "object": "rocking_horse",
-                          "value": ""
-                        },
-                        {
                           "type": "hide_object",
                           "object": "yoyo_on_horse"
                         },
@@ -3034,23 +2878,6 @@
               "seconds": 6.2,
               "also": [
                 "pepper_gone"
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_ride",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_ride",
-                  "value": "true"
-                }
               ]
             }
           ]
@@ -3167,8 +2994,7 @@
       },
       "visual": {
         "color": "rgba(255, 220, 100, 0.35)",
-        "label": "Crack",
-        "animation": "glimmer"
+        "label": "Crack"
       },
       "initial_state": "key_inside",
       "initially_visible": true,
@@ -3303,8 +3129,8 @@
                           "type": "play_pose",
                           "steps": [
                             {
-                              "object": "biscuit_peek",
-                              "seconds": 3.0
+                              "object": "biscuit_peek_slow",
+                              "seconds": 6.0
                             }
                           ],
                           "instead_of": [
@@ -3394,11 +3220,6 @@
                           "type": "set_state",
                           "object": "floor_crack",
                           "state": "empty"
-                        },
-                        {
-                          "type": "set_animation",
-                          "object": "floor_crack",
-                          "value": ""
                         },
                         {
                           "type": "add_item",
@@ -3835,8 +3656,8 @@
       "name": "Biscuit the Cat",
       "description": "Biscuit's squashy cushion, with Biscuit curled up on top.",
       "position": {
-        "x": 810,
-        "y": 560
+        "x": 788,
+        "y": 567
       },
       "size": {
         "width": 82,
@@ -3875,24 +3696,28 @@
                       "voice": "audio/voice/biscuit_cat_2.mp3"
                     },
                     {
-                      "type": "play_pose",
-                      "object": "tilly_pet",
-                      "seconds": 6.0
-                    },
-                    {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "giggle_pet",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [765.0, 697.1]
                       ],
+                      "from_here": true,
+                      "facing": "right",
                       "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "giggle_pet",
-                          "value": "true"
+                          "type": "play_pose",
+                          "object": "tilly_pet",
+                          "seconds": 6.0,
+                          "then": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [733, 697]
+                              ],
+                              "from_here": true,
+                              "route_facing": "right",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -3917,28 +3742,37 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.",
-              "voice": "audio/voice/biscuit_cat_3.mp3"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 2.0,
-              "effects": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "effects": [
                     {
-                      "object": "biscuit_peek",
-                      "seconds": 3.0
+                      "type": "message",
+                      "text": "\"Biscuit, do you know the code?\" She yawns a big pink yawn. That's a no.",
+                      "voice": "audio/voice/biscuit_cat_3.mp3"
                     }
-                  ],
-                  "instead_of": [
-                    "biscuit_loaf"
-                  ],
-                  "hide_player": false
+                  ]
+                },
+                {
+                  "at_voice": 3.05,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "biscuit_yawn",
+                          "seconds": 2.5
+                        }
+                      ],
+                      "instead_of": [
+                        "biscuit_loaf"
+                      ],
+                      "hide_player": false
+                    }
+                  ]
                 }
-              ]
+              ],
+              "in_view": true
             }
           ]
         },
@@ -3949,8 +3783,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat.",
-              "voice": "audio/voice/b5_biscuit_cat_yoyo.mp3"
+              "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
             },
             {
               "type": "delay_then",
@@ -3960,8 +3793,8 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "object": "biscuit_peek",
-                      "seconds": 3.0
+                      "object": "biscuit_yawn",
+                      "seconds": 2.5
                     }
                   ],
                   "instead_of": [
@@ -4037,23 +3870,6 @@
               "type": "message",
               "text": "Look, Biscuit, balloons! She likes the red one best. Probably.",
               "voice": "audio/voice/b5_biscuit_cat_drawing.mp3"
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_biscuit_drawing",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_biscuit_drawing",
-                  "value": "true"
-                }
-              ]
             }
           ]
         },
@@ -4070,8 +3886,9 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 690
+        "x": 733,
+        "y": 697,
+        "facing": "right"
       }
     },
     {
@@ -4238,7 +4055,7 @@
               "steps": [
                 {
                   "object": "tilly_climb",
-                  "seconds": 0.75
+                  "seconds": 1.0
                 },
                 {
                   "object": "tilly_sit",
@@ -4255,23 +4072,6 @@
                 {
                   "object": "tilly_climb_down",
                   "seconds": 0.8
-                }
-              ]
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "giggle_chair",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "giggle_chair",
-                  "value": "true"
                 }
               ]
             }
@@ -4400,9 +4200,52 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.",
-              "voice": "audio/voice/b5_lantern_hand.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "tiptoe",
+                  "seconds": 1.3,
+                  "at_frame": 3,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "lantern_sway",
+                      "frames": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20
+                      ],
+                      "fps": 9
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Even on my tiptoes I only touch the air under it. Grandpa stands on a chair to fill it.",
+                  "voice": "audio/voice/b5_lantern_hand.mp3"
+                }
+              ],
+              "facing": "down"
             }
           ]
         },
@@ -4414,6 +4257,28 @@
               "type": "message",
               "text": "\"Thank you for the light, lantern.\" It came from Grandpa's grandma's farm. It's seen a LOT of rainy days.",
               "voice": "audio/voice/b5_lantern_talk.mp3"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 1.4,
+              "effects": [
+                {
+                  "type": "play_animation",
+                  "object": "lantern_sway",
+                  "frames": [
+                    0,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  "fps": 6
+                }
+              ]
             }
           ]
         },
@@ -4477,7 +4342,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 408,
+        "y": 536,
+        "facing": "down"
+      }
     },
     {
       "id": "wall_lamp",
@@ -4615,38 +4485,6 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "grandpas_drawing"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!",
-              "voice": "audio/voice/drawing_lid_look.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "talk",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "grandpas_drawing"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Thank you, Grandpa!\"",
-              "voice": "audio/voice/drawing_thanks.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "look",
           "when": [],
           "then": [
             {
@@ -4680,22 +4518,6 @@
           "verb": "hand",
           "when": [
             {
-              "type": "has_item",
-              "item": "grandpas_drawing"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "I've already got Grandpa's drawing with me. It's in my Items!",
-              "voice": "audio/voice/drawing_have.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
               "type": "flag_is",
               "flag": "drawing_seen",
               "value": "true"
@@ -4719,6 +4541,14 @@
                     {
                       "type": "show_object",
                       "object": "lid_lining"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "balloon_drawing"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "bare_lid"
                     },
                     {
                       "type": "set_flag",
@@ -4781,6 +4611,14 @@
                       "object": "lid_lining"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "balloon_drawing"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "bare_lid"
+                    },
+                    {
                       "type": "set_flag",
                       "flag": "drawing_seen",
                       "value": "true"
@@ -4841,6 +4679,60 @@
               "type": "set_animation",
               "object": "toy_chest",
               "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bare_lid",
+      "name": "Starry Lid",
+      "description": "The inside of the chest lid, painted with stars. The drawing used to hang here.",
+      "position": {
+        "x": 326,
+        "y": 122
+      },
+      "size": {
+        "width": 326,
+        "height": 292
+      },
+      "visual": {
+        "color": "rgba(255, 255, 220, 0.2)",
+        "label": "Lid"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Just stars on the lid now. Grandpa's drawing is in my Items!",
+              "voice": "audio/voice/drawing_lid_look.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Thank you, Grandpa!\"",
+              "voice": "audio/voice/drawing_thanks.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've already got Grandpa's drawing with me. It's in my Items!",
+              "voice": "audio/voice/drawing_have.mp3"
             }
           ]
         },
@@ -4927,6 +4819,23 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/cat_snore.mp3"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "giggle_teddy",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "giggle_teddy",
+                          "value": "true"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -5126,7 +5035,8 @@
         "pass_through": true,
         "fade_in": 0.1,
         "loop": false,
-        "grain": false
+        "grain": false,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -5158,7 +5068,8 @@
         "scale": 0.6977,
         "pass_through": true,
         "loop": false,
-        "grain": false
+        "grain": false,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5223,6 +5134,77 @@
       "layer": "floor"
     },
     {
+      "id": "lantern_sway",
+      "name": "The hanging lantern",
+      "description": "The hanging lantern.",
+      "position": {
+        "x": 413.91,
+        "y": 183.75
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lantern_sway.png",
+        "frame_width": 132,
+        "frame_height": 196,
+        "columns": 21,
+        "rows": 1,
+        "frame_rate": 9,
+        "scale": 0.703125,
+        "pass_through": true,
+        "grain": false,
+        "sequence": [
+          0
+        ],
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "old_raisins",
+      "name": "Very old raisins in the crack",
+      "description": "Very old raisins in the crack.",
+      "position": {
+        "x": 390,
+        "y": 664
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/old_raisins.png",
+        "frame_width": 50,
+        "frame_height": 26,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.9,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "floor_crack",
+          "state": "empty"
+        }
+      ]
+    },
+    {
       "id": "chest_open",
       "name": "The toy chest, open",
       "description": "The toy chest, open.",
@@ -5247,7 +5229,8 @@
         "frame_rate": 0,
         "scale": 0.6977,
         "pass_through": true,
-        "grain": false
+        "grain": false,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5281,7 +5264,8 @@
         "grain": false,
         "frame_sounds": {
           "2": "audio/sfx/sparkle.mp3"
-        }
+        },
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5291,7 +5275,7 @@
       "name": "The empty spot where Pepper stands",
       "description": "The empty spot where Pepper stands.",
       "position": {
-        "x": 631.0,
+        "x": 632.23,
         "y": 543.8
       },
       "size": {
@@ -5309,9 +5293,10 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.6977,
+        "scale": 0.703125,
         "pass_through": true,
-        "grain": false
+        "grain": false,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false,
@@ -5322,7 +5307,7 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 631.0,
+        "x": 632.23,
         "y": 600.0
       },
       "size": {
@@ -5340,29 +5325,31 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.6977,
+        "scale": 0.703125,
         "pass_through": true,
+        "grain": false,
         "talk_overlay": {
           "file": "sprites/tilly_ride_mouth.png",
-          "frame_width": 33,
+          "frame_width": 34,
           "frame_height": 25,
           "shapes": 4,
           "columns": 12,
           "anchor": [
-            [214, 64],
-            [190, 65],
-            [190, 65],
-            [214, 64],
-            [241, 65],
-            [241, 65],
-            [214, 64],
-            [190, 65],
-            [190, 65],
-            [214, 64],
-            [241, 65],
-            [241, 65]
+            [227, 63],
+            [204, 63],
+            [204, 63],
+            [227, 63],
+            [254, 65],
+            [254, 65],
+            [227, 63],
+            [204, 63],
+            [204, 63],
+            [227, 63],
+            [254, 65],
+            [254, 65]
           ]
-        }
+        },
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5372,8 +5359,8 @@
       "name": "Biscuit, lying on her cushion",
       "description": "Biscuit, lying on her cushion.",
       "position": {
-        "x": 850,
-        "y": 660
+        "x": 828,
+        "y": 667
       },
       "size": {
         "width": 10,
@@ -5390,7 +5377,7 @@
         "columns": 20,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 0.19,
+        "scale": 0.2375,
         "pass_through": true,
         "sequence": [
           0,
@@ -5417,7 +5404,7 @@
       "initial_state": "default",
       "initially_visible": true,
       "shadow": {
-        "width": 70,
+        "width": 87,
         "height": 11,
         "opacity": 0.7,
         "color": "rgba(45,25,30,0.8)",
@@ -5429,8 +5416,8 @@
       "name": "Biscuit opening her eyes to look",
       "description": "Biscuit opening her eyes to look.",
       "position": {
-        "x": 850,
-        "y": 660
+        "x": 828,
+        "y": 667
       },
       "size": {
         "width": 10,
@@ -5447,7 +5434,7 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 4,
-        "scale": 0.19,
+        "scale": 0.2375,
         "pass_through": true,
         "loop": false,
         "frame_sounds": {
@@ -5458,7 +5445,98 @@
       "initial_state": "default",
       "initially_visible": false,
       "shadow": {
-        "width": 70,
+        "width": 87,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "biscuit_yawn",
+      "name": "Biscuit yawning",
+      "description": "Biscuit yawning.",
+      "position": {
+        "x": 828,
+        "y": 667
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_yawn.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 0.2375,
+        "pass_through": true,
+        "loop": false,
+        "sequence": [
+          0,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          0
+        ],
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "width": 87,
+        "height": 11,
+        "opacity": 0.7,
+        "color": "rgba(45,25,30,0.8)",
+        "offset_y": -3
+      }
+    },
+    {
+      "id": "biscuit_peek_slow",
+      "name": "Biscuit opening her eyes to look",
+      "description": "Biscuit opening her eyes to look.",
+      "position": {
+        "x": 828,
+        "y": 667
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/biscuit_peek.png",
+        "frame_width": 318,
+        "frame_height": 320,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.2375,
+        "pass_through": true,
+        "loop": false,
+        "frame_sounds": {
+          "3": "audio/sfx/mrrp.mp3"
+        },
+        "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "shadow": {
+        "width": 87,
         "height": 11,
         "opacity": 0.7,
         "color": "rgba(45,25,30,0.8)",
@@ -5490,7 +5568,50 @@
         "frame_rate": 2,
         "scale": 0.2364,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "fade_in": 0.35
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tilly_reach_hold",
+      "name": "Tilly on the toy chest, holding the magnet",
+      "description": "Tilly on the toy chest, holding the magnet.",
+      "position": {
+        "x": 185.4,
+        "y": 404.6
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tilly_reach_hold.png",
+        "frame_width": 297,
+        "frame_height": 607,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 0.2364,
+        "pass_through": true,
+        "fade_out": 0.35,
+        "talk_overlay": {
+          "file": "sprites/tilly_reach_hold_mouth.png",
+          "frame_width": 23,
+          "frame_height": 13,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [149, 223],
+            [149, 223],
+            [149, 223]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5500,8 +5621,8 @@
       "name": "Tilly scratching Biscuit behind the ears",
       "description": "Tilly scratching Biscuit behind the ears.",
       "position": {
-        "x": 793.9,
-        "y": 698.9
+        "x": 765.0,
+        "y": 697.1
       },
       "size": {
         "width": 10,
@@ -5576,7 +5697,9 @@
             [131, 110],
             [131, 110]
           ]
-        }
+        },
+        "fade_in": 0.35,
+        "fade_out": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5760,7 +5883,7 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 791.5,
+        "x": 779.8,
         "y": 687.3
       },
       "size": {
@@ -5773,8 +5896,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_a.png",
-        "frame_width": 354,
-        "frame_height": 219,
+        "frame_width": 342,
+        "frame_height": 248,
         "columns": 11,
         "rows": 1,
         "frame_rate": 8,
@@ -5794,7 +5917,7 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 602.3,
+        "x": 603.0,
         "y": 676.3
       },
       "size": {
@@ -5807,8 +5930,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_b.png",
-        "frame_width": 593,
-        "frame_height": 308,
+        "frame_width": 625,
+        "frame_height": 337,
         "columns": 11,
         "rows": 1,
         "frame_rate": 8,
@@ -5825,7 +5948,7 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 428.0,
+        "x": 428.8,
         "y": 545.3
       },
       "size": {
@@ -5838,8 +5961,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_c.png",
-        "frame_width": 237,
-        "frame_height": 263,
+        "frame_width": 263,
+        "frame_height": 287,
         "columns": 10,
         "rows": 1,
         "frame_rate": 8,
@@ -5879,7 +6002,8 @@
         "loop": false,
         "frame_sounds": {
           "3": "audio/sfx/cushion.mp3"
-        }
+        },
+        "fade_out": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5909,7 +6033,8 @@
         "frame_rate": 5,
         "scale": 0.274,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "fade_in": 0.35
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5939,7 +6064,8 @@
         "frame_rate": 0,
         "scale": 0.7031,
         "pass_through": true,
-        "grain": false
+        "grain": false,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5952,7 +6078,19 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Copy Grandpa's balloons!",
+        "prompt": "Four colours, in the right order.",
+        "prompt_variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "drawing_seen",
+                "value": "true"
+              }
+            ],
+            "prompt": "Copy Grandpa's balloons!"
+          }
+        ],
         "keys": [
           {
             "value": "Red",
@@ -6307,6 +6445,19 @@
         "frame_width": 307,
         "frame_height": 545,
         "scale": 0.293
+      },
+      "tiptoe": {
+        "file": "sprites/tilly_tiptoe.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5,
+        "directions": [
+          "down"
+        ],
+        "loop": false,
+        "frame_width": 297,
+        "frame_height": 607,
+        "scale": 0.2775
       }
     },
     "frame_width": 307,
@@ -6315,7 +6466,7 @@
     "shadow": {
       "width": 52,
       "height": 11,
-      "color": "rgba(45,25,30,0.75)",
+      "color": "rgba(66,36,24,0.75)",
       "opacity": 0.85,
       "offset_y": -4
     },
@@ -6510,7 +6661,7 @@
     },
     {
       "id": "sparkle_nudge",
-      "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her point at it (the attic's first hint nudge, already voiced); 20 s before the kettle",
+      "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her point at it (the attic's first hint nudge, already voiced); 20 s before the kettle. The 40 s only makes it due (sparkle_due); sparkle_say says it",
       "trigger": {
         "type": "all_of",
         "conditions": [
@@ -6527,8 +6678,69 @@
           "seconds": 40,
           "effects": [
             {
+              "type": "set_flag",
+              "flag": "sparkle_due",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sparkle_say",
+      "description": "The sparkle nudge, once it is due and nothing holds it back: not while Grandpa answers, not once the crack is found or she is walking out",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "flag_is",
+            "flag": "sparkle_due",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "sparkle_said",
+            "value": "true"
+          },
+          {
+            "type": "object_state",
+            "object": "floor_crack",
+            "state": "key_inside"
+          },
+          {
+            "type": "flag_not",
+            "flag": "crack_seen",
+            "value": "true"
+          },
+          {
+            "type": "not_has_item",
+            "item": "magnet_on_string"
+          },
+          {
+            "type": "flag_not",
+            "flag": "walking_out",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "asking_grandpa",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 1.5,
+          "effects": [
+            {
               "type": "conditional_effect",
               "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "sparkle_said",
+                  "value": "true"
+                },
                 {
                   "type": "object_state",
                   "object": "floor_crack",
@@ -6555,6 +6767,11 @@
                 }
               ],
               "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "sparkle_said",
+                  "value": "true"
+                },
                 {
                   "type": "message",
                   "text": "Something is sparkling down in that crack in the floor... I should look!",

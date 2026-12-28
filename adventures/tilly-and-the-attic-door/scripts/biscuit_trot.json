@@ -1,37 +1,37 @@
 {
  "fps": 8,
  "scale": 0.5,
- "loaf_scale": 0.19,
+ "loaf_scale": 0.2375,
  "segments": [
   {
    "file": "sprites/biscuit_trot_a.png",
-   "frame_width": 354,
-   "frame_height": 219,
+   "frame_width": 342,
+   "frame_height": 248,
    "columns": 11,
    "position": [
-    791.5,
+    779.8,
     687.3
    ],
    "start": 0.0
   },
   {
    "file": "sprites/biscuit_trot_b.png",
-   "frame_width": 593,
-   "frame_height": 308,
+   "frame_width": 625,
+   "frame_height": 337,
    "columns": 11,
    "position": [
-    602.3,
+    603.0,
     676.3
    ],
    "start": 1.375
   },
   {
    "file": "sprites/biscuit_trot_c.png",
-   "frame_width": 237,
-   "frame_height": 263,
+   "frame_width": 263,
+   "frame_height": 287,
    "columns": 10,
    "position": [
-    428.0,
+    428.8,
     545.3
    ],
    "start": 2.75
@@ -44,10 +44,10 @@
   "frame_height": 320,
   "columns": 12,
   "fps": 4,
-  "scale": 0.19,
+  "scale": 0.2375,
   "position": [
-   850,
-   660
+   828,
+   667
   ]
  },
  "pet": {
@@ -58,8 +58,8 @@
   "fps": 2,
   "scale": 0.3023,
   "position": [
-   793.9,
-   698.9
+   765.0,
+   697.1
   ]
  },
  "reach_shelf": {

@@ -32,25 +32,34 @@ Draw the girl from the third attached picture (the first girl on that model shee
 
 ## 2. The win painting: a chair under Tilly
 
-In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic).
+In the last picture of the game Biscuit has her own chair, as the card says, but nothing is under Tilly: her skirt and dangling legs float in front of the table (round 19, the AI Skeptic; the polish review's round 2 again). The fridge half of this step is done (Dec 27 2026: the upper drawing is a crayon Biscuit asleep, the lower one painted out, merged by build_win_cocoa.py). The chair failed twice through the Gemini API with a box under her legs alone (the edit left her floating or painted her legs again): this mask takes in her whole skirt and the left end of the cat's chair, so the new seat can meet both. One edit, about $0.07.
 
 **Attach, in this order (Gemini, a Nano Banana edit):**
 
-1. The win painting with the space under Tilly masked in magenta (`closeups/edit_masks/win_cocoa_chair_masked.png`)
+1. The win painting with one area masked in magenta: under Tilly, from her skirt to the floor and into the left end of the cat's chair (`closeups/edit_masks/win_cocoa_chair_masked.png`)
 
-   ![The win painting with the space under Tilly masked in magenta](closeups/edit_masks/win_cocoa_chair_masked.png)
+   ![The win painting with one area masked in magenta: under Tilly, from her skirt to the floor and into the left end of the cat's chair](closeups/edit_masks/win_cocoa_chair_masked.png)
 
-2. The win painting as it is (for her legs, the table and the cat's chair) (`closeups/win_cocoa.webp`)
+2. The win painting as it is (for her skirt and legs, the table leg and the cat's chair) (`closeups/win_cocoa.webp`)
 
-   ![The win painting as it is (for her legs, the table and the cat's chair)](closeups/win_cocoa.webp)
+   ![The win painting as it is (for her skirt and legs, the table leg and the cat's chair)](closeups/win_cocoa.webp)
 
 **Prompt (Gemini, a Nano Banana edit):**
 
 ```text
-Edit the first picture. Repaint ONLY the solid magenta area under the little red-haired girl in the red cardigan; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat on its own chair, the table, the window, the kitchen). In the magenta area paint her yellow skirt's lower edge, her red-and-white striped stockings and brown shoes dangling just as in the second picture, the table's right leg exactly where it is in the second picture, and under her a small wooden kitchen chair in the same style and wood as the cat's chair beside her: its seat under her skirt and its legs down to the floor, so she clearly sits on it. Same coloured-pencil and watercolour storybook style and warm lamplight. No text, no numbers or labels.
+Edit the first picture. It has one solid magenta area, under the little red-haired girl in the red cardigan at the table. In the second picture (the same painting without the magenta) she floats in the air: nothing holds her up. The whole purpose of this edit is to give her something to sit on. Repaint ONLY the magenta area; keep every other pixel exactly as it is (the grandfather, the mug, the cookies, the cat, the table top, the window, the kitchen, the fridge).
+
+Inside the magenta area paint, from front to back:
+- her yellow skirt, its hem and folds exactly as in the second picture, now resting on a seat;
+- her red-and-white striped stockings and brown shoes dangling just as in the second picture;
+- the table's right front leg, a straight square wooden leg, exactly where it is in the second picture;
+- under her, a seat of the same honey-brown wood, turned legs, rungs and dark outline as the cat's chair beside her: either a second matching kitchen chair pushed right up against the cat's chair, or the cat's chair widened into one low wooden bench that runs under both of them. Its flat seat runs left to right just under her skirt, at the same height as the cat's chair's seat, and joins the cat's seat with no gap; its front edge shows as a thick brown board between her skirt and her knees; its front legs go straight down to the rug, one just left of her stockings and one between her stockings and the table leg; a back leg and a rung show behind her shoes; a soft shadow under it on the rug.
+The seat must be clearly visible, so a child sees at once that she is sitting on it.
+
+Same coloured-pencil and watercolour storybook style, line weight and warm lamplight as the rest of the painting. No text, no numbers or labels.
 ```
 
-**Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, merges only the masked area into closeups/win_cocoa.webp (advkit.edits.merge, align=True, match_sharpness), and re-shoots the win card.
+**Then:** Drop the edit into this chat; the agent saves it as closeups/edit_raw/win_cocoa_chair.webp, adds its masked box to the merge in build_win_cocoa.py (advkit.edits.merge, after the fridge's two boxes), and re-shoots the win card.
 
 ## 3. A half-open lid frame for the chest opening
 

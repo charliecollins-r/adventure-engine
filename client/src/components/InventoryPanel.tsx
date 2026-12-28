@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { Item } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 import { ItemIcon } from './ItemIcon';
-import { stripNamePx } from '../itemTray';
+import { trayNamePx } from '../itemTray';
 
 interface InventoryPanelProps {
   items: Item[];
@@ -62,6 +62,8 @@ export function InventoryPanel({
   const stripIcon = iconPx ?? Math.max(44, Math.round(labelPx * 4));
   // the button's width (trayButtonSize agrees); the name has this less 10 px (button and chip padding) to wrap in
   const stripButtonW = Math.max(78, Math.round(labelPx * 6.6), stripIcon + 18);
+  // one name size for the whole tray: the size the name needing the most room takes (trayNamePx)
+  const namePx = trayNamePx(items.map((i) => i.name), Math.round(labelPx * 1.45), stripButtonW - 10);
   const [hovered, setHovered] = useState<string | null>(null);
   const selected = items.find((it) => it.id === selectedItem) ?? null;
 
@@ -145,7 +147,7 @@ export function InventoryPanel({
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
-            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${stripNamePx(item.name, Math.round(labelPx * 1.45), stripButtonW - 10)}px` }}>{item.name}</span>}
+            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${namePx}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
                 "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
             {/* the selected item has no flyout: its "Using X" is already at the top centre (one label, never two) */}

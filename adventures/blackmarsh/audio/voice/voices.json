@@ -953,5 +953,6 @@
   "I'm not wasting the pawn on that. It's a weight, not a key.": "audio/voice/b13_pawn_1.mp3",
   "Dried bread won't move that. It'd sink a line, though.": "audio/voice/b13_pawn_2.mp3",
   "Nobody on the tier shops through a window this size.": "audio/voice/b13_window_1.mp3",
-  "The glass doesn't want it. Wired glass never wants anything.": "audio/voice/b13_window_2.mp3"
+  "The glass doesn't want it. Wired glass never wants anything.": "audio/voice/b13_window_2.mp3",
+  "I tap the wall with it. Somebody taps back. Neither of us knows what it means.": "audio/voice/b14_wall_tap.mp3"
 }

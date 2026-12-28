@@ -21,9 +21,10 @@
   tilly_fish.png   kneeling by the crack, lowering the magnet, wiggling, the key on it, holding it up (21 steps)
   tilly_climb.png  climbing into the armchair (reach, knee up, kneeling, sitting), each frame drawn where it happens
                    in one shared box; tilly_climb_down.png the same frames the other way
+  old_raisins.png  three very old raisins in the emptied crack, drawn in code (the raisin secret's seen cue)
 Run from the adventure folder: python3 scripts/build_sprites.py (needs Pillow, NumPy)."""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 def load(name):
@@ -273,10 +274,48 @@ rows = [Image.fromarray(v.clip(0, 255).astype(np.uint8), 'RGBA') for v in varian
 rows = [im.resize((round(im.width * TS), round(im.height * TS)), Image.LANCZOS) for im in rows]
 print('ride hands', tuple(round(c) for c in HANDS), 'peg', PEG)
 P = 60
+# Dec 28 2026 (the independent panel's director: "she perches on the horse's neck ahead of the saddle; the saddle is
+# empty behind her"): with her fists on the painted peg's back end her seat landed on the saddle's front lip. She sits
+# back in the saddle's dip now (SEAT_SHIFT, in the pepper_gone box's pixels), and the handle runs on through her fists:
+# the painted peg carried back in its own colours (peg_run, drawn on Pepper under her, so her hands close round it)
+SEAT_SHIFT = (14, -1)
+peg_px = reg[PEG[1] - 3:PEG[1] + 4, PEG[0] - 16:PEG[0] - 2]                     # the painted peg's own wood
+def peg_run(c):
+    """The handle peg carried on from its painted back end to under her fists, in the peg's own shading."""
+    a = np.asarray(c).astype(float)
+    for dx in range(-2, SEAT_SHIFT[0] + 6):
+        x = P + PEG[0] + dx
+        col = peg_px[:, (dx + 2) % peg_px.shape[1]]
+        for k_, dy in enumerate(range(-3, 4)):
+            y = P + PEG[1] + dy
+            rgb = col[k_] * (0.72 if dy in (-3, 3) else 1.0)                     # the dark outline top and bottom
+            a[y, x, :3] = rgb; a[y, x, 3] = 255
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+# Dec 28 2026 (the independent panel's designer: "Pepper changes drawing for the ride"): the ride is drawn with no
+# filter and no paper grain (art(grain=False)), so the cut-out Pepper is pixel for pixel the painted one; the room's
+# warm sprite filter (SPRITE_WARM in build_adventure.py: sepia 0.16, saturate 1.04, brightness 0.97, contrast 0.96,
+# CSS filter maths) is baked into Tilly alone, so she still matches herself in every other pose.
+def warm(im):
+    a = np.asarray(im).astype(float); rgb = a[..., :3] / 255
+    s_ = 1 - 0.16
+    sep = np.array([[0.393 + 0.607 * s_, 0.769 - 0.769 * s_, 0.189 - 0.189 * s_],
+                    [0.349 - 0.349 * s_, 0.686 + 0.314 * s_, 0.168 - 0.168 * s_],
+                    [0.272 - 0.272 * s_, 0.534 - 0.534 * s_, 0.131 + 0.869 * s_]])
+    k = 1.04
+    sat = np.array([[0.213 + 0.787 * k, 0.715 - 0.715 * k, 0.072 - 0.072 * k],
+                    [0.213 - 0.213 * k, 0.715 + 0.285 * k, 0.072 - 0.072 * k],
+                    [0.213 - 0.213 * k, 0.715 - 0.715 * k, 0.072 + 0.928 * k]])
+    rgb = np.clip(rgb @ sep.T, 0, 1); rgb = np.clip(rgb @ sat.T, 0, 1)
+    rgb = np.clip(rgb * 0.97, 0, 1); rgb = np.clip((rgb - 0.5) * 0.96 + 0.5, 0, 1)
+    a[..., :3] = rgb * 255
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), 'RGBA')
 def compose(tilly):
+    tilly = warm(tilly)
     c = Image.new('RGBA', (PW + 2 * P, PH + 2 * P))
     c.alpha_composite(Image.fromarray(pepper.clip(0, 255).astype(np.uint8), 'RGBA'), (P, P))
-    c.alpha_composite(tilly, (round(P + PEG[0] - HANDS[0] * TS), round(P + PEG[1] - HANDS[1] * TS)))
+    c = peg_run(c)
+    c.alpha_composite(tilly, (round(P + PEG[0] + SEAT_SHIFT[0] - HANDS[0] * TS),
+                              round(P + PEG[1] + SEAT_SHIFT[1] - HANDS[1] * TS)))
     return c
 def turned(c, deg): return c.rotate(deg, resample=Image.BICUBIC, center=(P + rock_cx, P + rock_bottom))
 poses = [[turned(compose(rows[k_]), d) for d in (0, 5, -6)] for k_ in range(4)]  # level, back, forward
@@ -332,6 +371,38 @@ cats = [Image.fromarray(S.shade_to(np.asarray(c), POUF_SHADE, SHADE_K, SHADE_DAR
 # with half-shut eyes, tail up. She is napping (every line says so): round 12, eyes shut for 9 of the loop's 10 s,
 # with one slow half-blink and an ear flick (frame 5); open eyes are kept for biscuit_peek below
 loop_sheet(cats, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 4, 4, 4, 4], 'biscuit_loaf')
+# Dec 28 2026 (the independent panel's designer: "a still loaf ... the near corner is not alive"): she breathes and
+# flicks an ear, drawn in code from her own resting frame in its own cell (no new picture): a breath in lifts and
+# widens her a few per cent from where she lies (anchored on her bottom centre), and the flick drops her right ear's
+# tip for a beat. The half-blink (columns 14-15) stays out of the loaf's sequence (build_adventure.py LOAF_FRAMES).
+BREATH = [0, 1, 2, 2, 1, 0, 0, 0, 1, 2, 2, 1, 0, 3, 0, 0, 0, 1, 2, 1]    # per column: rest, half, full breath, ear flick
+def loaf_life(path='sprites/biscuit_loaf.png', cw=318):
+    sh = Image.open(path); H_ = sh.height
+    rest = sh.crop((0, 0, cw, H_))
+    def breath(k):
+        sx, sy = 1 + 0.006 * k, 1 + 0.016 * k
+        big = rest.resize((round(cw * sx), round(H_ * sy)), Image.LANCZOS)
+        out = Image.new('RGBA', (cw, H_)); out.alpha_composite(big.crop(((big.width - cw) // 2, big.height - H_,
+                                                                          (big.width - cw) // 2 + cw, big.height)))
+        return out
+    def ear_flick():
+        a = np.asarray(rest).astype(float).copy()
+        x0, x1, top, base, k = 145, 213, 34, 96, 0.82      # her right ear (our right), its tip pressed toward its base
+        ys = np.arange(top, base)
+        src = base - (base - ys) / k
+        box = a[:, x0:x1].copy(); out = np.zeros_like(box[top:base])
+        for i, sy_ in enumerate(src):
+            if sy_ < 0: continue
+            lo = int(np.floor(sy_)); t = sy_ - lo
+            out[i] = box[lo] * (1 - t) + box[min(lo + 1, H_ - 1)] * t
+        a[top:base, x0:x1] = out
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+    frames = [rest, breath(1), breath(2), ear_flick()]
+    for j, kind in enumerate(BREATH):
+        if j in (14, 15): continue                                      # the half-blink, kept as drawn
+        sh.paste(frames[kind], (j * cw, 0))
+    sh.save(path)
+loaf_life()
 # Biscuit's peek (round 12: it was cut from the trot sheet at a third of the loaf's pixels, soft and a different cat):
 # the loaf's own frames, in the same cells (every figure sets the cell size, so the swap lines up pixel for pixel):
 # eyes shut, half open, open (she looks at Tilly, held), half, shut. 4 fps, 3 s
@@ -370,9 +441,99 @@ def body_anchor(im):
     return x + w, y + h                                                       # her right edge, her knees
 sh, FW_, FH_ = sheet(fish, [body_anchor(f) for f in fish], pad=4)
 # 3 fps, the line's 7 s: lower and wiggle until "CLINK!" (about 4.7 s in), the key on the magnet, then she holds it up
-order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2, 2, 3, 3, 3, 3]
+order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 4, 2, 2, 3, 3, 3, 3]   # 4: the turn (below), at the CLINK
+# Dec 28 2026 (the independent panel's director and polish lead: "the magnet never goes down the crack"): Gemini's
+# wiggle frame (raw 1) swings the string 65 px right, which lands the magnet on the right plank's broken lip, off the
+# gap and the key. The wiggle is drawn from frame 0 instead (the magnet hangs straight down over the key glint): the
+# magnet slid a few pixels left and right, the string re-ruled from her fingers to it, so it sways in the dark gap.
+def sway(cell, dx, hand=(44.5, 198), top=456):
+    c = np.asarray(cell).copy()
+    string = c[230, 44:46].astype(float).mean(0)                              # the string's own colour
+    c[hand[1]:top, 40:50] = 0                                                 # the straight string out
+    mag = c[top:, 18:72].copy(); c[top:, 18:72] = 0
+    c[top:, 18 + dx:72 + dx] = np.where(mag[..., 3:] > 0, mag, c[top:, 18 + dx:72 + dx])
+    out = Image.fromarray(c, 'RGBA'); d = ImageDraw.Draw(out)
+    d.line([hand, (hand[0] + dx, top + 2)], fill=tuple(int(v) for v in string[:3]) + (255,), width=2)
+    return out
+cells = [sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)) for k in range(4)]
+SWAYS = [sway(cells[0], -7), sway(cells[0], 7)]
+# Dec 28 2026 (the polish lead, round 5): the lifting frame (raw 2) has a second, pale string from the top of her fist
+# down across her sleeve, a loose end beside the real one. Painted out with the hand's and sleeve's own colours (the
+# pixel four to its right that isn't pale).
+def no_loose_string(cell, pts=((36, 77), (47, 120), (66, 168))):
+    c = np.asarray(cell).copy()
+    lum = lambda px: int(px[0]) * 3 + int(px[1]) * 6 + int(px[2])
+    for y in range(pts[0][1], pts[-1][1] + 1):
+        x0 = int(round(np.interp(y, [p[1] for p in pts], [p[0] for p in pts])))
+        # the hand or sleeve beside it: the first solid, not-dark pixel to its right
+        ref = next((c[y, x] for x in range(x0 + 4, x0 + 12) if c[y, x, 3] > 250 and c[y, x, :3].max() > 120), None)
+        if ref is None:
+            continue
+        for x in range(x0 - 3, x0 + 4):
+            if c[y, x, 3] > 0 and (c[y, x, :3].min() > 170 or lum(c[y, x]) > lum(ref) + 300):
+                c[y, x] = ref
+        if y >= pts[1][1]:                                                    # over the sleeve: its grey edges too
+            for x in range(x0 - 1, x0 + 2):
+                if c[y, x, 3] > 250 and abs(lum(c[y, x]) - lum(ref)) > 250:
+                    c[y, x] = ref
+    for y in range(pts[-1][1] - 4, pts[-1][1] + 6):                           # its loose tip past the sleeve
+        for x in range(pts[-1][0] - 4, pts[-1][0] + 5):
+            if not c[y, x - 6, 3]:
+                c[y, x, 3] = 0
+    return Image.fromarray(c, 'RGBA')
+cells[2] = no_loose_string(cells[2])
+# The turn (the polish lead, round 5: side-on lowering cut straight to facing us with the key up): one in-between at
+# the CLINK, drawn from the two frames she already has: her side-on body still reaching with the yo-yo (raw 0) under
+# her face turned to us (raw 2's head, right of its raised hand), the magnet coming up halfway with the key on it.
+TURN_LIFT = 40                                    # the magnet hangs this much lower than in the lifting frame
+def turn_cell(side, front):
+    s_, f_ = np.asarray(side).copy(), np.asarray(front)
+    s_[190:, :80] = 0                             # the side-on string and magnet below the yo-yo
+    # her turned face and hair: left of the face only what joins it (the left pigtail), never the raised fist or the
+    # sleeve, which stand apart from the hair in the lifting frame below its pigtail
+    head = f_[:128].copy()
+    head[110:, :85] = 0
+    lab, _ = ndimage.label(head[..., 3] > 128)
+    keep = np.isin(lab, [v for v in np.unique(lab[:, 85:]) if v])
+    keep = ndimage.binary_dilation(keep, iterations=2)          # the soft edge pixels round what is kept
+    head[~keep] = 0
+    s_[:128] = np.where(head[..., 3:] > 0, head, s_[:128])
+    out = Image.fromarray(s_, 'RGBA')
+    MAG_TOP = 226                                 # the magnet's top in the lifting frame (its string above left out)
+    out.alpha_composite(Image.fromarray(f_[MAG_TOP:325, :80].copy(), 'RGBA'), (0, MAG_TOP + TURN_LIFT))
+    ImageDraw.Draw(out).line([(45, 198), (28, MAG_TOP + TURN_LIFT + 1)], fill=(122, 78, 48, 255), width=2)
+    return out
+cells.append(turn_cell(cells[0], cells[2]))       # raw index 4: the turn
 loop = Image.new('RGBA', (FW_ * len(order), FH_))
-for j, k in enumerate(order): loop.paste(sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)), (j * FW_, 0))
+n_sway = 0
+for j, k in enumerate(order):
+    if k == 1:
+        loop.paste(SWAYS[n_sway % 2], (j * FW_, 0)); n_sway += 1
+    else:
+        loop.paste(cells[k], (j * FW_, 0))
+# Dec 28 2026 (the independent panel's round 3: "the line starts at the crack's edge, 35 px below the yo-yo"): the
+# string Gemini drew is a pale tan, the planks' own colour, so over the floor it vanished and only showed against the
+# dark gap. Every thin run of the string (a run of at most 5 opaque pixels in a row, below her hand, left of her body)
+# is drawn in the yo-yo's dark wood with a darker edge either side, so it reads from her fingers down into the crack.
+# Done before the key and its twinkle go on, so the star's thin arms are never taken for string.
+STRING_CORE, STRING_EDGE = (122, 78, 48, 255), (48, 30, 20, 190)
+def dark_string(cell):
+    c = np.asarray(cell).copy(); a = c[..., 3] > 40
+    out = c.copy()
+    for y in range(125, c.shape[0]):
+        xs = np.where(a[y, :101])[0]
+        if not len(xs):
+            continue
+        for run in np.split(xs, np.where(np.diff(xs) > 1)[0] + 1):
+            if run.max() - run.min() > 4 or run.max() >= 100 or (run.max() + 1 < c.shape[1] and a[y, run.max() + 1]):
+                continue                                                      # the yo-yo, the magnet, her arm: not string
+            out[y, run] = STRING_CORE
+            for x in (run.min() - 1, run.max() + 1):
+                if 0 <= x < c.shape[1] and not a[y, x]:
+                    out[y, x] = STRING_EDGE
+    return Image.fromarray(out, 'RGBA')
+for j in range(len(order)):
+    loop.paste(dark_string(loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))), (j * FW_, 0))
 # The key is small at her size, so it twinkles as it comes up: a four-point star over it from "CLINK!" on (raw frame
 # 2: the key on the magnet; raw frame 3: held up by her face), growing and shrinking step by step.
 def twinkle(im, cx, cy, r):
@@ -383,7 +544,7 @@ def twinkle(im, cx, cy, r):
     a = np.clip(star + halo, 0, 1)
     px[..., 0], px[..., 1], px[..., 2], px[..., 3] = 255, 246, 190, a * 255
     g = Image.fromarray(px.astype(np.uint8), 'RGBA'); im.alpha_composite(g)
-KEY_AT = {2: (42, 280), 3: (62, 86)}            # the key in each raw frame, in the sheet's frame pixels
+KEY_AT = {2: (42, 280), 3: (62, 86), 4: (42, 320)}   # the key in each raw frame (4: the turn, TURN_LIFT lower)
 # Gemini's key on the magnet is a few dark pixels, lost under the twinkle at her size: the item icon (the star key the
 # player is about to get) is stuck to the magnet's poles in the lifting frames, big enough to read (round 6), and the
 # twinkle sits on its bow instead of over it.
@@ -394,10 +555,10 @@ KEY_ON_MAGNET = (40, 292)                         # the icon's centre, just unde
 for j, k in enumerate(order):
     if k in KEY_AT:
         cell = loop.crop((j * FW_, 0, (j + 1) * FW_, FH_))
-        if k == 2:
-            cell.alpha_composite(KEY_ICON, (KEY_ON_MAGNET[0] - KEY_ICON.width // 2,
-                                            KEY_ON_MAGNET[1] - KEY_ICON.height // 2))
-            twinkle(cell, KEY_ON_MAGNET[0] - 12, KEY_ON_MAGNET[1] - 10, (30, 46, 38)[j % 3])
+        if k in (2, 4):
+            ky = KEY_ON_MAGNET[1] + (TURN_LIFT if k == 4 else 0)
+            cell.alpha_composite(KEY_ICON, (KEY_ON_MAGNET[0] - KEY_ICON.width // 2, ky - KEY_ICON.height // 2))
+            twinkle(cell, KEY_ON_MAGNET[0] - 12, ky - 10, (30, 46, 38)[j % 3])
         else:
             twinkle(cell, *KEY_AT[k], (52, 80, 64)[j % 3])
         loop.paste(cell, (j * FW_, 0))
@@ -457,3 +618,31 @@ for name, fw, fh, cols in (('tilly_sit', 366, 592, 11), ('tilly_ride', 467, 415,
     specs[name] = spec
     print(f'sprites/{name}_mouth.png', spec['frame_width'], 'x', spec['frame_height'], spec['columns'], 'columns')
 json.dump(specs, open('scripts/talk_overlays.json', 'w'), indent=1)
+
+
+# Dec 28 2026 (the independent panel's player: "both secrets hide behind repeats"): the very old raisins her Look at the
+# emptied crack names are drawn there, so the Hand that finds the secret is invited by what the player sees. Three
+# wrinkled raisins, drawn in code at 4x and brought down (smooth edges like the painting's), in a raisin's plum-brown
+# with a warm rim of the lantern's light so they read on the crack's dark; no new picture.
+def raisins():
+    # Dec 28 2026 (the independent panel's round 3: "three dark rounded blobs" touching in a row): smaller, spaced apart,
+    # in a raisin's deep purple-brown, each with a lit rim, wrinkles drawn as a dark crease beside a lit ridge, and a
+    # bright speck of the lantern's light, so they read as raisins and as "something there" on the crack's dark
+    K = 4; W_, H_ = 50, 26
+    im = Image.new('RGBA', (W_ * K, H_ * K), (0, 0, 0, 0))
+    for cx, cy, rx, ry, rot in ((9, 16, 6.0, 4.2, -18), (25, 19, 5.6, 3.9, 12), (40, 11, 5.2, 3.7, -30)):
+        blob = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(blob)
+        box = [(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]
+        bd.ellipse(box, fill=(92, 42, 72, 255), outline=(30, 14, 26, 255), width=K)
+        bd.arc([(cx - rx + 1.0) * K, (cy - ry + 0.7) * K, (cx + rx - 1.2) * K, (cy + ry - 1.0) * K], 190, 300,
+               fill=(196, 132, 120, 255), width=K + 1)                                  # the lantern's warm rim
+        for k_ in (-0.5, 0.0, 0.5):                                                     # the wrinkles: crease + ridge
+            x = cx + k_ * rx
+            bd.line([(x * K, (cy - ry * 0.65) * K), ((x + 1.4) * K, (cy + ry * 0.6) * K)], fill=(34, 14, 28, 255), width=K)
+            bd.line([((x + 0.9) * K, (cy - ry * 0.55) * K), ((x + 2.1) * K, (cy + ry * 0.45) * K)],
+                    fill=(140, 78, 104, 255), width=K // 2 + 1)
+        sx, sy = cx - rx * 0.35, cy - ry * 0.4                                          # the speck of light
+        bd.ellipse([(sx - 0.9) * K, (sy - 0.7) * K, (sx + 0.9) * K, (sy + 0.7) * K], fill=(250, 232, 210, 255))
+        im.alpha_composite(blob.rotate(rot, resample=Image.BICUBIC, center=(cx * K, cy * K)))
+    im.resize((W_, H_), Image.LANCZOS).save('sprites/old_raisins.png'); print('old_raisins', W_, 'x', H_)
+raisins()

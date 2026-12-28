@@ -15,6 +15,61 @@
     }
   },
   {
+    "name": "crash-hover-nell-lighter",
+    "note": "first-room panel round 3 (the Polish Lead: with the lighter in hand the label over Nell said 'The Cub' while the click answered as her): hover and click share one rule (heroHit.ts heroClickTarget, her drawn pixels), so the label names her; first-room rounds 4-5: at the Cub's stand spot (440, 566), clear of the cockpit and the bent prop blade",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "lighter"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          440,
+          566
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hold": "lighter",
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
+    "name": "crash-hover-nell-floor",
+    "note": "first-room panel round 3: over open floor with no item the label names her, since Look, Hand and Talk on her answer",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          610,
+          640
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "hover": "hero",
+    "expect": {
+      "hover_name": "Nell"
+    }
+  },
+  {
     "name": "crash-take-machete",
     "effects": [
       {
@@ -63,14 +118,16 @@
         "item": "lighter"
       }
     ],
-    "wait": 600,
+    "wait": 5000,
     "expect": {
       "pose": "fire_pit_kneel_lighter",
       "hidden": [
         "machete_tin"
       ]
     },
-    "clicks": true
+    "clicks": true,
+    "capture": "on_expect",
+    "note": "First-room round 3's confirm: the lighter's kneel is two steps (the lighter in her fist, then its sparks as the fire takes), so a fixed 600 ms check landed on the spark frame on a loaded machine; shot as soon as the first step shows (on_expect, up to 5 s)"
   },
   {
     "name": "crash-tinder-laid",
@@ -238,21 +295,37 @@
   },
   {
     "name": "crash-lane-open",
+    "note": "first-room round 4 (the Builder: the stop set lane_cut with the machete still on the tin, a state no player can reach): it takes the machete off the tin and cuts the tops, as the route does, and is shot once the lane shows",
     "effects": [
       {
-        "type": "set_flag",
-        "flag": "lane_cut",
-        "value": "true"
+        "type": "set_view",
+        "view": "crash"
       }
     ],
-    "wait": 1500,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "capture": "on_expect",
+    "wait": 20000,
     "expect": {
       "visible": [
         "crash_path_open",
         "lane_debris"
       ],
       "hidden": [
-        "lane_brush"
+        "lane_brush",
+        "machete_tin"
       ]
     }
   },
@@ -305,7 +378,7 @@
   },
   {
     "name": "crash-lane-strike",
-    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown",
+    "note": "first-room panel (Dec 27 2026): the open lane popped in under the tops a frame before they went; now the second strike hides the tops and shows the lane on the same step, a 0.3 s cross-fade under the scraps' burst: shot as soon as the lane is shown; first-room round 3's confirm: the chop is three strokes timed to the take, the tops going on \"comes apart\" about 7 s after the click, after her walk up, so the 8 s cap missed it on a loaded machine: up to 15 s",
     "effects": [
       {
         "type": "add_item",
@@ -322,7 +395,7 @@
     ],
     "clicks": true,
     "capture": "on_expect",
-    "wait": 8000,
+    "wait": 15000,
     "expect": {
       "visible": [
         "crash_path_open"
@@ -334,23 +407,41 @@
   },
   {
     "name": "crash-lane-exit",
-    "note": "first-room panel (Dec 27 2026): after the cut the way out was still a 36-unit strip at the foot; now the whole cleared lane is the exit (crash_to_swath, shown with lane_cut; the strip, crash_lane_tops, only while the tops lie there)",
+    "note": "first-room panel (Dec 27 2026): after the cut the way out was still a 36-unit strip at the foot; now the whole cleared lane is the exit (crash_to_swath, shown with lane_cut; the strip, crash_lane_tops, only while the tops lie there); first-room round 4 (the Builder: the stop set lane_cut with the machete still on the tin, a state no player can reach): it takes the machete off the tin and cuts the tops, as the route does, and is shot once the lane shows; round 5 (the Builder: captured on_expect it was the same mid-swing frame as crash-lane-open): shot once she is at rest, the cursor on the way out, its pill shown",
     "effects": [
       {
-        "type": "set_flag",
-        "flag": "lane_cut",
-        "value": "true"
+        "type": "set_view",
+        "view": "crash"
       }
     ],
-    "wait": 1500,
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "lane_brush",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "idle",
+    "wait_for_ms": 20000,
+    "wait": 9000,
+    "hover": "crash_to_swath",
     "expect": {
+      "exit_hint": "The Swath",
       "visible": [
         "crash_to_swath",
         "crash_path_open"
       ],
       "hidden": [
         "crash_lane_tops",
-        "lane_brush"
+        "lane_brush",
+        "machete_tin"
       ]
     }
   },

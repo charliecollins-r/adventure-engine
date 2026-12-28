@@ -50,7 +50,10 @@ FLOORS = {
     # walked her to the frame's foot): the middle deck is open in front of Odile from y 600 (she stands more than 100
     # units nearer than Odile's feet, at 500, so she passes in front of her, never beside her), the strip's right edge
     # still left of Odile's knees above that
-    'launch': ([(392, 485), (548, 452), (540, 575), (566, 600), (805, 600), (830, 640),
+    # First-room panel round 8 (the player: the clear planks in front of the bench and below Odile's knees answered
+    # "Sun on the planks" instead of walking): the right lobe's top comes up to the bench's front legs (their feet at
+    # y 567), and in front of Odile to y 588 (her feet at 500: still more than 85 units in front of her)
+    'launch': ([(392, 485), (548, 452), (540, 575), (558, 588), (640, 588), (655, 572), (805, 572), (830, 640),
                 (826, 730), (392, 730)],
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],

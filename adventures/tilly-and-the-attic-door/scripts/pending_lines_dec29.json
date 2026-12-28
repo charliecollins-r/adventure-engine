@@ -1,0 +1,30 @@
+{
+  "_note": "Lines wanted when ElevenLabs is back on (after Dec 29 2026), none recorded: the independent panel's round 5 (Dec 28 2026) found two beats said three times (Biscuit opening her eyes and shutting them again; 'like the buttons on his lock'). The new words are wired into build_adventure.py now and show as captions until their takes are in. Record each in Aspyn's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, a short performance tag before the text as in voice_takes.json), add the takes to scripts/voice_takes.json, run make.py audio and make.py adventure, and check voice.py --report is back to 100%. The old clips (b5_biscuit_cat_yoyo.mp3; drawing_code.mp3 stays, the room's Look and the hints say it) go once the new takes are in. About 0.44 credits a character: about 75 credits for both.",
+  "lines": [
+    {
+      "clip": "biscuit_cat_yoyo_yawn",
+      "speaker": "Tilly",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0",
+      "tag": "[giggly]",
+      "text": "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play.",
+      "where": "attic: the yo-yo used on Biscuit (YOYO_YAWN)",
+      "replaces": {
+        "clip": "audio/voice/b5_biscuit_cat_yoyo.mp3",
+        "text": "Dangle, dangle... Biscuit opens her eyes, watches it go up and down, and shuts them again. Busy cat."
+      }
+    },
+    {
+      "clip": "drawing_up_close",
+      "speaker": "Tilly",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0",
+      "tag": "[curious]",
+      "text": "Grandpa's balloons, up close. Four colors in a row, floating over our little round door.",
+      "where": "Items: Look at Grandpa's Drawing (DREW_UP_CLOSE), before the back note",
+      "replaces": {
+        "clip": "audio/voice/drawing_code.mp3",
+        "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
+        "how": "the clip stays for the room's Look and the hints' nudge"
+      }
+    }
+  ]
+}

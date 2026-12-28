@@ -38,6 +38,124 @@
     "note": "first-room panel round 2 (every reviewer): the mouse on his coat names him, never the table or the letter behind him (heroClick.ts selfAnswers, the same test a click there makes)"
   },
   {
+    "name": "hover-amos-dry-matches",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 600,
+    "hold": "dry_matches",
+    "hover": "hero",
+    "hover_click": true,
+    "expect": {
+      "hover_name": "Amos",
+      "line": "A match is for the lamp"
+    },
+    "note": "first-room panel round 4 (the Player, the Polish Lead): at his start spot in front of the table, the dry matches on his coat name him and answer with their on_self line, never the table's (heroClick.ts: an item with on_self is his; only a puzzle use behind him wins)"
+  },
+  {
+    "name": "hover-amos-kipper",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "kipper"
+      }
+    ],
+    "wait": 600,
+    "hold": "kipper",
+    "hover": "hero",
+    "hover_click": true,
+    "expect": {
+      "hover_name": "Amos",
+      "line": "Commodore who wants it"
+    },
+    "note": "first-room panel round 4: the kipper on his coat is his own line, and no walk to the table"
+  },
+  {
+    "name": "hover-dish-beside-amos",
+    "effects": [],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "hover": [
+      300,
+      553
+    ],
+    "expect": {
+      "hover_name": "Cat's Dish",
+      "hero_near": [
+        360,
+        616,
+        8
+      ]
+    },
+    "note": "first-room panel round 3 (the Player, the Polish Lead): with Amos standing by the window spot, the dish beside his legs is named as the dish, never 'Amos' (heroHit.ts: he takes a click only on his drawn pixels)"
+  },
+  {
+    "name": "warm-kipper-beside-amos",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "add_item",
+        "item": "warm_kipper"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          360,
+          616
+        ]
+      },
+      {
+        "do": "interact",
+        "obj": "dish",
+        "verb": "use_item",
+        "item": "warm_kipper"
+      }
+    ],
+    "clicks": true,
+    "wait": 12000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Eighteen pounds of cat"
+    },
+    "note": "first-room panel round 3: the puzzle's own target is never his: the warm kipper given from beside the dish reaches the dish (the cat eats: its line, not the pose's 1.4 s, so a busy machine can't miss it)"
+  },
+  {
     "name": "phone-window-look",
     "viewport": "844x390",
     "effects": [],
@@ -53,10 +171,11 @@
     "expect": {
       "line": "She's still coming",
       "clear_of": {
-        "hero": 0.1
+        "hero": 0.1,
+        "cat": 0.05
       }
     },
-    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is)"
+    "note": "first-room panel round 2 (the Director): at 844x390 the window's low caption slides off him instead of covering him from the chest down (the line's side edge now stops at the items tab on whichever edge it is); round 4 (the Director): the window's Looks sit in the top band, so the box no longer covers Commodore (or the oil butt beside him) either"
   },
   {
     "name": "coat-hook-drip",
@@ -329,7 +448,7 @@
         "item": "kipper"
       }
     ],
-    "wait": 1000,
+    "wait": 4000,
     "expect": {
       "visible": [
         "kipper_on_stove"
@@ -337,8 +456,9 @@
       "sprite_set": "reach_low",
       "line": "spits"
     },
-    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line",
-    "clicks": true
+    "note": "the kipper laid on the stove top by his reach, steam off it (polish round 1); since polish round 3 the reach lasts the deed and he turns to us for the line; first-room panel round 3 (the Builder: at 1000 ms he was already idle at 1280 and 1366, the walk there first): shot as the kipper lands in his reach (capture on_expect)",
+    "clicks": true,
+    "capture": "on_expect"
   },
   {
     "name": "kipper-spitting",
@@ -513,8 +633,13 @@
         "item": "warm_kipper"
       }
     ],
-    "wait": 3000,
-    "clicks": true
+    "wait": 8000,
+    "clicks": true,
+    "capture": "on_expect",
+    "expect": {
+      "line": "Eighteen pounds of cat"
+    },
+    "note": "first-room panel round 5: the landing line is said from the jump, so it is up while he is still in the air"
   },
   {
     "name": "cat-eating",
@@ -641,6 +766,24 @@
     "note": "his hands on the open box's lid, the wick coming out of it (polish round 1)"
   },
   {
+    "name": "stove-touch",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 8000,
+    "capture": "on_expect",
+    "expect": {
+      "sprite_set": "reach_low",
+      "line": "touched it anyway"
+    },
+    "note": "first-room panel round 5 (the Polish Lead): a half step in to STOVE_TOUCH, so the bare touch's fingertips land on the stove top's front right"
+  },
+  {
     "name": "matches-drying",
     "steps": [
       {
@@ -696,14 +839,15 @@
         "verb": "move"
       }
     ],
-    "wait": 24000,
+    "wait": 40000,
     "capture": "on_expect",
     "expect": {
       "line": "ought to be dry",
       "view": "watch_room"
     },
     "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)",
-    "clicks": true
+    "clicks": true,
+    "wait_timers": false
   },
   {
     "name": "stair-dip-to-black",

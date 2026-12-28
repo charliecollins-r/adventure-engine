@@ -99,7 +99,10 @@ print('tilly_raisin', len(order), 'steps', W, 'x', H, 'scale', RS, 'size k', rou
       'position', round(pos[0], 1), round(pos[1], 1))
 
 # ── Biscuit wakes and trots to the door ──────────────────────────────────────────────────────────────────────────
-LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (850, 660)        # biscuit_loaf's frame, scale and place (round 12
+# Dec 28 2026 (the independent panel's designer: she read small for the near pouf, a third of Tilly's height at the
+# back wall though she lies in the foreground): a quarter bigger, 0.19 → 0.2375; the trot, the peek and the pet's
+# reach to her ear are all measured from this, so they grow with her
+LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.2375, (828, 667)      # biscuit_loaf's frame, scale and place (round 12
 # re-review: 8 units left of 858, so Tilly's petting hand reaches her ear with her knees still on the boards)
 # her eyes-open loaf frame (the trot's size and centre are measured on it): biscuit_peek's 4th step (build_sprites.py)
 loaf0 = np.asarray(Image.open('sprites/biscuit_peek.png'))[:, 3 * LOAF_W:4 * LOAF_W]
@@ -221,7 +224,7 @@ def knees(f):
 # down and left, so her knees are on the boards at the pouf's foot and her hand on Biscuit's head, graded toward the
 # pouf's shade like Biscuit (her contact shadow is the prop's `shadow`, build_adventure.py). Round 12 re-review: her
 # fingertips hung short of the ear, so the nudge is now right and up of the ear point (with the loaf 8 units left)
-PET_K, PET_NUDGE = 0.94, (3, 5)                                     # size factor; knees moved, in 960x540 units
+PET_K, PET_NUDGE = 0.94, (1, 10)                                    # size factor; knees moved, in 960x540 units
 PET_S = FISH_S * depth(700) / depth(FISH_AT[1]) * PET_K             # tilly_fish's size at the pouf's depth, a touch smaller
 pet = [S.shade_to(f, POUF_SHADE, 0.22, 0.08) for f in pet]
 EAR = (55, 75)                                                       # behind her left ear, in the loaf frame's pixels

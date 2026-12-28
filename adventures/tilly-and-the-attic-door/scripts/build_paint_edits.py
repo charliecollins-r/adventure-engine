@@ -112,6 +112,69 @@ half[ink] = half[ink] * 0.45
 diff = np.abs(half - room).max(axis=2) > 6
 alpha = np.maximum(cv2.GaussianBlur(diff.astype(np.float32), (3, 3), 0), diff.astype(np.float32))
 fr0 = np.dstack([np.clip(half, 0, 255), alpha[..., None] * 255]).astype(np.uint8)
+# Dec 28 2026 (the independent panel's round 4: open, the leaf "is a flat oval standing a gap away from the brass ring
+# with no hinge or edge thickness, reading as a board leaned on the wall"): the leaf is given its thickness, a band of
+# its own wood in shade along its right outline (the edge toward the ring, seen as it stands open), closing the wedges
+# above and below the hinge, and two brass hinge knuckles join it to the ring. In whole pixels, in code.
+def leaf_edge(fr):
+    fr = fr.copy()
+    lum = fr[..., :3].astype(np.float32) @ np.array([0.3, 0.59, 0.11], np.float32)
+    leafmask = np.zeros(fr.shape[:2], bool)
+    right = {}
+    for y in range(fr.shape[0]):
+        xs = [x for x in range(0, 113) if lum[y, x] < 95 and fr[y, x, 3] > 200]
+        if len(xs) >= 2 and xs[-1] - xs[0] > 30:
+            right[y] = xs[-1] if xs[-1] < 112 else max(x for x in xs if x < 112)
+            leafmask[y, xs[0]:right[y]] = True
+    wood = fr[leafmask][:, :3].astype(np.float32).mean(axis=0)
+    ink = np.array([62, 38, 26], np.float32)
+    # the outline as an ellipse fitted to its ink away from the hinge (the hinge strip and its shadow mislead the
+    # ink search there): x = cx + rx * sqrt(1 - ((y - cy) / ry)^2), a small grid search
+    fit = [y for y in right if not 80 <= y <= 165]
+    best = None
+    for cx in np.arange(55, 66, 0.5):
+        for rx in np.arange(44, 58, 0.5):
+            for cy in np.arange(104, 118, 1.0):
+                for ry in np.arange(96, 110, 1.0):
+                    e = 0.0
+                    for y in fit:
+                        q = 1 - ((y - cy) / ry) ** 2
+                        e += (right[y] - (cx + rx * np.sqrt(max(q, 0)))) ** 2
+                    if best is None or e < best[0]:
+                        best = (e, cx, rx, cy, ry)
+    _, cx, rx, cy, ry = best
+    ys = [y for y in range(fr.shape[0]) if abs(y - cy) < ry - 3]
+    r = np.array([cx + rx * np.sqrt(1 - ((y - cy) / ry) ** 2) for y in ys])
+    T = 4                                                                           # the leaf's thickness, in pixels
+    for i, y in enumerate(range(ys[0], ys[-1] + 1)):
+        if 86 <= y <= 138 or r[i] > 110.5:
+            continue                                                                # the hinge strip is drawn there
+        x0 = int(round(r[i])) + 1
+        t = T if 20 < y < 205 else 2                                                # thinner at the very top and foot
+        frac = r[i] + 1 - x0                                                        # the outline's sub-pixel place
+        for k in range(t):
+            fr[y, x0 + k, :3] = wood * (0.72 - 0.05 * k)
+            fr[y, x0 + k, 3] = 255
+        # the ink line, and a half-strength pixel past it where the outline falls between two (no stair-steps)
+        fr[y, x0 + t, :3] = ink
+        fr[y, x0 + t, 3] = 255
+        nxt = fr[y, x0 + t + 1, :3].astype(np.float32)
+        fr[y, x0 + t + 1, :3] = nxt * (1 - 0.5 * (1 - frac)) + ink * 0.5 * (1 - frac)
+    # the ring's own brass: its lit, saturated pixels right of the hinge
+    rgb = fr[..., :3].astype(np.float32)
+    ring = (fr[..., 3] > 200) & (np.arange(fr.shape[1])[None, :] > 118) & (rgb[..., 0] > 150) \
+        & (rgb[..., 0] - rgb[..., 2] > 60) & (lum > 120) & (lum < 200)
+    brass = rgb[ring].mean(axis=0)
+    for ky in (70, 154):                                                            # two knuckles on the hinge line
+        x0 = int(round(r[ys.index(ky)])) + 1
+        fr[ky - 4:ky + 4, x0 - 1:x0 + 7, :3] = ink
+        fr[ky - 3:ky + 3, x0:x0 + 6, :3] = brass * 0.8                              # the barrel in shade
+        fr[ky - 3:ky - 1, x0:x0 + 6, :3] = np.minimum(brass * 1.08, 255)            # lit along its top
+        fr[ky - 4:ky + 4, x0 - 1:x0 + 7, 3] = 255
+    return fr
+
+
+mir = leaf_edge(mir)
 sheet = np.concatenate([fr0, mir], axis=1)
 Image.fromarray(sheet, 'RGBA').save('sprites/door_swing.png')
 print('sprites/door_swing.png', sheet.shape[1], 'x', sheet.shape[0], '(two frames: half open, open)')

@@ -833,6 +833,10 @@ export interface View {
    *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
    *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
   items_tray?: 'folded';
+  /** Boxes [x, y, w, h] (960x720) the mouse's hover name keeps off where it can, as it keeps off sprites: a painted
+   *  detail that is part of a bigger thing's hotspot and is what the player reads (Tilly's colour buttons beside the
+   *  round door: "Round Door" sat on the bottom row). Presentation only. */
+  hover_clear?: [number, number, number, number][];
   /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
@@ -1329,6 +1333,11 @@ export interface Effect {
    *  "bottom" holds the line at the foot even while setting.subtitle_avoid would lift it off the hero (a line about
    *  something high in the room, which a top box would cover on a phone). */
   position?: 'top' | 'bottom';
+  /** message: the object (or objects) the line is about, by id: full screen, its subtitle keeps off what it describes
+   *  as it keeps off the hero (setting.subtitle_avoid), going to the other edge when that one is clear of both, else
+   *  sliding aside of the thing; the secret toast keeps off it too. For a small thing the line names that a box at its
+   *  usual edge would cover on a phone (the Marguerite's tobacco tin in the wheelhouse window). Presentation only. */
+  about?: string | string[];
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   /** add_score: `true` makes these bonus points (extras off the main path): counted apart from the score, never part of
@@ -1800,6 +1809,10 @@ export interface Item {
    *  of its own for `use_item`): before the view's and the adventure's `use_item` pools. `{object}` = the thing. One
    *  line per item ("The scalpel's too fine for {object}.") instead of one generic line for every item. */
   fallback?: FallbackLine[];
+  /** This item's own lines when it is tried on the hero himself (a click on his figure with it in hand, in a view
+   *  with `fallbacks.self`): before the view's and the adventure's `self.use_item` pools, so each item gets its own
+   *  answer in his voice ("Not on me. A match is for the lamp, not the keeper."), not one line for every item. */
+  on_self?: FallbackLine[];
   description: string;
   icon: string;
   icon_file?: string;
@@ -1854,6 +1867,9 @@ export interface PuzzleWidgetConfig {
   columns?: number;
   title?: string;
   prompt?: string;
+  /** Other prompts by condition, the first whose `when` holds replacing `prompt` (Tilly's lock: "Four colours, in the
+   *  right order." until she has seen Grandpa's drawing, then "Copy Grandpa's balloons!"). Presentation only. */
+  prompt_variants?: { when: Condition[]; prompt: string }[];
   fail_text?: string[];
   /** The keypad's panel: "console" (default, dark machine) or "wood" (a warm wooden panel for storybook rooms). */
   look?: 'console' | 'wood';
