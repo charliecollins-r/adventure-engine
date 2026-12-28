@@ -50,10 +50,13 @@ const work = opt.keep ? path.resolve(opt.keep) : fs.mkdtempSync(path.join(os.tmp
 fs.mkdirSync(work, { recursive: true });
 
 // Everything over the picture goes: the verb word, hover labels, subtitles, the frame's border; camera moves stop.
+// The loop is silent, so nobody talks in it: a talking mouth (talk_overlay patches, drawn mouths) is hidden and the
+// base frame's closed mouth shows (Tilly's independent panel, round 8: her opening line caught the card mid-word).
 const HIDE_HUD = `
   body * { visibility: hidden !important; }
   [data-game-view], [data-game-view] * { visibility: visible !important; }
   [data-game-view] [data-verb-label], [data-game-view] [data-hotspot-reveal] { visibility: hidden !important; }
+  [data-game-view] [data-talk-overlay], [data-game-view] [data-mouth] { visibility: hidden !important; }
   [data-game-view] { border: none !important; border-radius: 0 !important; box-shadow: none !important; }
   [data-enter-camera], [data-camera-drift], [data-camera-zoom] { transform: none !important; animation: none !important; transition: none !important; }
   [data-intro-cinematic], [data-intro-cinematic] * { visibility: visible !important; }

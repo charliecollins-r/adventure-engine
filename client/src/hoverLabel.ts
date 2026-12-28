@@ -13,12 +13,26 @@ export function labelOverlaps(a: Rect, b: Rect, slack = 1): boolean {
 }
 
 /**
- * Which of the label's candidate spots to use: the first that covers no line and no sprite; else the first that
- * covers no line (a sprite under the name is a lesser harm than a line); -1 when every spot covers a line (hide it).
+ * Which of the label's candidate spots to use: the first that covers no line, no face and no sprite; else the first
+ * that covers no line and no face (a sprite under the name is a lesser harm); -1 when every spot covers a line or a
+ * face (hide it).
  * `spots` are in order of preference (the usual spot first).
  */
-export function chooseLabelSpot(spots: Rect[], lines: Rect[], sprites: Rect[]): number {
+export function chooseLabelSpot(spots: Rect[], lines: Rect[], sprites: Rect[], faces: Rect[] = []): number {
   const clearOf = (r: Rect, of: Rect[]) => !of.some((b) => labelOverlaps(r, b));
-  const best = spots.findIndex((r) => clearOf(r, lines) && clearOf(r, sprites));
-  return best >= 0 ? best : spots.findIndex((r) => clearOf(r, lines));
+  // a face is kept clear like a line (Tilly's polish lead, round 8: "Toy Shelf" across her face on the chest): never
+  // covered, the name hidden when every spot would cover one
+  const best = spots.findIndex((r) => clearOf(r, lines) && clearOf(r, faces) && clearOf(r, sprites));
+  return best >= 0 ? best : spots.findIndex((r) => clearOf(r, lines) && clearOf(r, faces));
+}
+
+/**
+ * The hero's head and shoulders on screen: the top part of his drawn frame, which the hover name keeps off as it keeps
+ * off a sprite (Tilly's independent panel, round 7: standing in the open doorway, "Round Door" sat on her face). The
+ * whole figure would push the name off most things he stands near; the face is what a name must never hide.
+ */
+export function heroHeadRect(frame: Rect, share = 0.45): Rect | null {
+  const h = frame.bottom - frame.top, w = frame.right - frame.left;
+  if (!(h > 0 && w > 0)) return null;
+  return { left: frame.left, top: frame.top, right: frame.right, bottom: frame.top + h * share };
 }

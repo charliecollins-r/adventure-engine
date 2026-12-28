@@ -58,7 +58,10 @@ cpSync(PUB, OUT, {
 const { unzipSync } = createRequire(join(ROOT, 'client/package.json'))('fflate');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'adventures/manifest.json'), 'utf8'));
 const only = opt('--only')?.split(',');
-const ids = only ? manifest.filter((id) => only.includes(id)) : manifest;
+// the Workshop preview's adventures (client/src/workshopPreview.ts): staged beside the shipped ones but never added to
+// the menu's manifest, so they show only through the Workshop panel (owner, Dec 28 2026: the Tinker on the website)
+const PREVIEW_ADVENTURES = ['the-tinker-and-the-stolen-tick'];
+const ids = [...manifest, ...PREVIEW_ADVENTURES].filter((id) => !only || only.includes(id));
 const tmp = join(tmpdir(), `stage-pages-${process.pid}`);
 mkdirSync(tmp, { recursive: true });
 const staged = [];
@@ -87,7 +90,7 @@ for (const id of ids) {
 }
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(join(OUT, 'adventures'), { recursive: true });
-writeFileSync(join(OUT, 'adventures/manifest.json'), JSON.stringify(staged, null, 2) + '\n');
+writeFileSync(join(OUT, 'adventures/manifest.json'), JSON.stringify(staged.filter((id) => manifest.includes(id)), null, 2) + '\n');
 
 // 3b. the Build page's gallery shows a few item icons from adventures (menu/clips/index.json, root-relative paths):
 //     any that a staged package doesn't carry (an adventure off the menu, such as The Harvest) are copied as they are

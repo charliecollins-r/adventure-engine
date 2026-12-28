@@ -40,6 +40,8 @@ interface SpriteObjectProps {
   grain?: boolean;
   /** Seconds: the object was just hidden and this is its last look, fading out (sprite.fade_out). Takes no clicks. */
   fadingOut?: number;
+  /** Seconds a fade_in waits (a pose figure after the one leaving has gone: poseFade.ts); read at mount. */
+  fadeDelay?: number;
   /** sprite.glow, when its `when` holds (the engine decides): a halo and brightening that swell and fade. */
   glow?: SpriteGlow;
   /** sprite.frame_sounds: called with the sound (a setting.sounds key or a file) each time its frame shows. */
@@ -143,6 +145,7 @@ export function SpriteObject({
   fixedFrame,
   once: onceProp,
   fadingOut,
+  fadeDelay,
   glow,
   onFrameSound,
 }: SpriteObjectProps) {
@@ -152,6 +155,9 @@ export function SpriteObject({
   const [onceStep, setOnceStep] = useState(0);
   const inOnce = !!once && onceStep < once.frames.length;
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
+  // a pose figure waits for the one leaving to fade away first (poseFade.ts), kept from mount
+  const [fadeWait] = useState(() => (fadeDelay && fadeDelay > 0 ? fadeDelay : 0));
+  const fadeInAnim = `ae-sprite-in ${sprite.fade_in}s ease-out${fadeWait ? ` ${fadeWait.toFixed(3)}s` : ''} both`;
   const animRef = useRef<number>(0);
   const grid = useContext(PixelGrid);
   const glowId = `ae-pxglow-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -234,7 +240,7 @@ export function SpriteObject({
     opacity: opacity ?? 1,
     filter: baseFilter,
     animation: [
-      fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : '',
+      fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? fadeInAnim : '',
       glowLook ? `${glowLook.name} ${glowLook.period}s ease-in-out infinite` : '',
     ].filter(Boolean).join(', ') || undefined,
     zIndex: layerZ ?? 4,
@@ -283,7 +289,7 @@ export function SpriteObject({
           <div aria-hidden data-glow-rings={objectId} style={{ position: 'absolute', left: style.left, top: style.top, width: 0, height: 0,
             pointerEvents: 'none', zIndex: layerZ ?? 4, opacity: opacity ?? 1, transform: sprite.flip ? 'scaleX(-1)' : undefined,
             transformOrigin: `${renderW / 2}px 0`,
-            animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined }}>
+            animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? fadeInAnim : undefined }}>
             <style>{`@keyframes ${name} { 0%, 100% { opacity: ${dim}; } 50% { opacity: 1; } }`}</style>
             <PixelGlowFilter id={glowId} glow={glow} rings={pxGlow.rings} />
             <div style={{ position: 'absolute', left: -pad, top: -pad, width: renderW + 2 * pad, height: renderH + 2 * pad,

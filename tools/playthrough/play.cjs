@@ -40,8 +40,10 @@
 // (a `setting.simple_verbs` game clicks with the thing's own verb).
 // --click-during a[:verb],b[:verb] (verbs default auto) plays no route: the opening skipped, it clicks `a`, and while
 // a's line is said (and its pose plays) clicks `b` with the real mouse; it fails if the hero sets off for `b` and is
-// walked back (a's pose or walk taking over), or if b's answer is never said (Tilly's polish round 5). Frames in
-// <out-dir>/shots, the log in click-during.md.
+// walked back (a's pose or walk taking over), or if b's answer is never said (Tilly's polish round 5). A line that
+// locks input (a staged moment) is clicked through, as --early-click …:line does: the click must be held and played
+// once the moment is over (Tilly's round 6: the chair's locked line refused the click). Frames in <out-dir>/shots,
+// the log in click-during.md.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -399,9 +401,14 @@ async function clickDuring(page, out, spec) {
     return { x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: e.getMessages()[0] || '', posing: e.isPosing(), poses: e.getHeroPosesShown().length,
       rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()) };
   });
+  // a's line may lock input (a staged moment: Tilly's climb into the chair says "Up I go!" with lock_input): the
+  // picture's input lock takes the click then, so b is aimed through it, as --early-click …:line does, and the click
+  // must skip the line, be held and be played once the moment is over (heldClick.ts lockedLineHoldsClick)
+  let throughLock = false;
   const click = async (o, v) => {
     if (v !== 'auto') await page.keyboard.press(await verbKey(page, v));
-    const pt = await page.evaluate(reachPoint, [o, false]);
+    throughLock = await page.evaluate(() => !!(window.__inputLocked && window.__inputLocked()));
+    const pt = await page.evaluate(reachPoint, [o, throughLock]);
     if (pt.x === undefined) return `a real click can't reach \`${o}\` (${pt.blocked || 'not shown'})`;
     await page.mouse.click(pt.x, pt.y);
     return null;
@@ -424,7 +431,7 @@ async function clickDuring(page, out, spec) {
   await page.screenshot({ path: path.join(out, 'shots', 'during-000.png') }).catch(() => {});
   const errB = await click(b, vb);
   if (errB) return { fails: [errB], log };
-  log.push(`clicked \`${b}\` (${B.verb}) while "${up.line.slice(0, 50)}" was said${up.posing || up.poses ? ' and the pose played' : ''}; its answer: "${(B.text || '').slice(0, 60)}"; its stand spot: ${B.stand ? `(${B.stand.x}, ${B.stand.y})` : 'none'}`);
+  log.push(`clicked \`${b}\` (${B.verb}) while "${up.line.slice(0, 50)}" was said${up.posing || up.poses ? ' and the pose played' : ''}${throughLock ? ' (through the line\'s input lock: the click must be held and played after the moment)' : ''}; its answer: "${(B.text || '').slice(0, 60)}"; its stand spot: ${B.stand ? `(${B.stand.x}, ${B.stand.y})` : 'none'}`);
   let said = false, restFor = 0, nearest = Infinity, back = false, k = 1, last = null;
   for (let t = 0; t < 500; t++) {
     const h = await hero();

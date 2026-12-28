@@ -1155,6 +1155,15 @@ export interface Effect {
   /** delay_then: a chained line. `true` cancels this delay if the room changes (any `set_view`) before it is due, or
    *  if a newer chained delay is scheduled, so a conversation's later lines never turn up in another room. Default false. */
   chain?: boolean;
+  /** delay_then: an ambient wait (a nudge, a sound that comes along later; not part of any action): `true` keeps
+   *  nothing busy while it waits, so an autosave, ☰ Save game, a reached code's banner and automated tests
+   *  (isBusy, canSave) don't wait out its seconds. A save taken meanwhile doesn't hold it, so a restore drops it:
+   *  use it only for words or sounds the game can do without. Ignored with `chain`. Default false. */
+  ambient?: boolean;
+  /** delay_then: once its seconds are up, wait until the game is at rest (no line said or queued, no pose, walk,
+   *  cutscene, puzzle widget or conversation open) before its effects run: a nudge that never talks over a puzzle.
+   *  Single player only (in co-op the host's timing decides, as ever). Ignored with `chain`. Default false. */
+  at_rest?: boolean;
   /** play_pose: the poses played one after another (each `{object, seconds}`: a hidden pass_through sprite object shown
    *  in the hero's place, then put away as the next one shows). Instead of `object` + `seconds` for a single pose.
    *  start_hiding: the way into the hiding pose, the same shape (sit on the edge, swing the legs up): each shown in his
@@ -1878,8 +1887,10 @@ export interface PuzzleWidgetConfig {
   /** A sound when a wrong code is entered (the buttons blink and start over). */
   fail_sound?: string;
   /** A picture shown above the keys while `when` holds, e.g. the clue once the player carries it, so the code is
-   *  read off the picture rather than remembered from another screen. */
-  reference?: { image: string; when?: Condition[] };
+   *  read off the picture rather than remembered from another screen. `marks`: pulsing rings over spots of it while
+   *  their own `when` holds (`at` in fractions of the picture, `radius` a fraction of its width, default 0.08):
+   *  presentation only, pointing at what a line names ("The first one is..."). */
+  reference?: { image: string; when?: Condition[]; marks?: { at: [number, number]; radius?: number; when?: Condition[] }[] };
   [key: string]: unknown;
 }
 

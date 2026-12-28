@@ -15,7 +15,7 @@ function adventure(): Adventure {
     schema_version: '1.0', metadata: { id: 'save-test', title: 'Saves' }, setting: { initial_view: 'room' },
     flags: {}, items: [{ id: 'tick', name: 'Tick', description: '' }],
     character: { sprite_sets: { kneel: { columns: 1, frame_rate: 6 } } } as unknown as Adventure['character'],
-    views: [{ id: 'room', background_key: 'room', objects: ['shelf', 'witch', 'kettle', 'owl'] }],
+    views: [{ id: 'room', background_key: 'room', objects: ['shelf', 'witch', 'kettle', 'owl', 'clock'] }],
     objects: [
       obj('shelf', [{ verb: 'hand', when: [], then: [{ type: 'sequence', beats: [
         { effects: [{ type: 'message', text: 'I lift it down.' }, { type: 'add_score', id: 'lift', points: 2 }] },
@@ -26,6 +26,7 @@ function adventure(): Adventure {
         { wait: 0.5, effects: [{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 2 }], then: [flag('stood_down')] }] },
       ] }] }]),
       obj('kettle', [{ verb: 'look', when: [], then: [{ type: 'delay_then', seconds: 3, effects: [flag('boiled')] }] }]),
+      obj('clock', [{ verb: 'look', when: [], then: [{ type: 'delay_then', seconds: 45, ambient: true, effects: [{ type: 'message', text: 'Tick tock.' }] }] }]),
       obj('owl', [{ verb: 'talk', when: [], then: [{ type: 'show_dialogue', prompt: 'Hoo?', return: true, choices: [
         { id: 'a', label: 'Who are you?', then: [{ type: 'message', text: 'An owl.' }] },
       ] }] }]),
@@ -70,6 +71,16 @@ describe('canSave: a saved game is never taken in the middle of a moment', () =>
     settle(e);
     expect(e.getFlags().stood_down).toBe('true');
     expect(e.canSave()).toBe(true);
+  });
+
+  it('never waits for an ambient delay (a nudge): it runs on, and nothing is busy meanwhile', () => {
+    const e = new AdventureEngine(adventure());
+    settle(e);
+    e.interact('clock', 'look');
+    expect(e.canSave()).toBe(true);
+    expect(e.isBusy()).toBe(false);
+    vi.advanceTimersByTime(45500);
+    expect(e.getMessages()).toContain('Tick tock.');
   });
 
   it('waits for a plain delay still to run, and for a conversation still to come back', () => {

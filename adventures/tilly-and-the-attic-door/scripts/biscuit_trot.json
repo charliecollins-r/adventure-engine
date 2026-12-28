@@ -27,17 +27,17 @@
   },
   {
    "file": "sprites/biscuit_trot_c.png",
-   "frame_width": 263,
+   "frame_width": 262,
    "frame_height": 287,
-   "columns": 10,
+   "columns": 12,
    "position": [
-    428.8,
+    428.6,
     545.3
    ],
    "start": 2.75
   }
  ],
- "seconds": 4.0,
+ "seconds": 4.25,
  "peek": {
   "file": "sprites/biscuit_peek.png",
   "frame_width": 318,
@@ -63,7 +63,7 @@
   ]
  },
  "reach_shelf": {
-  "file": "sprites/tilly_reach_shelf.png",
+  "file": "sprites/source/tilly_reach_shelf_full.png",
   "frame_width": 297,
   "frame_height": 607,
   "columns": 9,

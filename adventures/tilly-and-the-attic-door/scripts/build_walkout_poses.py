@@ -14,9 +14,10 @@
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
   tilly_pet.png         Tilly kneeling against Biscuit's pouf, her fingers behind Biscuit's ear (3 frames: a smile, eyes
                         shut, a laugh), tilly_fish's kneeling size at the pouf's depth (its place under `pet`).
-  tilly_reach_shelf.png Tilly on the closed toy chest taking the magnet off the high shelf (4 frames: reaching, on
-                        tiptoe, the magnet in her hand, held to her chest), her standing size in front of the chest
-                        (under `reach_shelf`; the magnet leaves the shelf at `magnet_gone` seconds).
+  source/tilly_reach_shelf_full.png  Tilly on the closed toy chest taking the magnet off the high shelf (4 frames:
+                        reaching, on tiptoe, the magnet in her hand, held to her chest), her standing size in front of
+                        the chest (under `reach_shelf`); build_pose_talk.py cuts the played sheets from it (the grab, the
+                        hold, the tiptoes).
 Run from the adventure folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
 import json, os, sys
 import cv2
@@ -138,10 +139,16 @@ seg = [np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(route, route[1:])]
 total = sum(seg)
 # the floor at the trot's speed; from the doorway's foot (route[3]) she slows to a careful step up into it, so her
 # fade has time to read (about 0.7 s, six frames) instead of blinking out in three
+# Dec 28 2026 (the independent panel's round 8: "she fades out on the floorboards beside the crack, a body length
+# below and right of the round doorway"): she stays whole until her feet reach the rim's foot (y 474, where Tilly's
+# own fade starts), then steps up onto the sill at a careful pace (SILL_K) and fades over her last 38 units, inside
+# the opening, as Tilly does
 SLOW_FROM, SLOW_K = sum(seg[:3]), 0.6
+FADE_FROM, FADE_TO, SILL_K = 474, 436, 0.32
+SILL_FROM = sum(seg[:4]) + seg[4] * (route[4][1] - FADE_FROM) / (route[4][1] - route[5][1])
 dists, d = [], 0.0
 while d < total:
-    d = min(total, d + SPEED / FPS * (SLOW_K if d >= SLOW_FROM else 1))
+    d = min(total, d + SPEED / FPS * (SILL_K if d >= SILL_FROM else SLOW_K if d >= SLOW_FROM else 1))
     dists.append(d)
 for i, d in enumerate(dists, 1):
     j = 0
@@ -149,8 +156,8 @@ for i, d in enumerate(dists, 1):
     a, b = route[j], route[j + 1]; t = min(1, d / seg[j])
     x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
     # she is drawn whole, over the painting and the door's rim, the whole way (owner, Dec 22 2026: nothing crops her);
-    # she fades smoothly as she steps up into the doorway, from its foot (y 526) to nothing on the stairs (436)
-    fade = float(np.clip((526 - y) / (526 - 436), 0, 1))
+    # she fades smoothly as she steps up into the doorway, from the rim's foot (y 474) to nothing on the stairs (436)
+    fade = float(np.clip((FADE_FROM - y) / (FADE_FROM - FADE_TO), 0, 1))
     steps.append((3 + (i + 3) % 5, x, y, 0, 1 - fade))
 steps.append((3, *route[-1], 0, 0))                                 # gone
 SHEET_S = 0.5                                                        # sheet px per screen px: 2 (sharp when scaled up)
@@ -260,8 +267,8 @@ sheet, W, H, pos = S.place_at(reach, [feet(f) for f in reach], [(REACH_AT[0], RE
 # 2 fps over her line (4.3 s): reaching (1 s), on tiptoe (oh!), the magnet in her hand (it leaves the shelf at 2 s),
 # then held to her chest with a grin
 REACH = [0, 0, 1, 1, 2, 2, 3, 3, 3]
-S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/tilly_reach_shelf.png')
-out['reach_shelf'] = {'file': 'sprites/tilly_reach_shelf.png', 'frame_width': W, 'frame_height': H,
+S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/source/tilly_reach_shelf_full.png')
+out['reach_shelf'] = {'file': 'sprites/source/tilly_reach_shelf_full.png', 'frame_width': W, 'frame_height': H,
                       'columns': len(REACH), 'fps': 2, 'scale': round(REACH_S, 4), 'magnet_gone': 2.0,
                       'position': [round(pos[0], 1), round(pos[1], 1)]}
 print('tilly_reach_shelf', len(REACH), 'steps', W, 'x', H, 'scale', round(REACH_S, 4),

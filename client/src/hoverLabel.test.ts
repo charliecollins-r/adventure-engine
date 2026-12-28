@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLabelSpot, labelOverlaps } from './hoverLabel';
+import { chooseLabelSpot, heroHeadRect, labelOverlaps } from './hoverLabel';
 
 describe('labelOverlaps: the hover name keeps off the subtitle', () => {
   it('sees the roach label under the caption box', () => {
@@ -18,4 +18,27 @@ describe('chooseLabelSpot: the hover name keeps off lines, then sprites', () => 
   it('steps off a sprite to the next clear spot', () => expect(chooseLabelSpot([under, over], [], [blade])).toBe(1));
   it('keeps off a line before a sprite', () => expect(chooseLabelSpot([under, over], [line], [blade])).toBe(0));
   it('hides when every spot is under a line', () => expect(chooseLabelSpot([under, over], [line, blade], [])).toBe(-1));
+});
+
+describe('heroHeadRect: the name keeps off the hero\'s face', () => {
+  it('is the top of his frame', () => {
+    expect(heroHeadRect({ left: 100, top: 200, right: 160, bottom: 400 })).toEqual({ left: 100, top: 200, right: 160, bottom: 290 });
+  });
+  it('is nothing for an empty frame', () => {
+    expect(heroHeadRect({ left: 0, top: 0, right: 0, bottom: 0 })).toBeNull();
+  });
+  it('turns the name to a spot off her face', () => {
+    const head = heroHeadRect({ left: 500, top: 300, right: 560, bottom: 500 })!;
+    const onFace = { left: 510, top: 320, right: 600, bottom: 340 };
+    const above = { left: 510, top: 260, right: 600, bottom: 280 };
+    expect(chooseLabelSpot([onFace, above], [], [head])).toBe(1);
+  });
+  it('never sits on a face, even when every spot is on a sprite (a pose fading out on the chest)', () => {
+    const head = heroHeadRect({ left: 500, top: 300, right: 560, bottom: 500 })!;
+    const onFace = { left: 510, top: 320, right: 600, bottom: 340 };
+    const above = { left: 510, top: 260, right: 600, bottom: 280 };
+    const shelf = { left: 400, top: 250, right: 700, bottom: 290 };
+    expect(chooseLabelSpot([onFace, above], [], [shelf], [head])).toBe(1);
+    expect(chooseLabelSpot([onFace], [], [], [head])).toBe(-1);
+  });
 });

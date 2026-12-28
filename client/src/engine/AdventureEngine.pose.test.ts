@@ -57,6 +57,15 @@ describe('play_pose', () => {
     expect(e.getFlags().sat).toBe('true');
   });
 
+  it('getPoseAlsoShown: a hero pose\'s also objects while it plays (GameView fades them in with its figure), none after', () => {
+    const e = new AdventureEngine(adventure());
+    expect(e.getPoseAlsoShown()).toEqual([]);
+    e.interact('horse', 'hand');
+    expect(e.getPoseAlsoShown()).toEqual(['floor']);
+    vi.advanceTimersByTime(6100);
+    expect(e.getPoseAlsoShown()).toEqual([]);
+  });
+
   it('getPoseFeet: where the pose figures being shown stand (the subtitles keep clear of them)', () => {
     const e = new AdventureEngine(adventure());
     expect(e.getPoseFeet()).toEqual([]);

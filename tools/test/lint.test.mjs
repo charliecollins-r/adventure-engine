@@ -1547,6 +1547,19 @@ test('locale: inflected forms, hyphenated compounds, doubled l, -ise in en-US; o
   assert.deepEqual(find(sc).map((h) => [h.word, h.want]).sort(), [['center', 'centre'], ['color', 'colour'], ['traveled', 'travelled']]);
 });
 
+test('locale: puzzle widgets are read (title, prompt, prompt_variants, fail_text, key labels), not key values or colours', async () => {
+  const { find } = await import('../lint/locale.mjs');
+  const sc = clone(BASE);
+  sc.metadata.lint = { locale: 'en-US' };
+  sc.puzzle_widgets = [{ id: 'lock', widget_type: 'keypad', config: {
+    title: 'The grey lock', prompt: 'Four colours, in the right order.',
+    prompt_variants: [{ when: [], prompt: 'Copy the coloured balloons!' }],
+    fail_text: ['Wrong colour!'], keys: [{ value: 'Grey', label: 'Grey', color: '#888' }] } }];
+  assert.deepEqual(find(sc).map((h) => [h.word, h.want, h.count, h.where[0]]).sort(),
+    [['colour', 'color', 3, 'widget lock'], ['grey', 'gray', 2, 'widget lock']]);   // "coloured" counts under its stem
+  assert.deepEqual(find(sc, { prefix: 'room' }), []);                // a --views scope leaves widgets out, like items
+});
+
 test('item blurbs: a description that repeats its name or is a tag; item_blurbs accepts one', async () => {
   const { check, problem } = await import('../lint/item-blurbs.mjs');
   assert.match(problem({ name: 'Steel Mirror', description: 'Steel mirror: a steel mirror the size of a paperback.' }), /opens with its own name/);
@@ -2923,4 +2936,43 @@ test('item promise: a thing that asks for an item it then refuses (the lane stri
   assert.ok(ADVISORY.has(acceptClassify(w[0]).cls), acceptClassify(w[0]).cls);
   s.objects[3].interactions.push({ verb: 'use_item', item: 'machete', when: [], then: [{ type: 'message', text: 'Chop.' }] });
   assert.deepEqual(itemPromise.check(s), []);
+});
+
+test('pose-end: a pose whose last frame\'s feet end away from where he stands after it warns (advisory until opted in); at his feet, faded out, or accepted, passes (Tilly round 9)', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/pose-end.mjs');
+  const A = await import('../lint/accept.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'pose-end-'));
+  mkdirSync(join(dir, 'sprites'));
+  // two 40x40 frames; frame 1 (the last) a kneeling figure whose feet sit at x `fx` of the frame, on its bottom row
+  const draw = (fx) => {
+    const c = createCanvas(80, 40); const g = c.getContext('2d');
+    g.fillStyle = '#c08040'; g.fillRect(16, 4, 8, 36); g.fillRect(40 + fx - 4, 20, 8, 20);
+    writeFileSync(join(dir, 'sprites', 'kneel.png'), c.toBuffer('image/png'));
+  };
+  const pose = { id: 'kneel', position: { x: 400, y: 600 }, sprite: { file: 'sprites/kneel.png', frame_width: 40, frame_height: 40, columns: 2, frame_rate: 2, loop: false, scale: 3 } };
+  const crack = { id: 'crack', walk_to: { x: 400, y: 600 }, interactions: [{ verb: 'hand', then: [{ type: 'play_pose', object: 'kneel', seconds: 1 }] }] };
+  const s = { character: { sprite_sets: {} }, views: [{ id: 'attic', objects: ['crack', 'kneel'] }], objects: [crack, pose] };
+  const file = join(dir, 'adventure.json');
+  writeFileSync(file, JSON.stringify(s));
+  draw(20);                                          // the feet at the frame's centre: where she stands
+  assert.deepEqual(check(s, { file }), []);
+  draw(36);                                          // 16 frame px right, x3: 48 units off
+  let w = check(s, { file });
+  assert.match(w.join('\n'), /^pose end advisory: 1 pose\(s\) .* kneel \(crack, hand, in attic\) ends with its feet at \(448, 600\), 48 units from crack's walk_to/);
+  assert.equal(A.classify(w[0]).cls, 'pose-end-advisory');
+  assert.ok(A.ADVISORY.has('pose-end-advisory'));
+  s.metadata = { lint: { pose_end: true } };
+  w = check(s, { file });
+  assert.equal(A.classify(w[0]).cls, 'pose-end');
+  // walked to the pose's feet first (the pose in a from_here traverse's then): it ends where she stands
+  crack.interactions[0].then = [{ type: 'traverse', path: [[448, 600]], from_here: true, then: [{ type: 'play_pose', object: 'kneel', seconds: 1 }] }];
+  assert.deepEqual(check(s, { file }), []);
+  crack.interactions[0].then = [{ type: 'play_pose', object: 'kneel', seconds: 1 }];
+  pose.sprite.fade_out = 0.25;                       // a fade, one figure at a time: by design
+  assert.deepEqual(check(s, { file }), []);
+  delete pose.sprite.fade_out;
+  s.metadata = { lint: { pose_end: { kneel: 'why' } } };
+  assert.deepEqual(check(s, { file }), []);
 });

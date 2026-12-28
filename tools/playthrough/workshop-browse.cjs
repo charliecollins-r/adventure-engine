@@ -10,7 +10,9 @@
 //   4. Subscribe → Subscribed / Downloading n% → Play, and the item joins the Play page's row; Play opens the game;
 //   5. Esc closes the panel and gives focus back to the tile; the Subscribed tab lists the item;
 //   6. at 844x390 (a landscape phone) the panel fits: controls on one line, cards scroll;
-//   7. with no bridge (a plain browser), the tile still says the Workshop is in the desktop app.
+//   7. with no bridge (a plain browser on the dev server), the Workshop preview stands in: the Tinker in the panel,
+//      Subscribe → Downloading → ▶ Play into its first room from its real folder; with --built (the public site's
+//      build, no preview) the tile says the Workshop is in the desktop app.
 // Builders' words are hostile (docs/STEAM.md → Untrusted builders): one catalog item carries every hostile fixture in
 // its title, description and tags, and the subscribed item's adventure.json carries them in its title, tagline,
 // credits, every thing's name and the lines it says. They must show as text on the panel's card, the Play page's card,
@@ -18,7 +20,7 @@
 // element the markup would make (img[src=x], svg, an iframe, a script) or a page error fails the check.
 // SHOTS=<dir> saves screenshots of the panel (desktop and phone).
 //
-//   node tools/playthrough/workshop-browse.cjs [--base http://localhost:5173]
+//   node tools/playthrough/workshop-browse.cjs [--base http://localhost:5173] [--built]
 //
 // Needs the dev server (cd client && npm run dev). Exits 1 on the first step that doesn't happen.
 const fs = require('node:fs');
@@ -30,6 +32,7 @@ if (argv.includes('-h') || argv.includes('--help')) { console.log('usage: node t
 const at = argv.indexOf('--base');
 const base = (at >= 0 ? argv[at + 1] : process.env.PLAYTHROUGH_BASE || 'http://localhost:5173').replace(/\/$/, '');
 const shots = process.env.SHOTS || null;
+const built = argv.includes('--built'); // the public site's build: the preview too, since Dec 28 2026 (kept for the old flag)
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const repo = path.resolve(__dirname, '..', '..');
 const HOSTILE = ['<img src=x onerror="window.__pwned=1;alert(1)">', '<script>window.__pwned=1;alert(1)</script>', 'javascript:alert(1)',
@@ -302,17 +305,68 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
       if (shots) { await pp.waitForTimeout(400); await pp.screenshot({ path: path.join(shots, 'workshop-browse-phone.png') }); }
     });
 
-    // a plain browser: no bridge
+    // a plain browser: no bridge. On the dev server the Workshop preview stands in (client/src/workshopPreview.ts): its
+    // one item, the Tinker, played from its real folder; the public site (--built) shows it too since Dec 28 2026.
     const plain = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const bp = await plain.newPage();
+    bp.on('pageerror', (e) => errors.push(e.message));
+    bp.on('dialog', (d) => { errors.push(`a dialog opened: ${d.message()}`); d.dismiss().catch(() => {}); });
     await bp.goto(`${base}/?framed&menu`);
-    await step('in a plain browser the tile says the Workshop is in the desktop app', async () => {
-      await bp.click('[data-door="community"]');
-      await until('browser tile', () => bp.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'browser'));
-      await bp.click('[data-workshop-browse]');
-      await until('the toast', () => bp.$eval('[data-lobby-toast]', (e) => /desktop app/.test(e.textContent)), 3000);
-      if (await bp.$(panel)) throw new Error('a panel opened in a browser');
-    });
+    {
+      const TINKER = '9000000001';
+      const card = `${panel} [data-browse-item="${TINKER}"]`;
+      await step('with no bridge, the Workshop preview lists the Tinker in the browse panel', async () => {
+        await bp.click('[data-door="community"]');
+        await until('preview tile', () => bp.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'preview'));
+        if (await bp.$('[data-adventure-grid] [data-adventure-card^="ws-"]')) throw new Error('a Workshop card on the row before subscribing');
+        await bp.click('[data-workshop-browse]');
+        await until('the panel', () => bp.$(panel));
+        await until('the Tinker', () => bp.$(card));
+        const n = await bp.$$eval(`${panel} [data-browse-item]`, (els) => els.length);
+        if (n !== 1) throw new Error(`${n} items`);
+        const title = await bp.$eval(`${card} .ae-card-name`, (e) => e.textContent);
+        if (!/Tinker/.test(title)) throw new Error(`title "${title}"`);
+        if (!(await bp.$(`${panel} [data-browse-preview]`))) throw new Error('the header does not say it is a preview');
+        if (await bp.$(`${panel} [data-browse-steam]`)) throw new Error('Open in Steam in the preview');
+        if (!(await bp.$(`${card} [data-card-workshop]`))) throw new Error('no Workshop badge');
+        await until('its cover', () => bp.$eval(`${card} [data-card-art]`, (e) => e.style.backgroundImage.startsWith('url("data:image/webp;base64,')));
+        await bp.click(`${card} [data-made-toggle]`);
+        if (await bp.$(`${card} [data-workshop-stats]`)) throw new Error('numbers shown for the preview item');
+        await bp.keyboard.press('Escape');
+        await until('the Fairy tale chip narrows to it', async () => { await bp.click(`${panel} [data-browse-tag="Fairy tale"]`); return bp.$(card); });
+        await bp.click(`${panel} [data-browse-clear]`);
+        await assertInert(bp, 'the preview panel');
+        if (shots) { await bp.waitForTimeout(400); await bp.screenshot({ path: path.join(shots, 'workshop-preview-tinker.png') }); }
+      });
+      await step('Subscribe → Downloading → ▶ Play; it joins the row with the Workshop badge', async () => {
+        await bp.click(`${card} [data-play-community]`);
+        await until('downloading', () => bp.$eval(card, (e) => e.getAttribute('data-browse-state') === 'downloading'), 5000);
+        await until('installed', () => bp.$eval(card, (e) => e.getAttribute('data-browse-state') === 'installed'), 10000);
+        const label = await bp.$eval(`${card} [data-play-community]`, (e) => e.textContent);
+        if (!label.includes('Play')) throw new Error(`button says ${label}`);
+        await until('it joins the row', () => bp.$(`[data-adventure-grid] [data-adventure-card="ws-${TINKER}"] [data-card-workshop]`), 10000);
+        if (shots) await bp.screenshot({ path: path.join(shots, 'workshop-preview-subscribed.png') });
+      });
+      await step('▶ Play opens the real adventure as the Workshop item, to its first room', async () => {
+        await bp.click(`${card} [data-play-community]`);
+        await until('the game', async () => !(await bp.$(panel)) && !(await bp.$('[data-menu-page="community"]')), 15000);
+        const got = await until('the first room', () => bp.evaluate(() => {
+          const e = window.__engine; const v = e && e.getCurrentView();
+          return v && e.adventure && e.adventure.metadata ? { view: v.id, id: e.adventure.metadata.id } : null;
+        }), 30000);
+        if (got.id !== `ws-${TINKER}`) throw new Error(`playing as ${got.id}`);
+        await until('its own pictures', () => bp.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/adventures/the-tinker-and-the-stolen-tick/backgrounds/'))), 30000);
+        // past the opening, into the first room
+        await until('the opening', () => bp.$('[data-intro-cinematic] [data-skip-intro]'), 15000);
+        await bp.click('[data-intro-cinematic] [data-skip-intro]');
+        await until('the opening gone', async () => !(await bp.$('[data-intro-cinematic]')), 15000);
+        await until('the room drawn', () => bp.evaluate(() => [...document.querySelectorAll('img, [style*="background-image"]')]
+          .some((e) => (e.currentSrc || e.src || e.style.backgroundImage || '').includes('/adventures/the-tinker-and-the-stolen-tick/backgrounds/'))), 20000);
+        await bp.waitForTimeout(4000);
+        if (shots) await bp.screenshot({ path: path.join(shots, 'workshop-preview-playing.png') });
+        await assertInert(bp, 'the preview game');
+      });
+    }
     await assertInert(page, 'the end').catch((e) => { errors.push(e.message); });
     await assertInert(game, 'the game').catch((e) => { errors.push(e.message); });
     const real = errors.filter((e) => !/fontsource|woff2|Failed to fetch dynamically/i.test(e));

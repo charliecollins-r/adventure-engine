@@ -1,6 +1,6 @@
 import { exitArrow, exitHintPlace, exitHintOverName } from '../exitHint';
 import { stagedMoment } from '../staged';
-import { chooseLabelSpot } from '../hoverLabel';
+import { chooseLabelSpot, heroHeadRect, type Rect as LabelRect } from '../hoverLabel';
 import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
@@ -28,6 +28,7 @@ import { grainOf, withGrain, SpriteGrainDefs } from '../spriteGrain';
 import { newLongPress, pressEnd, pressFire, pressMove, pressStart, swallow, LONG_PRESS_MS } from '../longPress';
 import { selfPoolFor } from '../heroClick';
 import { heroClickTarget, heroOwnsClick, onHeroPixels, preloadHeroSheet } from '../heroHit';
+import { heroPoseFade, lastFrameOf, poseFadeInDelay, poseFadeRunning } from '../poseFade';
 import { lastPointerWasTouch, notePointer, plainWayOut, touchExitBoxes, touchExitMarker, type Rect } from '../touchExits';
 
 /** hoveredObject while the mouse is on the hero where a click answers as him (`selfAnswers`): his name shows. */
@@ -330,6 +331,9 @@ export function GameView({
   }, [nextMoveEnd]);
   // sprite.fade_out: an object hidden while the player is in the room keeps drawing, fading, for that many seconds.
   const seenRef = useRef<{ view: string; objs: Map<string, (typeof objects)[number]> }>({ view: '', objs: new Map() });
+  // pose figures change one at a time (poseFade.ts): when the figure leaving has faded away, and the poses shown last
+  const figureClearRef = useRef(0);
+  const posesWasRef = useRef<string[]>([]);
   const fadingRef = useRef<Map<string, { obj: (typeof objects)[number]; until: number; seconds: number; run: number }>>(new Map());
   const [, setFadeTick] = useState(0);
   {
@@ -337,8 +341,11 @@ export function GameView({
     const visibleIds = new Set(objects.map((o) => o.id));
     if (seenRef.current.view !== currentViewId) fadingRef.current.clear();
     else for (const [id, o] of seenRef.current.objs) {
-      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id) && !running.has(id))
+      if (!visibleIds.has(id) && o.sprite?.fade_out && !fadingRef.current.has(id) && !running.has(id)) {
         fadingRef.current.set(id, { obj: o, until: now + o.sprite.fade_out * 1000, seconds: o.sprite.fade_out, run: engine.getAnimationRun(id) });
+        // a pose figure leaving: the next figure (a pose, or the hero) waits until it has gone (poseFade.ts)
+        if (posesWasRef.current.includes(id)) figureClearRef.current = Math.max(figureClearRef.current, now + o.sprite.fade_out * 1000);
+      }
     }
     for (const [id, f] of fadingRef.current) if (visibleIds.has(id) || f.until <= now) fadingRef.current.delete(id);
     seenRef.current = { view: currentViewId, objs: new Map(objects.filter((o) => o.sprite).map((o) => [o.id, o])) };
@@ -413,18 +420,32 @@ export function GameView({
     const bounds = room?.getBoundingClientRect();
     const sprites = room ? Array.from(room.querySelectorAll('[data-frame][data-object-id]'))
       .filter((n) => n.getAttribute('data-object-id') !== own).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0) : [];
+    // and off the hero's face (heroHeadRect), unless the name is his own
+    const heroEl = room?.querySelector('[data-character]');
+    const faces: LabelRect[] = [];
+    const heroBox = heroEl && (!own || engine.getCharacterPlacement()?.object_id !== own) ? heroHeadRect(heroEl.getBoundingClientRect()) : null;
+    if (heroBox) faces.push(heroBox);
+    // and off a pose drawn in his place (its fade out too, after isPosing() has let go: Tilly's polish lead, round 8)
+    if (room) for (const id of engine.getHeroPoseObjects()) {
+      if (id === own) continue;
+      const sel = CSS.escape(id);   // a pose is a pass-through sprite (data-sprite-object); a clickable one has data-object-id
+      const n = room.querySelector(`[data-frame][data-sprite-object="${sel}"], [data-frame][data-object-id="${sel}"]`);
+      const r = n?.getBoundingClientRect();
+      const head = r && r.width > 0 && r.height > 0 ? heroHeadRect(r) : null;
+      if (head) faces.push(head);
+    }
     // a view's hover_clear boxes (960x720), painted details the name keeps off as it keeps off sprites
     if (bounds) for (const [bx, by, bw, bh] of engine.getCurrentView().hover_clear ?? []) {
       const sx = bounds.width / 960, sy = bounds.height / 720;
       sprites.push({ left: bounds.left + bx * sx, top: bounds.top + by * sy, right: bounds.left + (bx + bw) * sx, bottom: bounds.top + (by + bh) * sy } as DOMRect);
     }
-    if (!subs.length && !sprites.length) { el.style.visibility = 'visible'; return; }
+    if (!subs.length && !sprites.length && !faces.length) { el.style.visibility = 'visible'; return; }
     const tries: { up: boolean; left: boolean }[] = [{ up, left }, { up: !up, left }];
     // the other side of the cursor too, where the label still fits in the room (for a sprite only; a line flips up/down)
-    if (sprites.length && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
+    if ((sprites.length || faces.length) && x > 160 && x < 800) tries.push({ up, left: !left }, { up: !up, left: !left });
     const rects = tries.map((t) => { put(t.up, t.left); return el.getBoundingClientRect(); });
     const inRoom = (r: DOMRect) => !bounds || (r.left >= bounds.left && r.right <= bounds.right && r.top >= bounds.top && r.bottom <= bounds.bottom);
-    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites);
+    const pick = chooseLabelSpot(rects.map((r, i) => (i < 2 || inRoom(r) ? r : { left: 0, top: 0, right: 1e6, bottom: 1e6 })), subs, sprites, faces);
     const at = tries[Math.max(0, pick)];
     put(at.up, at.left);
     el.style.visibility = pick < 0 ? 'hidden' : 'visible';
@@ -564,25 +585,38 @@ export function GameView({
   // A pose whose sprite fades in (`fade_in`) stands in for him as a cross-dissolve: he fades out over the same time
   // instead of popping off, and fades back in over its `fade_out` when it ends (Tilly up onto the toy chest and down
   // again, the independent panel's round 4: she popped from the floor onto the lid). Presentation only.
-  const poseShown = engine.getHeroPosesShown()[0] ?? null;
-  const poseFadeRef = useRef<{ pose: string | null; kind: 'out' | 'in' | null; start: number; ms: number }>({ pose: null, kind: null, start: 0, ms: 0 });
+  // Since the panel's round 7 the change is one figure at a time, never two of him at once: he fades out, then the
+  // pose fades in (its fade_in waits, poseFadeInDelay); the pose fades out, then he fades in (poseFade.ts).
+  const posesShown = engine.getHeroPosesShown();
+  // a pose's `also` objects (a painting with the thing the pose's figure replaces taken out) fade in with that figure,
+  // after he has faded out, so what they hide never blinks off before the pose's own copy of it is there
+  const poseAlsoShown = engine.getPoseAlsoShown();
+  const poseShown = posesShown[0] ?? null;
+  const poseFadeRef = useRef<{ pose: string | null; kind: 'out' | 'in' | null; start: number; ms: number; wait: number }>({ pose: null, kind: null, start: 0, ms: 0, wait: 0 });
+  const nowMs = performance.now();
   if (poseShown !== poseFadeRef.current.pose) {
     const was = poseFadeRef.current.pose;
     const find = (id: string | null) => (id ? engine.getAdventure().objects.find((o) => o.id === id) : undefined);
     const ms = !was && poseShown ? (find(poseShown)?.sprite?.fade_in ?? 0) * 1000
       : was && !poseShown ? (find(was)?.sprite?.fade_out ?? 0) * 1000 : 0;
-    poseFadeRef.current = { pose: poseShown, kind: ms > 0 && !reducedMotion() ? (poseShown ? 'out' : 'in') : null, start: performance.now(), ms };
+    const kind = ms > 0 && !reducedMotion() ? (poseShown ? 'out' : 'in') : null;
+    // he is gone once his fade out ends; coming back, he waits for the pose's own fade out
+    if (kind === 'out') figureClearRef.current = Math.max(figureClearRef.current, nowMs + ms);
+    const wait = kind === 'in' ? Math.max(0, figureClearRef.current - nowMs) : 0;
+    poseFadeRef.current = { pose: poseShown, kind, start: nowMs, ms, wait };
   }
+  if (reducedMotion()) figureClearRef.current = 0;
   const poseFade = poseFadeRef.current;
-  const poseFadeT = poseFade.kind ? Math.min(1, (performance.now() - poseFade.start) / poseFade.ms) : 1;
+  const heroFade = heroPoseFade(poseFade.kind, nowMs, poseFade.start, poseFade.ms, poseFade.wait);
   const [, setPoseFadeTick] = useState(0);
+  const poseFadeLive = poseFadeRunning(poseFade.kind, nowMs, poseFade.start, poseFade.ms, poseFade.wait);
   useEffect(() => {
-    if (!poseFade.kind || poseFadeT >= 1) return undefined;
+    if (!poseFadeLive) return undefined;
     const r = requestAnimationFrame(() => setPoseFadeTick((t) => t + 1));
     return () => cancelAnimationFrame(r);
   });
-  const heroFadingOut = poseFade.kind === 'out' && poseFadeT < 1;
-  const heroFade = heroFadingOut ? 1 - poseFadeT : poseFade.kind === 'in' && poseFadeT < 1 ? poseFadeT : undefined;
+  posesWasRef.current = posesShown;
+  const heroFadingOut = poseFade.kind === 'out' && heroFade !== undefined;
   const placement0 = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
   const placement = placement0 && heroFade !== undefined
     ? { ...placement0, opacity: Math.min(placement0.opacity ?? 1, heroFade) } : placement0;
@@ -669,6 +703,7 @@ export function GameView({
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
+      fadeDelay={!fadingOut && !at && (posesShown.includes(obj.id) || poseAlsoShown.includes(obj.id)) ? poseFadeInDelay(figureClearRef.current, performance.now()) : undefined}
       objectId={obj.id}
       sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y, at?.size ?? 1))}
       shadow={obj.shadow}
@@ -685,7 +720,7 @@ export function GameView({
       roomFilter={roomFilter}
       grain={!!grain}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
-      fixedFrame={engine.getSpriteFrame(obj)}
+      fixedFrame={fadingOut && obj.sprite!.loop === false ? lastFrameOf(obj.sprite!) : engine.getSpriteFrame(obj)}
       once={at ? undefined : engine.getAnimationOnce(obj.id, obj.sprite!.frame_rate)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
       onFrameSound={obj.sprite!.frame_sounds ? onFrameSound : undefined}
