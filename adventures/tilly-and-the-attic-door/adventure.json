@@ -61,6 +61,7 @@
     "made_prompt": "A gentle one-room escape room. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_adventure.py",
     "lint": {
+      "design_opening": true,
       "hud_words": true,
       "locale": "en-US",
       "pickups": true,
@@ -2032,14 +2033,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 482],
-                        [396, 460],
+                        [399, 498],
+                        [397, 462],
                         [393, 446],
                         [392, 436]
                       ],
-                      "seconds": 2.2,
+                      "seconds": 1.5,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.55,
+                      "fade_out": 0.6,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2162,14 +2163,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 482],
-                        [396, 460],
+                        [399, 498],
+                        [397, 462],
                         [393, 446],
                         [392, 436]
                       ],
-                      "seconds": 2.2,
+                      "seconds": 1.5,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.55,
+                      "fade_out": 0.6,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2565,7 +2566,7 @@
                 {
                   "object": "tilly_reach_shelf",
                   "seconds": 3.0,
-                  "at_frame": 4,
+                  "at_frame": 2,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -2660,7 +2661,7 @@
                 {
                   "object": "tilly_reach_shelf",
                   "seconds": 3.0,
-                  "at_frame": 4,
+                  "at_frame": 2,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -4064,8 +4065,7 @@
                     {
                       "type": "message",
                       "text": "I climb into Grandpa's big chair. My feet don't even reach the floor!",
-                      "voice": "audio/voice/armchair_1.mp3",
-                      "lock_input": true
+                      "voice": "audio/voice/armchair_1.mp3"
                     }
                   ]
                 },
@@ -5172,8 +5172,8 @@
       "name": "Very old raisins in the crack",
       "description": "Very old raisins in the crack.",
       "position": {
-        "x": 390,
-        "y": 664
+        "x": 423.8,
+        "y": 635.0
       },
       "size": {
         "width": 10,
@@ -5185,12 +5185,12 @@
       },
       "sprite": {
         "file": "sprites/old_raisins.png",
-        "frame_width": 50,
-        "frame_height": 26,
+        "frame_width": 30,
+        "frame_height": 18,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.9,
+        "scale": 1.1,
         "pass_through": true
       },
       "initial_state": "default",
@@ -5562,8 +5562,8 @@
       "sprite": {
         "file": "sprites/tilly_reach_shelf.png",
         "frame_width": 297,
-        "frame_height": 607,
-        "columns": 9,
+        "frame_height": 621,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 2,
         "scale": 0.2364,
@@ -6078,7 +6078,7 @@
       "presentation": "overlay",
       "config": {
         "title": "Puzzle lock",
-        "prompt": "Four colours, in the right order.",
+        "prompt": "Four colors, in the right order.",
         "prompt_variants": [
           {
             "when": [
@@ -6408,7 +6408,31 @@
         "frame_width": 307,
         "frame_height": 545,
         "scale": 0.293,
-        "talk": "talk"
+        "talk_overlay": {
+          "file": "sprites/tilly_idle_mouth.png",
+          "frame_width": 82,
+          "frame_height": 50,
+          "shapes": 4,
+          "columns": 16,
+          "anchor": [
+            [111, 128],
+            [111, 128],
+            [111, 128],
+            [111, 128],
+            [112, 100],
+            [111, 128],
+            [111, 128],
+            [111, 128],
+            [133, 119],
+            [133, 119],
+            [111, 128],
+            [111, 128],
+            [111, 128],
+            [134, 132],
+            [134, 132],
+            [111, 128]
+          ]
+        }
       },
       "walk": {
         "file": "sprites/tilly_walk.png",
@@ -6433,18 +6457,6 @@
         "frame_width": 215,
         "frame_height": 403,
         "scale": 0.39
-      },
-      "talk": {
-        "file": "sprites/tilly_talk.png",
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 0,
-        "directions": [
-          "down"
-        ],
-        "frame_width": 307,
-        "frame_height": 545,
-        "scale": 0.293
       },
       "tiptoe": {
         "file": "sprites/tilly_tiptoe.png",
@@ -6600,7 +6612,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "ambient": true
         }
       ]
     },
@@ -6655,7 +6668,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "ambient": true
         }
       ]
     },
@@ -6682,7 +6696,8 @@
               "flag": "sparkle_due",
               "value": "true"
             }
-          ]
+          ],
+          "ambient": true
         }
       ]
     },
@@ -6841,7 +6856,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "ambient": true
         }
       ]
     },

@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Tilly and the Attic Door: fixes for the independent panel's round 6 (Dec 28 2026)
+
+An independent review-only panel at 7ccf7f2e scored the whole game 9.12 (the director and the builder 9.0), the first room 9.18 and the polish pass 9.1. Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed; the armchair line's lock and the ambient delays are presentation and timing):
+
+- **Her hand closes on the magnet**: the shelf reach is a six-frame grab (`build_pose_talk.py` "The grab"): the reach up held, then her "oh!" frame with the hold's fist and magnet grafted onto it at the shelf, then the fist coming down; the magnet leaves the shelf on that frame (`REACH_UP["grab_frame"]`). The original nine-frame sheet moved to `sprites/source/tilly_reach_shelf_full.png`, where the hold and tiptoe are cut from it too.
+- **The raisins read as raisins**: the emptied crack's three bright dots read as red eyes; now a lumpy clump of dull, wrinkled brown raisins with a contact shadow (`build_sprites.py` `raisins()`), seated on the splinter at the crack's right lip.
+- **The walk-out ends inside the doorway**: one 1.5 s `traverse` (was 2.2) fading over its last 0.6 s, so her feet stand on the skirting below the round opening for about 0.35 s instead of 0.8.
+- **Only her mouth moves as she talks**: the idle's talk sheet (a swapped head at every line's start) is gone; her standing mouths are a `talk_overlay` on the idle (`tilly_idle_mouth.png`), the drawn mouths laid on each idle frame and turned and scaled onto the lean and the tilt by a template match of her face (`face_turn`). `sprites/tilly_talk.png` moved to `sprites/source/`.
+- **"colors"**: the lock's first prompt said "Four colours" in an en-US game. The locale lint (`tools/lint/locale.mjs`) now reads puzzle widgets (title, prompt, prompt_variants, fail_text, key labels and their effects), with a test.
+- **No 49 s wait at the magnet**: `restores.mjs` found the magnet's autosave waiting 49.1 s for rest: the combine idea's 45 s delay (and the sparkle nudge's 40 s, the kettle's 60 s) counted as busy. A new `delay_then.ambient` (engine, schema, `AdventureEngine.cansave.test.ts`) keeps a nudge's wait out of `isBusy`/`canSave`; a restore drops it, so it is for words and sounds the game can do without. The longest wait is now 10.6 s.
+- **A click during the armchair's line plays**: `play.cjs --click-during` now clicks through a line's input lock, as `--early-click …:line` does, and showed `armchair:hand,toy_chest` losing the click (a thing clicked during a locked line outside the opening only skips the line, by design: heldClick.ts). The chair's joke line no longer locks input, so the chest's answer comes, as a click during the purr does.
+- **The tour's climb-down stop waits 20 s** (was 13): the polled stop runs the game only between frozen checks, so it sometimes ran out before the climb down showed (flaky with or without the line's lock; four of four pass now).
+- **design.md in step**: the opening in its own section (three scenes, five lines, about 27 s, 26.6 s measured, clips `_03c`/`_03d`), the walk-out with no rim occluder, and `metadata.lint.design_opening` on.
+- Skipped: making the key's Look stop saying it matches the chest (a voiced line; it would lose its take until a recording, which this round may not make).
+
 ## Tilly and the Attic Door: fixes for the independent panel's round 5 (Dec 28 2026)
 
 An independent review-only panel at 7eef9615 scored the whole game 9.13, the first room 9.15 and the polish pass 8.9 (the Polish Lead the only reviewer under 9). Its fixes, no Gemini, no ElevenLabs, no proof (no condition a move reads changed):

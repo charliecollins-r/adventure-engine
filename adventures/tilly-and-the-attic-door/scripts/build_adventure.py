@@ -223,9 +223,13 @@ WALK_OUT_STAGING = [
     # up over the rim onto the old stairs, drawn whole the whole way. Dec 28 2026 (the independent panel's director:
     # "the walk-out steps through the door's rim", her fade starting around y 489, before her feet reached the rim's
     # foot at about 463): she walks up to the wall at full strength, steps up onto the sill (460) and only then fades,
-    # over her last 24 of 96 units (0.55 s of 2.2 s), on the old stairs' first step inside the doorway
-    TRAVERSE([(400, 532), (398, 482), (396, 460), (393, 446), (392, 436)], 2.2, "walk_away",
-             fade_out=0.55, hide_at_end=True,
+    # over her last 24 of 96 units (0.55 s of 2.2 s), on the old stairs' first step inside the doorway. Round 6 (the
+    # polish lead: "her feet sit on the skirting below the door's brass rim" for a beat at full strength): at 2.2 s
+    # she crept up the skirting (floor's edge 496 to the rim's foot 467) for 0.8 s; at her walk's own pace (1.5 s, 64
+    # units a second) the step up from the floor onto the sill takes 0.35 s, and the fade (0.6 s, her last 38 units)
+    # begins at about y 474 as her feet reach the rim, so she is never seen standing on the wall
+    TRAVERSE([(400, 532), (399, 498), (397, 462), (393, 446), (392, 436)], 1.5, "walk_away",
+             fade_out=0.6, hide_at_end=True,
              then=[SOUND("audio/sfx/stair_creak.mp3"), SCORE("home", 2)]),
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
     HIDE("biscuit_loaf"),                              # the trot's first frame is her loaf, in the same place
@@ -322,10 +326,13 @@ TIPTOE_SCALE = round(REACH["scale"] / (_DS["far"] + (600 - _DS["far_y"]) / (_DS[
                                        * (_DS["near"] - _DS["far"])), 4)
 TOOK_MAGNET = SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1")
 REACH_UP_S = round(6 / REACH["fps"], 2)                         # frames 0-5: up on tiptoe, the grab, the lift
+# the grab (round 6): sprites/tilly_reach_shelf.png is build_pose_talk.py's six frames, 14 rows of headroom over the
+# full sheet's, her right hand closed round the magnet from frame 2, where it leaves the shelf
+REACH_UP = {"frame_height": REACH["frame_height"] + 14, "columns": 6, "grab_frame": 2}
 HOLD_S = round(mp3_seconds(os.path.join(VOICE_DIR, "toy_shelf_1.mp3")) + 0.6, 2)
 TAKE_MAGNET = [play_pose(steps=[("tilly_reach_shelf", REACH_UP_S), ("tilly_reach_hold", HOLD_S)]),
                SS("toy_shelf", "empty")]
-TAKE_MAGNET[0]["steps"][0].update(at_frame=round(REACH["magnet_gone"] * REACH["fps"]),
+TAKE_MAGNET[0]["steps"][0].update(at_frame=REACH_UP["grab_frame"],
                                   effects=[HIDE("magnet_on_shelf"), ADD("magnet"), SCORE("magnet", 2)])
 TAKE_MAGNET[0]["steps"][1]["effects"] = [TOOK_MAGNET]
 TAKE_MAGNET[0]["ends_with_line"] = True
@@ -542,10 +549,14 @@ armchair = obj(
             # Dec 28 2026 (the polish lead, round 5: the lean beside the chair cut straight to sitting): the climb holds
             # its last frame (sitting sideways on the cushion) a moment, then cross-dissolves into the sit (tilly_climb's
             # fade_out under tilly_sit's fade_in), and the sit into the climb down the same way. Presentation only.
+            # Dec 28 2026 (round 6, the builder: a click on the chest during this line skipped it and was lost, as a
+            # click on a thing in a locked line outside the opening is by design, heldClick.ts): the line no longer
+            # locks input. It is a joke, not a must-hear; a click during it now plays (the pose overtaken, its climb
+            # down dropped, engine dropHeroMoves), as a click during the purr does. play.cjs --click-during proves it.
             play_pose(steps=[("tilly_climb", 1.0),
                              {"object": "tilly_sit", "seconds": 6.2,
                               "effects": [SAY("I climb into Grandpa's big chair. My feet don't even reach the floor!",
-                                              "armchair_1", lock=True)]},
+                                              "armchair_1")]},
                              ("tilly_climb_down", 0.8)]),
         ]),
         I("talk", SAY("\"Hi, chair.\" It's too comfy to answer.")),
@@ -629,7 +640,8 @@ attic_art = [
     prop("lantern_sway", "The hanging lantern", *SWAY["position"],
          spr=art("lantern_sway", SWAY["frame_width"], SWAY["frame_height"], SWAY["columns"], 9, scale=SWAY["scale"],
                  grain=False, sequence=[0])),
-    prop("old_raisins", "Very old raisins in the crack", 390, 664, spr=art("old_raisins", 50, 26, scale=0.9),
+    # (round 6: on the splinter at the crack's right lip, painting (608, 672), not floating in the dark)
+    prop("old_raisins", "Very old raisins in the crack", 423.8, 635.0, spr=art("old_raisins", 30, 18, scale=1.1),
          layer="floor", visible_when=[ST("floor_crack", "empty")]),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
@@ -667,7 +679,7 @@ attic_art = [
                  frame_sounds={str(round(0.75 * PEEK["fps"])): "audio/sfx/mrrp.mp3"}),   # as her eyes open
          shadow=LOAF_SHADOW),
     prop("tilly_reach_shelf", "Tilly on the toy chest, reaching up to the shelf", *REACH["position"], visible=False,
-         spr=art("tilly_reach_shelf", REACH["frame_width"], REACH["frame_height"], REACH["columns"], REACH["fps"],
+         spr=art("tilly_reach_shelf", REACH["frame_width"], REACH_UP["frame_height"], REACH_UP["columns"], REACH["fps"],
                  scale=REACH["scale"], loop=False, fade_in=0.35)),
     # the reach's grin frames, the magnet held to her chest, with her talking mouth (build_pose_talk.py)
     prop("tilly_reach_hold", "Tilly on the toy chest, holding the magnet", *REACH["position"], visible=False,
@@ -843,7 +855,7 @@ color_lock = {
         # round 11: short for a pre-reader; "left to right" is hers to find (her solve line says it)
         # round 5 (the independent panel's player and designer): the lock named the balloons before any had been seen;
         # until the drawing is seen it says only what the panel is, and the clue's word comes once she has found it
-        "prompt": "Four colours, in the right order.",
+        "prompt": "Four colors, in the right order.",
         "prompt_variants": [{"when": [F("drawing_seen")], "prompt": "Copy Grandpa's balloons!"}],
         # the painted panel's 8 buttons in 8 colours, in the painting's order: red, orange / yellow, pink / green,
         # blue / teal, purple (2 columns, four rows). The painting had two yellows and two blues; round 12's
@@ -1119,7 +1131,7 @@ metadata = {
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
-    "lint": {"hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
+    "lint": {"design_opening": True, "hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              # Dec 28 2026: the yo-yo's old take waits for its replacement (scripts/pending_lines_dec29.json)
              "accept": {"unused-voice": {"count": 1, "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"}},
              "clues": {"color_lock": "drawing_seen=true"},
@@ -1253,8 +1265,10 @@ PASSWORDS = [
 TILLY = {"frame_width": 307, "frame_height": 545, "scale": 0.293}
 character = {
     "sprite_sets": {
+        # her mouth over whichever idle frame shows (round 6: the old four-mouth `talk` set was the straight frame only,
+        # so a line begun on the lean or the head tilt swapped her whole head): build_pose_talk.py
         "idle": {"file": "sprites/tilly_idle.png", "columns": 16, "rows": 1, "frame_rate": 2, "directions": ["down"],
-                 **TILLY, "talk": "talk"},
+                 **TILLY, "talk_overlay": MOUTHS["tilly_idle"]},
         # six frames, feet planting on 0 and 3 where the engine plays her steps (build_sprites.py, the agent guide's
         # "Walking: the standard method"). Footfall = walk_speed x 3 / frame_rate = 130 x 3 / 7.5 = 52 units, her art's
         # own stride (132 raw px x 0.39), so the planted foot holds still on the boards; 2.5 steps a second, a child's pace
@@ -1263,8 +1277,6 @@ character = {
         # from behind, walking away (the walk-out through the round door)
         "walk_away": {"file": "sprites/tilly_walk_away.png", "columns": 6, "rows": 1, "frame_rate": 7,
                       "directions": ["up"], "frame_width": 215, "frame_height": 403, "scale": 0.39},
-        "talk": {"file": "sprites/tilly_talk.png", "columns": 4, "rows": 1, "frame_rate": 0, "directions": ["down"],
-                 **TILLY},   # four mouths (closed, oo, oh, ah) that follow her voice
         # Dec 28 2026 (round 4): up on her tiptoes, arms high, hands empty (the shelf reach's first four frames,
         # build_pose_talk.py), played on her where she stands. Its scale is the reach's (0.2364, drawn on the chest at
         # her size at the shelf's walk_to) over the floor's depth there, so she is the same girl at any depth
@@ -1484,12 +1496,14 @@ events = [{
     # "something that grabs metal") she gets 20 s to put them together herself before she says it; otherwise 45 s
     # of holding both (combine_idea_late). Never straight after the second try (round 10: it gave the aha away).
     "trigger": ALL(HAS("magnet"), HAS("yoyo"), F("magnet_tried_crack"), F("yoyo_tried_crack"), NF("idea_said")),
-    "effects": [DELAY(20, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
+    # ambient (round 6: the 45 s wait kept the magnet's autosave and the code banner waiting 49 s; a nudge, so a
+    # save need not wait for it, and a restore may drop it)
+    "effects": [DELAY(20, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])], ambient=True)],
 }, {
     "id": "combine_idea_late",
     "description": "She has held the magnet and the yo-yo for 45 s without trying them together",
     "trigger": ALL(HAS("magnet"), HAS("yoyo")),
-    "effects": [DELAY(45, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])])],
+    "effects": [DELAY(45, [IF([HAS("magnet"), HAS("yoyo"), NF("idea_said")], [SF("idea_said"), SAY(IDEA)])], ambient=True)],
 }, {
     "id": "sparkle_nudge",
     "description": "Round 19 (the casual player): a child who wanders for 40 s without finding the crack hears her "
@@ -1497,7 +1511,7 @@ events = [{
                    "makes it due (sparkle_due); sparkle_say says it",
     "trigger": ALL(INV("attic")),
     "one_shot": True,
-    "effects": [DELAY(40, [SF("sparkle_due")])],
+    "effects": [DELAY(40, [SF("sparkle_due")], ambient=True)],   # a nudge: nothing waits for it
 }, {
     # Dec 27 2026 (the polish review, round 2): the nudge read asking_grandpa once at 40 s and was dropped for good if
     # Grandpa was answering then, the child who most needed it. Now it waits: a repeatable event, so when the talk ends
@@ -1517,7 +1531,8 @@ events = [{
     "one_shot": True,
     # round 14 (the critic): Grandpa is a presence before the end, calling up over his kettle (silent until his voice)
     "effects": [DELAY(60, [IF([NF("walking_out")], [SOUND("audio/sfx/kettle.mp3"),
-                                                    DELAY(2.5, [IF([NF("walking_out")], [KETTLE_CALL])])])])],
+                                                    DELAY(2.5, [IF([NF("walking_out")], [KETTLE_CALL])])])],
+                         ambient=True)],   # nothing waits for the kettle (round 6)
 }, {
     "id": "drawing_missed",
     "description": "She leaves the open chest's close-up without looking at the drawing",

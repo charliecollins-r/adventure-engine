@@ -184,7 +184,7 @@
     "verb": "hand"
    }
   ],
-  "wait": 13000,
+  "wait": 20000,
   "expect": {
    "pose": "tilly_climb_down",
    "heroes": 1

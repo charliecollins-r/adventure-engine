@@ -12,8 +12,9 @@
   tilly_sit_talk.png the sitting frames with her talking mouths (4 rows; in sprites/source/, cut down to
                    tilly_sit_mouth.png, the mouth patches, at the end)
   tilly_sit.png    Tilly sitting sideways on the blanket over Grandpa's armchair, feet dangling and swinging, eyes closing (an 11-step loop)
-  tilly_talk.png   her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended onto
-                   idle frame 0 after lining the faces up, so only the mouth moves while she speaks
+  source/tilly_talk.png her standing frame with four mouths (closed, oo, oh, ah): each talking frame's mouth is blended
+                   onto idle frame 0 after lining the faces up; build_pose_talk.py cuts the idle set's mouth patches
+                   (sprites/tilly_idle_mouth.png) from it
   tilly_ride.png   Tilly riding Pepper: the painted Pepper cut out of the attic painting (so the ride lines up with
                    the room), with Tilly from tilly_ride_talk_raw (cut off Gemini's horse by colour) on its saddle,
                    rocked about the rockers: a 12-step loop; tilly_ride_talk.png has the same columns with 4 rows
@@ -21,7 +22,7 @@
   tilly_fish.png   kneeling by the crack, lowering the magnet, wiggling, the key on it, holding it up (21 steps)
   tilly_climb.png  climbing into the armchair (reach, knee up, kneeling, sitting), each frame drawn where it happens
                    in one shared box; tilly_climb_down.png the same frames the other way
-  old_raisins.png  three very old raisins in the emptied crack, drawn in code (the raisin secret's seen cue)
+  old_raisins.png  a clump of three very old raisins on the crack's splinter, drawn in code (the raisin secret's seen cue)
 Run from the adventure folder: python3 scripts/build_sprites.py (needs Pillow, NumPy)."""
 import numpy as np
 from PIL import Image, ImageDraw
@@ -124,7 +125,7 @@ fr, anc = figure_frames('tilly_talk_raw')
 MOUTH = (150, 150)           # her mouth in idle frame 0
 talk, matches = S.blend_mouths(idle, fr, MOUTH, order=[None, 3, 1, 2])   # closed (the idle frame), oo, oh, ah
 talk_sheet = np.concatenate(talk, 1)
-Image.fromarray(talk_sheet.clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/tilly_talk.png'); print('tilly_talk 4 frames')
+Image.fromarray(talk_sheet.clip(0, 255).astype(np.uint8), 'RGBA').save('sprites/source/tilly_talk.png'); print('tilly_talk 4 frames')
 
 
 def components(name, min_area=3000):
@@ -625,24 +626,37 @@ json.dump(specs, open('scripts/talk_overlays.json', 'w'), indent=1)
 # wrinkled raisins, drawn in code at 4x and brought down (smooth edges like the painting's), in a raisin's plum-brown
 # with a warm rim of the lantern's light so they read on the crack's dark; no new picture.
 def raisins():
-    # Dec 28 2026 (the independent panel's round 3: "three dark rounded blobs" touching in a row): smaller, spaced apart,
-    # in a raisin's deep purple-brown, each with a lit rim, wrinkles drawn as a dark crease beside a lit ridge, and a
-    # bright speck of the lantern's light, so they read as raisins and as "something there" on the crack's dark
-    K = 4; W_, H_ = 50, 26
+    # Dec 28 2026 (the independent panel's round 6: three round red specks apart in the crack's dark "read as a
+    # creature's eyes watching"): a little clump of three touching each other, one heaped on two, lumpy (each outline
+    # a wobbly polygon, never an ellipse), in a dried raisin's dull brown with wrinkle creases and a warm ridge, no white
+    # speck, sitting on the pale splinter at the crack's right lip (build_adventure.py places them) with a soft contact
+    # shadow under them, so they read as dried fruit left on a ledge
+    import math, random
+    rnd = random.Random(7)
+    K = 6; W_, H_ = 30, 18
     im = Image.new('RGBA', (W_ * K, H_ * K), (0, 0, 0, 0))
-    for cx, cy, rx, ry, rot in ((9, 16, 6.0, 4.2, -18), (25, 19, 5.6, 3.9, 12), (40, 11, 5.2, 3.7, -30)):
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([3 * K, 12.6 * K, 27 * K, 17.4 * K], fill=(20, 10, 12, 110))      # contact shadow
+    im.alpha_composite(sh)
+    def lump(cx, cy, rx, ry, rot, base, dark, ridge):
+        pts = []
+        for k in range(14):
+            t = 2 * math.pi * k / 14
+            w = 1 + rnd.uniform(-0.16, 0.12)
+            x, y = rx * w * math.cos(t), ry * w * math.sin(t)
+            c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+            pts.append(((cx + x * c - y * s_) * K, (cy + x * s_ + y * c) * K))
         blob = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(blob)
-        box = [(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]
-        bd.ellipse(box, fill=(92, 42, 72, 255), outline=(30, 14, 26, 255), width=K)
-        bd.arc([(cx - rx + 1.0) * K, (cy - ry + 0.7) * K, (cx + rx - 1.2) * K, (cy + ry - 1.0) * K], 190, 300,
-               fill=(196, 132, 120, 255), width=K + 1)                                  # the lantern's warm rim
-        for k_ in (-0.5, 0.0, 0.5):                                                     # the wrinkles: crease + ridge
+        bd.polygon(pts, fill=base, outline=(26, 14, 12, 255), width=K)
+        for k_ in (-0.45, 0.05, 0.5):                                                  # wrinkles: crease + ridge
             x = cx + k_ * rx
-            bd.line([(x * K, (cy - ry * 0.65) * K), ((x + 1.4) * K, (cy + ry * 0.6) * K)], fill=(34, 14, 28, 255), width=K)
-            bd.line([((x + 0.9) * K, (cy - ry * 0.55) * K), ((x + 2.1) * K, (cy + ry * 0.45) * K)],
-                    fill=(140, 78, 104, 255), width=K // 2 + 1)
-        sx, sy = cx - rx * 0.35, cy - ry * 0.4                                          # the speck of light
-        bd.ellipse([(sx - 0.9) * K, (sy - 0.7) * K, (sx + 0.9) * K, (sy + 0.7) * K], fill=(250, 232, 210, 255))
-        im.alpha_composite(blob.rotate(rot, resample=Image.BICUBIC, center=(cx * K, cy * K)))
+            bd.line([(x * K, (cy - ry * 0.6) * K), ((x + 1.1) * K, (cy + ry * 0.55) * K)], fill=dark, width=K)
+            bd.line([((x + 0.8) * K, (cy - ry * 0.5) * K), ((x + 1.7) * K, (cy + ry * 0.35) * K)],
+                    fill=ridge, width=K // 2 + 1)
+        im.alpha_composite(blob)
+    BASE, DARK, RIDGE = (82, 48, 36, 255), (44, 24, 20, 255), (112, 72, 52, 255)
+    lump(10.0, 12.2, 5.6, 3.6, -8, BASE, DARK, RIDGE)            # the two below
+    lump(19.5, 12.6, 5.2, 3.4, 10, (74, 42, 32, 255), DARK, RIDGE)
+    lump(14.6, 8.2, 5.0, 3.3, -4, (92, 56, 40, 255), DARK, (126, 84, 58, 255))   # the one heaped on them, nearer the light
     im.resize((W_, H_), Image.LANCZOS).save('sprites/old_raisins.png'); print('old_raisins', W_, 'x', H_)
 raisins()

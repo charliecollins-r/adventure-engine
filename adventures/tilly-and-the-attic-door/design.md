@@ -7,8 +7,15 @@ turned the little round attic door into one of his puzzles, on purpose: whoever 
 He has hidden clues all over the attic. No danger, no deaths: a warm room, a few toys, a friendly first-person voice,
 and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
-The opening (about 25 s, measured by `tools/playthrough/intro.cjs`, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
-narrated intro) shows what happened before play in three shots: the attic painting with the room's own sprites, and,
+Difficulty: easy (2/10). 10 to 20 minutes on a first play (the card's `play_time`). One smart click (`setting.simple_verbs`): a click handles a thing when it
+answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next
+names the step.
+
+## The Opening
+
+The opening plays in about 27 s (26.6 s measured by `tools/playthrough/intro.cjs` on Dec 28 2026; `setting.intro_scenes`; Dec 16 2026,
+lengthened Dec 19 2026 to the platform's 20-30 s narrated intro), three scenes joined by dissolves, showing what
+happened before play: the attic painting with the room's own sprites, and,
 since Dec 28 2026 (the owner's go), one new picture of Grandpa himself (`backgrounds/intro_grandpa_lock.webp`, one
 Gemini picture, `scripts/prompts/pictures.json`). The platform narrator, David, warm and gentle, reads five lines of back
 story (all recorded: `audio/voice/intro_narr_01`, `_02`, `_03c`, `_03d`, `_04`; the middle two are one take cut at its
@@ -22,10 +29,6 @@ empty door, then pulls back to the whole attic as Tilly walks over from the wind
 rain."). It cuts onto the room, and she says her three intro lines, all voiced (the first two hold clicks; the third
 plays while she can already click). The narrator also closes the win card, on his own line after hers ("And that is how
 Tilly opened the round door, just in time for the very first cup.", `win_narr`).
-
-Difficulty: easy (2/10). 10 to 20 minutes on a first play (the card's `play_time`). One smart click (`setting.simple_verbs`): a click handles a thing when it
-answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next
-names the step.
 
 ## Puzzle Chain
 
@@ -55,8 +58,9 @@ names the step.
    is the puzzle, and finding the drawing that holds them is the clever part; a decode (a rhyme's order, balloons tied
    to the toys they match) suits about eight and up. The lines that name the lock are voiced, so a new puzzle would
    also be an owner's voice batch.
-5. **Out.** Click the open door: she walks up through it (one `traverse`, drawn whole over the door's rim, fading out
-   in the doorway: `traverse.fade_out`; the rim occluder was retired on Dec 22 2026), Biscuit trots after her, and the cocoa painting ends the game: the card shows
+5. **Out.** Click the open door: she walks up into the doorway (one `traverse` of 1.5 s, drawn whole and fading out
+   over its last 0.6 s inside the round opening, `traverse.fade_out`, so her feet never stand on the skirting below
+   it; no rim occluder: it was retired on Dec 22 2026), Biscuit trots after her, and the cocoa painting ends the game: the card shows
    the moment (the first cocoa, the cookies, Biscuit on her own chair), her voiced sentence and one short line, "20 of
    20 stars!" (`setting.max_score` 20), and the secrets on their own line. Grandpa's note is on the card only
    for a player who never turned the drawing over.

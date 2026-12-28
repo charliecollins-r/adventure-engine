@@ -63,7 +63,7 @@
   ]
  },
  "reach_shelf": {
-  "file": "sprites/tilly_reach_shelf.png",
+  "file": "sprites/source/tilly_reach_shelf_full.png",
   "frame_width": 297,
   "frame_height": 607,
   "columns": 9,

@@ -14,9 +14,10 @@
                         disgust (3 frames, facing left), placed where tilly_fish kneels (her knees and back line up).
   tilly_pet.png         Tilly kneeling against Biscuit's pouf, her fingers behind Biscuit's ear (3 frames: a smile, eyes
                         shut, a laugh), tilly_fish's kneeling size at the pouf's depth (its place under `pet`).
-  tilly_reach_shelf.png Tilly on the closed toy chest taking the magnet off the high shelf (4 frames: reaching, on
-                        tiptoe, the magnet in her hand, held to her chest), her standing size in front of the chest
-                        (under `reach_shelf`; the magnet leaves the shelf at `magnet_gone` seconds).
+  source/tilly_reach_shelf_full.png  Tilly on the closed toy chest taking the magnet off the high shelf (4 frames:
+                        reaching, on tiptoe, the magnet in her hand, held to her chest), her standing size in front of
+                        the chest (under `reach_shelf`); build_pose_talk.py cuts the played sheets from it (the grab, the
+                        hold, the tiptoes).
 Run from the adventure folder after build_sprites.py: python3 scripts/build_walkout_poses.py (Pillow, NumPy, SciPy, OpenCV)."""
 import json, os, sys
 import cv2
@@ -260,8 +261,8 @@ sheet, W, H, pos = S.place_at(reach, [feet(f) for f in reach], [(REACH_AT[0], RE
 # 2 fps over her line (4.3 s): reaching (1 s), on tiptoe (oh!), the magnet in her hand (it leaves the shelf at 2 s),
 # then held to her chest with a grin
 REACH = [0, 0, 1, 1, 2, 2, 3, 3, 3]
-S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/tilly_reach_shelf.png')
-out['reach_shelf'] = {'file': 'sprites/tilly_reach_shelf.png', 'frame_width': W, 'frame_height': H,
+S.save(np.concatenate([sheet[:, i * W:(i + 1) * W] for i in REACH], 1), 'sprites/source/tilly_reach_shelf_full.png')
+out['reach_shelf'] = {'file': 'sprites/source/tilly_reach_shelf_full.png', 'frame_width': W, 'frame_height': H,
                       'columns': len(REACH), 'fps': 2, 'scale': round(REACH_S, 4), 'magnet_gone': 2.0,
                       'position': [round(pos[0], 1), round(pos[1], 1)]}
 print('tilly_reach_shelf', len(REACH), 'steps', W, 'x', H, 'scale', round(REACH_S, 4),
