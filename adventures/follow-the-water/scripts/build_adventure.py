@@ -594,7 +594,9 @@ crash_objs = [
         # first-room panel round 2 (the machete's one catch-all said on four of eight tries here): her own answer
         U('machete', SAY("She's taken enough cuts for one day.")),
         U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
-    ], walk_to=(340, 530, 'left')),
+    # first-room round 4 (the Director and Polish Lead: at (340, 546) she stood side-on against the cockpit with the
+    # wing at her head, cramped): a step down and right, in front of the cockpit's nose, clear of the strut and wing
+    ], walk_to=(410, 566, 'left')),
     # the box fitted to the painted stones (first-room panel, Dec 27 2026: it sat 20 units left of the ring)
     obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 615, 435, 95, 57, [
         I('look', SAY("A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It "
@@ -4573,6 +4575,13 @@ FORWARD = {('machete_tin', 'hand', None): ('tin', MACHETE_SPOT, [{'type': 'objec
 def forward_uses(adventure):
     objs = {o['id']: o for o in adventure['objects']}
     for (src, verb, item), (dst, (x, y, facing), cond) in FORWARD.items():
+        # first-room round 4 (the Polish Lead: "after the chop she stands about a figure-width off where she chopped"):
+        # the walk goes to the source's own spot as snapped onto the floor (snap_to_floors), which is where its pose
+        # props are drawn; the raw spot (LANE_SPOT's y 636, off the floor's edge at 608) left her idle 28 units below
+        # the chop's feet once the pose ended
+        wt = objs[src].get('walk_to')
+        if wt and (abs(wt['x'] - x) + abs(wt['y'] - y)) <= 40:
+            x, y = wt['x'], wt['y']
         it = next(i for i in objs[src]['interactions'] if i['verb'] == verb and i.get('item') == item)
         copy = json.loads(json.dumps(it))
         copy['when'] = [*copy.get('when', []), *cond]

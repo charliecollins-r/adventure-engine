@@ -7,6 +7,22 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 28 2026: Follow the Water's first room, round 4's fixes (the burn's edge, the Cub's spot, the kneel's navy, the chop's end, honest tour stops)
+
+The first-room panel's round 4 scored the crash and its opening 9.33, all six ready (Critic 9.3, Player 9.4, Designer 9.4, Director 9.3, Polish 9.2, Builder 9.4) against the 9.5 stretch goal. Its list, in Follow the Water's scripts, with no paid calls:
+
+- **The valley's burnt patch sits in the canopy** (Director, Polish). The charred trunks stood on a flat grey band with a ruled edge, and light-blue pixels fringed their tips. `build_rooms.py` `blend_burn()` (`BURN`), after `char_snags()`, in whole game pixels and the shot's own colours: each small blob of sky blend at a trunk tip becomes trunk (dark and upright) or that row's own sky, and a charcoal pixel left floating goes to sky; the band's border is broken in two-pixel clumps up to three pixels in, thinning inward, into the canopy's own shadow greens beside the canopy and the far ridge's own colour beside the ridge. A fixed hash, so a rebuild is byte-identical (checked). Seen at 600% and in the opening's real frame (`intro.cjs`).
+- **The Cub's stand spot** (Director, Polish): (340, 546), side-on against the cockpit with the wing at her head, is now (410, 566), a step down and right in front of the nose; the tour's `crash-hover-nell-lighter` stop walks there. Stand-spot lint: 0 flagged.
+- **The kneel's navy edge** (Polish): `build_sprites.py` `no_navy()` (`navy()`) on the kneel cell: the key's navy darker than `key_blue` catches ((0, 0, 44), (0, 7, 72), (20, 0, 80)) and, below her shoulders, its violet blend at the fingertips ((74, 38, 86)), each taking its darkest clean neighbour, alpha untouched, so every sheet built on the kneel (the worn, lighter, spark, ocote, torch and leaves kneels, `nell_kneel`, `nell_bitten`) is clean. A second art run changes nothing.
+- **No jump after the chop** (Polish): the strip at the frame's foot forwards the machete to the tops' chop behind a walk (`forward_uses()`), and the walk went to `LANE_SPOT`'s raw (548, 636), while the pose is drawn at the spot snapped onto the floor, (548, 608): she stood 28 units below the chop's feet once it ended. The walk now goes to the source's snapped `walk_to`.
+- **Honest tour stops** (Builder): `crash-lane-open` and `crash-lane-exit` set `lane_cut` with the machete still on the tin. They now take it off the tin and cut the tops, as the route does, and are shot once the lane shows (with `machete_tin` expected hidden).
+- **Lines waiting for voices**: the four scenery Talks (the fire ring, the game trail, the canopy hole, the fallen tops) and two lighter catch-alls are written in `adventures/follow-the-water/scripts/pending_lines_dec29.json` (the clip each replaces, Nell's voice id, where it plays, how to wire it), not wired: the ElevenLabs account has no credits until Dec 29 and every line in the game is voiced (955 of 955).
+
+Not touched: the opening's length and sounds (the owner's rulings stand). Checks: `make.py check --strict`, the validator `--showcase --strict`, `check-pixel-art.py`, `route-check.mjs` (wins, 22), `play.cjs --mouse` (89 steps, wins), the 17 crash tour stops (0 errors), `intro.cjs` at 1920x1080 and 844x390, `voice.py --report` (100%), `check-docs.mjs`. No soft-lock proof (art, a stand spot and a scripted walk's end point: no move reads anything new).
+
+Files: `adventures/follow-the-water/scripts/` (`build_rooms.py`, `build_sprites.py`, `build_adventure.py`, `playthrough/tour.json`, `pending_lines_dec29.json`, `README.md`), `adventure.json`, `backgrounds/valley.webp` and its source, the kneel sheets.
+
+---
 ## Dec 27 2026: Halfmoon's keeper's room, first-room panel round 3 (the hero's click on his pixels, items on Amos in his voice)
 
 Round 3 averaged 8.92 (Polish 8.7, Player 8.8). Its fixes:

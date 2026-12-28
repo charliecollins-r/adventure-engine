@@ -179,6 +179,112 @@ def char_snags(low, room):
     return out
 
 
+# first-room round 4 (the Director and Polish Lead: "the block still sits on a flat grey band, a little pasted in among
+# the greens, with a few sky-blue pixels fringing the trunk tops"): two passes after char_snags(), whole game pixels,
+# every colour read from the shot itself. (1) The fringe: each small blob of blended pixels against the sky at a trunk
+# (the picture's light-blue and teal mixes of trunk and sky, a few pixels each, within two of a trunk) is settled: a
+# dark one standing upright (a trunk piece) becomes the trunk's charcoal, the rest that row's own sky colour, and a
+# charcoal pixel left floating goes to sky, so each tip ends clean. (2) The band's edge: the burnt ground's grey met the canopy and the far ridge on a ruled
+# line; its border is broken up in clumps two pixels across, up to three pixels in, thinning inward: grey beside the
+# canopy takes the canopy's own shadow greens (the darker half of the mid-greens just under the burn, never the
+# foreground's outlines), grey beside the ridge takes that ridge pixel's colour. A fixed hash, not a random draw, so a
+# rebuild is byte-identical. (x0, y0, x1, y1) of the box, then the row the sky zone ends at (the ridge's top).
+BURN = {'valley': ((64, 64, 236, 106), 84)}
+
+
+def _hash(x, y, k=0):
+    h = (x * 374761393 + y * 668265263 + k * 2246822519) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (h ^ (h >> 16)) / 0xFFFFFFFF
+
+
+def blend_burn(low, room):
+    if room not in BURN:
+        return low
+    (x0, y0, x1, y1), sky_end = BURN[room]
+    core, lit = SNAGS[room][1], SNAGS[room][2]
+    rgb = low[..., :3].astype(int)
+    out = low.copy()
+    snag = np.all(rgb == core, axis=2) | np.all(rgb == lit, axis=2)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    lum = (rgb @ np.array([299, 587, 114])) // 1000
+    sky = (b > 235) & (g > 210)
+    four = ((-1, 0), (1, 0), (0, -1), (0, 1))
+
+    # (1) the sky fringe: small blobs of neither sky nor trunk in the sky zone, touching a trunk
+    zone = np.zeros_like(sky)
+    zone[y0:sky_end, x0:x1] = True
+    blend = zone & ~sky & ~snag
+    n, lab = cv2.connectedComponents(blend.astype(np.uint8), connectivity=4)
+    sizes = np.bincount(lab.ravel(), minlength=n)
+    trunk = snag.copy()
+    for y in range(y0, sky_end):
+        rowsky = [tuple(rgb[y, x]) for x in range(x0, x1) if sky[y, x]]
+        fill = max(set(rowsky), key=rowsky.count) if rowsky else None
+        for x in range(x0, x1):
+            k = lab[y, x]
+            if not k or sizes[k] > 6 or fill is None:
+                continue
+            if not snag[y - 2:y + 3, x - 2:x + 3].any():
+                continue
+            upright = any(snag[y + d, x] or lab[y + d, x] == k for d in (-1, 1))
+            if lum[y, x] < 120 and upright:
+                out[y, x, :3] = core
+                trunk[y, x] = True
+            else:
+                out[y, x, :3] = fill
+    for y in range(y0, sky_end):                          # a charcoal pixel left floating in the sky goes
+        for x in range(x0, x1):
+            if trunk[y, x] and not any(trunk[y + dy, x + dx] for dy, dx in four):
+                rowsky = [tuple(rgb[y, xx]) for xx in range(x0, x1) if sky[y, xx]]
+                if rowsky:
+                    out[y, x, :3] = max(set(rowsky), key=rowsky.count)
+
+    # (2) the band's ruled edge, broken in clumps
+    hi, lo = rgb.max(axis=2), rgb.min(axis=2)
+    band = (hi - lo < 22) & (lum > 50) & (lum < 112) & ~snag
+    green = (g > r + 25) & (g > b) & ~snag
+    teal = (g > r + 20) & (b > g - 5) & ~sky
+    mid = green[y1 - 12:y1 + 6, x0:x1] & (lum[y1 - 12:y1 + 6, x0:x1] > 70)
+    greens = rgb[y1 - 12:y1 + 6, x0:x1][mid]
+    greens = greens[np.argsort(greens @ np.array([299, 587, 114]))][: len(greens) // 2]
+    shades = [tuple(int(v) for v in greens[int(len(greens) * f)]) for f in (0.2, 0.5, 0.8)]
+    src = {}
+    frontier = []
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if not band[y, x]:
+                continue
+            for dy, dx in four:
+                yy, xx = y + dy, x + dx
+                if green[yy, xx]:
+                    src[(y, x)] = 'canopy'
+                elif teal[yy, xx] and yy < sky_end + 2:
+                    src[(y, x)] = tuple(rgb[yy, xx])
+                else:
+                    continue
+                frontier.append((y, x))
+                break
+    dist = {}
+    for d in (1, 2, 3):
+        nxt = []
+        for y, x in frontier:
+            if (y, x) in dist:
+                continue
+            dist[(y, x)] = d
+            for dy, dx in four:
+                yy, xx = y + dy, x + dx
+                if y0 <= yy < y1 and x0 <= xx < x1 and band[yy, xx] and (yy, xx) not in dist:
+                    src.setdefault((yy, xx), src[(y, x)])
+                    nxt.append((yy, xx))
+        frontier = nxt
+    keep = {1: 0.6, 2: 0.32, 3: 0.12}
+    for (y, x), d in dist.items():
+        if 0.65 * _hash(x // 2, y // 2, 1) + 0.35 * _hash(x, y, 2) < keep[d]:
+            c = src[(y, x)]
+            out[y, x, :3] = shades[int(_hash(x, y, 3) * 3) % 3] if c == 'canopy' else c
+    return out
+
 GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
          'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
@@ -190,7 +296,7 @@ if __name__ == '__main__':
         raw = raw_picture(room)
         grid = P.grid_of(raw)
         low = P.fit(P.sample(raw, *grid), GAME)
-        low = char_snags(fill_bottom(grade(low, room), room), room)
+        low = blend_burn(char_snags(fill_bottom(grade(low, room), room), room), room)
         P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
         print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
