@@ -123,9 +123,11 @@ cross = [
         (26, 192, 'left'),
         [(26, 192), (6, 188), (-20, 186)],
         'green',
-        (392, 256),
+        (284, 254),
         arrow='left',
         talk="I'll be along.",
+        view_kw={'walk_in': False},
+        extra=[TRAVERSE([G(480, 220), G(440, 236), G(400, 250), G(284, 254)], 3.2, 'walk', facing='left')],  # in past his own cart, to the open grass
     ),
     way_out(
         'cross_east',
@@ -395,9 +397,15 @@ cross = [
     ),
 ]
 HOME_CROSS = [
+    {  # he catches himself in the pan
+        'id': 'grisle_glass',
+        'trigger': ALL(INV('cross'), HAS('skillet_bright'), F('wolf_fetched'), NF('have_tick')),
+        'one_shot': True,
+        'effects': [DELAY(1.4, [PLAY_ANIM('grisle_sulk', [1, 0, 1], 3), BY(WOLF, "I see somebody very handsome in there. Do go on.")])],
+    },
     {
         'id': 'grisle_hushed',
-        'trigger': ALL(INV('cross'), F('toll_paid'), NF('have_tick'), NF('grisle_after_1')),
+        'trigger': ALL(INV('cross'), F('toll_paid'), NHAS('skillet_bright'), NF('have_tick'), NF('grisle_after_1')),
         'one_shot': True,
         'effects': [SF('grisle_after_1'), DELAY(1.6, [PLAY_ANIM('grisle_sulk', [1, 0, 1], 3), BY(WOLF, "We needn't mention it.")])],
     },
@@ -411,13 +419,17 @@ HOME_CROSS = [
                 1.4,
                 [
                     PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3),
-                    BY(WOLF, "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away."),
+                    BY(
+                        WOLF,
+                        "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
+                        position='top',
+                    ),
                 ],
             ),
         ],
     },
 ]
-cross_hints = [
+cross_hints = [  # the last one that holds is the one said: in the order the evening goes, errands last
     H(
         "That wolf's watching the only road I want. I'd better find out what moves him.",
         nudge="He'd like me to take the shortcut. That's the best reason I've heard not to.",
@@ -443,9 +455,39 @@ cross_hints = [
         nudge="He's moved. I'd go before he remembers himself.",
     ),
     H(
+        "West, to the fair, for the cloves on the cider stall.",
+        [F('met_troll'), NHAS('cloves'), NF('troll_numb')],
+        nudge="A sore tooth that way, and the cure for it this way.",
+    ),
+    H(
+        "West, to the churchyard. I'd like to know about witches before I meet one.",
+        [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
+        nudge="Somebody ought to know what a witch can't abide.",
+    ),
+    H(
         "West, to the green. There's a magpie in the tower who'd like that tooth.",
         [HAS('gold_tooth')],
         nudge="Gold goes one way from here, and it isn't east.",
     ),
-    H("West, and home. He's going round that jar like a boy with a secret.", [HAS('jar_tick')], nudge="His sister's waiting, one road over."),
+    H(
+        "West, to the green, for a jar of those seeds.",
+        [F('lore_seeds'), NF('seeds_down'), NHAS('jar_seeds')],
+        nudge="Absalom said seeds, and I've come out without any.",
+    ),
+    H(
+        "East, over the bridge, with my jar of seeds.",
+        [F('lore_seeds'), HAS('jar_seeds')],
+        nudge="I've something in a jar that she'll want to count.",
+    ),
+    H("East again. She's still counting.", [F('witch_counting'), NHAS('jar_tick')], nudge="She'll be a while yet. I needn't be."),
+    H(
+        "West, to the chandler, for wax.",
+        [F('cat_happy'), NHAS('wax'), NF('jar_open')],
+        nudge="Not with my ears open. What was there at the fair to stop an ear with?",
+    ),
+    H(
+        "West, and home. He's going round that jar like a boy with a secret.",
+        [HAS('jar_tick'), F('witch_gone')],
+        nudge="His sister's waiting, one road over.",
+    ),
 ]

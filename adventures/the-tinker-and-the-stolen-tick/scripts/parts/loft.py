@@ -61,6 +61,7 @@ GLINT_ASK = DLG(
     leave_label='"I\'ll see what I can find."',
 )
 
+TAKE_IT = "There. Take it. Nasty heavy brassy thing. I never liked it."
 TRADE = SEQ(
     BEAT(POSE(STEP('offer', 2.6), facing='right', holds=True), BY(MAGPIE, "Is that... is it... bite it. Bite it! Chack! GOLD!")),
     BEAT(
@@ -73,14 +74,21 @@ TRADE = SEQ(
             facing='left',
             then=[
                 POSE(
-                    STEP('offer', 0.5),
-                    STEP('offer', 0.8, REM('gold_tooth'), ADD('winding_key'), HIDE('glint_key'), SHOW('glint_near'), sound='key_in'),
+                    # his hand out all through her line, and the two things change hands on "Take it"
+                    STEP('offer', 1.5),
+                    STEP(
+                        'offer',
+                        clip_seconds(TAKE_IT) - 1.4,
+                        REM('gold_tooth'),
+                        ADD('winding_key'),
+                        HIDE('glint_key'),
+                        SHOW('glint_near'),
+                        sound='key_in',
+                    ),
                     facing='right',
-                    then=[
-                        FACE_US,
-                        TALK(BY(MAGPIE, "There. Take it. Nasty heavy brassy thing. I never liked it."), SAY("The winding key, beak marks and all.")),
-                    ],
-                )
+                    then=[FACE_US, SAY("The winding key, beak marks and all.")],
+                ),
+                BY(MAGPIE, TAKE_IT),
             ],
         ),
         *SFX('wings'),

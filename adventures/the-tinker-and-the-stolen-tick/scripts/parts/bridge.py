@@ -26,10 +26,11 @@ def SNATCHED(at, line, held, *then):
                 then=[
                     HIDE('troll_up'),
                     SHOW('troll_down'),
+                    SF('held_up'),  # he is out over the wall now, so it no longer hides him (view.foreground)
                     SET_CHAR(sprite_set='dangle'),  # his own set all the way down, so no frame between shows him on his feet
                     TRAVERSE(
-                        [G(*at), G(*HANG)],
-                        0.4,
+                        [G(SNATCH_AT - 2, 172), G(*HANG)],  # by the ankles from the first frame: the fist is at (236, 92)
+                        0.35,
                         'dangle',
                         facing='right',
                         then=[BY(TROLL, line), POSE(STEP('dangle', held), facing='right', then=list(then))],
@@ -50,6 +51,7 @@ GRAB = SEQ(
             "Toll.",
             2.2,
             SET_CHAR(sprite_set='idle'),
+            SF('held_up', 'false'),
             HIDE('troll_down'),
             SHOW('troll'),
             *SFX('flop'),
@@ -446,6 +448,12 @@ bridge = [
 if drawn('cuckoo'):
     bridge.append(still('cuckoo_over', 'Cuckoo', 'cuckoo', at=(470, 40), visible=False, frame_rate=6))
 # one beat on the way home, once, and nobody has to stop for it
+BRIDGE_OUT = {  # going out for the last time: his word on it
+    'id': 'out_bridge',
+    'trigger': ALL(INV('bridge'), F('toll_paid'), HAS('jar_seeds'), NF('witch_gone')),
+    'one_shot': True,
+    'effects': [SF('troll_after_1'), DELAY(1.2, [PLAY_ANIM('troll_free', [6, 6, 5], 1.5), BY(TROLL, "Go on over. Mind the step.")])],
+}
 BRIDGE_HOME = {
     'id': 'home_bridge',
     'trigger': ALL(INV('bridge'), F('witch_gone')),
@@ -466,7 +474,7 @@ BRIDGE_HOME = {
         )
     ],
 }
-bridge_hints = [
+bridge_hints = [  # the last one that holds is the one said: in the order the evening goes, errands last
     H(
         "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",
         nudge="There's a bridge, and there's always somebody under a bridge.",
@@ -483,19 +491,35 @@ bridge_hints = [
     ),
     H("He's numb. The pliers, now, before he can feel it.", [F('troll_numb'), NF('toll_paid')], nudge="He said not while he could feel it."),
     H(
-        "That sand's gritty enough for a gravestone, or a very sooty pan.",
-        [F('toll_paid'), NHAS('sand')],
-        nudge="There's something on that beach I'd be glad of later.",
+        "I'd sooner ask in the churchyard about witches before I call on one. West.",
+        [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
+        nudge="The way's open, and I don't know the first thing about who's at the end of it.",
     ),
     H(
-        "A gold tooth. There's a thief up in the bell loft who likes things that shine. And I should ask in the churchyard about witches.",
-        [F('toll_paid'), HAS('gold_tooth'), HAS('sand')],
+        "A gold tooth. There's a thief up in the bell loft who likes things that shine.",
+        [F('toll_paid'), HAS('gold_tooth')],
         nudge="One gold tooth. Who do I know with standards?",
     ),
     H(
-        "Over the bridge to the fen, with a jar of seeds and a clean pan.",
-        [F('toll_paid'), NHAS('gold_tooth'), HAS('sand'), NF('witch_gone')],
+        "That sand's gritty enough for a gravestone, or a very sooty pan.",
+        [F('toll_paid'), NHAS('sand'), NHAS('skillet_bright')],
+        nudge="There's something on that beach I'd be glad of later.",
+    ),
+    H(
+        "Seeds, Absalom said, and I've none. There's a cloud of them back at the fair.",
+        [F('lore_seeds'), NF('seeds_down'), NHAS('jar_seeds')],
+        nudge="She has to come out, and she has to stay out. What have I brought to keep her?",
+    ),
+    H(
+        "Over the bridge to the fen. I've seeds to keep her busy.",
+        [F('toll_paid'), F('lore_seeds'), HAS('jar_seeds')],
         nudge="The way's open. Have I got everything Absalom said?",
     ),
-    H("West, and home, before he frets himself out of the jar.", [HAS('jar_tick')], nudge="He wants his sister."),
+    H("Over the bridge. She's still counting.", [F('witch_counting'), NHAS('jar_tick')], nudge="There's nobody in, over there, but a cat."),
+    H(
+        "West, to the fair, for a lump of beeswax.",
+        [F('cat_happy'), NHAS('wax'), NF('jar_open')],
+        nudge="I want something the size of an ear. Two of them.",
+    ),
+    H("West, and home, before he frets himself out of the jar.", [HAS('jar_tick'), F('witch_gone')], nudge="He wants his sister."),
 ]

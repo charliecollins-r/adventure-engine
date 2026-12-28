@@ -25,7 +25,12 @@ WIN_CARD = WIN(
         {'when': [F('ball_returned')], 'text': "The juggler caught all six, and nobody knows why he winked."},
         {'when': [NF('ball_returned')], 'text': "The juggler's still looking under things for the sixth."},
         {'when': [F('good_boy'), NF('ball_returned')], 'text': "There's a wolf out at the crossroads who'd like it known he hasn't got it."},
+        {
+            'when': [F('good_boy'), F('ball_returned')],
+            'text': "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking.",
+        },
         {'when': [NF('good_boy')], 'text': "Mossback waves every cart over free, and counts them, and likes it."},
+        {'when': [F('stone_read')], 'text': "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."},
         {'text': WIN_NARR, 'narrator': True},
     ],
 )
@@ -226,7 +231,10 @@ WAKE = ([STEP('asleep', 0.9)] if 'asleep' in J else []) + [STEP('rub_eyes', 1.3,
 OPENING = SEQ(
     BEAT(POSE(*WAKE, facing='right', then=[FACE_US, SAY("Is it me, or has the fair gone very polite?", lock=True)])),
     BEAT(
-        SAY("Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at."),
+        SAY(
+            "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+            position='bottom',
+        ),
         after_voice=True,
         wait=3.7,
     ),

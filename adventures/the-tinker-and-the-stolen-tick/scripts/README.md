@@ -21,4 +21,5 @@
 | `status.py` | the spend logs | `progress/status.json` |
 | `make.py` | | runs them in order, checks, proves, plays, captures and packs |
 | `playthrough/make_route.py` | | `playthrough/route.json`, the winning route (its `PASSWORD` notes mark where each code's state is taken) |
+| `playthrough/hints.mjs` | `adventure.json`, `route.json` | nothing: prints the hint the game gives before every step of the route and of three orders players wander into |
 | `playthrough/make_tour.py` | `adventure.json` (the passwords' states) | `playthrough/tour.json`: a shot of every room, deed, death and the win |

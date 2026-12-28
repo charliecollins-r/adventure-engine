@@ -387,7 +387,7 @@ views = [
         bridge,
         (40, 160, 'right'),
         ambient_lighting=L(light(0.95, 0.42, 0.2, [120, 255, 150], 0.4, 0.25, 0.2)),
-        foreground=[{'polygon': [list(G(*p)[:2]) for p in bridge.WALL], 'baseline': G(0, 162)[1]}],
+        foreground=[{'when': [NF('held_up')], 'polygon': [list(G(*p)[:2]) for p in bridge.WALL], 'baseline': G(0, 162)[1]}],
         particles=[
             {'kind': 'twinkle', 'region': {'x': 340, 'y': 610, 'width': 230, 'height': 90}, 'count': 10, 'color': [255, 255, 240], 'size': [2, 3]},
             {
@@ -551,7 +551,12 @@ SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image'
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
-SPEAKERS[WITCH]['variants'] = [{'when': [F('standoff')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH}}]
+SPEAKERS['The cuckoo'] = {'name': WITCH}
+SPEAKERS[WITCH]['variants'] = [
+    {'when': [F('shocked'), F('standoff')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
+    {'when': [F('shocked')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH}},
+    {'when': [F('standoff')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
+]
 SPEAKERS[MAGPIE]['variants'] = [{'when': [NF('met_glint')], 'portrait': {'image': 'portraits/glint.png', 'name': 'The magpie'}}]
 SPEAKERS[TOCK]['variants'] = [{'when': [NF('met_tock')], 'portrait': {'image': 'portraits/tock.png', 'name': 'Somebody small'}}]
 
@@ -709,6 +714,7 @@ adventure = {
             'secrets_off_route': True,
             'early_hint': True,
             'climax_hold': True,
+            'no_portrait': ['The cuckoo'],
             'reactions_strict': True,
             'pose_fit': {
                 'hide_low': 'only his hat over the logs',
@@ -781,6 +787,7 @@ adventure = {
     'events': [
         {'id': 'all_the_lore', 'trigger': ALL(F('lore_seeds'), F('lore_mirror'), F('lore_cat')), 'one_shot': True, 'effects': [SF('lore_done')]},
         *cross.HOME_CROSS,
+        bridge.BRIDGE_OUT,
         bridge.BRIDGE_HOME,
         green.HOME_GREEN,
     ],

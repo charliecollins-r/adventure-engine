@@ -255,6 +255,11 @@ green = [
                 [SF('sorry_cider'), SAY("Sorry about the cloves, missus. They went to a good home. A big, wet one.")],
                 [F('took_cider'), F('toll_paid'), NF('sorry_cider')],
             ),
+            I(
+                'talk',
+                [SF('sorry_cider'), SAY("Sorry about the cloves, missus. I'm sure to know a tooth.")],
+                [F('took_cider'), NF('met_troll'), NF('sorry_cider')],
+            ),
             *sorry(
                 'cider',
                 "Evening, missus. Don't get up.",
@@ -481,6 +486,7 @@ green = [
             I('look', SAY("There's a gap in his ring now, and his face hasn't heard about it yet."), [NF('ball_returned')]),
             I('look', SAY("Six in the air, like I found him. He'll never know how near it was.")),
             I('hand', SAY("I could tickle him. But I'd have to live with it.")),
+            I('talk', SAY("All six. We're square. Don't drop them on my account."), [F('ball_returned')]),
             I('talk', SAY("Don't look down."), [NF('ball_taken')]),
             I('talk', SAY("I'll give it back. I've said so out loud now, so I'll have to.")),
             I(
@@ -927,8 +933,13 @@ green_hints = [  # the last one that holds is the one said: in the order the eve
     ),
     H(
         "The churchyard, through the lych-gate. If anyone knows about witches, it's somebody who's had the time.",
-        [F('toll_paid'), NF('lore_done')],
+        [F('toll_paid'), NF('lore_seeds'), NF('seeds_down')],
         nudge="I've a witch to rob and I don't know the first thing about them. Who'd know the last thing?",
+    ),
+    H(
+        "I only asked Absalom the one thing. He'd a good deal more to say, and I've not finished with this witch.",
+        [F('lore_seeds'), NF('lore_mirror'), NF('seeds_down')],
+        nudge="He's waited a hundred years for a chat. I went off after a minute of it.",
     ),
     H("The gold tooth's for the magpie. In at the tower, and up the ladder.", [HAS('gold_tooth')], nudge="Gold in my pocket, and a key in a beak."),
     H(

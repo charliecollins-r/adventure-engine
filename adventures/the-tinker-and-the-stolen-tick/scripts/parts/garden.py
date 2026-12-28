@@ -45,9 +45,10 @@ LURE = SEQ(
         after_voice=True,
         wait=0.2,
     ),
+    BEAT(HIDE('witch_peer'), SHOW('witch_shock'), SF('shocked'), at_voice=3.35),  # on the second SEEDS, the loud one
+    BEAT(HIDE('witch_shock'), SHOW('witch_count'), at_voice=7.2),  # down among them on "no, no, no"
     BEAT(
-        HIDE('witch_peer'),
-        SHOW('witch_count'),
+        SF('shocked', 'false'),
         SF('witch_counting'),
         SCORE('lure', 3),
         BY(WITCH, "One. Two. Three. Four, and don't you dare blow. Five."),
@@ -198,7 +199,7 @@ def wrong(verb, item=None, words="That's not going to stop a curse."):
     ]
 
 
-APPALLED = {'portrait': {'image': 'portraits/nettlebone_appalled.png', 'name': WITCH}} if have('portraits/nettlebone_appalled.png') else {}
+POST, CUCKOO = (115, 54), 'The cuckoo'  # the top of the bell post; her voice, with no portrait of what she was
 # the pan goes up once and stays up till she has gone: half way, up, the blow of it, up again
 UP, RECOIL = drawn('raise_mid', 'raise'), drawn('recoil', 'raise')
 CLIMAX = SEQ(
@@ -215,7 +216,7 @@ CLIMAX = SEQ(
         wait=0.4
     ),
     BEAT(HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(HER, 1.5, 0.9), wait=0.5),
-    BEAT(BY(WITCH, "Oh. Oh, I've let myself go.", position='top', **APPALLED), wait=0.7),
+    BEAT(SF('shocked'), BY(WITCH, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
     BEAT(
         HIDE('witch_horror'),
         SHOW('witch_puff'),
@@ -225,21 +226,28 @@ CLIMAX = SEQ(
         SF('standoff', 'false'),
         SF('witch_gone'),
         SF('witch_counting', 'false'),
+        SF('shocked', 'false'),
         SCORE('curse', 2),
         after_voice=True,
         wait=0.3
     ),
     BEAT(
         HIDE('witch_puff'),
-        *RUN('cuckoo', (206, 200), [(220, 120), (150, 70), (-40, 40)], 3.0, facing='right', hide_at_end=True),
+        *RUN('cuckoo', (206, 200), [(214, 150), (268, 112), (230, 74), (160, 60), POST], 1.7, facing='right'),
         *SFX('cuckoo'),
         wait=1.0
     ),
-    BEAT(BY(WITCH, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!", position='top'), wait=0.6),
+    # up on the bell post to shout at him, under no face but her own new one, and away over the thatch when she has done
+    BEAT(BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.6),
+    BEAT(
+        MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((190, 30), (300, 16), (400, -40))], 1.7, facing='right', hide_at_end=True),
+        *SFX('wings'),
+        after_voice=True,
+        wait=0.1
+    ),
     BEAT(
         POSE(STEP(UP, 0.45), facing='left', then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts.")]),
-        after_voice=True,
-        wait=0.3,
+        wait=1.4,
     ),
     locked=True,
 )
@@ -649,6 +657,7 @@ garden = [
             ]
         },
     ),
+    still('witch_shock', 'Mother Nettlebone', 'witch_horror', at=(236, 232), visible=False, flip=True, **SHE),
     still('witch_glare', 'Mother Nettlebone', 'witch_glare', at=(194, 232), visible=False, **SHE),
     still('witch_cast', 'Mother Nettlebone', 'witch_cast', at=(196, 232), visible=False, **SHE),
     still('witch_cast_l', 'Mother Nettlebone', drawn('witch_cast_l', 'witch_cast'), at=(258, 232), visible=False, **SHE),
@@ -713,7 +722,7 @@ garden = [
     ),
     still('bolt', 'Curse', 'curse_bolt', at=(240, 176), visible=False, layer='front', filter='none'),
     still('bolt_l', 'Curse', 'curse_bolt', at=(198, 173), visible=False, layer='front', filter='none', flip=True),
-    still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=WITCH),
+    still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=CUCKOO),
     *creature(
         'garden_frog',
         'Frog',
@@ -783,5 +792,15 @@ garden_hints = [
         "Wax, for my ears, before I touch that jar. The chandler has a slab of it, back at the fair.",
         [F('cat_happy'), NHAS('wax'), NF('jar_open')],
         nudge="She's still counting. I've time to go back for something.",
+    ),
+    H(
+        "In at the door, and wax in my ears before I touch that jar.",
+        [F('witch_counting'), F('cat_happy'), HAS('wax'), NF('jar_open')],
+        nudge="Nobody's guarding it now, and I've something for my ears.",
+    ),
+    H(
+        "In again, and that jam jar over him before he finds the chimney.",
+        [F('witch_counting'), F('jar_open'), NHAS('jar_tick')],
+        nudge="I've left him loose in there.",
     ),
 ]

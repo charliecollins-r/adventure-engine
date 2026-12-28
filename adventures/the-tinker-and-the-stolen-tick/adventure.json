@@ -32,6 +32,9 @@
       "secrets_off_route": true,
       "early_hint": true,
       "climax_hold": true,
+      "no_portrait": [
+        "The cuckoo"
+      ],
       "reactions_strict": true,
       "pose_fit": {
         "hide_low": "only his hat over the logs",
@@ -246,13 +249,46 @@
             "when": [
               {
                 "type": "flag_is",
+                "flag": "shocked",
+                "value": "true"
+              },
+              {
+                "type": "flag_is",
+                "flag": "standoff",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/nettlebone_appalled.png",
+              "name": "Mother Nettlebone",
+              "side": "right"
+            }
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "shocked",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/nettlebone_appalled.png",
+              "name": "Mother Nettlebone"
+            }
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
                 "flag": "standoff",
                 "value": "true"
               }
             ],
             "portrait": {
               "image": "portraits/nettlebone_fury.png",
-              "name": "Mother Nettlebone"
+              "name": "Mother Nettlebone",
+              "side": "right"
             }
           }
         ]
@@ -379,6 +415,9 @@
             }
           }
         ]
+      },
+      "The cuckoo": {
+        "name": "Mother Nettlebone"
       }
     },
     "max_score": 40,
@@ -6067,6 +6106,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "shocked",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
             "flag": "stone_read",
             "value": "true"
           },
@@ -6093,6 +6137,11 @@
           {
             "type": "set_flag",
             "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_after_1",
             "value": "true"
           },
           {
@@ -6446,6 +6495,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "shocked",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
             "flag": "standoff",
             "value": "false"
           },
@@ -6477,6 +6531,11 @@
           {
             "type": "set_flag",
             "flag": "took_wax",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "troll_after_1",
             "value": "true"
           },
           {
@@ -7311,11 +7370,37 @@
             },
             {
               "type": "flag_not",
-              "flag": "lore_done",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
               "value": "true"
             }
           ],
           "nudge": "I've a witch to rob and I don't know the first thing about them. Who'd know the last thing?"
+        },
+        {
+          "text": "I only asked Absalom the one thing. He'd a good deal more to say, and I've not finished with this witch.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lore_mirror",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
+              "value": "true"
+            }
+          ],
+          "nudge": "He's waited a hundred years for a chat. I went off after a minute of it."
         },
         {
           "text": "The gold tooth's for the magpie. In at the tower, and up the ladder.",
@@ -8147,6 +8232,47 @@
           "nudge": "He's moved. I'd go before he remembers himself."
         },
         {
+          "text": "West, to the fair, for the cloves on the cider stall.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_troll",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "cloves"
+            },
+            {
+              "type": "flag_not",
+              "flag": "troll_numb",
+              "value": "true"
+            }
+          ],
+          "nudge": "A sore tooth that way, and the cure for it this way."
+        },
+        {
+          "text": "West, to the churchyard. I'd like to know about witches before I meet one.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
+              "value": "true"
+            }
+          ],
+          "nudge": "Somebody ought to know what a witch can't abide."
+        },
+        {
           "text": "West, to the green. There's a magpie in the tower who'd like that tooth.",
           "when": [
             {
@@ -8157,11 +8283,86 @@
           "nudge": "Gold goes one way from here, and it isn't east."
         },
         {
+          "text": "West, to the green, for a jar of those seeds.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "jar_seeds"
+            }
+          ],
+          "nudge": "Absalom said seeds, and I've come out without any."
+        },
+        {
+          "text": "East, over the bridge, with my jar of seeds.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "jar_seeds"
+            }
+          ],
+          "nudge": "I've something in a jar that she'll want to count."
+        },
+        {
+          "text": "East again. She's still counting.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "nudge": "She'll be a while yet. I needn't be."
+        },
+        {
+          "text": "West, to the chandler, for wax.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cat_happy",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "wax"
+            },
+            {
+              "type": "flag_not",
+              "flag": "jar_open",
+              "value": "true"
+            }
+          ],
+          "nudge": "Not with my ears open. What was there at the fair to stop an ear with?"
+        },
+        {
           "text": "West, and home. He's going round that jar like a boy with a secret.",
           "when": [
             {
               "type": "has_item",
               "item": "jar_tick"
+            },
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
             }
           ],
           "nudge": "His sister's waiting, one road over."
@@ -8340,6 +8541,42 @@
           "nudge": "He said not while he could feel it."
         },
         {
+          "text": "I'd sooner ask in the churchyard about witches before I call on one. West.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "seeds_down",
+              "value": "true"
+            }
+          ],
+          "nudge": "The way's open, and I don't know the first thing about who's at the end of it."
+        },
+        {
+          "text": "A gold tooth. There's a thief up in the bell loft who likes things that shine.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "gold_tooth"
+            }
+          ],
+          "nudge": "One gold tooth. Who do I know with standards?"
+        },
+        {
           "text": "That sand's gritty enough for a gravestone, or a very sooty pan.",
           "when": [
             {
@@ -8350,52 +8587,88 @@
             {
               "type": "not_has_item",
               "item": "sand"
+            },
+            {
+              "type": "not_has_item",
+              "item": "skillet_bright"
             }
           ],
           "nudge": "There's something on that beach I'd be glad of later."
         },
         {
-          "text": "A gold tooth. There's a thief up in the bell loft who likes things that shine. And I should ask in the churchyard about witches.",
+          "text": "Seeds, Absalom said, and I've none. There's a cloud of them back at the fair.",
           "when": [
             {
               "type": "flag_is",
-              "flag": "toll_paid",
+              "flag": "lore_seeds",
               "value": "true"
             },
             {
-              "type": "has_item",
-              "item": "gold_tooth"
-            },
-            {
-              "type": "has_item",
-              "item": "sand"
-            }
-          ],
-          "nudge": "One gold tooth. Who do I know with standards?"
-        },
-        {
-          "text": "Over the bridge to the fen, with a jar of seeds and a clean pan.",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "toll_paid",
+              "type": "flag_not",
+              "flag": "seeds_down",
               "value": "true"
             },
             {
               "type": "not_has_item",
-              "item": "gold_tooth"
+              "item": "jar_seeds"
+            }
+          ],
+          "nudge": "She has to come out, and she has to stay out. What have I brought to keep her?"
+        },
+        {
+          "text": "Over the bridge to the fen. I've seeds to keep her busy.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "lore_seeds",
+              "value": "true"
             },
             {
               "type": "has_item",
-              "item": "sand"
-            },
-            {
-              "type": "flag_not",
-              "flag": "witch_gone",
-              "value": "true"
+              "item": "jar_seeds"
             }
           ],
           "nudge": "The way's open. Have I got everything Absalom said?"
+        },
+        {
+          "text": "Over the bridge. She's still counting.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "nudge": "There's nobody in, over there, but a cat."
+        },
+        {
+          "text": "West, to the fair, for a lump of beeswax.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "cat_happy",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "wax"
+            },
+            {
+              "type": "flag_not",
+              "flag": "jar_open",
+              "value": "true"
+            }
+          ],
+          "nudge": "I want something the size of an ear. Two of them."
         },
         {
           "text": "West, and home, before he frets himself out of the jar.",
@@ -8403,6 +8676,11 @@
             {
               "type": "has_item",
               "item": "jar_tick"
+            },
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
             }
           ],
           "nudge": "He wants his sister."
@@ -8428,6 +8706,13 @@
       },
       "foreground": [
         {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "held_up",
+              "value": "true"
+            }
+          ],
           "polygon": [
             [192, 427],
             [326, 232],
@@ -8509,6 +8794,7 @@
         "witch_walk",
         "witch_peer",
         "witch_count",
+        "witch_shock",
         "witch_glare",
         "witch_cast",
         "witch_cast_l",
@@ -8721,6 +9007,51 @@
             }
           ],
           "nudge": "She's still counting. I've time to go back for something."
+        },
+        {
+          "text": "In at the door, and wax in my ears before I touch that jar.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cat_happy",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "wax"
+            },
+            {
+              "type": "flag_not",
+              "flag": "jar_open",
+              "value": "true"
+            }
+          ],
+          "nudge": "Nobody's guarding it now, and I've something for my ears."
+        },
+        {
+          "text": "In again, and that jam jar over him before he finds the chimney.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_counting",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "jar_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "jar_tick"
+            }
+          ],
+          "nudge": "I've left him loose in there."
         }
       ],
       "ambient_lighting": {
@@ -10587,6 +10918,37 @@
             },
             {
               "type": "flag_not",
+              "flag": "met_troll",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "sorry_cider",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "sorry_cider",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Sorry about the cloves, missus. I'm sure to know a tooth."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "took_cider",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
               "flag": "sorry_cider",
               "value": "true"
             }
@@ -11765,6 +12127,22 @@
               "type": "message",
               "text": "I could tickle him. But I'd have to live with it.",
               "voice": "audio/voice/jory_824.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "ball_returned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "All six. We're square. Don't drop them on my account."
             }
           ]
         },
@@ -15035,12 +15413,37 @@
                                         {
                                           "when": [
                                             {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "when": [
+                                            {
                                               "type": "flag_not",
                                               "flag": "good_boy",
                                               "value": "true"
                                             }
                                           ],
                                           "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
                                         },
                                         {
                                           "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
@@ -15169,12 +15572,37 @@
                                         {
                                           "when": [
                                             {
+                                              "type": "flag_is",
+                                              "flag": "good_boy",
+                                              "value": "true"
+                                            },
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "ball_returned",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "There's a wolf out at the crossroads with nothing to chase, and he'd like it known he isn't looking."
+                                        },
+                                        {
+                                          "when": [
+                                            {
                                               "type": "flag_not",
                                               "flag": "good_boy",
                                               "value": "true"
                                             }
                                           ],
                                           "text": "Mossback waves every cart over free, and counts them, and likes it."
+                                        },
+                                        {
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "stone_read",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "text": "And Absalom says the seven was a shade flat, and could he hear it again tomorrow."
                                         },
                                         {
                                           "text": "As for Mother Nettlebone, she lives in the Great Clock now, and calls out every hour on the hour. She has never been so punctual, or so cross.",
@@ -18160,11 +18588,11 @@
                           "steps": [
                             {
                               "sprite_set": "offer",
-                              "seconds": 0.5
+                              "seconds": 1.5
                             },
                             {
                               "sprite_set": "offer",
-                              "seconds": 0.8,
+                              "seconds": 3.43,
                               "sound": "audio/sfx/key_in.mp3",
                               "effects": [
                                 {
@@ -18193,32 +18621,16 @@
                               "facing": "down"
                             },
                             {
-                              "type": "sequence",
-                              "beats": [
-                                {
-                                  "effects": [
-                                    {
-                                      "type": "message",
-                                      "text": "There. Take it. Nasty heavy brassy thing. I never liked it.",
-                                      "speaker": "Glint",
-                                      "voice": "audio/voice/glint_005.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.35,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "message",
-                                      "text": "The winding key, beak marks and all."
-                                    }
-                                  ]
-                                }
-                              ],
-                              "in_view": true
+                              "type": "message",
+                              "text": "The winding key, beak marks and all."
                             }
                           ]
+                        },
+                        {
+                          "type": "message",
+                          "text": "There. Take it. Nasty heavy brassy thing. I never liked it.",
+                          "speaker": "Glint",
+                          "voice": "audio/voice/glint_005.mp3"
                         }
                       ]
                     },
@@ -20325,9 +20737,22 @@
                   "type": "set_view",
                   "view": "green",
                   "at": {
-                    "x": 784,
-                    "y": 683
-                  }
+                    "x": 568,
+                    "y": 677
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [960, 587],
+                    [880, 629],
+                    [800, 667],
+                    [568, 677]
+                  ],
+                  "seconds": 3.2,
+                  "sprite_set": "walk",
+                  "facing": "left"
                 }
               ]
             }
@@ -20353,9 +20778,22 @@
                   "type": "set_view",
                   "view": "green",
                   "at": {
-                    "x": 784,
-                    "y": 683
-                  }
+                    "x": 568,
+                    "y": 677
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [960, 587],
+                    [880, 629],
+                    [800, 667],
+                    [568, 677]
+                  ],
+                  "seconds": 3.2,
+                  "sprite_set": "walk",
+                  "facing": "left"
                 }
               ]
             }
@@ -23547,16 +23985,21 @@
                           "object": "troll_down"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_character",
                           "sprite_set": "dangle"
                         },
                         {
                           "type": "traverse",
                           "path": [
-                            [472, 272],
+                            [468, 459],
                             [432, 496]
                           ],
-                          "seconds": 0.4,
+                          "seconds": 0.35,
                           "sprite_set": "dangle",
                           "facing": "right",
                           "then": [
@@ -23734,16 +24177,21 @@
                           "object": "troll_down"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_character",
                           "sprite_set": "dangle"
                         },
                         {
                           "type": "traverse",
                           "path": [
-                            [472, 272],
+                            [468, 459],
                             [432, 496]
                           ],
-                          "seconds": 0.4,
+                          "seconds": 0.35,
                           "sprite_set": "dangle",
                           "facing": "right",
                           "then": [
@@ -23766,6 +24214,11 @@
                                 {
                                   "type": "set_character",
                                   "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "held_up",
+                                  "value": "false"
                                 },
                                 {
                                   "type": "hide_object",
@@ -23889,16 +24342,21 @@
                           "object": "troll_down"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_character",
                           "sprite_set": "dangle"
                         },
                         {
                           "type": "traverse",
                           "path": [
-                            [472, 272],
+                            [468, 459],
                             [432, 496]
                           ],
-                          "seconds": 0.4,
+                          "seconds": 0.35,
                           "sprite_set": "dangle",
                           "facing": "right",
                           "then": [
@@ -24076,16 +24534,21 @@
                           "object": "troll_down"
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
                           "type": "set_character",
                           "sprite_set": "dangle"
                         },
                         {
                           "type": "traverse",
                           "path": [
-                            [472, 272],
+                            [468, 459],
                             [432, 496]
                           ],
-                          "seconds": 0.4,
+                          "seconds": 0.35,
                           "sprite_set": "dangle",
                           "facing": "right",
                           "then": [
@@ -24108,6 +24571,11 @@
                                 {
                                   "type": "set_character",
                                   "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "held_up",
+                                  "value": "false"
                                 },
                                 {
                                   "type": "hide_object",
@@ -26376,8 +26844,7 @@
                   ]
                 },
                 {
-                  "wait": 0.3,
-                  "after_voice": true,
+                  "at_voice": 3.35,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -26385,7 +26852,36 @@
                     },
                     {
                       "type": "show_object",
+                      "object": "witch_shock"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 7.2,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "witch_shock"
+                    },
+                    {
+                      "type": "show_object",
                       "object": "witch_count"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "false"
                     },
                     {
                       "type": "set_flag",
@@ -28782,6 +29278,48 @@
       }
     },
     {
+      "id": "witch_shock",
+      "name": "Mother Nettlebone",
+      "description": "Mother Nettlebone.",
+      "position": {
+        "x": 472,
+        "y": 619
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/witch_horror.png",
+        "frame_width": 38,
+        "frame_height": 95,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "flip": true,
+        "speaker": "Mother Nettlebone",
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/witch_horror_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [24, 21],
+            [24, 21]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "witch_glare",
       "name": "Mother Nettlebone",
       "description": "Mother Nettlebone.",
@@ -29380,14 +29918,15 @@
                   "wait": 0.7,
                   "effects": [
                     {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "true"
+                    },
+                    {
                       "type": "message",
                       "text": "Oh. Oh, I've let myself go.",
                       "speaker": "Mother Nettlebone",
                       "position": "top",
-                      "portrait": {
-                        "image": "portraits/nettlebone_appalled.png",
-                        "name": "Mother Nettlebone"
-                      },
                       "voice": "audio/voice/witch_005.mp3"
                     }
                   ]
@@ -29440,6 +29979,11 @@
                       "value": "false"
                     },
                     {
+                      "type": "set_flag",
+                      "flag": "shocked",
+                      "value": "false"
+                    },
+                    {
                       "type": "add_score",
                       "id": "curse",
                       "points": 2
@@ -29470,13 +30014,14 @@
                       "type": "move_object",
                       "object": "cuckoo",
                       "path": [
-                        [440, 320],
-                        [300, 187],
-                        [-80, 107]
+                        [428, 400],
+                        [536, 299],
+                        [460, 197],
+                        [320, 160],
+                        [230, 144]
                       ],
-                      "seconds": 3.0,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "seconds": 1.7,
+                      "facing": "right"
                     },
                     {
                       "type": "play_sound",
@@ -29485,20 +30030,40 @@
                   ]
                 },
                 {
-                  "wait": 0.6,
+                  "wait": 1.6,
                   "effects": [
                     {
                       "type": "message",
                       "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
-                      "speaker": "Mother Nettlebone",
-                      "position": "top",
+                      "speaker": "The cuckoo",
                       "voice": "audio/voice/witch_006.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 0.3,
+                  "wait": 0.1,
                   "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "cuckoo",
+                      "path": [
+                        [380, 80],
+                        [600, 43],
+                        [800, -107]
+                      ],
+                      "seconds": 1.7,
+                      "facing": "right",
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/wings.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.4,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -31946,7 +32511,7 @@
         "rows": 1,
         "frame_rate": 7,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": "The cuckoo",
         "pass_through": true
       },
       "initial_state": "default",
@@ -36223,6 +36788,57 @@
       ]
     },
     {
+      "id": "grisle_glass",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "cross"
+          },
+          {
+            "type": "has_item",
+            "item": "skillet_bright"
+          },
+          {
+            "type": "flag_is",
+            "flag": "wolf_fetched",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "have_tick",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "delay_then",
+          "seconds": 1.4,
+          "effects": [
+            {
+              "type": "play_animation",
+              "object": "grisle_sulk",
+              "frames": [
+                1,
+                0,
+                1
+              ],
+              "fps": 3
+            },
+            {
+              "type": "message",
+              "text": "I see somebody very handsome in there. Do go on.",
+              "speaker": "Grisle",
+              "voice": "audio/voice/wolf_020.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "grisle_hushed",
       "trigger": {
         "type": "all_of",
@@ -36235,6 +36851,10 @@
             "type": "flag_is",
             "flag": "toll_paid",
             "value": "true"
+          },
+          {
+            "type": "not_has_item",
+            "item": "skillet_bright"
           },
           {
             "type": "flag_not",
@@ -36321,7 +36941,64 @@
               "type": "message",
               "text": "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
               "speaker": "Grisle",
+              "position": "top",
               "voice": "audio/voice/wolf_022.mp3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "out_bridge",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "bridge"
+          },
+          {
+            "type": "flag_is",
+            "flag": "toll_paid",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "jar_seeds"
+          },
+          {
+            "type": "flag_not",
+            "flag": "witch_gone",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "troll_after_1",
+          "value": "true"
+        },
+        {
+          "type": "delay_then",
+          "seconds": 1.2,
+          "effects": [
+            {
+              "type": "play_animation",
+              "object": "troll_free",
+              "frames": [
+                6,
+                6,
+                5
+              ],
+              "fps": 1.5
+            },
+            {
+              "type": "message",
+              "text": "Go on over. Mind the step.",
+              "speaker": "Mossback",
+              "voice": "audio/voice/troll_034.mp3"
             }
           ]
         }
@@ -36522,6 +37199,7 @@
                 {
                   "type": "message",
                   "text": "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at.",
+                  "position": "bottom",
                   "voice": "audio/voice/jory_002.mp3"
                 }
               ]
