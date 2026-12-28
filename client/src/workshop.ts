@@ -81,6 +81,9 @@ export interface BrowseItem {
   downvotes?: number;
   /** seconds since 1970 */
   updated?: number;
+  /** not out yet: the card wears the "Coming soon" ribbon and its button can't be pressed (no Subscribe, no Play). Only
+   *  the Workshop preview sets it (workshopPreview.ts, its catalog's coming-soon items). */
+  status?: 'coming_soon';
 }
 export type BrowseReason = 'bad-request' | 'no-steam' | 'busy' | 'failed';
 export type SubscribeReason = 'bad-item' | 'not-listed' | 'no-steam' | 'busy' | 'failed';
@@ -115,9 +118,12 @@ export type BrowseCardState =
   | { kind: 'queued' }
   | { kind: 'downloading'; progress?: number }
   | { kind: 'installed'; id: string }
-  | { kind: 'invalid'; reason?: string };
+  | { kind: 'invalid'; reason?: string }
+  | { kind: 'soon' };
 
-export function browseCardState(item: string, mine: WorkshopItem[], subscribing: boolean): BrowseCardState {
+/** `soon`: the item isn't out yet (BrowseItem.status "coming_soon"): nothing to subscribe to or play. */
+export function browseCardState(item: string, mine: WorkshopItem[], subscribing: boolean, soon = false): BrowseCardState {
+  if (soon) return { kind: 'soon' };
   const it = mine.find((x) => x.item === item);
   if (!it) return subscribing ? { kind: 'subscribing' } : { kind: 'available' };
   if (it.state === 'installed') return { kind: 'installed', id: it.id };
@@ -135,6 +141,7 @@ export function browseButton(st: BrowseCardState, together = false): { label: st
     case 'downloading': return { label: typeof st.progress === 'number' ? `Downloading ${Math.floor(st.progress * 100)}%` : 'Downloading…', kind: 'glass', disabled: true };
     case 'installed': return together ? { label: 'Subscribed ✓', kind: 'glass', disabled: false } : { label: '▶ Play', kind: 'gold', disabled: false };
     case 'invalid': return { label: "Can't be played", kind: 'glass', disabled: true };
+    case 'soon': return { label: 'Coming soon', kind: 'glass', disabled: true };
   }
 }
 

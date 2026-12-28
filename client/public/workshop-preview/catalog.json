@@ -1,0 +1,137 @@
+{
+  "_about": "The Workshop preview's catalog (client/src/workshopPreview.ts; docs/STEAM.md → The Workshop preview): the Tinker, then nine in-house adventures coming soon. Release one: status \"available\" and its \"folder\" under adventures/.",
+  "items": [
+    {
+      "item": "9000000001",
+      "slug": "the-tinker-and-the-stolen-tick",
+      "status": "available",
+      "folder": "the-tinker-and-the-stolen-tick"
+    },
+    {
+      "item": "9000000002",
+      "slug": "the-weather-keeper-of-skerra",
+      "status": "coming_soon",
+      "title": "The Weather Keeper of Skerra",
+      "tagline": "A tiny Hebridean island weather station whose forecasts come true the moment they're posted.",
+      "tags": [
+        "theme: island",
+        "theme: weather magic",
+        "Cozy",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-weather-keeper-of-skerra.webp"
+    },
+    {
+      "item": "9000000003",
+      "slug": "the-last-ferry-to-ostend",
+      "status": "coming_soon",
+      "title": "The Last Ferry to Ostend",
+      "tagline": "1934: a diplomat vanishes from a locked cabin on the overnight Channel ferry. Best with friends.",
+      "tags": [
+        "Mystery",
+        "theme: locked room",
+        "theme: 1930s",
+        "feature: co-op",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-last-ferry-to-ostend.webp"
+    },
+    {
+      "item": "9000000004",
+      "slug": "the-understudy",
+      "status": "coming_soon",
+      "title": "The Understudy",
+      "tagline": "1926: the leading man vanishes an hour before curtain, and the stagehand who knows every line must play him and find him.",
+      "tags": [
+        "Mystery",
+        "theme: theatre",
+        "theme: 1920s",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-understudy.webp"
+    },
+    {
+      "item": "9000000005",
+      "slug": "frost-on-the-glass",
+      "status": "coming_soon",
+      "title": "Frost on the Glass",
+      "tagline": "1886 Edinburgh: a ghost writes on the frosted windows of a lodging house, and only the new maid can read it.",
+      "tags": [
+        "Mystery",
+        "theme: ghost story",
+        "theme: Victorian",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/frost-on-the-glass.webp"
+    },
+    {
+      "item": "9000000006",
+      "slug": "the-cartographers-apprentice",
+      "status": "coming_soon",
+      "title": "The Cartographer's Apprentice",
+      "tagline": "Whatever is drawn on her master's map becomes true in the valley outside.",
+      "tags": [
+        "Fairy tale",
+        "theme: magic maps",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-cartographers-apprentice.webp"
+    },
+    {
+      "item": "9000000007",
+      "slug": "silver-bell-gulch",
+      "status": "coming_soon",
+      "title": "Silver Bell Gulch",
+      "tagline": "1881 Arizona: the silver mine is flooding, and the telegraph operator is the only one listening.",
+      "tags": [
+        "Survival",
+        "theme: frontier",
+        "theme: telegraph",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/silver-bell-gulch.webp"
+    },
+    {
+      "item": "9000000008",
+      "slug": "the-halcyon-above-the-clouds",
+      "status": "coming_soon",
+      "title": "The Halcyon Above the Clouds",
+      "tagline": "1909: sky pirates board a luxury airship, and a stowaway is the only one not locked in the ballroom.",
+      "tags": [
+        "theme: airship",
+        "theme: sky pirates",
+        "theme: 1900s",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-halcyon-above-the-clouds.webp"
+    },
+    {
+      "item": "9000000009",
+      "slug": "the-lantern-inn-at-kurayami-pass",
+      "status": "coming_soon",
+      "title": "The Lantern Inn at Kurayami Pass",
+      "tagline": "A mountain inn where the guests are spirits, and the new night clerk must send each home before dawn.",
+      "tags": [
+        "Cozy",
+        "theme: spirits",
+        "theme: mountain inn",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-lantern-inn-at-kurayami-pass.webp"
+    },
+    {
+      "item": "9000000010",
+      "slug": "the-tomb-builders-daughter",
+      "status": "coming_soon",
+      "title": "The Tomb Builder's Daughter",
+      "tagline": "Egypt, 1180 BC: someone in the tomb-workers' village is selling the king's grave goods, and her father is blamed.",
+      "tags": [
+        "Mystery",
+        "theme: ancient Egypt",
+        "theme: village life",
+        "style: pixel art"
+      ],
+      "thumbnail": "thumbnails/the-tomb-builders-daughter.webp"
+    }
+  ]
+}

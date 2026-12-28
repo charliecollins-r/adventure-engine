@@ -148,11 +148,12 @@ export function WorkshopBrowser({ bridge, mine, together = false, preview = fals
   };
 
   const card = (it: BrowseItem) => {
-    const st = browseCardState(it.item, mine, subscribing.has(it.item));
+    const soon = it.status === 'coming_soon';
+    const st = browseCardState(it.item, mine, subscribing.has(it.item), soon);
     const btn = browseButton(st, together);
     const own = mine.find((x) => x.item === it.item);
     const ws: CardWorkshop = {
-      state: st.kind === 'available' || st.kind === 'subscribing' ? 'available' : st.kind,
+      state: st.kind === 'available' || st.kind === 'subscribing' || st.kind === 'soon' ? 'available' : st.kind,
       status: own ? workshopStatus(own) : undefined,
       progress: st.kind === 'downloading' ? st.progress : undefined,
       reason: st.kind === 'invalid' ? st.reason : undefined,
@@ -162,11 +163,13 @@ export function WorkshopBrowser({ bridge, mine, together = false, preview = fals
     const act = st.kind === 'available' ? () => subscribe(it.item)
       : st.kind === 'installed' ? (together ? onClose : () => onPlay(st.id)) : () => {};
     return (
-      <div key={it.item} data-browse-item={it.item} data-browse-state={st.kind} className="ae-wsb-cell">
+      <div key={it.item} data-browse-item={it.item} data-browse-state={st.kind} data-browse-soon={soon || undefined} className="ae-wsb-cell">
         <AdventureCard
-          a={{ id: `ws-${it.item}`, title: it.title, tagline: it.description, tags: it.tags.length ? it.tags : undefined, coverSrc: previews.get(it.item) ?? '' }}
+          a={{ id: `ws-${it.item}`, title: it.title, tagline: it.description, tags: it.tags.length ? it.tags : undefined, coverSrc: previews.get(it.item) ?? '',
+            status: soon ? 'coming_soon' : undefined }}
           onPlay={act}
-          action={{ label: btn.label, kind: btn.kind, disabled: btn.disabled, onClick: act }}
+          action={{ label: btn.label, kind: btn.kind, disabled: btn.disabled, onClick: act,
+            title: soon ? `${it.title} isn't out yet: it comes to the Workshop soon.` : undefined }}
           workshop={ws} />
       </div>
     );
@@ -184,7 +187,7 @@ export function WorkshopBrowser({ bridge, mine, together = false, preview = fals
           <div className="ae-wsb-titles">
             <h2 className="ae-display ae-wsb-title">Steam Workshop</h2>
             <div className="ae-dim ae-wsb-sub" data-browse-preview={preview || undefined}>{preview
-              ? 'A preview: the Workshop opens with our Steam release. Its first adventure is here already: subscribe, and it joins your Play page.'
+              ? 'A preview: the Workshop opens with our Steam release. Its first adventure is here already, with more coming soon: subscribe, and it joins your Play page.'
               : 'Adventures made by players. Subscribe, and Steam downloads it to your Play page.'}</div>
           </div>
           {!preview && <button type="button" data-browse-steam className="ae-ghost ae-wsb-steam" onClick={onOpenSteam}

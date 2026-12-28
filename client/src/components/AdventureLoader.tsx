@@ -13,7 +13,7 @@ import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
 import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
 import { cleanChat, type ChatLine } from '../coop/chat';
 import type { LobbyMode } from '../coop/lobby';
-import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM, WORKSHOP_PREVIEW_STEAM } from './WorkshopCard';
+import { WorkshopCard, useWorkshopThumbs, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM, WORKSHOP_PREVIEW_STEAM } from './WorkshopCard';
 import { canBrowse, isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
 import { WorkshopBrowser, WORKSHOP_BROWSER_CSS } from './WorkshopBrowser';
 import type { CardWorkshop } from './AdventureCard';
@@ -923,6 +923,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   // Steam Workshop adventures (the desktop app only: client/src/workshop.ts). An item that finishes downloading joins
   // the cards (its adventure.json read like any other); one unsubscribed or refused leaves them.
   const workshop = useWorkshop(section === 'community');
+  const workshopThumbs = useWorkshopThumbs(workshop.bridge, section === 'community', workshop.ready);
   const wsInstalled = workshop.items.filter((x) => x.state === 'installed').map((x) => x.id).join(',');
   const metasRef = useRef(metas);
   metasRef.current = metas;
@@ -1357,7 +1358,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
               ))}
               </AdventureCarousel>
               <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.preview ? 'preview' : workshop.ready ? 'ready' : 'no-steam'}
-                count={workshop.items.length} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
+                count={workshop.items.length} thumbs={workshopThumbs} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
             </div>
             <div className="ae-lobby-bottom">
               {together ? (

@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 28 2026: ten in the Workshop preview, nine coming soon; As Big and the Millpond abandoned
+
+The owner: "honestly lets just abandon big as it looks ans millpond for now completely. I want 10 (including tinker) beautiful options in workshop ... mark them with a banner saying coming soon", and "make sure we have thumbnail for a few of our workshop adventures" on the blue Workshop tile.
+
+- **The catalog** (`client/public/workshop-preview/catalog.json`): the Tinker (`ws-9000000001`, playable) and nine in-house adventures `coming_soon` (`ws-9000000002`-`10`): The Weather Keeper of Skerra, The Last Ferry to Ostend, The Understudy, Frost on the Glass, The Cartographer's Apprentice, Silver Bell Gulch, The Halcyon Above the Clouds, The Lantern Inn at Kurayami Pass, The Tomb Builder's Daughter. `workshopPreview.ts` reads it with `parseCatalog` (ids, folders and thumbnail paths checked, words cleaned) and lists the playable items first, then the rest in its order on every tab; a coming-soon card wears the gold ribbon reading "Coming soon" (`comingSoon()` in AdventureCard.tsx), dimmed, with a disabled "Coming soon" button (`browseCardState` `soon`), never subscribable or on the Play row. Releasing one: its folder, then `"status": "available"` and `"folder"` in the catalog; `stage-pages.mjs` and `desktop/main.cjs` (`PREVIEW_FOLDERS`) read the available folders from it.
+- **The tile's thumbnails** (`useWorkshopThumbs` in `WorkshopCard.tsx`): the first Most popular items' previews through the bridge's checked path (sniffed, at most 1 MB, `data:` URLs, `safeCoverSrc`), a wall of three by three with the Tinker first and the coming-soon ones dimmed with a gold corner; one row of tall frames for three or fewer.
+- **Pictures**: nine Gemini thumbnails by the coordinating session (`gemini-3.1-flash-image`, 1376x768, house-style pixel art, the hero in the middle third), ten calls, $0.67 (Silver Bell Gulch re-prompted: its first take had a lettered sign); WebP, 123-206 KB each, in `client/public/workshop-preview/thumbnails/`.
+- **As Big as It Looks and The Moon Fell in the Millpond abandoned**: their validate, route-check and `make.py check --strict`/proof steps left CI; their folders stay as a record (CLAUDE.md).
+- **Two owner rules written down**: our in-house Workshop adventures play 45-60 minutes ("the adventures we do should be 45+ minute adventures with good complexity, clever jokes and good items usages and such. similar to tinker. loved it but could even be a tad longer but not much more"; CLAUDE.md and the agent guide's concept doc template), and the Workshop opens with ten in-house adventures, each built by the dark factory after its own approved concept doc.
+- Tests: `workshopPreview.test.ts` (17), `workshop-browse.cjs` and `menu.cjs` for ten items, the ribbon, the disabled button and the tile's nine thumbnails.
+
+---
+
 ## Dec 28 2026: the Tinker's Workshop preview on the website
 
 The owner, after playing the Tinker: "I want Tinker deployed to basically my website as fast as possible ... mock in

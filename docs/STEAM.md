@@ -8,7 +8,7 @@ plan that was here before.
 
 ## Where it stands, in short
 
-The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; meanwhile the Workshop preview shows our first Workshop adventure, The Tinker and the Stolen Tick, in our own Workshop UI on the dev server and in the desktop app without Steam (The Workshop preview, below); the store page and the game's own Steam ID are still to come (the rest of this page). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
+The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) plays the adventures, any adventure folder dropped beside it and the ones you subscribe to on Steam Workshop. Builders publish with `node tools/publish-workshop.mjs adventures/<id>` (validated, proven finishable and packed first). In a co-op lobby the host can choose a Workshop adventure too: each friend's app fetches it and Begin waits until everyone has the same version. The Workshop side is built and tested against stand-ins, and waits for its first run against Steam's servers; meanwhile the Workshop preview shows our first Workshop adventure, The Tinker and the Stolen Tick, and nine more of ours marked "Coming soon" in our own Workshop UI on the website, the dev server and in the desktop app without Steam (The Workshop preview, below); the store page and the game's own Steam ID are still to come (the rest of this page). Everything you play is free; the one thing for sale is the **Supporter Pack**, a small Steam DLC that gives your pointer a pixel-art cursor set for every verb (Moonsilver), on your screen and on your friends' in co-op. It changes the look, never the play; choose it under **Cursors** on the menu or in the game's ☰ menu.
 
 ## The shape of it
 
@@ -214,7 +214,7 @@ click away (**Open in Steam**).
   how liked it is and when it was updated, and **Open in Steam** for its page. Keyboard: the arrow keys move between
   tabs, Tab stays inside the panel, Esc closes About first, then the panel, and focus goes back to the tile. It fits a
   landscape phone (844x390: one scrolling line of controls), and is still under reduced motion. In a plain browser the
-  tile says the Workshop is in the desktop app, as before (on the dev server the Workshop preview stands in, below).
+  tile says the Workshop is in the desktop app, as before (on the dev server and the website the Workshop preview stands in, below).
 - **The bridge** (`desktop/workshop-browse.cjs`, wired in `desktop/workshop.cjs`, exposed by `desktop/preload.cjs`):
   `workshopBrowse({ sort, tags?, page })` asks Steam's `getAllItems` for **this app's items only** (creator and consumer
   both our App ID; anything else Steam returns, or a banned item, is dropped), `workshopSubscribe(item)` subscribes and
@@ -248,13 +248,43 @@ click away (**Open in Steam**).
 The owner's ask (Dec 28 2026): "since we are using tinker as the first high quality steam workshop contribution and
 because we're going to be doing our own UI for it, lets just place tinker in there as if it was coming from steam
 workshop (i dont have the app ID to set this up for real yet) - mock data almost for it but use the real adventure."
+Then: "I want 10 (including tinker) beautiful options in workshop ... mark them with a banner saying coming soon ... as
+our dark factory is able to complete these 9 more over the next month or so we will unmark them as coming soon and
+simply treat them similar to tinker."
 
-- **What it is** (`client/src/workshopPreview.ts`): a stand-in Workshop of one item, The Tinker and the Stolen Tick,
-  with the same shape as the desktop app's bridge (`WorkshopBridge` in `client/src/workshop.ts`: list, unsubscribe,
+- **What it is** (`client/src/workshopPreview.ts`): a stand-in Workshop of ten items read from our own catalog,
+  `client/public/workshop-preview/catalog.json`, with the same shape as the desktop app's bridge (`WorkshopBridge` in `client/src/workshop.ts`: list, unsubscribe,
   open, fetch, browse, subscribe, preview). So nothing is special-cased: the Workshop tile opens the same browse panel,
   the item is the same `AdventureCard` with the Workshop badge, Subscribe → Downloading n% → **▶ Play**, and once
   subscribed it joins the Play page's row like any subscribed item (Unsubscribe in About). The Tinker is never in
   `adventures/manifest.json`.
+- **The catalog: the Tinker, then nine coming soon.** Each entry has an `item` (a fixed, made-up published file id:
+  `9000000001` the Tinker, `9000000002`-`9000000010` the rest), a `slug` and a `status`. The Tinker is `available`
+  with its `folder`; the nine in-house adventures still to be built by the dark factory are `coming_soon` with a
+  `title`, a spoiler-free `tagline`, `tags` (the panel's chips and `theme: …` tags) and a `thumbnail`
+  (`thumbnails/<slug>.webp`): The Weather Keeper of Skerra, The Last Ferry to Ostend, The Understudy, Frost on the
+  Glass, The Cartographer's Apprentice, Silver Bell Gulch, The Halcyon Above the Clouds, The Lantern Inn at Kurayami
+  Pass and The Tomb Builder's Daughter. A coming-soon item is the same card with the gold ribbon reading **Coming
+  soon**, its art dimmed a touch, and a button that reads Coming soon and can't be pressed (its tooltip says it isn't
+  out yet); it can't be subscribed, fetched or played and never joins the Play page's row. Every tab lists the
+  playable items first, then the coming-soon ones, each in the catalog's order (no made-up popularity); Subscribed
+  lists only what is subscribed; the tag chips filter across all ten. The catalog is ours, but it is read the careful
+  way (`parseCatalog`): ids digits, statuses known, folders plain names, thumbnails plain paths under `thumbnails/`,
+  every word cleaned and shown only as text; the Tinker is kept if the file is missing or broken.
+- **Releasing one** (as each passes the dark factory's bars): give it its folder under `adventures/` (never on the
+  manifest), then in its catalog entry set `"status": "available"` and `"folder": "<id>"` (its title, tagline, tags
+  and thumbnail then come from its adventure.json and cover; the extra fields are ignored). `tools/stage-pages.mjs`
+  and the desktop app (`PREVIEW_FOLDERS`, read from the built catalog) pick up every available folder by themselves.
+- **The Workshop tile's thumbnails**: the first Most popular items' previews (`useWorkshopThumbs` in
+  `WorkshopCard.tsx`, through the bridge's `workshopPreview`, so the same sniffed `data:` URLs and `safeCoverSrc`):
+  nine as a wall of three by three, the Tinker first, a coming-soon one dimmed with the ribbon's gold across its
+  corner; three or fewer make one row of tall frames; with Steam answering, Steam's own previews.
+- **The thumbnails' pictures** (Dec 28 2026): nine Gemini pictures (`gemini-3.1-flash-image`, 1376x768, house-style
+  pixel art with a hero in the middle third so a tall centre crop works, "no text, no numbers or labels"), ten calls,
+  $0.67 in all: Silver Bell Gulch was drawn twice, its first take having a lettered sign. Each prompt named the scene,
+  the hero at its centre and the light (Frost on the Glass: "a fifteen-year-old housemaid in a grey dress, white apron
+  and cap stands holding a brass oil lamp up to a tall sash window whose frosted glass glows faintly blue"). Saved as
+  WebP, 123-206 KB each.
 - **Only the Workshop's side is mock.** The item (`ws-9000000001`, a fixed, made-up published file id) plays the real
   adventure, served from its own folder (`/adventures/the-tinker-and-the-stolen-tick/`, through
   `aliasAdventureFolder` in `assetResolver.ts`). Its title, tagline and tags are read from its adventure.json; it
@@ -280,12 +310,16 @@ workshop (i dont have the app ID to set this up for real yet) - mock data almost
   Workshop is empty for us.
 - **Retiring it**, once our App ID is live: publish the Tinker for real (`node tools/publish-workshop.mjs
   adventures/the-tinker-and-the-stolen-tick --app-id <ours>`), then delete `workshopPreview.ts` and its test, the
-  `previewBridge()` fallbacks in `workshop.ts`, the `preview` prop of `WorkshopBrowser.tsx` and the `preview` mode of
+  `previewBridge()` fallbacks in `workshop.ts`, `client/public/workshop-preview/`, the `preview` prop of `WorkshopBrowser.tsx` and the `preview` mode of
   `WorkshopCard.tsx`, and `PREVIEW_FOLDERS` in `desktop/main.cjs`.
-- Tests: `client/src/workshopPreview.test.ts` (the item from the adventure's own words, cleaned, with no numbers; the
+- Tests: `client/src/workshopPreview.test.ts` (the catalog file: ten, the Tinker first, nine coming soon with a
+  thumbnail each; `parseCatalog` dropping bad ids, folders and thumbnail paths; one order on every tab and the tags
+  across ten; a coming-soon item not subscribable, fetchable or playable; the ribbon and the disabled button in the
+  panel; the tile's nine thumbnails through the checked path; the item from the adventure's own words, cleaned, with no numbers; the
   card state machine from Subscribe to ▶ Play; Unsubscribe; a lobby fetch; a missing folder; only a sniffed picture;
   hostile words as text in the panel; off when `MODE` is `pages`), `client/src/adventureJson.test.ts`,
-  `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the Tinker in the panel, Subscribe →
+  `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the tile's nine thumbnails, ten in the panel with the nine marked Coming soon
+  and unpressable, the Tinker's Subscribe →
   ▶ Play into its first room; `--built` for the public site, which shows the preview too), `tools/playthrough/lobby-workshop.cjs` (the
   preview pick in a two-tab lobby; `--no-preview` skips it) and `tools/playthrough/menu.cjs`.
 
