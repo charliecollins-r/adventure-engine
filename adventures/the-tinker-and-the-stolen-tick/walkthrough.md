@@ -11,7 +11,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 ## The clock tower: Tock and the job
 
 - Walk to the **Tower Door**.
-- Talk to the **Small Brass Person**. *You. Are. Late.*
+- Talk to the **Somebody Small**. *You. Are. Late.*
 - Talk to the **Tock**.
 - Say: *""How do I carry a tick?""* *How do I carry a tick?*
 - Say: *""What happens if I just open her jar?""* *What happens if I just open her jar?*
@@ -49,7 +49,7 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 ## The loft: Glint
 
-- Walk to the **Road to the Wood**.
+- Walk to the **Road to the Wood**. *We needn't mention it.*
 - Walk to the **Road to the Green**.
 - Walk to the **Tower Door**.
 - Walk to the **Ladder**.
@@ -75,17 +75,17 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 
 - Walk to the **Lych-Gate**.
 - Use the **Empty Jam Jar** on the **Dandelion Seeds**. *One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.*
-- Combine the **Sooty Skillet** with the **Bag of River Sand**. *Twenty minutes of sand and elbow. Or whatever twenty minutes is, now. And there I am, looking back at me.*
+- Combine the **Sooty Skillet** with the **Bag of River Sand**. *Sand and elbow, for as long as it takes when nothing takes any time, and there I am at the bottom of it, looking back at me.*
 
 ## The witch's garden
 
 - Walk to the **East Road**.
 - Walk to the **Road to the Bridge**.
 - Walk to the **Bridge**.
-- Look at the **Lit Window**. *There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like hail. She'd have to come out.…*
+- Look at the **Lit Window**. *There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have…*
 - Look at the **Rubbish Heap**. *Bones, bottles, a plate. And a hand mirror, thrown away face down, with some force. Now who throws out a good mirror?*
 - Use the **Tinker's Snips** on the **Catmint**. *One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.*
-- Use the **Jar of Dandelion Clock** on the **Garden Path**. *There. A whole clock of seed, right where she'll put her foot. And one empty jar, which is what I came with.*
+- Use the **Jar of Dandelion Clock** on the **Garden Path**. *There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.*
 - Use your hand on the **Gate Bell**. *Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.*
 
 ## PASSWORD counting
@@ -98,21 +98,20 @@ Spoilers: the whole adventure, in the order a person might play it. Generated fr
 - Look at the **Bell Jar**. *There he is. A bright little spark going round and round the glass, and a roar coming off it like hail on a tin roof. That's a whole kingdom's evening in there.*
 - Use the **Lump of Beeswax** on the **Bell Jar**. *A thumb of wax in each ear first.*
 - Use the **Empty Jam Jar** on **The Tick**. *Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.*
-- Walk to the **Way Out**. *She'd not look up for me. She'll look up for that ticking.*
 
 ## The standoff
 
-- Walk to the **Way Out**. *ROUTE WARNING: witch_hold is not on screen in parlour: a player couldn't click it (acted through the engine)*
-- Talk to the **Mother Nettlebone**. *ROUTE WARNING: witch_hold is not on screen in parlour: a player couldn't click it (acted through the engine)*
-- Use the **Mirror-Bright Skillet** on the **Mother Nettlebone**.
+- Walk to the **Way Out**. *She'd not look up for me. She'll look up for that ticking.*
+- Talk to the **Mother Nettlebone**. *Can we talk about this?*
+- Use the **Mirror-Bright Skillet** on the **Mother Nettlebone**. *Cuckoo.*
 
 ## PASSWORD homeward
 
 ## Home
 
-- Walk to the **Path to the Bridge**.
-- Walk to the **Road to the Wood**.
-- Walk to the **Road to the Green**.
-- Walk to the **Tower Door**. *There you are. You're fast.*
-- Use the **The Tick in a Jar** on the **Tock**. *Ready? After you.*
-- Use the **Winding Key** on the **Winding Hole**.
+- Walk to the **Path to the Bridge**. *Something flew over. Shouting the time. Had the time WRONG. Off you go, tinker. Mind the step.*
+- Walk to the **Road to the Wood**. *It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.*
+- Walk to the **Road to the Green**. *Well? Wind it, boy. Some of us have a prize to collect.*
+- Walk to the **Tower Door**.
+- Use the **The Tick in a Jar** on the **Tock**. *There you are. You're fast.*
+- Use the **Winding Key** on the **Winding Hole**. *Ready? After you.*
