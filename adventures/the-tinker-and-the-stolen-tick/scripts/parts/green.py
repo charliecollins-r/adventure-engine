@@ -552,7 +552,8 @@ green = [
             I('talk', SAY("How are you doing that?")),
         ],
         size=(20, 26),
-        sprite_kw={'hit_min': 34, 'fade_in': 0.2, 'sequence': [0, 0, 0, 0, 0, 1]},
+        sprite_kw={'hit_min': 52, 'fade_in': 0.2, 'sequence': [0, 0, 0, 0, 0, 1]},
+        layer='front',  # over the juggler, whose box would else take most of its clicks
         visible_when=[NF('seven')],
         walk_to=PLUCK,
         look_range=False,

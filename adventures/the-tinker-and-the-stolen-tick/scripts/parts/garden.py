@@ -356,7 +356,7 @@ garden = [
         'mandrakes',
         'Mandrake Bed',
         "A bed of dark leafy rosettes, with a label.",
-        *BOX(192, 172, 254, 206),
+        *BOX(192, 154, 254, 206),
         [
             I(
                 'look',
@@ -435,6 +435,7 @@ garden = [
         (436, 203),
         'gnomes',
         [
+            I('look', SAY("All three of them looking up at the bell post. I'd not say they're smiling. I'd not say they aren't."), [F('witch_gone')]),
             I(
                 'look',
                 [
@@ -789,7 +790,7 @@ garden_hints = [
     ),
     H(
         "Tip the jar of seeds out on the garden path.",
-        [HAS('jar_seeds'), NF('seeds_down')],
+        [F('lore_seeds'), HAS('jar_seeds'), NF('seeds_down')],
         nudge="She'll come from the door to the bell. What's in between?",
     ),
     H(

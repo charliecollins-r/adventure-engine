@@ -419,7 +419,7 @@ views = [
                 'baseline': G(0, 199)[1],
             }
         ],
-        walk_area_variants=[{'when': [F('witch_counting')], 'walk_area': busy}, {'when': [F('standoff')], 'walk_area': cornered}],
+        walk_area_variants=[{'when': [F('standoff')], 'walk_area': cornered}, {'when': [F('witch_counting')], 'walk_area': busy}],
         particles=[
             puffs(884, 10, [126, 214, 110], layer='back'),
             {
@@ -689,7 +689,7 @@ FROM_HERE = {
     'talk': ('wax_slab', 'jar_stall', 'ring_box', 'low_ball', 'ribbon', 'signpost', 'gate', 'path'),
     'look': ('toadstools', 'boots', 'boot', 'heap'),
 }
-UP_CLOSE = ('ciderwife', 'chandler', 'jamseller', 'mayor', 'juggler', 'dandelion_girl', 'goose', 'goose_free', 'donkey', 'grisle_sulk')
+UP_CLOSE = ('ciderwife', 'chandler', 'jamseller', 'mayor', 'juggler', 'dandelion_girl', 'goose', 'goose_free', 'donkey', 'grisle', 'grisle_sulk')
 for o in objects:
     for verb, ids in FROM_HERE.items():
         if o['id'] in ids:
@@ -753,7 +753,7 @@ adventure = {
                 'witch_count': 'swaps with witch_peer on the same spot',
                 'tick': 'ends the run of tick_run on the same spot',
             },
-            'deed_before_pose': ['witch_hold', 'bell_jar', 'bell', 'span'],
+            'deed_before_pose': ['witch_hold', 'bell_jar', 'bell', 'span', 'far_road'],
             'invisible_swap': ['troll_up', 'troll_down', 'troll_flick'],
             'reactions': {'fireplace': 'the fire is always burning (sprite fire)'},
             'item_promise': {'allow': ['parlour_out']},
@@ -761,7 +761,7 @@ adventure = {
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
                 'deed-before-its-pose': {
-                    'count': 21,
+                    'count': 25,
                     'why': 'one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away',
                 },
                 'invisible-swap': {
@@ -778,6 +778,7 @@ adventure = {
                 'beam',
                 'brambles',
                 'span',
+                'far_road',
                 'door',
                 'cross_east',
                 'to_church',
@@ -834,7 +835,9 @@ if __name__ == '__main__':
                 reveal_when=[F('witch_counting')],
                 seen=True,
             ),
-            password_from_route(adventure, upto('PASSWORD homeward'), 'homeward', 'Homeward', 'HOMEWARD', reveal_when=[F('witch_gone')], seen=True),
+            password_from_route(
+                adventure, upto('PASSWORD homeward'), 'homeward', 'The Way Home', 'HOMEWARD', reveal_when=[F('witch_gone')], seen=True
+            ),
         ]
         for pw in adventure['setting']['passwords']:  # his own pack comes with the opening, which a code skips
             held = {e.get('item') for e in pw['effects'] if e['type'] == 'add_item'}

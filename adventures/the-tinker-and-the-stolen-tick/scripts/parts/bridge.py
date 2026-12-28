@@ -213,6 +213,18 @@ bridge = [
         exit_known=True
     ),
     obj(
+        'far_road',
+        'Bridge',
+        "The far end of the bridge, going down to the fen.",
+        *BOX(434, 112, 480, 152),
+        [],  # the same way over, from the other end: filled in below
+        color=NAV_COLOR,
+        walk_to=G(60, 166, 'right'),
+        look_range=False,
+        exit_arrow='right',
+        exit_known=True
+    ),
+    obj(
         'river',
         'Stopped River',
         "A river, stopped in mid-tumble, like green glass.",
@@ -487,6 +499,8 @@ BRIDGE_HOME = {
         )
     ],
 }
+_by = {o['id']: o for o in bridge}
+_by['far_road']['interactions'] = json.loads(json.dumps(_by['span']['interactions']))
 bridge_hints = [  # the last one that holds is the one said: in the order the evening goes, errands last
     H(
         "Somebody large lives under that bridge. I should pass the time of day before I walk on his roof.",

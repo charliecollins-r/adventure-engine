@@ -160,9 +160,17 @@ HISS = [PLAY_ANIM('cat', [2, 2, 2], 1.6), *SFX('hiss')]
 NO_CAT = [
     SF('cat_met'),
     *HISS,
-    TALK(
-        BY(WITCH, "Sootkin? What is it, precious?"),
-        SAY("I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."),
+    *ADVANCE(
+        'cat_tries',
+        TALK(
+            BY(WITCH, "Sootkin? What is it, precious?"),
+            SAY("I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."),
+        ),
+        TALK(
+            BY(WITCH, "Sootkin. If that is a rat, you may play with it. If it is a boy, keep him there."),
+            SAY("She's stopped counting. ...No. She's off again. I'll not try that a third time."),
+        ),
+        SAY("Not with him watching."),
     ),
 ]
 

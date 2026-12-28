@@ -62,7 +62,8 @@
         "witch_hold",
         "bell_jar",
         "bell",
-        "span"
+        "span",
+        "far_road"
       ],
       "invisible_swap": [
         "troll_up",
@@ -86,7 +87,7 @@
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
         },
         "deed-before-its-pose": {
-          "count": 21,
+          "count": 25,
           "why": "one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away"
         },
         "invisible-swap": {
@@ -103,6 +104,7 @@
         "beam",
         "brambles",
         "span",
+        "far_road",
         "door",
         "cross_east",
         "to_church",
@@ -6693,7 +6695,7 @@
       },
       {
         "id": "homeward",
-        "title": "Homeward",
+        "title": "The Way Home",
         "code": "HOMEWARD",
         "effects": [
           {
@@ -7262,7 +7264,7 @@
         ]
       },
       {
-        "label": "Skip: Homeward",
+        "label": "Skip: The Way Home",
         "effects": [
           {
             "type": "add_item",
@@ -8251,6 +8253,7 @@
       "objects": [
         "church_out",
         "church_wall",
+        "church_window",
         "yew",
         "foxgloves",
         "old_stones",
@@ -8258,6 +8261,7 @@
         "stone_half",
         "stone_clean",
         "stone",
+        "stone_named",
         "ghost_sulk",
         "ghost",
         "ghost_joy",
@@ -8781,6 +8785,7 @@
         "willows",
         "bridge_west",
         "span",
+        "far_road",
         "river",
         "beach",
         "ferns",
@@ -9271,6 +9276,11 @@
           "text": "Tip the jar of seeds out on the garden path.",
           "when": [
             {
+              "type": "flag_is",
+              "flag": "lore_seeds",
+              "value": "true"
+            },
+            {
               "type": "has_item",
               "item": "jar_seeds"
             },
@@ -9459,6 +9469,34 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "standoff",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [668, 592],
+              [692, 592],
+              [692, 611],
+              [668, 611]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/earth_1.mp3",
+                "audio/steps/earth_2.mp3",
+                "audio/steps/earth_3.mp3",
+                "audio/steps/earth_4.mp3",
+                "audio/steps/earth_5.mp3",
+                "audio/steps/earth_6.mp3"
+              ],
+              "volume": 0.35
+            }
+          }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "witch_counting",
               "value": "true"
             }
@@ -9514,34 +9552,6 @@
                 [280, 656]
               ]
             ]
-          }
-        },
-        {
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "standoff",
-              "value": "true"
-            }
-          ],
-          "walk_area": {
-            "floor": [
-              [668, 592],
-              [692, 592],
-              [692, 611],
-              [668, 611]
-            ],
-            "footsteps": {
-              "sounds": [
-                "audio/steps/earth_1.mp3",
-                "audio/steps/earth_2.mp3",
-                "audio/steps/earth_3.mp3",
-                "audio/steps/earth_4.mp3",
-                "audio/steps/earth_5.mp3",
-                "audio/steps/earth_6.mp3"
-              ],
-              "volume": 0.35
-            }
           }
         }
       ],
@@ -13038,9 +13048,10 @@
           1
         ],
         "pass_through": false,
-        "hit_min": 34,
+        "hit_min": 52,
         "fade_in": 0.2
       },
+      "layer": "front",
       "visible_when": [
         {
           "type": "flag_not",
@@ -19704,8 +19715,65 @@
         }
       ],
       "walk_to": {
-        "x": 600,
-        "y": 571,
+        "x": 392,
+        "y": 592,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "church_window",
+      "name": "Church Window",
+      "description": "A stained-glass window, lit from the wrong side.",
+      "position": {
+        "x": 524,
+        "y": 272
+      },
+      "size": {
+        "width": 56,
+        "height": 101
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Church Window"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'd leave a thumbprint on a saint."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Put in a word for us."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 392,
+        "y": 592,
         "facing": "up"
       },
       "look_range": false
@@ -20027,46 +20095,12 @@
       "interactions": [
         {
           "verb": "look",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "stone_read",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q.",
-              "voice": "audio/voice/jory_956.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "look",
           "when": [],
           "then": [
             {
               "type": "message",
               "text": "Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader.",
               "voice": "audio/voice/jory_957.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "stone_read",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Clean as a plate. I do good work, when it's outdoors.",
-              "voice": "audio/voice/jory_958.mp3"
             }
           ]
         },
@@ -20110,24 +20144,6 @@
               "type": "message",
               "text": "Who are you, then? Somebody was.",
               "voice": "audio/voice/jory_960.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "sand",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "stone_read",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "It's as clean as it's going to get. I'd be into the granite.",
-              "voice": "audio/voice/jory_961.mp3"
             }
           ]
         },
@@ -20305,7 +20321,92 @@
         "y": 565,
         "facing": "right"
       },
-      "look_range": 460
+      "look_range": 460,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "stone_read",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "stone_named",
+      "name": "Absalom's Headstone",
+      "description": "Absalom Quill's headstone, clean for the first time in a hundred years.",
+      "position": {
+        "x": 436,
+        "y": 315
+      },
+      "size": {
+        "width": 108,
+        "height": 219
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Absalom's Headstone"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q.",
+              "voice": "audio/voice/jory_956.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Clean as a plate. I do good work, when it's outdoors.",
+              "voice": "audio/voice/jory_958.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Evening, Mister Quill. You've scrubbed up well."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "sand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's as clean as it's going to get. I'd be into the granite.",
+              "voice": "audio/voice/jory_961.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 438,
+        "y": 565,
+        "facing": "right"
+      },
+      "look_range": 460,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "stone_read",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "ghost_sulk",
@@ -22999,7 +23100,7 @@
           "He gives it one sniff to see if it rolls, and is very brave about it when it doesn't."
         ]
       },
-      "talk_range": 170,
+      "talk_range": 4,
       "look_range": false
     },
     {
@@ -24395,6 +24496,880 @@
       "size": {
         "width": 768,
         "height": 91
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Bridge"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Good old stone, broad enough for a cart, and no rail on this side. You'd only fall off it once.",
+              "voice": "audio/voice/jory_1027.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Over the top, and on to the fen. There's a green light in the mist over there. It's not a friendly green.",
+              "voice": "audio/voice/jory_1028.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [104, 448],
+                [164, 400],
+                [236, 331],
+                [292, 283],
+                [340, 272],
+                [860, 272],
+                [960, 336],
+                [1008, 368]
+              ],
+              "seconds": 5.6,
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "garden",
+                  "at": {
+                    "x": 80,
+                    "y": 571
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [104, 448],
+                [164, 400],
+                [236, 331],
+                [292, 283],
+                [340, 272],
+                [860, 272],
+                [960, 336],
+                [1008, 368]
+              ],
+              "seconds": 5.6,
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "garden",
+                  "at": {
+                    "x": 80,
+                    "y": 571
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "span_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [104, 448],
+                        [164, 400],
+                        [236, 331],
+                        [292, 283],
+                        [340, 272],
+                        [472, 272]
+                      ],
+                      "seconds": 2.4,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "troll"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_up"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "startle",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "troll_up"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "troll_down"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "dangle"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [468, 459],
+                            [432, 496]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I said. Toll.",
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_006.mp3"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 1.9
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "flat"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_down"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "troll_flick"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flick.mp3"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [432, 496],
+                                    [500, 320],
+                                    [640, 256],
+                                    [744, 400],
+                                    [784, 603]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "fall",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/hard_smack.mp3"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake",
+                                      "shake": 6,
+                                      "color": [
+                                        44,
+                                        28,
+                                        62
+                                      ]
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_flick"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "flat",
+                                          "seconds": 1.8
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Hard Water",
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                          "image": "backgrounds/death_hard_water.webp",
+                                          "voice": "audio/voice/narr_009.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "span_warned",
+              "value": "true"
+            },
+            {
+              "type": "set_flag",
+              "flag": "met_troll",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [104, 448],
+                        [164, 400],
+                        [236, 331],
+                        [292, 283],
+                        [340, 272],
+                        [472, 272]
+                      ],
+                      "seconds": 2.3,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "troll"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_up"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "startle",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "troll_up"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "troll_down"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "dangle"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [468, 459],
+                            [432, 496]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Toll.",
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_007.mp3"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 2.2
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "held_up",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_down"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "troll"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flop.mp3"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "sit_up",
+                                      "seconds": 1.2
+                                    }
+                                  ],
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He put me down like a hat. He didn't even get up.",
+                                      "voice": "audio/voice/jory_1029.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "span_warned",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [104, 448],
+                        [164, 400],
+                        [236, 331],
+                        [292, 283],
+                        [340, 272],
+                        [472, 272]
+                      ],
+                      "seconds": 2.4,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "troll"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_up"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "startle",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "troll_up"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "troll_down"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "dangle"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [468, 459],
+                            [432, 496]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I said. Toll.",
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_006.mp3"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 1.9
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "flat"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_down"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "troll_flick"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flick.mp3"
+                                },
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [432, 496],
+                                    [500, 320],
+                                    [640, 256],
+                                    [744, 400],
+                                    [784, 603]
+                                  ],
+                                  "seconds": 1.0,
+                                  "sprite_set": "fall",
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/hard_smack.mp3"
+                                    },
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake",
+                                      "shake": 6,
+                                      "color": [
+                                        44,
+                                        28,
+                                        62
+                                      ]
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_flick"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "flat",
+                                          "seconds": 1.8
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Hard Water",
+                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                          "image": "backgrounds/death_hard_water.webp",
+                                          "voice": "audio/voice/narr_009.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "span_warned",
+              "value": "true"
+            },
+            {
+              "type": "set_flag",
+              "flag": "met_troll",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [104, 448],
+                        [164, 400],
+                        [236, 331],
+                        [292, 283],
+                        [340, 272],
+                        [472, 272]
+                      ],
+                      "seconds": 2.3,
+                      "sprite_set": "walk",
+                      "facing": "right"
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.3,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "troll"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_up"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/sfx/slap.mp3"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "shake": 3,
+                      "color": [
+                        44,
+                        28,
+                        62
+                      ]
+                    },
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "startle",
+                          "seconds": 0.45
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "troll_up"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "troll_down"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "held_up",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_character",
+                          "sprite_set": "dangle"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [468, 459],
+                            [432, 496]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "dangle",
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "Toll.",
+                              "speaker": "Mossback",
+                              "voice": "audio/voice/troll_007.mp3"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "dangle",
+                                  "seconds": 2.2
+                                }
+                              ],
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "held_up",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "troll_down"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "troll"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/flop.mp3"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "sit_up",
+                                      "seconds": 1.2
+                                    }
+                                  ],
+                                  "facing": "right",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "He put me down like a hat. He didn't even get up.",
+                                      "voice": "audio/voice/jory_1029.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "lock_input": true,
+              "in_view": false
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bridges don't answer. It's what's under them.",
+              "voice": "audio/voice/jory_1030.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 120,
+        "y": 443,
+        "facing": "right"
+      },
+      "look_range": false,
+      "exit_arrow": "right",
+      "exit_known": true
+    },
+    {
+      "id": "far_road",
+      "name": "Bridge",
+      "description": "The far end of the bridge, going down to the fen.",
+      "position": {
+        "x": 868,
+        "y": 299
+      },
+      "size": {
+        "width": 92,
+        "height": 107
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -28414,11 +29389,11 @@
       "description": "A bed of dark leafy rosettes, with a label.",
       "position": {
         "x": 384,
-        "y": 459
+        "y": 411
       },
       "size": {
         "width": 124,
-        "height": 91
+        "height": 139
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -28882,6 +29857,22 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "witch_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "All three of them looking up at the bell post. I'd not say they're smiling. I'd not say they aren't."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [],
@@ -35278,30 +36269,97 @@
               "sound": "audio/sfx/hiss.mp3"
             },
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone",
-                      "voice": "audio/voice/witch_044.mp3"
-                    }
-                  ]
+                  "type": "flag_not",
+                  "flag": "cat_tries_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "cat_tries_1",
+                  "value": "true"
                 },
                 {
-                  "wait": 0.35,
-                  "after_voice": true,
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Sootkin? What is it, precious?",
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_044.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Sootkin. If that is a rat, you may play with it. If it is a boy, keep him there.",
+                              "speaker": "Mother Nettlebone"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "She's stopped counting. ...No. She's off again. I'll not try that a third time."
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
                     {
                       "type": "message",
-                      "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                      "text": "Not with him watching."
                     }
                   ]
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -35707,30 +36765,97 @@
               "sound": "audio/sfx/hiss.mp3"
             },
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone",
-                      "voice": "audio/voice/witch_044.mp3"
-                    }
-                  ]
+                  "type": "flag_not",
+                  "flag": "cat_tries_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "cat_tries_1",
+                  "value": "true"
                 },
                 {
-                  "wait": 0.35,
-                  "after_voice": true,
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Sootkin? What is it, precious?",
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_044.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Sootkin. If that is a rat, you may play with it. If it is a boy, keep him there.",
+                              "speaker": "Mother Nettlebone"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "She's stopped counting. ...No. She's off again. I'll not try that a third time."
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
                     {
                       "type": "message",
-                      "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                      "text": "Not with him watching."
                     }
                   ]
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },
@@ -36103,30 +37228,97 @@
               "sound": "audio/sfx/hiss.mp3"
             },
             {
-              "type": "sequence",
-              "beats": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Sootkin? What is it, precious?",
-                      "speaker": "Mother Nettlebone",
-                      "voice": "audio/voice/witch_044.mp3"
-                    }
-                  ]
+                  "type": "flag_not",
+                  "flag": "cat_tries_1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "cat_tries_1",
+                  "value": "true"
                 },
                 {
-                  "wait": 0.35,
-                  "after_voice": true,
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Sootkin? What is it, precious?",
+                          "speaker": "Mother Nettlebone",
+                          "voice": "audio/voice/witch_044.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.35,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "cat_tries_2",
+                      "value": "true"
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Sootkin. If that is a rat, you may play with it. If it is a boy, keep him there.",
+                              "speaker": "Mother Nettlebone"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "She's stopped counting. ...No. She's off again. I'll not try that a third time."
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "else": [
                     {
                       "type": "message",
-                      "text": "I stand very still and try to look like a hat stand till she's settled. I'll have to do something about that cat."
+                      "text": "Not with him watching."
                     }
                   ]
                 }
-              ],
-              "in_view": true
+              ]
             }
           ]
         },

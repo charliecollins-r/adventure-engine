@@ -109,8 +109,21 @@ church = [
             I('hand', SAY("Shut up for Midsummer. Everyone's at the fair, being good somewhere else.")),
             I('talk', SAY("I'll keep it down.")),
         ],
-        walk_to=G(300, 214, 'up'),
-        look_range=False
+        walk_to=G(196, 222, 'up'),
+        look_range=False,
+    ),
+    obj(
+        'church_window',
+        'Church Window',
+        "A stained-glass window, lit from the wrong side.",
+        *BOX(262, 102, 290, 140),
+        [
+            I('look', SAY("Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it.")),
+            I('hand', SAY("I'd leave a thumbprint on a saint.")),
+            I('talk', SAY("Put in a word for us.")),
+        ],
+        walk_to=G(196, 222, 'up'),
+        look_range=False,
     ),
     obj(
         'yew',
@@ -123,7 +136,7 @@ church = [
             I('talk', [SAY("Not a word. It's outlasted eleven vicars that way.")]),
         ],
         walk_to=G(140, 220, 'left'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'foxgloves',
@@ -135,7 +148,7 @@ church = [
             I('hand', SAY("Pretty, and poison. Gran made me wash my hands for looking.")),
             I('talk', SAY("Ding, ding, ding. No?")),
         ],
-        walk_to=G(150, 226, 'left')
+        walk_to=G(150, 226, 'left'),
     ),
     obj(
         'old_stones',
@@ -147,7 +160,7 @@ church = [
             I('hand', SAY("Leave them lean. They've been standing a long time.")),
             I('talk', SAY("Mind how you go.")),
         ],
-        walk_to=G(330, 212, 'up')
+        walk_to=G(330, 212, 'up'),
     ),
     obj(
         'old_stone2',
@@ -159,7 +172,7 @@ church = [
             I('hand', SAY("Cold on this side, warm on that.")),
             I('talk', SAY("Evening.")),
         ],
-        walk_to=G(172, 218, 'up')
+        walk_to=G(172, 218, 'up'),
     ),
     still('stone_half', 'Half-Scrubbed Stone', 'stone_half', visible=False, layer='floor'),
     still('stone_clean', 'Clean Stone', 'stone_clean', visible=False, layer='floor'),
@@ -169,14 +182,12 @@ church = [
         "A headstone, grown over with a hundred years of moss.",
         *BOX(218, 118, 272, 200),
         [
-            I('look', SAY("\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q."), [F('stone_read')]),
             I(
                 'look',
                 SAY(
                     "Moss from top to toe, thick as a mattress. There's lettering under there somewhere, and it's been a long time since it saw a reader."
                 ),
             ),
-            I('hand', SAY("Clean as a plate. I do good work, when it's outdoors."), [F('stone_read')]),
             I(
                 'hand',
                 [
@@ -189,14 +200,29 @@ church = [
                 ],
             ),
             I('talk', SAY("Who are you, then? Somebody was.")),
-            I('use_item', SAY("It's as clean as it's going to get. I'd be into the granite."), [F('stone_read')], item='sand'),
             I('use_item', [SCORE('stone', 3), READ], item='sand'),
             I('use_item', SAY("I'd only blunt them, and it's rude."), item='snips'),
             I('use_item', SAY("Pliers on a gravestone. I've some shame."), item='pliers'),
             I('use_item', SAY("I've soot enough on the pan without giving him some."), item='skillet'),
         ],
         walk_to=STONE_AT,
-        look_range=460
+        look_range=460,
+        visible_when=[NF('stone_read')],
+    ),
+    obj(
+        'stone_named',
+        "Absalom's Headstone",
+        "Absalom Quill's headstone, clean for the first time in a hundred years.",
+        *BOX(218, 118, 272, 200),
+        [
+            I('look', SAY("\"Absalom Quill, Sexton. He Rang True.\" I missed a bit by the Q.")),
+            I('hand', SAY("Clean as a plate. I do good work, when it's outdoors.")),
+            I('talk', SAY("Evening, Mister Quill. You've scrubbed up well.")),
+            I('use_item', SAY("It's as clean as it's going to get. I'd be into the granite."), item='sand'),
+        ],
+        walk_to=STONE_AT,
+        look_range=460,
+        visible_when=[F('stone_read')],
     ),
     who(
         'ghost_sulk',

@@ -460,7 +460,7 @@ def rod(f):
     dot(f, 384, 201, (214, 60, 52)); dot(f, 384, 202, (250, 240, 226))
 scene('garden_variety', 'garden', 232, 78, [('gnomes', 0, 436, 203, False), ('jory_gnomed', 3, 405, 204, False)], 1.08, rod)
 scene('root_cause', 'garden', 120, 102, [('jory_stiff', 0, 236, 227, False), ('source/mandrake_up', 0, 330, 226, True)], 1.05)
-scene('cuckoo', 'garden', 128, 112, [('jory_cuckooed', 2, 336, 232, False)], 1.05)
+scene('cuckoo', 'garden', 128, 112, [('door_open', 0, None, None, False), ('seeds_spilled', 0, None, None, False), ('jory_cuckooed', 2, 336, 232, False)], 1.05)
 scene('ding_dong_down', 'loft', 240, 135, [('beam_gone', 0, None, None, False), ('jory_fall', 0, 290, 260, False), ('magpie', 0, 452, 186, False)], 1.1)
 scene('old_before_his_time', 'parlour', 60, 60, [('fire', 0, None, None, False), ('sootkin', 0, 140, 109, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 214, 226, False)], 1.04, None, 6)
 scene('a_moments_refreshment', 'parlour', 210, 106, [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)], 1.04, lambda f: stamp(f, np.array(Image.open('sprites/pigeon.png').convert('RGBA'))[:, :json.load(open('sprites/pigeon.json'))['frame_width']], 241, 226 - 93 - 13))
