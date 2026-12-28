@@ -770,14 +770,15 @@
         "verb": "move"
       }
     ],
-    "wait": 24000,
+    "wait": 40000,
     "capture": "on_expect",
     "expect": {
       "line": "ought to be dry",
       "view": "watch_room"
     },
     "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)",
-    "clicks": true
+    "clicks": true,
+    "wait_timers": false
   },
   {
     "name": "stair-dip-to-black",

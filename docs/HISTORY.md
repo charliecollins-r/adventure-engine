@@ -7,6 +7,21 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+## Dec 28 2026: shared player fixes from the panels (end card chip, tray names, phone menu, hyphens, `message.about`, the hose at her heel, `wait_timers`)
+
+Seven small shared fixes the review panels found in the built-in games, each made at the root so every game gets it:
+
+- **The status chip under an end card.** Tilly's "Secrets: 2 of 2" chip stayed at the top left over her win card. The status line and the clock chip hide while an end card is up (`endCardUp` in `AdventurePlayer.tsx`).
+- **One name size per items tray.** At 844x390 Tilly's tray showed "Yo-Yo" at full size beside a shrunken "Horseshoe Magnet". Every name is now set at the size the name needing the most room takes (`trayNamePx` in `client/src/itemTray.ts`, tested), still wrapping at spaces to two lines first.
+- **The ☰ menu on a phone.** At 844x390 it ran off at "Save game" with no sign of more. On a window under 560 px tall it is compact, and while anything lies below its fold a sticky **More ▾** sits at its foot (a tap scrolls on), gone once scrolled to the end (`data-hud-menu-more`).
+- **No hyphen breaks on end cards.** Tilly's win card broke "puzzle-/solver" at 1280 wide. End cards set `hyphens: manual`, and a word with a hyphen between letters is kept whole (`client/src/wholeWords.ts`, tested; plain text, never HTML).
+- **`message.about`: a line keeps off what it describes.** On a phone the Marguerite's second look at the wheelhouse put its caption, with the secret's toast, over the window and the tin it described. New schema field (ADVENTURE_SCHEMA → Effect Types → `message`, types.ts, `tools/schema-keys.json`): the objects a line is about. Full screen, the subtitle keeps off them as it keeps off the hero (`keepOffThings()` in `client/src/subtitleBand.ts`): the other edge if that one hides neither the thing nor the hero, else aside of the thing; the secret toast goes to the foot while the line is at the top and it would cover the thing. The Marguerite's generator sets `about='teo_tin_sprite'` on that line (one key added to adventure.json).
+- **The hose at her heel.** On the launch's deck, with Ida facing us, the air hose (`rest_side` 4) came down under her and showed only where it met the deck at her left boot, as if plugged into it; underwater (`rest_side` 120) it rose up her side to the helmet. On a front or back frame a resting tether now comes down at least half the figure's drawn frame and 4 units to its side (`restX()`'s `minSidePx`, tested), and when it comes down that close it rises straight up beside the figure to its shoulder and tucks in behind it (`besideRise` in `TetherLine.tsx`), so it reads as running up her back to the helmet. Schema-driven views with a wider `rest_side` are unchanged.
+- **The tour's `idle()` and long timers.** Between a clicks stop's steps the tour waited out every pending timer, so Halfmoon's `matches-dry-upstairs` sat downstairs until the matches dried and said its line there. `idle(page, {timers: false})` (`tools/playthrough/common.cjs`) leaves the timers out (walks, poses, cutscenes and the lines waiting their turn are still waited for), and a tour stop's `"wait_timers": false` asks for it; that stop uses it, and its `wait` went from 24 to 40 s (the check freezes the clock between polls, so it needs more real time than game time); it passes at 1920x1080 and 844x390.
+
+Docs: ADVENTURE_SCHEMA (`message.about`, `rest_side`'s minimum and rise), ADVENTURE_BUILDER (`subtitle_avoid` row), TECHNICAL_DEEP_DIVE, CLAUDE.md.
+
+---
 ## Dec 27 2026: Halfmoon's keeper's room, first-room panel round 3 (the hero's click on his pixels, items on Amos in his voice)
 
 Round 3 averaged 8.92 (Polish 8.7, Player 8.8). Its fixes:

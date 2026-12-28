@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, topBandAt, covers } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, stickySide, wrappedLineCount, coverage, bandBoxes, chooseEdge, keepOffThings, slideAside, slideAsidePortrait, PORTRAIT_W, zoomBox, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, topBandAt, covers } from './subtitleBand';
 import { portraitDraw, PORTRAIT_MAX_H } from './components/PortraitFrame';
 
 describe('subtitle band', () => {
@@ -203,5 +203,28 @@ describe('a phone, 844x390 (Follow the Water polish round 8)', () => {
     expect(topBandAt(meters, 0.2, 0.8, 0.09, tray, 0.6).top).toBeCloseTo(0.295, 3);                    // too narrow: under them
     expect(topBandAt({ ...meters, x1: 0.13 }, 0.2, 0.8)).toEqual({ top: 0.09, x0: 0.2, x1: 0.8 });     // a laptop
     expect(topBandAt(null, 0.2, 0.8).top).toBe(0.09);
+  });
+});
+
+describe('keepOffThings: a line keeps off what it is about (message.about)', () => {
+  const tin = { x0: 0.48, x1: 0.51, y0: 0.27, y1: 0.33 };          // the Marguerite's tin in the wheelhouse window
+  const ida = { x0: 0.43, x1: 0.55, y0: 0.55, y1: 0.98 };          // the hero low and in the middle
+  const top = { x0: 0.2, x1: 0.8, y0: 0.09, y1: 0.36 };            // a three-line box at the top, over the window
+  const bottom = { x0: 0.2, x1: 0.8, y0: 0.7, y1: 0.985 };         // the same at the foot, over her legs
+  it('leaves a line that covers nothing it is about alone', () => {
+    expect(keepOffThings([tin], ida, { top: { ...top, y1: 0.2 }, bottom }, true)).toEqual({ top: true, aside: null });
+    expect(keepOffThings([], ida, { top, bottom }, true)).toEqual({ top: true, aside: null });
+  });
+  it('goes to the other edge when that one hides neither the thing nor the hero', () => {
+    expect(keepOffThings([tin], null, { top, bottom }, true)).toEqual({ top: false, aside: null });
+  });
+  it('slides aside of the thing when the other edge would hide the hero, clear of him', () => {
+    const r = keepOffThings([tin], ida, { top, bottom }, true);
+    expect(r.top).toBe(true);
+    expect(r.aside).not.toBeNull();
+    expect(r.aside!.x0 >= tin.x1 || r.aside!.x1 <= tin.x0).toBe(true);
+  });
+  it('keeps to an edge the room or the line rules out', () => {
+    expect(keepOffThings([tin], null, { top, bottom }, true, { top: true, bottom: false }).top).toBe(true);
   });
 });

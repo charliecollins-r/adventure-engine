@@ -4,7 +4,7 @@ import { itemTipFor } from '../itemTip';
 import { fitToLines } from '../fitLines';
 import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack, fadeOpacityAt, type ScreenFade } from '../fadeCue';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, stickyPortraitSide, PORTRAIT_BAND_W, portraitBandBoxes, portraitBandHides, bandBoxes, chooseEdge, keepOffThings, covers, HIDES_HERO, slideAside, slideAsidePortrait, zoomBox, topBandAt, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroFigureBox } from '../engine/hitbox';
@@ -246,6 +246,16 @@ const styles: Record<string, CSSProperties> = {
     position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 210, padding: '12px', borderRadius: '6px',
     background: 'rgba(10,9,7,0.94)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
     maxHeight: 'calc(100% - 56px)', overflowY: 'auto', boxSizing: 'border-box',   // a long menu on a short window scrolls inside itself
+  },
+  // a short window: the panel from just under the ☰ to the foot, and its buttons a little tighter (still 13 px text)
+  fsMenuShort: { top: 40, right: 56, padding: '8px 10px', maxHeight: 'calc(100% - 46px)' },
+  fsMenuButtonShort: { padding: '4px 12px', fontSize: '13px' },
+  // the cue at the foot of a menu that scrolls: stuck to the panel's visible bottom over a fade, a tap scrolls on
+  fsMenuMore: {
+    position: 'sticky', bottom: 0, display: 'block', width: '100%', margin: '-6px 0 0', padding: '18px 0 4px',
+    border: 'none', cursor: 'pointer', textAlign: 'center', fontSize: '13px', letterSpacing: 1,
+    fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', color: '#f0d27a',
+    background: 'linear-gradient(to bottom, rgba(10,9,7,0), rgba(10,9,7,0.97) 55%)',
   },
   // the ☰ menu's buttons: light text at 14 px (the old 12 px brown on black read at about 2.9:1)
   fsMenuButton: {
@@ -513,6 +523,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   hudMenuOpenRef.current = hudMenuOpen;   // a game of one: the clock (patrols, meters, clock events) waits while the ☰ menu is open
   const [controlsOpen, setControlsOpen] = useState(false);
   useEffect(() => { if (!hudMenuOpen) setControlsOpen(false); }, [hudMenuOpen]);
+  // A ☰ menu taller than the window scrolls inside itself with a cue at its foot ("More ▾", a tap scrolls on) while
+  // anything is below the fold (Tilly at 844x390, panel Dec 27 2026: it ran off at "Save game" with no sign of more)
+  const hudMenuRef = useRef<HTMLDivElement | null>(null);
+  const [hudMenuMore, setHudMenuMore] = useState(false);
+  const checkHudMenuMore = useCallback(() => {
+    const m = hudMenuRef.current;
+    setHudMenuMore(!!m && m.scrollHeight - m.scrollTop - m.clientHeight > 6);
+  }, []);
+  useLayoutEffect(() => {
+    if (!hudMenuOpen) { setHudMenuMore(false); return; }
+    checkHudMenuMore();
+    const m = hudMenuRef.current;
+    if (!m || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(checkHudMenuMore);
+    ro.observe(m);
+    Array.from(m.children).forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, [hudMenuOpen, controlsOpen, fsWin.h, checkHudMenuMore]);
   // Esc closes the ☰ menu (before anything else reads the key)
   useEffect(() => {
     if (!hudMenuOpen) return;
@@ -3773,10 +3801,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
-      {secretShown && !gameOverResult && (<>
-        <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
-        <div key={secretShown.key} data-secret-toast role="status" style={styles.secretToast}>✦ {secretShown.text}</div>
-      </>)}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
@@ -3923,10 +3947,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {(adventure.setting.max_score || engine.getScore() > 0) && !fullscreen && (
             <span style={styles.score} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</span>
           )}
-          {statusLine && !prologueActive && !cinematicUp && !wakeBlack && (
+          {/* no chip over an end card (Tilly's "Secrets: 2 of 2" sat on her win card, panel Dec 27 2026) */}
+          {statusLine && !prologueActive && !cinematicUp && !wakeBlack && !endCardUp && (
             <span data-status-line data-under={chipUnderLine ? 'yes' : undefined} style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${statusPx(stageScale)}px` } : { color: '#c0a878' }), ...(chipUnderLine ? { opacity: 0, transition: 'none' } : null) }}>{statusLine}</span>
           )}
-          {adventure.setting.clock?.show && !prologueActive && (
+          {adventure.setting.clock?.show && !prologueActive && !endCardUp && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
           {!fullscreen && <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen={false} />}
@@ -3934,7 +3959,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
   // The ☰ menu's buttons (full screen): the HUD's readable face at 14 px, well over 4.5:1 on the panel; the framed
   // (dev) layout keeps its small bar buttons.
-  const menuButton: React.CSSProperties = fullscreen ? styles.fsMenuButton : styles.chromeButton;
+  // a short window (a phone on its side, 844x390) gets the compact menu: tighter buttons, so more of it shows at once
+  const shortMenu = fullscreen && fsWin.h < 560;
+  const menuButton: React.CSSProperties = fullscreen ? (shortMenu ? { ...styles.fsMenuButton, ...styles.fsMenuButtonShort } : styles.fsMenuButton) : styles.chromeButton;
   const menuBorder = fullscreen ? 'rgba(170,145,90,0.6)' : '#2a2018';
   const titleRight = (
         // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
@@ -4469,6 +4496,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       return b ? [b] : [];
     });
   })();
+  // message.about: the things the line describes, as drawn (a sprite's frame, else the hotspot's box), kept clear too
+  const aboutFigs: FigureBox[] = (() => {
+    if (!subKey || !fullscreen) return [];
+    const ids = new Set(shownLines.flatMap((m) => engine.getLineAbout(m)));
+    if (!ids.size) return [];
+    return engine.getVisibleObjects().flatMap((o) => {
+      if (!ids.has(o.id)) return [];
+      const sp = o.sprite;
+      const k = sp?.scale ?? 1, w = (sp?.frame_width ?? 0) * k, h = (sp?.frame_height ?? 0) * k;
+      const raw: FigureBox = sp && w && h
+        ? { x0: (o.position.x - w / 2) / 960, x1: (o.position.x + w / 2) / 960, y0: o.position.y / 720 - h / 540, y1: o.position.y / 720 }
+        : { x0: o.position.x / 960, x1: (o.position.x + (o.size?.width ?? 0)) / 960, y0: o.position.y / 720, y1: (o.position.y + (o.size?.height ?? 0)) / 720 };
+      const b = zoomBox(raw, fxCam);
+      return b ? [b] : [];
+    });
+  })();
   const portraitBandH = () => 1 - bandTopFraction(wrappedLineCount(shownLines, fsPicW * (PORTRAIT_BAND_W - 0.21) - 1.6 * fsLine, fsLine) + (boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0), fsLine, fsPicH);
   const lineBoxes = (() => {
     if (!subKey) return null;
@@ -4489,7 +4532,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     : lineBoxes;
   const forcedTop = engine.getCurrentView().subtitle_position === 'top' || shownLines.some((m) => engine.getLinePosition(m) === 'top');
   const wantTop = linesUp || !!portraitAt?.top;
-  const edgeTop = edgeParts && heroSeen ? chooseEdge(heroSeen, edgeParts, wantTop, { top: !keepLow, bottom: !forcedTop }, speakerFigs) : wantTop;
+  const edgeHero = edgeParts && heroSeen ? chooseEdge(heroSeen, edgeParts, wantTop, { top: !keepLow, bottom: !forcedTop }, speakerFigs) : wantTop;
+  // then off the thing the line is about (message.about): the other edge if it is clear of both, else aside of it
+  const aboutKept = edgeParts && aboutFigs.length && avoid !== false
+    ? keepOffThings(aboutFigs, heroSeen, edgeParts, edgeHero, { top: !keepLow, bottom: !forcedTop }, sideEdge) : null;
+  const edgeTop = aboutKept ? aboutKept.top : edgeHero;
   const lineSide = stickySide(lineSideRef.current, subKey, edgeTop);
   lineSideRef.current = lineSide;
   const linesTop = lineSide.top;
@@ -4501,7 +4548,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     portraitBandH(), portraitFrac, portraitAt!.side, linesTop, topAt));
   const asideNow = lineBoxes && heroSeen && !portraitClear
     ? (linePortrait ? slideAsidePortrait(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom) : slideAside(heroSeen, linesTop ? lineBoxes.top : lineBoxes.bottom, 0.3, 0.6, 0.02, sideEdge)) : null;
-  const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside : asideNow;
+  const lineAside = lineAsideRef.current && subKey && lineAsideRef.current.key === subKey ? lineAsideRef.current.aside
+    : asideNow ?? (aboutKept && aboutKept.top === linesTop ? aboutKept.aside : null);
   lineAsideRef.current = subKey ? { key: subKey, aside: lineAside } : null;
   // the code banner (shown at rest, so mostly with no line up): the other edge from a line, else the edge that keeps
   // off his figure, slid aside if both hide him (the panel: PIPE TALK over Gus's torso); its box is about 120 px tall
@@ -4514,6 +4562,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const aside = slideAside(heroSeen, box(top), w - 0.005, w, 0.03, 0.03);
     return { at: top ? 'top' : 'bottom', ...(aside ? { x0: aside.x0 } : {}) };
   })();
+  // a found secret's toast (top centre): drawn here, after the line's place is known, so that it keeps off what the
+  // line is about (message.about), going to the foot of the picture while the line is at the top and the toast's own
+  // box would cover the thing (the Marguerite's tin, on a phone)
+  const toastLow = (() => {
+    if (!secretShown || !fullscreen || !aboutFigs.length || !linesTop) return false;
+    const picTop = Math.max(0, (fsWin.h - fsPicH) / 2), picLeft = Math.max(0, (fsWin.w - fsPicW) / 2);
+    const w = Math.min(0.9 * fsWin.w, secretShown.text.length * 8 + 50), h = 36;
+    const box: FigureBox = { x0: (fsWin.w / 2 - w / 2 - picLeft) / fsPicW, x1: (fsWin.w / 2 + w / 2 - picLeft) / fsPicW, y0: (12 - picTop) / fsPicH, y1: (12 + h - picTop) / fsPicH };
+    return aboutFigs.some((t) => covers(t, box) > HIDES_HERO);
+  })();
+  const secretToastEl = secretShown && !gameOverResult ? (<>
+    <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
+    <div key={secretShown.key} data-secret-toast data-low={toastLow ? 'yes' : undefined} role="status" style={toastLow ? { ...styles.secretToast, top: 'auto', bottom: '12px' } : styles.secretToast}>✦ {secretShown.text}</div>
+  </>) : null;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}
@@ -4658,7 +4720,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>
           )}
           {hudMenuOpen && (
-            <div data-hud-menu-panel role="menu" aria-label="Game menu" style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
+            <div data-hud-menu-panel ref={hudMenuRef} onScroll={checkHudMenuMore} role="menu" aria-label="Game menu" style={shortMenu ? { ...styles.fsMenu, ...styles.fsMenuShort } : styles.fsMenu} onClick={(e) => e.stopPropagation()}>
               <div style={{ ...styles.title, marginBottom: 4 }}>{adventure.metadata.title}</div>
               {(adventure.setting.max_score || engine.getScore() > 0) && (
                 <div style={{ ...styles.score, fontSize: '13px', color: '#c8b88a', marginLeft: 0, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
@@ -4716,6 +4778,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 );
               })()}
               {titleRight}
+              {hudMenuMore && (
+                <button data-hud-menu-more aria-label="More of the menu below" style={styles.fsMenuMore}
+                  onClick={() => { const m = hudMenuRef.current; if (m) m.scrollBy({ top: Math.round(m.clientHeight * 0.7), behavior: 'smooth' }); }}>
+                  More ▾
+                </button>
+              )}
             </div>
           )}
           {/* Bottom: items behind a small tab, lines as subtitles over the picture */}
@@ -4793,6 +4861,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         {revealBanner(bannerPlace)}
         {overlays}
+        {secretToastEl}
       </div>
     );
   }
@@ -4863,6 +4932,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       </div>
 
       {overlays}
+      {secretToastEl}
 
       {/* Close game column wrapper */}
       </div>

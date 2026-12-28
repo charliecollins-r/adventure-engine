@@ -52,6 +52,10 @@ describe('a resting line rises up his back (rest_behind)', () => {
     expect(restX(100, 0, 20, 2, 15, 1)).toBe(130);
     expect(restX(100, -1, 20, 2, 15, 1)).toBe(60);
     expect(restX(100, 0, undefined, 2, undefined, 1)).toBe(100);
+    // front or back on: never under the figure (half its drawn frame and a little), whatever rest_side says
+    expect(restX(100, 0, 20, 2, 2, -1, 62)).toBe(38);
+    expect(restX(100, 0, 20, 2, 60, 1, 62)).toBe(220);
+    expect(restX(100, -1, 20, 2, 2, 1, 62)).toBe(60);   // side-on frames keep rest_behind
   });
 });
 

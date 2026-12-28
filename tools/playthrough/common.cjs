@@ -45,20 +45,29 @@ async function load(page, base, id, patrols, settle, query = '') {
  * Resolves true once it has been
  * at rest for `still` ms, false if `maxMs` passes first (a looping delay, a long cutscene): the caller decides.
  * `onPoll` (async) runs at every poll, e.g. to collect the lines said meanwhile.
+ * `timers: false` doesn't wait for the engine's timed work (a `delay_then` still to come, a sequence beat): a long
+ * delay meant to fire later, wherever the player is by then, is not waited out before the next click (Halfmoon's
+ * `matches-dry-upstairs`: waiting for the matches to dry before the stair click said their line downstairs). Walks,
+ * traverses, cutscenes, object runs, a staged moment and the player's own animation are still waited for.
  */
-async function idle(page, { maxMs = 15000, lines = true, still = 200, onPoll = null } = {}) {
+async function idle(page, { maxMs = 15000, lines = true, still = 200, onPoll = null, timers = true } = {}) {
   const t0 = Date.now(); let restSince = 0;
   while (Date.now() - t0 < maxMs) {
     if (onPoll) await onPoll();
-    const busy = await page.evaluate((lines) => {
+    const busy = await page.evaluate(([lines, timers]) => {
       const e = window.__engine;
       if (!e) return true;
-      const engineBusy = lines === 'last' ? e.isBusy({ lines: false }) || e.getQueuedLines().length > 0 : e.isBusy({ lines });
+      // timers: false: everything isBusy() counts but the pending timers (the same reads as busyReasons below)
+      const isBusy = (o) => (timers ? e.isBusy(o)
+        : (o.lines !== false && (e.isTalking() || e.getQueuedLines().length > 0 || (e.voiceWaiters || []).length > 0))
+          || !!e._pendingCutscene || !!e._traverse || !!e._walkIn || (e._lineRider !== null && e._lineRider !== undefined)
+          || e.getObjectMoves().length > 0);
+      const engineBusy = lines === 'last' ? isBusy({ lines: false }) || e.getQueuedLines().length > 0 : isBusy({ lines });
       // a staged moment (a sequence that says a lock_input line) with beats still to come: a beat waiting on a voice
       // mark isn't timed work, so without this a route could act in its pauses (the Marguerite's climax, round 15)
       const staged = typeof e.isLockedMoment === 'function' && e.isLockedMoment();
       return engineBusy || staged || !!(window.__uiBusy && window.__uiBusy());
-    }, lines);
+    }, [lines, timers]);
     if (busy) restSince = 0;
     else if (!restSince) restSince = Date.now();
     else if (Date.now() - restSince >= still) return true;

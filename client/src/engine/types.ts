@@ -1329,6 +1329,11 @@ export interface Effect {
    *  "bottom" holds the line at the foot even while setting.subtitle_avoid would lift it off the hero (a line about
    *  something high in the room, which a top box would cover on a phone). */
   position?: 'top' | 'bottom';
+  /** message: the object (or objects) the line is about, by id: full screen, its subtitle keeps off what it describes
+   *  as it keeps off the hero (setting.subtitle_avoid), going to the other edge when that one is clear of both, else
+   *  sliding aside of the thing; the secret toast keeps off it too. For a small thing the line names that a box at its
+   *  usual edge would cover on a phone (the Marguerite's tobacco tin in the wheelhouse window). Presentation only. */
+  about?: string | string[];
   /** sense: how many screens away it reaches, plus a bigger reach while conditions hold. */
   radius?: number;
   /** add_score: `true` makes these bonus points (extras off the main path): counted apart from the score, never part of

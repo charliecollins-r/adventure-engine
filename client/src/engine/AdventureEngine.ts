@@ -371,6 +371,8 @@ export class AdventureEngine {
   /** Lines given `position: "bottom"` in so many words: held at the foot even while setting.subtitle_avoid would lift
    *  them for the hero (a line about something high in the room, Halfmoon's window). */
   private bottomLines = new Set<string>();
+  /** message.about: the objects each line is about (its subtitle keeps off them). */
+  private lineAbout = new Map<string, string[]>();
   /** Headless runs (tests, the soft-lock search): play_cutscene applies its `then` effects at once. */
   autoCutscenes = false;
 
@@ -1230,6 +1232,11 @@ export class AdventureEngine {
     return this.bottomLines.has(text);
   }
 
+  /** The objects a line is about (message.about), by id: the full-screen subtitle keeps off them. */
+  getLineAbout(text: string): string[] {
+    return this.lineAbout.get(text) ?? [];
+  }
+
   getLineStyle(textOrVoice: string): { style: 'radio' | 'comms' | 'telepathic'; static?: number } | null {
     return this.lineStyles.get(textOrVoice) ?? null;
   }
@@ -1455,6 +1462,8 @@ export class AdventureEngine {
     if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
     if (e.position === 'bottom') this.bottomLines.add(e.text); else this.bottomLines.delete(e.text);
+    const about = e.about === undefined ? [] : ([] as string[]).concat(e.about).filter((id) => typeof id === 'string' && id);
+    if (about.length) this.lineAbout.set(e.text, about); else this.lineAbout.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
       if (e.voice) this.lineStyles.set(e.voice, { style: e.style, static: e.static });

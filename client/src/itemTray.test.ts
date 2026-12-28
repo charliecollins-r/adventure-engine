@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stripNamePx, wordWidthPx, blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
+import { stripNamePx, trayNamePx, wordWidthPx, blocksExit, boxesOverlap, tabSide, coversAny, freeTabTop, tabCandidates, trayButtonSize, trayPlacement } from './itemTray';
 
 describe('itemTray: where the full-screen item tray goes', () => {
   it('goes in the bar under the picture of a window taller than 16:9 (the playtester\'s 1016x900)', () => {
@@ -77,5 +77,17 @@ describe('stripNamePx: a name under a tray icon wraps at spaces only', () => {
       expect(longest <= 69 || p === Math.floor(17 * 0.6)).toBe(true);
     }
     expect(stripNamePx('Supercalifragilisticexpialidocious', 17, 69)).toBe(Math.floor(17 * 0.6));
+  });
+});
+
+describe('trayNamePx: one name size for the whole tray', () => {
+  it('sets every name at the size the name needing the most room takes', () => {
+    const p = trayNamePx(['Yo-Yo', 'Horseshoe Magnet'], 17, 69);
+    expect(p).toBe(stripNamePx('Horseshoe Magnet', 17, 69));
+    expect(p).toBeLessThan(stripNamePx('Yo-Yo', 17, 69));
+  });
+  it('keeps the full size when every name fits, and with no items', () => {
+    expect(trayNamePx(['Pencil', 'Walnut boat'], 17, 69)).toBe(17);
+    expect(trayNamePx([], 17, 69)).toBe(17);
   });
 });
