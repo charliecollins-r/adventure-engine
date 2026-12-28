@@ -111,6 +111,7 @@ PICTURES = {  # id: (output, [references in order], model, aspect)
     'wolf_walk': (f'{S}wolf_walk.png', [f'{S}ref_wolf_napkin.png'], P, '16:9'),  # his after-dinner stroll, on real legs
     'troll_lean': (f'{S}troll_lean.png', [f'{S}troll.png'], P, '16:9'),  # down to the pliers, instead of along to them
     'jory_poses_j': (f'{S}jory_poses_j.png', [J], P, '16:9'),  # up on a stool, down off it, over a woodpile
+    'cuckoo_flight': (f'{S}cuckoo_flight.png', [f'{S}ref_cuckoo.png'], P, '16:9'),  # round 9: in her shawl and needles at last, flying and perched
     'pan_face_b': (f'{B}pan_face.png', [f'{B}garden.png', f'{B}source/pan_face_v1.png', J], P, '16:9'),
 }
 if __name__ == '__main__':

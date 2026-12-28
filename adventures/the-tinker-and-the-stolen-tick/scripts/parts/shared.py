@@ -248,7 +248,7 @@ def WALK(path, seconds, **kw):
 MOUTHS = json.load(open(os.path.join(SCN, 'sprites/mouths.json'), encoding='utf-8'))
 
 
-def REACH(facing, *then, set_='offer', seconds=0.9, sound=None):
+def REACH(facing, *then, set_='offer', seconds=0.9, sound=None, whole=False):
     """A hand held out to somebody, and what he says of it said while it is out: held to the end of his first sentence,
     and then he turns to us for the rest. Anything that isn't words, a reaction or a sound still waits for the hand."""
     flat = [e for t in then for e in (t if isinstance(t, list) else [t])]
@@ -259,7 +259,7 @@ def REACH(facing, *then, set_='offer', seconds=0.9, sound=None):
     ends = [text.find(m, 12) for m in ('. ', '! ', '? ')]
     first = min((e for e in ends if e > 0), default=len(text))
     said = clip_seconds(text, 0.3)
-    held = said if first > 0.8 * len(text) else said * first / len(text) + 0.25
+    held = said if whole or first > 0.8 * len(text) else said * first / len(text) + 0.25
     return [POSE(STEP(set_, round(max(seconds, held), 2), sound=sound), facing=facing, holds=True), *flat]
 
 

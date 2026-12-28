@@ -23,7 +23,7 @@ Then Jory sits up from under the cart (his wake pose) and turns to us: "Is it me
 ## The first ten minutes
 
 - The first foothold is visible in the first shot: one juggler's ball hangs lower than the rest, glinting, in plain reach, a sprite, with a hover name.
-- Jory's second (unlocked) line points on: "Nobody's moving. Nobody but the goose, and she's no conversationalist. The clock's stopped, too. Now that I could take a look at." It names the goal (the clock), not the method.
+- Jory's second line points on: "The clock's stopped, too. Now that I could take a look at." It names the goal (the clock), not the method.
 - The goose, the clock tower door and the ball all answer at once. The first step up the east road before he has met Tock turns him round once, with a reason ("The clock first. That's the one thing here I might mend."); a second step goes. No danger in the first three rooms a player can reach (Green, Tower floor, Churchyard); the first danger is the Bell Loft beam, with a warning.
 
 ## Rooms
@@ -153,7 +153,7 @@ The direct route finds none of them.
 | The dandelion girl | cheeks full, blowing | "One breath, and a whole clock of seeds." | blows at a bare stalk, and frowns |
 | The cider-wife | mid-pour, the cider hanging in a rope of gold | "It's stopped just short of the mug. I know people who'd weep." | the mug fills; she looks into her clove bowl |
 | The chandler | holding a candle to the light | "She's looking at that wick as if it owes her money." | looks at the gap in her wax |
-| The jam-seller | reaching for a jar | "He's reaching for a jar. This one, I think. Sorry." | closes his hand on nothing |
+| The jam-seller | his hand out for the money, over an empty jar | "He's got his hand out for the money, and the jar's still empty. I call that confidence." | closes his hand on nothing |
 | The crowd | hands an inch apart | "Clapping, very nearly." | applaud the wrong thing |
 
 ## Passwords
@@ -181,6 +181,10 @@ The direct route finds none of them.
 
 ## Engine requests
 
+- On a touch screen nothing says how to change the verb: the right-click badge is hidden and no badge about the chip or a long press takes its place (`VerbNudge.tsx`).
+- The Items tab hops from edge to edge while a `camera_zoom` or a locked moment runs (`itemTray.ts` picks a free spot again at each step); it could keep its place, or fade, until the moment ends.
+- A line with a speaker's portrait is laid out at full width, then twice more as the portrait comes in: three line breaks in 0.4 s. The box could keep the portrait's room from its first paint.
+- An item that nothing answers still walks him the whole way for the refusal; an `in_place` for catch-alls beyond some distance would answer it from where he stands.
 - A portrait line slid to the right of the hero (`subtitleBand.ts`, `right()`: x1 at most 0.965) ends 5 px over the hint button at 1920x1080, which `play.cjs` counts as a route error (the green's goose lines, with `subtitle_position: "bottom"`). 0.955 would clear it.
 - A `move_object` run's end leaves its object undrawn until the view's next render (a timer 20 ms after the end); on a loaded machine that was up to half a second (the freed goose). Worked round with a still under it; `ObjectRunner` could draw the end point until the object is back.
 - A cinematic scene that hands over by `cut` is drawn once more at its own time 0 before the next one shows (`IntroCinematic.tsx`: `sceneStart` is reset before React swaps the scene), so a figure snaps back to its first frame for an instant. The ending here uses a 0.08 s `dissolve` instead, whose held frame hides it.
@@ -219,3 +223,6 @@ The direct route finds none of them.
 - Round 8, the first room (commit b7846a24, six fresh reviewers): Builder 9.3, Critic, Player, Designer and Director 9.2, all five ready; the Polish Lead 8.8, not.
 - Round 8's fixes: at the cider stall he goes up to the counter for the deed and steps out onto the grass to talk about it; he says what he is doing while his hand is still on it (REACH in `parts/shared.py`); the view keeps its captions at the foot, off the clock; the item tip waits for his first pickup; the jar one jar in every pose, and in sight all the way into his hand; the freed goose clear of the bow, with her rosette on the grass; Hand and Talk on himself said to us; Move on a person ends in front of them; what iron does and doesn't do, said when the skillet is tried on the frozen; the scenery's own refusals; the sign's line breaks; two contradicted facts (the ball is leather; he had only just lain down).
 - Rule from round 8: a deed's line is said while the hand is still out, and nobody shows off a find from behind somebody else.
+- Round 9 (commit e0972a36, twelve fresh reviewers, proved start to win: 9.9 M states, none stuck): whole game Critic and Player 9.5, Designer 9.45, Director and Builder 9.4, all five ready; the Polish Lead 9.4, not. First room: Builder 9.35, Critic, Player and Designer 9.3, Director 9.2, all five ready; the Polish Lead 8.9, not.
+- Round 9's fixes: hands land on what they take (the clove bowl's rim, the goose's bow and not the goose, the loose goose's neck, the clock's hand, the big wheel, the signpost's board, which wags; the old stone, the gnomes, the catmint, the sunbeam, the ghost); the loose goose is lit and shadowed like the tied one, talks with her captions over the roofs, and stands clear of her own portrait when he comes home; getting up from under the cart keeps the pack, the blanket and the pan in sight from frame to frame; the juggler is stopped with the grin he had in the film; the cider stops short of the mug; the jam-seller has his hand out for money, which is what is drawn; the band that never was is cut from the goose's take; Jory puts the iron down to his gran, not to knowledge he hasn't got; the cuckoo, once a witch, has a shawl, a bun and needles; what somebody calls after him is for the room he is in; codes no longer start with the beginner's tip; hints name nobody he hasn't met.
+- Rule from round 9: aim every reach from the hand's measured point at the thing itself, and look at the frame; and after a line about a thing, look at the thing: a joke about a picture has to be true of the picture.

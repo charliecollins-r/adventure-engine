@@ -86,7 +86,7 @@ items = [
         "Tinker's Snips",
         "Red handles, sharp as gossip.",
         "My snips. Tin, wire, ribbon, stalks: if it's thin and it's in the way, it isn't for long.",
-        "If I cut that I'd have two of it, and neither'd work.",
+        "Not everything's the better for being in two pieces.",
         "Not that. I'd never hear the end of it.",
         "Snip, snip, go the snips, at nothing. They like to keep limber.",
     ),
@@ -189,7 +189,7 @@ items = [
         "The winding key of the Great Clock: solid brass, with a clover on the end, and a lot of little beak marks.",
         "That doesn't wind.",
         "There's only the one keyhole for this, and it's as big as my thumb.",
-        "If that had a keyhole, I'd be more worried than pleased.",
+        "It wants a keyhole, this. I'd know one if I saw one.",
     ),
     it(
         'catmint',
@@ -264,6 +264,12 @@ puffs = lambda x, y, col, **k: {
 
 # a click on nothing, indoors: the evening is outside
 NOTHING = {
+    'garden': {  # nothing here says he's alone: he may have a needle pointed at him
+        'look': ["Fog, fence and nettles.", "Only fog. I keep one eye on that door."],
+        'hand': ["Nettles. I put the hand away again.", "I keep my hands in. Things bite, in this garden."],
+        'talk': ["I'd keep my voice down. That door's thinner than it looks.", "The nettles don't answer. I'd worry if they did."],
+        'use_item': ["Not on the fog. It'd only take it off me.", "There's nothing there but nettles, and they're sharp enough."],
+    },
     'tower': {
         'look': [
             "Good plain stone. It's been here longer than the clock.",
@@ -451,6 +457,15 @@ views = [
         garden,
         (40, 214, 'right'),
         ambient_lighting=L(light(0.95, 0.53, 0.14, [255, 196, 90], 0.6, 0.25, 0.3)),
+        lighting_variants=[  # her needle is the light while she holds it on him
+            {
+                'when': [F('standoff')],
+                'lighting': {
+                    **L(light(0.55, 0.7, 0.16, [130, 255, 120], 0.8, 0.3, 0.34), light(0.95, 0.53, 0.14, [255, 196, 90], 0.6, 0.2, 0.2)),
+                    'sprite_filter': 'brightness(0.86) saturate(0.9) hue-rotate(6deg)',
+                },
+            }
+        ],
         foreground=[
             {
                 'polygon': [
@@ -578,9 +593,9 @@ FALL = {
             "A bit crumpled down one side. That'll be the skillet.",
         ],
         'hand': [
-            "I check my pockets. All present, and one biscuit.",
+            "All my own pockets, and one biscuit. I'm saving it.",
             "I'm ticklish, so I'll thank me not to.",
-            "I straighten my hat. It un-straightens itself.",
+            "My hat's crooked. It was made that way, and so was I.",
         ],
         'talk': [
             "Don't mind me, I'm only talking to you.",
@@ -910,7 +925,8 @@ adventure = {
                     (('great_bell', 'nest', 'glint', 'beam'), 'out over the shaft: he cannot get nearer, and says so'),
                     (('talk:donkey_bunting', 'talk:donkey_ears'), 'the girl he would stop on is only there after seven, when nobody walks'),
                     (('look:grisle_dim', 'look:grisle_dark'), 'there for under half a second, on his way into the tunnel'),
-                    (('talk:goose_proud',), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
+                    (('look:sign_wag', 'look:cuckoo_post'), 'drawn things with no clicks of their own'),
+                    (('talk:goose_proud', 'goose_free', 'talk:goose_free'), 'the goose he would stop on is that goose: she is only ever in one of the two places'),
                     (('mayor', 'mayor_robe', 'talk:mayor'), 'he keeps back from the crate while Honoria has it (walk_to_variants)'),
                     (('farmer',), 'only on the last crossing, with Honoria come to take his applause'),
                     (('foxgloves',), 'the bed is behind the grass verge; he does not touch them'),
@@ -943,7 +959,7 @@ adventure = {
                     'why': 'frames of one sheet, his arm up, his arm down and the flick, or leaning and amazed; the check reads only the first',
                 },
                 'sprite-not-lit-like-its-room': {
-                    'count': 12,
+                    'count': 14,
                     'why': 'fresh splintered wood, a white goose, a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },
@@ -995,6 +1011,12 @@ adventure = {
     ],
     'phases': [{'id': 'start', 'name': 'One minute to seven', 'on_enter': [ADD('pliers'), ADD('snips'), ADD('skillet'), opening.OPENING]}],
 }
+for ev in adventure['events']:  # what somebody calls after him a moment after he comes in is for that room: not if he has walked on
+    here = [c for c in ev['trigger'].get('conditions', []) if c['type'] == 'view_is']
+    for e in ev['effects']:
+        if here and e['type'] == 'delay_then':
+            assert 'effects' in e, sorted(e)
+            e['effects'] = [IF(here, e['effects'])]
 ROUTE_F = os.path.join(SCRIPTS, 'playthrough', 'route.json')
 
 

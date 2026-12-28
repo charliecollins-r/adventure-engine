@@ -13,7 +13,8 @@ upper body of the passing frame laid over it so the near arm is not thrown back 
 take their legs from sprites/raw/jory_front_back.png and everything above the hem from the model sheet.
 """
 
-import json, os, sys
+import json
+import math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
@@ -1428,12 +1429,21 @@ hero(
     fps=5,
     at=[feet_mid(pi_(700, 560, 1010, 1018))] * 2,
 )
+
+
+def smile(f, x, y):
+    """Glad, not gritted: the corners up in the cheeks, a warm sliver of teeth, and the eyes gone narrow over it."""
+    skin, lip, tooth, blush = (250, 176, 130), (122, 52, 50), (252, 236, 210), (238, 140, 112)
+    px(f, [(x + q, y + r) for q in range(-5, 6) for r in (-1, 0, 1) if f[y + r, x + q, 3] and f[y + r, x + q, :3].astype(int).sum() > 300], skin)
+    px(f, ((x - 4, y - 1), (x + 4, y - 1), (x - 3, y), (x + 3, y)), lip)
+    px(f, [(x + q, y) for q in range(-2, 3)], tooth)
+    px(f, [(x + q, y + 1) for q in range(-2, 3)], lip)
+    px(f, ((x - 5, y - 2), (x + 5, y - 2)), blush)
+
+
 ch_ = ph(715, 515, 1000, 1020)
 eyes(ch_, 25, 17)
-px(ch_, [(x, 21) for x in range(26, 32)], (250, 176, 130))
-px(ch_, ((25, 21), (32, 21), (25, 22), (32, 22)), (122, 52, 50))
-px(ch_, [(x, 22) for x in range(26, 32)], WHITE_)
-px(ch_, [(x, 23) for x in range(26, 32)], (150, 66, 62))
+smile(ch_, 28, 22)
 hero('cheer', [ch_, shift(ch_, (0, 14), dx=1, dy=1)], fps=2.4, directions=('down',), at=[feet_mid(ch_)] * 2)
 # the brambles with his pack still on, the stems joined up and light enough to see
 th_ = pi_(20, 530, 365, 1018)
@@ -1786,6 +1796,12 @@ for y, x0, x1 in ((49, 20, 36), (50, 21, 36), (51, 22, 36), (52, 24, 35), (53, 2
         if _b[y, x, 3] == 0 or _pan[y, x] or _b[y, x, :3].sum() < 90:
             _b[y, x] = (*((54, 30, 32) if y == 53 or x == x0 else (92, 54, 38) if y > 50 else (122, 74, 44)), 255)
 Image.fromarray(_b).save('sprites/jory_sit_down.png')
+for y in range(41, 54):  # and his seat in brown over the pan, not one black shape with it
+    for x in range(17, 38):
+        if _f[y, x, 3] and _f[y, x, :3].astype(int).sum() < 150 and (y < 50 or (y < 54 and x > 22)):
+            top = y == 41 or _f[y - 1, x, :3].astype(int).sum() > 260
+            _f[y, x, :3] = (54, 30, 32) if y == 53 or (y == 49 and x < 23) else (122, 74, 44) if y < 46 and not top else (92, 54, 38)
+Image.fromarray(_f).save('sprites/jory_sit_up.png')
 
 
 def held(name):
@@ -2046,9 +2062,7 @@ front_mouth('show_mandrake', 16, 16, feet_mid(sm), sm.shape[0], (0, -1))
 _g = front.copy()
 x, y = face.at
 y -= 1
-px(_g, [(p, y) for p in range(x - 2, x + 3)], WHITE_)
-px(_g, [(p, y + 1) for p in range(x - 1, x + 2)], (150, 66, 62))
-px(_g, ((x - 3, y - 1), (x + 3, y - 1), (x - 2, y + 1), (x + 2, y + 1)), (122, 52, 50))
+smile(_g, x, y)
 hero('idle_grin', [_g], directions=('down',))
 hero('idle_side', [side])
 
@@ -2142,8 +2156,43 @@ for _y, _x in zip(*np.nonzero(_p[..., 3])):
         _k[53 + _y, 13 + _x] = _p[_y, _x]
 _m = (_h[..., 3] > 0) & (_h[..., 0] > 140)
 _k[48:58, 42:53][_m] = _h[_m]  # his fingers over the handle
+for _y, (_x0, _x1) in enumerate(((49, 60), (47, 62), (46, 63), (46, 63), (47, 62), (48, 61))):  # his blanket, folded at his knee
+    for _x in range(_x0, _x1):
+        _yy = _k.shape[0] - 6 + _y
+        if _k[_yy, _x, 3] == 0:
+            _edge = _y in (0, 5) or _x in (_x0, _x1 - 1)
+            _k[_yy, _x] = (*(OUT if _edge else (196, 148, 104) if _y == 1 else (92, 56, 56) if _y == 3 else (142, 94, 60)), 255)
 S.save(_k, JORY['rise']['file'])
 
+# his pack stands on the grass behind him until he is up and it is on his back
+_pk = np.array(Image.open(JORY['climb']['file']).convert('RGBA'))[21:48, 13:35].copy()  # as it is from behind, the pan not hung on it yet
+_pr, _pg, _pb = rgb_(_pk)
+_pk[(_pg > _pr - 4) & (_pg > _pb + 4) | (_pg > _pr + 8)] = 0  # not his sleeves
+for _y in range(3, 25):
+    for _x in range(7, 21):
+        _v = _pk[_y, _x, :3].astype(int)
+        if (_x - 14.5) ** 2 + (_y - 17.5) ** 2 < 56 or (12 <= _x <= 15 and 5 < _y < 12):
+            _pk[_y, _x] = (*((58, 34, 36) if _y == 15 or _x == 8 else (188, 172, 140) if _y in (16, 17) and _x == 14 else (128, 76, 44) if _x < 15 else (98, 58, 44)), 255)
+_solid = np.pad(_pk[..., 3] > 0, 1)
+for _y in range(_pk.shape[0]):
+    for _x in range(_pk.shape[1]):
+        if _pk[_y, _x, 3] and not (_solid[_y, _x + 1] and _solid[_y + 2, _x + 1] and _solid[_y + 1, _x] and _solid[_y + 1, _x + 2]):
+            _pk[_y, _x] = (*OUT, 255)
+for n in ('asleep', 'rub_eyes', 'sit_up'):
+    d = JORY[n]
+    im = np.array(Image.open(d['file']).convert('RGBA'))
+    w, h, ph = d['frame_width'], im.shape[0], _pk.shape[0]
+    up = max(0, ph - (h - 24))  # its foot 24 rows behind his
+    im = np.pad(im, ((up, 0), (0, 0), (0, 0)))
+    for i in range(d['columns']):
+        spot = im[h + up - 24 - ph : h + up - 24, i * w + w // 2 + 4 : i * w + w // 2 + 4 + _pk.shape[1]]
+        free = (spot[..., 3] == 0) & (_pk[..., 3] > 0)
+        spot[free] = _pk[free]
+    Image.fromarray(im).save(d['file'])
+    d['frame_height'] = h + up
+    m = json.load(open(f'sprites/jory_{n}.json'))
+    m['frame_height'] = h + up
+    json.dump(m, open(f'sprites/jory_{n}.json', 'w'), indent=1)
 contact('asleep')
 contact('rub_eyes')
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
@@ -2324,6 +2373,15 @@ for f, x0, y0 in ((tc[0], 21, 13), (tc[1], 8, 34)):
             if c != '.':
                 px(f, ((x0 + x, y0 + y),), {'k': (20, 28, 44), 'l': (178, 178, 124), 'm': (140, 148, 112), 's': (86, 112, 106)}[c])
 other('troll_reach', tc, box=False)  # 0 snatching, 1 holding him by the ankles
+# his palm out: 0 for the twist, with the gold tooth over his lip still (from the snatch, the same head), 1 to shake on it, without
+_tk = np.array(Image.open('sprites/troll_take.png').convert('RGBA'))
+_w = json.load(open('sprites/troll_reach.json'))['frame_width']
+_gold = np.array(Image.open('sprites/troll_reach.png').convert('RGBA'))[66:71, 106:110]
+_tt = _tk.copy()
+_tt[19:24, 104:108] = _gold
+_m = json.load(open('sprites/troll_take.json'))
+Image.fromarray(np.concatenate([_tt, _tk], 1)).save('sprites/troll_take.png')
+json.dump({**_m, 'columns': 2}, open('sprites/troll_take.json', 'w'), indent=2)
 KG = 380 / 84
 wo = lambda *b, fix=None: M(grab('wolf', b, KG, fix=fix))
 sit, talk, prick = wo(22, 40, 246, 338), wo(258, 40, 508, 338), wo(510, 34, 712, 338)
@@ -2393,9 +2451,16 @@ other(
         shift(fd((60, 0, 370, 722)), (0, 26), dx=-1),
     ],
 )
-other('mayor', [fo((852, 30, 1050, 372)), fo((1080, 30, 1364, 372))])
+_my = fo((1080, 30, 1364, 372))
+_nod = shift(_my, (0, 26), dy=1)
+_nod[0] = 0
+other('mayor', [fo((852, 30, 1050, 372)), _my, _nod])  # stopped; and in full flow, with a nod in it
 g1, g2 = fo((34, 438, 274, 744), 5.1), fo((303, 438, 476, 744), 5.1)
 g3 = M(fd((1130, 440, 1330, 744), 4.9))
+for g in (g1, g2, g3):  # the key's blue, left on her crown and round the clock in her hand
+    for y, x in zip(*np.nonzero((g[..., 3] > 0) & (g[..., 2].astype(int) > g[..., 0].astype(int) + 20))):
+        v = g[y, x, :3].astype(int)
+        g[y, x, :3] = (74, 44, 34) if v.max() < 80 else (int(v.mean()),) * 2 + (int(v.mean() * 0.94),)
 other('dandelion_girl', [g1, g2, g3, shift(g3, (0, 16), dy=1)], at=[feet_mid(g) for g in (g1, g2, g3, g3)])
 other('farmer', [fo((527, 410, 712, 744)), fo((958, 400, 1180, 744))])
 other('farmwife', [fo((728, 428, 910, 744)), fo((1178, 422, 1354, 744))])
@@ -2646,13 +2711,21 @@ for y, row in enumerate(_RIBBON):
         if c != '.':
             _f[y, x] = (*{'o': (92, 18, 38), 'r': (184, 34, 48), 'l': (226, 72, 70), 'd': (138, 24, 44), 's': (58, 78, 46)}[c], 255)
 # and the rosette itself on the end of it, lying on its side as it fell, its tails to the left
-_ry, _rx = np.nonzero(_m)
-_ro = goose_m[_ry.min() : _ry.max() + 1, _rx.min() : _rx.max() + 1].copy()
-_ro[~_m[_ry.min() : _ry.max() + 1, _rx.min() : _rx.max() + 1]] = 0
-_ro = S.crop_to_content(np.rot90(_ro, 3))
-_g = np.zeros((max(_ro.shape[0] + 1, 8), _ro.shape[1] + 12, 4), np.uint8)
+_ro = np.zeros((12, 19, 4), np.uint8)
+for y, x in np.ndindex(12, 19):
+    u, v = (x - 10) / 7.6, (y - 5) / 5.2
+    q = math.hypot(u, v)
+    if y >= 7 and x <= 6 and 9 - x <= y + 2 and y - 6 >= (6 - x) // 3 and (x + y) % 7 != 0:
+        _ro[y, x] = (*((226, 72, 70) if (x + y) % 7 < 3 else (150, 28, 46)), 255)  # its tails
+    if q <= 1:
+        pleat = int((math.atan2(v, u) + math.pi) / (2 * math.pi) * 14) % 2
+        _ro[y, x] = (*((92, 18, 38) if q > 0.88 else (232, 84, 78) if pleat else (176, 32, 48)), 255)
+    if q <= 0.5:
+        _ro[y, x] = (*((150, 104, 44) if q > 0.4 else (255, 236, 176)), 255)
+_ro[4:7, 10] = (92, 18, 38, 255)  # a 1, face up
+_g = np.zeros((12, 34, 4), np.uint8)
 _g[-6:, -22:][_f[..., 3] > 0] = _f[_f[..., 3] > 0]
-_g[-_ro.shape[0] - 1 : -1, : _ro.shape[1]][_ro[..., 3] > 0] = _ro[_ro[..., 3] > 0]
+_g[:, :19][_ro[..., 3] > 0] = _ro[_ro[..., 3] > 0]
 _f = _g
 other('rosette', [_f])
 other('pigeon', [an((556, 472, 704, 620), 17, 138)])
@@ -2668,8 +2741,32 @@ crow_[_a & ~_b & (_l > 150), :3] = (86, 98, 138)
 crow_[_a & ~_b & (_l <= 150), :3] = (40, 42, 66)
 crow_[_b, :3] = (16, 14, 26)
 other('crow', [crow_])
-cu = [an(b, 27, 189) for b in ((858, 410, 1022, 608), (1008, 496, 1188, 624))]
-other('cuckoo', [M(c) for c in cu], fps=7, at=[c.shape[1] / 2 for c in cu])
+cu = [grab('cuckoo_flight', b, 9.0, loose=False) for b in ((30, 34, 376, 372), (386, 156, 730, 492), (706, 410, 992, 738), (1026, 410, 1326, 738))]
+
+
+def needled(c, bx, by):
+    """Her bun's two needles, too thin to be read off the raw: crossed through it, a knob on the end of each."""
+    p = 5
+    c = np.pad(c, ((p, 0), (0, 4), (0, 0)))
+    bx, by = int(round(bx)), int(round(by)) + p
+    r, g, b = rgb_(c)
+    for y in range(0, by + 3):  # what was left of them
+        for x in range(c.shape[1]):
+            if c[y, x, 3] and (abs(x - bx) > 3 or y < by - 3) and b[y, x] >= r[y, x] and r[y, x] + g[y, x] + b[y, x] > 330 and abs(x - bx) < 12:
+                c[y, x, 3] = 0
+    for s in (-1, 1):
+        line = [(bx + s * q, by - q // 2) for q in range(-3, 6)]
+        px(c, [(x, y + 1) for x, y in line[5:]], (86, 84, 104))
+        px(c, line, (222, 216, 206))
+        X, Y = line[-1]
+        px(c, ((X, Y), (X + s, Y)), (255, 250, 236))
+        px(c, ((X + 2 * s, Y), (X + s, Y - 1), (X + s, Y + 1)), (58, 54, 74))
+    return c
+
+
+cu = [needled(c, x, y) for c, (x, y) in zip(cu, ((27.5, 16.5), (27.0, 2.5), (20.5, 2.5), (21.0, 2.5)))]
+other('cuckoo', [M(c) for c in cu[:2]], fps=7, at=[c.shape[1] * 0.45 for c in cu[:2]])
+talking('cuckoo_perched', [M(cu[2]), shift(M(cu[2]), (0, 22), dy=1)], [M(cu[3])] * 2, at=[c.shape[1] * 0.52 for c in (cu[2], cu[2])])
 other('sparrow', [an((10, 766, 160, 868), 10, 93)])
 other('rabbit', [M(an((165, 668, 288, 868), 20, 192))])
 other('rabbit_run', [M(an((296, 712, 478, 868), 20, 192))])
@@ -2741,6 +2838,24 @@ def ghost(c):
 
 
 gh = [ghost(wd(b, 80, 261)) for b in ((72, 270, 206, 540), (338, 270, 508, 540), (700, 266, 898, 540), (964, 264, 1342, 540))]
+
+
+def tufted(c, sides):
+    """The hair he has in his portrait: wild over the ears, and nowhere else."""
+    c = np.pad(c, ((0, 0), (5, 5), (0, 0)))
+    H = c.shape[0]
+    for s in sides:
+        for y, up in ((9, (0, -1, -1)), (11, (0, 0, -1, -2)), (13, (0, 0, 1)), (15, (0, 1, 1, 0))):  # single hairs, each its own way
+            row = np.nonzero(c[y, :, 3])[0]
+            row = row[abs(row - np.nonzero(c[3, :, 3])[0].mean()) < 15]  # his head, not his hands
+            e = int(row.min()) if s < 0 else int(row.max())
+            px(c, ((e, y),), (214, 206, 250))
+            for q, d in enumerate(up):
+                px(c, ((e + s * (q + 1), y + d),), (240, 238, 255) if q < len(up) - 1 else (186, 176, 236))
+    return c
+
+
+gh = [tufted(c, s) for c, s in zip(gh, ((-1,), (-1, 1), (-1, 1), (-1, 1)))]
 gf = boxed(gh, [c.shape[1] * f for c, f in zip(gh, (0.5, 0.5, 0.42, 0.5))])
 S.save_sheet([gf[0], gf[1], gf[3]], 'sprites/ghost.png', frame_rate=0, scale=SCALE)
 S.save(
@@ -2840,6 +2955,35 @@ def alone(name, sheet_, frame, talk=False):
         S.save(np.vstack(rows), f'sprites/{name}_talk.png')
 
 
+def retouch(name, cells):
+    im = np.array(Image.open(f'sprites/{name}.png').convert('RGBA'))
+    for (x, y), c in cells.items():
+        im[y, x] = (*c, 255)
+    Image.fromarray(im).save(f'sprites/{name}.png')
+
+
+_dk, _tooth, _lip = (62, 22, 30), (255, 246, 232), (150, 62, 58)
+retouch(  # stopped with the grin he had on him in the film
+    'juggler',
+    {
+        **{(x, 24): _dk for x in (30, 35)},
+        **{(x, 25): _tooth for x in range(31, 35)},
+        **{(30, 25): _dk, (35, 25): _dk, (31, 26): _dk, (32, 26): _lip, (33, 26): _lip, (34, 26): _dk, (32, 27): _dk, (33, 27): _dk},
+    },
+)
+_cw = np.array(Image.open('sprites/ciderwife.png').convert('RGBA'))
+_drop = _cw[32:36, 18:24].copy()
+_drop[1, 0:2] = _drop[0, 0:2] = 0
+retouch(  # the cider stops just short of the mug
+    'ciderwife',
+    {
+        **{(20 + x, y): tuple(int(v) for v in _cw[30, 20 + x, :3]) for x in range(2) for y in range(32, 38)},
+        **{(18 + x, 37 + y): tuple(int(v) for v in _drop[y, x, :3]) for y, x in np.ndindex(4, 6) if _drop[y, x, 3]},
+    },
+)
+_cw = np.array(Image.open('sprites/ciderwife.png').convert('RGBA'))
+_cw[32:37, 22] = 0
+Image.fromarray(_cw).save('sprites/ciderwife.png')
 for n_ in ('juggler', 'mayor', 'dandelion_girl', 'farmer', 'farmwife', 'ciderwife', 'chandler', 'jamseller'):
     alone(f'{n_}_still', n_, 0)
 alone('ghost_sulk', 'ghost', 0)

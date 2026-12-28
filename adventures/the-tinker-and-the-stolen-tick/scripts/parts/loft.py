@@ -162,6 +162,7 @@ UP = [
     *SFX('ladder'),
 ]
 loft = [
+    still('rail_tops', 'Ladder', 'rail_tops', layer='floor'),
     obj(
         'hatch',
         'Ladder Down',
@@ -220,11 +221,11 @@ loft = [
                     ),
                 ],
             ),
-            I('hand', SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told.")),
+            I('hand', REACH('right', SAY("I lean on the minute hand. It'd be cheating, and it doesn't budge. It isn't stuck. It just hasn't been told."), set_='pluck')),
             I('use_item', SAY("The hands are up here. The winding's done downstairs."), item='winding_key'),
             I('talk', SAY("They say a stopped clock's right twice a day. They never tried to catch a coach by one.")),
         ],
-        walk_to=G(214, 214, 'up'),
+        walk_to=SPOT('pluck', 239, 0, 'right', floor_y=192),  # his hand on its tail
         look_range=False
     ),
     obj(

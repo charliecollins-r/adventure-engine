@@ -277,9 +277,10 @@ GOES_HOME = [
         wait=0.9,
     ),
     # up on the bell post to shout at him, under no face but her own new one, and away over the thatch when she has done
-    BEAT(BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.6),
+    BEAT(HIDE('cuckoo'), SHOW('cuckoo_post'), BY(CUCKOO, "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!"), wait=1.72),
     BEAT(
-        MOVE_OBJ('cuckoo', [G(*p)[:2] for p in ((190, 30), (300, 16), (400, -40))], 1.7, facing='right', hide_at_end=True),
+        HIDE('cuckoo_post'),
+        *RUN('cuckoo', POST, [(190, 30), (300, 16), (400, -40)], 1.7, facing='right', hide_at_end=True),
         *SFX('wings'),
         after_voice=True,
         wait=0.1,
@@ -339,7 +340,7 @@ AT_ME = [
                 SAY("It's not yours, you know. It's everybody's."),
                 BY(THREAT, "They had it three hundred years, dear. I only ever got the wrinkles."),
             ),
-            SAY("Something with a shine to it, Jory.", position='top'),
+            SEQ(BEAT(SAY("Something with a shine to it, Jory.", position='top')), BEAT(SET_CHAR(facing='left'), after_voice=True)),
         ),
     ),
     I('use_item', CLIMAX, item='skillet_bright', in_place=True),
@@ -347,6 +348,7 @@ AT_ME = [
     *[x for it in WRONG_ITEMS for x in wrong('use_item', it)],
 ]
 
+SEEDS_LINE = "There. A whole clock of seed, right where she'll put her foot. And one empty jar."
 SHE = dict(speaker=[WITCH, THREAT, CUCKOO])
 counting = ADVANCE(
     'count',
@@ -380,7 +382,7 @@ garden = [
         arrow='left',
         talk="I'd run, if it were wider.",
         view_kw={'walk_in': False},
-        extra=[TRAVERSE([G(480, 126), G(430, 102), G(170, 102), G(146, 106), G(118, 124), G(82, 150), G(56, 162)], 5.2, 'walk', facing='left')],
+        extra=[TRAVERSE([G(346, 102), G(170, 102), G(146, 106), G(118, 124), G(82, 150), G(56, 162)], 3.5, 'walk', facing='left')],  # he has crossed it once already: pick him up mid-span
         shut=stand('move', 'hand'),
     ),
     obj(
@@ -487,7 +489,7 @@ garden = [
                 ],
             ),
             I('hand', SAY("I've a sprig. He's a cat, not a cow."), [HAS('catmint')]),
-            I('hand', SAY("Wiry stuff. It only bends. It wants cutting, not picking.")),
+            I('hand', REACH('left', SAY("Wiry stuff. It only bends. It wants cutting, not picking."), set_='lift')),
             I('talk', SAY("You smell like somebody's gran.")),
             I('use_item', SAY("I've enough for one cat."), [HAS('catmint')], item='snips'),
             I('use_item', SAY("He's had his. Look at him."), [F('cat_happy')], item='snips'),
@@ -524,7 +526,7 @@ garden = [
                     ),
                 ],
             ),
-            I('hand', SAY("Glazed, and cold. And the paint's still a little bit tacky on the last one.")),
+            I('hand', REACH('right', SAY("Glazed, and cold. And the paint's still a little bit tacky on the last one."), set_='kneel')),
             I('talk', SAY("Evening, gentlemen. ...I'm sorry for your trouble.")),
             I(
                 'use_item',
@@ -580,6 +582,21 @@ garden = [
                 'look',
                 [CLOSEUP('closeups/window_empty.png'), SAY("Her chair's empty, the fire's in, and that jar's rattling the shelf.")],
                 [F('witch_counting')],
+            ),
+            I(
+                'look',
+                [
+                    SF('saw_witch'),
+                    CLOSEUP('closeups/window_knitting.png'),
+                    TALK(
+                        SAY("There she is by the fire, knitting something with too many sleeves.", position='bottom'),
+                        SAY(
+                            "And there's something in a jar on the mantel, going like a wasp in a bottle. It's the only thing I've heard tick all evening.",
+                            position='bottom',
+                        ),
+                    ),
+                ],
+                [NF('met_tock')],
             ),
             I(
                 'look',
@@ -692,6 +709,9 @@ garden = [
         "The path between the gate and the door.",
         *BOX(132, 210, 246, 246),
         [
+            I('look', SAY("Four green feathers, and a lot of seed nobody's counting."), [F('witch_gone')]),
+            I('hand', SAY("I leave her feathers. She may want them back, once she's got the hang of the rest."), [F('witch_gone')]),
+            I('talk', SAY("No hard feelings, I tell the feathers. They don't say."), [F('witch_gone')]),
             I('look', SAY("Ten thousand seeds, right across the path."), [F('seeds_down'), NF('witch_counting')]),
             I('look', SAY("The path from her door to her gate, swept in lines. Anybody coming to that bell would walk right down the middle of it.")),
             I('hand', SAY("I'll leave them where they fell."), [F('seeds_down')]),
@@ -715,10 +735,13 @@ garden = [
                             sound='scatter',
                         ),
                         facing='left',
-                        then=SHOWS(
-                            'show_glass',
-                            "There. A whole clock of seed, right where she'll put her foot. And one empty jar. I've a lodger in mind for it.",
-                        ),
+                        then=[
+                            IF(  # who it is for, once Tock has asked him
+                                [F('met_tock')],
+                                SHOWS('show_glass', SEEDS_LINE + " I've a lodger in mind for it."),
+                                SHOWS('show_glass', SEEDS_LINE),
+                            )
+                        ],
                     )
                 ],
                 [NF('seeds_down')],
@@ -852,7 +875,19 @@ garden = [
         still(k, 'Curse', k, visible=False, layer='front', filter='none', sequence=[0, 1, 2, *[3] * 12])
         for k in ('curse_join', 'curse_back', 'curse_hit', 'curse_hit_l')
     ],
-    still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=CUCKOO),
+    still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front'),
+    still(
+        'cuckoo_post',
+        'Cuckoo',
+        'cuckoo_perched',
+        at=POST,
+        visible=False,
+        layer='front',
+        speaker=CUCKOO,
+        talk=talk_sheet('cuckoo_perched'),
+        sequence=[0, 0, 0, 1],
+        frame_rate=4,
+    ),
     *creature(
         'garden_frog',
         'Frog',

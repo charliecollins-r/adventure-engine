@@ -10,14 +10,17 @@ STOOP = SPOT('kneel', BALL_LEFT[0] - 3, BALL_LEFT[1] - 4, 'right', floor_y=230)
 SPOT_THROW = G(204, 226, 'right')
 
 
-def FETCH(first):
+PITY, LAST_ONE = "Oh, for pity's sake.", "This is the last time. ...Is it a high one?"
+
+
+def FETCH(first, last=False):
     """The ball goes past him; he argues with himself, and loses."""
-    after = [TALK(BY(WOLF, "I am not a dog."), BY(WOLF, "You will tell no one."), SAY("Tell them what? ...Good boy."), deeds=[])] if first else []
+    after = [TALK(BY(WOLF, "I am not a dog."), BY(WOLF, "You will tell no one."), SAY("Tell them what? ...Good boy."), deeds=[], lock=True)] if first else []
     return SEQ(
         BEAT(POSE(STEP('throw', 1.1, sound='throw'), facing='right'), REM('ball')),
         BEAT(
             *RUN('ball_fly', (262, 150), [(300, 118), (372, 150), BALL_LAND], 0.9),
-            *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, "Oh, for pity's sake.")]),
+            *([HIDE('grisle'), SHOW('grisle_prick'), BY(WOLF, "I am not a dog. I am NOT a...")] if first else [BY(WOLF, RETAKE(LAST_ONE) if last else PITY)]),
             wait=0.5,
         ),
         BEAT(
@@ -168,6 +171,7 @@ RIM = [
 ]  # fmt: skip
 
 cross = [
+    still('sign_wag', 'Signpost', 'sign_wag', layer='floor'),
     obj(
         'west_fields',
         'Cornfields',
@@ -272,11 +276,11 @@ cross = [
         *BOX(206, 60, 264, 184),
         [
             I('look', SAY("Three arms, all blank. Somebody's painted them out, and it's somebody who'd rather you asked him the way.")),
-            I('hand', SAY("It turns. All of them turn. I've put it back, I think.")),
+            I('hand', [REACH('right', SAY("It turns. All of them turn. I've put it back, I think."), set_='pluck'), PLAY_ANIM('sign_wag', [1, 2, 1, 0, 1, 0], 4)]),
             I('talk', SAY("Which way to the fen? It points at everything.")),
             I('use_item', SAY("I could pull its nails and it'd be no less use."), item='pliers'),
         ],
-        walk_to=G(236, 210, 'up'),
+        walk_to=SPOT('pluck', 220, 0, 'right', floor_y=210),  # the lowest board at his fingertips
         look_range=False,
     ),
     obj(
@@ -423,7 +427,7 @@ cross = [
                         [
                             IF(
                                 [NF('good_boy')],
-                                [FETCH(False), SF('good_boy'), DELAY(5.0, [BY(WOLF, "Tinker? ...Tell no one. Please.")])],
+                                [FETCH(False, last=True), SF('good_boy'), DELAY(5.0, [BY(WOLF, "Tinker? ...Tell no one. Please.")])],
                                 [TALK(BY(WOLF, "No. No more. I've a reputation. I've a waistcoat."), SAY("Tomorrow, then."))],
                             )
                         ],
@@ -554,8 +558,13 @@ cross_hints = [  # the last one that holds is the one said: in the order the eve
         nudge="Somebody ought to know what a witch can't abide.",
     ),
     H(
+        "West, to the green. That tower's the one place there I've not been up.",
+        [HAS('gold_tooth'), NF('met_glint')],
+        nudge="Gold in my pocket. Back at the fair, somebody will want it.",
+    ),
+    H(
         "West, to the green. There's a magpie in the tower who'd like that tooth.",
-        [HAS('gold_tooth')],
+        [HAS('gold_tooth'), F('met_glint')],
         nudge="Gold goes one way from here, and it isn't east.",
     ),
     H(

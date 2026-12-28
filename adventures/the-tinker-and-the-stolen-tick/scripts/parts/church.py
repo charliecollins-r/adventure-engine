@@ -206,10 +206,10 @@ church = [
         *BOX(138, 138, 168, 178),
         [
             I('look', SAY("Worn quite smooth. I can make out a B, or it might be a bird.")),
-            I('hand', SAY("Cold on this side, warm on that.")),
+            I('hand', REACH('left', SAY("Cold on this side, warm on that."), set_='offer_open')),
             I('talk', SAY("Evening.")),
         ],
-        walk_to=G(172, 218, 'up'),
+        walk_to=SPOT('offer_open', 163, 0, 'left', floor_y=218),
     ),
     still('stone_half', 'Half-Scrubbed Stone', 'stone_half', visible=False, layer='floor'),
     still('stone_clean', 'Clean Stone', 'stone_clean', visible=False, layer='floor'),
@@ -294,7 +294,7 @@ church = [
         ],
         size=(70, 200),
         sprite_kw={'speaker': GHOST, 'filter': 'opacity(0.86)'},
-        walk_to=G(348, 220, 'left'),
+        walk_to=G(334, 220, 'left'),  # near enough for his hand to go through
         talk_range=False,
         look_range=False,
         fallbacks={
@@ -331,7 +331,7 @@ church = [
         size=(80, 200),
         visible=False,
         sprite_kw={'speaker': GHOST, 'talk': talk_sheet('ghost_kind'), 'filter': 'opacity(0.86)'},
-        walk_to=G(348, 220, 'left'),
+        walk_to=G(334, 220, 'left'),  # near enough for his hand to go through
         talk_range=False,
         look_range=False,
         fallbacks={
