@@ -116,12 +116,12 @@
         "capped": false
       }
     },
-    "e81bf1ce474add9c": {
+    "5499a9d9bee8a17f": {
       "label": "0: Over the Bridge → 1: The Witch Is Counting",
       "goal": "skip:1",
-      "proved": "2026-12-28T12:36:21.800Z",
+      "proved": "2026-12-28T12:54:57.950Z",
       "parts": {
-        "logic": "dfa25965beb0adfe",
+        "logic": "e27109dba21c071a",
         "engine": "01d5fd49194d6e6c",
         "tool": "d66f74730b3ffc58",
         "options": "93561d057a936df8",
@@ -131,7 +131,7 @@
       "result": {
         "states": 672000,
         "shortest": 8,
-        "seconds": 441.374,
+        "seconds": 339.428,
         "locked": 0,
         "deaths": 1,
         "transitions": 1985920,

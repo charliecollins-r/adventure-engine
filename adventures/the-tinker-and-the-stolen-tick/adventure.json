@@ -8572,42 +8572,6 @@
           "nudge": "It all went wrong at one minute to seven. Where would a minute go missing from?"
         },
         {
-          "text": "There's a ball hanging low by the juggler. I could have that for the asking, if there was anyone to ask.",
-          "when": [
-            {
-              "type": "not_has_item",
-              "item": "ball"
-            },
-            {
-              "type": "flag_not",
-              "flag": "ball_taken",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "met_tock",
-              "value": "true"
-            }
-          ],
-          "nudge": "Something's hanging in the air at about the height of my hat."
-        },
-        {
-          "text": "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "met_tock",
-              "value": "true"
-            },
-            {
-              "type": "flag_is",
-              "flag": "ball_taken",
-              "value": "true"
-            }
-          ],
-          "nudge": "A stopped clock's a mending job. I'm a mender."
-        },
-        {
           "text": "East, for her brother. The bridge road starts by my cart.",
           "when": [
             {
@@ -9000,6 +8964,7 @@
         "tock_new",
         "tock",
         "works_wheels",
+        "jar_down",
         "jar_on_works",
         "key_in_works",
         "tools",
@@ -13421,9 +13386,21 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I've a lump already. More's greedy, and she'd notice.",
-              "voice": "audio/voice/jory_800.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I've a lump already. More's greedy, and she'd notice.",
+                  "voice": "audio/voice/jory_800.mp3"
+                }
+              ]
             }
           ]
         },
@@ -18784,7 +18761,7 @@
           "then": [
             {
               "type": "message",
-              "text": "It's got its reason back, sat grinning in a jar. All it wants is winding."
+              "text": "It's got its reason back, grinning, in the middle of it. All it wants is winding."
             }
           ]
         },
@@ -18874,7 +18851,7 @@
                     },
                     {
                       "sprite_set": "set_jar_1",
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
@@ -18883,7 +18860,7 @@
                         },
                         {
                           "type": "show_object",
-                          "object": "jar_on_works"
+                          "object": "jar_down"
                         },
                         {
                           "type": "set_flag",
@@ -18901,6 +18878,25 @@
                           "points": 2
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.35,
+                      "sound": "audio/sfx/cork.mp3",
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "jar_down"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "show_jar",
+                      "seconds": 0.9
                     }
                   ],
                   "facing": "right",
@@ -19594,7 +19590,7 @@
                     },
                     {
                       "sprite_set": "set_jar_1",
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
@@ -19603,7 +19599,7 @@
                         },
                         {
                           "type": "show_object",
-                          "object": "jar_on_works"
+                          "object": "jar_down"
                         },
                         {
                           "type": "set_flag",
@@ -19621,6 +19617,25 @@
                           "points": 2
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.35,
+                      "sound": "audio/sfx/cork.mp3",
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "jar_down"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "show_jar",
+                      "seconds": 0.9
                     }
                   ],
                   "facing": "right",
@@ -20743,7 +20758,7 @@
                     },
                     {
                       "sprite_set": "set_jar_1",
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
@@ -20752,7 +20767,7 @@
                         },
                         {
                           "type": "show_object",
-                          "object": "jar_on_works"
+                          "object": "jar_down"
                         },
                         {
                           "type": "set_flag",
@@ -20770,6 +20785,25 @@
                           "points": 2
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.35,
+                      "sound": "audio/sfx/cork.mp3",
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "jar_down"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "show_jar",
+                      "seconds": 0.9
                     }
                   ],
                   "facing": "right",
@@ -21995,7 +22029,7 @@
                     },
                     {
                       "sprite_set": "set_jar_1",
-                      "seconds": 0.6,
+                      "seconds": 0.7,
                       "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
@@ -22004,7 +22038,7 @@
                         },
                         {
                           "type": "show_object",
-                          "object": "jar_on_works"
+                          "object": "jar_down"
                         },
                         {
                           "type": "set_flag",
@@ -22022,6 +22056,25 @@
                           "points": 2
                         }
                       ]
+                    },
+                    {
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.35,
+                      "sound": "audio/sfx/cork.mp3",
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "jar_down"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "show_jar",
+                      "seconds": 0.9
                     }
                   ],
                   "facing": "right",
@@ -22710,11 +22763,40 @@
       "layer": "floor"
     },
     {
-      "id": "jar_on_works",
-      "name": "The Tick",
-      "description": "The Tick, in his jar, beside his sister.",
+      "id": "jar_down",
+      "name": "The Tick in a Jar",
+      "description": "The Tick in a Jar.",
       "position": {
         "x": 436,
+        "y": 400
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/jar_on_works.png",
+        "frame_width": 22,
+        "frame_height": 28,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "jar_on_works",
+      "name": "The Tick",
+      "description": "The Tick, out of his jar, beside his sister.",
+      "position": {
+        "x": 442,
         "y": 400
       },
       "size": {
@@ -22734,7 +22816,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Nose to the glass, looking at her. He's hardly blurred at all."
+              "text": "Stood as near her as he can get. He's hardly blurred at all."
             }
           ]
         },
@@ -22745,6 +22827,21 @@
             {
               "type": "message",
               "text": "He's put where he belongs. I'll not be the second one to shift him."
+            },
+            {
+              "type": "play_animation",
+              "object": "jar_on_works",
+              "frames": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "fps": 7
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/sfx/tick_zip.mp3"
             }
           ]
         },
@@ -23239,14 +23336,23 @@
         "facing": "up"
       },
       "sprite": {
-        "file": "sprites/jar_on_works.png",
-        "frame_width": 22,
-        "frame_height": 28,
+        "file": "sprites/tick.png",
+        "frame_width": 30,
+        "frame_height": 27,
         "columns": 2,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": false
+        "pass_through": false,
+        "filter": "none",
+        "sequence": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
       },
       "look_range": false
     },
@@ -31324,6 +31430,10 @@
                       "object": "troll"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "troll_numb"
+                    },
+                    {
                       "type": "show_object",
                       "object": "troll_up"
                     },
@@ -31455,8 +31565,26 @@
                                           "object": "troll_flick"
                                         },
                                         {
-                                          "type": "show_object",
-                                          "object": "troll"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "troll_numb",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll_numb"
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "play_pose",
@@ -31532,6 +31660,10 @@
                     {
                       "type": "hide_object",
                       "object": "troll"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "troll_numb"
                     },
                     {
                       "type": "show_object",
@@ -31631,8 +31763,26 @@
                                       "object": "troll_down"
                                     },
                                     {
-                                      "type": "show_object",
-                                      "object": "troll"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "troll_numb",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll_numb"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "play_sound",
@@ -31714,6 +31864,10 @@
                       "object": "troll"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "troll_numb"
+                    },
+                    {
                       "type": "show_object",
                       "object": "troll_up"
                     },
@@ -31845,8 +31999,26 @@
                                           "object": "troll_flick"
                                         },
                                         {
-                                          "type": "show_object",
-                                          "object": "troll"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "troll_numb",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll_numb"
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "play_pose",
@@ -31922,6 +32094,10 @@
                     {
                       "type": "hide_object",
                       "object": "troll"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "troll_numb"
                     },
                     {
                       "type": "show_object",
@@ -32021,8 +32197,26 @@
                                       "object": "troll_down"
                                     },
                                     {
-                                      "type": "show_object",
-                                      "object": "troll"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "troll_numb",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll_numb"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "play_sound",
@@ -32248,6 +32442,10 @@
                       "object": "troll"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "troll_numb"
+                    },
+                    {
                       "type": "show_object",
                       "object": "troll_up"
                     },
@@ -32379,8 +32577,26 @@
                                           "object": "troll_flick"
                                         },
                                         {
-                                          "type": "show_object",
-                                          "object": "troll"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "troll_numb",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll_numb"
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "play_pose",
@@ -32456,6 +32672,10 @@
                     {
                       "type": "hide_object",
                       "object": "troll"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "troll_numb"
                     },
                     {
                       "type": "show_object",
@@ -32555,8 +32775,26 @@
                                       "object": "troll_down"
                                     },
                                     {
-                                      "type": "show_object",
-                                      "object": "troll"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "troll_numb",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll_numb"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "play_sound",
@@ -32638,6 +32876,10 @@
                       "object": "troll"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "troll_numb"
+                    },
+                    {
                       "type": "show_object",
                       "object": "troll_up"
                     },
@@ -32769,8 +33011,26 @@
                                           "object": "troll_flick"
                                         },
                                         {
-                                          "type": "show_object",
-                                          "object": "troll"
+                                          "type": "conditional_effect",
+                                          "when": [
+                                            {
+                                              "type": "flag_is",
+                                              "flag": "troll_numb",
+                                              "value": "true"
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll_numb"
+                                            }
+                                          ],
+                                          "else": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "troll"
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "play_pose",
@@ -32846,6 +33106,10 @@
                     {
                       "type": "hide_object",
                       "object": "troll"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "troll_numb"
                     },
                     {
                       "type": "show_object",
@@ -32945,8 +33209,26 @@
                                       "object": "troll_down"
                                     },
                                     {
-                                      "type": "show_object",
-                                      "object": "troll"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "troll_numb",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll_numb"
+                                        }
+                                      ],
+                                      "else": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "play_sound",
@@ -39899,6 +40181,18 @@
       "initially_visible": false,
       "interactions": [
         {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm near enough, thank you.",
+              "position": "top"
+            }
+          ],
+          "in_place": true
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -42999,6 +43293,18 @@
       "initial_state": "default",
       "initially_visible": false,
       "interactions": [
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I'm near enough, thank you.",
+              "position": "top"
+            }
+          ],
+          "in_place": true
+        },
         {
           "verb": "look",
           "when": [],
@@ -50134,7 +50440,7 @@
           "then": [
             {
               "type": "message",
-              "text": "He's no bigger than a button, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up."
+              "text": "He's no bigger than an apple, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up."
             }
           ]
         },
@@ -53915,6 +54221,38 @@
             }
           ],
           "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "wax",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "mandrake_warned",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "mandrake"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not for the walk. For the pulling, perhaps."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wax",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not yet. I'd miss things."
+            }
+          ]
         }
       ],
       "walk_to": false,

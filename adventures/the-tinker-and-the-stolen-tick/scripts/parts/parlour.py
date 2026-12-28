@@ -583,7 +583,7 @@ parlour = [
             I(
                 'look',
                 SAY(
-                    "He's no bigger than a button, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up."
+                    "He's no bigger than an apple, all brass and legs, and he's dancing on that clock because it's the only thing in the room that can keep up."
                 ),
             ),
             I(

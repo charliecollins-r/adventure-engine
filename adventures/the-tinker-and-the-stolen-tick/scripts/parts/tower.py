@@ -119,7 +119,9 @@ SET_HIM_DOWN = [
         then=[
             POSE(
                 STEP('set_jar_0', 0.9),
-                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), SF('met_tock'), SCORE('met_tock', 2), sound='glass'),
+                STEP('set_jar_1', 0.7, REM('jar_tick'), SHOW('jar_down'), SF('tick_home'), SF('met_tock'), SCORE('met_tock', 2), sound='glass'),
+                STEP('set_jar_1', 0.35, HIDE('jar_down'), SHOW('jar_on_works'), sound='cork'),  # and out he comes
+                STEP('show_jar', 0.9),
                 facing='right',
                 then=[
                     PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
@@ -189,7 +191,7 @@ tower = [
         "The works of the Great Clock: wheels, drums and weights, all stopped.",
         *BOX(168, 48, 328, 204),
         [
-            I('look', SAY("It's got its reason back, sat grinning in a jar. All it wants is winding."), [F('tick_home')]),
+            I('look', SAY("It's got its reason back, grinning, in the middle of it. All it wants is winding."), [F('tick_home')]),
             I(
                 'look',
                 SAY("Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round."),
@@ -288,19 +290,28 @@ tower = [
         },
     ),
     still('works_wheels', 'Clockwork', 'works_wheels', visible_when=[F('works_going')], layer='floor'),
+    still('jar_down', 'The Tick in a Jar', 'jar_on_works', at=(218, 150), visible=False),
     who(
         'jar_on_works',
         'The Tick',
-        "The Tick, in his jar, beside his sister.",
-        (218, 150),
-        'jar_on_works',
+        "The Tick, out of his jar, beside his sister.",
+        (221, 150),
+        'tick',
         [
-            I('look', SAY("Nose to the glass, looking at her. He's hardly blurred at all.")),
-            I('hand', SAY("He's put where he belongs. I'll not be the second one to shift him.")),
+            I('look', SAY("Stood as near her as he can get. He's hardly blurred at all.")),
+            I(
+                'hand',
+                [
+                    SAY("He's put where he belongs. I'll not be the second one to shift him."),
+                    PLAY_ANIM('jar_on_works', [0, 1, 0, 1], 7),
+                    *SFX('tick_zip'),
+                ],
+            ),
             I('talk', SAY("Nearly there, I tell him. He knows. He always knows to the second.")),
             I('use_item', [SCORE('home', 1), OVER_AND_WIND], item='winding_key'),
         ],
         size=(44, 60),
+        sprite_kw={'filter': 'none', 'sequence': [1, 1, 1, 0, 1, 0], 'frame_rate': 3},
         visible=False,
         walk_to=G(212, 216, 'up'),
         look_range=False,

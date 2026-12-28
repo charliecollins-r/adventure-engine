@@ -235,6 +235,10 @@ def on_me():
     for it in WRONG_ITEMS:
         if it not in ('jar_seeds', 'snips'):
             mine += [{**i, 'when': [F('standoff'), *i.get('when', [])]} for i in wrong('use_item', it)]
+    mine += [
+        I('use_item', SAY("Not for the walk. For the pulling, perhaps."), [F('mandrake_warned'), NHAS('mandrake')], item='wax'),
+        I('use_item', SAY("Not yet. I'd miss things."), item='wax'),
+    ]
     return mine
 
 
@@ -311,6 +315,7 @@ CLIMAX = SEQ(
 # what she answers while she is on her feet. The game saves itself as he steps out, before her needle is up, and a
 # restored game never plays what was still to come: so she answers from the moment she rises, or he is stuck there
 AT_ME = [
+    I('move', SAY("I'm near enough, thank you.", position='top'), in_place=True),
     I(
         'look',
         SAY(

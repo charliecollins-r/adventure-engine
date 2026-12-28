@@ -478,7 +478,7 @@ green = [
         'wax_slab',
         [
             I('look', SAY("Good soft beeswax. You can stop a leak with it, or a squeak, or a draught.")),
-            I('hand', SAY("I've a lump already. More's greedy, and she'd notice."), [HAS('wax')]),
+            I('hand', REACH('left', SAY("I've a lump already. More's greedy, and she'd notice."), set_='lift', seconds=0.8), [HAS('wax')]),
             I(
                 'hand',
                 [
@@ -1089,12 +1089,6 @@ HOME_GREEN_TIED = {
 LOOK_AT_WORKS = "The clock's stopped, and everyone with it. I'd best go in at the tower door and look at the works."
 green_hints = [  # the last one that holds is the one said: in the order the evening goes
     H(LOOK_AT_WORKS, nudge="It all went wrong at one minute to seven. Where would a minute go missing from?"),
-    H(
-        "There's a ball hanging low by the juggler. I could have that for the asking, if there was anyone to ask.",
-        [NHAS('ball'), NF('ball_taken'), NF('met_tock')],
-        nudge="Something's hanging in the air at about the height of my hat.",
-    ),
-    H(LOOK_AT_WORKS, [NF('met_tock'), F('ball_taken')], nudge="A stopped clock's a mending job. I'm a mender."),
     H("East, for her brother. The bridge road starts by my cart.", [F('met_tock')], nudge="A tick, out on the fen. There's one road that way."),
     H(
         "That goose wants her ribbon cut, and I've snips. A grateful goose is a goose that gossips.",

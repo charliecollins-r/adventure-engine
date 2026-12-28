@@ -12,11 +12,15 @@ GO = [TRAVERSE([G(*p) for p in CROSS], 5.6, 'walk', facing='right', then=[VIEW('
 SNATCH_AT, HANG = 236, (216, 186)
 
 
+DOWN_AGAIN = [IF([F('troll_numb')], [SHOW('troll_numb')], [SHOW('troll')])]  # as he was before: aching, or numb already
+
+
 def SNATCHED(at, line, held, *then):
     """The arm comes up out of the arch and over; he is off the bridge and upside down before he can say so."""
     return [
         BEAT(
             HIDE('troll'),
+            HIDE('troll_numb'),
             SHOW('troll_up'),
             *SFX('slap'),
             CUE('shake', shake=3),
@@ -63,7 +67,7 @@ GRAB = SEQ(
             SET_CHAR(sprite_set='idle'),
             SF('held_up', 'false'),
             HIDE('troll_down'),
-            SHOW('troll'),
+            *DOWN_AGAIN,
             *SFX('flop'),
             POSE(STEP('sit_down', 1.2), facing='right', then=[FACE_US, SAY("He put me down like a hat. He didn't even get up.")])
         )
@@ -91,7 +95,7 @@ FLICK = SEQ(
                     *SFX('hard_smack'),
                     CUE('shake', shake=6),
                     HIDE('troll_flick'),
-                    SHOW('troll'),
+                    *DOWN_AGAIN,
                     POSE(
                         STEP('flat', 1.8),
                         facing='right',
