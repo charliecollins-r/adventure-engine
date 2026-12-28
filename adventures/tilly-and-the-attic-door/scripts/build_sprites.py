@@ -21,9 +21,10 @@
   tilly_fish.png   kneeling by the crack, lowering the magnet, wiggling, the key on it, holding it up (21 steps)
   tilly_climb.png  climbing into the armchair (reach, knee up, kneeling, sitting), each frame drawn where it happens
                    in one shared box; tilly_climb_down.png the same frames the other way
+  old_raisins.png  three very old raisins in the emptied crack, drawn in code (the raisin secret's seen cue)
 Run from the adventure folder: python3 scripts/build_sprites.py (needs Pillow, NumPy)."""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 def load(name):
@@ -290,7 +291,26 @@ def peg_run(c):
             rgb = col[k_] * (0.72 if dy in (-3, 3) else 1.0)                     # the dark outline top and bottom
             a[y, x, :3] = rgb; a[y, x, 3] = 255
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+# Dec 28 2026 (the independent panel's designer: "Pepper changes drawing for the ride"): the ride is drawn with no
+# filter and no paper grain (art(grain=False)), so the cut-out Pepper is pixel for pixel the painted one; the room's
+# warm sprite filter (SPRITE_WARM in build_adventure.py: sepia 0.16, saturate 1.04, brightness 0.97, contrast 0.96,
+# CSS filter maths) is baked into Tilly alone, so she still matches herself in every other pose.
+def warm(im):
+    a = np.asarray(im).astype(float); rgb = a[..., :3] / 255
+    s_ = 1 - 0.16
+    sep = np.array([[0.393 + 0.607 * s_, 0.769 - 0.769 * s_, 0.189 - 0.189 * s_],
+                    [0.349 - 0.349 * s_, 0.686 + 0.314 * s_, 0.168 - 0.168 * s_],
+                    [0.272 - 0.272 * s_, 0.534 - 0.534 * s_, 0.131 + 0.869 * s_]])
+    k = 1.04
+    sat = np.array([[0.213 + 0.787 * k, 0.715 - 0.715 * k, 0.072 - 0.072 * k],
+                    [0.213 - 0.213 * k, 0.715 + 0.285 * k, 0.072 - 0.072 * k],
+                    [0.213 - 0.213 * k, 0.715 - 0.715 * k, 0.072 + 0.928 * k]])
+    rgb = np.clip(rgb @ sep.T, 0, 1); rgb = np.clip(rgb @ sat.T, 0, 1)
+    rgb = np.clip(rgb * 0.97, 0, 1); rgb = np.clip((rgb - 0.5) * 0.96 + 0.5, 0, 1)
+    a[..., :3] = rgb * 255
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), 'RGBA')
 def compose(tilly):
+    tilly = warm(tilly)
     c = Image.new('RGBA', (PW + 2 * P, PH + 2 * P))
     c.alpha_composite(Image.fromarray(pepper.clip(0, 255).astype(np.uint8), 'RGBA'), (P, P))
     c = peg_run(c)
@@ -422,8 +442,28 @@ def body_anchor(im):
 sh, FW_, FH_ = sheet(fish, [body_anchor(f) for f in fish], pad=4)
 # 3 fps, the line's 7 s: lower and wiggle until "CLINK!" (about 4.7 s in), the key on the magnet, then she holds it up
 order = [0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2, 2, 3, 3, 3, 3]
+# Dec 28 2026 (the independent panel's director and polish lead: "the magnet never goes down the crack"): Gemini's
+# wiggle frame (raw 1) swings the string 65 px right, which lands the magnet on the right plank's broken lip, off the
+# gap and the key. The wiggle is drawn from frame 0 instead (the magnet hangs straight down over the key glint): the
+# magnet slid a few pixels left and right, the string re-ruled from her fingers to it, so it sways in the dark gap.
+def sway(cell, dx, hand=(44.5, 198), top=456):
+    c = np.asarray(cell).copy()
+    string = c[230, 44:46].astype(float).mean(0)                              # the string's own colour
+    c[hand[1]:top, 40:50] = 0                                                 # the straight string out
+    mag = c[top:, 18:72].copy(); c[top:, 18:72] = 0
+    c[top:, 18 + dx:72 + dx] = np.where(mag[..., 3:] > 0, mag, c[top:, 18 + dx:72 + dx])
+    out = Image.fromarray(c, 'RGBA'); d = ImageDraw.Draw(out)
+    d.line([hand, (hand[0] + dx, top + 2)], fill=tuple(int(v) for v in string[:3]) + (255,), width=2)
+    return out
+cells = [sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)) for k in range(4)]
+SWAYS = [sway(cells[0], -7), sway(cells[0], 7)]
 loop = Image.new('RGBA', (FW_ * len(order), FH_))
-for j, k in enumerate(order): loop.paste(sh.crop((k * FW_, 0, (k + 1) * FW_, FH_)), (j * FW_, 0))
+n_sway = 0
+for j, k in enumerate(order):
+    if k == 1:
+        loop.paste(SWAYS[n_sway % 2], (j * FW_, 0)); n_sway += 1
+    else:
+        loop.paste(cells[k], (j * FW_, 0))
 # The key is small at her size, so it twinkles as it comes up: a four-point star over it from "CLINK!" on (raw frame
 # 2: the key on the magnet; raw frame 3: held up by her face), growing and shrinking step by step.
 def twinkle(im, cx, cy, r):
@@ -508,3 +548,24 @@ for name, fw, fh, cols in (('tilly_sit', 366, 592, 11), ('tilly_ride', 467, 415,
     specs[name] = spec
     print(f'sprites/{name}_mouth.png', spec['frame_width'], 'x', spec['frame_height'], spec['columns'], 'columns')
 json.dump(specs, open('scripts/talk_overlays.json', 'w'), indent=1)
+
+
+# Dec 28 2026 (the independent panel's player: "both secrets hide behind repeats"): the very old raisins her Look at the
+# emptied crack names are drawn there, so the Hand that finds the secret is invited by what the player sees. Three
+# wrinkled raisins, drawn in code at 4x and brought down (smooth edges like the painting's), in a raisin's plum-brown
+# with a warm rim of the lantern's light so they read on the crack's dark; no new picture.
+def raisins():
+    K = 4; W_, H_ = 44, 24
+    im = Image.new('RGBA', (W_ * K, H_ * K), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for cx, cy, rx, ry, rot in ((12, 15, 7.5, 5.0, -18), (25, 17, 7.0, 4.6, 12), (34, 11, 6.2, 4.2, -30)):
+        blob = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(blob)
+        box = [(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]
+        bd.ellipse(box, fill=(62, 34, 40, 255), outline=(34, 18, 22, 255), width=K)
+        bd.arc([(cx - rx + 1.2) * K, (cy - ry + 0.8) * K, (cx + rx - 1.6) * K, (cy + ry - 1.4) * K], 200, 290,
+               fill=(176, 120, 86, 255), width=K + 1)                                   # the lantern's warm rim
+        for k_ in (-0.45, 0.1, 0.55):                                                   # the wrinkles
+            x = cx + k_ * rx
+            bd.line([(x * K, (cy - ry * 0.6) * K), ((x + 1.2) * K, (cy + ry * 0.55) * K)], fill=(38, 20, 26, 255), width=K)
+        im.alpha_composite(blob.rotate(rot, resample=Image.BICUBIC, center=(cx * K, cy * K)))
+    im.resize((W_, H_), Image.LANCZOS).save('sprites/old_raisins.png'); print('old_raisins', W_, 'x', H_)
+raisins()

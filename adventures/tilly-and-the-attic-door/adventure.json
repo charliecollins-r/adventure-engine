@@ -20,7 +20,6 @@
     ],
     "showcase": true,
     "version": "1.0",
-    "made_by": "an AI agent, plus some human love",
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures made in Gemini, her two poses, the two songs, and choosing the voices for Tilly and Grandpa. Agents wrote the script and the build scripts and tested every change.",
     "cover": "covers/cover.webp",
@@ -642,9 +641,9 @@
         "background": "backgrounds/attic.webp",
         "camera": {
           "from": {
-            "zoom": 1.8,
-            "x": -64,
-            "y": 10
+            "zoom": 2.299,
+            "x": 20.8,
+            "y": -18.8
           },
           "to": {
             "zoom": 1.0,
@@ -930,21 +929,6 @@
             "object": "yoyo_on_horse"
           },
           {
-            "type": "set_animation",
-            "object": "floor_crack",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "rocking_horse",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "toy_shelf",
-            "value": ""
-          },
-          {
             "type": "add_score",
             "id": "yoyo",
             "points": 2
@@ -1073,22 +1057,7 @@
           },
           {
             "type": "set_animation",
-            "object": "floor_crack",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "rocking_horse",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
             "object": "toy_chest",
-            "value": ""
-          },
-          {
-            "type": "set_animation",
-            "object": "toy_shelf",
             "value": ""
           },
           {
@@ -1168,6 +1137,7 @@
         "top_spin",
         "magnet_on_shelf",
         "key_glint",
+        "old_raisins",
         "chest_open",
         "chest_lift",
         "pepper_gone",
@@ -1714,6 +1684,39 @@
           "flag": "chest_visited",
           "value": "true"
         }
+      ],
+      "particles": [
+        {
+          "kind": "twinkle",
+          "region": {
+            "x": 163,
+            "y": 345,
+            "width": 16,
+            "height": 16
+          },
+          "count": 1,
+          "period": [2.8, 4.2],
+          "size": [3.2, 4.2],
+          "color": [
+            255,
+            240,
+            205
+          ],
+          "opacity": 0.95,
+          "first": 1.2,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "teddy_said_night",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "giggle_teddy",
+              "value": "true"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -2001,13 +2004,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 500],
-                        [394, 474],
-                        [392, 446]
+                        [398, 482],
+                        [396, 460],
+                        [393, 446],
+                        [392, 436]
                       ],
-                      "seconds": 1.8,
+                      "seconds": 2.2,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.9,
+                      "fade_out": 0.55,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2130,13 +2134,14 @@
                       "type": "traverse",
                       "path": [
                         [400, 532],
-                        [398, 500],
-                        [394, 474],
-                        [392, 446]
+                        [398, 482],
+                        [396, 460],
+                        [393, 446],
+                        [392, 436]
                       ],
-                      "seconds": 1.8,
+                      "seconds": 2.2,
                       "sprite_set": "walk_away",
-                      "fade_out": 0.9,
+                      "fade_out": 0.55,
                       "hide_at_end": true,
                       "then": [
                         {
@@ -2483,8 +2488,7 @@
       },
       "visual": {
         "color": "rgba(220, 80, 60, 0.3)",
-        "label": "Shelf",
-        "animation": "glimmer"
+        "label": "Shelf"
       },
       "initial_state": "has_magnet",
       "initially_visible": true,
@@ -2563,11 +2567,6 @@
               "type": "set_state",
               "object": "toy_shelf",
               "state": "empty"
-            },
-            {
-              "type": "set_animation",
-              "object": "toy_shelf",
-              "value": ""
             }
           ]
         },
@@ -2658,11 +2657,6 @@
               "type": "set_state",
               "object": "toy_shelf",
               "state": "empty"
-            },
-            {
-              "type": "set_animation",
-              "object": "toy_shelf",
-              "value": ""
             }
           ]
         },
@@ -2735,8 +2729,7 @@
       },
       "visual": {
         "color": "rgba(230, 200, 150, 0.3)",
-        "label": "Horse",
-        "animation": "glimmer"
+        "label": "Horse"
       },
       "initial_state": "has_yoyo",
       "initially_visible": true,
@@ -2808,11 +2801,6 @@
                           "type": "set_state",
                           "object": "rocking_horse",
                           "state": "no_yoyo"
-                        },
-                        {
-                          "type": "set_animation",
-                          "object": "rocking_horse",
-                          "value": ""
                         },
                         {
                           "type": "hide_object",
@@ -2968,8 +2956,7 @@
       },
       "visual": {
         "color": "rgba(255, 220, 100, 0.35)",
-        "label": "Crack",
-        "animation": "glimmer"
+        "label": "Crack"
       },
       "initial_state": "key_inside",
       "initially_visible": true,
@@ -3195,11 +3182,6 @@
                           "type": "set_state",
                           "object": "floor_crack",
                           "state": "empty"
-                        },
-                        {
-                          "type": "set_animation",
-                          "object": "floor_crack",
-                          "value": ""
                         },
                         {
                           "type": "add_item",
@@ -4992,6 +4974,43 @@
       "layer": "floor"
     },
     {
+      "id": "old_raisins",
+      "name": "Very old raisins in the crack",
+      "description": "Very old raisins in the crack.",
+      "position": {
+        "x": 390,
+        "y": 664
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/old_raisins.png",
+        "frame_width": 44,
+        "frame_height": 24,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 0.9,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "object_state",
+          "object": "floor_crack",
+          "state": "empty"
+        }
+      ]
+    },
+    {
       "id": "chest_open",
       "name": "The toy chest, open",
       "description": "The toy chest, open.",
@@ -5062,7 +5081,7 @@
       "name": "The empty spot where Pepper stands",
       "description": "The empty spot where Pepper stands.",
       "position": {
-        "x": 631.0,
+        "x": 632.23,
         "y": 543.8
       },
       "size": {
@@ -5080,7 +5099,7 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 0.6977,
+        "scale": 0.703125,
         "pass_through": true,
         "grain": false,
         "filter": "none"
@@ -5094,7 +5113,7 @@
       "name": "Tilly riding Pepper",
       "description": "Tilly riding Pepper.",
       "position": {
-        "x": 631.0,
+        "x": 632.23,
         "y": 600.0
       },
       "size": {
@@ -5112,29 +5131,31 @@
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
-        "scale": 0.6977,
+        "scale": 0.703125,
         "pass_through": true,
+        "grain": false,
         "talk_overlay": {
           "file": "sprites/tilly_ride_mouth.png",
-          "frame_width": 33,
+          "frame_width": 34,
           "frame_height": 25,
           "shapes": 4,
           "columns": 12,
           "anchor": [
-            [228, 63],
-            [203, 63],
-            [203, 63],
-            [228, 63],
-            [255, 65],
-            [255, 65],
-            [228, 63],
-            [203, 63],
-            [203, 63],
-            [228, 63],
-            [255, 65],
-            [255, 65]
+            [227, 63],
+            [204, 63],
+            [204, 63],
+            [227, 63],
+            [254, 65],
+            [254, 65],
+            [227, 63],
+            [204, 63],
+            [204, 63],
+            [227, 63],
+            [254, 65],
+            [254, 65]
           ]
-        }
+        },
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false

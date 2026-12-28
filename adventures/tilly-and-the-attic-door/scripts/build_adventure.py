@@ -137,6 +137,11 @@ SECRETS = [{"id": g, "title": SECRET_TITLES[g], "when": [F(f"giggle_{g}")], "sou
            for g in GIGGLES]
 SECRET_FLAGS = [c["flag"] for sec in SECRETS for c in sec["when"]]
 
+# A piece cut out of the attic painting at the painting's own drawn scale (1376x768 height-fitted into 960x540) and
+# Pepper's centre there (pepper_gone's box: 731 + 347 / 2 painting px, build_sprites.py)
+PAINT_SCALE = 0.703125
+PEPPER_X = round((731 + 347 / 2) * PAINT_SCALE - 3.75, 2)
+
 # The room's warm lantern light on the drawn sprites (view.sprite_filter), Dec 28 2026
 SPRITE_WARM = "sepia(0.16) saturate(1.04) brightness(0.97) contrast(0.96)"
 
@@ -200,9 +205,12 @@ WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                          # own line after hers
                          NARR(*WIN_NARRATOR, narrator=True)])
 WALK_OUT_STAGING = [
-    # up over the rim onto the old stairs, drawn whole the whole way, fading from the threshold (the last 0.9 s)
-    TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
-             fade_out=0.9, hide_at_end=True,
+    # up over the rim onto the old stairs, drawn whole the whole way. Dec 28 2026 (the independent panel's director:
+    # "the walk-out steps through the door's rim", her fade starting around y 489, before her feet reached the rim's
+    # foot at about 463): she walks up to the wall at full strength, steps up onto the sill (460) and only then fades,
+    # over her last 24 of 96 units (0.55 s of 2.2 s), on the old stairs' first step inside the doorway
+    TRAVERSE([(400, 532), (398, 482), (396, 460), (393, 446), (392, 436)], 2.2, "walk_away",
+             fade_out=0.55, hide_at_end=True,
              then=[SOUND("audio/sfx/stair_creak.mp3"), SCORE("home", 2)]),
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
     HIDE("biscuit_loaf"),                              # the trot's first frame is her loaf, in the same place
@@ -283,14 +291,20 @@ def pose_deed(pose, at_frame, effects):
 # Dec 27 2026 (the polish review: the pose ended mid-line, her face still on it; Ground Rule 27): the reach is seen
 # whole (up on tiptoe, the magnet off the shelf, held to her chest with a grin), then she steps down and says it to us
 # with her own talking mouth, so no line is said over a pose that has no mouth
+# Dec 28 2026 (the independent panel's polish lead: "stray twinkles on Pepper and a soldier read as glitches", and the
+# crack's twinkling on after the key came up): the shelf, Pepper and the crack lost their hotspot glimmer. It flashed a
+# white star at a fixed point of each hotspot's box (30% down, 40% in), which fell on a soldier, on Pepper's neck and
+# on the empty dark of the crack, never on the magnet, the yo-yo or the key; and the crack's went on until the pose
+# ended. Each pickup shows itself as drawn: the magnet and the yo-yo are sprites, and the key has its own gold glint
+# (key_glint), which goes out on the CLINK.
 TOOK_MAGNET = SAY("I take the magnet. It tries to grab my hair clip!", "toy_shelf_1")
 TAKE_MAGNET = [pose_deed(("tilly_reach_shelf", REACH_S), round(REACH["magnet_gone"] * REACH["fps"]),
                          [HIDE("magnet_on_shelf"), ADD("magnet"), SCORE("magnet", 2)]),
-               SS("toy_shelf", "empty"), ANIM("toy_shelf")]
+               SS("toy_shelf", "empty")]
 TAKE_MAGNET[0]["then"] = [TOOK_MAGNET]
 toy_shelf = obj(
     "toy_shelf", "Toy Shelf", "A shelf full of toys, with a red magnet on the end.",
-    34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet", animation="glimmer",
+    34, 145, 214, 140, color="rgba(220, 80, 60, 0.3)", label="Shelf", state="has_magnet",
     walk_to=(190, 600), look_range=160, interactions=[   # she steps up onto the chest under the shelf to reach it (tilly_reach_shelf)
         # the clue is hers to make (round 11): the look names the magnet; "magnets pick up metal" waits in the hints
         I("look", SAY("Toy soldiers, a spinning top, and a red horseshoe magnet. Grandpa's magnet!"),
@@ -318,7 +332,7 @@ toy_shelf = obj(
 
 rocking_horse = obj(
     "rocking_horse", "Rocking Horse", "A dappled wooden rocking horse. A yo-yo hangs from its nose strap.",
-    520, 290, 220, 232, color="rgba(230, 200, 150, 0.3)", label="Horse", state="has_yoyo", animation="glimmer", interactions=[
+    520, 290, 220, 232, color="rgba(230, 200, 150, 0.3)", label="Horse", state="has_yoyo", interactions=[
         I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
                        "rocking_horse_1n"), [ST("rocking_horse", "has_yoyo")]),
         I("look", SAY("Pepper, the rocking horse. She's the fastest horse that never goes anywhere.")),
@@ -327,7 +341,7 @@ rocking_horse = obj(
         I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"),
                    TRAVERSE([UNHOOK_AT], from_here=True, facing="right", then=[
                        pose_deed(("tilly_unhook", 1.3), 1, [ADD("yoyo"), SS("rocking_horse", "no_yoyo"),
-                                                            ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)])])],
+                                                            HIDE("yoyo_on_horse"), SCORE("yoyo", 2)])])],
            [ST("rocking_horse", "has_yoyo")], in_place=True),   # her own walk to the yo-yo (the ride keeps the horse's spot)
         # once the yo-yo is off, Hand is a ride: the painted Pepper is swapped for the rocking tilly_ride sprite
         I("hand", [SAY("Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!", "ride_1",
@@ -348,7 +362,7 @@ rocking_horse = obj(
 
 floor_crack = obj(
     "floor_crack", "Crack in the Floor", "A gap between two floorboards. Something shiny is down there.",
-    330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=(470, 627), animation="glimmer",
+    330, 560, 130, 158, color="rgba(255, 220, 100, 0.35)", label="Crack", state="key_inside", walk_to=(470, 627),
     look_range=110, interactions=[
         I("look", [SAY("Something shiny is down in the crack. A little key! It's metal. Too deep for my fingers, "
                         "though.", "floor_crack_1"), SF("crack_seen")], [ST("floor_crack", "key_inside")]),
@@ -379,7 +393,7 @@ floor_crack = obj(
         U("magnet_on_string", SEQ(
             BEAT(SAY("I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!",
                      "floor_crack_4", lock=True),
-                 play_pose("tilly_fish", 7.2, then=[SS("floor_crack", "empty"), ANIM("floor_crack"), ADD("little_key"),
+                 play_pose("tilly_fish", 7.2, then=[SS("floor_crack", "empty"), ADD("little_key"),
                                                     SCORE("key", 3)]),
                  SF("fishing"), REM("magnet_on_string")),
             # Biscuit wakes for the CLINK: her head comes up, a sleepy "mrrp", and she settles again (no line: every
@@ -556,15 +570,25 @@ attic_art = [
          spr=art("top_spin", 66, 62, 12, 8, loop=False, grain=False)),
     prop("magnet_on_shelf", "The magnet on the shelf", 215.6, 274.7, spr=art("magnet_on_shelf", 66, 62)),
     prop("key_glint", "The key glinting in the crack", 388.6, 668.4, spr=art("key_glint", 34, 47), layer="floor"),
+    # Dec 28 2026 (the independent panel's player: the raisin secret hid behind a second Hand nothing invited): the very
+    # old raisins her Look names lie in the emptied crack where the key was (drawn in code, build_sprites.py), so a
+    # curious child sees them and reaches; they stay ("No more raisins for me") once she has eaten one
+    prop("old_raisins", "Very old raisins in the crack", 390, 664, spr=art("old_raisins", 44, 24, scale=0.9),
+         layer="floor", visible_when=[ST("floor_crack", "empty")]),
     prop("chest_open", "The toy chest, open", 150.7, 478.1, visible=False, spr=art("chest_open", 310, 197, grain=False)),
     prop("chest_lift", "The toy chest lid popping open", 150.7, 478.1, visible=False,
          spr=art("chest_lift", 310, 197, 3, 6, loop=False, grain=False,
                  frame_sounds={"2": "audio/sfx/sparkle.mp3"})),   # the puff of light, on the lid's last frame   # pops open in a puff of light (no fade: no ghosting)
-    prop("pepper_gone", "The empty spot where Pepper stands", 631.0, 543.8, visible=False,
-         spr=art("pepper_gone", 347, 295, grain=False), layer="floor"),
+    # Dec 28 2026 (the independent panel: Pepper jumped as the ride swapped in): the painting is drawn height-fitted,
+    # 768 → 540 screen px (0.703125, its 1376 px width cropped 3.75 px each side), so a piece cut out of it lines up
+    # only at that scale and at x = painting x * 0.703125 - 3.75; at art()'s 0.6977 both cut-outs sat about 2 px small
+    # and 1 px left of the painted Pepper. The ride is drawn as painted (grain=False: build_sprites.py bakes the warm
+    # filter into Tilly alone)
+    prop("pepper_gone", "The empty spot where Pepper stands", PEPPER_X, 543.8, visible=False,
+         spr=art("pepper_gone", 347, 295, grain=False, scale=PAINT_SCALE), layer="floor"),
     # Tilly's poses (build_sprites.py): each is drawn where it happens, in her place while she hides
-    prop("tilly_ride", "Tilly riding Pepper", 631.0, 600.0, visible=False,
-         spr=art("tilly_ride", 467, 415, 12, 6, talk_overlay=MOUTHS["tilly_ride"])),
+    prop("tilly_ride", "Tilly riding Pepper", PEPPER_X, 600.0, visible=False,
+         spr=art("tilly_ride", 467, 415, 12, 6, scale=PAINT_SCALE, grain=False, talk_overlay=MOUTHS["tilly_ride"])),
     # her size is build_walkout_poses.py's (the trot starts from this loaf frame). Rounds 18-19 (Art and Sound): the
     # loaf plays without its half-blink (frames 14-15 read as a cross stare at this size), so she sleeps content
     # all game; her one look up is the peek
@@ -819,7 +843,7 @@ attic = {
     # buttons the puzzle is about): the painted colour panel, part of the door's hotspot, is kept clear of the name
     "hover_clear": [[465, 318, 48, 103]],
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
-                "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "chest_open",
+                "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "old_raisins", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
@@ -935,6 +959,15 @@ chest_closeup = {
     ],
     "background_file": "backgrounds/chest_closeup.webp",
     "on_enter": [SF("chest_visited")],   # for the drawing_missed event below
+    # Dec 28 2026 (the independent panel's player: the Mr. Buttons secret hid behind a second "Night night" nothing
+    # invited): once she has said goodnight, his button eye winks, a slow warm glint on the button (its centre about
+    # (171, 353): painting px (264, 377), cover-fit x * 0.703 - 15, y * 0.9375), until she talks to him again and
+    # hears the whisper. No word, no puzzle step: a curious child says goodnight once more
+    "particles": [
+        {"kind": "twinkle", "region": {"x": 163, "y": 345, "width": 16, "height": 16}, "count": 1,
+         "period": [2.8, 4.2], "size": [3.2, 4.2], "color": [255, 240, 205], "opacity": 0.95, "first": 1.2,
+         "when": [F("teddy_said_night"), NF("giggle_teddy")]},
+    ],
 }
 
 
@@ -954,8 +987,9 @@ metadata = {
              "feature: poses", "theme: no deaths", "style: fully voiced"],
     "showcase": True,   # one of the three Showcase adventures: a small badge on its card
     "version": "1.0",
-    # the Community card: keep these honest
-    "made_by": "an AI agent, plus some human love",
+    # the Community card: keep these honest. No made_by (Dec 28 2026, the independent panel; owner, Dec 20 2026: no
+    # maker line on the card): it made the About open "Made by an AI agent, …"; the card reads "Made with Adventure
+    # Engine", and made_note says what the agent and the person each did (check-docs' makerBoast holds it)
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable "
                  "draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures "
@@ -1184,7 +1218,24 @@ for _oid in ("window_rain", "yoyo_on_horse", "magnet_on_shelf", "key_glint", "bi
     if _sp.get("filter"):
         _s["filter"] = _sp["filter"]
     _ROOM_SPRITES.append(_s)
-_DOOR_SHOT = {"zoom": 1.8, "x": -64, "y": 10}            # the round door and its colour buttons (centre ~416, 370)
+# Dec 28 2026 (the independent panel: mid-dissolve two round doors, two button panels and Pepper's head ghosted over
+# Grandpa): the pull back starts on the attic's door exactly where, and as big as, Grandpa's door ends scene 2. The
+# brass rims measured with cv2.HoughCircles on the paintings (1376x768, cover-fit into 960x720 as the intro draws them:
+# x * 0.703 - 3.75, y * 0.9375): Grandpa's door (455.4, 429.0) r 209.5 → (316.5, 402.2) r 147.3; the attic's door
+# (558.6, 391.8) r 104.8 → (389.0, 367.3) r 73.7. Scene 2 ends at zoom 1.15, x 60, y -10, which puts his door's centre
+# on screen at (223.0, 420.0), r 169.4; the attic's door lands there at zoom 169.4 / 73.7 and the pan that solves
+# (389.0 - 480 - x) * zoom + 480 = 223.0 and (367.3 - 360 - y) * zoom + 360 = 420.0. The panels sit beside the doors at
+# the same ratio of the radius in both paintings (1.33-1.36), so they line up too.
+_GP_END = {"zoom": 1.15, "x": 60, "y": -10}              # scene 2's last frame (the dissolve's outgoing picture)
+def _door_match():
+    gp_u, gp_r = (455.4 * 1.40625 - 7.5) / 2, 209.5 * 1.40625 / 2
+    gp_v = 429.0 * 0.9375
+    at_u, at_v, at_r = (558.6 * 1.40625 - 7.5) / 2, 391.8 * 0.9375, 104.8 * 1.40625 / 2
+    z0 = _GP_END["zoom"]
+    sx, sy, R = (gp_u - 480 - _GP_END["x"]) * z0 + 480, (gp_v - 360 - _GP_END["y"]) * z0 + 360, gp_r * z0
+    z = R / at_r
+    return {"zoom": round(z, 3), "x": round(at_u - 480 - (sx - 480) / z, 1), "y": round(at_v - 360 - (sy - 360) / z, 1)}
+_DOOR_SHOT = _door_match()                               # about zoom 2.3, x 20.8, y -18.8
 _WALK = character["sprite_sets"]["walk"]
 _IDLE = character["sprite_sets"]["idle"]
 _START = (488, 640)                                      # the attic's character spot
@@ -1250,7 +1301,7 @@ INTRO = [{
     # picture, scripts/prompts/pictures.json), a slow push in on him and the buttons; it dissolves into the attic's own
     # door shot (the same door, the same place in the frame), and the pull back hands over to her
     "background": "backgrounds/intro_grandpa_lock.webp",
-    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": {"zoom": 1.15, "x": 60, "y": -10}, "seconds": 7.5},
+    "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": _GP_END, "seconds": 7.5},
     "effects": [
         {"type": "particles", "motion": "fall", "area": [862, 40, 86, 150], "count": 18, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.5, "speed": 140},                          # rain past the round window, top right

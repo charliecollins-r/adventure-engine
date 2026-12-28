@@ -64,7 +64,9 @@ names the step.
 never on the winning route (Dec 28 2026, the independent panel: the gallop on Pepper, a second Hand once the yo-yo is
 off, was found on every first play; `metadata.lint.secrets_off_route` now fails route-check on one): saying "Night
 night" to Mr. Buttons a second time, which brings his whisper (Biscuit snoring), and eating the very old raisin from the
-emptied crack (`setting.secrets`, named by the deed, read from flags the game sets, so nothing reads them). Each twinkles
+emptied crack (`setting.secrets`, named by the deed, read from flags the game sets, so nothing reads them). Each has a
+seen cue that invites the second try without a word (Dec 28 2026): after the first goodnight Mr. Buttons's button eye
+glints in the close-up until she talks to him again, and the very old raisins lie drawn in the emptied crack. Each twinkles
 with a quiet toast ("A secret: Heard Mr. Buttons whisper"), the chip at the top left counts them once one is found
 ("Secrets: 1 of 2"), and the win card says "Secrets: 1 of 2" with the found one by title and the other `???`. No bonus
 points: the stars stay 20 of 20. The other funny extras (the gallop on Pepper, the armchair, petting Biscuit, the
