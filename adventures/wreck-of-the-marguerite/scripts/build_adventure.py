@@ -960,7 +960,7 @@ launch_objs = [
         # for a curious player): a second look finds Teo's tobacco tin and the picture in its lid, a secret
         # (`teo_tin`, read by nothing but the secret, so the search never sees it; the first look's flag only picks
         # the line) (batch v19)
-        I('look', [SF('teo_tin'), SAY(WHEELHOUSE_TIN)], [F('wheelhouse_looked')]),
+        I('look', [SF('teo_tin'), SAY(WHEELHOUSE_TIN, about='teo_tin_sprite')], [F('wheelhouse_looked')]),
         I('look', [SF('wheelhouse_looked'), SAY("The wheelhouse, which Teo calls the bridge to annoy me.")]),
         I('hand', SAY("Charts, a kettle, and Teo's pipe. Nothing I need down there.")),
     ], look_range=False, walk_to=False, fallbacks={'use_item': FAR_ITEM['wheelhouse']}),

@@ -42,6 +42,9 @@
 //   spot and into look/talk range first, so the shot shows him where a player would see him; with capture
 //   "on_expect" the running game is frozen and checked every 100 ms after the last click instead of stepped; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
 //   item step and no "clicks" key is a warning: say true, or false where a click can't reach it),
+//   "wait_timers": false (with "clicks": between steps, don't wait out the engine's timed work: a delay meant to fire
+//   later, wherever he is by then, such as matches drying on the stove while he goes upstairs; walks, poses and the
+//   lines waiting their turn are still waited for),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -328,7 +331,7 @@ async function main(argv) {
     if (clickSteps) {
       let clickBefore = '';
       for (const [k, st] of stop.steps.entries()) {
-        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last' });
+        if (k > 0) await idle(page, { maxMs: 30000, lines: 'last', timers: stop.wait_timers !== false });
         // a choice waits for its conversation to be on screen (a Talk walks him over and says hello first)
         if (st.do === 'choose') {
           const why = await waitDrawn(page, 'dialogue', 15000, stepped);

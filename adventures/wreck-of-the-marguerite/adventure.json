@@ -15759,6 +15759,7 @@
             {
               "type": "message",
               "text": "A second look: Teo's tobacco tin, a woman's picture in its lid. He's never mentioned her.",
+              "about": "teo_tin_sprite",
               "voice": "audio/voice/ida_ab505f6c.mp3"
             }
           ]

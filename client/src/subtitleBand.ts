@@ -258,3 +258,28 @@ export function slideAsidePortrait(hero: FigureBox | null, box: FigureBox, textM
   const wide = (hero.x0 + hero.x1) / 2 >= 0.5 ? left() ?? right() : right() ?? left();
   return wide;
 }
+
+/**
+ * message.about: the things a line is about kept clear as the hero is (the Marguerite's tobacco tin in the wheelhouse
+ * window, panel Dec 27 2026: on a phone the second look's caption went up over the window it described). Given the
+ * edge already chosen (`top`, after chooseEdge kept off the hero), the line goes to the other edge if that one hides
+ * neither the things nor the hero (and is allowed); else, if its box still hides a thing, it slides aside of the
+ * things, unless that would put it over the hero (a single box only: a line with a portrait stays put).
+ */
+export function keepOffThings(
+  things: FigureBox[], hero: FigureBox | null, boxes: { bottom: FigureBox | FigureBox[]; top: FigureBox | FigureBox[] }, top: boolean,
+  allow: { top: boolean; bottom: boolean } = { top: true, bottom: true }, edge = 0.1,
+): { top: boolean; aside: { x0: number; x1: number } | null } {
+  if (!things.length) return { top, aside: null };
+  const hidesThing = (b: FigureBox | FigureBox[]) => things.some((t) => covers(t, b) > HIDES_HERO);
+  const hidesHero = (b: FigureBox | FigureBox[]) => !!hero && covers(hero, b) > HIDES_HERO;
+  const want = top ? boxes.top : boxes.bottom, other = top ? boxes.bottom : boxes.top;
+  if (!hidesThing(want)) return { top, aside: null };
+  if ((top ? allow.bottom : allow.top) && !hidesThing(other) && !hidesHero(other)) return { top: !top, aside: null };
+  if (Array.isArray(want)) return { top, aside: null };
+  const hit = things.filter((t) => covers(t, want) > HIDES_HERO);
+  const union: FigureBox = { x0: Math.min(...hit.map((t) => t.x0)), x1: Math.max(...hit.map((t) => t.x1)), y0: Math.min(...hit.map((t) => t.y0)), y1: Math.max(...hit.map((t) => t.y1)) };
+  const aside = slideAside(union, want, 0.3, 0.6, 0.02, edge);
+  if (!aside || hidesHero({ ...want, x0: aside.x0, x1: aside.x1 })) return { top, aside: null };
+  return { top, aside };
+}
