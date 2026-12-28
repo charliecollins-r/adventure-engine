@@ -8407,6 +8407,7 @@
         "ribbon",
         "goose_free",
         "rosette",
+        "rosette_dusk",
         "goose_nibble",
         "goose_nap",
         "goose_proud",
@@ -9174,7 +9175,7 @@
           "nudge": "Something up here has been collecting."
         },
         {
-          "text": "Gold. There's none on this green. It'll have to be up the road.",
+          "text": "Gold. There's none at this fair. It'll have to be up the road.",
           "when": [
             {
               "type": "flag_is",
@@ -10864,6 +10865,7 @@
         "bell_jar",
         "bell_jar_empty",
         "evening_stream",
+        "evening_up",
         "bell_jar_tilt",
         "stool_cat",
         "stool_clock",
@@ -10874,6 +10876,7 @@
         "bubbles",
         "armchair",
         "knitting",
+        "wool",
         "dresser",
         "rug",
         "jory_parlour",
@@ -12687,6 +12690,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "She'd have it in a mug and mulled before I'd finished asking.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13074,6 +13078,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "She'd have to weigh it first. She weighs everything.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13345,6 +13350,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "He'd find a lid for it. He's that sort of man.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13555,6 +13561,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "I'd be interrupting. He's been building up to that word all day.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13646,6 +13653,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "He'd want to know what I'd want for it, and we'd be here till eight.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13736,6 +13744,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "She'd only fold it and put it in her basket.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -13959,6 +13968,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "One more thing for him to keep in the air? I haven't the heart.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -14479,6 +14489,7 @@
       },
       "fallbacks": {
         "use_item": [
+          "She'd blow on it. She's blowing on everything today.",
           "No blink. No thank you, either.",
           "I could stand here holding it out till my arm stopped as well.",
           "Nobody's hands are free, what with all the holding still."
@@ -15798,6 +15809,56 @@
       },
       "initial_state": "default",
       "initially_visible": false,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "seven",
+          "value": "true"
+        }
+      ],
+      "layer": "floor"
+    },
+    {
+      "id": "rosette_dusk",
+      "name": "Rosette",
+      "description": "Rosette.",
+      "position": {
+        "x": 336,
+        "y": 576
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/rosette.png",
+        "frame_width": 26,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "filter": "brightness(0.5) saturate(0.7)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "seven",
+          "value": "true"
+        },
+        {
+          "type": "flag_is",
+          "flag": "goose_free",
+          "value": "true"
+        }
+      ],
       "layer": "floor"
     },
     {
@@ -23960,6 +24021,10 @@
           "verb": "look",
           "when": [],
           "then": [
+            {
+              "type": "show_closeup",
+              "image": "closeups/church_glass.png"
+            },
             {
               "type": "message",
               "text": "Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it."
@@ -47383,7 +47448,7 @@
                         },
                         {
                           "sprite_set": "lift_dome_2",
-                          "seconds": 0.5,
+                          "seconds": 0.9,
                           "sound": "audio/sfx/glass.mp3",
                           "effects": [
                             {
@@ -47398,6 +47463,10 @@
                               "type": "set_flag",
                               "flag": "roaring",
                               "value": "false"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "evening_up"
                             },
                             {
                               "type": "move_object",
@@ -47445,6 +47514,10 @@
                       ],
                       "facing": "left",
                       "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "evening_up"
+                        },
                         {
                           "type": "show_object",
                           "object": "stool"
@@ -47698,6 +47771,38 @@
       "layer": "front"
     },
     {
+      "id": "evening_up",
+      "name": "The evening",
+      "description": "The evening.",
+      "position": {
+        "x": 360,
+        "y": 544
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/evening_up.png",
+        "frame_width": 124,
+        "frame_height": 120,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "filter": "none",
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "bell_jar_tilt",
       "name": "Bell Jar",
       "description": "Bell Jar.",
@@ -47780,6 +47885,7 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
+        "fade_out": 0.5,
         "pass_through": true
       },
       "initial_state": "default",
@@ -48047,7 +48153,7 @@
                             [556, 603]
                           ],
                           "seconds": 0.4,
-                          "sprite_set": "walk",
+                          "sprite_set": "walk_jar",
                           "facing": "left",
                           "then": [
                             {
@@ -48061,7 +48167,7 @@
                                 [416, 624]
                               ],
                               "seconds": 0.75,
-                              "sprite_set": "walk",
+                              "sprite_set": "walk_jar",
                               "facing": "left",
                               "then": [
                                 {
@@ -48450,14 +48556,14 @@
     {
       "id": "knitting",
       "name": "Knitting",
-      "description": "A basket of green wool, and something half knitted.",
+      "description": "Green knitting, thrown down over the chair.",
       "position": {
-        "x": 804,
-        "y": 453
+        "x": 700,
+        "y": 405
       },
       "size": {
-        "width": 100,
-        "height": 197
+        "width": 116,
+        "height": 235
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -48504,6 +48610,62 @@
             {
               "type": "message",
               "text": "One snip and she'd be all winter finding where it went wrong."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 696,
+        "y": 656,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "wool",
+      "name": "Wool Basket",
+      "description": "A basket of wool on a stool.",
+      "position": {
+        "x": 804,
+        "y": 453
+      },
+      "size": {
+        "width": 100,
+        "height": 197
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Wool Basket"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green wool, a great deal of it, and one ball of grey. The grey's for the serious jumpers, I expect."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Soft as anything. I put it back how it was. I hope that's how it was."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I tell the wool I'm sorry for its trouble."
             }
           ]
         }
@@ -51800,7 +51962,7 @@
                         },
                         {
                           "sprite_set": "lift_dome_2",
-                          "seconds": 0.5,
+                          "seconds": 0.9,
                           "sound": "audio/sfx/glass.mp3",
                           "effects": [
                             {
@@ -51815,6 +51977,10 @@
                               "type": "set_flag",
                               "flag": "roaring",
                               "value": "false"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "evening_up"
                             },
                             {
                               "type": "move_object",
@@ -51862,6 +52028,10 @@
                       ],
                       "facing": "left",
                       "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "evening_up"
+                        },
                         {
                           "type": "show_object",
                           "object": "stool"
@@ -54074,6 +54244,18 @@
         "frame_rate": 0,
         "frame_width": 76,
         "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "walk_jar": {
+        "file": "sprites/jory_walk_jar.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 5.6,
+        "frame_width": 78,
+        "frame_height": 90,
         "directions": [
           "right"
         ],

@@ -847,25 +847,28 @@ put('boots_tunnel', bt, 125, 148)
 
 # ── the window: her knitting by the fire, and the chair empty ─────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)
-for n_, raw_ in (
-    ('window_knitting', 'window_knitting'),
-    ('window_empty', 'window_empty'),
-    ('window_cat', 'window_after'),
-    ('window_after', 'window_after'),
-):
+
+
+def glass(raw_):
     w_ = np.array(P.fit(P.read(P.load(f'closeups/raw/{raw_}.png'))[0], (480, 270)))[..., :3]
-    w_ = np.dstack([w_, np.full((270, 480), 255, np.uint8)])[0:268, 72:408].copy()
-    q_ = w_[..., :3].astype(int)
-    st_ = np.abs(q_ - (208, 196, 152)).sum(2) < 60
-    st_ = ndimage.binary_dilation(ndimage.binary_opening(st_, np.ones((4, 4))), iterations=3) & (np.abs(q_ - (208, 196, 152)).sum(2) < 150)
-    ix = ndimage.distance_transform_edt(ndimage.binary_dilation(st_), return_distances=False, return_indices=True)
-    yy2, xx2 = np.mgrid[0:268, 0:336]
-    soft = st_ & ((xx2 + yy2) % 2 == 0)
-    w_[soft, :3] = w_[ix[0][soft], ix[1][soft], :3]  # a reflection you can see through
-    t_ = tick_at(1)[:19]
+    return np.dstack([w_, np.full((270, 480), 255, np.uint8)])[0:268, 72:408].copy()
+
+
+for n_, raw_ in (
+    ('window_knitting', 'window_clean_her'),
+    ('window_empty', 'window_clean'),
+    ('window_cat', 'window_clean'),
+    ('window_after', 'window_clean'),
+):
+    w_ = glass(raw_)
+    if n_ in ('window_cat', 'window_after'):  # the cat over on his back, and the dome beside him with nobody in it
+        o_ = glass('window_after')
+        w_[84:128, 42:162] = o_[84:128, 42:162]
+        w_[66:84, 96:162] = o_[66:84, 96:162]
     if n_ != 'window_after':
-        stamp(w_, t_, 134 - TW // 2, 79, lambda x, y: 124 < x < 146)  # the glow in her jar is the Tick
+        stamp(w_, tick_at(1)[:19], 134 - TW // 2, 79, lambda x, y: 124 < x < 146)  # the glow in her jar is the Tick
     P.save(w_, f'closeups/{n_}.png')
+P.save(glass('church_glass'), 'closeups/church_glass.png')  # Saint Somebody, and the donkey
 # ── close-ups, lettered on the grid ──────────────────────────────────────────────────────────────────────────────────
 os.makedirs('closeups', exist_ok=True)
 
@@ -1025,8 +1028,8 @@ def evening():
         for s in range(0, 101):  # along it: from (183, 100), out over the edge at (174, 112), down to (176, 184)
             t = s / 100
             x = 183 - 11 * math.sin(min(1, t * 3.2) * math.pi / 2) + 3.2 * math.sin(t * 11 - k * 1.05) * t + 4 * t
-            y = 99 + 88 * t**1.25
-            w = 4 + 6.5 * min(1, t * 1.6) + 1.2 * math.sin(s * 0.55 - k * 2.1)
+            y = 99 + 80 * t**1.25  # its foot is in the fire, not on the hearthstone
+            w = 4 + 6.5 * min(1, t * 1.6) + 1.2 * math.sin(s * 0.55 - k * 2.1) - 4 * max(0, t - 0.8) / 0.2
             d = np.hypot(xx - x, (yy - y) * 0.9)
             for lvl, part in ((1, 1.0), (2, 0.68), (3, 0.36)):
                 g = np.where((d < w * part) & (g < lvl), lvl, g)
@@ -1034,7 +1037,7 @@ def evening():
             f[g == tone] = (*c, 255)
         for s, off in motes:  # all its ticks, going by
             t = ((s + k * 100 / 6) % 100) / 100
-            x, y = int(173 + 4 * t + off * (0.5 + t)) - X0, int(99 + 88 * t**1.25) - Y0
+            x, y = int(173 + 4 * t + off * (0.5 + t)) - X0, int(99 + 80 * t**1.25) - Y0
             for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if off % 3 else ((0, 0), (0, 1)):
                 if 0 <= x + dx < W and 0 <= y + dy < H:
                     f[y + dy, x + dx] = (*((255, 252, 224) if (s + k) % 2 else (255, 214, 110)), 255)
@@ -1046,8 +1049,36 @@ def evening():
                 y = 196 - h - Y0
                 if e > 0 and 0 <= y < H and 0 <= x - X0 < W and g[y, x - X0] < 2:
                     f[y, x - X0] = (*((255, 250, 214) if e > 0.52 else (255, 214, 96) if e > 0.2 else (242, 146, 50)), 255)
+        for n_, hour in enumerate(('7', '3', '12', '9')):  # and the hours themselves, going by in it
+            t = ((n_ * 25 + k * 100 / 6 / 2) % 100) / 100
+            if 0.12 < t < 0.84:
+                im = Image.fromarray(f)
+                at = (int(173 + 4 * t + (6 if n_ % 2 else -6)) - X0, int(99 + 80 * t**1.25) - Y0)
+                pixfont.draw(im, at, hour, fill=(120, 58, 26), scale=1, anchor='mm')
+                f = np.array(im)
         fr.append(f)
     put('evening_stream', fr, X0, Y0, 11)
+    # the last of it: no more comes down, and all that went in goes up. The fire leaps to the lintel and is drawn away
+    # up the flue, thinner each time
+    up = []
+    for k in range(7):
+        f = blank(W, H)
+        gone = max(0, k - 3) / 3.5
+        for x in range(142, 212):
+            for y in range(140, 196):
+                u = (196 - y) / 56  # 0 at the logs, 1 at the lintel
+                wide = 33 * (1 - 0.52 * u) * (1 - 0.75 * gone)
+                e = 1 - abs(x - 177 - 3 * math.sin(y * 0.16 + k * 1.7)) / max(1, wide)
+                e -= 0.28 * abs(math.sin(x * 0.45 + y * 0.09 + k * 2.1)) + (0.9 * gone if u < gone else 0)
+                if e > 0.04:
+                    f[y - Y0, x - X0] = (*((255, 250, 214) if e > 0.52 else (255, 214, 96) if e > 0.24 else (242, 146, 50)), 255)
+        for n_ in range(16):  # sparks with it
+            x = 152 + (n_ * 23) % 50
+            y = 192 - (n_ * 17 + k * 13) % 52
+            dot(f, x - X0, y - Y0, (255, 252, 224))
+            dot(f, x - X0, y + 1 - Y0, (255, 214, 110))
+        up.append(f)
+    put('evening_up', up, X0, Y0, 8)
 
 
 evening()

@@ -217,6 +217,9 @@ def garden(low):
     return _garden(ground(low, 'garden', keep=(u / 14) ** 2 + (v / 20) ** 2 <= 1))
 
 
+KNIT = (145, 1)  # from the window's chair to this one
+
+
 def parlour(low):
     """The cauldron's light on the wall: a third smaller, and it dies away in dithered steps instead of a hard round edge."""
     low = low.copy()
@@ -246,6 +249,27 @@ def parlour(low):
     low[(r < 3.6) & (xx + yy > 322), :3] = (216, 202, 176)
     for x, y in ((226, 94), (226, 93), (226, 92), (226, 91), (225, 95), (225, 96)):
         low[y, x, :3] = (52, 24, 30)
+    # her three mirrors are nailed to the wall, twelve nails to a mirror, not hung from a hook on a wire
+    low[62 - 26 : 42, 262:350, :3] = low[62 - 34 : 34, 262:350, :3]
+    low[47:87, 297:315, :3] = low[47:87, 263:281, :3]  # plain backs all three, as they are through her window
+    for x0, x1 in ((258, 286), (292, 319), (325, 353)):
+        spots = [(x, y) for y in (44, 88) for x in np.linspace(x0 + 2, x1 - 2, 4).round().astype(int)]
+        spots += [(x, y) for x in (x0 + 2, x1 - 2) for y in (59, 74)]
+        for x, y in spots:
+            low[y, x, :3] = (222, 214, 206)
+            low[y + 1, x, :3] = (44, 26, 36)
+    # her knitting is where she threw it down: over the chair, cut from the view through her window
+    w = np.array(pixgrid.fit(pixgrid.read(pixgrid.load(os.path.join(SCN, 'closeups/raw/window_clean.png')))[0], (480, 270)))[0:268, 72:408, :3].astype(int)
+    box = np.zeros(w.shape[:2], bool)
+    box[150:240, 203:274] = True
+    green = box & (w[..., 1] > w[..., 0] + 8) & (w[..., 1] > w[..., 2] + 4)
+    lab, n = ndimage.label(ndimage.binary_closing(green, iterations=1))
+    sizes = ndimage.sum(green, lab, range(1, n + 1))
+    knit = np.isin(lab, [i + 1 for i in range(n) if sizes[i] > 150])
+    knit = ndimage.binary_fill_holes(knit)
+    knit |= ndimage.binary_dilation(knit) & box & (w.sum(2) < 150)  # with its own outline
+    for y, x in zip(*np.nonzero(knit)):
+        low[y + KNIT[1], x + KNIT[0], :3] = np.clip(w[y, x] * (0.92, 0.94, 1.0), 0, 255)
     return low
 
 

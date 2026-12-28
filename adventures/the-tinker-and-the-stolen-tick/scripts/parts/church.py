@@ -137,7 +137,13 @@ church = [
         "A stained-glass window, lit from the wrong side.",
         *BOX(262, 102, 290, 140),
         [
-            I('look', SAY("Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it.")),
+            I(
+                'look',
+                [
+                    CLOSEUP('closeups/church_glass.png'),
+                    SAY("Saint Somebody, holding a clock. It's the donkey in the corner that's had all the care taken over it."),
+                ],
+            ),
             I('hand', SAY("I'd leave a thumbprint on a saint.")),
             I('talk', SAY("Put in a word for us.")),
         ],

@@ -22,6 +22,18 @@ def sorry(flag, before, after, again, early=None):
     ]
 
 
+OWN_NO = {  # what each of them would say to being handed something, if anybody could say anything
+    'mayor': "I'd be interrupting. He's been building up to that word all day.",
+    'farmwife': "She'd only fold it and put it in her basket.",
+    'farmer': "He'd want to know what I'd want for it, and we'd be here till eight.",
+    'chandler': "She'd have to weigh it first. She weighs everything.",
+    'ciderwife': "She'd have it in a mug and mulled before I'd finished asking.",
+    'jamseller': "He'd find a lid for it. He's that sort of man.",
+    'dandelion_girl': "She'd blow on it. She's blowing on everything today.",
+    'juggler': "One more thing for him to keep in the air? I haven't the heart.",
+}
+
+
 def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
     return who(
         id_,
@@ -33,7 +45,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
         size=size,
         sprite_kw={'filter': 'brightness(0.74) saturate(0.95)'} if at[1] == 157 else {},
         walk_to=G(*stand),
-        fallbacks=FROZEN,
+        fallbacks={'use_item': [OWN_NO[id_], *FROZEN['use_item']]} if id_ in OWN_NO else FROZEN,
         visible_when=[NF('seven')],
         **kw,
     )
@@ -829,7 +841,16 @@ green = [
             ]
         },
     ),
-    still('rosette', 'Rosette', 'rosette', at=(168, 216), visible=False, layer='floor'),
+    still('rosette', 'Rosette', 'rosette', at=(168, 216), visible=False, layer='floor', visible_when=[NF('seven')]),
+    still(  # and at seven, with the lanterns up, as dark as the grass it is on
+        'rosette_dusk',
+        'Rosette',
+        'rosette',
+        at=(168, 216),
+        visible_when=[F('seven'), F('goose_free')],
+        layer='floor',
+        filter='brightness(0.5) saturate(0.7)',
+    ),
     # once she is loose she is somewhere else each time he comes back (GOOSE_IS)
     loose_goose(
         'goose_nibble',

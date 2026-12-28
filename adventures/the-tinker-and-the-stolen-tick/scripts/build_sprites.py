@@ -1407,6 +1407,38 @@ def e_big_up():
 
 e_big_up()
 hero('jar_on', [holds_jar('press')], at=[feet_mid(tk_)])
+
+
+def walks_with(top):
+    """The walk with something in both arms: his held-jar drawing down to the apron's hem, on the walk's own legs."""
+    w = np.array(Image.open('sprites/jory_walk.png').convert('RGBA'))[:89]
+    n = w.shape[1] // 4
+    fr = []
+    for i in range(4):
+        g = w[:, i * n : (i + 1) * n]
+        f = np.zeros((89, 64, 4), np.uint8)
+        hem = 58
+        cols = np.nonzero(g[hem, :, 3])[0]
+        mine = np.nonzero(top[hem - (89 - top.shape[0]), :, 3])[0]
+        dx = 8 + int(round((mine.min() + mine.max()) / 2 - (cols.min() + cols.max()) / 2)) - 8
+        X = 4
+        for y in range(hem, 89):
+            for x in range(n):
+                if g[y, x, 3] and 0 <= x + dx + X < 64:
+                    f[y, x + dx + X] = g[y, x]
+        dy = 1 if i % 2 == 0 else 0  # down a cell on the stride
+        for y in range(0, hem + 5):
+            ty = y + 89 - top.shape[0] + dy
+            row = top[y]
+            for x in np.nonzero(row[:, 3])[0]:
+                if 0 <= ty < 89 and x + X < 64 and ty < hem + 5:
+                    f[ty, x + X] = row[x]
+        fr.append(f)
+    return fr
+
+
+_wj = walks_with(np.array(Image.open('sprites/jory_jar_on.png').convert('RGBA')))
+hero('walk_jar', _wj, fps=5.6, directions=('right',), at=[4 + feet_mid(tk_)] * 4)
 # where each hand is, measured on the drawing: the knob, the keyhole, the jar's foot, the palm, the cloth, the stool's feet
 MEASURED = {
     'lift_dome': [

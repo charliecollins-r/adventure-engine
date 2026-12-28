@@ -166,9 +166,19 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 CUE('shake', shake=4),
                 *SFX('tick_roar'),
             ),
-            STEP('lift_dome_2', 0.5, HIDE('bell_jar_tilt'), SHOW('bell_jar_empty'), SF('roaring', 'false'), *TICK_OUT, sound='glass'),
+            STEP(
+                'lift_dome_2',
+                0.9,
+                HIDE('bell_jar_tilt'),
+                SHOW('bell_jar_empty'),
+                SF('roaring', 'false'),
+                SHOW('evening_up'),
+                *TICK_OUT,
+                sound='glass',
+            ),
             facing='left',
-            then=STOOL_AWAY(
+            then=[HIDE('evening_up')]
+            + STOOL_AWAY(
                 'stool',
                 G(*UP_HERE),
                 G(241, 204),
@@ -499,9 +509,10 @@ parlour = [
     still(
         'evening_stream', 'The evening', 'evening_stream', visible_when=[F('roaring')], layer='front', filter='none'
     ),  # all of it, off the shelf and up the flue
+    still('evening_up', 'The evening', 'evening_up', visible=False, layer='front', filter='none', loop=False),
     still('bell_jar_tilt', 'Bell Jar', 'bell_jar_tilt', visible=False, filter='none'),
     still('stool_cat', 'Stool', 'stool_low', at=(CAT_UP[0] / 2, CAT_UP[1] * 3 / 8), visible=False),
-    still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False),
+    still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False, fade_out=0.5),
     still('stool', 'Stool', 'stool_high', at=UP_HERE, visible=False),
     still('tick_run', 'The Tick', 'tick', at=(189, 100), visible=False, layer='front', filter='none'),
     who(
@@ -560,14 +571,14 @@ parlour = [
                                     TRAVERSE(
                                         [list(CLOCK_UP), list(CLOCK_AT[:2])],
                                         0.4,
-                                        'walk',
+                                        'walk_jar',  # with him in both arms, and never out of them
                                         facing='left',
                                         then=[
                                             HIDE('stool_clock'),
                                             TRAVERSE(  # on to the rug, clear of the cauldron's light
                                                 [list(CLOCK_AT[:2]), G(*ON_RUG)[:2]],
                                                 0.75,
-                                                'walk',
+                                                'walk_jar',
                                                 facing='left',
                                                 then=[
                                                     ZOOM(G(ON_RUG[0] + 12, ON_RUG[1] - 58)[:2], 1.4, 1.1),
@@ -669,13 +680,25 @@ parlour = [
     obj(
         'knitting',
         'Knitting',
-        "A basket of green wool, and something half knitted.",
-        *BOX(402, 170, 452, 244),
+        "Green knitting, thrown down over the chair.",
+        *BOX(350, 152, 408, 240),
         [
             I('look', SAY("Four sleeves, and she's casting on a fifth. I don't want to meet whoever that's for.")),
             I('hand', SAY("I'd only drop a stitch, and somewhere she'd feel it.")),
             I('talk', SAY("Knit one, hex one.")),
             I('use_item', SAY("One snip and she'd be all winter finding where it went wrong."), item='snips'),
+        ],
+        walk_to=G(348, 246, 'up'),
+    ),
+    obj(
+        'wool',
+        'Wool Basket',
+        "A basket of wool on a stool.",
+        *BOX(402, 170, 452, 244),
+        [
+            I('look', SAY("Green wool, a great deal of it, and one ball of grey. The grey's for the serious jumpers, I expect.")),
+            I('hand', SAY("Soft as anything. I put it back how it was. I hope that's how it was.")),
+            I('talk', SAY("I tell the wool I'm sorry for its trouble.")),
         ],
         walk_to=G(420, 256, 'up'),
     ),

@@ -394,7 +394,7 @@ loft = [
 loft_hints = [
     H("There's a magpie on that nest. A word with her would be safer than a walk out to her.", nudge="Something up here has been collecting."),
     H(
-        "Gold. There's none on this green. It'll have to be up the road.",
+        "Gold. There's none at this fair. It'll have to be up the road.",
         [F('met_glint'), NHAS('winding_key'), NHAS('gold_tooth')],
         nudge="Gold. She was very clear about gold.",
     ),

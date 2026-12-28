@@ -104,6 +104,10 @@ PICTURES = {  # id: (output, [references in order], model, aspect)
         '16:9',
     ),  # the balls and the hands are put in by build_rooms.py
     'window_after': ('closeups/raw/window_after.png', ['closeups/raw/window_empty.png'], P, '16:9'),  # the cat over, the dome empty
+    # round 6's fixes
+    'window_clean': ('closeups/raw/window_clean.png', ['closeups/raw/window_empty.png'], P, '16:9'),  # no smears, and the boards nailed up
+    'window_clean_her': ('closeups/raw/window_clean_her.png', ['closeups/raw/window_knitting.png'], P, '16:9'),
+    'church_glass': ('closeups/raw/church_glass.png', [f'{B}church.png'], P, '16:9'),  # the saint, and the better donkey
     'pan_face_b': (f'{B}pan_face.png', [f'{B}garden.png', f'{B}source/pan_face_v1.png', J], P, '16:9'),
 }
 if __name__ == '__main__':

@@ -277,7 +277,10 @@ NOTHING = {
     'loft': {
         'look': ["Boards and cobwebs. The cobwebs are better made.", "Nothing there but two hundred years of pigeon."],
         'hand': ["I get a cobweb. I give it back.", "A splinter, if I'm not careful."],
-        'talk': ["I keep it low. There's a big bell up here, and I'd not like to start it.", "One pigeon listens. It's not much of a crowd."],
+        'talk': [
+            "I keep it low. There's a big bell up here, and I'd not like to start it.",
+            "One pigeon listens. It's not much of a crowd.",
+        ],
         'use_item': ["There's only rafters there.", "Nothing up here wants that. She'd take it, mind, if it shone."],
     },
     'parlour': {

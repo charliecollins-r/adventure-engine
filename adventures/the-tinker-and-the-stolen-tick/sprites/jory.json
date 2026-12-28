@@ -2166,6 +2166,35 @@
    ]
   ]
  },
+ "walk_jar": {
+  "file": "sprites/jory_walk_jar.png",
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 5.6,
+  "frame_width": 78,
+  "frame_height": 90,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    33,
+    58
+   ],
+   [
+    33,
+    59
+   ],
+   [
+    33,
+    58
+   ],
+   [
+    33,
+    59
+   ]
+  ]
+ },
  "jar_up_stool": {
   "file": "sprites/jory_jar_up_stool.png",
   "columns": 1,
