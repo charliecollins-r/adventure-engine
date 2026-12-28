@@ -344,11 +344,23 @@ async function desktop(browser) {
     await page.waitForTimeout(2600);
     check((await inView())[0] === start[0], 'four quick clicks back return to where it was', `${await inView()}`);
   }
+  // the Workshop tile: the Workshop preview on the dev server (client/src/workshopPreview.ts: the browse panel with its
+  // one item, the Tinker), or in a build without it (the Pages site) a toast that the Workshop is in the desktop app
+  await page.waitForTimeout(600);
+  const wsMode = await page.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card')).catch(() => '');
   await page.click('[data-workshop-browse]');
-  await page.waitForTimeout(300);
-  const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
-  check(/desktop app/i.test(toast), 'Browse the Workshop says where the Workshop is (no dead click)', toast);
-  await page.click('[data-lobby-toast] button').catch(() => {});
+  if (wsMode === 'preview') {
+    const listed = await page.waitForSelector('[data-workshop-browser] [data-browse-item="9000000001"]', { timeout: 8000 }).then(() => true, () => false);
+    check(listed, 'Browse the Workshop opens the preview panel with the Tinker (no dead click)');
+    check(!built || !base.includes('/adventure-engine'), 'no Workshop preview on the Pages site');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+  } else {
+    await page.waitForTimeout(300);
+    const toast = await page.$eval('[data-lobby-toast]', (e) => e.textContent).catch(() => '');
+    check(/desktop app/i.test(toast), 'Browse the Workshop says where the Workshop is (no dead click)', toast);
+    await page.click('[data-lobby-toast] button').catch(() => {});
+  }
   // the seat bar: you, and three empty seats that say co-op needs the desktop app (a browser has no Steam)
   const seats = await page.$$eval('[data-lobby-seats] [role="listitem"], [data-lobby-seats] button', (els) => els.map((e) => e.getAttribute('data-seat-empty') ?? (e.hasAttribute('data-seat-you') ? 'you' : 'seat')));
   check(seats.length === 4 && seats[0] === 'you' && seats.slice(1).every((x) => x === 'desktop'), 'the seat bar shows you and three "Desktop app" seats in a browser', seats.join(', '));

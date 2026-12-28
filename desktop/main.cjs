@@ -54,6 +54,9 @@ function inside(root, rel) {
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const WORKSHOP_ID = /^ws-\d+$/i; // a Workshop item's adventure id; a local folder can't take one
+/** Folders beside the showcases served for the Workshop preview (client/src/workshopPreview.ts PREVIEW_FOLDER) until
+ *  the real Workshop has them: the Tinker, our first Workshop adventure. Absent from a build, nothing is served. */
+const PREVIEW_FOLDERS = ['the-tinker-and-the-stolen-tick'];
 
 function showcaseIds() {
   try {
@@ -102,7 +105,9 @@ function adventureFile(id, rest) {
     return file && fs.existsSync(file) && fs.statSync(file).isFile() ? { file } : null;
   }
   const type = fileType(rest);
-  const folder = inside(adventureDir(), id);
+  // the Workshop preview's stand-in item (client/src/workshopPreview.ts) plays from this folder: served like a local
+  // adventure (its types only, inside its real path, untrusted: the sandboxing CSP), never listed on the Play page
+  const folder = PREVIEW_FOLDERS.includes(id) ? inside(SHOWCASES, id) : inside(adventureDir(), id);
   let file = type && folder && inside(folder, rest);
   if (!file) return null;
   // an older folder's scenario.json answers for its adventure.json (same checks below: inside the real folder, a file)

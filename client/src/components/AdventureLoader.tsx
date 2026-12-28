@@ -13,7 +13,7 @@ import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
 import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
 import { cleanChat, type ChatLine } from '../coop/chat';
 import type { LobbyMode } from '../coop/lobby';
-import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM } from './WorkshopCard';
+import { WorkshopCard, WORKSHOP_CSS, WORKSHOP_SOON, WORKSHOP_NO_STEAM, WORKSHOP_PREVIEW_STEAM } from './WorkshopCard';
 import { canBrowse, isWorkshopId, useWorkshop, workshopStatus, workshopTitle, type WorkshopItem } from '../workshop';
 import { WorkshopBrowser, WORKSHOP_BROWSER_CSS } from './WorkshopBrowser';
 import type { CardWorkshop } from './AdventureCard';
@@ -27,6 +27,7 @@ import { findPassword, loadReachedCodes } from '../engine/passwords';
 import { CursorPanel, SupporterBanner, SUPPORTER_CSS } from './CursorPanel';
 import { preloadUiSounds, playUiSound, playUiHover, holdUiHover, chooseSound, UI_CONTROL, setUiSoundMuted } from '../uiSound';
 import { publicUrl } from '../publicUrl';
+import { fetchAdventureJson } from '../adventureJson';
 
 interface AdventureLoaderProps {
   /** Start a game; `password` (setting.passwords id): start it from that code's state. */
@@ -894,15 +895,13 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         const params = new URLSearchParams(window.location.search);
         const direct = params.get('play') || (['dev', 'skipIntro', 'view'].some((k) => params.has(k)) ? ids[0] : null);
         if (autoLaunch && direct) {
-          fetch(publicUrl(`/adventures/${direct}/adventure.json`))
-            .then((r) => r.json())
-            .then((data) => onLoad(data as Adventure))
+          fetchAdventureJson(direct)
+            .then((data) => onLoad(data))
             .catch(() => {});
           return;
         }
         ids.forEach((id) => {
-          fetch(publicUrl(`/adventures/${id}/adventure.json`))
-            .then((r) => r.json())
+          fetchAdventureJson(id)
             .then((data) => {
               setMetas((prev) => prev.map((m) => (m.id === id ? metaFrom(m, data) : m)));
             })
@@ -938,7 +937,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       return fresh.length || kept.length !== prev.length ? [...kept, ...fresh] : prev;
     });
     for (const id of add) {
-      fetch(publicUrl(`/adventures/${id}/adventure.json`)).then((r) => r.json()).then((data) => {
+      fetchAdventureJson(id).then((data) => {
         setMetas((p) => p.map((m) => (m.id === id ? metaFrom(m, data) : m)));
       }).catch(() => setMetas((p) => p.map((m) => (m.id === id ? { ...m, loading: false, error: 'Failed to load' } : m))));
     }
@@ -946,12 +945,12 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   }, [workshop.ready, wsInstalled]);
   const wsItem = (id: string) => workshop.items.find((x) => x.id === id);
   const unsubscribe = (it: WorkshopItem) => {
-    void workshop.unsubscribe(it.item).then((ok) => showToast(ok ? `Unsubscribed from ${workshopTitle(it)}. Steam removes it when you quit; your saves are kept.` : "Steam didn't unsubscribe it. Try again, or unsubscribe on its Workshop page."));
+    void workshop.unsubscribe(it.item).then((ok) => showToast(ok ? (workshop.preview ? `Unsubscribed from ${workshopTitle(it)}. Your saves are kept.` : `Unsubscribed from ${workshopTitle(it)}. Steam removes it when you quit; your saves are kept.`) : "Steam didn't unsubscribe it. Try again, or unsubscribe on its Workshop page."));
   };
   const cardWorkshop = (it: WorkshopItem): CardWorkshop => ({
     state: it.state, status: workshopStatus(it), progress: it.progress, reason: it.reason, needsUpdate: it.needsUpdate,
     onUnsubscribe: () => unsubscribe(it),
-    onOpenPage: () => { void workshop.open(it.item, 'overlay').then((ok) => { if (!ok) void workshop.open(it.item, 'steam'); }); },
+    onOpenPage: () => { if (workshop.preview) { showToast(WORKSHOP_PREVIEW_STEAM); return; } void workshop.open(it.item, 'overlay').then((ok) => { if (!ok) void workshop.open(it.item, 'steam'); }); },
   });
   // the browse panel (WorkshopBrowser.tsx): our own window onto the Workshop, in an app whose bridge can browse
   const [browseOpen, setBrowseOpen] = useState(false);
@@ -959,12 +958,13 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   useEffect(() => { if (section !== 'community') setBrowseOpen(false); }, [section]);
   const browser = canBrowse(workshop.bridge) ? workshop.bridge : null;
   const openWorkshopPage = () => {
+    if (workshop.preview) { showToast(WORKSHOP_PREVIEW_STEAM); return; }
     void workshop.open(null, 'overlay').then((ok) => {
       if (ok) showToast('The Workshop is open in the Steam overlay (Shift+Tab). Subscribe to an adventure and it appears here. No overlay? Use "In Steam".');
       else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
     });
   };
-  const openItemPage = (item: string) => { void workshop.open(item, 'overlay').then((ok) => { if (!ok) void workshop.open(item, 'steam').then((ok2) => { if (!ok2) showToast("Steam couldn't open its page. Is Steam running?"); }); }); };
+  const openItemPage = (item: string) => { if (workshop.preview) { showToast(WORKSHOP_PREVIEW_STEAM); return; } void workshop.open(item, 'overlay').then((ok) => { if (!ok) void workshop.open(item, 'steam').then((ok2) => { if (!ok2) showToast("Steam couldn't open its page. Is Steam running?"); }); }); };
   const browseWorkshop = () => {
     if (!workshop.present) { showToast(WORKSHOP_SOON); return; }
     if (!workshop.ready) { showToast(WORKSHOP_NO_STEAM); return; }
@@ -974,7 +974,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       else void workshop.open(null, 'steam').then((ok2) => showToast(ok2 ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM));
     });
   };
-  const openWorkshopInSteam = () => { void workshop.open(null, 'steam').then((ok) => showToast(ok ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM)); };
+  const openWorkshopInSteam = () => { if (workshop.preview) { showToast(WORKSHOP_PREVIEW_STEAM); return; } void workshop.open(null, 'steam').then((ok) => showToast(ok ? 'The Workshop is open in Steam. Subscribe to an adventure and it appears here.' : WORKSHOP_NO_STEAM)); };
   // items not playable yet (downloading, queued, refused) get a card too, after the playable ones
   const wsPending = workshop.items.filter((x) => x.state !== 'installed');
 
@@ -983,8 +983,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     setLoadingId(id);
     unloadPackage();
     try {
-      const r = await fetch(publicUrl(`/adventures/${id}/adventure.json`));
-      const adventure = (await r.json()) as Adventure;
+      const adventure = await fetchAdventureJson(id);
       onLoad(adventure, opts);
     } catch {
       setLoadingId(null);
@@ -1128,8 +1127,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     const m = codeMeta;
     if (!m) return 'That adventure is not here any more.';
     try {
-      const r = await fetch(publicUrl(`/adventures/${m.id}/adventure.json`));
-      const adventure = (await r.json()) as Adventure;
+      const adventure = await fetchAdventureJson(m.id);
       const p = findPassword(adventure, code);
       if (!p) return wrongCodeLine(code, m.title);
       unloadPackage();
@@ -1358,7 +1356,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                 <AdventureCard key={it.id} a={{ id: it.id, title: workshopTitle(it), loading: true }} busy onPlay={() => {}} workshop={cardWorkshop(it)} />
               ))}
               </AdventureCarousel>
-              <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.ready ? 'ready' : 'no-steam'}
+              <WorkshopCard short={together} mode={!workshop.present ? 'browser' : workshop.preview ? 'preview' : workshop.ready ? 'ready' : 'no-steam'}
                 count={workshop.items.length} onBrowse={browseWorkshop} onOpenSteam={openWorkshopInSteam} />
             </div>
             <div className="ae-lobby-bottom">
@@ -1385,7 +1383,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         </div>
       )}
       {section === 'community' && browseOpen && browser && (
-        <WorkshopBrowser bridge={browser} mine={workshop.items} together={together} onClose={closeBrowse}
+        <WorkshopBrowser bridge={browser} mine={workshop.items} together={together} preview={workshop.preview} onClose={closeBrowse}
           onPlay={(id) => { setBrowseOpen(false); start(id); }} onSubscribed={workshop.refresh}
           onOpenSteam={openWorkshopPage} onOpenItem={openItemPage} />
       )}

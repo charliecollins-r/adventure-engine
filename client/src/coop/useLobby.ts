@@ -23,12 +23,12 @@ import type { Adventure } from '../engine/types';
 import type { CoopSetup } from '../components/AdventurePlayer';
 import type { LobbyView } from '../components/lobbyView';
 import { LobbySession, ADVENTURE_ID, everyoneHasPick, type HaveReport, type HaveWhy, type LobbyGame, type LobbyMode, type LobbyState, type PickInfo } from './lobby';
-import { isWorkshopId, workshopBridge, type WorkshopFetch } from '../workshop';
+import { activeWorkshopBridge, isWorkshopId, type WorkshopBridge, type WorkshopFetch } from '../workshop';
 import type { ChatLine } from './chat';
 import { inviteStep, type InviteEvent, type InviteSeat } from './inviteSeat';
 import { LoopbackTransport, SteamTransport, steamBridge, type Transport } from './transport';
 import { adventureHash } from './stateHash';
-import { publicUrl } from '../publicUrl';
+import { fetchAdventureJson } from '../adventureJson';
 
 const ROOM = /^[a-z0-9-]{1,40}$/i;
 
@@ -40,9 +40,7 @@ export interface LobbyStart { adventure: Adventure; setup: CoopSetup; n: number 
 async function loadAdventure(id: string): Promise<Adventure | null> {
   if (!ADVENTURE_ID.test(id)) return null;
   try {
-    const r = await fetch(publicUrl(`/adventures/${id}/adventure.json`));
-    if (!r.ok) return null;
-    return (await r.json()) as Adventure;
+    return await fetchAdventureJson(id);
   } catch { return null; }
 }
 
@@ -63,7 +61,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * first (subscribed and downloaded), waited for, then checked.
  */
 export async function checkHave(target: string, info: { hash: string; updated?: number }, tell: (h: MyHave) => void, live: () => boolean,
-  deps: { load?: (id: string) => Promise<Adventure | null>; bridge?: ReturnType<typeof workshopBridge>; now?: () => number; wait?: (ms: number) => Promise<void> } = {}): Promise<void> {
+  deps: { load?: (id: string) => Promise<Adventure | null>; bridge?: WorkshopBridge | null; now?: () => number; wait?: (ms: number) => Promise<void> } = {}): Promise<void> {
   const load = deps.load ?? loadAdventure;
   const now = deps.now ?? Date.now;
   const wait = deps.wait ?? sleep;
@@ -79,7 +77,7 @@ export async function checkHave(target: string, info: { hash: string; updated?: 
     if (v === 'ready') tell({ adventure: target, state: 'ready' }); else fail(v);
     return;
   }
-  const bridge = deps.bridge !== undefined ? deps.bridge : workshopBridge();
+  const bridge = deps.bridge !== undefined ? deps.bridge : activeWorkshopBridge();
   if (!bridge || typeof bridge.workshopFetch !== 'function') { fail('no-steam'); return; }
   const item = target.slice(3);
   const started = now();
@@ -364,7 +362,7 @@ export function useLobby(opts: {
     const title = typeof s.metadata?.title === 'string' ? s.metadata.title : undefined;
     if (title) info.title = title;
     if (isWorkshopId(id)) {
-      const list = await workshopBridge()?.workshopList().catch(() => null);
+      const list = await activeWorkshopBridge()?.workshopList().catch(() => null);
       const it = list && list.ok ? list.items.find((x) => x.id === id) : undefined;
       if (!it || it.state !== 'installed') return "That Workshop adventure isn't ready on this computer yet.";
       if (it.updated) info.updated = it.updated;

@@ -7,13 +7,11 @@
 import type { Adventure } from '../engine/types';
 import { adventureHash } from './stateHash';
 import { ADVENTURE_ID } from './lobby';
-import { publicUrl } from '../publicUrl';
+import { fetchAdventureJson } from '../adventureJson';
 
 async function fetchServed(id: string): Promise<Adventure | null> {
   try {
-    const r = await fetch(publicUrl(`/adventures/${id}/adventure.json`));
-    if (!r.ok) return null;
-    return (await r.json()) as Adventure;
+    return await fetchAdventureJson(id);
   } catch { return null; }
 }
 

@@ -7,10 +7,23 @@
  *     so a missing file shows up as a failed load instead of silently loading a same-named file from the server.
  *  2. setAssetBase(url): every adventure's files from another origin (a CDN, a Workshop mirror).
  *  3. the default: /adventures/<id>/<path>, the dev server's adventures folder (under the build's base path, publicUrl).
+ *     An id may be served from another folder's name (aliasAdventureFolder): the Workshop preview's stand-in item
+ *     (client/src/workshopPreview.ts) plays as `ws-<item>` from the real adventure's folder.
  */
 import { publicUrl } from '../publicUrl';
 
 let baseUrl = '';
+const folderAlias = new Map<string, string>();
+
+/** Serve adventure `id`'s files from the folder `/adventures/<folder>/` (the Workshop preview: workshopPreview.ts). */
+export function aliasAdventureFolder(id: string, folder: string) {
+  folderAlias.set(id, folder);
+}
+
+/** The folder under /adventures/ an adventure id is served from: its own id unless aliased. */
+export function adventureFolder(id: string): string {
+  return folderAlias.get(id) ?? id;
+}
 
 interface LoadedPackage { adventureId: string; files: Map<string, string> }
 let pkg: LoadedPackage | null = null;
@@ -65,5 +78,5 @@ export function resolveAsset(adventureId: string, relativePath: string): string 
   if (baseUrl) {
     return `${baseUrl}/${cssSafePath(relativePath)}`;
   }
-  return publicUrl(`/adventures/${cssSafePath(adventureId)}/${cssSafePath(relativePath)}`);
+  return publicUrl(`/adventures/${cssSafePath(adventureFolder(adventureId))}/${cssSafePath(relativePath)}`);
 }

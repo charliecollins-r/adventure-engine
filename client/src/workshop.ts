@@ -6,8 +6,13 @@
  *
  * Everything that comes from an item (its title, its adventure.json) is a stranger's data: it is only ever shown as
  * text (React escapes it) and read by the engine, never run.
+ *
+ * Until our App ID is live, the Workshop preview (workshopPreview.ts) stands in where no real Workshop answers: a
+ * browser on the dev server, or the desktop app without Steam. It has the same bridge shape, so nothing below changes
+ * for it; a real bridge that answers always wins.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { previewBridge } from './workshopPreview';
 
 export type WorkshopState = 'installed' | 'downloading' | 'queued' | 'invalid';
 
@@ -152,6 +157,11 @@ export function workshopBridge(): WorkshopBridge | null {
     ? (b as WorkshopBridge) : null;
 }
 
+/** The bridge a lobby asks for a Workshop pick: the desktop app's, else the Workshop preview's (null on the public site). */
+export function activeWorkshopBridge(): WorkshopBridge | null {
+  return workshopBridge() ?? previewBridge();
+}
+
 const WS_ID = /^ws-\d{1,20}$/;
 /** Whether an adventure id is a Workshop item's (`ws-<digits>`). */
 export function isWorkshopId(id: string): boolean {
@@ -197,13 +207,18 @@ export interface WorkshopView {
   open(item: string | null, how: 'overlay' | 'steam'): Promise<boolean>;
   /** ask Steam again now (after a subscribe) */
   refresh(): void;
-  /** the bridge, for the browse panel (null in a browser) */
+  /** the bridge, for the browse panel (null in a browser without the preview) */
   bridge: WorkshopBridge | null;
+  /** the Workshop preview stands in (workshopPreview.ts): no real Workshop answered */
+  preview: boolean;
 }
 
 /** The subscribed Workshop items, asked for while `active` (the Play page is open) and kept fresh by polling. */
 export function useWorkshop(active: boolean): WorkshopView {
-  const [bridge] = useState(workshopBridge);
+  const [real] = useState(workshopBridge);
+  const [stand] = useState(previewBridge);
+  const [usePreview, setUsePreview] = useState(!real && !!stand);
+  const bridge: WorkshopBridge | null = usePreview ? stand : real;
   const [items, setItems] = useState<WorkshopItem[]>([]);
   const [ready, setReady] = useState(false);
   const [reason, setReason] = useState<string | undefined>();
@@ -212,11 +227,21 @@ export function useWorkshop(active: boolean): WorkshopView {
   const [nudge, setNudge] = useState(0);
 
   useEffect(() => {
-    if (!bridge || !active) return;
+    if ((!real && !stand) || !active) return;
     let live = true, timer = 0;
+    const failed = (): WorkshopList => ({ ok: false, reason: 'failed' });
+    // the real Workshop first, every time (Steam may start while the menu is open); the preview only if it doesn't answer
+    const ask = async (): Promise<{ r: WorkshopList; preview: boolean }> => {
+      if (real) {
+        const r = await real.workshopList().catch(failed);
+        if (r.ok === true || !stand) return { r, preview: false };
+      }
+      return { r: await stand!.workshopList().catch(failed), preview: true };
+    };
     const poll = () => {
-      bridge.workshopList().then((r) => {
+      ask().then(({ r, preview }) => {
         if (!live) return;
+        setUsePreview(preview);
         if (r.ok === true) {
           setReady(true); setReason(undefined);
           if (!sameItems(itemsRef.current, r.items)) setItems(r.items);
@@ -230,7 +255,7 @@ export function useWorkshop(active: boolean): WorkshopView {
     };
     poll();
     return () => { live = false; clearTimeout(timer); };
-  }, [bridge, active, nudge]);
+  }, [real, stand, active, nudge]);
 
   const unsubscribe = useCallback(async (item: string) => {
     if (!bridge) return false;
@@ -242,5 +267,5 @@ export function useWorkshop(active: boolean): WorkshopView {
 
   const refresh = useCallback(() => setNudge((n) => n + 1), []);
 
-  return { present: !!bridge, ready, reason, items, unsubscribe, open, refresh, bridge };
+  return { present: !!bridge, ready, reason, items, unsubscribe, open, refresh, bridge, preview: usePreview };
 }
