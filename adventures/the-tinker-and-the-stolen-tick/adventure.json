@@ -46987,6 +46987,17 @@
                       "points": 2
                     }
                   ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "add_score",
+                      "id": "lift",
+                      "points": 2
+                    }
+                  ]
                 }
               ],
               "lock_input": true,
