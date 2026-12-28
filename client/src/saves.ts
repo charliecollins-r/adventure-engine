@@ -61,6 +61,15 @@ export function deleteSave(id: string, slot: SlotId): void {
   } catch { /* nothing to delete */ }
 }
 
+/** May the player's game be saved now (the autosave, ☰ Save game)? Only when nothing is still to play out: the
+ *  engine's own canSave() (at rest, no locked moment, pose, delay, beat or cutscene still to run: a snapshot holds the
+ *  state, never that work, and a restore drops it) and nothing of the screen's own under way (a walk, a room fade, a
+ *  cinematic, a voice still playing). A save due before then waits for it (AdventurePlayer), so no save ever comes
+ *  back half a moment in (the Tinker's build, Dec 28 2026: a restored standoff with nothing to click, an item lost). */
+export function saveReady(e: { canSave(): boolean }, screen: { busy: boolean; talking: boolean }): boolean {
+  return !screen.busy && !screen.talking && e.canSave();
+}
+
 /** The newest save (autosave or slot): what the menu's Continue starts from. */
 export function latestSave(id: string): SaveEntry | null {
   return listSaves(id).reduce<SaveEntry | null>((a, e) => (!a || e.at > a.at ? e : a), null);
