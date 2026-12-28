@@ -9,7 +9,8 @@ sprites/source/tilly_tug_talk.png and is cut down to mouth patches (advkit.sprit
 sprites/tilly_tug_mouth.png; its spec is merged into scripts/talk_overlays.json beside the ride's and the chair's
 (build_sprites.py writes those), which build_adventure.py reads for tilly_tug and tilly_unhook (the same sheet).
 
-Run from the adventure folder (make.py art runs it after build_sprites.py):  python3 scripts/build_pose_talk.py
+Run from the adventure folder (make.py art runs it after build_sprites.py and build_walkout_poses.py, which writes the
+reach sheet it cuts the hold and the tiptoes from):  python3 scripts/build_pose_talk.py
 """
 import json
 import os
@@ -92,3 +93,38 @@ specs["tilly_tug"] = spec
 json.dump(specs, open("scripts/talk_overlays.json", "w"), indent=1)
 print("mouths", pts)
 print("sprites/tilly_tug_mouth.png", spec["frame_width"], "x", spec["frame_height"], spec["columns"], "columns")
+
+# ── The shelf reach's last frames (Dec 28 2026, the independent panel's round 4): "I take the magnet…" is said up on
+# the chest while she holds the magnet to her chest, so the line has her face and the magnet in her hands. The grin
+# frames (6-8 of sprites/tilly_reach_shelf.png) become their own sheet, sprites/tilly_reach_hold.png, and her mouth
+# opens under the grin's teeth on her words (three openings, the same painting as the tug's).
+RW, RH = 297, 607
+reach = np.asarray(Image.open("sprites/tilly_reach_shelf.png").convert("RGBA")).astype(float)
+HOLD = [6, 7, 8]
+hold = np.concatenate([reach[:, c * RW:(c + 1) * RW] for c in HOLD], 1)
+Image.fromarray(hold.clip(0, 255).astype(np.uint8), "RGBA").save("sprites/tilly_reach_hold.png")
+# the grin's lower edge, under the teeth, at its middle (sheet pixels, by eye on a 4x crop)
+GRIN = [(161, 227), (161, 227), (161, 227)]
+GRIN_OPEN = [(7.0, 1.8), (8.5, 3.0), (9.5, 4.4)]
+rows = [hold.copy()]
+for hw, hh in GRIN_OPEN:
+    row = hold.copy()
+    for c, (x, y) in enumerate(GRIN):
+        f = row[:, c * RW:(c + 1) * RW]
+        inner, lip = colours(hold[:, c * RW:(c + 1) * RW], x, y - 4)
+        paint(f, x, y, hw, hh, inner, lip)
+    rows.append(row)
+talk = np.concatenate(rows, 0).clip(0, 255).astype(np.uint8)
+Image.fromarray(talk, "RGBA").save("sprites/source/tilly_reach_hold_talk.png")
+_, spec = S.talk_overlay("sprites/tilly_reach_hold.png", talk, RW, RH, len(HOLD), 4, out="sprites/tilly_reach_hold_mouth.png")
+specs = json.load(open("scripts/talk_overlays.json"))
+specs["tilly_reach_hold"] = spec
+json.dump(specs, open("scripts/talk_overlays.json", "w"), indent=1)
+print("sprites/tilly_reach_hold_mouth.png", spec["frame_width"], "x", spec["frame_height"], spec["columns"], "columns")
+
+# ── Up on her tiptoes under the lantern (Dec 28 2026, round 4: "Even on my tiptoes…" said standing flat): the reach's
+# first four frames (arms up, hands empty, before the magnet) as a sprite set she plays where she stands, then says it
+TIPTOE = [0, 1, 2, 3]
+tip = np.concatenate([reach[:, c * RW:(c + 1) * RW] for c in TIPTOE], 1)
+Image.fromarray(tip.clip(0, 255).astype(np.uint8), "RGBA").save("sprites/tilly_tiptoe.png")
+print("sprites/tilly_tiptoe.png", len(TIPTOE), "frames")
