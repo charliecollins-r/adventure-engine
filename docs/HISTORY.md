@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 28 2026: the Tinker's Workshop preview on the website
+
+The owner, after playing the Tinker: "I want Tinker deployed to basically my website as fast as possible ... mock in
+the workshop as if it was real. But when it's hosted on the web, it's fine that it's not actually Steam Workshop."
+`WORKSHOP_PREVIEW_ON` is now on everywhere, the GitHub Pages site included, and `tools/stage-pages.mjs` stages the
+Tinker's folder as packed (`PREVIEW_ADVENTURES`, about 33 MB) without adding it to the staged menu manifest, so the
+five built-ins stay the Play page's row and the Tinker shows only through the Workshop panel. `workshop-browse.cjs
+--built` now plays it on the built site (Subscribe, Downloading, ▶ Play into its first room: all good against a local
+`vite preview` of the staged site); the Vitest case and menu.cjs's Pages check follow.
+
+---
+
 ## The Tinker in our own Workshop UI: the Workshop preview (Dec 28 2026)
 
 The owner: "since we are using tinker as the first high quality steam workshop contribution and because we're going to be doing our own UI for it, lets just place tinker in there as if it was coming from steam workshop (i dont have the app ID to set this up for real yet) - mock data almost for it but use the real adventure."

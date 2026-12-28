@@ -269,8 +269,10 @@ workshop (i dont have the app ID to set this up for real yet) - mock data almost
   are a PNG, JPEG, GIF or WebP of at most 1 MB, and handed to the card as a `data:` URL (`safeCoverSrc`).
 - **Where it shows**: the dev server, and the desktop app while no real Workshop answers (no Steam running; the app
   serves the Tinker's folder from beside the showcases, `PREVIEW_FOLDERS` in `desktop/main.cjs`, as untrusted as a
-  local folder; a packaged build without the folder shows nothing). **Off on the public site** (the GitHub Pages
-  build, `PUBLIC_SITE`) until the owner says otherwise: `WORKSHOP_PREVIEW_ON` is the one switch. A lobby in two tabs
+  local folder; a packaged build without the folder shows nothing). **On the public site too** (the GitHub Pages
+  build) since Dec 28 2026, the owner's call: the Tinker on the website as fast as possible, shown as if it came from
+  the Workshop; `tools/stage-pages.mjs` stages its folder (`PREVIEW_ADVENTURES`) without adding it to the menu's
+  manifest. `WORKSHOP_PREVIEW_ON` is the one switch. A lobby in two tabs
   can choose it: each guest's tab gets it through the same preview (`activeWorkshopBridge()`), and Begin opens it on
   both.
 - **It steps aside by itself.** `useWorkshop` asks the desktop app's bridge first on every poll; whenever it answers
@@ -284,7 +286,7 @@ workshop (i dont have the app ID to set this up for real yet) - mock data almost
   card state machine from Subscribe to ▶ Play; Unsubscribe; a lobby fetch; a missing folder; only a sniffed picture;
   hostile words as text in the panel; off when `MODE` is `pages`), `client/src/adventureJson.test.ts`,
   `tools/playthrough/workshop-browse.cjs` (a plain browser on the dev server: the Tinker in the panel, Subscribe →
-  ▶ Play into its first room; `--built` for the public site: no preview), `tools/playthrough/lobby-workshop.cjs` (the
+  ▶ Play into its first room; `--built` for the public site, which shows the preview too), `tools/playthrough/lobby-workshop.cjs` (the
   preview pick in a two-tab lobby; `--no-preview` skips it) and `tools/playthrough/menu.cjs`.
 
 ### Versions and updates

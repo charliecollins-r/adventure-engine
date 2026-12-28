@@ -155,14 +155,13 @@ describe('the Workshop preview (the Tinker as a stand-in Workshop item)', () => 
 
 describe('the Workshop preview’s switch', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
-  it('is on in the dev server and the desktop app, off on the public site', async () => {
+  it('is on in the dev server, the desktop app and the public site (owner, Dec 28 2026)', async () => {
     vi.resetModules();
     expect((await import('./workshopPreview')).previewBridge()).not.toBeNull();
     vi.stubEnv('MODE', 'pages');
     vi.resetModules();
     const m = await import('./workshopPreview');
-    expect(m.WORKSHOP_PREVIEW_ON).toBe(false);
-    expect(m.previewBridge()).toBeNull();
-    expect((await import('./workshop')).activeWorkshopBridge()).toBeNull();
+    expect(m.WORKSHOP_PREVIEW_ON).toBe(true);
+    expect(m.previewBridge()).not.toBeNull();
   });
 });

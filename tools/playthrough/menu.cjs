@@ -352,7 +352,6 @@ async function desktop(browser) {
   if (wsMode === 'preview') {
     const listed = await page.waitForSelector('[data-workshop-browser] [data-browse-item="9000000001"]', { timeout: 8000 }).then(() => true, () => false);
     check(listed, 'Browse the Workshop opens the preview panel with the Tinker (no dead click)');
-    check(!built || !base.includes('/adventure-engine'), 'no Workshop preview on the Pages site');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   } else {

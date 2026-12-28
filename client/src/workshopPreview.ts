@@ -13,19 +13,19 @@
  * is kept in localStorage and "downloads" for a moment; Unsubscribe forgets it; "Open in Steam" has nowhere to go yet.
  *
  * Where it shows: the dev server, and the desktop app while no real Steam Workshop answers (no Steam, no App ID yet).
- * When the desktop app's bridge answers for real, the preview steps aside (useWorkshop). Off on the public site (the
- * GitHub Pages build) until the owner says otherwise: WORKSHOP_PREVIEW_ON is the one switch (docs/STEAM.md → The
- * Workshop preview). It retires once our App ID is live and the Tinker is published for real.
+ * When the desktop app's bridge answers for real, the preview steps aside (useWorkshop). On the public site (the
+ * GitHub Pages build) too since Dec 28 2026 (the owner: the Tinker on the website as fast as possible, shown as if it
+ * came from the Workshop); tools/stage-pages.mjs stages its folder. WORKSHOP_PREVIEW_ON is the one switch (docs/STEAM.md
+ * → The Workshop preview). It retires once our App ID is live and the Tinker is published for real.
  */
 import { aliasAdventureFolder, resolveAsset } from './engine/assetResolver';
 import type { Adventure } from './engine/types';
 import { fetchAdventureJson } from './adventureJson';
-import { PUBLIC_SITE } from './publicUrl';
 import { cleanPackageText } from './untrustedText';
 import type { BrowseItem, BrowseQuery, BrowseResult, BrowseSort, WorkshopBrowser, WorkshopFetch, WorkshopItem, WorkshopList } from './workshop';
 
-/** The one switch: false hides the preview everywhere. Off on the public site until the owner says otherwise. */
-export const WORKSHOP_PREVIEW_ON: boolean = !PUBLIC_SITE;
+/** The one switch: false hides the preview everywhere. On everywhere, the public site included (owner, Dec 28 2026). */
+export const WORKSHOP_PREVIEW_ON: boolean = true;
 
 /** The stand-in item's Workshop id (a fixed, made-up published file id; a real one comes when it is published). */
 export const PREVIEW_ITEM = '9000000001';

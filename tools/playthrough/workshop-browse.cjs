@@ -32,7 +32,7 @@ if (argv.includes('-h') || argv.includes('--help')) { console.log('usage: node t
 const at = argv.indexOf('--base');
 const base = (at >= 0 ? argv[at + 1] : process.env.PLAYTHROUGH_BASE || 'http://localhost:5173').replace(/\/$/, '');
 const shots = process.env.SHOTS || null;
-const built = argv.includes('--built'); // the public site's build: no Workshop preview
+const built = argv.includes('--built'); // the public site's build: the preview too, since Dec 28 2026 (kept for the old flag)
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const repo = path.resolve(__dirname, '..', '..');
 const HOSTILE = ['<img src=x onerror="window.__pwned=1;alert(1)">', '<script>window.__pwned=1;alert(1)</script>', 'javascript:alert(1)',
@@ -306,22 +306,13 @@ function fakeBridge({ pics, hostile, subscribed = [] }) {
     });
 
     // a plain browser: no bridge. On the dev server the Workshop preview stands in (client/src/workshopPreview.ts): its
-    // one item, the Tinker, played from its real folder; on the public site (--built) there is no preview.
+    // one item, the Tinker, played from its real folder; the public site (--built) shows it too since Dec 28 2026.
     const plain = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const bp = await plain.newPage();
     bp.on('pageerror', (e) => errors.push(e.message));
     bp.on('dialog', (d) => { errors.push(`a dialog opened: ${d.message()}`); d.dismiss().catch(() => {}); });
     await bp.goto(`${base}/?framed&menu`);
-    if (built) {
-      await step('on the public site the tile says the Workshop is in the desktop app (no preview)', async () => {
-        await bp.click('[data-door="community"]');
-        await until('browser tile', () => bp.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card') === 'browser'));
-        await bp.click('[data-workshop-browse]');
-        await until('the toast', () => bp.$eval('[data-lobby-toast]', (e) => /desktop app/.test(e.textContent)), 3000);
-        if (await bp.$(panel)) throw new Error('a panel opened on the public site');
-        if (await bp.$('[data-adventure-card^="ws-"]')) throw new Error('a Workshop card on the public site');
-      });
-    } else {
+    {
       const TINKER = '9000000001';
       const card = `${panel} [data-browse-item="${TINKER}"]`;
       await step('with no bridge, the Workshop preview lists the Tinker in the browse panel', async () => {
