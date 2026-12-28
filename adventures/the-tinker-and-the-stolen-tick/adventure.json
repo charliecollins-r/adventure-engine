@@ -33,7 +33,8 @@
       "early_hint": true,
       "climax_hold": true,
       "no_portrait": [
-        "The cuckoo"
+        "The cuckoo",
+        "The witch"
       ],
       "reactions_strict": true,
       "pose_fit": {
@@ -82,10 +83,6 @@
         "read-out-foley": {
           "count": 1,
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
-        },
-        "stand-spot": {
-          "count": 29,
-          "why": "where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)"
         },
         "deed-before-its-pose": {
           "count": 6,
@@ -281,14 +278,13 @@
             "when": [
               {
                 "type": "flag_is",
-                "flag": "standoff",
+                "flag": "witch_counting",
                 "value": "true"
               }
             ],
             "portrait": {
               "image": "portraits/nettlebone_fury.png",
-              "name": "Mother Nettlebone",
-              "side": "right"
+              "name": "Mother Nettlebone"
             }
           }
         ]
@@ -417,6 +413,9 @@
         ]
       },
       "The cuckoo": {
+        "name": "Mother Nettlebone"
+      },
+      "The witch": {
         "name": "Mother Nettlebone"
       }
     },
@@ -1058,7 +1057,8 @@
           "lines": [],
           "hold": 1.5,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -1347,7 +1347,8 @@
           "lines": [],
           "hold": 3.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -1648,7 +1649,8 @@
           ],
           "hold": 2.6,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -1949,7 +1951,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -2265,7 +2268,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -2607,7 +2611,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -2915,7 +2920,8 @@
           "lines": [],
           "hold": 2.6,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -3273,7 +3279,8 @@
           "lines": [],
           "hold": 6.0,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         }
       ],
       "seven_six": [
@@ -3326,7 +3333,8 @@
           "lines": [],
           "hold": 1.5,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -3628,7 +3636,8 @@
           "lines": [],
           "hold": 3.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -3942,7 +3951,8 @@
           ],
           "hold": 2.6,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -4256,7 +4266,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -4585,7 +4596,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -4940,7 +4952,8 @@
           "lines": [],
           "hold": 2.2,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -5281,7 +5294,8 @@
           "lines": [],
           "hold": 2.6,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         },
         {
           "background": "backgrounds/green.webp",
@@ -5639,7 +5653,8 @@
           "lines": [],
           "hold": 6.0,
           "tail": 0,
-          "transition": "cut"
+          "transition": "dissolve",
+          "transition_seconds": 0.08
         }
       ]
     },
@@ -8101,6 +8116,7 @@
         "grisle_napkin",
         "grisle_stroll",
         "boots",
+        "grisle_tempted",
         "ball_fly",
         "boot",
         "grisle_sulk",
@@ -9141,10 +9157,10 @@
             },
             "blocked": [
               [
-                [304, 587],
-                [476, 587],
-                [476, 635],
-                [304, 635]
+                [280, 576],
+                [504, 576],
+                [504, 656],
+                [280, 656]
               ]
             ]
           }
@@ -11036,7 +11052,8 @@
           "flag": "seven",
           "value": "true"
         }
-      ]
+      ],
+      "talk_range": 4
     },
     {
       "id": "sign_paint",
@@ -11263,7 +11280,7 @@
       ],
       "walk_to": {
         "x": 466,
-        "y": 525,
+        "y": 552,
         "facing": "left"
       },
       "sprite": {
@@ -11415,7 +11432,8 @@
           "flag": "seven",
           "value": "true"
         }
-      ]
+      ],
+      "talk_range": 4
     },
     {
       "id": "wax_slab",
@@ -11520,7 +11538,7 @@
       ],
       "walk_to": {
         "x": 610,
-        "y": 525,
+        "y": 552,
         "facing": "left"
       },
       "sprite": {
@@ -11532,7 +11550,8 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": false
-      }
+      },
+      "talk_range": false
     },
     {
       "id": "jamseller",
@@ -11677,7 +11696,8 @@
           "flag": "seven",
           "value": "true"
         }
-      ]
+      ],
+      "talk_range": 4
     },
     {
       "id": "jar_stall",
@@ -11770,7 +11790,7 @@
       ],
       "walk_to": {
         "x": 610,
-        "y": 525,
+        "y": 552,
         "facing": "right"
       },
       "sprite": {
@@ -11783,7 +11803,8 @@
         "scale": 2.0,
         "pass_through": false,
         "hit_min": 30
-      }
+      },
+      "talk_range": false
     },
     {
       "id": "mayor",
@@ -11820,9 +11841,21 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
-              "voice": "audio/voice/jory_813.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I straighten his chain. He'd want to look his best for the end of the sentence.",
+                  "voice": "audio/voice/jory_813.mp3"
+                }
+              ]
             }
           ]
         },
@@ -11873,7 +11906,8 @@
         "color": "rgba(30,24,60,0.7)",
         "opacity": 0.55,
         "offset_y": -3
-      }
+      },
+      "talk_range": 4
     },
     {
       "id": "farmer",
@@ -12276,7 +12310,8 @@
         "color": "rgba(30,24,60,0.7)",
         "opacity": 0.55,
         "offset_y": -3
-      }
+      },
+      "talk_range": 4
     },
     {
       "id": "ring",
@@ -12468,7 +12503,8 @@
         "y": 659,
         "facing": "left"
       },
-      "look_range": false
+      "look_range": false,
+      "talk_range": false
     },
     {
       "id": "low_ball",
@@ -12637,7 +12673,8 @@
           "value": "true"
         }
       ],
-      "look_range": false
+      "look_range": false,
+      "talk_range": false
     },
     {
       "id": "dandelion_girl",
@@ -12771,7 +12808,8 @@
         "color": "rgba(30,24,60,0.7)",
         "opacity": 0.55,
         "offset_y": -3
-      }
+      },
+      "talk_range": 4
     },
     {
       "id": "seed_clock",
@@ -13204,7 +13242,7 @@
       ],
       "walk_to": {
         "x": 290,
-        "y": 576,
+        "y": 619,
         "facing": "right"
       },
       "sprite": {
@@ -13274,7 +13312,7 @@
           }
         ]
       },
-      "talk_range": 150,
+      "talk_range": 4,
       "shadow": {
         "width": 48,
         "height": 9,
@@ -13545,7 +13583,7 @@
       ],
       "walk_to": {
         "x": 290,
-        "y": 576,
+        "y": 619,
         "facing": "right"
       },
       "sprite": {
@@ -13613,7 +13651,7 @@
           }
         ]
       },
-      "talk_range": 150,
+      "talk_range": 4,
       "shadow": {
         "width": 48,
         "height": 9,
@@ -13689,7 +13727,7 @@
       ],
       "walk_to": {
         "x": 290,
-        "y": 576,
+        "y": 619,
         "facing": "right"
       },
       "line": {
@@ -13707,7 +13745,8 @@
           16,
           36
         ]
-      }
+      },
+      "talk_range": false
     },
     {
       "id": "donkey",
@@ -13744,9 +13783,21 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I scratch her behind the bent ear. All present, all correct, all chewing.",
-              "voice": "audio/voice/jory_862.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.9
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I scratch her behind the bent ear. All present, all correct, all chewing.",
+                  "voice": "audio/voice/jory_862.mp3"
+                }
+              ]
             },
             {
               "type": "play_animation",
@@ -13842,7 +13893,8 @@
         "color": "rgba(30,24,60,0.7)",
         "opacity": 0.55,
         "offset_y": -3
-      }
+      },
+      "talk_range": 4
     },
     {
       "id": "cart",
@@ -15034,9 +15086,22 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I give the big wheel a push. It gives me a look.",
-              "voice": "audio/voice/jory_881.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 0.9,
+                  "sound": "audio/sfx/tooth_creak.mp3"
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I give the big wheel a push. It gives me a look.",
+                  "voice": "audio/voice/jory_881.mp3"
+                }
+              ]
             }
           ]
         },
@@ -16119,6 +16184,16 @@
                   "fps": 2
                 },
                 {
+                  "type": "traverse",
+                  "path": [
+                    [336, 579]
+                  ],
+                  "seconds": 0.6,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "from_here": true
+                },
+                {
                   "type": "sequence",
                   "beats": [
                     {
@@ -16746,6 +16821,16 @@
                     1
                   ],
                   "fps": 2
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [336, 579]
+                  ],
+                  "seconds": 0.6,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "from_here": true
                 },
                 {
                   "type": "sequence",
@@ -19773,7 +19858,7 @@
         }
       ],
       "walk_to": {
-        "x": 368,
+        "x": 432,
         "y": 565,
         "facing": "right"
       },
@@ -21663,7 +21748,8 @@
         "y": 560,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "talk_range": false
     },
     {
       "id": "toadstools",
@@ -21722,7 +21808,8 @@
         "x": 500,
         "y": 560,
         "facing": "up"
-      }
+      },
+      "look_range": false
     },
     {
       "id": "stump",
@@ -22706,7 +22793,38 @@
       },
       "initial_state": "default",
       "initially_visible": true,
-      "layer": "floor"
+      "layer": "floor",
+      "look_range": false
+    },
+    {
+      "id": "grisle_tempted",
+      "name": "Grisle",
+      "description": "Grisle.",
+      "position": {
+        "x": 600,
+        "y": 544
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/wolf_prick.png",
+        "frame_width": 48,
+        "frame_height": 64,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Grisle",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "ball_fly",
@@ -22773,7 +22891,8 @@
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "look_range": false
     },
     {
       "id": "grisle_sulk",
@@ -23396,7 +23515,7 @@
           "He's not in the mood for presents."
         ]
       },
-      "talk_range": 150,
+      "talk_range": 4,
       "look_range": false,
       "shadow": {
         "width": 70,
@@ -24679,9 +24798,22 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I rap on it. It rings. I'd not care to fall on that.",
-              "voice": "audio/voice/jory_1032.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.9,
+                  "sound": "audio/sfx/glass.mp3"
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I rap on it. It rings. I'd not care to fall on that.",
+                  "voice": "audio/voice/jory_1032.mp3"
+                }
+              ]
             }
           ]
         },
@@ -26541,7 +26673,8 @@
         "y": 635,
         "facing": "up"
       },
-      "look_range": false
+      "look_range": false,
+      "talk_range": false
     },
     {
       "id": "bell_still",
@@ -26804,7 +26937,17 @@
                         [492, 619]
                       ],
                       "seconds": 3.2,
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "witch_peer"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "witch_walk"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26824,27 +26967,28 @@
                   ]
                 },
                 {
-                  "wait": 0.2,
+                  "wait": 0.1,
                   "after_voice": true,
                   "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "witch_walk"
-                    },
                     {
                       "type": "show_object",
                       "object": "witch_peer"
                     },
                     {
+                      "type": "hide_object",
+                      "object": "witch_walk"
+                    },
+                    {
                       "type": "message",
-                      "text": "What's all this on my nice clean... seeds. SEEDS. Oh, no. Oh, you horrible little... no, no, no.",
+                      "text": "What's all this on my nice clean... seeds.",
                       "speaker": "Mother Nettlebone",
-                      "voice": "audio/voice/witch_002.mp3"
+                      "voice": "audio/voice/witch_002_a.mp3"
                     }
                   ]
                 },
                 {
-                  "at_voice": 3.35,
+                  "wait": 0.2,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -26858,11 +27002,17 @@
                       "type": "set_flag",
                       "flag": "shocked",
                       "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "SEEDS. Oh, no. Oh, you horrible little... no, no, no.",
+                      "speaker": "Mother Nettlebone",
+                      "voice": "audio/voice/witch_002_b.mp3"
                     }
                   ]
                 },
                 {
-                  "at_voice": 7.2,
+                  "at_voice": 3.9,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -27025,7 +27175,17 @@
                         [492, 619]
                       ],
                       "seconds": 3.2,
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "witch_peer"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "witch_walk"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -27049,12 +27209,12 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "witch_walk"
-                    },
-                    {
                       "type": "show_object",
                       "object": "witch_peer"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_walk"
                     },
                     {
                       "type": "message",
@@ -27271,7 +27431,17 @@
                         [492, 619]
                       ],
                       "seconds": 3.2,
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "witch_peer"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "witch_walk"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -27295,12 +27465,12 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "witch_walk"
-                    },
-                    {
                       "type": "show_object",
                       "object": "witch_peer"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "witch_walk"
                     }
                   ]
                 },
@@ -28209,7 +28379,8 @@
             },
             {
               "type": "message",
-              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out."
+              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
+              "position": "bottom"
             }
           ]
         },
@@ -28808,7 +28979,8 @@
         "y": 635,
         "facing": "left"
       },
-      "look_range": false
+      "look_range": false,
+      "talk_range": false
     },
     {
       "id": "seeds_spilled",
@@ -28913,7 +29085,7 @@
         "y": 629,
         "facing": "right"
       },
-      "look_range": 260
+      "look_range": false
     },
     {
       "id": "witch_walk",
@@ -28939,7 +29111,11 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_walk_l_mouth.png",
@@ -28989,7 +29165,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_peer_l_mouth.png",
@@ -29202,7 +29382,7 @@
         }
       ],
       "walk_to": {
-        "x": 524,
+        "x": 536,
         "y": 640,
         "facing": "left"
       },
@@ -29215,7 +29395,11 @@
         "frame_rate": 1.6,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "sequence": [
           0,
           1,
@@ -29267,7 +29451,7 @@
           }
         ]
       },
-      "talk_range": 170,
+      "talk_range": false,
       "look_range": false,
       "shadow": {
         "width": 90,
@@ -29302,7 +29486,11 @@
         "frame_rate": 4,
         "scale": 2.0,
         "flip": true,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_horror_mouth.png",
@@ -29343,7 +29531,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_glare_mouth.png",
@@ -29390,7 +29582,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_cast_mouth.png",
@@ -29437,7 +29633,11 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_cast_l_mouth.png",
@@ -29484,7 +29684,11 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_wind_l_mouth.png",
@@ -29525,7 +29729,11 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_wind_mouth.png",
@@ -29573,7 +29781,11 @@
         "rows": 1,
         "frame_rate": 4,
         "scale": 2.0,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "pass_through": true,
         "talk_overlay": {
           "file": "sprites/witch_horror_mouth.png",
@@ -29693,7 +29905,7 @@
                         {
                           "type": "message",
                           "text": "We are, dear. I'm just choosing the feathers.",
-                          "speaker": "Mother Nettlebone",
+                          "speaker": "The witch",
                           "voice": "audio/voice/witch_038.mp3"
                         }
                       ]
@@ -29737,7 +29949,7 @@
                             {
                               "type": "message",
                               "text": "They had it three hundred years, dear. I only ever got the wrinkles.",
-                              "speaker": "Mother Nettlebone"
+                              "speaker": "The witch"
                             }
                           ]
                         }
@@ -29807,7 +30019,7 @@
                     {
                       "type": "message",
                       "text": "Cuckoo.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_004.mp3"
                     }
@@ -29908,7 +30120,7 @@
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [412, 459],
+                      "focus": [536, 469],
                       "zoom": 1.5,
                       "seconds": 0.9
                     }
@@ -29925,7 +30137,7 @@
                     {
                       "type": "message",
                       "text": "Oh. Oh, I've let myself go.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_005.mp3"
                     }
@@ -29959,7 +30171,7 @@
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [412, 459],
+                      "focus": [536, 469],
                       "zoom": 1,
                       "seconds": 1.2
                     },
@@ -30123,7 +30335,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -30251,7 +30463,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -30286,7 +30498,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -30415,7 +30627,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -30450,7 +30662,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -30579,7 +30791,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -30614,7 +30826,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -30743,7 +30955,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -30778,7 +30990,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -30907,7 +31119,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -30942,7 +31154,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31071,7 +31283,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31106,7 +31318,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31235,7 +31447,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31270,7 +31482,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31399,7 +31611,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31434,7 +31646,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31563,7 +31775,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31598,7 +31810,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31727,7 +31939,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31762,7 +31974,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -31891,7 +32103,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -31926,7 +32138,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -32055,7 +32267,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -32090,7 +32302,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -32219,7 +32431,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -32254,7 +32466,7 @@
                     {
                       "type": "message",
                       "text": "Fidget, fidget.",
-                      "speaker": "Mother Nettlebone",
+                      "speaker": "The witch",
                       "position": "top",
                       "voice": "audio/voice/witch_040.mp3"
                     }
@@ -32383,7 +32595,7 @@
             {
               "type": "message",
               "text": "Don't fidget. It goes in crooked.",
-              "speaker": "Mother Nettlebone",
+              "speaker": "The witch",
               "voice": "audio/voice/witch_041.mp3"
             }
           ],
@@ -32400,7 +32612,11 @@
         "frame_rate": 3,
         "scale": 2.0,
         "pass_through": false,
-        "speaker": "Mother Nettlebone",
+        "speaker": [
+          "Mother Nettlebone",
+          "The witch",
+          "The cuckoo"
+        ],
         "talk_overlay": {
           "file": "sprites/witch_hold_mouth.png",
           "frame_width": 3,
@@ -32875,7 +33091,7 @@
                                 {
                                   "type": "message",
                                   "text": "Nine thousand, and... THAT'S MINE.",
-                                  "speaker": "Mother Nettlebone",
+                                  "speaker": "The witch",
                                   "position": "top",
                                   "voice": "audio/voice/witch_042.mp3"
                                 },
@@ -32911,7 +33127,7 @@
                                 {
                                   "type": "message",
                                   "text": "Hold still, dear.",
-                                  "speaker": "Mother Nettlebone",
+                                  "speaker": "The witch",
                                   "position": "top",
                                   "voice": "audio/voice/witch_043.mp3"
                                 }
@@ -33036,7 +33252,7 @@
                                 {
                                   "type": "message",
                                   "text": "Nine thousand, and... THAT'S MINE.",
-                                  "speaker": "Mother Nettlebone",
+                                  "speaker": "The witch",
                                   "position": "top",
                                   "voice": "audio/voice/witch_042.mp3"
                                 },
@@ -33072,7 +33288,7 @@
                                 {
                                   "type": "message",
                                   "text": "Hold still, dear.",
-                                  "speaker": "Mother Nettlebone",
+                                  "speaker": "The witch",
                                   "position": "top",
                                   "voice": "audio/voice/witch_043.mp3"
                                 }
@@ -33168,7 +33384,7 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone",
+                          "speaker": "The witch",
                           "position": "top",
                           "voice": "audio/voice/witch_042.mp3"
                         },
@@ -33195,7 +33411,7 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone",
+                          "speaker": "The witch",
                           "position": "top",
                           "voice": "audio/voice/witch_043.mp3"
                         }
@@ -33374,7 +33590,7 @@
                         {
                           "type": "message",
                           "text": "Nine thousand, and... THAT'S MINE.",
-                          "speaker": "Mother Nettlebone",
+                          "speaker": "The witch",
                           "position": "top",
                           "voice": "audio/voice/witch_042.mp3"
                         },
@@ -33401,7 +33617,7 @@
                         {
                           "type": "message",
                           "text": "Hold still, dear.",
-                          "speaker": "Mother Nettlebone",
+                          "speaker": "The witch",
                           "position": "top",
                           "voice": "audio/voice/witch_043.mp3"
                         }
@@ -36395,8 +36611,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 56,
-        "frame_height": 91,
+        "frame_width": 74,
+        "frame_height": 106,
         "directions": [
           "right"
         ],
@@ -36407,7 +36623,7 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [27, 17]
+            [36, 32]
           ]
         },
         "scale": 2.0
@@ -36417,8 +36633,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 56,
-        "frame_height": 89,
+        "frame_width": 62,
+        "frame_height": 90,
         "directions": [
           "right"
         ],
@@ -36429,7 +36645,7 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [27, 18]
+            [29, 16]
           ]
         },
         "scale": 2.0
@@ -36576,8 +36792,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 74,
-        "frame_height": 82,
+        "frame_width": 76,
+        "frame_height": 89,
         "directions": [
           "right"
         ],
@@ -36614,8 +36830,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 100,
-        "frame_height": 24,
+        "frame_width": 102,
+        "frame_height": 25,
         "directions": [
           "right"
         ],
@@ -36639,8 +36855,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 72,
-        "frame_height": 81,
+        "frame_width": 80,
+        "frame_height": 91,
         "directions": [
           "up"
         ],
@@ -36684,13 +36900,481 @@
         "loop": false,
         "scale": 2.0
       },
+      "lift_dome": {
+        "file": "sprites/jory_lift_dome.png",
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 132,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_lift_dome_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 3,
+          "anchor": [
+            [27, 13],
+            [20, 15],
+            [27, 13]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool": {
+        "file": "sprites/jory_place_stool.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18],
+            [58, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool_low": {
+        "file": "sprites/jory_place_stool_low.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18],
+            [58, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "wind_key": {
+        "file": "sprites/jory_wind_key.png",
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "frame_width": 70,
+        "frame_height": 92,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0
+      },
+      "set_jar": {
+        "file": "sprites/jory_set_jar.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 96,
+        "frame_height": 96,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_set_jar_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [47, 19],
+            [47, 19]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_pan": {
+        "file": "sprites/jory_show_pan.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 56,
+        "frame_height": 90,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_pan_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 18],
+            [27, 17]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_tick": {
+        "file": "sprites/jory_show_tick.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.4,
+        "frame_width": 62,
+        "frame_height": 90,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_tick_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [29, 16],
+            [29, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_jar": {
+        "file": "sprites/jory_show_jar.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 62,
+        "frame_height": 90,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_jar_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [29, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_seeds": {
+        "file": "sprites/jory_show_seeds.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_seeds_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_cloves": {
+        "file": "sprites/jory_show_cloves.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_cloves_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_wax": {
+        "file": "sprites/jory_show_wax.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_wax_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_catmint": {
+        "file": "sprites/jory_show_catmint.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_catmint_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_tooth": {
+        "file": "sprites/jory_show_tooth.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_tooth_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_key": {
+        "file": "sprites/jory_show_key.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_key_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_sand": {
+        "file": "sprites/jory_show_sand.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_sand_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
+          ]
+        },
+        "scale": 2.0
+      },
+      "offer_cloves": {
+        "file": "sprites/jory_offer_cloves.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 101,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_offer_cloves_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [44, 23]
+          ]
+        },
+        "scale": 2.0
+      },
+      "offer_tooth": {
+        "file": "sprites/jory_offer_tooth.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 101,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_offer_tooth_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [44, 23]
+          ]
+        },
+        "scale": 2.0
+      },
+      "offer_key": {
+        "file": "sprites/jory_offer_key.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 101,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_offer_key_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [44, 23]
+          ]
+        },
+        "scale": 2.0
+      },
+      "offer_open": {
+        "file": "sprites/jory_offer_open.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 70,
+        "frame_height": 91,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_offer_open_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [34, 13]
+          ]
+        },
+        "scale": 2.0
+      },
+      "scrub_low": {
+        "file": "sprites/jory_scrub_low.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 5,
+        "frame_width": 76,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_scrub_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [54, 15],
+            [54, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "cheer": {
+        "file": "sprites/jory_cheer.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.4,
+        "frame_width": 58,
+        "frame_height": 95,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_cheer_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [28, 23],
+            [28, 23]
+          ]
+        },
+        "scale": 2.0
+      },
       "jar_up_stool": {
         "file": "sprites/jory_jar_up_stool.png",
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 56,
-        "frame_height": 107,
+        "frame_width": 58,
+        "frame_height": 121,
         "directions": [
           "right"
         ],
@@ -36701,7 +37385,7 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [27, 15]
+            [27, 29]
           ]
         },
         "scale": 2.0
@@ -36712,7 +37396,7 @@
         "rows": 1,
         "frame_rate": 0,
         "frame_width": 56,
-        "frame_height": 107,
+        "frame_height": 108,
         "directions": [
           "right"
         ],
@@ -36723,7 +37407,7 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [27, 18]
+            [27, 16]
           ]
         },
         "scale": 2.0
@@ -36926,23 +37610,59 @@
           "seconds": 1.4,
           "effects": [
             {
-              "type": "play_animation",
-              "object": "grisle_sulk",
-              "frames": [
-                1,
-                0,
-                1,
-                0,
-                1
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "grisle_sulk"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "grisle_tempted"
+                    },
+                    {
+                      "type": "message",
+                      "text": "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
+                      "speaker": "Grisle",
+                      "position": "top",
+                      "voice": "audio/voice/wolf_022.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 1.8,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "grisle_tempted"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "grisle_sulk"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 5.7,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "grisle_sulk",
+                      "frames": [
+                        1,
+                        0,
+                        1,
+                        0,
+                        1
+                      ],
+                      "fps": 3
+                    }
+                  ]
+                }
               ],
-              "fps": 3
-            },
-            {
-              "type": "message",
-              "text": "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
-              "speaker": "Grisle",
-              "position": "top",
-              "voice": "audio/voice/wolf_022.mp3"
+              "in_view": true
             }
           ]
         }

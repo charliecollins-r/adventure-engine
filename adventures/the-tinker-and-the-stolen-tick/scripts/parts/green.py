@@ -38,7 +38,7 @@ def person(id_, name, look, at, frame, acts, size, stand, sheet_=None, **kw):
     )
 
 
-GOOSE_AT = SPOT('snip', 166, 0, 'right', floor_y=216)  # on her left, on the open grass: the ribbon at his snips
+GOOSE_AT = SPOT('snip', 166, 0, 'right', floor_y=232)  # on her left, on the open grass: the ribbon at his snips
 BALL_AT = (260.5, 163)
 PLUCK = SPOT('pluck', 260, 162, 'left')
 ball_deed = lambda *d: TAKE('pluck', 'left', HIDE('low_ball'), ADD('ball'), *d, seconds=1.1, sound='pluck')
@@ -325,7 +325,7 @@ green = [
             I('talk', SAY("I'll come back for you when there's a pudding.")),
         ],
         size=(44, 40),
-        walk_to=SPOT('lift', 210, 0, 'left', floor_y=197),
+        walk_to=SPOT('lift', 210, 0, 'left', floor_y=207),
     ),
     person(
         'chandler',
@@ -373,7 +373,7 @@ green = [
             I('talk', SAY("Buzz. No? It was worth a try.")),
         ],
         size=(40, 36),
-        walk_to=SPOT('lift', 282, 0, 'left', floor_y=197),
+        walk_to=SPOT('lift', 282, 0, 'left', floor_y=207),
     ),
     person(
         'jamseller',
@@ -422,7 +422,7 @@ green = [
         ],
         size=(26, 34),
         sprite_kw={'hit_min': 30},
-        walk_to=SPOT('lift', 328, 0, 'right', floor_y=197),
+        walk_to=SPOT('lift', 328, 0, 'right', floor_y=207),
     ),
     # ── the people on the grass ──
     person(
@@ -436,7 +436,7 @@ green = [
                 'look',
                 SAY("\"And in con...\" by the shape of his mouth. He's been about to finish for some time. It's the best speech he's ever given."),
             ),
-            I('hand', SAY("I straighten his chain. He'd want to look his best for the end of the sentence.")),
+            I('hand', REACH('left', SAY("I straighten his chain. He'd want to look his best for the end of the sentence."), set_='lift')),
             I('talk', SAY("In conclusion? In your own time, your worship.")),
         ],
         (70, 230),
@@ -783,7 +783,7 @@ green = [
             I(
                 'hand',
                 [
-                    SAY("I scratch her behind the bent ear. All present, all correct, all chewing."),
+                    REACH('right', SAY("I scratch her behind the bent ear. All present, all correct, all chewing."), set_='lift'),
                     PLAY_ANIM('donkey', [0, 1, 2, 1, 0], 3),
                     *SFX('donkey'),
                 ],

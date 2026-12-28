@@ -304,6 +304,7 @@ cross = [
     still('grisle_napkin', 'Grisle', 'wolf_napkin', at=(318, 200), visible=False, speaker=WOLF),
     still('grisle_stroll', 'Grisle', 'wolf_stroll', at=(318, 200), visible=False),
     *([still('boots', 'Boots', 'boots_tunnel', layer='floor')] if drawn('boots_tunnel') else []),
+    still('grisle_tempted', 'Grisle', 'wolf_prick', at=(300, 204), visible=False, speaker=WOLF),
     still('ball_fly', 'Red Ball', 'ball', at=(262, 150), visible=False, layer='front'),
     still('boot', 'Boot', 'boot_tossed', at=(152, 190), visible=False),
     who(
@@ -418,12 +419,19 @@ HOME_CROSS = [
             DELAY(
                 1.4,
                 [
-                    PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3),
-                    BY(
-                        WOLF,
-                        "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
-                        position='top',
-                    ),
+                    SEQ(
+                        BEAT(  # his ears are up before he can stop them...
+                            HIDE('grisle_sulk'),
+                            SHOW('grisle_tempted'),
+                            BY(
+                                WOLF,
+                                "It's round, isn't it. Whatever you have in that jar. It's round, and it's going. No. I'm not looking. Take it away.",
+                                position='top',
+                            ),
+                        ),
+                        BEAT(HIDE('grisle_tempted'), SHOW('grisle_sulk'), at_voice=1.8),  # ...and down, and he looks anywhere else
+                        BEAT(PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3), at_voice=5.7),
+                    )
                 ],
             ),
         ],

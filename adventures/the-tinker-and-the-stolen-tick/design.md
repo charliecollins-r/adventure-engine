@@ -180,7 +180,7 @@ The direct route finds none of them.
 
 ## Engine requests
 
-None so far.
+- A cinematic scene that hands over by `cut` is drawn once more at its own time 0 before the next one shows (`IntroCinematic.tsx`: `sceneStart` is reset before React swaps the scene), so a figure snaps back to its first frame for an instant. The ending here uses a 0.08 s `dissolve` instead, whose held frame hides it.
 
 ## Rounds
 

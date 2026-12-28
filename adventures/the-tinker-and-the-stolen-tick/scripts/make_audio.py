@@ -77,23 +77,42 @@ BEDS = {'village': (150, 2600, 196, .035), 'tower': (70, 700, 98, .07), 'loft': 
 
 
 def hearth(secs=46):
-    """The one living bed: the take's own steady burn re-cut in short pieces with its crackles left out, and new crackles
-    laid over it in code, no two alike, so the fire never comes round to the same pop."""
+    """The one living bed: a burn made of noise in the recorded take's own colour (its average spectrum, so it never comes
+    round), fluttering as a fire does, and crackles laid over it one by one, no two alike."""
     x, sr = audio._load_stereo('audio/source/sfx/hearth.mp3')
-    x = audio.steady(x, sr, 3)
-    loud = audio.calls(x, sr, over_db=3.0)
-    burn = audio.joined([audio.regrained(x, sr, grain=.9, crossfade=.2, jitter=.5, seed=k, avoid=loud) for k in (3, 9, 14, 21)], sr, 1.0)
-    burn = burn[:int((secs + 2) * sr)]
+    w = 4096
+    win = np.hanning(w)
+    m = x.mean(1)
+    spec = np.median([np.abs(np.fft.rfft(m[i:i + w] * win)) for i in range(0, len(m) - w, w // 2)], axis=0)
+    n = int((secs + 2) * sr)
+    g = np.random.default_rng(3)
+    shape = np.interp(np.fft.rfftfreq(n, 1 / sr), np.fft.rfftfreq(w, 1 / sr), spec)
+    burn = np.stack([np.fft.irfft(np.fft.rfft(g.standard_normal(n)) * shape, n) for _ in range(2)], 1)
+    burn = burn * .6 + burn.mean(1, keepdims=True) * .55  # wide, not two fires
+    flutter = np.interp(np.arange(n) / sr, np.arange(0, secs + 3, .23), g.uniform(.72, 1.15, len(np.arange(0, secs + 3, .23))))
+    burn *= flutter[:, None]
     r = np.random.default_rng(11)
     level = np.sqrt((burn ** 2).mean())
+    # the take's own crackles, found where its top end jumps, each played back a little slower or faster, never twice alike
+    hiss = m - np.convolve(m, np.ones(24) / 24, 'same')
+    env = np.convolve(np.abs(hiss), np.ones(int(.004 * sr)) / int(.004 * sr), 'same')
+    peaks, k = [], 0
+    for i in np.argsort(env)[::-1]:
+        if len(peaks) == 40:
+            break
+        if .05 * sr < i < len(m) - .3 * sr and all(abs(i - q) > .12 * sr for q in peaks):
+            peaks.append(int(i))
     at = 0.4
     while at < len(burn) / sr - .5:
-        lo = r.uniform(900, 2600)
-        pop = puff(r.uniform(.03, .09), lo, lo * r.uniform(2, 4), r.uniform(.006, .02), attack=.001)
-        pop = np.interp(np.arange(int(len(pop) * sr / SR)) * SR / sr, np.arange(len(pop)), pop) * level * r.uniform(1.0, 3.2)
-        i, side = int(at * sr), r.uniform(.35, .65)
-        burn[i:i + len(pop)] += np.stack([pop * (1 - side), pop * side], 1) * 2
-        at += r.exponential(.42) + .05
+        q = peaks[int(r.integers(len(peaks)))]
+        pop = hiss[q - int(.004 * sr) : q + int(r.uniform(.03, .11) * sr)]
+        pop = pop * np.exp(-np.arange(len(pop)) / (r.uniform(.012, .04) * sr))
+        speed = r.uniform(.7, 1.35)
+        pop = np.interp(np.arange(0, len(pop) - 1, speed), np.arange(len(pop)), pop)
+        pop = pop / (np.abs(pop).max() + 1e-9) * level * 10 ** r.uniform(.05, .75)
+        i, side = int(at * sr), r.uniform(.3, .7)
+        burn[i : i + len(pop)] += np.stack([pop * (1 - side), pop * side], 1) * 2
+        at += r.exponential(.09) if r.random() < .55 else r.exponential(.7) + .1  # in little runs, then a rest
     y = audio.make_loop(burn, sr, len(burn) - 2 * sr, 2.0)
     audio.master_array(y, sr, 'audio/beds/parlour.mp3', -28.0, channels=2)
     return f'hearth: {len(y) / sr:.0f} s, self-correlation {audio.self_correlation(y, sr)[0]:.2f}'

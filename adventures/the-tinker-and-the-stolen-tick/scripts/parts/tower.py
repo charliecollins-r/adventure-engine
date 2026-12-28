@@ -131,7 +131,7 @@ tower = [
                 'look',
                 SAY("Oh, that's lovely work. Oak and brass, every tooth cut by hand. There's nothing broken. It's just got no reason to go round."),
             ),
-            I('hand', SAY("I give the big wheel a push. It gives me a look.")),
+            I('hand', REACH('right', SAY("I give the big wheel a push. It gives me a look."), set_='lift', sound='tooth_creak')),
             I('talk', SAY("You and me both, friend. One minute to seven, and nowhere to be.")),
             I('use_item', SAY("Nothing here wants pliers. Every tooth's sound."), item='pliers'),
             I('use_item', SAY("Wax won't make it go. It'd only go quietly."), item='wax'),
@@ -197,6 +197,7 @@ tower = [
                         facing='right',
                         then=[
                             PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
+                            TRAVERSE([G(168, 217)], 0.6, 'walk', facing='right', from_here=True),  # a step back, so the two of them are in sight
                             TALK(
                                 BY(TOCK, "There you are. You're fast."),
                                 SAY("He's always been fast, by the sound of it."),

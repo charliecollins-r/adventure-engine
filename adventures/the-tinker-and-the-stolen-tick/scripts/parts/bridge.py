@@ -215,7 +215,7 @@ bridge = [
                     "The river's stopped with all its waves up. Every drop's hanging where it was thrown. I've never seen water lose its train of thought."
                 ),
             ),
-            I('hand', SAY("I rap on it. It rings. I'd not care to fall on that.")),
+            I('hand', REACH('right', SAY("I rap on it. It rings. I'd not care to fall on that."), set_='kneel', sound='glass')),
             I('talk', SAY("You were saying?")),
             I('use_item', SAY("I can't fill a jar from that. I could chip one."), item='jar'),
             I('use_item', SAY("It bounces. Three times. I fetch it back before anyone in a waistcoat hears."), item='ball'),

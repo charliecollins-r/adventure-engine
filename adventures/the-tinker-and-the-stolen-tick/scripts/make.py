@@ -120,6 +120,10 @@ def play(out=None, keep_going=False):
     go([sys.executable, 'tools/playthrough/audio_facts.py', ID, os.path.join(out, 'audio.md')])
     go([sys.executable, 'tools/playthrough/script_dump.py', ID, os.path.join(out, 'script.md')])
     go([sys.executable, 'tools/playthrough/walkthrough.py', ID, os.path.join(out, 'play', 'log.md')])
+    wt = os.path.join(SCN, 'walkthrough.md')  # his answers carry their own quotes, and a password check is no chapter
+    text = open(wt, encoding='utf-8').read().replace('*""', '*"').replace('""*', '"*')
+    text = re.sub(r'(?m)^## PASSWORD .*\n\n?', '', text)
+    open(wt, 'w', encoding='utf-8').write(re.sub(r'\n{3,}', '\n\n', text))
     if failed: print('\nFAILED in this capture: ' + ', '.join(failed))
 
 def capture(n):

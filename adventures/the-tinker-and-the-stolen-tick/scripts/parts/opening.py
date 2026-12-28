@@ -259,6 +259,10 @@ CHEER = dict(frames=[1, 1, 0, 1, 1, 1, 0], frame_rate=3.2)
 WAKES = {'mayor': 1, 'ciderwife': 2, 'stalls': 3, 'girl': 4, 'juggler': 5, 'crowd': 6}  # which shot wakes whom
 
 
+# a cut, by way of a dissolve too short to see: on a plain `cut` the engine draws the old shot's first frame once more
+CUT = {'transition': 'dissolve', 'transition_seconds': 0.08}
+
+
 def SEVEN(all_six):
     """The green starting again: a wide of the clock, a close shot for each joke, then everyone."""
 
@@ -379,7 +383,7 @@ def SEVEN(all_six):
             'lines': [],
             'hold': HELD,
             'tail': 0,
-            'transition': 'cut',
+            **CUT,
         }
     ]
     for i, v in enumerate(views_):
@@ -395,7 +399,7 @@ def SEVEN(all_six):
                 'lines': v.get('lines', []),
                 'hold': round(end - start, 2),
                 'tail': 0,
-                'transition': 'cut',
+                **CUT,
             }
         )
     return out

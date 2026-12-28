@@ -29,7 +29,7 @@ def OUT_SHE_COMES(lines_first):
             SHOW('bell_still'),
             SHOW('door_open'),
             *SFX('door'),
-            *RUN('witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right'),
+            *RUN('witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]),  # and stops, looking
             wait=0.7
         ),
         BEAT(lines_first, {**START_HIDING, 'object': 'hide_low'}, wait=2.4),
@@ -39,14 +39,21 @@ def OUT_SHE_COMES(lines_first):
 LURE = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Who's that ringing at suppertime? If it's carol singers, I've still got the last lot.")),
     BEAT(
-        HIDE('witch_walk'),
         SHOW('witch_peer'),
-        BY(WITCH, "What's all this on my nice clean... seeds. SEEDS. Oh, no. Oh, you horrible little... no, no, no."),
+        HIDE('witch_walk'),
+        BY(WITCH, "What's all this on my nice clean... seeds."),
+        after_voice=True,
+        wait=0.1,
+    ),
+    BEAT(
+        HIDE('witch_peer'),
+        SHOW('witch_shock'),
+        SF('shocked'),  # her face goes as she says it
+        BY(WITCH, "SEEDS. Oh, no. Oh, you horrible little... no, no, no."),
         after_voice=True,
         wait=0.2,
     ),
-    BEAT(HIDE('witch_peer'), SHOW('witch_shock'), SF('shocked'), at_voice=3.35),  # on the second SEEDS, the loud one
-    BEAT(HIDE('witch_shock'), SHOW('witch_count'), at_voice=7.2),  # down among them on "no, no, no"
+    BEAT(HIDE('witch_shock'), SHOW('witch_count'), at_voice=3.9),  # down among them on "no, no, no"
     BEAT(
         SF('shocked', 'false'),
         SF('witch_counting'),
@@ -66,7 +73,7 @@ LURE = SEQ(
 )
 EMPTY = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Who's there? Stand still, whoever you are. It'll save time.")),
-    BEAT(HIDE('witch_walk'), SHOW('witch_peer'), after_voice=True, wait=0.1),
+    BEAT(SHOW('witch_peer'), HIDE('witch_walk'), after_voice=True, wait=0.1),
     BEAT(BY(WITCH, "Hm. Boys. I shall turn round, and it had better not ring again."), wait=1.4),
     BEAT(
         HIDE('witch_peer'),
@@ -79,7 +86,7 @@ EMPTY = SEQ(
 )
 GNOMED = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice.")),
-    BEAT(HIDE('witch_walk'), SHOW('witch_peer'), BY(WITCH, "Peep-o."), after_voice=True, wait=0.3),
+    BEAT(SHOW('witch_peer'), HIDE('witch_walk'), BY(WITCH, "Peep-o."), after_voice=True, wait=0.3),
     BEAT(HIDE('witch_peer'), SHOW('witch_wind_l'), dict(STOP_HIDING), POSE(STEP('startle', 1.6), facing='right'), after_voice=True, wait=0.15),
     BEAT(
         HIDE('witch_wind_l'),
@@ -134,7 +141,8 @@ WHINE = SEQ(
 )
 
 # ── the climax: her needle up; as long as the player likes; then the pan ─────────────────────────────────────────────
-STAND_AT, HER = (340, 226), G(206, 172)[:2]
+THREAT = 'The witch'  # Mother Nettlebone with her needle up: large in the picture with her own mouth moving, so no portrait over her
+STAND_AT = (340, 226)
 BETWEEN = G(268, 176)[:2]
 TIP, PAN, FACE = (262, 175), (316, 162), (214, 166)  # the needle's point, the pan, her nose: the bolt's way
 
@@ -146,7 +154,7 @@ def caught(*held):
         SHOW('witch_glare'),
         SEQ(
             BEAT(TRAVERSE([G(*DOOR), G(*STAND_AT)], 0.9, 'walk', facing='left')),
-            BEAT(BY(WITCH, "Nine thousand, and... THAT'S MINE.", position='top'), ZOOM(BETWEEN, 1.25, 1.6), wait=0.5),
+            BEAT(BY(THREAT, "Nine thousand, and... THAT'S MINE.", position='top'), ZOOM(BETWEEN, 1.25, 1.6), wait=0.5),
             *held,
             locked=True
         ),
@@ -157,7 +165,7 @@ STANDOFF = [
     SF('standoff'),
     *caught(
         BEAT(HIDE('witch_glare'), SHOW('witch_hold'), *SFX('needle'), after_voice=True, wait=0.3),
-        BEAT(BY(WITCH, "Hold still, dear.", position='top'), wait=0.7),
+        BEAT(BY(THREAT, "Hold still, dear.", position='top'), wait=0.7),
     ),
 ]
 STANCE = TRAVERSE([G(*STAND_AT)], 0.4, 'walk', facing='left', from_here=True)  # wherever he has got to, the last of it is played from here
@@ -182,9 +190,9 @@ CUCKOO_BEATS = [
     ),
 ]
 UNARMED = [SF('standoff')] + caught(
-    BEAT(HIDE('witch_glare'), SHOW('witch_hold'), BY(WITCH, "Hold still, dear.", position='top'), after_voice=True, wait=0.3), *CUCKOO_BEATS
+    BEAT(HIDE('witch_glare'), SHOW('witch_hold'), BY(THREAT, "Hold still, dear.", position='top'), after_voice=True, wait=0.3), *CUCKOO_BEATS
 )
-CAST_DEATH = SEQ(BEAT(STANCE, BY(WITCH, "Fidget, fidget.", position='top')), *CUCKOO_BEATS, locked=True)
+CAST_DEATH = SEQ(BEAT(STANCE, BY(THREAT, "Fidget, fidget.", position='top')), *CUCKOO_BEATS, locked=True)
 
 
 def wrong(verb, item=None, words="That's not going to stop a curse."):
@@ -192,7 +200,7 @@ def wrong(verb, item=None, words="That's not going to stop a curse."):
         I(verb, CAST_DEATH, [F('standoff_warned')], item=item, in_place=True),
         I(
             verb,
-            [SF('standoff_warned'), POSE(STEP('startle', 0.8), facing='left'), SAY(words), BY(WITCH, "Don't fidget. It goes in crooked.")],
+            [SF('standoff_warned'), POSE(STEP('startle', 0.8), facing='left'), SAY(words), BY(THREAT, "Don't fidget. It goes in crooked.")],
             item=item,
             in_place=True,
         ),
@@ -205,7 +213,7 @@ UP, RECOIL = drawn('raise_mid', 'raise'), drawn('recoil', 'raise')
 CLIMAX = SEQ(
     BEAT(STANCE),
     BEAT(
-        *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(WITCH, "Cuckoo.", position='top'), wait=0.45
+        *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(THREAT, "Cuckoo.", position='top'), wait=0.45
     ),
     BEAT(*CASTS, *SFX('zap'), *RUN('bolt', TIP, [PAN], 0.4, facing='right'), after_voice=True, wait=0.1),
     BEAT(
@@ -215,14 +223,14 @@ CLIMAX = SEQ(
         MOVE_OBJ('bolt', [G(*FACE)], 0.45, facing='left', hide_at_end=True),
         wait=0.4
     ),
-    BEAT(HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(HER, 1.5, 0.9), wait=0.5),
-    BEAT(SF('shocked'), BY(WITCH, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
+    BEAT(HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(BETWEEN, 1.5, 0.9), wait=0.5),
+    BEAT(SF('shocked'), BY(THREAT, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
     BEAT(
         HIDE('witch_horror'),
         SHOW('witch_puff'),
         *SFX('poof'),
         CUE('shake', shake=4),
-        ZOOM(HER, 1, 1.2),
+        ZOOM(BETWEEN, 1, 1.2),
         SF('standoff', 'false'),
         SF('witch_gone'),
         SF('witch_counting', 'false'),
@@ -252,7 +260,7 @@ CLIMAX = SEQ(
     locked=True,
 )
 
-SHE = dict(speaker=WITCH)
+SHE = dict(speaker=[WITCH, THREAT, CUCKOO])
 counting = ADVANCE(
     'count',
     BY(WITCH, "Four thousand and six, shoo, four thousand and seven."),
@@ -477,7 +485,7 @@ garden = [
                     SF('saw_witch'),
                     CLOSEUP('closeups/window_knitting.png'),
                     SAY(
-                        "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out."
+                        "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.", position='bottom'
                     ),
                 ],
             ),
@@ -646,8 +654,8 @@ garden = [
         size=(100, 120),
         visible=False,
         sprite_kw={**SHE, 'sequence': [0, 1, 0, 0, 2, 3, 2, 0], 'frame_rate': 1.6},
-        walk_to=G(262, 240, 'left'),
-        talk_range=170,
+        walk_to=G(268, 240, 'left'),
+        talk_range=False,  # always from the clear path on her right, off her seeds
         look_range=False,
         fallbacks={
             'use_item': [
@@ -682,10 +690,10 @@ garden = [
                 'talk',
                 ADVANCE(
                     'hold',
-                    TALK(SAY("Can we talk about this?"), BY(WITCH, "We are, dear. I'm just choosing the feathers.")),
+                    TALK(SAY("Can we talk about this?"), BY(THREAT, "We are, dear. I'm just choosing the feathers.")),
                     TALK(
                         SAY("It's not yours, you know. It's everybody's."),
-                        BY(WITCH, "They had it three hundred years, dear. I only ever got the wrinkles."),
+                        BY(THREAT, "They had it three hundred years, dear. I only ever got the wrinkles."),
                     ),
                     SAY("Something with a shine to it, Jory."),
                 ),

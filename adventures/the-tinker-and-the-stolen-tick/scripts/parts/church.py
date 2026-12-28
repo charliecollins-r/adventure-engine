@@ -85,7 +85,7 @@ LORE = DLG(
     leave_label='"Rest well, Mister Quill."',
 )
 
-STONE_AT = SPOT('scrub', 226, 160, 'right', floor_y=212)
+STONE_AT = SPOT('scrub', 258, 160, 'right', floor_y=212)
 church = [
     way_out(
         'church_out',

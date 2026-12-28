@@ -51,12 +51,18 @@ CUTS = {
     "Put that filthy thing away, I'm counting.": ('witch_034', 3.2),
     "Sand. I'll have a broom to that. After.": ('witch_036', 4.25),
     "That's MY catmint.": ('witch_037', 2.02),
+    "What's all this on my nice clean... seeds.": ('witch_002', 3.3, 0.0, 'witch_002_a'),  # one take in two halves:
+    "SEEDS. Oh, no. Oh, you horrible little... no, no, no.": ('witch_002', None, 3.3, 'witch_002_b'),  # her portrait turns between them
 }
 S = json.load(open('adventure.json', encoding='utf-8'))
 lines = {}
 
 
+ALIAS = {'The witch': 'Mother Nettlebone', 'The cuckoo': 'Tock'}  # the same voices, spoken with no portrait up
+
+
 def add(text, who, rank):
+    who = ALIAS.get(who, who)
     if not text or '{' in text or not re.search('[A-Za-z]', text):
         return
     if text not in lines or rank < lines[text][1]:
@@ -129,20 +135,22 @@ for v in S['views']:
         add(h.get('nudge'), 'Jory', 5)
 P = 'scripts/voice_takes.json'
 old = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {'takes': []}
-for text, (clip, end) in CUTS.items():
+for text, (clip, end, *more) in CUTS.items():
+    start, name = more or (0.0, f'{clip}_cut')
     if text not in [t['text'] for t in old['takes']]:
         old['takes'].append(
             {
                 'take': f'audio/voice/source/{clip.split("_")[0]}/{clip}.mp3',
-                'clip': f'{clip}_cut',
+                'clip': name,
                 'text': text,
                 'voice_id': CAST['Mother Nettlebone'][0],
-                'end': end,
+                **({'end': end} if end else {}),
+                **({'start': start} if start else {}),
             }
         )
 have = {t['text']: t for t in old['takes'] if os.path.exists(t['take'])}
 count = {}
-for t in old['takes']:
+for t in have.values():
     m = re.match(r'([a-z]+)_(\d+)$', t['clip'])
     if m:
         count[m[1]] = max(count.get(m[1], 0), int(m[2]))

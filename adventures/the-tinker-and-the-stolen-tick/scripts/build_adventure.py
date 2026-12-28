@@ -287,7 +287,7 @@ WARM, SHADE, WOOD_F, INSIDE = (
 )
 garden_floor = floor('garden')
 busy = json.loads(json.dumps(garden_floor))
-busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((152, 220), (238, 220), (238, 238), (152, 238))]]
+busy['blocked'] = busy.get('blocked', []) + [[list(G(*p)[:2]) for p in ((140, 216), (252, 216), (252, 246), (140, 246))]]
 cornered = {
     'floor': [list(G(*p)[:2]) for p in ((334, 222), (346, 222), (346, 229), (334, 229))],
     **{k: v for k, v in garden_floor.items() if k == 'footsteps'},
@@ -551,11 +551,12 @@ SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image'
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
-SPEAKERS['The cuckoo'] = {'name': WITCH}
+SPEAKERS['The cuckoo'] = {'name': WITCH, **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {})}
+SPEAKERS['The witch'] = {'name': WITCH}
 SPEAKERS[WITCH]['variants'] = [
     {'when': [F('shocked'), F('standoff')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
     {'when': [F('shocked')], 'portrait': {'image': face('nettlebone_appalled', 'nettlebone'), 'name': WITCH}},
-    {'when': [F('standoff')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH, 'side': 'right'}},
+    {'when': [F('witch_counting')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH}},
 ]
 SPEAKERS[MAGPIE]['variants'] = [{'when': [NF('met_glint')], 'portrait': {'image': 'portraits/glint.png', 'name': 'The magpie'}}]
 SPEAKERS[TOCK]['variants'] = [{'when': [NF('met_tock')], 'portrait': {'image': 'portraits/tock.png', 'name': 'Somebody small'}}]
@@ -678,6 +679,19 @@ for w, ids in ON_THE_GROUND.items():
     for o in objects:
         if o['id'] in ids and 'shadow' not in o:
             o['shadow'] = SHADOW(w)
+# where he talks or looks from, when stopping as soon as he is in range would leave him in front of somebody: a thing is
+# spoken to from where he stands; a person is walked right up to, on their own spot
+FROM_HERE = {
+    'talk': ('wax_slab', 'jar_stall', 'ring_box', 'low_ball', 'ribbon', 'signpost', 'gate', 'path'),
+    'look': ('toadstools', 'boots', 'boot', 'heap'),
+}
+UP_CLOSE = ('ciderwife', 'chandler', 'jamseller', 'mayor', 'juggler', 'dandelion_girl', 'goose', 'goose_free', 'donkey', 'grisle_sulk')
+for o in objects:
+    for verb, ids in FROM_HERE.items():
+        if o['id'] in ids:
+            o[f'{verb}_range'] = False
+    if o['id'] in UP_CLOSE:
+        o['talk_range'] = 4
 for v in views:
     v['character']['x'], v['character']['y'] = nearest_floor(v['id'], v['character']['x'], v['character']['y'])
 adventure = {
@@ -714,7 +728,7 @@ adventure = {
             'secrets_off_route': True,
             'early_hint': True,
             'climax_hold': True,
-            'no_portrait': ['The cuckoo'],
+            'no_portrait': ['The cuckoo', 'The witch'],
             'reactions_strict': True,
             'pose_fit': {
                 'hide_low': 'only his hat over the logs',
@@ -742,10 +756,6 @@ adventure = {
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
-                'stand-spot': {
-                    'count': 29,
-                    'why': 'where he stops to look or talk is a step or two from where he was: on open ground among small loose things (the hanging seeds, a sparrow, a mouse)',
-                },
                 'deed-before-its-pose': {
                     'count': 6,
                     'why': 'one figure swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up',
