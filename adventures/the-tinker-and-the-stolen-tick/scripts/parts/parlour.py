@@ -2,9 +2,51 @@
 
 from .shared import *
 
-# on her three-legged stool his hands come up to the shelf: where it stands so they close on game column x
+# on her stool his hands come up to the shelf: where it stands so they close on game column x
 MANTEL = lambda x: SPOT('mantel', x, 0, 'left', frame=1, floor_y=222)
-JAR_AT, CAT_AT = MANTEL(199), MANTEL(134)
+# the short stool, set down a pace ahead of him and stepped up on: for the cat, and for the Tick on the clock
+CAT_UP, CLOCK_UP = MANTEL(134)[:2], G(252, 224)
+CAT_AT, CLOCK_AT = (CAT_UP[0] + 52, CAT_UP[1], 'left'), G(278, 226, 'left')
+CATCH = (252 - J['jar_up_stool']['hand'][0][0], 224 - J['jar_up_stool']['hand'][0][1] + 6)  # inside the jar's mouth
+
+
+def SHORT_STOOL(stool, up):
+    return POSE(
+        STEP('place_stool_low_0', 0.4),
+        STEP('place_stool_low_1', 0.35, sound='boot_drop'),
+        facing='left',
+        then=[SHOW(stool), TRAVERSE([list(up)], 0.35, 'walk', facing='left', from_here=True, then=[HIDE(stool)])],
+    )
+
+
+def STOOL_AWAY(stool, up, back, set_, *then):
+    """Down off it, and he takes it up again before he says a word."""
+    return [
+        SHOW(stool),
+        TRAVERSE([list(up), list(back)], 0.4, 'walk', facing='left', then=[POSE(STEP(set_, 0.4, HIDE(stool)), facing='left', then=list(then))]),
+    ]
+
+
+JAR_AT, UP_HERE = G(243, 221, 'left'), (215, 201)  # by the hearth, and up on the tall stool he sets on it
+CLIMB = [
+    TRAVERSE(
+        [G(241, 204)],
+        0.5,
+        'walk',
+        facing='left',
+        from_here=True,
+        then=[
+            POSE(
+                STEP('place_stool_0', 0.4),
+                STEP('place_stool_1', 0.4, sound='boot_drop'),
+                facing='left',
+                then=[SHOW('stool'), TRAVERSE([G(241, 204), G(*UP_HERE)], 0.4, 'walk', facing='left', then=[HIDE('stool')])],
+            )
+        ],
+    )
+]
+CLIMB_SECS = 1.75
+DOWN_AGAIN = STOOL_AWAY('stool', G(*UP_HERE), G(241, 204), 'place_stool_0', TRAVERSE([G(241, 204), G(243, 221)], 0.35, 'walk', facing='right'))
 
 
 def LEAVE(*then):
@@ -32,17 +74,18 @@ def OUT_TO_HER(*then):
 
 
 AGE = SEQ(
+    BEAT(*CLIMB),
     BEAT(
         POSE(
+            STEP('lift_dome_0', 0.7),
             STEP(
-                'mantel',
+                'lift_dome_1',
                 1.0,
                 HIDE('bell_jar'),
                 SHOW('bell_jar_tilt'),
                 SF('roaring'),
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=6),
-                at_frame=1,
             ),
             STEP('aging', 3.9, sound='tick_roar'),
             facing='left',
@@ -52,14 +95,25 @@ AGE = SEQ(
                     "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
                 )
             ],
-        )
+        ),
+        wait=CLIMB_SECS,
     ),
     locked=True,
 )
 SNATCH = SEQ(
-    BEAT(POSE(STEP('mantel', 1.1, sound='tick_swell'), STEP('startle', 0.5), STEP('grey', 1.4, CUE('shake', shake=3)), facing='left')),
+    BEAT(*CLIMB),
     BEAT(
-        FACE_US, SAY("I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open."), wait=2.1
+        POSE(
+            STEP('lift_dome_0', 1.1, sound='tick_swell'),
+            STEP('lift_dome_1', 0.6, CUE('shake', shake=3)),
+            facing='left',
+            then=DOWN_AGAIN,
+        ),
+        wait=CLIMB_SECS,
+    ),
+    BEAT(POSE(STEP('grey', 1.3), facing='left'), wait=2.3),
+    BEAT(
+        FACE_US, SAY("I only touched it, and the noise went through me like a cold spoon. Not with my ears open. Never with my ears open."), wait=1.4
     ),
     locked=True,
 )
@@ -77,11 +131,13 @@ TICK_OUT = [
 WAX_LINE = "A thumb of wax in each ear first."
 LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
     BEAT(POSE(STEP('ears', clip_seconds(WAX_LINE, 0.4), sound='squish'), facing='left'), SAY(WAX_LINE)),
+    BEAT(*CLIMB, after_voice=True, wait=0.1),
     BEAT(
         POSE(
+            STEP('lift_dome_0', 0.8),
             STEP(
-                'mantel',
-                2.6,
+                'lift_dome_1',
+                2.4,
                 HIDE('bell_jar'),
                 SHOW('bell_jar_tilt'),
                 SF('jar_open'),
@@ -89,15 +145,14 @@ LIFT = SEQ(  # the wax, the dome tipped back and all of it out, then him
                 SCORE('lift', 2),
                 CUE('flash', color=[255, 226, 130]),
                 CUE('shake', shake=4),
-                at_frame=1,
             ),
-            STEP('mantel', 0.5, HIDE('bell_jar_tilt'), SHOW('bell_jar_empty'), SF('roaring', 'false'), *TICK_OUT),
+            STEP('lift_dome_2', 0.6, HIDE('bell_jar_tilt'), SHOW('bell_jar_empty'), SF('roaring', 'false'), *TICK_OUT, sound='glass'),
             facing='left',
+            then=DOWN_AGAIN,
         ),
-        after_voice=True,
-        wait=0.1,
+        wait=CLIMB_SECS,
     ),
-    BEAT(*SFX('tick_roar'), wait=0.55),
+    BEAT(*SFX('tick_roar'), wait=0.85),
     BEAT(FACE_US, SAY("Out it all goes, up the chimney. I take the wax out. Tick, tick, tick, tick. Is that all you are?"), wait=5.3),
     locked=True,
 )
@@ -132,7 +187,7 @@ parlour = [
         color=NAV_COLOR,
         walk_to=G(58, 220, 'left'),
         look_range=False,
-        exit_arrow='left'
+        exit_arrow='left',
     ),
     obj(
         'gilt',
@@ -153,7 +208,7 @@ parlour = [
             I('talk', SAY("I know what you are, and I shan't tell her I know.")),
         ],
         walk_to=G(176, 222, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'mirrors',
@@ -188,7 +243,7 @@ parlour = [
             I('talk', SAY("What did you say to her, the last time she asked?")),
         ],
         walk_to=G(306, 236, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'fireplace',
@@ -214,7 +269,7 @@ parlour = [
             I('use_item', SAY("A fire's how it got like this."), item='skillet'),
         ],
         walk_to=G(222, 222, 'left'),
-        look_range=False
+        look_range=False,
     ),
     still('fire', 'Fire', 'fire', layer='floor'),
     obj(
@@ -234,16 +289,16 @@ parlour = [
                         STEP('scour', 2.4, sound='scour'),
                         STEP('scour', 1.2, REM('skillet'), ADD('skillet_bright'), SCORE('skillet', 3), sound='scour'),
                         facing='right',
-                        then=[
-                            FACE_US,
-                            SAY("Ash and elbow. Gran used to say you could see your face in this pan. You can. It's got soot on it, but it's mine."),
-                        ],
+                        then=SHOWS(
+                            'show_pan',
+                            "Ash and elbow. Gran used to say you could see your face in this pan. You can. It's got soot on it, but it's mine.",
+                        ),
                     )
                 ],
                 item='skillet',
             ),
         ],
-        walk_to=G(98, 226, 'up')
+        walk_to=G(98, 226, 'up'),
     ),
     obj(
         'clock',
@@ -258,7 +313,7 @@ parlour = [
             I('hand', SAY("It keeps good time, and I'll leave it to.")),
             I('talk', SAY("It says something, but the big jar talks right over it.")),
         ],
-        walk_to=G(236, 224, 'left')
+        walk_to=G(236, 224, 'left'),
     ),
     who(
         'cat',
@@ -279,12 +334,34 @@ parlour = [
             I(
                 'use_item',
                 [
-                    POSE(
-                        STEP(
-                            'mantel', 1.7, REM('catmint'), HIDE('cat'), SHOW('cat_happy'), SF('cat_happy'), SCORE('cat', 2), *SFX('purr'), at_frame=1
+                    SEQ(
+                        BEAT(SHORT_STOOL('stool_cat', CAT_UP)),
+                        BEAT(
+                            POSE(
+                                STEP(
+                                    'mantel',
+                                    1.7,
+                                    REM('catmint'),
+                                    HIDE('cat'),
+                                    SHOW('cat_happy'),
+                                    SF('cat_happy'),
+                                    SCORE('cat', 2),
+                                    *SFX('purr'),
+                                    at_frame=1,
+                                ),
+                                facing='left',
+                                then=STOOL_AWAY(
+                                    'stool_cat',
+                                    CAT_UP,
+                                    CAT_AT[:2],
+                                    'place_stool_low_0',
+                                    FACE_US,
+                                    SAY("One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me."),
+                                ),
+                            ),
+                            wait=1.15,
                         ),
-                        facing='left',
-                        then=[FACE_US, SAY("One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.")],
+                        locked=True,
                     )
                 ],
                 item='catmint',
@@ -374,6 +451,9 @@ parlour = [
         look_range=False,
     ),
     still('bell_jar_tilt', 'Bell Jar', 'bell_jar_tilt', visible=False, filter='none'),
+    still('stool_cat', 'Stool', 'stool_low', at=(CAT_UP[0] / 2, CAT_UP[1] * 3 / 8), visible=False),
+    still('stool_clock', 'Stool', 'stool_low', at=(252, 224), visible=False),
+    still('stool', 'Stool', 'stool_high', at=UP_HERE, visible=False),
     still('tick_run', 'The Tick', 'tick', at=(189, 100), visible=False, layer='front', filter='none'),
     who(
         'tick',
@@ -404,25 +484,42 @@ parlour = [
             I(
                 'use_item',
                 [
-                    POSE(
-                        STEP('jar_up_stool', 0.6),
-                        STEP('jar_up_stool', 0.55, MOVE_OBJ('tick', [G(236, 66)[:2], G(234, 84)[:2], G(234, 112)[:2]], 0.5), sound='tick_zip'),
-                        STEP(
-                            'jar_on_stool',
-                            1.5,
-                            HIDE('tick'),
-                            {'type': 'transform_item', 'item': 'jar', 'into': 'jar_tick'},
-                            SF('have_tick'),
-                            SCORE('tick', 1),
-                            sound='cork',
-                        ),
-                        facing='left',
-                        then=[
-                            FACE_US,
-                            SAY(
-                                "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face."
+                    SEQ(
+                        BEAT(SHORT_STOOL('stool_clock', CLOCK_UP)),
+                        BEAT(
+                            POSE(
+                                STEP('jar_up_stool', 0.7),
+                                STEP('jar_up_stool', 0.55, MOVE_OBJ('tick', [G(240, 74)[:2], G(*CATCH)[:2]], 0.5), sound='tick_zip'),
+                                STEP(
+                                    'jar_on_stool',
+                                    1.3,
+                                    HIDE('tick'),
+                                    {'type': 'transform_item', 'item': 'jar', 'into': 'jar_tick'},
+                                    SF('have_tick'),
+                                    SCORE('tick', 1),
+                                    sound='cork',
+                                ),
+                                facing='left',
+                                then=[
+                                    SHOW('stool_clock'),
+                                    TRAVERSE(
+                                        [list(CLOCK_UP), list(CLOCK_AT[:2])],
+                                        0.4,
+                                        'walk',
+                                        facing='left',
+                                        then=[
+                                            HIDE('stool_clock'),
+                                            *SHOWS(
+                                                'show_tick',
+                                                "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
+                                            ),
+                                        ],
+                                    ),
+                                ],
                             ),
-                        ],
+                            wait=1.15,
+                        ),
+                        locked=True,
                     )
                 ],
                 item='jar',
@@ -434,7 +531,7 @@ parlour = [
         size=(40, 50),
         visible=False,
         sprite_kw={'hit_min': 52, 'filter': 'none', 'frame_rate': 8},
-        walk_to=G(252, 224, 'left'),
+        walk_to=CLOCK_AT,
         look_range=False,
     ),
     obj(
@@ -487,7 +584,7 @@ parlour = [
             I('use_item', SAY("I'd have a pan that never burns, and never does anything else."), item='skillet'),
         ],
         walk_to=G(252, 226, 'right'),
-        look_range=240
+        look_range=240,
     ),
     still('bubbles', 'Bubbles', 'cauldron_bubbles', layer='floor'),
     obj(
@@ -501,7 +598,7 @@ parlour = [
             I('talk', SAY("Is this one taken?")),
         ],
         walk_to=G(348, 246, 'up'),
-        look_range=False
+        look_range=False,
     ),
     obj(
         'knitting',
@@ -514,7 +611,7 @@ parlour = [
             I('talk', SAY("Knit one, hex one.")),
             I('use_item', SAY("One snip and she'd be all winter finding where it went wrong. I'm not that brave."), item='snips'),
         ],
-        walk_to=G(420, 256, 'up')
+        walk_to=G(420, 256, 'up'),
     ),
     obj(
         'dresser',
@@ -527,7 +624,7 @@ parlour = [
             I('talk', SAY("Evening, marmalade.")),
         ],
         walk_to=G(430, 256, 'up'),
-        look_range=260
+        look_range=260,
     ),
     obj(
         'rug',
@@ -540,7 +637,7 @@ parlour = [
             I('talk', SAY("You must be tired.")),
         ],
         walk_to=G(240, 238, 'down'),
-        look_range=False
+        look_range=False,
     ),
 ]
 parlour_hints = [

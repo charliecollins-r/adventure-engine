@@ -126,6 +126,7 @@ PACE = walk.numbers(J['walk']['stride_px'] * SCALE, columns=4, seconds_across=8.
 SETS['walk'].update(frame_rate=PACE['frame_rate'], walk_stride=J['walk']['stride_px'] * SCALE)
 for k in ('flat', 'stiff', 'fall'):
     SETS[k]['shadow'] = False
+SETS['wind_key'].update(frame_rate=3)
 SETS['mantel'].update(frame_rate=1.7, loop=False)  # up goes one hand, then both
 
 
@@ -166,6 +167,11 @@ def POSE(*steps, facing=None, then=(), holds=False):
     if then:
         e['then'] = list(then)
     return e
+
+
+def SHOWS(set_, line, spare=0.2, **say):
+    """He turns to us with the thing in his hand for as long as he is talking about it."""
+    return [POSE(STEP(set_, clip_seconds(line, spare)), facing='down', holds=True), SAY(line, **say)]
 
 
 def drawn(name, else_=None):

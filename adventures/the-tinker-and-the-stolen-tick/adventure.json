@@ -66,7 +66,8 @@
       ],
       "invisible_swap": [
         "troll_up",
-        "troll_down"
+        "troll_down",
+        "troll_flick"
       ],
       "reactions": {
         "fireplace": "the fire is always burning (sprite fire)"
@@ -85,19 +86,20 @@
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
         },
         "deed-before-its-pose": {
-          "count": 6,
-          "why": "one figure swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up"
+          "count": 21,
+          "why": "one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away"
         },
         "invisible-swap": {
-          "count": 1,
-          "why": "two frames of one sheet, his arm up and his arm down; the check reads only the first"
+          "count": 2,
+          "why": "three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 9,
-          "why": "a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms"
+          "count": 10,
+          "why": "a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms"
         }
       },
       "traverse_floor": [
+        "bell_jar",
         "beam",
         "brambles",
         "span",
@@ -379,6 +381,19 @@
             "when": [
               {
                 "type": "flag_is",
+                "flag": "wolf_fetched",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/grisle_shamed.png",
+              "name": "Gentleman Grisle"
+            }
+          },
+          {
+            "when": [
+              {
+                "type": "flag_is",
                 "flag": "met_wolf",
                 "value": "true"
               }
@@ -569,37 +584,53 @@
             "until": 2.5
           },
           {
-            "file": "sprites/tick.png",
-            "frame_width": 30,
-            "frame_height": 27,
-            "columns": 2,
-            "frame_rate": 10,
+            "file": "sprites/tick_stolen.png",
+            "frame_width": 96,
+            "frame_height": 40,
+            "columns": 4,
+            "frame_rate": 8,
             "scale": 2.0,
-            "at": [480, 283],
+            "at": [424, 299],
             "fade": 0,
+            "flip": true,
             "delay": 2.5,
             "move": {
-              "to": [-60, 160],
-              "seconds": 0.9
+              "to": [-120, 176],
+              "seconds": 1.0
             },
             "until": 3.5
           },
           {
-            "file": "sprites/green_thread.png",
-            "frame_width": 60,
-            "frame_height": 22,
-            "columns": 4,
-            "frame_rate": 9,
+            "file": "sprites/pigeon_fly.png",
+            "frame_width": 40,
+            "frame_height": 60,
+            "columns": 2,
+            "frame_rate": 7,
             "scale": 2.0,
-            "at": [428, 277],
-            "fade": 0.1,
-            "flip": true,
-            "delay": 2.5,
+            "at": [-40, 315],
+            "fade": 0,
+            "cue": "line:2",
+            "delay": 0.3,
             "move": {
-              "to": [-120, 155],
-              "seconds": 0.9
-            },
-            "until": 3.5
+              "to": [600, 165],
+              "seconds": 4.6
+            }
+          },
+          {
+            "file": "sprites/pigeon_fly.png",
+            "frame_width": 40,
+            "frame_height": 60,
+            "columns": 2,
+            "frame_rate": 7,
+            "scale": 2.0,
+            "at": [-104, 357],
+            "fade": 0,
+            "cue": "line:2",
+            "delay": 0.7,
+            "move": {
+              "to": [524, 213],
+              "seconds": 4.8
+            }
           }
         ],
         "effects": [
@@ -757,12 +788,12 @@
           },
           {
             "file": "sprites/jar_stall.png",
-            "frame_width": 20,
-            "frame_height": 16,
+            "frame_width": 12,
+            "frame_height": 17,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [658, 424],
+            "at": [656, 424],
             "fade": 0,
             "frames": [
               0
@@ -1051,6 +1082,22 @@
               "opacity": 0.8
             }
           ],
+          "sprites": [
+            {
+              "file": "sprites/pigeon_fly.png",
+              "frame_width": 40,
+              "frame_height": 60,
+              "columns": 2,
+              "frame_rate": 7,
+              "scale": 2.0,
+              "at": [240, 256],
+              "fade": 0,
+              "move": {
+                "to": [428, 197],
+                "seconds": 1.6
+              }
+            }
+          ],
           "sounds": [
             {
               "file": "audio/sfx/tick_tock.mp3",
@@ -1840,11 +1887,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -2016,12 +2068,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -2157,11 +2220,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -2333,12 +2401,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -2346,11 +2425,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -2359,11 +2446,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -2444,11 +2537,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -2676,12 +2774,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -2689,11 +2798,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -2702,11 +2819,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -2787,11 +2910,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -2800,11 +2928,18 @@
               "frame_width": 50,
               "frame_height": 61,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.5,
               "scale": 2.0,
               "at": [632, 629],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                2,
+                3,
                 1
               ]
             },
@@ -3001,12 +3136,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -3014,11 +3160,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -3027,11 +3181,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -3075,15 +3235,13 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
+              "file": "sprites/jory_cheer.png",
+              "frame_width": 58,
+              "frame_height": 95,
               "columns": 2,
-              "rows": 3,
-              "frame_rate": 0,
-              "frames": [
-                0
-              ],
+              "rows": 1,
+              "frame_rate": 2.4,
+              "frames": [0, 1],
               "scale": 2.0,
               "at": [268, 549],
               "fade": 0
@@ -3112,11 +3270,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -3125,11 +3288,18 @@
               "frame_width": 50,
               "frame_height": 61,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.5,
               "scale": 2.0,
               "at": [632, 629],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                2,
+                3,
                 1
               ]
             },
@@ -3138,12 +3308,20 @@
               "frame_width": 64,
               "frame_height": 97,
               "columns": 5,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [474, 648],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                3,
+                4,
+                3,
+                4,
+                1,
+                3,
+                3
               ]
             },
             {
@@ -3325,6 +3503,22 @@
               ],
               "size": [2, 3],
               "opacity": 0.8
+            }
+          ],
+          "sprites": [
+            {
+              "file": "sprites/pigeon_fly.png",
+              "frame_width": 40,
+              "frame_height": 60,
+              "columns": 2,
+              "frame_rate": 7,
+              "scale": 2.0,
+              "at": [240, 256],
+              "fade": 0,
+              "move": {
+                "to": [428, 197],
+                "seconds": 1.6
+              }
             }
           ],
           "sounds": [
@@ -4142,11 +4336,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -4331,12 +4530,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -4472,11 +4682,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -4661,12 +4876,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -4674,11 +4900,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -4687,11 +4921,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -4772,11 +5012,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -5017,12 +5262,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -5030,11 +5286,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -5043,11 +5307,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -5128,11 +5398,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -5141,11 +5416,18 @@
               "frame_width": 50,
               "frame_height": 61,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.5,
               "scale": 2.0,
               "at": [632, 629],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                2,
+                3,
                 1
               ]
             },
@@ -5375,12 +5657,23 @@
               "frame_width": 70,
               "frame_height": 58,
               "columns": 7,
-              "frame_rate": 0,
+              "frame_rate": 2.2,
               "scale": 2.0,
               "at": [368, 419],
               "fade": 0,
               "frames": [
-                1
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                4,
+                4,
+                5,
+                6,
+                5,
+                4
               ]
             },
             {
@@ -5388,11 +5681,19 @@
               "frame_width": 58,
               "frame_height": 48,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.8,
               "scale": 2.0,
               "at": [528, 419],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                2,
+                3,
+                2,
+                3,
+                2,
                 1
               ]
             },
@@ -5401,11 +5702,17 @@
               "frame_width": 86,
               "frame_height": 50,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 2,
               "scale": 2.0,
               "at": [696, 419],
               "fade": 0,
               "frames": [
+                1,
+                2,
+                3,
+                2,
+                3,
+                1,
                 1
               ]
             },
@@ -5449,15 +5756,13 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
+              "file": "sprites/jory_cheer.png",
+              "frame_width": 58,
+              "frame_height": 95,
               "columns": 2,
-              "rows": 3,
-              "frame_rate": 0,
-              "frames": [
-                0
-              ],
+              "rows": 1,
+              "frame_rate": 2.4,
+              "frames": [0, 1],
               "scale": 2.0,
               "at": [268, 549],
               "fade": 0
@@ -5486,11 +5791,16 @@
               "frame_width": 74,
               "frame_height": 87,
               "columns": 2,
-              "frame_rate": 0,
+              "frame_rate": 1.6,
               "scale": 2.0,
               "at": [168, 565],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                1,
+                0,
+                1,
                 1
               ]
             },
@@ -5499,11 +5809,18 @@
               "frame_width": 50,
               "frame_height": 61,
               "columns": 4,
-              "frame_rate": 0,
+              "frame_rate": 1.5,
               "scale": 2.0,
               "at": [632, 629],
               "fade": 0,
               "frames": [
+                1,
+                1,
+                2,
+                3,
+                3,
+                2,
+                3,
                 1
               ]
             },
@@ -8389,6 +8706,31 @@
         }
       ],
       "sprite_filter": "brightness(0.88)",
+      "foreground": [
+        {
+          "polygon": [
+            [220, 475],
+            [252, 443],
+            [236, 373],
+            [244, 309],
+            [272, 267],
+            [308, 256],
+            [340, 277],
+            [364, 331],
+            [370, 389],
+            [356, 448],
+            [392, 475],
+            [408, 400],
+            [400, 293],
+            [368, 224],
+            [300, 181],
+            [224, 219],
+            [184, 320],
+            [188, 427]
+          ],
+          "baseline": 496
+        }
+      ],
       "ambient_lighting": {
         "flicker": false,
         "lights": [
@@ -8448,6 +8790,9 @@
         "troll_numb",
         "troll_free",
         "troll_up",
+        "troll_flick",
+        "troll_take",
+        "twist",
         "troll_down",
         "bridge_frog",
         "cuckoo_over"
@@ -8823,7 +9168,9 @@
         "witch_horror",
         "witch_puff",
         "witch_hold",
-        "bolt",
+        "curse_join",
+        "curse_back",
+        "curse_hit",
         "bolt_l",
         "cuckoo",
         "garden_frog",
@@ -9264,6 +9611,9 @@
         "bell_jar",
         "bell_jar_empty",
         "bell_jar_tilt",
+        "stool_cat",
+        "stool_clock",
+        "stool",
         "tick_run",
         "tick",
         "cauldron",
@@ -11258,8 +11608,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_cloves",
+                      "seconds": 8.09
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -11516,8 +11873,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_wax",
+                      "seconds": 4.41
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -11768,8 +12132,15 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_glass",
+                      "seconds": 6.65
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -11799,8 +12170,8 @@
       },
       "sprite": {
         "file": "sprites/jar_stall.png",
-        "frame_width": 20,
-        "frame_height": 16,
+        "frame_width": 12,
+        "frame_height": 17,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -12918,8 +13289,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_seeds",
+                      "seconds": 6.65
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -12968,8 +13346,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_seeds",
+                      "seconds": 5.42
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -14240,14 +14625,21 @@
         "frame_height": 58,
         "columns": 7,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 2.2,
         "scale": 2.0,
-        "filter": "brightness(0.74) saturate(0.95)",
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          1,
+          2,
+          3,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6,
+          5,
+          4
         ],
         "pass_through": true
       },
@@ -14283,14 +14675,18 @@
         "frame_height": 48,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 1.8,
         "scale": 2.0,
-        "filter": "brightness(0.74) saturate(0.95)",
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          2,
+          3,
+          2,
+          1
         ],
         "pass_through": true
       },
@@ -14326,14 +14722,16 @@
         "frame_height": 50,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 2,
         "scale": 2.0,
-        "filter": "brightness(0.74) saturate(0.95)",
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          2,
+          3,
+          2,
+          3,
+          1,
+          1
         ],
         "pass_through": true
       },
@@ -14369,13 +14767,15 @@
         "frame_height": 87,
         "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 1.6,
         "scale": 2.0,
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
         ],
         "pass_through": true
       },
@@ -14418,13 +14818,17 @@
         "frame_height": 61,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 1.5,
         "scale": 2.0,
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          2,
+          3,
+          1
         ],
         "pass_through": true
       },
@@ -14571,13 +14975,18 @@
         "frame_height": 97,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 2.2,
         "scale": 2.0,
-        "frame_when": [
-          {
-            "when": [],
-            "frame": 1
-          }
+        "sequence": [
+          1,
+          1,
+          3,
+          4,
+          3,
+          4,
+          1,
+          3,
+          3
         ],
         "pass_through": true
       },
@@ -15258,38 +15667,35 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "turn_key",
-                          "seconds": 1.0,
+                          "sprite_set": "wind_key",
+                          "seconds": 0.7,
                           "sound": "audio/sfx/key_in.mp3"
                         },
                         {
-                          "sprite_set": "turn_key",
-                          "seconds": 1.6,
+                          "sprite_set": "wind_key",
+                          "seconds": 2.67,
                           "sound": "audio/sfx/ratchet.mp3"
-                        },
-                        {
-                          "sprite_set": "turn_key",
-                          "seconds": 0.5,
-                          "effects": [
-                            {
-                              "type": "show_object",
-                              "object": "key_in_works"
-                            }
-                          ]
                         }
                       ],
-                      "facing": "left"
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "key_in_works"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 2.9,
+                  "wait": 3.5,
                   "effects": [
                     {
                       "type": "message",
                       "text": "Ready? After you.",
                       "speaker": "Tock",
                       "lock_input": true,
+                      "position": "bottom",
                       "voice": "audio/voice/tock_004.mp3"
                     },
                     {
@@ -15421,6 +15827,17 @@
                                 {
                                   "wait": 1.6,
                                   "effects": [
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
                                     {
                                       "type": "message",
                                       "text": "Seven o'clock. Right on time.",
@@ -15581,6 +15998,17 @@
                                   "wait": 1.6,
                                   "effects": [
                                     {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "cheer",
+                                          "seconds": 4.52
+                                        }
+                                      ],
+                                      "facing": "down",
+                                      "ends_with_line": true
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "Seven o'clock. Right on time.",
                                       "lock_input": true,
@@ -15701,7 +16129,7 @@
         }
       ],
       "walk_to": {
-        "x": 678,
+        "x": 628,
         "y": 568,
         "facing": "left"
       },
@@ -16146,95 +16574,97 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "jar_on",
-                  "seconds": 0.7
-                },
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.8,
-                  "sound": "audio/sfx/glass.mp3",
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "jar_tick"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "jar_on_works"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tick_home",
-                      "value": "true"
-                    }
-                  ]
-                }
+              "type": "traverse",
+              "path": [
+                [366, 571]
               ],
+              "seconds": 0.5,
+              "sprite_set": "walk",
               "facing": "right",
+              "from_here": true,
               "then": [
                 {
-                  "type": "play_animation",
-                  "object": "tock_new",
-                  "frames": [
-                    1,
-                    1,
-                    1,
-                    1,
-                    1
-                  ],
-                  "fps": 2
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [336, 579]
-                  ],
-                  "seconds": 0.6,
-                  "sprite_set": "walk",
-                  "facing": "right",
-                  "from_here": true
-                },
-                {
-                  "type": "sequence",
-                  "beats": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "There you are. You're fast.",
-                          "speaker": "Tock",
-                          "voice": "audio/voice/tock_018.mp3"
-                        }
-                      ]
+                      "sprite_set": "set_jar_0",
+                      "seconds": 0.9
                     },
                     {
-                      "wait": 0.35,
-                      "after_voice": true,
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.6,
+                      "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
-                          "type": "message",
-                          "text": "He's always been fast, by the sound of it.",
-                          "voice": "audio/voice/jory_898.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.35,
-                      "after_voice": true,
-                      "effects": [
+                          "type": "remove_item",
+                          "item": "jar_tick"
+                        },
                         {
-                          "type": "message",
-                          "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
-                          "speaker": "Tock",
-                          "voice": "audio/voice/tock_019.mp3"
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tick_home",
+                          "value": "true"
                         }
                       ]
                     }
                   ],
-                  "in_view": true
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "play_animation",
+                      "object": "tock_new",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 2
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "There you are. You're fast.",
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_018.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "He's always been fast, by the sound of it.",
+                              "voice": "audio/voice/jory_898.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_019.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
                 }
               ]
             }
@@ -16785,95 +17215,97 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "jar_on",
-                  "seconds": 0.7
-                },
-                {
-                  "sprite_set": "offer",
-                  "seconds": 0.8,
-                  "sound": "audio/sfx/glass.mp3",
-                  "effects": [
-                    {
-                      "type": "remove_item",
-                      "item": "jar_tick"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "jar_on_works"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tick_home",
-                      "value": "true"
-                    }
-                  ]
-                }
+              "type": "traverse",
+              "path": [
+                [366, 571]
               ],
+              "seconds": 0.5,
+              "sprite_set": "walk",
               "facing": "right",
+              "from_here": true,
               "then": [
                 {
-                  "type": "play_animation",
-                  "object": "tock",
-                  "frames": [
-                    1,
-                    1,
-                    1,
-                    1,
-                    1
-                  ],
-                  "fps": 2
-                },
-                {
-                  "type": "traverse",
-                  "path": [
-                    [336, 579]
-                  ],
-                  "seconds": 0.6,
-                  "sprite_set": "walk",
-                  "facing": "right",
-                  "from_here": true
-                },
-                {
-                  "type": "sequence",
-                  "beats": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "There you are. You're fast.",
-                          "speaker": "Tock",
-                          "voice": "audio/voice/tock_018.mp3"
-                        }
-                      ]
+                      "sprite_set": "set_jar_0",
+                      "seconds": 0.9
                     },
                     {
-                      "wait": 0.35,
-                      "after_voice": true,
+                      "sprite_set": "set_jar_1",
+                      "seconds": 0.6,
+                      "sound": "audio/sfx/glass.mp3",
                       "effects": [
                         {
-                          "type": "message",
-                          "text": "He's always been fast, by the sound of it.",
-                          "voice": "audio/voice/jory_898.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.35,
-                      "after_voice": true,
-                      "effects": [
+                          "type": "remove_item",
+                          "item": "jar_tick"
+                        },
                         {
-                          "type": "message",
-                          "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
-                          "speaker": "Tock",
-                          "voice": "audio/voice/tock_019.mp3"
+                          "type": "show_object",
+                          "object": "jar_on_works"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tick_home",
+                          "value": "true"
                         }
                       ]
                     }
                   ],
-                  "in_view": true
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "play_animation",
+                      "object": "tock",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 2
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "There you are. You're fast.",
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_018.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "He's always been fast, by the sound of it.",
+                              "voice": "audio/voice/jory_898.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.35,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it.",
+                              "speaker": "Tock",
+                              "voice": "audio/voice/tock_019.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
                 }
               ]
             }
@@ -18635,7 +19067,7 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "offer",
+                          "sprite_set": "offer_tooth",
                           "seconds": 2.6
                         }
                       ],
@@ -18676,11 +19108,11 @@
                           "type": "play_pose",
                           "steps": [
                             {
-                              "sprite_set": "offer",
+                              "sprite_set": "offer_tooth",
                               "seconds": 1.5
                             },
                             {
-                              "sprite_set": "offer",
+                              "sprite_set": "offer_key",
                               "seconds": 3.43,
                               "sound": "audio/sfx/key_in.mp3",
                               "effects": [
@@ -18706,8 +19138,15 @@
                           "facing": "right",
                           "then": [
                             {
-                              "type": "set_character",
-                              "facing": "down"
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "show_key",
+                                  "seconds": 3.3
+                                }
+                              ],
+                              "facing": "down",
+                              "ends_with_line": true
                             },
                             {
                               "type": "message",
@@ -19862,7 +20301,7 @@
         }
       ],
       "walk_to": {
-        "x": 432,
+        "x": 438,
         "y": 565,
         "facing": "right"
       },
@@ -20645,6 +21084,23 @@
               "type": "message",
               "text": "It rolls up. I respect that. I've had mornings.",
               "voice": "audio/voice/jory_978.mp3"
+            },
+            {
+              "type": "play_animation",
+              "object": "church_hedgehog",
+              "frames": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "fps": 1
             }
           ],
           "in_place": true
@@ -20698,14 +21154,6 @@
         "hit_min": 34
       },
       "look_range": false,
-      "leave": {
-        "path": [
-          [168, 533],
-          [80, 523]
-        ],
-        "seconds": 3.0,
-        "facing": "left"
-      },
       "enter": {
         "path": [
           [120, 533]
@@ -21254,23 +21702,34 @@
                       "type": "traverse",
                       "path": [
                         [336, 571],
-                        [308, 523],
-                        [306, 480]
+                        [310, 523]
                       ],
-                      "seconds": 1.6,
-                      "sprite_set": "thorns",
+                      "seconds": 0.8,
+                      "sprite_set": "walk",
                       "facing": "up",
-                      "fade_out": 0.5,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/brambles.mp3"
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [310, 523],
+                            [308, 453]
+                          ],
+                          "seconds": 1.2,
+                          "sprite_set": "thorns",
+                          "facing": "up",
+                          "fade_out": 0.3,
+                          "hide_at_end": true
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/brambles.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 2.1,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -21284,6 +21743,7 @@
                       "type": "message",
                       "text": "One does so hate to eat alone.",
                       "speaker": "Grisle",
+                      "position": "top",
                       "voice": "audio/voice/wolf_009.mp3"
                     }
                   ]
@@ -21305,12 +21765,13 @@
                       "object": "grisle_stroll",
                       "path": [
                         [460, 544],
-                        [332, 517]
+                        [328, 523],
+                        [308, 459]
                       ],
-                      "seconds": 2.2,
+                      "seconds": 2.5,
                       "facing": "right",
                       "hide_at_end": true,
-                      "fade_out": 0.4
+                      "fade_out": 0.3
                     }
                   ]
                 },
@@ -21462,23 +21923,34 @@
                       "type": "traverse",
                       "path": [
                         [336, 571],
-                        [308, 523],
-                        [306, 480]
+                        [310, 523]
                       ],
-                      "seconds": 1.6,
-                      "sprite_set": "thorns",
+                      "seconds": 0.8,
+                      "sprite_set": "walk",
                       "facing": "up",
-                      "fade_out": 0.5,
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/brambles.mp3"
+                      "then": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [310, 523],
+                            [308, 453]
+                          ],
+                          "seconds": 1.2,
+                          "sprite_set": "thorns",
+                          "facing": "up",
+                          "fade_out": 0.3,
+                          "hide_at_end": true
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/brambles.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 2.1,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -21492,6 +21964,7 @@
                       "type": "message",
                       "text": "One does so hate to eat alone.",
                       "speaker": "Grisle",
+                      "position": "top",
                       "voice": "audio/voice/wolf_009.mp3"
                     }
                   ]
@@ -21513,12 +21986,13 @@
                       "object": "grisle_stroll",
                       "path": [
                         [460, 544],
-                        [332, 517]
+                        [328, 523],
+                        [308, 459]
                       ],
-                      "seconds": 2.2,
+                      "seconds": 2.5,
                       "facing": "right",
                       "hide_at_end": true,
-                      "fade_out": 0.4
+                      "fade_out": 0.3
                     }
                   ]
                 },
@@ -24152,7 +24626,7 @@
                                 },
                                 {
                                   "type": "show_object",
-                                  "object": "troll"
+                                  "object": "troll_flick"
                                 },
                                 {
                                   "type": "play_sound",
@@ -24184,6 +24658,14 @@
                                         28,
                                         62
                                       ]
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_flick"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
                                     },
                                     {
                                       "type": "play_pose",
@@ -24509,7 +24991,7 @@
                                 },
                                 {
                                   "type": "show_object",
-                                  "object": "troll"
+                                  "object": "troll_flick"
                                 },
                                 {
                                   "type": "play_sound",
@@ -24541,6 +25023,14 @@
                                         28,
                                         62
                                       ]
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_flick"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
                                     },
                                     {
                                       "type": "play_pose",
@@ -24941,8 +25431,15 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_sand",
+                      "seconds": 5.29
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -25411,14 +25908,32 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "offer",
-                  "seconds": 0.5
+                  "sprite_set": "offer_cloves",
+                  "seconds": 0.6
                 },
                 {
-                  "sprite_set": "offer",
-                  "seconds": 0.8,
+                  "sprite_set": "offer_cloves",
+                  "seconds": 0.4,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "troll"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "troll_take"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "offer_open",
+                  "seconds": 0.7,
                   "sound": "audio/sfx/paper.mp3",
                   "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "twist"
+                    },
                     {
                       "type": "remove_item",
                       "item": "cloves"
@@ -25434,21 +25949,12 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "play_animation",
-                  "object": "troll",
-                  "frames": [
-                    2,
-                    3,
-                    2,
-                    3,
-                    2,
-                    3
-                  ],
-                  "fps": 3
+                  "type": "hide_object",
+                  "object": "twist"
                 },
                 {
                   "type": "hide_object",
-                  "object": "troll"
+                  "object": "troll_take"
                 },
                 {
                   "type": "show_object",
@@ -25629,7 +26135,27 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "has_item",
+              "item": "cloves"
+            },
+            {
+              "type": "flag_not",
+              "flag": "troll_numb",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 380,
+            "y": 565,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "troll_chew",
@@ -25685,7 +26211,27 @@
         "sequence": [2, 3]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "has_item",
+              "item": "cloves"
+            },
+            {
+              "type": "flag_not",
+              "flag": "troll_numb",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 380,
+            "y": 565,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "troll_numb",
@@ -25876,8 +26422,15 @@
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "set_character",
-                      "facing": "down"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "show_tooth",
+                          "seconds": 3.33
+                        }
+                      ],
+                      "facing": "down",
+                      "ends_with_line": true
                     },
                     {
                       "type": "message",
@@ -25953,7 +26506,27 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "has_item",
+              "item": "cloves"
+            },
+            {
+              "type": "flag_not",
+              "flag": "troll_numb",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 380,
+            "y": 565,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "troll_free",
@@ -26166,7 +26739,27 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "has_item",
+              "item": "cloves"
+            },
+            {
+              "type": "flag_not",
+              "flag": "troll_numb",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 380,
+            "y": 565,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "troll_up",
@@ -26204,6 +26797,104 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "troll_flick",
+      "name": "Troll",
+      "description": "Troll.",
+      "position": {
+        "x": 612,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_reach.png",
+        "frame_width": 202,
+        "frame_height": 122,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Mossback",
+        "filter": "brightness(0.92)",
+        "frame_when": [
+          {
+            "when": [],
+            "frame": 2
+          }
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "troll_take",
+      "name": "Troll",
+      "description": "Troll.",
+      "position": {
+        "x": 612,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/troll_take.png",
+        "frame_width": 202,
+        "frame_height": 76,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "speaker": "Mossback",
+        "filter": "brightness(0.92)",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "twist",
+      "name": "Twist of Cloves",
+      "description": "Twist of Cloves.",
+      "position": {
+        "x": 444,
+        "y": 429
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cloves_twist.png",
+        "frame_width": 14,
+        "frame_height": 15,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "troll_down",
@@ -27299,6 +27990,19 @@
                   "wait": 0.3,
                   "effects": [
                     {
+                      "type": "play_animation",
+                      "object": "witch_cast_l",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
+                    {
                       "type": "visual_cue",
                       "cue": "flash",
                       "color": [
@@ -28132,8 +28836,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_catmint",
+                      "seconds": 6.86
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -30048,32 +30759,35 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [632, 432]
-                      ],
-                      "seconds": 0.4,
-                      "facing": "right"
+                      "object": "curse_join"
                     }
                   ]
                 },
                 {
                   "wait": 0.4,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_join"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "curse_back"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -30100,22 +30814,16 @@
                         }
                       ],
                       "facing": "left"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [428, 443]
-                      ],
-                      "seconds": 0.45,
-                      "facing": "left",
-                      "hide_at_end": true
                     }
                   ]
                 },
                 {
                   "wait": 0.5,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_back"
+                    },
                     {
                       "type": "hide_object",
                       "object": "witch_cast"
@@ -30377,33 +31085,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -30540,33 +31246,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -30704,33 +31408,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -30868,33 +31570,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31032,33 +31732,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31196,33 +31894,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31360,33 +32056,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31524,33 +32218,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31688,33 +32380,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -31852,33 +32542,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -32016,33 +32704,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -32180,33 +32866,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -32344,33 +33028,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -32508,33 +33190,31 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [524, 467]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt",
-                      "path": [
-                        [668, 469]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "object": "curse_hit"
                     }
                   ]
                 },
                 {
                   "wait": 0.35,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "witch_cast",
+                      "frames": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "fps": 1
+                    },
                     {
                       "type": "visual_cue",
                       "cue": "flash",
@@ -32647,12 +33327,12 @@
       }
     },
     {
-      "id": "bolt",
+      "id": "curse_join",
       "name": "Curse",
       "description": "Curse.",
       "position": {
-        "x": 480,
-        "y": 469
+        "x": 566,
+        "y": 517
       },
       "size": {
         "width": 10,
@@ -32663,14 +33343,127 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/curse_bolt.png",
-        "frame_width": 34,
-        "frame_height": 14,
-        "columns": 3,
+        "file": "sprites/curse_join.png",
+        "frame_width": 124,
+        "frame_height": 58,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 12,
+        "frame_rate": 10,
         "scale": 2.0,
         "filter": "none",
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "curse_back",
+      "name": "Curse",
+      "description": "Curse.",
+      "position": {
+        "x": 538,
+        "y": 504
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/curse_back.png",
+        "frame_width": 152,
+        "frame_height": 53,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "filter": "none",
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "curse_hit",
+      "name": "Curse",
+      "description": "Curse.",
+      "position": {
+        "x": 574,
+        "y": 517
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/curse_hit.png",
+        "frame_width": 132,
+        "frame_height": 36,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "filter": "none",
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "pass_through": true
       },
       "initial_state": "default",
@@ -33453,33 +34246,31 @@
                           "sound": "audio/sfx/zap.mp3"
                         },
                         {
-                          "type": "move_object",
-                          "object": "bolt",
-                          "path": [
-                            [524, 467]
-                          ],
-                          "seconds": 0,
-                          "facing": "right"
-                        },
-                        {
                           "type": "show_object",
-                          "object": "bolt"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "bolt",
-                          "path": [
-                            [668, 469]
-                          ],
-                          "seconds": 0.35,
-                          "facing": "right",
-                          "hide_at_end": true
+                          "object": "curse_hit"
                         }
                       ]
                     },
                     {
                       "wait": 0.35,
                       "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "curse_hit"
+                        },
+                        {
+                          "type": "play_animation",
+                          "object": "witch_cast",
+                          "frames": [
+                            1,
+                            1,
+                            1,
+                            1,
+                            1,
+                            1
+                          ],
+                          "fps": 1
+                        },
                         {
                           "type": "visual_cue",
                           "cue": "flash",
@@ -33659,33 +34450,31 @@
                           "sound": "audio/sfx/zap.mp3"
                         },
                         {
-                          "type": "move_object",
-                          "object": "bolt",
-                          "path": [
-                            [524, 467]
-                          ],
-                          "seconds": 0,
-                          "facing": "right"
-                        },
-                        {
                           "type": "show_object",
-                          "object": "bolt"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "bolt",
-                          "path": [
-                            [668, 469]
-                          ],
-                          "seconds": 0.35,
-                          "facing": "right",
-                          "hide_at_end": true
+                          "object": "curse_hit"
                         }
                       ]
                     },
                     {
                       "wait": 0.35,
                       "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "curse_hit"
+                        },
+                        {
+                          "type": "play_animation",
+                          "object": "witch_cast",
+                          "frames": [
+                            1,
+                            1,
+                            1,
+                            1,
+                            1,
+                            1
+                          ],
+                          "fps": 1
+                        },
                         {
                           "type": "visual_cue",
                           "cue": "flash",
@@ -34352,8 +35141,15 @@
               "facing": "right",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_pan",
+                      "seconds": 7.93
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -34539,54 +35335,141 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "mantel",
-                  "seconds": 1.7,
                   "effects": [
                     {
-                      "type": "remove_item",
-                      "item": "catmint"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "cat"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "cat_happy"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "cat_happy",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "cat",
-                      "points": 2
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/purr.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "place_stool_low_0",
+                          "seconds": 0.4
+                        },
+                        {
+                          "sprite_set": "place_stool_low_1",
+                          "seconds": 0.35,
+                          "sound": "audio/sfx/boot_drop.mp3"
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool_cat"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [302, 592]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "stool_cat"
+                            }
+                          ]
+                        }
+                      ]
                     }
-                  ],
-                  "at_frame": 1
-                }
-              ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "set_character",
-                  "facing": "down"
+                  ]
                 },
                 {
-                  "type": "message",
-                  "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.",
-                  "voice": "audio/voice/jory_024.mp3"
+                  "wait": 1.15,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "mantel",
+                          "seconds": 1.7,
+                          "effects": [
+                            {
+                              "type": "remove_item",
+                              "item": "catmint"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "cat"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "cat_happy"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "cat_happy",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "cat",
+                              "points": 2
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/sfx/purr.mp3"
+                            }
+                          ],
+                          "at_frame": 1
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool_cat"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [302, 592],
+                            [354, 592]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "place_stool_low_0",
+                                  "seconds": 0.4,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool_cat"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "facing": "down"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "One sniff, and over he goes, all four feet in the air. There's nobody guarding anything now but me.",
+                                  "voice": "audio/voice/jory_024.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -34639,7 +35522,7 @@
         }
       ],
       "walk_to": {
-        "x": 302,
+        "x": 354,
         "y": 592,
         "facing": "left"
       },
@@ -34733,7 +35616,7 @@
         }
       ],
       "walk_to": {
-        "x": 302,
+        "x": 354,
         "y": 592,
         "facing": "left"
       },
@@ -34872,10 +35755,68 @@
                 {
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [482, 544]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "place_stool_0",
+                              "seconds": 0.4
+                            },
+                            {
+                              "sprite_set": "place_stool_1",
+                              "seconds": 0.4,
+                              "sound": "audio/sfx/boot_drop.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stool"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [482, 544],
+                                [430, 536]
+                              ],
+                              "seconds": 0.4,
+                              "sprite_set": "walk",
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.75,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "mantel",
+                          "sprite_set": "lift_dome_0",
+                          "seconds": 0.7
+                        },
+                        {
+                          "sprite_set": "lift_dome_1",
                           "seconds": 1.0,
                           "effects": [
                             {
@@ -34910,8 +35851,7 @@
                                 62
                               ]
                             }
-                          ],
-                          "at_frame": 1
+                          ]
                         },
                         {
                           "sprite_set": "aging",
@@ -34960,20 +35900,70 @@
                 {
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [482, 544]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "place_stool_0",
+                              "seconds": 0.4
+                            },
+                            {
+                              "sprite_set": "place_stool_1",
+                              "seconds": 0.4,
+                              "sound": "audio/sfx/boot_drop.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stool"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [482, 544],
+                                [430, 536]
+                              ],
+                              "seconds": 0.4,
+                              "sprite_set": "walk",
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.75,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "mantel",
+                          "sprite_set": "lift_dome_0",
                           "seconds": 1.1,
                           "sound": "audio/sfx/tick_swell.mp3"
                         },
                         {
-                          "sprite_set": "startle",
-                          "seconds": 0.5
-                        },
-                        {
-                          "sprite_set": "grey",
-                          "seconds": 1.4,
+                          "sprite_set": "lift_dome_1",
+                          "seconds": 0.6,
                           "effects": [
                             {
                               "type": "visual_cue",
@@ -34988,12 +35978,73 @@
                           ]
                         }
                       ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [430, 536],
+                            [482, 544]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "place_stool_0",
+                                  "seconds": 0.4,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [482, 544],
+                                    [486, 589]
+                                  ],
+                                  "seconds": 0.35,
+                                  "sprite_set": "walk",
+                                  "facing": "right"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.3,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "grey",
+                          "seconds": 1.3
+                        }
+                      ],
                       "facing": "left"
                     }
                   ]
                 },
                 {
-                  "wait": 2.1,
+                  "wait": 1.4,
                   "effects": [
                     {
                       "type": "set_character",
@@ -35112,11 +36163,69 @@
                   "after_voice": true,
                   "effects": [
                     {
+                      "type": "traverse",
+                      "path": [
+                        [482, 544]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "place_stool_0",
+                              "seconds": 0.4
+                            },
+                            {
+                              "sprite_set": "place_stool_1",
+                              "seconds": 0.4,
+                              "sound": "audio/sfx/boot_drop.mp3"
+                            }
+                          ],
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "stool"
+                            },
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [482, 544],
+                                [430, 536]
+                              ],
+                              "seconds": 0.4,
+                              "sprite_set": "walk",
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "stool"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.75,
+                  "effects": [
+                    {
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "mantel",
-                          "seconds": 2.6,
+                          "sprite_set": "lift_dome_0",
+                          "seconds": 0.8
+                        },
+                        {
+                          "sprite_set": "lift_dome_1",
+                          "seconds": 2.4,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -35160,12 +36269,12 @@
                                 62
                               ]
                             }
-                          ],
-                          "at_frame": 1
+                          ]
                         },
                         {
-                          "sprite_set": "mantel",
-                          "seconds": 0.5,
+                          "sprite_set": "lift_dome_2",
+                          "seconds": 0.6,
+                          "sound": "audio/sfx/glass.mp3",
                           "effects": [
                             {
                               "type": "hide_object",
@@ -35224,12 +36333,58 @@
                           ]
                         }
                       ],
-                      "facing": "left"
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [430, 536],
+                            [482, 544]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "place_stool_0",
+                                  "seconds": 0.4,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "stool"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "traverse",
+                                  "path": [
+                                    [482, 544],
+                                    [486, 589]
+                                  ],
+                                  "seconds": 0.35,
+                                  "sprite_set": "walk",
+                                  "facing": "right"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "wait": 0.55,
+                  "wait": 0.85,
                   "effects": [
                     {
                       "type": "play_sound",
@@ -35281,8 +36436,8 @@
         }
       ],
       "walk_to": {
-        "x": 432,
-        "y": 592,
+        "x": 486,
+        "y": 589,
         "facing": "left"
       },
       "sprite": {
@@ -35392,6 +36547,93 @@
         "frame_rate": 10,
         "scale": 2.0,
         "filter": "none",
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stool_cat",
+      "name": "Stool",
+      "description": "Stool.",
+      "position": {
+        "x": 302,
+        "y": 592
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stool_low.png",
+        "frame_width": 30,
+        "frame_height": 20,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stool_clock",
+      "name": "Stool",
+      "description": "Stool.",
+      "position": {
+        "x": 504,
+        "y": 597
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stool_low.png",
+        "frame_width": 30,
+        "frame_height": 20,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stool",
+      "name": "Stool",
+      "description": "Stool.",
+      "position": {
+        "x": 430,
+        "y": 536
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stool_high.png",
+        "frame_width": 30,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
@@ -35509,68 +36751,147 @@
           "when": [],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "jar_up_stool",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "jar_up_stool",
-                  "seconds": 0.55,
-                  "sound": "audio/sfx/tick_zip.mp3",
                   "effects": [
                     {
-                      "type": "move_object",
-                      "object": "tick",
-                      "path": [
-                        [472, 176],
-                        [468, 224],
-                        [468, 299]
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "place_stool_low_0",
+                          "seconds": 0.4
+                        },
+                        {
+                          "sprite_set": "place_stool_low_1",
+                          "seconds": 0.35,
+                          "sound": "audio/sfx/boot_drop.mp3"
+                        }
                       ],
-                      "seconds": 0.5
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool_clock"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [504, 597]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "stool_clock"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "sprite_set": "jar_on_stool",
-                  "seconds": 1.5,
-                  "sound": "audio/sfx/cork.mp3",
+                  "wait": 1.15,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "tick"
-                    },
-                    {
-                      "type": "transform_item",
-                      "item": "jar",
-                      "into": "jar_tick"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "have_tick",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "tick",
-                      "points": 1
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "jar_up_stool",
+                          "seconds": 0.7
+                        },
+                        {
+                          "sprite_set": "jar_up_stool",
+                          "seconds": 0.55,
+                          "sound": "audio/sfx/tick_zip.mp3",
+                          "effects": [
+                            {
+                              "type": "move_object",
+                              "object": "tick",
+                              "path": [
+                                [480, 197],
+                                [470, 293]
+                              ],
+                              "seconds": 0.5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "jar_on_stool",
+                          "seconds": 1.3,
+                          "sound": "audio/sfx/cork.mp3",
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "tick"
+                            },
+                            {
+                              "type": "transform_item",
+                              "item": "jar",
+                              "into": "jar_tick"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "have_tick",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "tick",
+                              "points": 1
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "stool_clock"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [504, 597],
+                            [556, 603]
+                          ],
+                          "seconds": 0.4,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "stool_clock"
+                            },
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "show_tick",
+                                  "seconds": 8.95
+                                }
+                              ],
+                              "facing": "down",
+                              "ends_with_line": true
+                            },
+                            {
+                              "type": "message",
+                              "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
+                              "voice": "audio/voice/jory_027.mp3"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
               ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "set_character",
-                  "facing": "down"
-                },
-                {
-                  "type": "message",
-                  "text": "Got you! In you go, and on with the lid. He looks at me through the glass, and he's grinning. I think that's his only face.",
-                  "voice": "audio/voice/jory_027.mp3"
-                }
-              ]
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -35609,8 +36930,8 @@
         }
       ],
       "walk_to": {
-        "x": 504,
-        "y": 597,
+        "x": 556,
+        "y": 603,
         "facing": "left"
       },
       "sprite": {
@@ -36980,7 +38301,7 @@
         "file": "sprites/jory_wind_key.png",
         "columns": 4,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 3,
         "frame_width": 70,
         "frame_height": 92,
         "directions": [
@@ -37075,6 +38396,29 @@
           "columns": 1,
           "anchor": [
             [29, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "show_glass": {
+        "file": "sprites/jory_show_glass.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 100,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_glass_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 28],
+            [41, 27]
           ]
         },
         "scale": 2.0
@@ -37414,6 +38758,204 @@
           "columns": 1,
           "anchor": [
             [27, 16]
+          ]
+        },
+        "scale": 2.0
+      },
+      "lift_dome_0": {
+        "file": "sprites/jory_lift_dome_0.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 132,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_lift_dome_0_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 13]
+          ]
+        },
+        "scale": 2.0
+      },
+      "lift_dome_1": {
+        "file": "sprites/jory_lift_dome_1.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 132,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_lift_dome_1_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [20, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "lift_dome_2": {
+        "file": "sprites/jory_lift_dome_2.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 56,
+        "frame_height": 132,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_lift_dome_2_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 13]
+          ]
+        },
+        "scale": 2.0
+      },
+      "set_jar_0": {
+        "file": "sprites/jory_set_jar_0.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 96,
+        "frame_height": 96,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_set_jar_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [47, 19]
+          ]
+        },
+        "scale": 2.0
+      },
+      "set_jar_1": {
+        "file": "sprites/jory_set_jar_1.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 96,
+        "frame_height": 96,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_set_jar_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [47, 19]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool_0": {
+        "file": "sprites/jory_place_stool_0.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool_1": {
+        "file": "sprites/jory_place_stool_1.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool_low_0": {
+        "file": "sprites/jory_place_stool_low_0.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18]
+          ]
+        },
+        "scale": 2.0
+      },
+      "place_stool_low_1": {
+        "file": "sprites/jory_place_stool_low_1.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 90,
+        "frame_height": 84,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_place_stool_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [58, 18]
           ]
         },
         "scale": 2.0

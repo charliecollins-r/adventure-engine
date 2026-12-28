@@ -41,12 +41,20 @@ def FETCH(first):
 
 
 LARDER = SEQ(
-    BEAT(TRAVERSE([G(168, 214), G(154, 196), G(153, 180)], 1.6, 'thorns', facing='up', fade_out=0.5, hide_at_end=True), *SFX('brambles')),
-    BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone."), wait=1.5),
+    BEAT(
+        TRAVERSE(
+            [G(168, 214), G(155, 196)],
+            0.8,
+            'walk',
+            facing='up',
+            then=[TRAVERSE([G(155, 196), G(154, 170)], 1.2, 'thorns', facing='up', fade_out=0.3, hide_at_end=True), *SFX('brambles')],
+        )
+    ),
+    BEAT(HIDE('grisle'), SHOW('grisle_napkin'), BY(WOLF, "One does so hate to eat alone.", position='top'), wait=2.1),
     BEAT(
         HIDE('grisle_napkin'),
         SHOW('grisle_stroll'),
-        MOVE_OBJ('grisle_stroll', [G(230, 204), G(166, 194)], 2.2, facing='right', hide_at_end=True, fade_out=0.4),
+        MOVE_OBJ('grisle_stroll', [G(230, 204), G(164, 196), G(154, 172)], 2.5, facing='right', hide_at_end=True, fade_out=0.3),
         after_voice=True,
         wait=0.2,
     ),
@@ -101,6 +109,12 @@ WOLF_ASK = DLG(
 )
 
 wolf_kw = dict(size=(80, 150), talk_range=170, look_range=False, walk_to=G(252, 220, 'right'))
+# the tunnel's near rim, brambles and leaves, in front of whoever goes in
+RIM = [
+    (110, 178), (126, 166), (118, 140), (122, 116), (136, 100), (154, 96), (170, 104), (182, 124), (185, 146), (178, 168), (196, 178),
+    (204, 150), (200, 110), (184, 84), (150, 68), (112, 82), (92, 120), (94, 160),
+]  # fmt: skip
+
 cross = [
     obj(
         'west_fields',
@@ -431,7 +445,7 @@ HOME_CROSS = [
                         ),
                         BEAT(HIDE('grisle_tempted'), SHOW('grisle_sulk'), at_voice=1.8),  # ...and down, and he looks anywhere else
                         BEAT(PLAY_ANIM('grisle_sulk', [1, 0, 1, 0, 1], 3), at_voice=5.7),
-                        locked=True
+                        locked=True,
                     )
                 ],
             ),

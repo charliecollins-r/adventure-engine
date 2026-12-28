@@ -161,18 +161,11 @@ INTRO = [
             placed('hand_minute', 0, until=3.4),
             fig('green_thread', (-30, 90), None, frame_rate=9, delay=0.6, move={'to': list(G(236, 104)[:2]), 'seconds': 1.7}, until=2.5, fade=0.1),
             fig('tick', (240, 106), None, frame_rate=8, delay=1.9, until=2.5),
-            fig('tick', (240, 106), None, frame_rate=10, delay=2.5, move={'to': list(G(-30, 60)[:2]), 'seconds': 0.9}, until=3.5),
-            fig(
-                'green_thread',
-                (214, 104),
-                None,
-                frame_rate=9,
-                flip=True,
-                delay=2.5,
-                move={'to': list(G(-60, 58)[:2]), 'seconds': 0.9},
-                until=3.5,
-                fade=0.1,
-            ),
+            # out he goes, legs last, at the end of her thread
+            fig('tick_stolen', (212, 112), None, flip=True, frame_rate=8, delay=2.5, move={'to': list(G(-60, 66)[:2]), 'seconds': 1.0}, until=3.5),
+            # and down in the fair the birds never noticed: they don't keep the hours
+            fig('pigeon_fly', (-20, 118), None, frame_rate=7, cue='line:2', delay=0.3, move={'to': list(G(300, 62)[:2]), 'seconds': 4.6}),
+            fig('pigeon_fly', (-52, 134), None, frame_rate=7, cue='line:2', delay=0.7, move={'to': list(G(262, 80)[:2]), 'seconds': 4.8}),
         ],
         'effects': [
             {'type': 'shake', 'amount': 3, 'delay': 2.4, 'until': 2.8},
@@ -266,6 +259,10 @@ CUT = {'transition': 'dissolve', 'transition_seconds': 0.08}
 def SEVEN(all_six):
     """The green starting again: a wide of the clock, a close shot for each joke, then everyone."""
 
+    from .green import LIFE
+
+    busy = lambda k: dict(frames=LIFE[k]['sequence'], frame_rate=LIFE[k]['frame_rate'])
+
     def cast(shot):
         def two(name, sheet_, at, wait=0.35, moving=None):
             """Still until their own stroke, then what they were about to do; moving from then on if they have a way to."""
@@ -273,8 +270,8 @@ def SEVEN(all_six):
             turned = lambda **kw: fig(sheet_, at, last.get('frame'), **{k: v for k, v in last.items() if k != 'frame'}, **kw)
             if shot < WAKES[name]:
                 return [fig(sheet_, at)]
-            if shot > WAKES[name]:
-                return [turned()]
+            if shot > WAKES[name]:  # by then they are busy with it
+                return [fig(sheet_, at, None, **busy(sheet_))]
             return [fig(sheet_, at, 0, until=wait), turned(delay=wait)]
 
         woken = lambda name: shot > WAKES[name]
@@ -296,7 +293,7 @@ def SEVEN(all_six):
             *two('stalls', 'jamseller', (348, 157), 0.9),
         ]
         L += [placed('cloves_bowl'), fig('wax_slab', (282, 158)), placed('sign_cloves')]
-        L.append(JORY('idle', (134, 206)))
+        L.append(JORY('cheer', (134, 206), frames=[0, 1], frame_rate=2.4) if shot == 6 else JORY('idle', (134, 206)))
         L.append(fig('goose_free', (174, 210), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         L += two('girl', 'dandelion_girl', (316, 236), 0.5)
@@ -311,7 +308,11 @@ def SEVEN(all_six):
             L += [*fall('balls_ring', (237, 188), 0.45), *(fall('ball', (245, 190), 0.55) if all_six else [])]
             L += [fig('juggler', (237, 243), 0, until=0.85), fig('juggler', (237, 243), 2 if all_six else 1, delay=0.85)]
         else:
-            L.append(fig('juggler', (237, 243), (2 if all_six else 1) if shot > 5 else 0))
+            L.append(
+                fig('juggler', (237, 243), 0)
+                if shot < 5
+                else fig('juggler', (237, 243), 2) if all_six else fig('juggler', (237, 243), None, **busy('juggler'))
+            )
         L += [fig('donkey', (450, 262), None, frames=[0, 1, 2, 1, 2], frame_rate=2)]
         L += [*clap('farmer', (58, 250), 0.3), *clap('farmwife', (28, 254), 0.55)]
         if shot < 4:
@@ -379,6 +380,7 @@ def SEVEN(all_six):
                     'opacity': 0.8,
                 }
             ],
+            'sprites': [fig('pigeon_fly', (120, 96), None, frame_rate=7, move={'to': list(G(214, 74)[:2]), 'seconds': 1.6})],
             'sounds': sound('tick_tock', 0.2, 0.5),
             'lines': [],
             'hold': HELD,
@@ -415,7 +417,7 @@ AFTER = [
     FACE_US,
     SEQ(
         BEAT(MOVE_OBJ('cuckoo_out', [G(152, 82)[:2], G(140, 104)[:2], G(114, 95)[:2]], 1.8), *SFX('cuckoo'), wait=0.3),
-        BEAT(SAY("Seven o'clock. Right on time.", lock=True), wait=1.6),
+        BEAT(*SHOWS('cheer', "Seven o'clock. Right on time.", 2.2, lock=True), wait=1.6),
         BEAT(WIN_CARD, after_voice=True, wait=1.6),
         locked=True,
     ),

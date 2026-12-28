@@ -367,6 +367,7 @@ views = [
         cross,
         (40, 192, 'right'),
         sprite_filter='brightness(0.88)',
+        foreground=[{'polygon': [list(G(*p)[:2]) for p in cross.RIM], 'baseline': G(0, 186)[1]}],
         ambient_lighting=L(light(0.28, 0.24, 0.26, GOLD, 0.2, 0.16, 0.2)),
         particles=[
             {
@@ -551,6 +552,9 @@ SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image'
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
 SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
+SPEAKERS[WOLF]['variants'].insert(
+    0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
+)
 SPEAKERS['The cuckoo'] = {'name': WITCH, **({'portrait': {'image': 'portraits/cuckoo.png', 'name': WITCH}} if have('portraits/cuckoo.png') else {})}
 SPEAKERS['The witch'] = {'name': WITCH}
 SPEAKERS[WITCH]['variants'] = [
@@ -750,23 +754,27 @@ adventure = {
                 'tick': 'ends the run of tick_run on the same spot',
             },
             'deed_before_pose': ['witch_hold', 'bell_jar', 'bell', 'span'],
-            'invisible_swap': ['troll_up', 'troll_down'],
+            'invisible_swap': ['troll_up', 'troll_down', 'troll_flick'],
             'reactions': {'fireplace': 'the fire is always burning (sprite fire)'},
             'item_promise': {'allow': ['parlour_out']},
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
                 'deed-before-its-pose': {
-                    'count': 6,
-                    'why': 'one figure swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up',
+                    'count': 21,
+                    'why': 'one figure or prop swapped for another as the pose begins: the witch for the witch casting, Mossback for Mossback with his arm up, the curse, the stool he steps on and puts away',
                 },
-                'invisible-swap': {'count': 1, 'why': 'two frames of one sheet, his arm up and his arm down; the check reads only the first'},
+                'invisible-swap': {
+                    'count': 2,
+                    'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',
+                },
                 'sprite-not-lit-like-its-room': {
-                    'count': 9,
-                    'why': 'a ghost, a fire and polished brass in the sun are meant to be the brightest things in their rooms',
+                    'count': 10,
+                    'why': 'a ghost, a fire, polished brass in the sun and three stalls under their lanterns are meant to be the brightest things in their rooms',
                 },
             },
             'traverse_floor': [
+                'bell_jar',
                 'beam',
                 'brambles',
                 'span',

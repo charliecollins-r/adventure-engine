@@ -70,7 +70,7 @@ FLICK = SEQ(
             1.9,
             SET_CHAR(sprite_set='flat'),
             HIDE('troll_down'),
-            SHOW('troll'),
+            SHOW('troll_flick'),
             *SFX('flick'),
             TRAVERSE(
                 [G(*HANG), G(250, 120), G(320, 96), G(372, 150), G(392, 226)],
@@ -80,6 +80,8 @@ FLICK = SEQ(
                 then=[
                     *SFX('hard_smack'),
                     CUE('shake', shake=6),
+                    HIDE('troll_flick'),
+                    SHOW('troll'),
                     POSE(
                         STEP('flat', 1.8),
                         facing='right',
@@ -123,7 +125,7 @@ PULL = SEQ(
         wait=0.8,
     ),
     BEAT(MOVE_OBJ('troll_free', [HOME_AT], 1.2, facing='left'), BY(TROLL, "Oh. Oh, that's... it's stopped."), wait=4.3),
-    BEAT(FACE_US, SAY("Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
+    BEAT(*SHOWS('show_tooth', "Most things have. You're the first that's glad of it."), after_voice=True, wait=0.4),
     BEAT(BY(TROLL, "That's toll. That's toll for life, that is. Mossback's word on it. Keep the tooth. Go over."), after_voice=True, wait=0.4),
     locked=True,
 )
@@ -157,7 +159,14 @@ T_ASK = DLG(
 )
 
 tk = lambda frames, **k: {'speaker': TROLL, 'filter': 'brightness(0.92)', 'talk': talk_sheet('troll'), **k}
-troll_kw = dict(size=(130, 200), look_range=False, talk_range=False, walk_to=PULL_AT)
+troll_kw = dict(
+    size=(130, 200),
+    look_range=False,
+    talk_range=False,
+    walk_to=PULL_AT,
+    # the cloves are held out from further back, over the palm he puts out for them
+    walk_to_variants=[{'when': [HAS('cloves'), NF('troll_numb')], 'walk_to': dict(zip(('x', 'y', 'facing'), G(190, 212, 'right')))}],
+)
 bridge = [
     obj(
         'willows',
@@ -238,7 +247,7 @@ bridge = [
                         STEP('kneel', 0.6),
                         STEP('kneel', 0.9, ADD('sand'), SCORE('sand', 1), sound='scoop'),
                         facing='right',
-                        then=[FACE_US, SAY("A bag of river sand. Gritty. It'd take the skin off a turnip.")],
+                        then=SHOWS('show_sand', "A bag of river sand. Gritty. It'd take the skin off a turnip."),
                     )
                 ],
             ),
@@ -313,12 +322,13 @@ bridge = [
                 [
                     SF('met_troll'),
                     POSE(
-                        STEP('offer', 0.5),
-                        STEP('offer', 0.8, REM('cloves'), SF('troll_numb'), sound='paper'),
+                        STEP('offer_cloves', 0.6),
+                        STEP('offer_cloves', 0.4, HIDE('troll'), SHOW('troll_take')),  # his great palm comes out under it
+                        STEP('offer_open', 0.7, SHOW('twist'), REM('cloves'), SF('troll_numb'), sound='paper'),
                         facing='right',
                         then=[
-                            PLAY_ANIM('troll', [2, 3, 2, 3, 2, 3], 3),
-                            HIDE('troll'),
+                            HIDE('twist'),
+                            HIDE('troll_take'),
                             SHOW('troll_chew'),
                             *SFX('munch'),
                             DELAY(
@@ -429,6 +439,9 @@ bridge = [
         **troll_kw
     ),
     still('troll_up', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=0, speaker=TROLL, filter='brightness(0.92)'),
+    still('troll_flick', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=2, speaker=TROLL, filter='brightness(0.92)'),
+    still('troll_take', 'Troll', 'troll_take', at=(306, 190), visible=False, speaker=TROLL, filter='brightness(0.92)'),
+    still('twist', 'Twist of Cloves', 'cloves_twist', at=(222, 161), visible=False, layer='front'),
     still('troll_down', 'Troll', 'troll_reach', at=(306, 190), visible=False, frame=1, speaker=TROLL, filter='brightness(0.92)'),
     *creature(
         'bridge_frog',

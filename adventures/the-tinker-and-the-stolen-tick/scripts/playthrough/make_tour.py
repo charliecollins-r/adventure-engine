@@ -71,12 +71,12 @@ for o in ('bowl', 'wax_slab', 'jar_stall'):
 # the tower and the loft
 stop('ladder-up', START, 'tower', do('ladder', 'move'), film={'every': 0.6, 'max': 9})
 stop('ladder-down', START, 'loft', do('hatch', 'move'), film={'every': 0.6, 'max': 9})
-stop('loft-trade', START, 'loft', use('gold_tooth', 'glint'), extra=[add('gold_tooth')], **shown('glint_near'))
+stop('loft-trade', START, 'loft', use('gold_tooth', 'glint'), extra=[add('gold_tooth')], film={'every': 0.6, 'max': 14}, **shown('glint_near', filmed=True))
 # the churchyard, the crossroads, the bridge
-stop('church-read', START, 'church', use('sand', 'stone'), extra=[add('sand')], **shown('ghost', expect={'visible': ['ghost', 'stone_clean']}))
+stop('church-read', START, 'church', use('sand', 'stone'), extra=[add('sand')], film={'every': 0.6, 'max': 12}, **shown('ghost', filmed=True, expect={'visible': ['ghost', 'stone_clean']}))
 stop('cross-fetched', START, 'cross', use('ball', 'grisle'), extra=[add('ball')], film={'every': 0.7, 'max': 12}, **shown('grisle_sulk', filmed=True))
 stop('bridge-grab', START, 'bridge', do('span', 'move'), film={'every': 0.5, 'max': 9})
-stop('bridge-numb', START, 'bridge', use('cloves', 'troll'), extra=[add('cloves')], **shown('troll_numb'))
+stop('bridge-numb', START, 'bridge', use('cloves', 'troll'), extra=[add('cloves')], film={'every': 0.5, 'max': 9}, **shown('troll_numb', filmed=True))
 stop(
     'bridge-tooth',
     START,
@@ -89,6 +89,7 @@ stop(
 stop('bridge-over', BRIDGE, 'bridge', do('span', 'move'), film={'every': 0.8, 'max': 7})
 # the garden and the parlour
 stop('garden-window', BRIDGE, 'garden', do('window', 'look'), wait=900)
+stop('garden-window-phone', BRIDGE, 'garden', do('window', 'look'), wait=900, viewport='844x390')
 stop(
     'garden-lure',
     BRIDGE,
@@ -101,9 +102,9 @@ stop(
 stop('garden-counting', COUNTING, None)
 stop('parlour', COUNTING, 'parlour')
 stop('parlour-jar-phone', COUNTING, 'parlour', do('bell_jar', 'look'), viewport='844x390')
-stop('parlour-cat', COUNTING, 'parlour', use('catmint', 'cat'), **shown('cat_happy'))
-stop('parlour-tick', COUNTING, 'parlour', use('wax', 'bell_jar'), extra=NO_CAT, film={'every': 0.7, 'max': 14}, **shown('tick', filmed=True))
-stop('parlour-catch', COUNTING, 'parlour', use('jar', 'tick'), extra=OUT_OF_JAR, film={'every': 0.5, 'max': 8}, wait=300)
+stop('parlour-cat', COUNTING, 'parlour', use('catmint', 'cat'), film={'every': 0.5, 'max': 7}, **shown('cat_happy', filmed=True))
+stop('parlour-tick', COUNTING, 'parlour', use('wax', 'bell_jar'), extra=NO_CAT, film={'every': 0.7, 'max': 20}, **shown('tick', filmed=True))
+stop('parlour-catch', COUNTING, 'parlour', use('jar', 'tick'), extra=OUT_OF_JAR, film={'every': 0.5, 'max': 11}, wait=300)
 stop('garden-standoff', COUNTING, 'parlour', do('parlour_out', 'move'), extra=GOT_HIM, **shown('witch_hold'))
 stop(
     'garden-standoff-runs',

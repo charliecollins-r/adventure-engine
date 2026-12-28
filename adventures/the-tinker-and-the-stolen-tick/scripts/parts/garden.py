@@ -29,7 +29,9 @@ def OUT_SHE_COMES(lines_first):
             SHOW('bell_still'),
             SHOW('door_open'),
             *SFX('door'),
-            *RUN('witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]),  # and stops, looking
+            *RUN(
+                'witch_walk', DOOR, [(330, 222), (246, 232)], 3.2, facing='right', then=[SHOW('witch_peer'), HIDE('witch_walk')]
+            ),  # and stops, looking
             wait=0.7
         ),
         BEAT(lines_first, {**START_HIDING, 'object': 'hide_low'}, wait=2.4),
@@ -96,6 +98,7 @@ GNOMED = SEQ(
         wait=0.6
     ),
     BEAT(
+        PLAY_ANIM('witch_cast_l', [1] * 6, 1),
         CUE('flash', color=[150, 255, 120]),
         POSE(
             STEP('gnomed', 2.6, sound='glaze'),
@@ -144,7 +147,8 @@ WHINE = SEQ(
 THREAT = 'The witch'  # Mother Nettlebone with her needle up: large in the picture with her own mouth moving, so no portrait over her
 STAND_AT = (340, 226)
 BETWEEN = G(268, 176)[:2]
-TIP, PAN, FACE = (262, 175), (316, 162), (214, 166)  # the needle's point, the pan, her nose: the bolt's way
+# the burst on the needle's point goes out as the curse leaves it (witch_cast: 0 lit, 1 dark)
+BURST_OUT = PLAY_ANIM('witch_cast', [1] * 6, 1)
 
 
 def caught(*held):
@@ -173,8 +177,10 @@ WINDS_UP = [HIDE('witch_hold'), SHOW('witch_wind' if drawn('witch_wind') else 'w
 CASTS = [HIDE('witch_wind'), SHOW('witch_cast')] if drawn('witch_wind') else []
 CUCKOO_BEATS = [
     BEAT(*WINDS_UP, after_voice=True, wait=0.2),
-    BEAT(*CASTS, *SFX('zap'), *RUN('bolt', TIP, [(334, 176)], 0.35, facing='right', hide_at_end=True), wait=0.45),
+    BEAT(*CASTS, *SFX('zap'), SHOW('curse_hit'), wait=0.45),
     BEAT(
+        HIDE('curse_hit'),
+        BURST_OUT,
         CUE('flash', color=[150, 255, 120]),
         POSE(
             STEP('cuckooed', 3.4, sound='poof'),
@@ -215,15 +221,17 @@ CLIMAX = SEQ(
     BEAT(
         *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(THREAT, "Cuckoo.", position='top'), wait=0.45
     ),
-    BEAT(*CASTS, *SFX('zap'), *RUN('bolt', TIP, [PAN], 0.4, facing='right'), after_voice=True, wait=0.1),
+    BEAT(*CASTS, *SFX('zap'), SHOW('curse_join'), after_voice=True, wait=0.1),  # needle to pan, drawn whole
     BEAT(
+        HIDE('curse_join'),
+        SHOW('curse_back'),
+        BURST_OUT,
         CUE('flash', color=[190, 255, 160]),
         *SFX('ricochet'),
         POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'),
-        MOVE_OBJ('bolt', [G(*FACE)], 0.45, facing='left', hide_at_end=True),
         wait=0.4
     ),
-    BEAT(HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(BETWEEN, 1.5, 0.9), wait=0.5),
+    BEAT(HIDE('curse_back'), HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(BETWEEN, 1.5, 0.9), wait=0.5),
     BEAT(SF('shocked'), BY(THREAT, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
     BEAT(
         HIDE('witch_horror'),
@@ -411,7 +419,7 @@ garden = [
                         STEP('snip', 0.6, sound='snip'),
                         STEP('snip', 0.8, ADD('catmint'), SCORE('catmint', 1), sound='snip'),
                         facing='left',
-                        then=[FACE_US, SAY("One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody.")],
+                        then=SHOWS('show_catmint', "One sprig of catmint. It's all over my hands now. I'm going to be very popular with somebody."),
                     )
                 ],
                 item='snips',
@@ -485,7 +493,8 @@ garden = [
                     SF('saw_witch'),
                     CLOSEUP('closeups/window_knitting.png'),
                     SAY(
-                        "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.", position='bottom'
+                        "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
+                        position='bottom',
                     ),
                 ],
             ),
@@ -728,7 +737,11 @@ garden = [
         talk_range=False,
         name_in_line='the witch',
     ),
-    still('bolt', 'Curse', 'curse_bolt', at=(240, 176), visible=False, layer='front', filter='none'),
+    # the curse itself, drawn from the needle's point to where it lands: to the pan, home to her face, or to him
+    *[
+        still(k, 'Curse', k, visible=False, layer='front', filter='none', sequence=[0, 1, 2, *[3] * 12])
+        for k in ('curse_join', 'curse_back', 'curse_hit')
+    ],
     still('bolt_l', 'Curse', 'curse_bolt', at=(198, 173), visible=False, layer='front', filter='none', flip=True),
     still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=CUCKOO),
     *creature(

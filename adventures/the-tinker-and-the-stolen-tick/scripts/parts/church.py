@@ -85,7 +85,7 @@ LORE = DLG(
     leave_label='"Rest well, Mister Quill."',
 )
 
-STONE_AT = SPOT('scrub', 258, 160, 'right', floor_y=212)
+STONE_AT = SPOT('scrub', 261, 160, 'right', floor_y=212)
 church = [
     way_out(
         'church_out',
@@ -303,10 +303,14 @@ church = [
         sheet('sprites/hedgehog.png', root=SCN, sequence=IDLE_SEQ['hedgehog'], pass_through=False, hit_min=34),
         stateless=True,
         enter=([G(60, 200)], 4.0, 'right'),
-        flee=([G(84, 200), G(40, 196)], 3.0, 'left'),
         size=(26, 22),
     ),
 ]
+for o in church:
+    if o['id'] == 'church_hedgehog':  # it rolls up where it is, and stays rolled for a good while
+        for i in o['interactions']:
+            if i['verb'] == 'hand':
+                i['then'].append(PLAY_ANIM('church_hedgehog', [2] * 10, 1))
 church_hints = [
     H("There's somebody over by that mossy stone, and he looks as if he'd like to be asked.", nudge="I'm not as alone in here as I'd like."),
     H(

@@ -47,18 +47,7 @@ def icon(k, d):
     """An icon's own art read again at d cells across, for the thing itself in the room."""
     im = np.array(Image.open(f'items/{k}.png').convert('RGBA')); ys, xs = np.nonzero(im[..., 3]); im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; n = max(im.shape[:2]) / d
     H, W = int(im.shape[0] / n), int(im.shape[1] / n); return im[(np.arange(H) * n + n / 2).astype(int)][:, (np.arange(W) * n + n / 2).astype(int)]
-def glass_jar(W=20, H=16):
-    """The empty jam jar on the counter: round shoulders, a rim, a dark inside with one light down it, its cork beside it."""
-    f = blank(W, H); rows = [(4, 9)] + [(4, 9)] + [(5, 8)] + [(3, 10)] + [(2, 11)] * 10 + [(3, 10)]
-    for y, (a, b) in enumerate(rows):
-        for x in range(a, b + 1):
-            e = x in (a, b) or y in (0, len(rows) - 1); dot(f, x, y, (226, 240, 240) if y in (0, 1) and not (y and e) else (58, 78, 96) if e else (238, 250, 248) if x == a + 2 and y < 12 else (150, 186, 192) if x in (a + 1, b - 1) else (84, 104, 124) if y > 3 else (120, 152, 164))
-    for x in range(3, 11): dot(f, x, 15, (70, 40, 38))
-    for y in range(11, 15):
-        for x in range(13, 18): dot(f, x, y, (52, 30, 30) if x in (13, 17) or y == 14 else (206, 152, 98) if y == 11 else (164, 112, 72))
-    for x in range(13, 18): dot(f, x, 15, (70, 40, 38))
-    return f
-j = glass_jar(); put('jar_stall', j, 319, 159 - j.shape[0])
+j = np.array(Image.open('sprites/source/small_jar.png').convert('RGBA')); put('jar_stall', j, 322, 159 - j.shape[0])
 w_ = low('green'); heap = blank(16, 5)                                     # cloves heaped in the cider-wife's bowl
 for x in range(16):
     for y in range(5):

@@ -281,8 +281,10 @@
   ],
   "clicks": true,
   "wait": 1200,
-  "wait_for": "sprite:glint_near",
-  "wait_for_ms": 40000,
+  "film": {
+   "every": 0.6,
+   "max": 14
+  },
   "expect": {
    "visible": [
     "glint_near"
@@ -311,8 +313,10 @@
   ],
   "clicks": true,
   "wait": 1200,
-  "wait_for": "sprite:ghost",
-  "wait_for_ms": 40000,
+  "film": {
+   "every": 0.6,
+   "max": 12
+  },
   "expect": {
    "visible": [
     "ghost",
@@ -396,8 +400,10 @@
   ],
   "clicks": true,
   "wait": 1200,
-  "wait_for": "sprite:troll_numb",
-  "wait_for_ms": 40000,
+  "film": {
+   "every": 0.5,
+   "max": 9
+  },
   "expect": {
    "visible": [
     "troll_numb"
@@ -827,6 +833,193 @@
   "wait": 900
  },
  {
+  "name": "garden-window-phone",
+  "effects": [
+   {
+    "type": "add_item",
+    "item": "pliers"
+   },
+   {
+    "type": "add_item",
+    "item": "snips"
+   },
+   {
+    "type": "add_item",
+    "item": "skillet"
+   },
+   {
+    "type": "set_flag",
+    "flag": "ball_taken",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "goose_free",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "heard_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_tock",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_troll",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "met_wolf",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "read_sign",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "toll_paid",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "took_cider",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "took_jam",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_look_1",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_numb",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "wolf_fetched",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "goose"
+   },
+   {
+    "type": "show_object",
+    "object": "goose_free"
+   },
+   {
+    "type": "hide_object",
+    "object": "grisle"
+   },
+   {
+    "type": "show_object",
+    "object": "grisle_sulk"
+   },
+   {
+    "type": "hide_object",
+    "object": "jar_stall"
+   },
+   {
+    "type": "hide_object",
+    "object": "low_ball"
+   },
+   {
+    "type": "hide_object",
+    "object": "ribbon"
+   },
+   {
+    "type": "hide_object",
+    "object": "troll"
+   },
+   {
+    "type": "show_object",
+    "object": "troll_free"
+   },
+   {
+    "type": "add_score",
+    "id": "ball",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "met_tock",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "goose",
+    "points": 2
+   },
+   {
+    "type": "add_score",
+    "id": "cloves",
+    "points": 1
+   },
+   {
+    "type": "add_score",
+    "id": "wolf",
+    "points": 3
+   },
+   {
+    "type": "add_score",
+    "id": "tooth",
+    "points": 4
+   },
+   {
+    "type": "add_item",
+    "item": "jar"
+   },
+   {
+    "type": "add_item",
+    "item": "wax"
+   },
+   {
+    "type": "add_item",
+    "item": "ball"
+   },
+   {
+    "type": "add_item",
+    "item": "gold_tooth"
+   },
+   {
+    "type": "set_view",
+    "view": "bridge"
+   },
+   {
+    "type": "set_view",
+    "view": "garden"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "window",
+    "verb": "look"
+   }
+  ],
+  "clicks": true,
+  "wait": 900,
+  "viewport": "844x390"
+ },
+ {
   "name": "garden-lure",
   "effects": [
    {
@@ -1138,6 +1331,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -1164,6 +1362,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -1471,6 +1674,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -1497,6 +1705,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -1808,6 +2021,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -1834,6 +2052,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -2154,6 +2377,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -2180,6 +2408,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -2391,8 +2624,10 @@
   ],
   "clicks": true,
   "wait": 1200,
-  "wait_for": "sprite:cat_happy",
-  "wait_for_ms": 40000,
+  "film": {
+   "every": 0.5,
+   "max": 7
+  },
   "expect": {
    "visible": [
     "cat_happy"
@@ -2507,6 +2742,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -2533,6 +2773,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -2759,7 +3004,7 @@
   "wait": 1200,
   "film": {
    "every": 0.7,
-   "max": 14
+   "max": 20
   },
   "expect": {
    "visible": [
@@ -2875,6 +3120,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -2901,6 +3151,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -3144,7 +3399,7 @@
   "wait": 300,
   "film": {
    "every": 0.5,
-   "max": 8
+   "max": 11
   }
  },
  {
@@ -3255,6 +3510,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -3281,6 +3541,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -3646,6 +3911,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -3672,6 +3942,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -4047,6 +4322,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -4073,6 +4353,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -4482,6 +4767,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "standoff",
     "value": "false"
    },
@@ -4513,6 +4803,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -4896,6 +5191,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "standoff",
     "value": "false"
    },
@@ -4927,6 +5227,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -5310,6 +5615,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "standoff",
     "value": "false"
    },
@@ -5341,6 +5651,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -6195,6 +6510,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -6221,6 +6541,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -6568,6 +6893,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -6594,6 +6924,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -6928,6 +7263,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "stone_read",
     "value": "true"
    },
@@ -6954,6 +7294,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {
@@ -7365,6 +7710,11 @@
    },
    {
     "type": "set_flag",
+    "flag": "shocked",
+    "value": "false"
+   },
+   {
+    "type": "set_flag",
     "flag": "standoff",
     "value": "false"
    },
@@ -7396,6 +7746,11 @@
    {
     "type": "set_flag",
     "flag": "took_wax",
+    "value": "true"
+   },
+   {
+    "type": "set_flag",
+    "flag": "troll_after_1",
     "value": "true"
    },
    {

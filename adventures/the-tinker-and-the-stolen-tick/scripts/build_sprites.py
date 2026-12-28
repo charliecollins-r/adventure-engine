@@ -566,6 +566,33 @@ def item_of(k, d):
     c = grab('items', b, max(b[2] - b[0], b[3] - b[1]) / d)
     if k.startswith('jar'): a = c[..., 3] > 0; h = ndimage.binary_fill_holes(a) & ~a; c[h] = (*JG['c'], 255)
     a = c[..., 3] > 0; e = ndimage.binary_dilation(np.pad(a, 1)) & ~np.pad(a, 1); c = np.pad(c, ((1, 1), (1, 1), (0, 0))); c[e] = (*OUT, 255); return c
+SMALL_JAR = (
+    '..qqqqqqqq..',
+    '..qKKKKkkq..',
+    '..qKKKKkkq..',
+    '.oohhhhhroo.',
+    '.oeeeeeeeeo.',
+    '..ohrrrreo..',
+    '.ohhcccggeo.',
+    'oghcccccggeo',
+    'oghcccccggeo',
+    'oghcccccggeo',
+    'oghcccccgwgo',
+    'oghcccccgwgo',
+    'oghccccggwgo',
+    'oghcccgggwgo',
+    'ogcccgggggeo',
+    'oeeggggggeeo',
+    '.oooooooooo.',
+)
+def small_jar():
+    """The jam-seller's empty jar as it stands on the counter: the big one's glass and cork, at arm's length."""
+    f = np.zeros((len(SMALL_JAR), 12, 4), np.uint8)
+    for y, r in enumerate(SMALL_JAR):
+        for x, c in enumerate(r):
+            if c != '.': f[y, x] = (*JG[c], 255)
+    return f
+other('source/small_jar', [small_jar()], box=False)
 TOOTH = ('.ooooo.', 'ohlllbo', 'ohllbbo', 'olllbdo', 'ollbbdo', '.obbdo.', '.obodo.', '.odobo.', '..o.o..')
 def tooth(rows=TOOTH):
     f = np.zeros((len(rows), len(rows[0]), 4), np.uint8); C_ = {'o': (84, 44, 24), 'h': (255, 252, 214), 'l': (255, 220, 108), 'b': (228, 164, 46), 'd': (170, 106, 36)}
@@ -581,7 +608,7 @@ def pliers_tooth():
         o = (2, 2, 1, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2)[y - 7]
         for s in (-1, 1): x = 4 + s * o; px(f, ((x, y),), STEEL[2] if s < 0 else STEEL[1]); (0 <= x + s < 9) and px(f, ((x + s, y),), STEEL[0])
     px(f, ((4, 9), (4, 10), (4, 11)), STEEL[1]); return f
-PROPS = {'seeds': item_of('jar_seeds', 17), 'cloves': item_of('cloves', 14), 'wax': item_of('wax', 13), 'catmint': item_of('catmint', 17), 'tooth': pliers_tooth(), 'key': item_of('key', 18), 'sand': item_of('sand', 14)}
+PROPS = {'glass': small_jar(), 'seeds': item_of('jar_seeds', 17), 'cloves': item_of('cloves', 14), 'wax': item_of('wax', 13), 'catmint': item_of('catmint', 17), 'tooth': pliers_tooth(), 'key': item_of('key', 18), 'sand': item_of('sand', 14)}
 def palm(base, g, x, y, up=10, right=10):
     """A thing standing on his open palm at (x, y), the fingers' ends in front of it."""
     f = room_(base, up=up, right=right); over(f, g, x - g.shape[1] // 2, up + y - g.shape[0] + 1); r, gg, b = rgb_(base); m = np.zeros(r.shape, bool); m[y - 1:y + 4, x - 7:x + 8] = True
@@ -616,7 +643,7 @@ e_big_up(); hero('jar_on', [holds_jar('press')], at=[feet_mid(tk_)])
 # where each hand is, measured on the drawing: the knob, the keyhole, the jar's foot, the palm, the cloth, the stool's feet
 MEASURED = {'lift_dome': [[round(44 - LIFT_AT[0]), 88 + HIGH - 1 - 6], [round(44 - LIFT_AT[1] + 1), 88 + HIGH - 1 - 6], [round(44 - LIFT_AT[0]), 88 + HIGH - 1 - 6]], 'wind_key': [[round(40 - WAT), wk.shape[0] - 6]] * 4, 'set_jar': [[round(56.5 - feet_mid(sj)), sj.shape[0] - 25]] * 2,
             'scrub_low': [[round(50 - feet_mid(pi_(700, 560, 1010, 1018))), 36], [round(47 - feet_mid(pi_(700, 560, 1010, 1018))), 38]], 'place_stool': [[round(49 - feet_mid(st_)), 0]] * 2, 'place_stool_low': [[round(49 - feet_mid(st_)), 0]] * 2, **{f'offer_{k}': [[round(51 - feet_mid(of_)), of_.shape[0] - 28]] for k in ('cloves', 'tooth', 'key', 'open')}}
-for n_, g in (('cloves_twist', PROPS['cloves']), ('tooth_gold', tooth()), ('key_small', PROPS['key'])): other(n_, [np.pad(g, ((0, 0), (0, g.shape[1] % 2), (0, 0)))], box=False)   # the same things on their own, to pass from hand to hand
+for n_, g in (('cloves_twist', PROPS['cloves']),): other(n_, [np.pad(g, ((0, 0), (0, g.shape[1] % 2), (0, 0)))], box=False)   # the same things on their own, to pass from hand to hand
 # <<r2
 for _n in ('jar_up', 'jar_on'):                                            # the same two up on the stool, for the top of the mantel clock
     _f = np.array(Image.open(f'sprites/jory_{_n}.png').convert('RGBA')); _g = on_stool(S.crop_to_content(_f)); hero(_n + '_stool', [_g], at=[feet_mid(S.crop_to_content(_f))])
@@ -653,6 +680,26 @@ for n_ in PROPS: front_mouth(f'show_{n_}', 16, 16, feet_mid(sm), sm.shape[0], (0
 # where the hand is when the face is the furthest skin ahead: read off the frames (fists low on the leaves, the root's neck, the pan's face, the jar's mouth)
 for _n, _h in {'heave': [[17, 15]] * 4, 'heave_up': [[27, 42]], 'pour': [[23, 40]], 'raise': [[15, 66]], 'raise_mid': [[27, 70]], 'recoil': [[7, 66]], 'jar_up': [[17, 104]], 'jar_up_stool': [[17, 120]], 'jar_on': [[21, 50]], 'jar_on_stool': [[21, 67]]}.items(): JORY[_n]['hand'] = _h
 for _n, _h in MEASURED.items(): JORY[_n]['hand'] = _h
+def held(name):
+    """Each frame of a set as a set of its own (<name>_0, _1 ...), for a pose whose steps say which frame is up."""
+    d = JORY[name]
+    for i in range(d['columns']):
+        e = json.loads(json.dumps(d))
+        w, file = d['frame_width'], f'sprites/jory_{name}_{i}'
+        Image.open(d['file']).crop((i * w, 0, (i + 1) * w, d['frame_height'])).save(file + '.png')
+        e.update(file=file + '.png', columns=1, frame_rate=0, hand=[d['hand'][i]])
+        t = e.get('talk_overlay')
+        if t:
+            t['anchor'] = [t['anchor'][i]]
+            if t.get('columns', 1) > 1:
+                m = t['frame_width']
+                Image.open(t['file']).crop((i * m, 0, (i + 1) * m, t['frame_height'] * t['shapes'])).save(file + '_mouth.png')
+                t.update(file=file + '_mouth.png', columns=1)
+        JORY[f'{name}_{i}'] = e
+
+
+for k_ in ('lift_dome', 'set_jar', 'place_stool', 'place_stool_low'):
+    held(k_)
 json.dump(JORY, open('sprites/jory.json', 'w'), indent=1)
 
 # ── the witch, the troll, the wolf ───────────────────────────────────────────────────────────────────────────────────

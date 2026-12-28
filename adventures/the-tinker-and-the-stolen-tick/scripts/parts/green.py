@@ -313,12 +313,10 @@ green = [
                         SCORE('cloves', 1),
                         seconds=1.0,
                         sound='paper',
-                        then=[
-                            FACE_US,
-                            SAY(
-                                "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself."
-                            ),
-                        ],
+                        then=SHOWS(
+                            'show_cloves',
+                            "A twist of cloves, on account. My own teeth are fine, touch wood, but I'd be a poor tinker if I only packed for myself.",
+                        ),
                     )
                 ],
             ),
@@ -366,7 +364,7 @@ green = [
                         SF('took_wax'),
                         seconds=1.0,
                         sound='squish',
-                        then=[FACE_US, SAY("I pinch a lump off the end. There's always something wants stopping up.")],
+                        then=SHOWS('show_wax', "I pinch a lump off the end. There's always something wants stopping up."),
                     )
                 ],
             ),
@@ -414,7 +412,7 @@ green = [
                         SF('took_jam'),
                         seconds=1.0,
                         sound='glass',
-                        then=[FACE_US, SAY("Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it.")],
+                        then=SHOWS('show_glass', "Glass, and a cork for a lid. A tinker's never sorry to have a jar. Only about where he got it."),
                     )
                 ],
             ),
@@ -609,7 +607,7 @@ green = [
                         STEP(GATHER, 0.5),
                         STEP(GATHER, 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
-                        then=[FACE_US, SAY("One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it.")],
+                        then=SHOWS('show_seeds', "One jar of o'clock, corked. There must be ten thousand in there, and I've hardly dented it."),
                     ),
                     SCORE('seeds', 2),
                 ],
@@ -623,7 +621,7 @@ green = [
                         STEP(GATHER, 0.5),
                         STEP(GATHER, 0.9, {'type': 'transform_item', 'item': 'jar', 'into': 'jar_seeds'}, SF('took_seeds'), sound='scoop'),
                         facing='left',
-                        then=[FACE_US, SAY("A jar full of dandelion seed. No earthly use to me. Pretty, though.")],
+                        then=SHOWS('show_seeds', "A jar full of dandelion seed. No earthly use to me. Pretty, though."),
                     ),
                     SCORE('seeds', 2),
                 ],
@@ -850,8 +848,16 @@ green = [
 ]
 # ── seven o'clock: the same green, everybody going (after the film, under the last words and the card) ───────────────
 AWAKE = [F('seven')]
-STALL_LIGHT = {'filter': 'brightness(0.74) saturate(0.95)'}
-going = lambda id_, name, at, **kw: still(f'{id_}_awake', name, id_, at=at, frame=1, **{'visible_when': AWAKE, **kw})
+# what each of them does with an evening that moves (also in the film: opening.py)
+LIFE = {
+    'ciderwife': dict(sequence=[1, 1, 2, 3, 2, 3, 4, 4, 5, 6, 5, 4], frame_rate=2.2),
+    'chandler': dict(sequence=[1, 1, 1, 2, 3, 2, 3, 2, 1], frame_rate=1.8),
+    'jamseller': dict(sequence=[1, 2, 3, 2, 3, 1, 1], frame_rate=2),
+    'dandelion_girl': dict(sequence=[1, 1, 2, 3, 3, 2, 3, 1], frame_rate=1.5),
+    'juggler': dict(sequence=[1, 1, 3, 4, 3, 4, 1, 3, 3], frame_rate=2.2),
+    'mayor': dict(sequence=[1, 1, 1, 0, 1, 1], frame_rate=1.6),
+}
+going = lambda id_, name, at, **kw: still(f'{id_}_awake', name, id_, at=at, **{'visible_when': AWAKE, **LIFE[id_], **kw})
 green.insert(
     0,
     prop(
@@ -875,9 +881,9 @@ green.insert(
 green += [
     still('clock_door', 'Little Door', 'clock_door_open_dusk', visible_when=AWAKE, layer='floor'),
     still('cuckoo_out', 'Cuckoo', 'cuckoo', at=(114, 95), visible_when=AWAKE, frame_rate=5),
-    going('ciderwife', 'Cider-Wife', (184, 157), **STALL_LIGHT),
-    going('chandler', 'Chandler', (264, 157), **STALL_LIGHT),
-    going('jamseller', 'Jam-Seller', (348, 157), **STALL_LIGHT),
+    going('ciderwife', 'Cider-Wife', (184, 157)),
+    going('chandler', 'Chandler', (264, 157)),
+    going('jamseller', 'Jam-Seller', (348, 157)),
     going('mayor', 'Mayor', (84, 212)),
     going('dandelion_girl', 'Dandelion Girl', (316, 236)),
     still('farmer_awake', 'Farmer', 'farmer', at=(58, 250), visible_when=AWAKE, sequence=[1, 1, 0, 1, 1, 1, 0], frame_rate=3.2),

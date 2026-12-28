@@ -61,12 +61,8 @@ from .opening import FINALE
 
 WORKS = G(248, 128)[:2]
 WIND = SEQ(
-    BEAT(
-        POSE(
-            STEP('turn_key', 1.0, sound='key_in'), STEP('turn_key', 1.6, sound='ratchet'), STEP('turn_key', 0.5, SHOW('key_in_works')), facing='left'
-        )
-    ),
-    BEAT(BY(TOCK, "Ready? After you.", lock=True), ZOOM(WORKS, 1.4, 1.6), wait=2.9),
+    BEAT(POSE(STEP('wind_key', 0.7, sound='key_in'), STEP('wind_key', 2.67, sound='ratchet'), facing='left', then=[SHOW('key_in_works')])),
+    BEAT(BY(TOCK, "Ready? After you.", lock=True, position='bottom'), ZOOM(WORKS, 1.4, 1.6), wait=3.5),
     BEAT(
         SF('works_going'),
         PLAY_ANIM('jar_on_works', [0, 1] * 8, 5),
@@ -161,7 +157,7 @@ tower = [
             ),
             I('use_item', [SCORE('home', 1), WIND], item='winding_key'),
         ],
-        walk_to=SPOT('turn_key', 307, 0, 'left', floor_y=213),
+        walk_to=G(314, 213, 'left'),
         look_range=200
     ),
     who(
@@ -191,18 +187,26 @@ tower = [
             I(
                 'use_item',
                 [
-                    POSE(
-                        STEP('jar_on', 0.7),
-                        STEP('offer', 0.8, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'),
+                    TRAVERSE(
+                        [G(183, 214)],
+                        0.5,
+                        'walk',
                         facing='right',
+                        from_here=True,
                         then=[
-                            PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
-                            TRAVERSE([G(168, 217)], 0.6, 'walk', facing='right', from_here=True),  # a step back, so the two of them are in sight
-                            TALK(
-                                BY(TOCK, "There you are. You're fast."),
-                                SAY("He's always been fast, by the sound of it."),
-                                BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."),
-                            ),
+                            POSE(
+                                STEP('set_jar_0', 0.9),
+                                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'),
+                                facing='right',
+                                then=[
+                                    PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
+                                    TALK(
+                                        BY(TOCK, "There you are. You're fast."),
+                                        SAY("He's always been fast, by the sound of it."),
+                                        BY(TOCK, "I know. Isn't it dreadful? Oh, I have missed it. Now: the key, if you have it."),
+                                    ),
+                                ],
+                            )
                         ],
                     )
                 ],
