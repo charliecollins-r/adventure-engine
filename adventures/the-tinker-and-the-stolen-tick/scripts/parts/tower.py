@@ -89,7 +89,7 @@ SET_HIM_DOWN = [
         then=[
             POSE(
                 STEP('set_jar_0', 0.9),
-                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), sound='glass'),
+                STEP('set_jar_1', 0.6, REM('jar_tick'), SHOW('jar_on_works'), SF('tick_home'), SF('met_tock'), SCORE('met_tock', 2), sound='glass'),
                 facing='right',
                 then=[
                     PLAY_ANIM('tock', [1, 1, 1, 1, 1], 2),
@@ -217,6 +217,14 @@ tower = [
             I('hand', REACH('right', SAY("I wouldn't. She looks as though she'd wind up."), set_='startle', seconds=0.6)),
             I('talk', BY(TOCK, "Now the key. It is up. In a beak."), [F('tick_home'), NHAS('winding_key')]),
             I('talk', BY(TOCK, "Now the key. In the hole. To the right. Until it argues."), [F('tick_home')]),
+            I(  # he went out by himself and never asked in here first
+                'talk',
+                TALK(
+                    BY(TOCK, "You have iron on you, and my brother in a jar. I am Tock. I'm half of myself. Set him down."),
+                    deeds=[SF('met_tock'), SCORE('met_tock', 2)],
+                ),
+                [HAS('jar_tick'), NF('met_tock')],
+            ),
             I('talk', BY(TOCK, "I can hear him. In your jar. Do not stand there. Set him down."), [HAS('jar_tick')]),
             I('talk', TOCK_ASK, [F('met_tock')]),
             I('talk', QUEST),
