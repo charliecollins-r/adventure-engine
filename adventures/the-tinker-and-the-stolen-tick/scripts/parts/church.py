@@ -97,10 +97,10 @@ LORE = DLG(
             [F('saw_gnomes')],
             words="What about these gnomes she keeps?",
         ),
-        CH(  # off with only half his shopping list: called back, once
+        CH(  # off without the half of it that matters: called back
             REST_WELL,
-            [SF('called_back'), BY(GHOST, "Off already? I've not told you the worst of her.")],
-            [F('lore_seeds'), NF('lore_done'), NF('called_back'), NF('witch_gone')],
+            [BY(GHOST, "Off already? I've not told you the worst of her.")],
+            [F('lore_seeds'), NF('lore_mirror'), NF('witch_gone')],
             words="Rest well, Mister Quill.",
             leave=True,
         ),

@@ -98,10 +98,6 @@
           "count": 1,
           "why": "Honoria allows one pat, once: a joke about her, not the honk"
         },
-        "choice-voice": {
-          "count": 1,
-          "why": "a thing he does, not a thing he says: he holds up the tooth"
-        },
         "invisible-swap": {
           "count": 2,
           "why": "three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first"
@@ -22725,34 +22721,16 @@
                   ]
                 },
                 {
-                  "label": "(Hold up the tooth.)",
+                  "label": "\"I've got something gold.\"",
                   "then": [
-                    {
-                      "type": "add_score",
-                      "id": "key",
-                      "points": 4
-                    },
                     {
                       "type": "sequence",
                       "beats": [
                         {
                           "effects": [
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "offer_tooth",
-                                  "seconds": 5.85
-                                }
-                              ],
-                              "facing": "right",
-                              "ends_with_line": true
-                            },
-                            {
                               "type": "message",
-                              "text": "Is that... is it... bite it. Bite it! Chack! GOLD!",
-                              "speaker": "Glint",
-                              "voice": "audio/voice/glint_004.mp3"
+                              "text": "I've got something gold."
                             }
                           ]
                         },
@@ -22760,127 +22738,14 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "hide_object",
-                              "object": "glint"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "glint_key"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "glint_key",
-                              "path": [
-                                [760, 400],
-                                [632, 400],
-                                [558, 491]
-                              ],
-                              "seconds": 1.3,
-                              "facing": "right",
-                              "then": [
-                                {
-                                  "type": "play_pose",
-                                  "steps": [
-                                    {
-                                      "sprite_set": "offer_tooth",
-                                      "seconds": 0.7
-                                    },
-                                    {
-                                      "sprite_set": "offer_key",
-                                      "seconds": 0.8,
-                                      "sound": "audio/sfx/key_in.mp3",
-                                      "effects": [
-                                        {
-                                          "type": "remove_item",
-                                          "item": "gold_tooth"
-                                        },
-                                        {
-                                          "type": "add_item",
-                                          "item": "winding_key"
-                                        },
-                                        {
-                                          "type": "hide_object",
-                                          "object": "glint_key"
-                                        },
-                                        {
-                                          "type": "show_object",
-                                          "object": "glint_gold"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "sprite_set": "offer_key",
-                                      "seconds": 3.33,
-                                      "effects": [
-                                        {
-                                          "type": "move_object",
-                                          "object": "glint_gold",
-                                          "path": [
-                                            [572, 523],
-                                            [572, 563]
-                                          ],
-                                          "seconds": 0.7,
-                                          "facing": "right",
-                                          "then": [
-                                            {
-                                              "type": "hide_object",
-                                              "object": "glint_gold"
-                                            },
-                                            {
-                                              "type": "show_object",
-                                              "object": "glint_near"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ],
-                                  "facing": "right",
-                                  "then": [
-                                    {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "show_key",
-                                          "seconds": 4.3
-                                        }
-                                      ],
-                                      "facing": "down",
-                                      "ends_with_line": true
-                                    },
-                                    {
-                                      "type": "message",
-                                      "text": "The winding key, beak marks and all."
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "message",
-                                  "text": "There. Take it. Nasty heavy brassy thing. I never liked it.",
-                                  "speaker": "Glint",
-                                  "voice": "audio/voice/glint_005.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "offer_tooth",
-                                  "seconds": 1.4
-                                }
-                              ],
-                              "facing": "right"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/sfx/wings.mp3"
+                              "type": "message",
+                              "text": "Where? Where? In your hand! Hold it up! Hold it up where I can see it!",
+                              "speaker": "Glint"
                             }
                           ]
                         }
                       ],
-                      "lock_input": true,
-                      "in_view": false
+                      "in_view": true
                     }
                   ],
                   "when": [
@@ -22888,8 +22753,7 @@
                       "type": "has_item",
                       "item": "gold_tooth"
                     }
-                  ],
-                  "ends": true
+                  ]
                 },
                 {
                   "label": "\"Where would a tinker get gold?\"",
@@ -25024,11 +24888,6 @@
                             {
                               "type": "message",
                               "text": "Rest well, Mister Quill."
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "called_back",
-                              "value": "true"
                             }
                           ]
                         },
@@ -25054,12 +24913,7 @@
                     },
                     {
                       "type": "flag_not",
-                      "flag": "lore_done",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_not",
-                      "flag": "called_back",
+                      "flag": "lore_mirror",
                       "value": "true"
                     },
                     {

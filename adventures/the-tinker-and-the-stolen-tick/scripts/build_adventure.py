@@ -418,8 +418,7 @@ views = [
         foreground=[
             {
                 'polygon': [
-                    list(G(*p)[:2])
-                    for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
+                    list(G(*p)[:2]) for p in ((124, 156), (134, 150), (170, 146), (188, 150), (194, 154), (194, 190), (140, 199), (124, 196))
                 ],
                 'baseline': G(0, 199)[1],
             }
@@ -446,9 +445,7 @@ views = [
         parlour,
         (56, 220, 'right'),
         sprite_filter=INSIDE,
-        ambient_lighting=L(
-            light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)
-        ),
+        ambient_lighting=L(light(0.36, 0.62, 0.3, [255, 150, 60], 1.6, 0.35, 0.34), light(0.61, 0.56, 0.16, [110, 255, 150], 0.7, 0.3, 0.26)),
         particles=[
             *[
                 {
@@ -595,9 +592,7 @@ FALL = {
     },
 }
 for v in views:  # who a click on him reaches, where nothing of the room is behind him
-    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(
-        v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')]
-    )
+    own = {'garden': garden.on_me(), 'parlour': parlour.jory_parlour}.get(v['id'], [I('use_item', SAY("Not yet. I'd miss things."), item='wax')])
     me = himself(f"jory_{v['id']}", [I('look', SAY(FALL['self']['look'][len(v['id']) % 3])), *own])
     objects.append(me)
     v['character']['object_id'] = me['id']
@@ -620,9 +615,7 @@ face = lambda f, else_: f'portraits/{f}.png' if have(f'portraits/{f}.png') else 
 SPEAKERS[GHOST]['variants'] = [{'when': [NF('stone_read')], 'portrait': {'image': face('absalom_sulk', 'absalom'), 'name': 'The ghost'}}]
 # faces that follow the story: numb, then without his tooth; without her rosette; when somebody has her Tick
 SPEAKERS[TROLL]['variants'][0]['portrait']['image'] = face('mossback_gap', 'mossback')
-SPEAKERS[TROLL]['variants'].append(
-    {'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}}
-)
+SPEAKERS[TROLL]['variants'].append({'when': [F('troll_numb')], 'portrait': {'image': face('mossback_numb', 'mossback'), 'name': 'The troll'}})
 SPEAKERS[GOOSE]['variants'][0]['portrait']['image'] = face('honoria_free', 'honoria')
 SPEAKERS[WOLF]['variants'].insert(
     0, {'when': [F('wolf_fetched')], 'portrait': {'image': face('grisle_shamed', 'grisle'), 'name': 'Gentleman Grisle'}}
@@ -929,7 +922,6 @@ adventure = {
             'edge_copies': {'garden|green': 'only the sky: one sunset, stopped, over both (the top 90 rows); the ground shares under 2%'},
             'accept': {
                 'read-out-foley': {'count': 1, 'why': 'Honoria allows one pat, once: a joke about her, not the honk'},
-                'choice-voice': {'count': 1, 'why': 'a thing he does, not a thing he says: he holds up the tooth'},
                 'invisible-swap': {
                     'count': 2,
                     'why': 'three frames of one sheet, his arm up, his arm down and the flick; the check reads only the first',

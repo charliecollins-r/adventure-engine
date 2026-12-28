@@ -90,7 +90,12 @@ GLINT_ASK = DLG(
             [BY(MAGPIE, "On that beam? In those boots? No, no. I come to you. You do not come to me. It's quicker than you coming down again.")],
             words="Why don't I come over and fetch it?",
         ),
-        CH('(Hold up the tooth.)', [SCORE('key', 4), TRADE], [HAS('gold_tooth')], ends=True),
+        CH(
+            '"I\'ve got something gold."',
+            [BY(MAGPIE, "Where? Where? In your hand! Hold it up! Hold it up where I can see it!")],
+            [HAS('gold_tooth')],
+            words="I've got something gold.",
+        ),
         CH(
             '"Where would a tinker get gold?"',
             [BY(MAGPIE, "There's a big green mouth under the bridge with one good tooth in it. I've looked. He closed it.")],
