@@ -595,8 +595,9 @@ crash_objs = [
         U('machete', SAY("She's taken enough cuts for one day.")),
         U('lighter', SAY("The fuel's soaked into the ferns. A spark here and I'd lose the forest and the plane.")),
     # first-room round 4 (the Director and Polish Lead: at (340, 546) she stood side-on against the cockpit with the
-    # wing at her head, cramped): a step down and right, in front of the cockpit's nose, clear of the strut and wing
-    ], walk_to=(410, 566, 'left')),
+    # wing at her head, cramped): a step down and right, in front of the cockpit's nose, clear of the strut and wing;
+    # round 5 (the Director and Polish Lead: at 410 the bent prop blade ran behind her legs): further right
+    ], walk_to=(440, 566, 'left')),
     # the box fitted to the painted stones (first-room panel, Dec 27 2026: it sat 20 units left of the ring)
     obj('fire_pit', 'Fire ring', 'A ring of stones on dry ground at the foot of the big tree.', 615, 435, 95, 57, [
         I('look', SAY("A ring of stones I set out on the dry ground under the big tree's roots, out of the drip. It "

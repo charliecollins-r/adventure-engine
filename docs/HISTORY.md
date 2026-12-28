@@ -7,6 +7,17 @@ New entries go at the top of "Log" below: what changed, why, and the files invol
 An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced, as they stood.
 
 ---
+
+## Follow the Water: first-room panel round 5 (Dec 28 2026)
+
+Round 5 scored the first room 9.45, all six ready. Its small finds:
+
+- **The valley shot's grey tail** right of the burnt trunks (a short flat strip along the ridge line) is gone: `blend_burn()` in `build_rooms.py` has a third pass (`BURN_TAIL`) that hands the muddy grey-browns past the last trunk back to the far ridge's blue-green and, lower, to the canopy's greens in clumps, thinning out from the trunks; a fixed hash, so a rebuild is byte-identical.
+- **The Cub's stand spot** moved from (410, 566) to (440, 566), clear of the bent prop blade.
+- **Tour:** `crash-lane-exit` was the same mid-swing frame as `crash-lane-open`; it now waits for rest, hovers the way out and expects its pill ("↓ The Swath"). An exit shows a pill rather than a hover name, so `tour.cjs` has a new expect key, `exit_hint` (`tools/playthrough/README.md`).
+- **One more line waits for voices:** the lighter's "Sparks won't do anything there." answered the creek path; its own line is in `pending_lines_dec29.json` (seven lines now), not wired until it is recorded.
+
+---
 ## Dec 28 2026: Halfmoon's keeper's room, first-room panel round 4 (items on Amos are his; catch-alls that fit)
 
 Round 4 averaged 9.03 (Polish Lead 8.9, not ready). Its fixes:

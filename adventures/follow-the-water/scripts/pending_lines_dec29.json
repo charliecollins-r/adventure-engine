@@ -1,5 +1,5 @@
 {
-  "_note": "First-room panel round 4 (Dec 28 2026; the Critic, Player and Designer): lines written now, NOT wired into build_adventure.py yet. The ElevenLabs account has no credits until Dec 29 2026 and Follow the Water is 100% voiced, so no voiced line changes until these are recorded. On Dec 29: record each in Nell's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, no tag, as batch v12), install with tools/advkit/voice.py (add the takes to voice_takes.json), then wire them as `wire` says, rebuild, and check voice.py --report stays 100%. Lines that leave the game (the two lighter pool lines) lose nothing: their clips just go unused; delete them once the new takes are in, as the reworded lint will ask.",
+  "_note": "First-room panel round 4 (Dec 28 2026; the Critic, Player and Designer): lines written now, NOT wired into build_adventure.py yet. The ElevenLabs account has no credits until Dec 29 2026 and Follow the Water is 100% voiced, so no voiced line changes until these are recorded. On Dec 29: record each in Nell's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, no tag, as batch v12), install with tools/advkit/voice.py (add the takes to voice_takes.json), then wire them as `wire` says, rebuild, and check voice.py --report stays 100%. Lines that leave the game (the three lighter pool lines) lose nothing: their clips just go unused; delete them once the new takes are in, as the reworded lint will ask.",
   "speaker": "nell",
   "voice": {"name": "Jessica Anne Bogart", "voice_id": "lxYfHSkYm1EzQzGhdbfc", "tag": null},
   "lines": [
@@ -50,8 +50,16 @@
       "text": "This lighter has a few hundred sparks left in it. I'm not throwing them at that.",
       "where": "anywhere: the lighter's catch-all pool (ITEM_FALLBACK['lighter'])",
       "wire": "build_adventure.py ITEM_FALLBACK['lighter']: replace the old line in the pool"
+    },
+    {
+      "id": "lighter_creek_path",
+      "new_clip": "audio/voice/nell_lighter_creek_path.mp3",
+      "replaces": {"clip": "audio/voice/nell_000d258f.mp3", "text": "Sparks won't do anything there.", "how": "a line of ITEM_FALLBACK['lighter'], the lighter's catch-all pool; in the round 5 run it answered the creek path"},
+      "text": "That path's all mud and running water. My lighter would lose that argument.",
+      "where": "crash: the lighter on the creek path (to_creek), its own line; the pool line leaves ITEM_FALLBACK['lighter']",
+      "wire": "build_adventure.py: add ('to_creek', 'lighter'): <text> beside ('to_creek', 'machete') (the own-line table), and drop the old line from ITEM_FALLBACK['lighter']"
     }
   ],
-  "characters": 404,
-  "credits_estimate": "about 180 (Nell, no tag, at the 0.45 credits a character batch v12 billed)"
+  "characters": 479,
+  "credits_estimate": "about 220 (Nell, no tag, at the 0.45 credits a character batch v12 billed)"
 }

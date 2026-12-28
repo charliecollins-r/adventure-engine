@@ -190,6 +190,13 @@ def char_snags(low, room):
 # foreground's outlines), grey beside the ridge takes that ridge pixel's colour. A fixed hash, not a random draw, so a
 # rebuild is byte-identical. (x0, y0, x1, y1) of the box, then the row the sky zone ends at (the ridge's top).
 BURN = {'valley': ((64, 64, 236, 106), 84)}
+# first-room round 5 (the Director and Polish Lead: "a short flat grey tail still runs right of the trunks along the
+# ridge line, a little like a strip"): (3) past the last tall trunk the burnt ground's muddy grey-browns, too thin
+# for the edge breaking to reach through, go back to the hill: the far ridge's own blue-green from just above, or the
+# canopy's shadow greens where the canopy already stands over the pixel. The first columns thin out in clumps (the
+# same fixed hash), so the burn fades out instead of stopping on a line. (x0, x_full, y0, x1, y1): fading from x0,
+# all gone from x_full.
+BURN_TAIL = {'valley': (190, 202, 82, 236, 98)}
 
 
 def _hash(x, y, k=0):
@@ -283,6 +290,21 @@ def blend_burn(low, room):
         if 0.65 * _hash(x // 2, y // 2, 1) + 0.35 * _hash(x, y, 2) < keep[d]:
             c = src[(y, x)]
             out[y, x, :3] = shades[int(_hash(x, y, 3) * 3) % 3] if c == 'canopy' else c
+
+    # (3) the tail right of the trunks, into the ridge
+    tx0, full, ty0, tx1, ty1 = BURN_TAIL[room]
+    muddy = (g - r <= 24) & (lum > 50) & (lum < 125) & ~snag
+    seen = [tuple(rgb[y, x]) for y in range(ty0, ty0 + 6) for x in range(tx0, tx1) if teal[y, x] and not muddy[y, x]]
+    ridge = max(set(seen), key=seen.count)                # the far ridge's one flat blue-green
+    lit_green = tuple(rgb[y1 - 12:y1 + 6, x0:x1][mid][np.argsort(rgb[y1 - 12:y1 + 6, x0:x1][mid] @
+                      np.array([299, 587, 114]))][int(mid.sum() * 0.75)])     # the canopy's lit clumps
+    for x in range(tx0, tx1):
+        for y in range(ty0, ty1):
+            if not muddy[y, x] or _hash(x // 2, y // 2, 4) >= (x - tx0 + 1) / (full - tx0):
+                continue
+            # the ridge down to where the canopy begins, the canopy's greens (in clumps) from there
+            out[y, x, :3] = ridge if y <= ty0 + 4 and not green[y - 3:y, x].any() else \
+                (lit_green if _hash((x + y) // 3, y // 2, 5) < 0.3 else shades[int(_hash(x // 2, y, 3) * 3) % 3])
     return out
 
 GAME = (480, 270)
