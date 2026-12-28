@@ -1,0 +1,9 @@
+{
+  "file": "sprites/stiff_bare.png",
+  "frame_width": 100,
+  "frame_height": 32,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0
+}

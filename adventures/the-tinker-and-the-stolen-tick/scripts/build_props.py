@@ -312,7 +312,6 @@ def bolt(k):
         y2 = 7 + int(round(math.sin(x * .9 + k * 2.1) * 2.6 * math.sin(math.pi * x / 34)))
         for d, c in ((0, (238, 255, 214)), (1, (120, 236, 92)), (-1, (120, 236, 92)), (2, (44, 150, 62)), (-2, (44, 150, 62))): dot(f, x, y2 + d, c)
     return f
-put('curse_bolt', [bolt(k) for k in range(3)], 0, 0, 12)
 CORE, GLOW, EDGE = (244, 255, 226), (132, 240, 100), (40, 142, 62)
 def arc(f, a, b, k, thick=1, part=1.0):
     """The curse from point a to point b, one crooked line of light, `part` of the way there; both its ends stay put."""
@@ -342,6 +341,13 @@ _w = json.load(open('sprites/witch_cast.json')); _i = np.array(Image.open('sprit
 NEEDLE = (196 - _w['frame_width'] // 2 + int(_x.max()), 232 - _w['frame_height'] + int(np.median(_y[_x == _x.max()])))          # her needle's point as she casts from (196, 232)
 PAN_AT, HER_NOSE = (327, 154), (196 - _w['frame_width'] // 2 + 62, 232 - _w['frame_height'] + 17)
 joined('curse_join', NEEDLE, PAN_AT); joined('curse_back', PAN_AT, HER_NOSE, 2, 12); joined('curse_hit', NEEDLE, (334, 176), 1, 11)
+# the same for Garden Variety, thrown the other way: from her at (258, 232) to his chest as he starts up at (152, 222)
+_v = json.load(open('sprites/witch_cast_l.json'))
+_i = np.array(Image.open('sprites/witch_cast_l.png').convert('RGBA'))[:, _v['frame_width']:]
+_y, _x = np.nonzero(_i[..., 3])
+NEEDLE_L = (258 - _v['frame_width'] // 2 + int(_x.min()), 232 - _v['frame_height'] + int(np.median(_y[_x == _x.min()])))
+joined('curse_hit_l', NEEDLE_L, (157, 170), 1, 11)
+print('the curse, leftward:', NEEDLE_L)
 print('the curse:', NEEDLE, '->', PAN_AT, '->', HER_NOSE)
 def thread(k):
     """The spell's green thread: three pixels thick, its middle lit, its hooked end at the left."""
@@ -452,7 +458,7 @@ def scene(name, room, x0, y0, figures, light=1.0, extra=None, k_=8):
     c = np.clip(f[y0:y0 + 1080 // k_, x0:x0 + 1920 // k_, :3] * light, 0, 255).astype(np.uint8)
     Image.fromarray(np.repeat(np.repeat(c, k_, 0), k_, 1)).save(f'backgrounds/death_{name}.webp', lossless=True)
 # the words and buttons stand over x 25-75%, y 34-66% of the frame (more on a phone): every joke is at a side, the head or the foot
-scene('hard_water', 'bridge', 262, 101, [('troll', 1, 306, 190, False), ('jory_flat', 0, 392, 227, False)])
+scene('hard_water', 'bridge', 262, 101, [('troll', 0, 306, 190, False), ('jory_flat', 0, 392, 227, False)])
 scene('a_shortcut_he_said', 'cross', 124, 86, [('boots_tunnel', 0, None, None, False), ('wolf_napkin', 0, 334, 205, False), ('boot_tossed', 0, 262, 206, False)])
 def rod(f):
     for i in range(17): dot(f, 401 - i, 194 - int(i * .9), (150, 104, 62) if i < 13 else (204, 160, 104))
@@ -462,10 +468,31 @@ scene('garden_variety', 'garden', 232, 78, [('gnomes', 0, 436, 203, False), ('jo
 def cap(f):
     """His cap, still in the air above him."""
     g = np.array(Image.open('sprites/jory_cheer.png').convert('RGBA'))[:15, :20]
-    stamp(f, g, 292, 120)
-scene('root_cause', 'garden', 120, 102, [('jory_stiff', 0, 236, 227, True), ('source/mandrake_up', 0, 330, 226, True)], 1.05, cap)
+    stamp(f, g, 264, 114)
+scene('root_cause', 'garden', 120, 102, [('source/stiff_bare', 0, 236, 227, True)], 1.05, cap)
 scene('cuckoo', 'garden', 128, 112, [('door_open', 0, None, None, False), ('seeds_spilled', 0, None, None, False), ('jory_cuckooed', 2, 336, 232, False)], 1.05)
-scene('ding_dong_down', 'loft', 240, 135, [('beam_gone', 0, None, None, False), ('jory_fall', 0, 290, 260, False), ('magpie', 0, 452, 186, False)], 1.1)
+def shaft(f):
+    """Through the floor: the hole under the beam gone darker the deeper it is, the air rushing up past him, and him in it."""
+    q = f[..., :3].astype(int)
+    yy, xx = np.mgrid[0:270, 0:480]
+    pit = (yy > 196) & (xx > 318) & (q[..., 2] >= q[..., 0] - 4)
+    deep = np.clip((yy - 196) // 12, 0, 6)
+    f[pit, :3] = (q * (0.80 - deep[..., None] * 0.085))[pit]
+    r = np.random.default_rng(12)
+    for x in range(336, 474, 7):
+        y = int(r.integers(206, 236))
+        for d in range(int(r.integers(9, 22))):
+            if y + d < 270 and pit[y + d, x]:
+                f[y + d, x, :3] = (96, 98, 140) if d % 5 else (132, 134, 172)
+    m = json.load(open('sprites/jory.json'))['fall']
+    g = np.array(Image.open(m['file']).convert('RGBA'))
+    him = g.copy()
+    him[:25, :16] = 0
+    stamp(f, him, 388 - m['frame_width'] // 2, 267 - m['frame_height'])
+    stamp(f, g[:25, :16], 352, 196)
+
+
+scene('ding_dong_down', 'loft', 160, 90, [('beam_gone', 0, None, None, False), ('magpie', 0, 452, 186, False)], 1.1, shaft, 6)
 scene('old_before_his_time', 'parlour', 60, 60, [('fire', 0, None, None, False), ('sootkin', 3, 140, 109, False), ('tick', 0, 226, 86, False), ('bell_jar_empty', 0, None, None, False), ('jory_aging', 2, 214, 226, False)], 1.04, None, 6)
 scene('a_moments_refreshment', 'parlour', 210, 106, [('cauldron_bubbles', 2, None, None, False), ('jory_stone', 0, 250, 226, False)], 1.04, lambda f: stamp(f, np.array(Image.open('sprites/pigeon.png').convert('RGBA'))[:, :json.load(open('sprites/pigeon.json'))['frame_width']], 241, 226 - 93 - 13))
 # ── the mayor's last word, in a balloon beside him, for the film ─────────────────────────────────────────────────────

@@ -27,13 +27,21 @@ def SNATCHED(at, line, held, *then):
                     HIDE('troll_up'),
                     SHOW('troll_down'),
                     SF('held_up'),  # he is out over the wall now, so it no longer hides him (view.foreground)
-                    SET_CHAR(sprite_set='dangle'),  # his own set all the way down, so no frame between shows him on his feet
-                    TRAVERSE(
-                        [G(SNATCH_AT - 2, 172), G(*HANG)],  # by the ankles from the first frame: the fist is at (236, 92)
-                        0.35,
-                        'dangle',
+                    TRAVERSE(  # over he goes, his ankles in the fist
+                        [G(220, 172), G(219, 174)],
+                        0.16,
+                        'dangle_in',
                         facing='right',
-                        then=[BY(TROLL, line), POSE(STEP('dangle', held), facing='right', then=list(then))],
+                        then=[
+                            SET_CHAR(sprite_set='dangle'),  # his own set all the way down, so no frame between shows him on his feet
+                            TRAVERSE(
+                                [G(218, 180), G(*HANG)],
+                                0.3,
+                                'dangle',
+                                facing='left',
+                                then=[BY(TROLL, line), POSE(STEP('dangle', held), facing='left', then=list(then))],
+                            ),
+                        ],
                     ),
                 ],
             ),
@@ -116,14 +124,14 @@ def SHUFFLE(who_, a, b, seconds):
 WORST = "It's gone all numb. Do your worst."
 PULL = SEQ(
     BEAT(SHUFFLE('troll_numb', HOME_AT, NEAR, 1.3)),
-    BEAT(POSE(STEP('pull_0', clip_seconds(WORST)), facing='right', holds=True), BY(TROLL, WORST), wait=1.4),
+    BEAT(POSE(STEP('pull_0', clip_seconds(WORST, 0.6)), facing='right', holds=True), BY(TROLL, WORST), wait=1.4),
     BEAT(
         POSE(
-            STEP('pull', 1.3, sound='tooth_creak'),
-            STEP('pull', 1.0, sound='tooth_creak'),
+            STEP('tug', 1.34, sound='tooth_creak'),
+            STEP('tug', 1.0, sound='tooth_creak'),
             STEP(
-                'pull_3',
-                0.4,
+                'tooth_out',
+                0.5,
                 HIDE('troll_numb'),
                 MOVE_OBJ('troll_free', [NEAR], 0, facing='right'),
                 SHOW('troll_free'),

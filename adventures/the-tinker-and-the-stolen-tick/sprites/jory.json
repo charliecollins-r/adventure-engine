@@ -379,7 +379,7 @@
   "rows": 1,
   "frame_rate": 5,
   "frame_width": 90,
-  "frame_height": 90,
+  "frame_height": 89,
   "directions": [
    "right"
   ],
@@ -389,16 +389,16 @@
     73
    ],
    [
-    27,
-    62
+    42,
+    68
    ],
    [
     41,
     42
    ],
    [
-    27,
-    62
+    41,
+    47
    ]
   ],
   "talk_overlay": {
@@ -410,19 +410,19 @@
    "anchor": [
     [
      60,
-     18
+     17
     ],
     [
-     45,
-     14
+     60,
+     17
     ],
     [
      67,
-     27
+     26
     ],
     [
-     45,
-     14
+     67,
+     26
     ]
    ]
   }
@@ -536,44 +536,6 @@
    "anchor": [
     [
      58,
-     19
-    ]
-   ]
-  }
- },
- "mantel": {
-  "file": "sprites/jory_mantel.png",
-  "columns": 2,
-  "rows": 1,
-  "frame_rate": 0,
-  "frame_width": 58,
-  "frame_height": 111,
-  "directions": [
-   "right"
-  ],
-  "hand": [
-   [
-    26,
-    104
-   ],
-   [
-    17,
-    104
-   ]
-  ],
-  "talk_overlay": {
-   "file": "sprites/jory_mantel_mouth.png",
-   "frame_width": 2,
-   "frame_height": 3,
-   "shapes": 4,
-   "columns": 2,
-   "anchor": [
-    [
-     34,
-     16
-    ],
-    [
-     28,
      19
     ]
    ]
@@ -746,18 +708,22 @@
  },
  "snip": {
   "file": "sprites/jory_snip.png",
-  "columns": 1,
+  "columns": 2,
   "rows": 1,
-  "frame_rate": 0,
-  "frame_width": 64,
-  "frame_height": 92,
+  "frame_rate": 3.4,
+  "frame_width": 66,
+  "frame_height": 93,
   "directions": [
    "right"
   ],
   "hand": [
    [
-    21,
-    48
+    31,
+    46
+   ],
+   [
+    31,
+    46
    ]
   ],
   "talk_overlay": {
@@ -768,8 +734,12 @@
    "columns": 1,
    "anchor": [
     [
-     32,
-     15
+     33,
+     16
+    ],
+    [
+     33,
+     16
     ]
    ]
   }
@@ -1203,15 +1173,15 @@
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
-  "frame_width": 102,
-  "frame_height": 25,
+  "frame_width": 144,
+  "frame_height": 32,
   "directions": [
    "right"
   ],
   "hand": [
    [
-    16,
-    15
+    24,
+    7
    ]
   ]
  },
@@ -1231,9 +1201,9 @@
  },
  "thorns": {
   "file": "sprites/jory_thorns.png",
-  "columns": 1,
+  "columns": 2,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 4,
   "frame_width": 80,
   "frame_height": 91,
   "directions": [
@@ -1241,8 +1211,12 @@
   ],
   "hand": [
    [
-    37,
+    24,
     75
+   ],
+   [
+    24,
+    74
    ]
   ]
  },
@@ -1330,6 +1304,44 @@
     9
    ]
   ]
+ },
+ "mantel": {
+  "file": "sprites/jory_mantel.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 58,
+  "frame_height": 136,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    26,
+    129
+   ],
+   [
+    17,
+    129
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_mantel_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 2,
+   "anchor": [
+    [
+     34,
+     16
+    ],
+    [
+     28,
+     19
+    ]
+   ]
+  }
  },
  "lift_dome": {
   "file": "sprites/jory_lift_dome.png",
@@ -2132,14 +2144,14 @@
   "rows": 1,
   "frame_rate": 0,
   "frame_width": 58,
-  "frame_height": 121,
+  "frame_height": 146,
   "directions": [
    "right"
   ],
   "hand": [
    [
     17,
-    120
+    145
    ]
   ],
   "talk_overlay": {
@@ -2162,14 +2174,14 @@
   "rows": 1,
   "frame_rate": 0,
   "frame_width": 56,
-  "frame_height": 108,
+  "frame_height": 133,
   "directions": [
    "right"
   ],
   "hand": [
    [
     21,
-    67
+    92
    ]
   ],
   "talk_overlay": {
@@ -2656,6 +2668,211 @@
     [
      58,
      18
+    ]
+   ]
+  }
+ },
+ "tug": {
+  "file": "sprites/jory_tug.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "frame_width": 88,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    39,
+    60
+   ],
+   [
+    39,
+    60
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_tug_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     34,
+     15
+    ],
+    [
+     30,
+     15
+    ]
+   ]
+  }
+ },
+ "tooth_out": {
+  "file": "sprites/jory_tooth_out.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 110,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    27,
+    60
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_tooth_out_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     27,
+     15
+    ]
+   ]
+  }
+ },
+ "topple": {
+  "file": "sprites/jory_topple.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 6,
+  "frame_width": 106,
+  "frame_height": 93,
+  "directions": [
+   "right"
+  ],
+  "loop": false,
+  "hand": [
+   [
+    -2,
+    37
+   ],
+   [
+    11,
+    19
+   ]
+  ]
+ },
+ "dangle_in": {
+  "file": "sprites/jory_dangle_in.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 146,
+  "frame_height": 88,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    -17,
+    72
+   ]
+  ]
+ },
+ "show_mandrake": {
+  "file": "sprites/jory_show_mandrake.png",
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 1.2,
+  "frame_width": 84,
+  "frame_height": 104,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    29,
+    77
+   ],
+   [
+    29,
+    78
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_show_mandrake_mouth.png",
+   "frame_width": 3,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     41,
+     32
+    ],
+    [
+     41,
+     31
+    ]
+   ]
+  }
+ },
+ "idle_grin": {
+  "file": "sprites/jory_idle_grin.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 38,
+  "frame_height": 89,
+  "directions": [
+   "down"
+  ],
+  "hand": [
+   [
+    16,
+    37
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_idle_grin_mouth.png",
+   "frame_width": 3,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     18,
+     15
+    ]
+   ]
+  }
+ },
+ "idle_side": {
+  "file": "sprites/jory_idle_side.png",
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "frame_width": 46,
+  "frame_height": 89,
+  "directions": [
+   "right"
+  ],
+  "hand": [
+   [
+    7,
+    56
+   ]
+  ],
+  "talk_overlay": {
+   "file": "sprites/jory_idle_side_mouth.png",
+   "frame_width": 2,
+   "frame_height": 3,
+   "shapes": 4,
+   "columns": 1,
+   "anchor": [
+    [
+     22,
+     13
     ]
    ]
   }

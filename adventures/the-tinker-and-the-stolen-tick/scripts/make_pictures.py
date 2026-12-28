@@ -66,6 +66,8 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     'folk_d': (f'{S}folk_d.png', [f'{S}folk_b.png', f'{S}folk_c.png', f'{S}folk_a.png'], P, '16:9'),
     'portraits_c': (f'{S}portraits_c.png', [f'{S}portraits.png', f'{B}win_card.png'], P, '16:9'),
     'troll_d': (f'{S}troll_d.png', [f'{S}troll_c.png'], P, '16:9'),
+    # round 3's fixes
+    'pan_face': (f'{B}pan_face.png', [f'{B}garden.png', f'{S}ref_appalled.png', J], P, '16:9'),   # the climax: what she sees in his pan
 }
 if __name__ == '__main__':
     os.chdir(SCN)

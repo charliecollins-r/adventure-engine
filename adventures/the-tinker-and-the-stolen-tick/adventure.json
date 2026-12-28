@@ -47,6 +47,7 @@
         "nest": "out over the shaft: he cannot get nearer, and says so",
         "glint": "out over the shaft: he cannot get nearer, and says so",
         "beam": "out over the shaft: he cannot get nearer, and says so",
+        "bowl": "the prize goose is at his knee: it is that or stand behind the juggler",
         "foxgloves": "the bed is behind the grass verge; he does not touch them",
         "seed_clock": "the seeds hang loose in the air round whoever stands there",
         "cart": "the seeds hang loose in the air round whoever stands there"
@@ -225,6 +226,19 @@
           "name": "Tock"
         },
         "variants": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "tick_home",
+                "value": "true"
+              }
+            ],
+            "portrait": {
+              "image": "portraits/tock_glad.png",
+              "name": "Tock"
+            }
+          },
           {
             "when": [
               {
@@ -1559,18 +1573,19 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
               ],
               "scale": 2.0,
               "at": [268, 549],
-              "fade": 0
+              "fade": 0,
+              "flip": true
             },
             {
               "file": "sprites/goose_free.png",
@@ -1890,11 +1905,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -2223,11 +2238,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -2540,11 +2555,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -2913,11 +2928,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -4009,18 +4024,19 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
               ],
               "scale": 2.0,
               "at": [268, 549],
-              "fade": 0
+              "fade": 0,
+              "flip": true
             },
             {
               "file": "sprites/goose_free.png",
@@ -4353,11 +4369,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -4699,11 +4715,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -5029,11 +5045,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
+              "file": "sprites/jory_idle_side.png",
               "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -5415,11 +5431,11 @@
               ]
             },
             {
-              "file": "sprites/jory_idle.png",
-              "frame_width": 46,
-              "frame_height": 90,
-              "columns": 2,
-              "rows": 3,
+              "file": "sprites/jory_idle_grin.png",
+              "frame_width": 38,
+              "frame_height": 89,
+              "columns": 1,
+              "rows": 1,
               "frame_rate": 0,
               "frames": [
                 0
@@ -6030,6 +6046,37 @@
           "tail": 0,
           "transition": "cut",
           "transition_seconds": 0.08
+        }
+      ],
+      "pan_face": [
+        {
+          "background": "backgrounds/pan_face.webp",
+          "fade_in": 0,
+          "camera": {
+            "from": {
+              "zoom": 1.0,
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "zoom": 1.1,
+              "x": 0,
+              "y": 0
+            },
+            "seconds": 1.7
+          },
+          "effects": [
+            {
+              "type": "shake",
+              "amount": 3,
+              "delay": 0,
+              "until": 0.5
+            }
+          ],
+          "lines": [],
+          "hold": 1.7,
+          "tail": 0,
+          "transition": "cut"
         }
       ]
     },
@@ -9248,7 +9295,7 @@
         "curse_join",
         "curse_back",
         "curse_hit",
-        "bolt_l",
+        "curse_hit_l",
         "cuckoo",
         "garden_frog",
         "garden_moth"
@@ -10483,7 +10530,7 @@
       ],
       "result": "wax",
       "consumes": false,
-      "message": "The cork fits already. I like a cork that knows its business."
+      "message": "The cork fits already."
     },
     {
       "items": [
@@ -11761,7 +11808,7 @@
                   ]
                 }
               ],
-              "facing": "left",
+              "facing": "right",
               "then": [
                 {
                   "type": "play_pose",
@@ -11796,9 +11843,9 @@
         }
       ],
       "walk_to": {
-        "x": 466,
-        "y": 552,
-        "facing": "left"
+        "x": 388,
+        "y": 547,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/cloves_bowl.png",
@@ -13787,7 +13834,7 @@
         }
       ],
       "walk_to": {
-        "x": 290,
+        "x": 270,
         "y": 619,
         "facing": "right"
       },
@@ -14127,7 +14174,7 @@
         }
       ],
       "walk_to": {
-        "x": 290,
+        "x": 270,
         "y": 619,
         "facing": "right"
       },
@@ -14271,7 +14318,7 @@
         }
       ],
       "walk_to": {
-        "x": 290,
+        "x": 270,
         "y": 619,
         "facing": "right"
       },
@@ -14332,7 +14379,7 @@
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.9
+                  "seconds": 1.6
                 }
               ],
               "facing": "right",
@@ -14349,10 +14396,16 @@
               "object": "donkey",
               "frames": [
                 0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
                 1,
                 2,
                 1,
-                0
+                2
               ],
               "fps": 3
             },
@@ -14387,8 +14440,8 @@
         }
       ],
       "walk_to": {
-        "x": 732,
-        "y": 656,
+        "x": 812,
+        "y": 701,
         "facing": "right"
       },
       "sprite": {
@@ -23308,34 +23361,117 @@
                     {
                       "type": "play_sound",
                       "sound": "audio/sfx/whine.mp3"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "ball"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "wolf_fetched",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "wolf",
-                      "points": 3
                     }
                   ]
                 },
                 {
-                  "wait": 1.9,
+                  "wait": 1.7,
                   "effects": [
                     {
                       "type": "hide_object",
                       "object": "grisle_shame"
                     },
                     {
-                      "type": "show_object",
-                      "object": "grisle_sulk"
+                      "type": "move_object",
+                      "object": "ball_fly",
+                      "path": [
+                        [572, 613]
+                      ],
+                      "seconds": 0
                     },
+                    {
+                      "type": "show_object",
+                      "object": "ball_fly"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "grisle_trot",
+                      "path": [
+                        [608, 603]
+                      ],
+                      "seconds": 0,
+                      "facing": "right"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "grisle_trot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "grisle_trot",
+                      "path": [
+                        [600, 544]
+                      ],
+                      "seconds": 0.5,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "grisle_trot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "grisle_sulk"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.6,
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [498, 613]
+                      ],
+                      "seconds": 0.8,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "from_here": true,
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.45
+                            },
+                            {
+                              "sprite_set": "kneel",
+                              "seconds": 0.45,
+                              "sound": "audio/sfx/pluck.mp3",
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "ball_fly"
+                                },
+                                {
+                                  "type": "add_item",
+                                  "item": "ball"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "wolf_fetched",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "wolf",
+                                  "points": 3
+                                }
+                              ]
+                            }
+                          ],
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "wait": 2.0,
+                  "effects": [
                     {
                       "type": "sequence",
                       "beats": [
@@ -24154,23 +24290,110 @@
                         {
                           "type": "play_sound",
                           "sound": "audio/sfx/whine.mp3"
-                        },
-                        {
-                          "type": "add_item",
-                          "item": "ball"
                         }
                       ]
                     },
                     {
-                      "wait": 1.9,
+                      "wait": 1.7,
                       "effects": [
                         {
                           "type": "hide_object",
                           "object": "grisle_shame"
                         },
                         {
+                          "type": "move_object",
+                          "object": "ball_fly",
+                          "path": [
+                            [572, 613]
+                          ],
+                          "seconds": 0
+                        },
+                        {
                           "type": "show_object",
-                          "object": "grisle_sulk"
+                          "object": "ball_fly"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_trot",
+                          "path": [
+                            [608, 603]
+                          ],
+                          "seconds": 0,
+                          "facing": "right"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "grisle_trot"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "grisle_trot",
+                          "path": [
+                            [600, 544]
+                          ],
+                          "seconds": 0.5,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "hide_object",
+                              "object": "grisle_trot"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "grisle_sulk"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "effects": [
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [498, 613]
+                          ],
+                          "seconds": 0.8,
+                          "sprite_set": "walk",
+                          "facing": "right",
+                          "from_here": true,
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.45
+                                },
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.45,
+                                  "sound": "audio/sfx/pluck.mp3",
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "ball_fly"
+                                    },
+                                    {
+                                      "type": "add_item",
+                                      "item": "ball"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "facing": "right"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 2.0,
+                      "effects": [
+                        {
+                          "type": "set_character",
+                          "facing": "down"
                         }
                       ]
                     }
@@ -24331,23 +24554,110 @@
                             {
                               "type": "play_sound",
                               "sound": "audio/sfx/whine.mp3"
-                            },
-                            {
-                              "type": "add_item",
-                              "item": "ball"
                             }
                           ]
                         },
                         {
-                          "wait": 1.9,
+                          "wait": 1.7,
                           "effects": [
                             {
                               "type": "hide_object",
                               "object": "grisle_shame"
                             },
                             {
+                              "type": "move_object",
+                              "object": "ball_fly",
+                              "path": [
+                                [572, 613]
+                              ],
+                              "seconds": 0
+                            },
+                            {
                               "type": "show_object",
-                              "object": "grisle_sulk"
+                              "object": "ball_fly"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_trot",
+                              "path": [
+                                [608, 603]
+                              ],
+                              "seconds": 0,
+                              "facing": "right"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "grisle_trot"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "grisle_trot",
+                              "path": [
+                                [600, 544]
+                              ],
+                              "seconds": 0.5,
+                              "facing": "right",
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "grisle_trot"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "grisle_sulk"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.6,
+                          "effects": [
+                            {
+                              "type": "traverse",
+                              "path": [
+                                [498, 613]
+                              ],
+                              "seconds": 0.8,
+                              "sprite_set": "walk",
+                              "facing": "right",
+                              "from_here": true,
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "kneel",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "sprite_set": "kneel",
+                                      "seconds": 0.45,
+                                      "sound": "audio/sfx/pluck.mp3",
+                                      "effects": [
+                                        {
+                                          "type": "hide_object",
+                                          "object": "ball_fly"
+                                        },
+                                        {
+                                          "type": "add_item",
+                                          "item": "ball"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "facing": "right"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 2.0,
+                          "effects": [
+                            {
+                              "type": "set_character",
+                              "facing": "down"
                             }
                           ]
                         }
@@ -25060,103 +25370,115 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I said. Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_006.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 1.9
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "flat"
+                                  "type": "message",
+                                  "text": "I said. Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_006.mp3"
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll_flick"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flick.mp3"
-                                },
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [432, 496],
-                                    [500, 320],
-                                    [640, 256],
-                                    [744, 400],
-                                    [784, 603]
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "dangle",
+                                      "seconds": 1.9
+                                    }
                                   ],
-                                  "seconds": 1.0,
-                                  "sprite_set": "fall",
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
-                                      "type": "play_sound",
-                                      "sound": "audio/sfx/hard_smack.mp3"
-                                    },
-                                    {
-                                      "type": "visual_cue",
-                                      "cue": "shake",
-                                      "shake": 6,
-                                      "color": [
-                                        44,
-                                        28,
-                                        62
-                                      ]
+                                      "type": "set_character",
+                                      "sprite_set": "flat"
                                     },
                                     {
                                       "type": "hide_object",
-                                      "object": "troll_flick"
+                                      "object": "troll_down"
                                     },
                                     {
                                       "type": "show_object",
-                                      "object": "troll"
+                                      "object": "troll_flick"
                                     },
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "flat",
-                                          "seconds": 1.8
-                                        }
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flick.mp3"
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [432, 496],
+                                        [500, 320],
+                                        [640, 256],
+                                        [744, 400],
+                                        [784, 603]
                                       ],
+                                      "seconds": 1.0,
+                                      "sprite_set": "fall",
                                       "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
-                                          "image": "backgrounds/death_hard_water.webp",
-                                          "voice": "audio/voice/narr_009.mp3"
+                                          "type": "play_sound",
+                                          "sound": "audio/sfx/hard_smack.mp3"
+                                        },
+                                        {
+                                          "type": "visual_cue",
+                                          "cue": "shake",
+                                          "shake": 6,
+                                          "color": [
+                                            44,
+                                            28,
+                                            62
+                                          ]
+                                        },
+                                        {
+                                          "type": "hide_object",
+                                          "object": "troll_flick"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        },
+                                        {
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "flat",
+                                              "seconds": 1.8
+                                            }
+                                          ],
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Hard Water",
+                                              "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                              "image": "backgrounds/death_hard_water.webp",
+                                              "voice": "audio/voice/narr_009.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -25260,74 +25582,86 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_007.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 2.2
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "idle"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "held_up",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flop.mp3"
+                                  "type": "message",
+                                  "text": "Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_007.mp3"
                                 },
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_down",
-                                      "seconds": 1.2
+                                      "sprite_set": "dangle",
+                                      "seconds": 2.2
                                     }
                                   ],
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
                                       "type": "set_character",
-                                      "facing": "down"
+                                      "sprite_set": "idle"
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up.",
-                                      "voice": "audio/voice/jory_1029.mp3"
+                                      "type": "set_flag",
+                                      "flag": "held_up",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_down"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flop.mp3"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "sit_down",
+                                          "seconds": 1.2
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "He put me down like a hat. He didn't even get up.",
+                                          "voice": "audio/voice/jory_1029.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -25425,103 +25759,115 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I said. Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_006.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 1.9
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "flat"
+                                  "type": "message",
+                                  "text": "I said. Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_006.mp3"
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll_flick"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flick.mp3"
-                                },
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [432, 496],
-                                    [500, 320],
-                                    [640, 256],
-                                    [744, 400],
-                                    [784, 603]
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "dangle",
+                                      "seconds": 1.9
+                                    }
                                   ],
-                                  "seconds": 1.0,
-                                  "sprite_set": "fall",
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
-                                      "type": "play_sound",
-                                      "sound": "audio/sfx/hard_smack.mp3"
-                                    },
-                                    {
-                                      "type": "visual_cue",
-                                      "cue": "shake",
-                                      "shake": 6,
-                                      "color": [
-                                        44,
-                                        28,
-                                        62
-                                      ]
+                                      "type": "set_character",
+                                      "sprite_set": "flat"
                                     },
                                     {
                                       "type": "hide_object",
-                                      "object": "troll_flick"
+                                      "object": "troll_down"
                                     },
                                     {
                                       "type": "show_object",
-                                      "object": "troll"
+                                      "object": "troll_flick"
                                     },
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "flat",
-                                          "seconds": 1.8
-                                        }
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flick.mp3"
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [432, 496],
+                                        [500, 320],
+                                        [640, 256],
+                                        [744, 400],
+                                        [784, 603]
                                       ],
+                                      "seconds": 1.0,
+                                      "sprite_set": "fall",
                                       "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
-                                          "image": "backgrounds/death_hard_water.webp",
-                                          "voice": "audio/voice/narr_009.mp3"
+                                          "type": "play_sound",
+                                          "sound": "audio/sfx/hard_smack.mp3"
+                                        },
+                                        {
+                                          "type": "visual_cue",
+                                          "cue": "shake",
+                                          "shake": 6,
+                                          "color": [
+                                            44,
+                                            28,
+                                            62
+                                          ]
+                                        },
+                                        {
+                                          "type": "hide_object",
+                                          "object": "troll_flick"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        },
+                                        {
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "flat",
+                                              "seconds": 1.8
+                                            }
+                                          ],
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Hard Water",
+                                              "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                              "image": "backgrounds/death_hard_water.webp",
+                                              "voice": "audio/voice/narr_009.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -25625,74 +25971,86 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_007.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 2.2
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "idle"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "held_up",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flop.mp3"
+                                  "type": "message",
+                                  "text": "Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_007.mp3"
                                 },
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_down",
-                                      "seconds": 1.2
+                                      "sprite_set": "dangle",
+                                      "seconds": 2.2
                                     }
                                   ],
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
                                       "type": "set_character",
-                                      "facing": "down"
+                                      "sprite_set": "idle"
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up.",
-                                      "voice": "audio/voice/jory_1029.mp3"
+                                      "type": "set_flag",
+                                      "flag": "held_up",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_down"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flop.mp3"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "sit_down",
+                                          "seconds": 1.2
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "He put me down like a hat. He didn't even get up.",
+                                          "voice": "audio/voice/jory_1029.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -25934,103 +26292,115 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I said. Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_006.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 1.9
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "flat"
+                                  "type": "message",
+                                  "text": "I said. Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_006.mp3"
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll_flick"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flick.mp3"
-                                },
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [432, 496],
-                                    [500, 320],
-                                    [640, 256],
-                                    [744, 400],
-                                    [784, 603]
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "dangle",
+                                      "seconds": 1.9
+                                    }
                                   ],
-                                  "seconds": 1.0,
-                                  "sprite_set": "fall",
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
-                                      "type": "play_sound",
-                                      "sound": "audio/sfx/hard_smack.mp3"
-                                    },
-                                    {
-                                      "type": "visual_cue",
-                                      "cue": "shake",
-                                      "shake": 6,
-                                      "color": [
-                                        44,
-                                        28,
-                                        62
-                                      ]
+                                      "type": "set_character",
+                                      "sprite_set": "flat"
                                     },
                                     {
                                       "type": "hide_object",
-                                      "object": "troll_flick"
+                                      "object": "troll_down"
                                     },
                                     {
                                       "type": "show_object",
-                                      "object": "troll"
+                                      "object": "troll_flick"
                                     },
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "flat",
-                                          "seconds": 1.8
-                                        }
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flick.mp3"
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [432, 496],
+                                        [500, 320],
+                                        [640, 256],
+                                        [744, 400],
+                                        [784, 603]
                                       ],
+                                      "seconds": 1.0,
+                                      "sprite_set": "fall",
                                       "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
-                                          "image": "backgrounds/death_hard_water.webp",
-                                          "voice": "audio/voice/narr_009.mp3"
+                                          "type": "play_sound",
+                                          "sound": "audio/sfx/hard_smack.mp3"
+                                        },
+                                        {
+                                          "type": "visual_cue",
+                                          "cue": "shake",
+                                          "shake": 6,
+                                          "color": [
+                                            44,
+                                            28,
+                                            62
+                                          ]
+                                        },
+                                        {
+                                          "type": "hide_object",
+                                          "object": "troll_flick"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        },
+                                        {
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "flat",
+                                              "seconds": 1.8
+                                            }
+                                          ],
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Hard Water",
+                                              "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                              "image": "backgrounds/death_hard_water.webp",
+                                              "voice": "audio/voice/narr_009.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -26134,74 +26504,86 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_007.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 2.2
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "idle"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "held_up",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flop.mp3"
+                                  "type": "message",
+                                  "text": "Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_007.mp3"
                                 },
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_down",
-                                      "seconds": 1.2
+                                      "sprite_set": "dangle",
+                                      "seconds": 2.2
                                     }
                                   ],
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
                                       "type": "set_character",
-                                      "facing": "down"
+                                      "sprite_set": "idle"
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up.",
-                                      "voice": "audio/voice/jory_1029.mp3"
+                                      "type": "set_flag",
+                                      "flag": "held_up",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_down"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flop.mp3"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "sit_down",
+                                          "seconds": 1.2
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "He put me down like a hat. He didn't even get up.",
+                                          "voice": "audio/voice/jory_1029.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -26299,103 +26681,115 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "I said. Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_006.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 1.9
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "flat"
+                                  "type": "message",
+                                  "text": "I said. Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_006.mp3"
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll_flick"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flick.mp3"
-                                },
-                                {
-                                  "type": "traverse",
-                                  "path": [
-                                    [432, 496],
-                                    [500, 320],
-                                    [640, 256],
-                                    [744, 400],
-                                    [784, 603]
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "dangle",
+                                      "seconds": 1.9
+                                    }
                                   ],
-                                  "seconds": 1.0,
-                                  "sprite_set": "fall",
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
-                                      "type": "play_sound",
-                                      "sound": "audio/sfx/hard_smack.mp3"
-                                    },
-                                    {
-                                      "type": "visual_cue",
-                                      "cue": "shake",
-                                      "shake": 6,
-                                      "color": [
-                                        44,
-                                        28,
-                                        62
-                                      ]
+                                      "type": "set_character",
+                                      "sprite_set": "flat"
                                     },
                                     {
                                       "type": "hide_object",
-                                      "object": "troll_flick"
+                                      "object": "troll_down"
                                     },
                                     {
                                       "type": "show_object",
-                                      "object": "troll"
+                                      "object": "troll_flick"
                                     },
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "flat",
-                                          "seconds": 1.8
-                                        }
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flick.mp3"
+                                    },
+                                    {
+                                      "type": "traverse",
+                                      "path": [
+                                        [432, 496],
+                                        [500, 320],
+                                        [640, 256],
+                                        [744, 400],
+                                        [784, 603]
                                       ],
+                                      "seconds": 1.0,
+                                      "sprite_set": "fall",
                                       "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Hard Water",
-                                          "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
-                                          "image": "backgrounds/death_hard_water.webp",
-                                          "voice": "audio/voice/narr_009.mp3"
+                                          "type": "play_sound",
+                                          "sound": "audio/sfx/hard_smack.mp3"
+                                        },
+                                        {
+                                          "type": "visual_cue",
+                                          "cue": "shake",
+                                          "shake": 6,
+                                          "color": [
+                                            44,
+                                            28,
+                                            62
+                                          ]
+                                        },
+                                        {
+                                          "type": "hide_object",
+                                          "object": "troll_flick"
+                                        },
+                                        {
+                                          "type": "show_object",
+                                          "object": "troll"
+                                        },
+                                        {
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "flat",
+                                              "seconds": 1.8
+                                            }
+                                          ],
+                                          "facing": "right",
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Hard Water",
+                                              "reason": "He flicked you off the bridge like a crumb off a cloth. The river had stopped, and a stopped river is exactly as hard as a road. Pay the toll. Or mend whatever is making him so cross about it.",
+                                              "image": "backgrounds/death_hard_water.webp",
+                                              "voice": "audio/voice/narr_009.mp3"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -26499,74 +26893,86 @@
                           "value": "true"
                         },
                         {
-                          "type": "set_character",
-                          "sprite_set": "dangle"
-                        },
-                        {
                           "type": "traverse",
                           "path": [
-                            [468, 459],
-                            [432, 496]
+                            [440, 459],
+                            [438, 464]
                           ],
-                          "seconds": 0.35,
-                          "sprite_set": "dangle",
+                          "seconds": 0.16,
+                          "sprite_set": "dangle_in",
                           "facing": "right",
                           "then": [
                             {
-                              "type": "message",
-                              "text": "Toll.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_007.mp3"
+                              "type": "set_character",
+                              "sprite_set": "dangle"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "dangle",
-                                  "seconds": 2.2
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [436, 480],
+                                [432, 496]
                               ],
-                              "facing": "right",
+                              "seconds": 0.3,
+                              "sprite_set": "dangle",
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "set_character",
-                                  "sprite_set": "idle"
-                                },
-                                {
-                                  "type": "set_flag",
-                                  "flag": "held_up",
-                                  "value": "false"
-                                },
-                                {
-                                  "type": "hide_object",
-                                  "object": "troll_down"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "troll"
-                                },
-                                {
-                                  "type": "play_sound",
-                                  "sound": "audio/sfx/flop.mp3"
+                                  "type": "message",
+                                  "text": "Toll.",
+                                  "speaker": "Mossback",
+                                  "voice": "audio/voice/troll_007.mp3"
                                 },
                                 {
                                   "type": "play_pose",
                                   "steps": [
                                     {
-                                      "sprite_set": "sit_down",
-                                      "seconds": 1.2
+                                      "sprite_set": "dangle",
+                                      "seconds": 2.2
                                     }
                                   ],
-                                  "facing": "right",
+                                  "facing": "left",
                                   "then": [
                                     {
                                       "type": "set_character",
-                                      "facing": "down"
+                                      "sprite_set": "idle"
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "He put me down like a hat. He didn't even get up.",
-                                      "voice": "audio/voice/jory_1029.mp3"
+                                      "type": "set_flag",
+                                      "flag": "held_up",
+                                      "value": "false"
+                                    },
+                                    {
+                                      "type": "hide_object",
+                                      "object": "troll_down"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "troll"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "audio/sfx/flop.mp3"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "sit_down",
+                                          "seconds": 1.2
+                                        }
+                                      ],
+                                      "facing": "right",
+                                      "then": [
+                                        {
+                                          "type": "set_character",
+                                          "facing": "down"
+                                        },
+                                        {
+                                          "type": "message",
+                                          "text": "He put me down like a hat. He didn't even get up.",
+                                          "voice": "audio/voice/jory_1029.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -27252,68 +27658,76 @@
               "value": "true"
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "sprite_set": "offer_cloves",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "offer_cloves",
-                  "seconds": 0.4,
                   "effects": [
                     {
-                      "type": "hide_object",
-                      "object": "troll"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "troll_take"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "offer_cloves",
+                          "seconds": 0.6
+                        },
+                        {
+                          "sprite_set": "offer_cloves",
+                          "seconds": 0.4,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "troll"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "troll_take"
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "offer_open",
+                          "seconds": 0.7,
+                          "sound": "audio/sfx/paper.mp3",
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "twist"
+                            },
+                            {
+                              "type": "remove_item",
+                              "item": "cloves"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "troll_numb",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "twist"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "troll_take"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "troll_chew"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/sfx/munch.mp3"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "sprite_set": "offer_open",
-                  "seconds": 0.7,
-                  "sound": "audio/sfx/paper.mp3",
-                  "effects": [
-                    {
-                      "type": "show_object",
-                      "object": "twist"
-                    },
-                    {
-                      "type": "remove_item",
-                      "item": "cloves"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "troll_numb",
-                      "value": "true"
-                    }
-                  ]
-                }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "hide_object",
-                  "object": "twist"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "troll_take"
-                },
-                {
-                  "type": "show_object",
-                  "object": "troll_chew"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/sfx/munch.mp3"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 2.6,
+                  "wait": 4.3,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -27324,47 +27738,39 @@
                       "object": "troll_numb"
                     },
                     {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Tastes like Christmath.",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_015.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.35,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "I can't feel my face. Whose face is this?",
-                              "speaker": "Mossback",
-                              "voice": "audio/voice/troll_016.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.35,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "That's the idea. Say \"ah\".",
-                              "voice": "audio/voice/jory_1053.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": true
+                      "type": "message",
+                      "text": "Tastes like Christmath.",
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_015.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I can't feel my face. Whose face is this?",
+                      "speaker": "Mossback",
+                      "voice": "audio/voice/troll_016.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "That's the idea. Say \"ah\".",
+                      "voice": "audio/voice/jory_1053.mp3"
                     }
                   ]
                 }
-              ]
+              ],
+              "lock_input": true,
+              "in_view": false
             }
           ]
         },
@@ -27688,7 +28094,7 @@
                       "steps": [
                         {
                           "sprite_set": "pull_0",
-                          "seconds": 3.47
+                          "seconds": 4.07
                         }
                       ],
                       "facing": "right",
@@ -27710,18 +28116,18 @@
                       "type": "play_pose",
                       "steps": [
                         {
-                          "sprite_set": "pull",
-                          "seconds": 1.3,
+                          "sprite_set": "tug",
+                          "seconds": 1.34,
                           "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
-                          "sprite_set": "pull",
+                          "sprite_set": "tug",
                           "seconds": 1.0,
                           "sound": "audio/sfx/tooth_creak.mp3"
                         },
                         {
-                          "sprite_set": "pull_3",
-                          "seconds": 0.4,
+                          "sprite_set": "tooth_out",
+                          "seconds": 0.5,
                           "sound": "audio/sfx/tooth_pop.mp3",
                           "effects": [
                             {
@@ -29356,33 +29762,18 @@
                       "sound": "audio/sfx/zap.mp3"
                     },
                     {
-                      "type": "move_object",
-                      "object": "bolt_l",
-                      "path": [
-                        [396, 461]
-                      ],
-                      "seconds": 0,
-                      "facing": "left"
-                    },
-                    {
                       "type": "show_object",
-                      "object": "bolt_l"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "bolt_l",
-                      "path": [
-                        [316, 448]
-                      ],
-                      "seconds": 0.3,
-                      "facing": "left",
-                      "hide_at_end": true
+                      "object": "curse_hit_l"
                     }
                   ]
                 },
                 {
                   "wait": 0.3,
                   "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "curse_hit_l"
+                    },
                     {
                       "type": "play_animation",
                       "object": "witch_cast_l",
@@ -29899,7 +30290,11 @@
                         },
                         {
                           "sprite_set": "tip",
-                          "seconds": 0.4
+                          "seconds": 0.3
+                        },
+                        {
+                          "sprite_set": "topple",
+                          "seconds": 0.36
                         },
                         {
                           "sprite_set": "stiff",
@@ -30052,8 +30447,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_mandrake",
+                      "seconds": 9.92
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -30503,9 +30905,30 @@
               "image": "closeups/window_knitting.png"
             },
             {
-              "type": "message",
-              "text": "There she is by the fire, knitting something with too many sleeves. And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
-              "position": "bottom"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "There she is by the fire, knitting something with too many sleeves.",
+                      "position": "bottom"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.35,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "And there's the Tick, in a jar on the mantel, going like a wasp in a bottle. She'd have to come out. And stay out.",
+                      "position": "bottom"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -31075,8 +31498,15 @@
               "facing": "left",
               "then": [
                 {
-                  "type": "set_character",
-                  "facing": "down"
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "show_glass",
+                      "seconds": 9.01
+                    }
+                  ],
+                  "facing": "down",
+                  "ends_with_line": true
                 },
                 {
                   "type": "message",
@@ -31357,17 +31787,15 @@
                   "sprite_set": "startle",
                   "seconds": 0.6
                 }
-              ],
-              "facing": "left",
-              "then": [
-                {
-                  "type": "message",
-                  "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed.",
-                  "voice": "audio/voice/jory_1125.mp3"
-                }
               ]
+            },
+            {
+              "type": "message",
+              "text": "Pat her on the head? I've heard what happens to people who do that. They come glazed.",
+              "voice": "audio/voice/jory_1125.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "talk",
@@ -32182,243 +32610,260 @@
                       "object": "curse_join"
                     },
                     {
-                      "type": "show_object",
-                      "object": "curse_back"
-                    },
-                    {
-                      "type": "play_animation",
-                      "object": "witch_cast",
-                      "frames": [
-                        1,
-                        1,
-                        1,
-                        1,
-                        1,
-                        1
-                      ],
-                      "fps": 1
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "flash",
-                      "color": [
-                        190,
-                        255,
-                        160
-                      ]
-                    },
-                    {
                       "type": "play_sound",
                       "sound": "audio/sfx/ricochet.mp3"
                     },
                     {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "recoil",
-                          "seconds": 0.45
-                        },
-                        {
-                          "sprite_set": "raise",
-                          "seconds": 14.0
-                        }
-                      ],
-                      "facing": "left"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "curse_back"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "witch_cast"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "witch_horror"
-                    },
-                    {
-                      "type": "camera_zoom",
-                      "focus": [536, 469],
-                      "zoom": 1.5,
-                      "seconds": 0.9
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.7,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "shocked",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "Oh. Oh, I've let myself go.",
-                      "speaker": "The witch",
-                      "position": "top",
-                      "voice": "audio/voice/witch_005.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.3,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "witch_horror"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "witch_puff"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/poof.mp3"
-                    },
-                    {
-                      "type": "visual_cue",
-                      "cue": "shake",
-                      "shake": 4,
-                      "color": [
-                        44,
-                        28,
-                        62
-                      ]
-                    },
-                    {
-                      "type": "camera_zoom",
-                      "focus": [536, 469],
-                      "zoom": 1,
-                      "seconds": 1.2
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "standoff",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "witch_gone",
-                      "value": "true"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "witch_counting",
-                      "value": "false"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "shocked",
-                      "value": "false"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "curse",
-                      "points": 2
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.0,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "witch_puff"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "cuckoo",
-                      "path": [
-                        [412, 533]
-                      ],
-                      "seconds": 0,
-                      "facing": "right"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "cuckoo"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "cuckoo",
-                      "path": [
-                        [428, 400],
-                        [536, 299],
-                        [460, 197],
-                        [320, 160],
-                        [230, 144]
-                      ],
-                      "seconds": 1.7,
-                      "facing": "right"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/cuckoo.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.6,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
-                      "speaker": "The cuckoo",
-                      "voice": "audio/voice/witch_006.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.1,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "move_object",
-                      "object": "cuckoo",
-                      "path": [
-                        [380, 80],
-                        [600, 43],
-                        [800, -107]
-                      ],
-                      "seconds": 1.7,
-                      "facing": "right",
-                      "hide_at_end": true
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/sfx/wings.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.4,
-                  "effects": [
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "raise_mid",
-                          "seconds": 0.45
-                        }
-                      ],
-                      "facing": "left",
+                      "type": "play_cutscene",
+                      "cutscene": "pan_face",
                       "then": [
                         {
-                          "type": "set_character",
-                          "facing": "down"
-                        },
-                        {
-                          "type": "message",
-                          "text": "Gran always said that pan would save my life. She meant the breakfasts.",
-                          "voice": "audio/voice/jory_022.mp3"
+                          "type": "sequence",
+                          "beats": [
+                            {
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "curse_back"
+                                },
+                                {
+                                  "type": "play_animation",
+                                  "object": "witch_cast",
+                                  "frames": [
+                                    1,
+                                    1,
+                                    1,
+                                    1,
+                                    1,
+                                    1
+                                  ],
+                                  "fps": 1
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "flash",
+                                  "color": [
+                                    190,
+                                    255,
+                                    160
+                                  ]
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "recoil",
+                                      "seconds": 0.45
+                                    },
+                                    {
+                                      "sprite_set": "raise",
+                                      "seconds": 14.0
+                                    }
+                                  ],
+                                  "facing": "left"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.5,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "curse_back"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_cast"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "witch_horror"
+                                },
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1.5,
+                                  "seconds": 0.9
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.7,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "shocked",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "Oh. Oh, I've let myself go.",
+                                  "speaker": "The witch",
+                                  "position": "top",
+                                  "voice": "audio/voice/witch_005.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.3,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_horror"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "witch_puff"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/poof.mp3"
+                                },
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake",
+                                  "shake": 4,
+                                  "color": [
+                                    44,
+                                    28,
+                                    62
+                                  ]
+                                },
+                                {
+                                  "type": "camera_zoom",
+                                  "focus": [536, 469],
+                                  "zoom": 1,
+                                  "seconds": 1.2
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "standoff",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "witch_gone",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "witch_counting",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "shocked",
+                                  "value": "false"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "curse",
+                                  "points": 2
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.0,
+                              "effects": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "witch_puff"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [412, 533]
+                                  ],
+                                  "seconds": 0,
+                                  "facing": "right"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "cuckoo"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [428, 400],
+                                    [536, 299],
+                                    [460, 197],
+                                    [320, 160],
+                                    [230, 144]
+                                  ],
+                                  "seconds": 1.7,
+                                  "facing": "right"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/cuckoo.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.6,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "Cuckoo! CUCKOO! Oh, this is, cuckoo, INTOLERABLE!",
+                                  "speaker": "The cuckoo",
+                                  "voice": "audio/voice/witch_006.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 0.1,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "cuckoo",
+                                  "path": [
+                                    [380, 80],
+                                    [600, 43],
+                                    [800, -107]
+                                  ],
+                                  "seconds": 1.7,
+                                  "facing": "right",
+                                  "hide_at_end": true
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/sfx/wings.mp3"
+                                }
+                              ]
+                            },
+                            {
+                              "wait": 1.4,
+                              "effects": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "raise_mid",
+                                      "seconds": 0.45
+                                    }
+                                  ],
+                                  "facing": "left",
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "down"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "Gran always said that pan would save my life. She meant the breakfasts.",
+                                      "voice": "audio/voice/jory_022.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "lock_input": true,
+                          "in_view": false
                         }
                       ]
                     }
@@ -34881,12 +35326,12 @@
       "layer": "front"
     },
     {
-      "id": "bolt_l",
+      "id": "curse_hit_l",
       "name": "Curse",
       "description": "Curse.",
       "position": {
-        "x": 396,
-        "y": 461
+        "x": 372,
+        "y": 517
       },
       "size": {
         "width": 10,
@@ -34897,15 +35342,31 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/curse_bolt.png",
-        "frame_width": 34,
-        "frame_height": 14,
-        "columns": 3,
+        "file": "sprites/curse_hit_l.png",
+        "frame_width": 94,
+        "frame_height": 42,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 12,
+        "frame_rate": 10,
         "scale": 2.0,
         "filter": "none",
-        "flip": true,
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "pass_through": true
       },
       "initial_state": "default",
@@ -36349,7 +36810,7 @@
           "then": [
             {
               "type": "message",
-              "text": "Crackle, it says. First sensible word I've had all evening."
+              "text": "Crackle, it says."
             }
           ]
         },
@@ -37396,22 +37857,46 @@
                               ]
                             }
                           ]
-                        },
-                        {
-                          "sprite_set": "aging",
-                          "seconds": 3.9,
-                          "sound": "audio/sfx/tick_roar.mp3"
                         }
                       ],
                       "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Old Before His Time",
-                          "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
-                          "image": "backgrounds/death_old_before_his_time.webp",
-                          "voice": "audio/voice/narr_013.mp3"
+                          "type": "show_object",
+                          "object": "stool"
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [430, 536],
+                            [482, 544]
+                          ],
+                          "seconds": 0.35,
+                          "sprite_set": "walk",
+                          "facing": "left",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "aging",
+                                  "seconds": 3.9,
+                                  "sound": "audio/sfx/tick_roar.mp3"
+                                }
+                              ],
+                              "facing": "left",
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Old Before His Time",
+                                  "reason": "A whole kingdom's worth of ticking, all at once. You were twenty. Then you were ninety. Then you were tidy. Not with your ears open. Stop them up with something first.",
+                                  "image": "backgrounds/death_old_before_his_time.webp",
+                                  "voice": "audio/voice/narr_013.mp3"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -38115,7 +38600,7 @@
           "then": [
             {
               "type": "message",
-              "text": "I set it straight. No sense being rude about it."
+              "text": "I set it straight."
             }
           ]
         },
@@ -38197,7 +38682,7 @@
       "sprite": {
         "file": "sprites/stool_low.png",
         "frame_width": 30,
-        "frame_height": 20,
+        "frame_height": 46,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -38226,7 +38711,7 @@
       "sprite": {
         "file": "sprites/stool_low.png",
         "frame_width": 30,
-        "frame_height": 20,
+        "frame_height": 46,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -38432,17 +38917,18 @@
                         },
                         {
                           "sprite_set": "jar_up_stool",
-                          "seconds": 0.55,
+                          "seconds": 0.85,
                           "sound": "audio/sfx/tick_zip.mp3",
                           "effects": [
                             {
                               "type": "move_object",
                               "object": "tick",
                               "path": [
-                                [480, 197],
-                                [470, 293]
+                                [462, 187],
+                                [470, 192],
+                                [470, 227]
                               ],
-                              "seconds": 0.5
+                              "seconds": 0.75
                             }
                           ]
                         },
@@ -39024,7 +39510,7 @@
           "then": [
             {
               "type": "message",
-              "text": "There's nothing under it but floor, which is a relief."
+              "text": "Nothing under it but floor."
             }
           ]
         },
@@ -39273,7 +39759,7 @@
         "rows": 1,
         "frame_rate": 5,
         "frame_width": 90,
-        "frame_height": 90,
+        "frame_height": 89,
         "directions": [
           "right"
         ],
@@ -39284,10 +39770,10 @@
           "shapes": 4,
           "columns": 4,
           "anchor": [
-            [60, 18],
-            [45, 14],
-            [67, 27],
-            [45, 14]
+            [60, 17],
+            [60, 17],
+            [67, 26],
+            [67, 26]
           ]
         },
         "scale": 2.0
@@ -39360,30 +39846,6 @@
           ]
         },
         "scale": 2.0
-      },
-      "mantel": {
-        "file": "sprites/jory_mantel.png",
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 1.7,
-        "frame_width": 58,
-        "frame_height": 111,
-        "directions": [
-          "right"
-        ],
-        "talk_overlay": {
-          "file": "sprites/jory_mantel_mouth.png",
-          "frame_width": 2,
-          "frame_height": 3,
-          "shapes": 4,
-          "columns": 2,
-          "anchor": [
-            [34, 16],
-            [28, 19]
-          ]
-        },
-        "scale": 2.0,
-        "loop": false
       },
       "climb": {
         "file": "sprites/jory_climb.png",
@@ -39490,11 +39952,11 @@
       },
       "snip": {
         "file": "sprites/jory_snip.png",
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
-        "frame_width": 64,
-        "frame_height": 92,
+        "frame_rate": 3.4,
+        "frame_width": 66,
+        "frame_height": 93,
         "directions": [
           "right"
         ],
@@ -39505,7 +39967,8 @@
           "shapes": 4,
           "columns": 1,
           "anchor": [
-            [32, 15]
+            [33, 16],
+            [33, 16]
           ]
         },
         "scale": 2.0
@@ -39783,8 +40246,8 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "frame_width": 102,
-        "frame_height": 25,
+        "frame_width": 144,
+        "frame_height": 32,
         "directions": [
           "right"
         ],
@@ -39805,9 +40268,9 @@
       },
       "thorns": {
         "file": "sprites/jory_thorns.png",
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 4,
         "frame_width": 80,
         "frame_height": 91,
         "directions": [
@@ -39852,6 +40315,30 @@
         ],
         "loop": false,
         "scale": 2.0
+      },
+      "mantel": {
+        "file": "sprites/jory_mantel.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.7,
+        "frame_width": 58,
+        "frame_height": 136,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_mantel_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [34, 16],
+            [28, 19]
+          ]
+        },
+        "scale": 2.0,
+        "loop": false
       },
       "lift_dome": {
         "file": "sprites/jory_lift_dome.png",
@@ -40350,7 +40837,7 @@
         "rows": 1,
         "frame_rate": 0,
         "frame_width": 58,
-        "frame_height": 121,
+        "frame_height": 146,
         "directions": [
           "right"
         ],
@@ -40372,7 +40859,7 @@
         "rows": 1,
         "frame_rate": 0,
         "frame_width": 56,
-        "frame_height": 108,
+        "frame_height": 133,
         "directions": [
           "right"
         ],
@@ -40720,6 +41207,145 @@
           ]
         },
         "scale": 2.0
+      },
+      "tug": {
+        "file": "sprites/jory_tug.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "frame_width": 88,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_tug_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [34, 15],
+            [30, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "tooth_out": {
+        "file": "sprites/jory_tooth_out.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 110,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_tooth_out_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [27, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "topple": {
+        "file": "sprites/jory_topple.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 6,
+        "frame_width": 106,
+        "frame_height": 93,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "scale": 2.0,
+        "shadow": false
+      },
+      "dangle_in": {
+        "file": "sprites/jory_dangle_in.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 146,
+        "frame_height": 88,
+        "directions": [
+          "right"
+        ],
+        "scale": 2.0,
+        "shadow": false
+      },
+      "show_mandrake": {
+        "file": "sprites/jory_show_mandrake.png",
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.2,
+        "frame_width": 84,
+        "frame_height": 104,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_show_mandrake_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [41, 32],
+            [41, 31]
+          ]
+        },
+        "scale": 2.0
+      },
+      "idle_grin": {
+        "file": "sprites/jory_idle_grin.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 38,
+        "frame_height": 89,
+        "directions": [
+          "down"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_idle_grin_mouth.png",
+          "frame_width": 3,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [18, 15]
+          ]
+        },
+        "scale": 2.0
+      },
+      "idle_side": {
+        "file": "sprites/jory_idle_side.png",
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "frame_width": 46,
+        "frame_height": 89,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/jory_idle_side_mouth.png",
+          "frame_width": 2,
+          "frame_height": 3,
+          "shapes": 4,
+          "columns": 1,
+          "anchor": [
+            [22, 13]
+          ]
+        },
+        "scale": 2.0
       }
     },
     "frame_width": 46,
@@ -40995,6 +41621,10 @@
           {
             "type": "has_item",
             "item": "jar_seeds"
+          },
+          {
+            "type": "not_has_item",
+            "item": "gold_tooth"
           },
           {
             "type": "flag_not",

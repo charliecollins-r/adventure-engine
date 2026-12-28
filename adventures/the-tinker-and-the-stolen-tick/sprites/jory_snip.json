@@ -1,9 +1,9 @@
 {
   "file": "sprites/jory_snip.png",
-  "frame_width": 64,
-  "frame_height": 92,
-  "columns": 1,
+  "frame_width": 66,
+  "frame_height": 93,
+  "columns": 2,
   "rows": 1,
-  "frame_rate": 0,
+  "frame_rate": 3.4,
   "scale": 2.0
 }

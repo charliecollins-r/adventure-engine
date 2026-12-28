@@ -29,7 +29,7 @@ from scipy import ndimage
 from advkit import pixgrid
 from advkit.edits import patch_fill
 
-ROOMS = ['green', 'tower', 'loft', 'church', 'cross', 'bridge', 'garden', 'parlour', 'intro_kingdom', 'win_card', 'stopped_fair']   # the anchor room first
+ROOMS = ['green', 'tower', 'loft', 'church', 'cross', 'bridge', 'garden', 'parlour', 'intro_kingdom', 'win_card', 'stopped_fair', 'pan_face']   # the anchor room first
 RAW = os.path.join(SCN, 'backgrounds', 'raw')
 anchor = os.path.join(RAW, 'green.png')
 INK = (62, 36, 44)          # the clock hands' own dark brown, as Gemini drew them from behind
@@ -216,7 +216,22 @@ def no_birds(low):
     return out
 
 
-FIX = {'win_card': win_card, 'stopped_fair': stopped_fair, 'cross': cross, 'bridge': bridge, 'parlour': parlour, 'intro_kingdom': kingdom, 'green': green, 'loft': loft, 'garden': garden}
+def pan_face(low):
+    """What she sees in his pan: her own skin again under the green light (Gemini dyed it leaf green), so it is her at once."""
+    out = low.copy()
+    q = low[..., :3].astype(int)
+    r, g, b = q[..., 0], q[..., 1], q[..., 2]
+    yy, xx = np.mgrid[0:270, 0:480]
+    head = (np.hypot(xx - 240, yy - 134) < 99) & (xx > 184) & (xx < 294) & (yy > 80) & (yy < 234) & ~((xx < 206) & (yy > 150))
+    skin = head & (g > b + 26) & (r > b + 8) & (r > g * .55)
+    skin = ndimage.binary_opening(skin, np.ones((2, 2))) | (skin & ndimage.binary_dilation(ndimage.binary_opening(skin, np.ones((2, 2)))))
+    lum = (r + g + b) / 3
+    warm = np.stack([lum * 1.42 + 10, lum * 1.06, lum * .84], -1)
+    out[skin, :3] = np.clip(warm * .72 + q * .28, 0, 255)[skin]
+    return out
+
+
+FIX = {'pan_face': pan_face, 'win_card': win_card, 'stopped_fair': stopped_fair, 'cross': cross, 'bridge': bridge, 'parlour': parlour, 'intro_kingdom': kingdom, 'green': green, 'loft': loft, 'garden': garden}
 done = []
 for v in ROOMS:
     raw = os.path.join(RAW, f'{v}.png')

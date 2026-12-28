@@ -512,7 +512,12 @@ parlour = [
                         BEAT(
                             POSE(
                                 STEP('jar_up_stool', 0.7),
-                                STEP('jar_up_stool', 0.85, MOVE_OBJ('tick', [G(240, 74)[:2], G(*CATCH)[:2]], 0.75), sound='tick_zip'),
+                                STEP(
+                                    'jar_up_stool',
+                                    0.85,
+                                    MOVE_OBJ('tick', [G(231, 70)[:2], G(CATCH[0], 72)[:2], G(*CATCH)[:2]], 0.75),
+                                    sound='tick_zip',
+                                ),
                                 STEP(
                                     'jar_on_stool',
                                     1.3,

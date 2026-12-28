@@ -309,7 +309,12 @@ def SEVEN(all_six):
             *two('stalls', 'jamseller', (348, 157), 0.9),
         ]
         L += [placed('cloves_bowl'), fig('wax_slab', (282, 158)), placed('sign_cloves')]
-        L.append(JORY('cheer', (134, 206), frames=[0, 1], frame_rate=2.4) if shot == 6 else JORY('idle', (134, 206)))
+        look = {1: ('idle_side', True), 2: ('idle_side', False), 3: ('idle_grin', False), 4: ('idle_side', False), 5: ('idle_grin', False)}
+        if shot == 6:
+            L.append(JORY('cheer', (134, 206), frames=[0, 1], frame_rate=2.4))
+        else:  # he looks from one to the next as they go
+            set_, left = look.get(shot, ('idle', False))
+            L.append(JORY(set_, (134, 206), **({'flip': True} if left else {})))
         L.append(fig('goose_free', (174, 210), None, frames=[0, 0, 1, 0, 0, 1, 1], frame_rate=2.4))
         L += two('mayor', 'mayor', (84, 212), 0.4)
         if shot == WAKES['mayor']:
@@ -429,7 +434,19 @@ def SEVEN(all_six):
 
 
 DUSK = 'backgrounds/green_dusk.webp' if have('backgrounds/green_dusk.webp') else None
-CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True)}
+PAN_FACE = [  # the climax's one close shot: what she sees in it (garden.py CLIMAX)
+    {
+        'background': 'backgrounds/pan_face.webp',
+        'fade_in': 0,
+        'camera': {'from': {'zoom': 1.0, 'x': 0, 'y': 0}, 'to': {'zoom': 1.1, 'x': 0, 'y': 0}, 'seconds': 1.7},
+        'effects': [{'type': 'shake', 'amount': 3, 'delay': 0, 'until': 0.5}],
+        'lines': [],
+        'hold': 1.7,
+        'tail': 0,
+        'transition': 'cut',
+    }
+]
+CUTSCENES = {'seven': SEVEN(False), 'seven_six': SEVEN(True), 'pan_face': PAN_FACE}
 
 # back on the green, everybody going: the last words are his, at the tower door, and the card comes up over the fair
 BEHIND = [SF('seven'), VIEW('green', at=G(134, 206)[:2], walk_in=False, sound=None), FACE_US]  # the room is up behind the film: it ends on it

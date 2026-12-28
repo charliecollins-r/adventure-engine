@@ -124,7 +124,8 @@ def _set(k):
 SETS = {k: _set(k) for k in J}
 PACE = walk.numbers(J['walk']['stride_px'] * SCALE, columns=4, seconds_across=8.4)
 SETS['walk'].update(frame_rate=PACE['frame_rate'], walk_stride=J['walk']['stride_px'] * SCALE)
-for k in ('flat', 'stiff', 'fall'):
+SETS['topple'].update(loop=False)
+for k in ('flat', 'stiff', 'fall', 'topple', 'dangle_in'):
     SETS[k]['shadow'] = False
 SETS['wind_key'].update(frame_rate=3)
 SETS['mantel'].update(frame_rate=1.7, loop=False)  # up goes one hand, then both

@@ -15,7 +15,6 @@ def stand(*verbs):
     return [I(v, NOT_NOW, [F('standoff')], in_place=True) for v in verbs]
 
 
-CAST_L_TIP = (198, 173)  # her needle's point, casting left from (258, 232)
 RING = [POSE(STEP('pluck', 0.5), STEP('pluck', 0.9, HIDE('bell_still'), SHOW('bell_swing'), sound='gate_bell'), facing='left')]
 
 
@@ -90,14 +89,9 @@ GNOMED = SEQ(
     *OUT_SHE_COMES(BY(WITCH, "Twice. Somebody has rung my bell twice.")),
     BEAT(SHOW('witch_peer'), HIDE('witch_walk'), BY(WITCH, "Peep-o."), after_voice=True, wait=0.3),
     BEAT(HIDE('witch_peer'), SHOW('witch_wind_l'), dict(STOP_HIDING), POSE(STEP('startle', 1.6), facing='right'), after_voice=True, wait=0.15),
+    BEAT(HIDE('witch_wind_l'), SHOW('witch_cast_l'), *SFX('zap'), SHOW('curse_hit_l'), wait=0.6),
     BEAT(
-        HIDE('witch_wind_l'),
-        SHOW('witch_cast_l'),
-        *SFX('zap'),
-        *RUN('bolt_l', CAST_L_TIP, [(158, 168)], 0.3, facing='left', hide_at_end=True),
-        wait=0.6
-    ),
-    BEAT(
+        HIDE('curse_hit_l'),
         PLAY_ANIM('witch_cast_l', [1] * 6, 1),
         CUE('flash', color=[150, 255, 120]),
         POSE(
@@ -120,7 +114,8 @@ SCREAM = SEQ(
         POSE(
             STEP('heave', 0.9),
             STEP('heave_up', 1.1, CUE('shake', shake=7), sound='mandrake_scream'),
-            STEP('tip', 0.4),
+            STEP('tip', 0.3),
+            STEP('topple', 0.36),
             STEP('stiff', 2.0, sound='flop'),
             facing='left',
             then=[
@@ -216,21 +211,8 @@ def wrong(verb, item=None, words="That's not going to stop a curse."):
 POST, CUCKOO = (115, 54), 'The cuckoo'  # the top of the bell post; her voice, with no portrait of what she was
 # the pan goes up once and stays up till she has gone: half way, up, the blow of it, up again
 UP, RECOIL = drawn('raise_mid', 'raise'), drawn('recoil', 'raise')
-CLIMAX = SEQ(
-    BEAT(STANCE),
-    BEAT(
-        *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(THREAT, "Cuckoo.", position='top'), wait=0.45
-    ),
-    BEAT(*CASTS, *SFX('zap'), SHOW('curse_join'), after_voice=True, wait=0.1),  # needle to pan, drawn whole
-    BEAT(
-        HIDE('curse_join'),
-        SHOW('curse_back'),
-        BURST_OUT,
-        CUE('flash', color=[190, 255, 160]),
-        *SFX('ricochet'),
-        POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'),
-        wait=0.4
-    ),
+GOES_HOME = [
+    BEAT(SHOW('curse_back'), BURST_OUT, CUE('flash', color=[190, 255, 160]), POSE(STEP(RECOIL, 0.45), STEP('raise', 14.0), facing='left'), wait=0),
     BEAT(HIDE('curse_back'), HIDE('witch_cast'), SHOW('witch_horror'), ZOOM(BETWEEN, 1.5, 0.9), wait=0.5),
     BEAT(SF('shocked'), BY(THREAT, "Oh. Oh, I've let myself go.", position='top'), wait=0.7),
     BEAT(
@@ -265,6 +247,15 @@ CLIMAX = SEQ(
         POSE(STEP(UP, 0.45), facing='left', then=[FACE_US, SAY("Gran always said that pan would save my life. She meant the breakfasts.")]),
         wait=1.4,
     ),
+]
+CLIMAX = SEQ(
+    BEAT(STANCE),
+    BEAT(
+        *WINDS_UP, POSE(STEP(UP, 0.35), STEP('raise', clip_seconds("Cuckoo.", 3.0)), facing='left'), BY(THREAT, "Cuckoo.", position='top'), wait=0.45
+    ),
+    BEAT(*CASTS, *SFX('zap'), SHOW('curse_join'), after_voice=True, wait=0.1),  # needle to pan, drawn whole
+    # what it finds there: her own face, and the picture is all of it; then home it goes
+    BEAT(HIDE('curse_join'), *SFX('ricochet'), CUTSCENE('pan_face', then=[SEQ(*GOES_HOME, locked=True)]), wait=0.4),
     locked=True,
 )
 
@@ -741,9 +732,8 @@ garden = [
     # the curse itself, drawn from the needle's point to where it lands: to the pan, home to her face, or to him
     *[
         still(k, 'Curse', k, visible=False, layer='front', filter='none', sequence=[0, 1, 2, *[3] * 12])
-        for k in ('curse_join', 'curse_back', 'curse_hit')
+        for k in ('curse_join', 'curse_back', 'curse_hit', 'curse_hit_l')
     ],
-    still('bolt_l', 'Curse', 'curse_bolt', at=(198, 173), visible=False, layer='front', filter='none', flip=True),
     still('cuckoo', 'Cuckoo', 'cuckoo', at=(206, 200), visible=False, layer='front', speaker=CUCKOO),
     *creature(
         'garden_frog',

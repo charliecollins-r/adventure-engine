@@ -568,7 +568,10 @@ SPEAKERS[WITCH]['variants'] = [
     {'when': [F('witch_counting')], 'portrait': {'image': face('nettlebone_fury', 'nettlebone'), 'name': WITCH}},
 ]
 SPEAKERS[MAGPIE]['variants'] = [{'when': [NF('met_glint')], 'portrait': {'image': 'portraits/glint.png', 'name': 'The magpie'}}]
-SPEAKERS[TOCK]['variants'] = [{'when': [NF('met_tock')], 'portrait': {'image': 'portraits/tock.png', 'name': 'Somebody small'}}]
+SPEAKERS[TOCK]['variants'] = [
+    {'when': [F('tick_home')], 'portrait': {'image': face('tock_glad', 'tock'), 'name': TOCK}},
+    {'when': [NF('met_tock')], 'portrait': {'image': 'portraits/tock.png', 'name': 'Somebody small'}},
+]
 
 SECRETS = [
     {'id': 'quiet_scream', 'title': 'The Quietest Scream', 'when': [F('mandrake_waxed')]},
