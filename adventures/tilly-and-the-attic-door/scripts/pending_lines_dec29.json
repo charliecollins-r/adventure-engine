@@ -1,5 +1,5 @@
 {
-  "_note": "Lines wanted when ElevenLabs is back on (after Dec 29 2026), none recorded: the independent panel's round 5 (Dec 28 2026) found two beats said three times (Biscuit opening her eyes and shutting them again; 'like the buttons on his lock'). The new words are wired into build_adventure.py now and show as captions until their takes are in. Record each in Aspyn's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, a short performance tag before the text as in voice_takes.json), add the takes to scripts/voice_takes.json, run make.py audio and make.py adventure, and check voice.py --report is back to 100%. The old clips (b5_biscuit_cat_yoyo.mp3; drawing_code.mp3 stays, the room's Look and the hints say it) go once the new takes are in. About 0.44 credits a character: about 75 credits for both.",
+  "_note": "Lines wanted when ElevenLabs is back on (after Dec 29 2026), none recorded: the independent panel's round 5 (Dec 28 2026) found two beats said three times, and round 7 (Dec 28 2026) the raisin's eyes-open beat a third time (Biscuit opening her eyes and shutting them again; 'like the buttons on his lock'). The new words are wired into build_adventure.py now and show as captions until their takes are in. Record each in Aspyn's voice (Eleven v4 through tools/advkit/voicegen.py, one generation each, never retried, a short performance tag before the text as in voice_takes.json), add the takes to scripts/voice_takes.json, run make.py audio and make.py adventure, and check voice.py --report is back to 100%. The old clips (b5_biscuit_cat_yoyo.mp3, b5_floor_crack_hand.mp3; drawing_code.mp3 stays, the room's Look and the hints say it) go once the new takes are in. About 0.44 credits a character: about 105 credits for the three.",
   "lines": [
     {
       "clip": "biscuit_cat_yoyo_yawn",
@@ -24,6 +24,18 @@
         "clip": "audio/voice/drawing_code.mp3",
         "text": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!",
         "how": "the clip stays for the room's Look and the hints' nudge"
+      }
+    },
+    {
+      "clip": "floor_crack_raisin_snub",
+      "speaker": "Tilly",
+      "voice_id": "qrcHUXM58k6UZG4mHyR0",
+      "tag": "[giggly]",
+      "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea.",
+      "where": "attic: the raisin gag's last beat (RAISIN_SNUB), a Hand on the emptied crack",
+      "replaces": {
+        "clip": "audio/voice/b5_floor_crack_hand.mp3",
+        "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly."
       }
     }
   ]

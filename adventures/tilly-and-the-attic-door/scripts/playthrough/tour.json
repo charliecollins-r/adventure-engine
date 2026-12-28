@@ -805,18 +805,7 @@
   ],
   "wait": 20000,
   "expect": {
-   "line": "Biscuit opens her eyes",
-   "pose": "biscuit_peek_slow",
-   "frames": {
-    "biscuit_peek_slow": [
-     3,
-     4,
-     5,
-     6,
-     7,
-     8
-    ]
-   }
+   "line": "Biscuit doesn't even open her eyes"
   },
   "capture": "on_expect",
   "clicks": true

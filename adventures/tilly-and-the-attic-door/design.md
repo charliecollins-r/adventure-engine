@@ -91,10 +91,15 @@ are marks in `audio/voice/marks.json` (`at_voice`).
 Objects: round door, toy shelf, rocking horse (Pepper), floor crack, toy chest, Biscuit, round window, Grandpa's
 armchair; close-up: the drawing (the starry lid once it is taken), the teddy (Mr. Buttons), the toy boat. Every
 physical action has a pose: the tug on the locked lid, the ride on Pepper, the climb into the armchair, the kneel at
-the crack (fishing, and the raisin gag), the reach for the magnet (she dissolves up onto the chest, takes it, and says
-her line holding it to her chest, her mouth moving), the kneel to scratch Biscuit's ear (a step to the pouf's foot
+the crack (fishing, and the raisin gag), the reach for the magnet (she fades from the floor, then fades in up on the
+chest, one figure at a time, never two of her at once; takes it, and says her line holding it to her chest, her mouth
+moving), the kneel to scratch Biscuit's ear (a step to the pouf's foot
 first), and her tiptoes under the lantern (the reach's first frames as a sprite set on her). Biscuit yawns on "She
 yawns" (`build_yawn.py`, her loaf frame with the mouth opened in code).
+Her walk is a child's bouncy stride, as its prompt asked ("a bouncy, happy stride"): the passing frames (2 and 5 of
+the side and back rows) lift the knee high, a skip in every step. Kept as drawn (Dec 28 2026, the independent panel's
+round 7 asked to calm it or say so): a whole-pixel lowering of a painted shin leaves a gap at the knee, and the
+footsteps land on the plant frames either way (`footsteps.cjs`); a calmer walk is a new walk sheet.
 Each is one `play_pose` effect (a sprite shown in her place for a set time, then she is back), and Biscuit's trot
 after her at the end is a `play_pose` of three sheets with `hide_player: false`. The full map of feature → object →
 script is `scripts/README.md`.

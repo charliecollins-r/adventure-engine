@@ -190,6 +190,7 @@ def BISCUIT_PEEKS(after=0.0, slow=False):
     # frame where her eyes open (sprite.frame_sounds), not a delay timed beside it
     return [DELAY(after, [play_pose(steps=[("biscuit_peek", PEEK_S)], hide_player=False, instead_of=["biscuit_loaf"])])]
 YOYO_YAWN = "Dangle, dangle... Biscuit yawns right at it. Too busy napping to play."
+RAISIN_SNUB = "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea."
 # her yawn (build_yawn.py): shut, opening, wide open held, closing, shut, at 4 fps (2.5 s)
 YAWN_FPS, YAWN_FRAMES = 4, [0, 1, 2, 2, 2, 2, 2, 2, 1, 0]
 YAWN_S = round(len(YAWN_FRAMES) / YAWN_FPS, 2)
@@ -318,7 +319,8 @@ def pose_deed(pose, at_frame, effects):
 # (key_glint), which goes out on the CLINK.
 # Dec 28 2026 (the independent panel's round 4: she popped from the floor onto the lid and back, and "I take the
 # magnet" came once she was down, the magnet out of sight): until a climb picture exists, she dissolves up onto the
-# chest and back down (the pose sprites' fade_in and fade_out cross-fade with her: GameView), the reach plays its first
+# chest and back down (the pose sprites' fade_in and fade_out: since round 7 she fades out on the floor before the
+# chest figure fades in, one figure at a time, never two of her: GameView, poseFade.ts), the reach plays its first
 # six frames, and her line is said up there on the hold (the grin frames, the magnet in both hands, her mouth moving:
 # build_pose_talk.py), held for the line and put away when it ends or is skipped (ends_with_line)
 _DS = {"far_y": 440, "far": 0.64, "near_y": 712, "near": 1}    # the attic floor's depth_scale (its walk_area)
@@ -409,10 +411,14 @@ floor_crack = obj(
         # follows her (in_view False), like the fishing: the peek always puts the loaf back
         I("hand", SEQ(BEAT(SAY("Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
                                "raisin_1", lock=True),
-                           play_pose("tilly_raisin", 7.0), SF("raisin_eaten"), GIGGLE("raisin")),
-                      BEAT(SOUND("audio/wah_wah.mp3"), after_voice=True),
-                      BEAT([SAY("Biscuit opens her eyes, looks at me, and closes them again. Very slowly.")]
-                           + BISCUIT_PEEKS(slow=True), wait=1.2), in_view=False),
+                           play_pose("tilly_raisin", 7.0)),
+                      # Dec 28 2026 (the independent panel's round 7: the secret's toast came up on "Ooh, a raisin!",
+                      # before she had eaten it): found once her line, crunch and all, is said, with the trombone
+                      BEAT([SOUND("audio/wah_wah.mp3"), SF("raisin_eaten"), GIGGLE("raisin")], after_voice=True),
+                      # Dec 28 2026 (the independent panel's round 7: her eyes opening and shutting again was the
+                      # CLINK's beat said once more): she sleeps right through it, as the loaf shows; the new words wait
+                      # for a take (scripts/pending_lines_dec29.json) and are a caption meanwhile
+                      BEAT([SAY(RAISIN_SNUB)], wait=1.2), in_view=False),
           [NF("raisin_eaten")]),
         # the gag plays in full once; after that a quick no-thank-you
         I("hand", SAY("No more raisins for me. Yuck!")),
@@ -499,8 +505,12 @@ biscuit_cat = obj(
         I("hand", SEQ(BEAT(SAY("I scratch Biscuit behind the ears. Purrrrrrr. She sounds like a tiny motorboat.",
                                "biscuit_cat_2"),
                            TRAVERSE([PET_AT], from_here=True, facing="right", then=[
-                               play_pose("tilly_pet", PET_S, then=[TRAVERSE([PET_SPOT[:2]], from_here=True,
-                                                                           route_facing="right", facing="right")])])),
+                               dict(play_pose("tilly_pet", PET_S, then=[TRAVERSE([PET_SPOT[:2]], from_here=True,
+                                                                                route_facing="right", facing="right")]),
+                                    # Dec 28 2026 (the independent panel's round 7: a click during the purr was
+                                    # answered while she knelt on, laughing, under the next line): a new action or a
+                                    # skip puts the kneel away (ends_with_line)
+                                    ends_with_line=True)])),
                       BEAT(SOUND("audio/sfx/purr.mp3"), at_voice=MARK("biscuit_cat_2", "Purr")))),
         # round 14: her line has Biscuit answer, and the loaf answered nothing; Dec 28 2026 (round 4): she yawns on
         # "She yawns" (a mark in the take, audio/voice/marks.json), in the loaf's place, then naps on
@@ -547,8 +557,9 @@ armchair = obj(
             # (tilly_sit's talk_overlay); the 0.75 s climb and the climb down are silent. The sit holds 6.2 s, past
             # the 5.7 s take
             # Dec 28 2026 (the polish lead, round 5: the lean beside the chair cut straight to sitting): the climb holds
-            # its last frame (sitting sideways on the cushion) a moment, then cross-dissolves into the sit (tilly_climb's
-            # fade_out under tilly_sit's fade_in), and the sit into the climb down the same way. Presentation only.
+            # its last frame (sitting sideways on the cushion) a moment, then fades into the sit (tilly_climb's fade_out,
+            # then tilly_sit's fade_in: since round 7 one figure at a time, never a cross-dissolve), and the sit into the
+            # climb down the same way. Presentation only.
             # Dec 28 2026 (round 6, the builder: a click on the chest during this line skipped it and was lost, as a
             # click on a thing in a locked line outside the opening is by design, heldClick.ts): the line no longer
             # locks input. It is a joke, not a must-hear; a click during it now plays (the pose overtaken, its climb
@@ -691,7 +702,7 @@ attic_art = [
                  scale=PET["scale"], loop=False),
          shadow={"width": 50, "height": 9, "opacity": 0.75, "color": "rgba(45,25,30,0.8)", "offset_y": -2}),
     prop("tilly_sit", "Tilly sitting in the armchair", 812, 510, visible=False,
-         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"], fade_in=0.35, fade_out=0.35)),
+         spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"], fade_in=0.25, fade_out=0.25)),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231, talk_overlay=MOUTHS["tilly_tug"])),   # build_pose_talk.py
     # the yo-yo off Pepper's nose: the tug sheet's reach (frame 0) and its lift (frame 3), turned to face the horse, her
@@ -710,10 +721,12 @@ attic_art = [
                    **({"frame_sounds": {"3": "audio/sfx/paw_pats.mp3"}} if i == 0 else {})))
       for i, seg in enumerate(TROT["segments"])],
     prop("tilly_climb", "Tilly climbing into the armchair", 783.0, 598.6, visible=False,
-         spr=art("tilly_climb", 519, 703, 4, 5, scale=0.274, loop=False,
-                 frame_sounds={"3": "audio/sfx/cushion.mp3"}, fade_out=0.35)),   # the cushion as she lands on it
+         # Dec 28 2026 (the independent panel's round 7: three frames popped by in the first 0.6 s): 4 fps fills the
+         # step's 1 s, and each change on the chair fades one figure out before the next fades in (GameView, 0.25 s)
+         spr=art("tilly_climb", 519, 703, 4, 4, scale=0.274, loop=False,
+                 frame_sounds={"3": "audio/sfx/cushion.mp3"}, fade_out=0.25)),   # the cushion as she lands on it
     prop("tilly_climb_down", "Tilly climbing down from the armchair", 783.0, 598.6, visible=False,
-         spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False, fade_in=0.35)),
+         spr=art("tilly_climb_down", 519, 703, 4, 5, scale=0.274, loop=False, fade_in=0.25)),
 ]
 
 
@@ -1099,7 +1112,7 @@ metadata = {
     # Biscuit on her pouf (about 66% from the cover's top, build_cover.py), held in view on a wide phone card: a
     # background-position of 80% puts her in the upper middle of a short card's band, clear of the title under it
     # (Dec 28 2026, round 4: at 62% an 844x390 card showed the chair's top and cut her off at the band's foot)
-    "cover_focus": 80,
+    "cover_focus": 58,   # Tilly's face and Biscuit on the pouf (the cover, Dec 28 2026)
     # the cover come alive on hover: filmed live by `node tools/cover-video.mjs adventures/tilly-and-the-attic-door --width 800`
     # (800 px keeps the package under its 10 MB budget)
     "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
@@ -1133,7 +1146,7 @@ metadata = {
     # code only once the drawing has been seen, the way a player must
     "lint": {"design_opening": True, "hud_words": True, "locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              # Dec 28 2026: the yo-yo's old take waits for its replacement (scripts/pending_lines_dec29.json)
-             "accept": {"unused-voice": {"count": 1, "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"}},
+             "accept": {"unused-voice": {"count": 2, "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"}},
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)
@@ -1523,7 +1536,10 @@ events = [{
     "trigger": ALL(F("sparkle_due"), NF("sparkle_said"), KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"),
                    NF("walking_out"), NF("asking_grandpa")),
     "effects": [DELAY(1.5, [IF([NF("sparkle_said"), KEY_INSIDE, NF("crack_seen"), NHAS("magnet_on_string"),
-                                NF("walking_out"), NF("asking_grandpa")], [SF("sparkle_said"), SAY(SPARKLE)])])],
+                                NF("walking_out"), NF("asking_grandpa")], [SF("sparkle_said"), SAY(SPARKLE)])],
+                         # Dec 28 2026 (the independent panel's round 7: on a first Look at the door it was said over
+                         # the colour lock): it waits until the game is at rest, the lock closed (delay_then at_rest)
+                         ambient=True, at_rest=True)],
 }, {
     "id": "kettle",
     "description": "Grandpa's kettle whistles downstairs, once, about a minute in (the ambient text's kettle, round 12)",

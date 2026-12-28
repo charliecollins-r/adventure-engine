@@ -23,7 +23,7 @@
     "rooms": 1,
     "made_note": "Tilly began as one sentence, given to an AI agent (the prompt is below), which built a rough playable draft from it. A person then shaped it over many rounds: notes on every pose and pause, the pictures made in Gemini, her two poses, the two songs, and choosing the voices for Tilly and Grandpa. Agents wrote the script and the build scripts and tested every change.",
     "cover": "covers/cover.webp",
-    "cover_focus": 80,
+    "cover_focus": 58,
     "cover_video": [
       "covers/cover_live.webm",
       "covers/cover_live.mp4"
@@ -35,7 +35,7 @@
         "label": "attic, one round door"
       },
       {
-        "n": "216",
+        "n": "215",
         "label": "lines voiced (of 218)"
       },
       {
@@ -67,8 +67,8 @@
       "pickups": true,
       "accept": {
         "unused-voice": {
-          "count": 1,
-          "why": "b5_biscuit_cat_yoyo.mp3 kept until the reworded yo-yo line is recorded (pending_lines_dec29.json)"
+          "count": 2,
+          "why": "b5_biscuit_cat_yoyo.mp3 and b5_floor_crack_hand.mp3 kept until the reworded yo-yo and raisin lines are recorded (pending_lines_dec29.json)"
         }
       },
       "clues": {
@@ -3080,6 +3080,15 @@
                       "type": "play_pose",
                       "object": "tilly_raisin",
                       "seconds": 7.0
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/wah_wah.mp3"
                     },
                     {
                       "type": "set_flag",
@@ -3106,40 +3115,11 @@
                   ]
                 },
                 {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/wah_wah.mp3"
-                    }
-                  ]
-                },
-                {
                   "wait": 1.2,
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Biscuit opens her eyes, looks at me, and closes them again. Very slowly.",
-                      "voice": "audio/voice/b5_floor_crack_hand.mp3"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 0.0,
-                      "effects": [
-                        {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "object": "biscuit_peek_slow",
-                              "seconds": 6.0
-                            }
-                          ],
-                          "instead_of": [
-                            "biscuit_loaf"
-                          ],
-                          "hide_player": false
-                        }
-                      ]
+                      "text": "Biscuit doesn't even open her eyes. She knew that raisin was a bad idea."
                     }
                   ]
                 }
@@ -3718,7 +3698,8 @@
                               "route_facing": "right",
                               "facing": "right"
                             }
-                          ]
+                          ],
+                          "ends_with_line": true
                         }
                       ]
                     }
@@ -5698,8 +5679,8 @@
             [131, 110]
           ]
         },
-        "fade_in": 0.35,
-        "fade_out": 0.35
+        "fade_in": 0.25,
+        "fade_out": 0.25
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5996,14 +5977,14 @@
         "frame_height": 703,
         "columns": 4,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 4,
         "scale": 0.274,
         "pass_through": true,
         "loop": false,
         "frame_sounds": {
           "3": "audio/sfx/cushion.mp3"
         },
-        "fade_out": 0.35
+        "fade_out": 0.25
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6034,7 +6015,7 @@
         "scale": 0.274,
         "pass_through": true,
         "loop": false,
-        "fade_in": 0.35
+        "fade_in": 0.25
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6794,7 +6775,9 @@
                 }
               ]
             }
-          ]
+          ],
+          "ambient": true,
+          "at_rest": true
         }
       ]
     },
