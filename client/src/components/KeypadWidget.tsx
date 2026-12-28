@@ -3,6 +3,8 @@ import type { KeypadKey, PuzzleWidget, WidgetSubmitResult } from '../engine/type
 import { resolveAsset } from '../engine/assetResolver';
 import { crispStep } from '../crispScale';
 
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 interface KeypadWidgetProps {
   widget: PuzzleWidget;
   adventureId: string;
@@ -13,6 +15,9 @@ interface KeypadWidgetProps {
   playSound?: (sound: string) => void;
   /** config.reference's picture when its conditions hold (the player has the clue with them). */
   referenceImage?: string;
+  /** config.reference.marks whose conditions hold: a pulsing ring over a spot of the picture (Tilly's first balloon as
+   *  she says "The first one is..."), `at` in fractions of the picture, `radius` a fraction of its width. */
+  referenceMarks?: { at: [number, number]; radius: number }[];
   /** The prompt as it reads now (config.prompt_variants, engine.widgetPrompt); else config.prompt. */
   prompt?: string;
   /** Pixel art (setting.pixel_art): the reference picture is drawn only at a crisp step of its file (1x, 1/2 …, never
@@ -52,7 +57,7 @@ export function keypadLength(w: PuzzleWidget): number {
   return w.config.code_length ?? (typeof sol === 'string' ? sol.length : Array.isArray(sol) ? sol.length : 4);
 }
 
-export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, crispReference, shared, prompt }: KeypadWidgetProps) {
+export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClose, playSound, referenceImage, referenceMarks, crispReference, shared, prompt }: KeypadWidgetProps) {
   const cfg = widget.config;
   const keys = keypadKeys(widget);
   const length = keypadLength(widget);
@@ -172,11 +177,24 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
     );
 
   const refSrc = referenceImage ? resolveAsset(adventureId, referenceImage) : '';
+  // the marks over the picture: drawn in a box exactly the picture's size, so `at` lands where it points at any size
+  const marks = referenceMarks?.length ? (
+    <span data-keypad-reference-marks aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      <style>{'@keyframes ae-ref-mark { 0%, 100% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }'}</style>
+      {referenceMarks.map((m, i) => (
+        <span key={i} data-keypad-reference-mark style={{ position: 'absolute', left: `${m.at[0] * 100}%`, top: `${m.at[1] * 100}%`,
+          width: 0, height: 0, paddingTop: `${m.radius * 200}%`, paddingLeft: `${m.radius * 200}%`, borderRadius: '50%',
+          border: '3px solid rgba(255, 226, 120, 0.95)', boxShadow: '0 0 10px 3px rgba(255, 210, 90, 0.8), inset 0 0 8px rgba(255, 230, 140, 0.7)',
+          transform: 'translate(-50%, -50%)', animation: reducedMotion() ? undefined : 'ae-ref-mark 1.1s ease-in-out infinite' }} />
+      ))}
+    </span>
+  ) : null;
   const reference = referenceImage && (crispReference ? (
     // a box that holds the picture's place in the layout; the picture drawn at its crisp size inside it, and a tap
     // (when the window can show it bigger) opens it as big as the window allows
     <div data-keypad-reference-box style={{ ...(side ? { alignSelf: 'center' } : { margin: '2px 0 12px' }), position: 'relative', flex: 'none',
       width: crisp ? crisp.boxW : (side ? 360 : 230), height: crisp ? crisp.boxH : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ position: 'relative', display: 'block', flex: 'none' }}>
       <img data-keypad-reference data-crisp-step={crisp ? String(+crisp.step.toFixed(3)) : undefined} src={refSrc} alt=""
         onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth) setNatural({ w: im.naturalWidth, h: im.naturalHeight }); }}
         onClick={(e) => { e.stopPropagation(); if (crisp && crisp.step < 1 && crisp.big > crisp.step) setEnlarged(true); }}
@@ -184,6 +202,8 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
         style={{ display: 'block', flex: 'none', borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.4)',
           width: crisp ? crisp.imgW : '100%', height: crisp ? crisp.imgH : 'auto', visibility: crisp ? 'visible' : 'hidden',
           imageRendering: crisp && crisp.step >= 1 ? 'pixelated' : 'auto', cursor: crisp && crisp.step < 1 && crisp.big > crisp.step ? 'zoom-in' : 'default' }} />
+      {marks}
+      </span>
       {/* drawn under 1x (a laptop, a phone): a tap shows it bigger; the badge beside the card, never on it (on the
           Marguerite's Morse card a corner badge covered two rows of letters, polish round 9): to its left when it sits
           beside the keys, to its right above them */}
@@ -194,7 +214,10 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
       )}
     </div>
   ) : (
-    <img data-keypad-reference src={refSrc} alt="" style={{ ...styles.reference, ...(side ? styles.referenceSide : {}) }} />
+    <span style={{ ...styles.reference, ...(side ? styles.referenceSide : {}), position: 'relative', display: 'block', flex: 'none' }}>
+      <img data-keypad-reference src={refSrc} alt="" style={{ display: 'block', width: '100%', borderRadius: 8 }} />
+      {marks}
+    </span>
   ));
   const enlargedCard = enlarged && crisp && (
     <div data-keypad-reference-enlarged onClick={(e) => { e.stopPropagation(); setEnlarged(false); }}

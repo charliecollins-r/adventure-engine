@@ -197,6 +197,8 @@ export class AdventureEngine {
   /** Every object the adventure ever shows in the hero's place (start_hiding.object, play_pose steps without
    *  hide_player: false): only one of them is shown at a time (showHeroPose). */
   private heroPoses = new Set<string>();
+  /** The `also` objects of hero poses under way (getPoseAlsoShown: they fade in with the pose's figure). */
+  private _poseAlso = new Map<string, number>();
   /** play_pose with `sprite_set`: the hero's own set played on him where he stands (a collapse); `frame` once the game
    *  ended under it (the death card shows him on its last frame). Null: his own look. */
   private _heroPose: { set: string; frame?: number; speed?: number } | null = null;
@@ -2275,6 +2277,12 @@ export class AdventureEngine {
   }
 
   /** The hero's poses being shown right now (at most one: showHeroPose). */
+  /** The `also` objects of a hero pose under way that are showing (Tilly's Pepper-less floor under the ride): the
+   *  player fades them in with the pose's own figure, after the hero has faded out (poseFade.ts). */
+  getPoseAlsoShown(): string[] {
+    return [...this._poseAlso.keys()].filter((o) => this.objectVisibility[o]);
+  }
+
   getHeroPosesShown(): string[] {
     return [...this.heroPoses].filter((p) => this.objectVisibility[p]);
   }
@@ -2651,7 +2659,7 @@ export class AdventureEngine {
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     const death = this.stageDeath(run.then);
     const walkAt = this.walkSeq;   // a walk of the player's since: `then` keeps its deeds, never walks him back
-    for (const o of run.also) this.objectVisibility[o] = true;
+    for (const o of run.also) { this.objectVisibility[o] = true; if (run.hero) this._poseAlso.set(o, (this._poseAlso.get(o) ?? 0) + 1); }
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
     for (const o of stoodIn) this.objectVisibility[o] = false;
@@ -2738,7 +2746,10 @@ export class AdventureEngine {
       // stride, then spun round) keeps the turn for the last pose's end, so he isn't turned to us between deeds and
       // then left side-on by the next one (the Marguerite's polish round 8: Sully's knock)
       if (ranOut && !chainsHeroPose(run.then)) this.afterPoseTurn(); else if (!ranOut) this._turnAfterPose = null;
-      for (const o of run.also) this.objectVisibility[o] = false;
+      for (const o of run.also) {
+        this.objectVisibility[o] = false;
+        if (run.hero) { const n = (this._poseAlso.get(o) ?? 1) - 1; if (n > 0) this._poseAlso.set(o, n); else this._poseAlso.delete(o); }
+      }
       for (const o of stoodIn) this.objectVisibility[o] = true;
       const room = this._currentViewId;
       // a line after the pose waits for the line being said (a voiced one then replaces the lines on screen)

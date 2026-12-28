@@ -3930,6 +3930,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
           prompt={engine.widgetPrompt(activeWidget)}
           referenceImage={activeWidget.config.reference && engine.conditionsHold(activeWidget.config.reference.when ?? []) ? activeWidget.config.reference.image : undefined}
+          referenceMarks={(activeWidget.config.reference?.marks ?? []).filter((m) => engine.conditionsHold(m.when ?? []))
+            .map((m) => ({ at: m.at, radius: m.radius ?? 0.08 }))}
           crispReference={!!adventure.setting.pixel_art}
           shared={coopOn ? {
             ...(pad.wid === activeWidget.id ? pad : { entry: [], flash: null, feedback: null, seq: pad.seq }),

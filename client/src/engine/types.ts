@@ -1887,8 +1887,10 @@ export interface PuzzleWidgetConfig {
   /** A sound when a wrong code is entered (the buttons blink and start over). */
   fail_sound?: string;
   /** A picture shown above the keys while `when` holds, e.g. the clue once the player carries it, so the code is
-   *  read off the picture rather than remembered from another screen. */
-  reference?: { image: string; when?: Condition[] };
+   *  read off the picture rather than remembered from another screen. `marks`: pulsing rings over spots of it while
+   *  their own `when` holds (`at` in fractions of the picture, `radius` a fraction of its width, default 0.08):
+   *  presentation only, pointing at what a line names ("The first one is..."). */
+  reference?: { image: string; when?: Condition[]; marks?: { at: [number, number]; radius?: number; when?: Condition[] }[] };
   [key: string]: unknown;
 }
 

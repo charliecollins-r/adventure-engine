@@ -588,6 +588,9 @@ export function GameView({
   // Since the panel's round 7 the change is one figure at a time, never two of him at once: he fades out, then the
   // pose fades in (its fade_in waits, poseFadeInDelay); the pose fades out, then he fades in (poseFade.ts).
   const posesShown = engine.getHeroPosesShown();
+  // a pose's `also` objects (a painting with the thing the pose's figure replaces taken out) fade in with that figure,
+  // after he has faded out, so what they hide never blinks off before the pose's own copy of it is there
+  const poseAlsoShown = engine.getPoseAlsoShown();
   const poseShown = posesShown[0] ?? null;
   const poseFadeRef = useRef<{ pose: string | null; kind: 'out' | 'in' | null; start: number; ms: number; wait: number }>({ pose: null, kind: null, start: 0, ms: 0, wait: 0 });
   const nowMs = performance.now();
@@ -700,7 +703,7 @@ export function GameView({
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
-      fadeDelay={!fadingOut && !at && posesShown.includes(obj.id) ? poseFadeInDelay(figureClearRef.current, performance.now()) : undefined}
+      fadeDelay={!fadingOut && !at && (posesShown.includes(obj.id) || poseAlsoShown.includes(obj.id)) ? poseFadeInDelay(figureClearRef.current, performance.now()) : undefined}
       objectId={obj.id}
       sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y, at?.size ?? 1))}
       shadow={obj.shadow}
