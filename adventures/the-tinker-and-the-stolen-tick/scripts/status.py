@@ -16,7 +16,9 @@ for f in glob.glob(os.path.join(SCN, '**', 'credits.log'), recursive=True):
         c = l.rstrip('\n').split('\t')
         m = re.search(r'~?(\d+(?:\.\d+)?)', c[3] if len(c) > 3 else '')
         cr += float(m.group(1)) if m else 0
-d.update(phase=sys.argv[1], next=sys.argv[2], blockers=sys.argv[3:], updated=datetime.datetime.now(datetime.timezone.utc).strftime('%FT%TZ'))
+d.update(
+    phase=sys.argv[1], next=sys.argv[2], blockers=sys.argv[3:], updated=datetime.datetime.now(datetime.timezone.utc).strftime('%FT%TZ')
+)
 d['spend'] = {'gemini_usd': round(imagegen.spent(SCN)[0], 3), 'elevenlabs_credits': round(cr)}
 sys.argv = sys.argv[:1]
 src = open(os.path.join(SCN, 'scripts/voice_batch.py'), encoding='utf-8').read()

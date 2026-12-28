@@ -42,7 +42,19 @@ def one(s):
             raise SystemExit(f"{s['name']}: the take is all but silent ({top:.0f} dB): make it in code")
         sr = f'silenceremove=start_periods=1:start_threshold={top - (52 if s['seconds'] >= 3 else 40):.0f}dB:start_silence=0.01'
         subprocess.run(
-            ['ffmpeg', '-y', '-loglevel', 'error', '-i', f"audio/source/sfx/{s['name']}.mp3", '-af', f'{sr},areverse,{sr},areverse', '-ac', '1', a],
+            [
+                'ffmpeg',
+                '-y',
+                '-loglevel',
+                'error',
+                '-i',
+                f"audio/source/sfx/{s['name']}.mp3",
+                '-af',
+                f'{sr},areverse,{sr},areverse',
+                '-ac',
+                '1',
+                a,
+            ],
             check=True,
         )
         n = audio.duration(a)
@@ -113,7 +125,10 @@ CODE = {
         ),
         -19,
     ),
-    'tick_tock': (lambda: mix(*[after(i * 0.72, tock(p) * g) for i, (p, g) in enumerate(((1.12, 0.7), (0.92, 0.8), (1.12, 0.95), (0.92, 1)))]), -18),
+    'tick_tock': (
+        lambda: mix(*[after(i * 0.72, tock(p) * g) for i, (p, g) in enumerate(((1.12, 0.7), (0.92, 0.8), (1.12, 0.95), (0.92, 1)))]),
+        -18,
+    ),
     'clock_stop': (
         lambda: mix(
             *[after(t, tock(p)[: int(0.4 * SR)] * g) for t, p, g in ((0, 1.2, 1), (0.24, 1.0, 0.9), (0.62, 1.1, 0.75))],
@@ -122,11 +137,15 @@ CODE = {
         -19,
     ),
     'tooth_pop': (
-        lambda: mix(sweep(260, 1500, 0.13, 0.05), np.concatenate([np.zeros(int(0.07 * SR)), sfx.drip(0.7)]) * 0.8, puff(0.2, 300, 2500, 0.03) * 0.5),
+        lambda: mix(
+            sweep(260, 1500, 0.13, 0.05), np.concatenate([np.zeros(int(0.07 * SR)), sfx.drip(0.7)]) * 0.8, puff(0.2, 300, 2500, 0.03) * 0.5
+        ),
         -17,
     ),  # its take came back silent
     'acorn': (
-        lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=2.4) * g]) for t, g in ((0, 1), (0.16, 0.6), (0.27, 0.35))]),
+        lambda: mix(
+            *[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=2.4) * g]) for t, g in ((0, 1), (0.16, 0.6), (0.27, 0.35))]
+        ),
         -21,
     ),
     'boot_drop': (lambda: mix(sweep(120, 60, 0.3, 0.06), puff(0.3, 200, 1800, 0.04) * 0.6), -19),
@@ -135,20 +154,32 @@ CODE = {
     'flick': (lambda: mix(puff(0.28, 700, 5000, 0.05), sweep(300, 1400, 0.28, 0.09) * 0.5), -18),
     'flop': (lambda: mix(sweep(110, 45, 0.5, 0.1), puff(0.5, 120, 1500, 0.07) * 0.7), -18),
     'glaze': (lambda: mix(sfx.chime((2093, 1568, 1174), gap=0.1), sfx.clank(pitch=2.6, secs=0.7) * 0.3), -19),
-    'key_in': (lambda: mix(sfx.clank(pitch=2.0, secs=0.35), np.concatenate([np.zeros(int(0.13 * SR)), sfx.clank(pitch=1.5, secs=0.4) * 0.8])), -19),
+    'key_in': (
+        lambda: mix(sfx.clank(pitch=2.0, secs=0.35), np.concatenate([np.zeros(int(0.13 * SR)), sfx.clank(pitch=1.5, secs=0.4) * 0.8])),
+        -19,
+    ),
     'ladder': (
         lambda: mix(
-            *[np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=p) * 0.9]) for t, p in ((0, 0.9), (0.42, 1.05), (0.84, 0.95), (1.26, 1.1))]
+            *[
+                np.concatenate([np.zeros(int(t * SR)), sfx.knock(1, pitch=p) * 0.9])
+                for t, p in ((0, 0.9), (0.42, 1.05), (0.84, 0.95), (1.26, 1.1))
+            ]
         ),
         -21,
     ),
     'needle': (lambda: mix(sfx.chime((3136, 3951), gap=0.05), puff(0.4, 4000, 9000, 0.08) * 0.3), -19),
-    'paper': (lambda: mix(puff(0.35, 2000, 8000, 0.07), np.concatenate([np.zeros(int(0.16 * SR)), puff(0.3, 2500, 9000, 0.06) * 0.8])), -21),
+    'paper': (
+        lambda: mix(puff(0.35, 2000, 8000, 0.07), np.concatenate([np.zeros(int(0.16 * SR)), puff(0.3, 2500, 9000, 0.06) * 0.8])),
+        -21,
+    ),
     'pigeon': (
         lambda: mix(
             *[
                 np.concatenate(
-                    [np.zeros(int(t * SR)), sweep(420, 360, 0.34, 0.16) * (1 + 0.5 * np.sin(np.arange(int(0.34 * SR)) * 2 * np.pi * 26 / SR))]
+                    [
+                        np.zeros(int(t * SR)),
+                        sweep(420, 360, 0.34, 0.16) * (1 + 0.5 * np.sin(np.arange(int(0.34 * SR)) * 2 * np.pi * 26 / SR)),
+                    ]
                 )
                 for t in (0, 0.4)
             ]
@@ -157,7 +188,9 @@ CODE = {
     ),
     'pluck': (lambda: mix(sweep(500, 1150, 0.16, 0.07), puff(0.16, 1500, 6000, 0.03) * 0.3), -20),
     'rustle': (
-        lambda: mix(*[np.concatenate([np.zeros(int(t * SR)), puff(0.3, 1500, 7000, 0.08) * g]) for t, g in ((0, 0.7), (0.17, 1), (0.36, 0.5))]),
+        lambda: mix(
+            *[np.concatenate([np.zeros(int(t * SR)), puff(0.3, 1500, 7000, 0.08) * g]) for t, g in ((0, 0.7), (0.17, 1), (0.36, 0.5))]
+        ),
         -20,
     ),
     'scatter': (

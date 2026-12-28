@@ -7,18 +7,33 @@
 One at a time, each looked at before the next. The cap is scripts/caps.json's pictures_usd. A picture that is wrong gets
 a rewritten prompt and its old raw is moved to raw/source/ first. Writes <folder>/raw/<id>.png and imagegen's log.
 """
+
 import json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); SCN = os.path.dirname(HERE)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
 ROOT = os.environ.get('ADVENTURE_ENGINE') or os.path.normpath(os.path.join(HERE, '../../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from advkit import imagegen
+
 P, F = 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'
 A, J = 'backgrounds/raw/green.png', 'sprites/raw/jory_model.png'
-B = 'backgrounds/raw/'; S = 'sprites/raw/'
-PICTURES = {   # id: (output, [references in order], model, aspect)
-    'green_v1': (B + 'source/green_v1.png', ['backgrounds/raw/pixel_size_ref.png'], P, '16:9'),   # the anchor from text: set the grid and the look
-    'green': (B + 'source/green_v3.png', ['backgrounds/raw/pixel_size_ref.png', B + 'ref_green_layout.png'], P, '16:9'),   # from text and a block-out: the scale
-    'green_grass': (A, [B + 'source/green_v3.png'], P, '16:9'),   # its grass finished: the anchor
+B = 'backgrounds/raw/'
+S = 'sprites/raw/'
+PICTURES = {  # id: (output, [references in order], model, aspect)
+    'green_v1': (
+        B + 'source/green_v1.png',
+        ['backgrounds/raw/pixel_size_ref.png'],
+        P,
+        '16:9',
+    ),  # the anchor from text: set the grid and the look
+    'green': (
+        B + 'source/green_v3.png',
+        ['backgrounds/raw/pixel_size_ref.png', B + 'ref_green_layout.png'],
+        P,
+        '16:9',
+    ),  # from text and a block-out: the scale
+    'green_grass': (A, [B + 'source/green_v3.png'], P, '16:9'),  # its grass finished: the anchor
     **{r: (f'{B}{r}.png', [A, f'{B}ref_{r}_layout.png'], P, '16:9') for r in ('tower', 'loft', 'cross', 'garden')},
     'church': (f'{B}source/church_v1.png', [A, f'{B}ref_church_layout.png'], P, '16:9'),
     'church_finish': (f'{B}church.png', [f'{B}source/church_v1.png'], P, '16:9'),
@@ -45,15 +60,22 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     'folk_c': (f'{S}folk_c.png', [f'{S}folk_b.png', f'{S}folk_a.png'], P, '16:9'),
     'witch_b': (f'{S}witch_b.png', [f'{S}witch.png'], P, '16:9'),
     'troll_b': (f'{S}source/troll_b.png', [f'{S}troll.png'], P, '16:9'),
-    **{f'{r}_ground': (f'{B}{r}_ground.png', [f'{B}{r}.png'], P, '16:9') for r in ('garden', 'cross', 'bridge')},   # only the ground is taken (build_rooms.py)
-    'loft_beam': (f'{B}loft_beam.png', [f'{B}loft.png'], P, '16:9'),   # only where the beam was is taken (build_props.py)
-    'church_clean': (f'{B}church_clean.png', [f'{B}church.png'], P, '16:9'),   # only the stone is taken (build_props.py)
+    **{
+        f'{r}_ground': (f'{B}{r}_ground.png', [f'{B}{r}.png'], P, '16:9') for r in ('garden', 'cross', 'bridge')
+    },  # only the ground is taken (build_rooms.py)
+    'loft_beam': (f'{B}loft_beam.png', [f'{B}loft.png'], P, '16:9'),  # only where the beam was is taken (build_props.py)
+    'church_clean': (f'{B}church_clean.png', [f'{B}church.png'], P, '16:9'),  # only the stone is taken (build_props.py)
     'green_dusk': (f'{B}green_dusk.png', [A], P, '16:9'),
-    'stopped_fair': (f'{B}source/stopped_fair_v1.png', [A, f'{S}folk_a.png'], P, '16:9'),   # the card's cover, and a shot for the opening
+    'stopped_fair': (f'{B}source/stopped_fair_v1.png', [A, f'{S}folk_a.png'], P, '16:9'),  # the card's cover, and a shot for the opening
     'stopped_fair_join': (f'{B}stopped_fair.png', [f'{B}source/stopped_fair_v1.png'], P, '16:9'),
     'window_knitting': ('closeups/raw/window_knitting.png', [f'{B}parlour.png', f'{S}witch.png'], P, '16:9'),
     'window_empty': ('closeups/raw/window_empty.png', ['closeups/raw/window_knitting.png'], P, '16:9'),
-    'troll_c': (f'{S}troll_c.png', [f'{S}ref_troll_mirrored.png'], P, '16:9'),   # drawn mirrored (the arm he gives is the one on that side), read back mirrored
+    'troll_c': (
+        f'{S}troll_c.png',
+        [f'{S}ref_troll_mirrored.png'],
+        P,
+        '16:9',
+    ),  # drawn mirrored (the arm he gives is the one on that side), read back mirrored
     'jory_poses_e': (f'{S}jory_poses_e.png', [J], P, '1:1'),
     'jory_poses_f': (f'{S}jory_poses_f.png', [J], P, '1:1'),
     'jory_poses_g': (f'{S}jory_poses_g.png', [J], P, '1:1'),
@@ -67,7 +89,7 @@ PICTURES = {   # id: (output, [references in order], model, aspect)
     'portraits_c': (f'{S}portraits_c.png', [f'{S}portraits.png', f'{B}win_card.png'], P, '16:9'),
     'troll_d': (f'{S}troll_d.png', [f'{S}troll_c.png'], P, '16:9'),
     # round 3's fixes
-    'pan_face': (f'{B}pan_face.png', [f'{B}garden.png', f'{S}ref_appalled.png', J], P, '16:9'),   # the climax: what she sees in his pan
+    'pan_face': (f'{B}pan_face.png', [f'{B}garden.png', f'{S}ref_appalled.png', J], P, '16:9'),  # the climax: what she sees in his pan
 }
 if __name__ == '__main__':
     os.chdir(SCN)
@@ -78,7 +100,8 @@ if __name__ == '__main__':
     for k in sys.argv[1:]:
         out, refs, model, aspect = PICTURES[k]
         if os.path.exists(out):
-            print(f'{k}: already made ({out})'); continue
+            print(f'{k}: already made ({out})')
+            continue
         os.makedirs(os.path.dirname(out), exist_ok=True)
         imagegen.generate(open(f'scripts/prompts/{k}.txt', encoding='utf-8').read(), out, refs=refs, aspect=aspect, model=model, budget=cap)
     print('spent: $%.3f of $%.2f' % (imagegen.spent(SCN)[0], cap))

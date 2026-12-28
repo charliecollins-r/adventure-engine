@@ -156,7 +156,18 @@ for t in have.values():
         count[m[1]] = max(count.get(m[1], 0), int(m[2]))
 takes = [t for t in old['takes'] if t['text'] in have and t['text'] in lines]
 gone = [t for t in have.values() if t['text'] not in lines]
-order = {'Narrator': 0, 'Mayor': 0, 'Mother Nettlebone': 1, 'Mossback': 1, 'Grisle': 1, 'Absalom': 1, 'Tock': 1, 'Glint': 1, 'Honoria': 1, 'Jory': 2}
+order = {
+    'Narrator': 0,
+    'Mayor': 0,
+    'Mother Nettlebone': 1,
+    'Mossback': 1,
+    'Grisle': 1,
+    'Absalom': 1,
+    'Tock': 1,
+    'Glint': 1,
+    'Honoria': 1,
+    'Jory': 2,
+}
 new = sorted(((min(r, 1) if w != 'Jory' else r, order[w], w, t) for t, (w, r) in lines.items() if t not in have), key=lambda x: x[:2])
 for p_, _, w, t in new:
     s = SLUG[w]
@@ -164,7 +175,9 @@ for p_, _, w, t in new:
     c = f'{s}_{count[s]:03d}'
     tag = OWN.get(t, TAG.get(w))
     sayas = OWN.get('say:' + t)
-    takes.append({'take': f'audio/voice/source/{s}/{c}.mp3', 'clip': c, 'text': t, 'voice_id': CAST[w][0], 'p': p_, **({'tag': tag} if tag else {})})
+    takes.append(
+        {'take': f'audio/voice/source/{s}/{c}.mp3', 'clip': c, 'text': t, 'voice_id': CAST[w][0], 'p': p_, **({'tag': tag} if tag else {})}
+    )
 json.dump(
     {
         '_note': 'ElevenLabs Eleven v4, one take a line, never retried. Cast: ' + '; '.join(f'{k} = {v[1]}' for k, v in CAST.items()),
