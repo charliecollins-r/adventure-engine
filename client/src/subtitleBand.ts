@@ -246,7 +246,8 @@ export const PORTRAIT_W = 0.21;
  * must leave the words at least `textMinW` (about a third of the picture, raised from a quarter in polish round 7:
  * three or four lines of a long line; Follow the Water's polish round 6: Don Tito's ocote line squeezed into a
  * seven-line column beside his face). It may come
- * nearer the picture's sides (3.5% in: the portrait covers the room name, never the hint button). When neither side
+ * nearer the picture's sides (3.5% in on the left, where the portrait may cover the room name; 4.5% in on the right, so
+ * its frame keeps clear of the hint button at 1920x1080: the Tinker's green, Dec 28 2026). When neither side
  * has room, the line stays where it is (null): over him for a few seconds is better than the plain slide's narrow
  * column beside a portrait (polish round 7: Don Tito's ocote line ten words deep on a phone, 844x390).
  */
@@ -254,7 +255,7 @@ export function slideAsidePortrait(hero: FigureBox | null, box: FigureBox, textM
   if (!hero || coverage(hero, box) <= HIDES_HERO) return null;
   const minW = textMinW + PORTRAIT_W;
   const left = () => { const x1 = hero.x0 - 0.02, x0 = Math.max(0.035, x1 - 0.8); return x1 - x0 >= minW ? { x0, x1 } : null; };
-  const right = () => { const x0 = hero.x1 + 0.02, x1 = Math.min(0.965, x0 + 0.8); return x1 - x0 >= minW ? { x0, x1 } : null; };
+  const right = () => { const x0 = hero.x1 + 0.02, x1 = Math.min(0.955, x0 + 0.8); return x1 - x0 >= minW ? { x0, x1 } : null; };
   const wide = (hero.x0 + hero.x1) / 2 >= 0.5 ? left() ?? right() : right() ?? left();
   return wide;
 }
