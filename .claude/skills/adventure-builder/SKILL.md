@@ -76,7 +76,7 @@ Show the doc as a readable page (an artifact or a doc where your tools have one;
 # <Title>: concept for approval
 
 **One line:** <the theme as a player would hear it>
-**Audience and length:** <all (real, warned danger) | young>; <N> screens; about <M> minutes for a first play
+**Audience and length:** <all (real, warned danger) | young>; <N> screens; about <M> minutes for a first play (our in-house Workshop adventures: 45-60 minutes, owner, Dec 28 2026: "the adventures we do should be 45+ minute adventures with good complexity, clever jokes and good items usages and such. similar to tinker. loved it but could even be a tad longer but not much more"; so plan the Tinker's complexity, clever jokes and many good item uses, a tad longer than the Tinker, not much more)
 **Why it's worth making:** <two sentences: the hook, and what it shows of the engine that the shipped games don't>
 
 ## The story

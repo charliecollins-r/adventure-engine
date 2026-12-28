@@ -83,8 +83,14 @@ export function underConstruction(a?: { status?: string }): boolean {
 /** What the menu says about an adventure still being built: only that, never what is missing (owner, Dec 21 2026:
  *  "just don't give any detail"). `metadata.status_note` stays in the JSON for builders and is not shown. */
 export const UC_LABEL = 'Still being built';
-export function statusNote(_a: AdventureInfo): string {
-  return UC_LABEL;
+/** A Workshop item not out yet (the Workshop preview's coming-soon items, owner, Dec 28 2026: "mark them with a banner
+ *  saying coming soon"): the same ribbon, saying COMING_SOON; its button can't be pressed. */
+export const COMING_SOON = 'Coming soon';
+export function comingSoon(a?: { status?: string }): boolean {
+  return a?.status === 'coming_soon';
+}
+export function statusNote(a: AdventureInfo): string {
+  return comingSoon(a) ? COMING_SOON : UC_LABEL;
 }
 
 /** The amber caps label (UC_TAG) saying only "Still being built", for the About panel and the lobby's chip; the card's
@@ -100,7 +106,7 @@ const UC_TAG: CSSProperties = {
 function ConstructionBadge({ a }: { a: AdventureInfo }) {
   return (
     <div data-card-construction className="ae-uc-ribbon" role="note" aria-label={statusNote(a)}>
-      <span className="ae-uc-band" aria-hidden="true">{UC_LABEL}</span>
+      <span className="ae-uc-band" aria-hidden="true">{statusNote(a)}</span>
     </div>
   );
 }
@@ -310,7 +316,7 @@ export interface CardWorkshop {
 }
 
 /** The button a lobby puts on a card in place of Play (Choose, ✓ Chosen, Suggest …). */
-export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean }
+export interface CardAction { label: string; kind: 'gold' | 'glass'; onClick: () => void; disabled?: boolean; title?: string }
 
 export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, finished, badge = true, action, selected, tag, haveIt, workshop }: {
   a: AdventureInfo; busy?: boolean; loading?: boolean;
@@ -361,7 +367,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
   const actDisabled = unavailable || !!action?.disabled;
   const rating = a.rating != null ? Math.max(0, Math.min(10, Math.round(a.rating))) : null;
   const img = coverUrl(a);
-  const building = underConstruction(a);
+  const building = underConstruction(a) || comingSoon(a);
   const close = () => { setOpen(false); toggleRef.current?.focus(); };
   const primary = action ? action.onClick : (onContinue ?? onPlay);
   // the badge corner (Workshop, highlight): on a card still being built the ribbon holds the top-right corner, so the
@@ -443,7 +449,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
 
       <div className="ae-card-foot">
         {action ? (
-          <button data-play-community={a.id} data-card-action={action.kind} disabled={actDisabled} onClick={action.onClick}
+          <button data-play-community={a.id} data-card-action={action.kind} disabled={actDisabled} onClick={action.onClick} title={action.title}
             className={action.kind === 'gold' ? 'ae-cta' : 'ae-ghost'} style={s.grow}>
             {a.error ? 'Unavailable' : a.loading ? '…' : action.label}
           </button>
@@ -479,7 +485,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
           </div>
           {building && (
             <div data-made-construction style={s.panelConstruction}>
-              <span style={UC_TAG}>{UC_LABEL}</span>
+              <span style={UC_TAG}>{statusNote(a)}</span>
             </div>
           )}
           {a.tagline && <p data-card-tagline style={s.panelTagline}>{a.tagline}</p>}

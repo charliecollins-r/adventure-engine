@@ -344,10 +344,15 @@ async function desktop(browser) {
     await page.waitForTimeout(2600);
     check((await inView())[0] === start[0], 'four quick clicks back return to where it was', `${await inView()}`);
   }
-  // the Workshop tile: the Workshop preview on the dev server (client/src/workshopPreview.ts: the browse panel with its
-  // one item, the Tinker), or in a build without it (the Pages site) a toast that the Workshop is in the desktop app
+  // the Workshop tile: the Workshop preview on the dev server and the Pages site (client/src/workshopPreview.ts: the
+  // catalog's covers on the tile, the browse panel with the Tinker first and nine coming soon), or in a build without it (the Pages site) a toast that the Workshop is in the desktop app
   await page.waitForTimeout(600);
   const wsMode = await page.$eval('[data-workshop-card]', (e) => e.getAttribute('data-workshop-card')).catch(() => '');
+  if (wsMode === 'preview') {
+    const thumbs = await page.waitForFunction(() => [...document.querySelectorAll('[data-workshop-card] [data-workshop-thumb]')]
+      .filter((e) => e.style.backgroundImage.startsWith('url("data:image/')).length === 9, null, { timeout: 8000 }).then(() => 9, () => page.$$eval('[data-workshop-card] [data-workshop-thumb]', (els) => els.length));
+    check(thumbs === 9, 'the Workshop tile shows nine Workshop adventures\' covers as thumbnails', `${thumbs}`);
+  }
   await page.click('[data-workshop-browse]');
   if (wsMode === 'preview') {
     const listed = await page.waitForSelector('[data-workshop-browser] [data-browse-item="9000000001"]', { timeout: 8000 }).then(() => true, () => false);
