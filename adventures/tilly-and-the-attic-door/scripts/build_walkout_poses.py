@@ -99,7 +99,10 @@ print('tilly_raisin', len(order), 'steps', W, 'x', H, 'scale', RS, 'size k', rou
       'position', round(pos[0], 1), round(pos[1], 1))
 
 # ── Biscuit wakes and trots to the door ──────────────────────────────────────────────────────────────────────────
-LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.19, (828, 667)        # biscuit_loaf's frame, scale and place (round 12
+# Dec 28 2026 (the independent panel's designer: she read small for the near pouf, a third of Tilly's height at the
+# back wall though she lies in the foreground): a quarter bigger, 0.19 → 0.2375; the trot, the peek and the pet's
+# reach to her ear are all measured from this, so they grow with her
+LOAF_W, LOAF_H, LOAF_S, LOAF_AT = 318, 320, 0.2375, (828, 667)      # biscuit_loaf's frame, scale and place (round 12
 # re-review: 8 units left of 858, so Tilly's petting hand reaches her ear with her knees still on the boards)
 # her eyes-open loaf frame (the trot's size and centre are measured on it): biscuit_peek's 4th step (build_sprites.py)
 loaf0 = np.asarray(Image.open('sprites/biscuit_peek.png'))[:, 3 * LOAF_W:4 * LOAF_W]

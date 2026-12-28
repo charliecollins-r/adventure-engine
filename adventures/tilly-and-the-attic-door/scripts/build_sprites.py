@@ -273,10 +273,29 @@ rows = [Image.fromarray(v.clip(0, 255).astype(np.uint8), 'RGBA') for v in varian
 rows = [im.resize((round(im.width * TS), round(im.height * TS)), Image.LANCZOS) for im in rows]
 print('ride hands', tuple(round(c) for c in HANDS), 'peg', PEG)
 P = 60
+# Dec 28 2026 (the independent panel's director: "she perches on the horse's neck ahead of the saddle; the saddle is
+# empty behind her"): with her fists on the painted peg's back end her seat landed on the saddle's front lip. She sits
+# back in the saddle's dip now (SEAT_SHIFT, in the pepper_gone box's pixels), and the handle runs on through her fists:
+# the painted peg carried back in its own colours (peg_run, drawn on Pepper under her, so her hands close round it)
+SEAT_SHIFT = (14, -1)
+peg_px = reg[PEG[1] - 3:PEG[1] + 4, PEG[0] - 16:PEG[0] - 2]                     # the painted peg's own wood
+def peg_run(c):
+    """The handle peg carried on from its painted back end to under her fists, in the peg's own shading."""
+    a = np.asarray(c).astype(float)
+    for dx in range(-2, SEAT_SHIFT[0] + 6):
+        x = P + PEG[0] + dx
+        col = peg_px[:, (dx + 2) % peg_px.shape[1]]
+        for k_, dy in enumerate(range(-3, 4)):
+            y = P + PEG[1] + dy
+            rgb = col[k_] * (0.72 if dy in (-3, 3) else 1.0)                     # the dark outline top and bottom
+            a[y, x, :3] = rgb; a[y, x, 3] = 255
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 def compose(tilly):
     c = Image.new('RGBA', (PW + 2 * P, PH + 2 * P))
     c.alpha_composite(Image.fromarray(pepper.clip(0, 255).astype(np.uint8), 'RGBA'), (P, P))
-    c.alpha_composite(tilly, (round(P + PEG[0] - HANDS[0] * TS), round(P + PEG[1] - HANDS[1] * TS)))
+    c = peg_run(c)
+    c.alpha_composite(tilly, (round(P + PEG[0] + SEAT_SHIFT[0] - HANDS[0] * TS),
+                              round(P + PEG[1] + SEAT_SHIFT[1] - HANDS[1] * TS)))
     return c
 def turned(c, deg): return c.rotate(deg, resample=Image.BICUBIC, center=(P + rock_cx, P + rock_bottom))
 poses = [[turned(compose(rows[k_]), d) for d in (0, 5, -6)] for k_ in range(4)]  # level, back, forward
@@ -332,6 +351,38 @@ cats = [Image.fromarray(S.shade_to(np.asarray(c), POUF_SHADE, SHADE_K, SHADE_DAR
 # with half-shut eyes, tail up. She is napping (every line says so): round 12, eyes shut for 9 of the loop's 10 s,
 # with one slow half-blink and an ear flick (frame 5); open eyes are kept for biscuit_peek below
 loop_sheet(cats, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 4, 4, 4, 4], 'biscuit_loaf')
+# Dec 28 2026 (the independent panel's designer: "a still loaf ... the near corner is not alive"): she breathes and
+# flicks an ear, drawn in code from her own resting frame in its own cell (no new picture): a breath in lifts and
+# widens her a few per cent from where she lies (anchored on her bottom centre), and the flick drops her right ear's
+# tip for a beat. The half-blink (columns 14-15) stays out of the loaf's sequence (build_adventure.py LOAF_FRAMES).
+BREATH = [0, 1, 2, 2, 1, 0, 0, 0, 1, 2, 2, 1, 0, 3, 0, 0, 0, 1, 2, 1]    # per column: rest, half, full breath, ear flick
+def loaf_life(path='sprites/biscuit_loaf.png', cw=318):
+    sh = Image.open(path); H_ = sh.height
+    rest = sh.crop((0, 0, cw, H_))
+    def breath(k):
+        sx, sy = 1 + 0.006 * k, 1 + 0.016 * k
+        big = rest.resize((round(cw * sx), round(H_ * sy)), Image.LANCZOS)
+        out = Image.new('RGBA', (cw, H_)); out.alpha_composite(big.crop(((big.width - cw) // 2, big.height - H_,
+                                                                          (big.width - cw) // 2 + cw, big.height)))
+        return out
+    def ear_flick():
+        a = np.asarray(rest).astype(float).copy()
+        x0, x1, top, base, k = 145, 213, 34, 96, 0.82      # her right ear (our right), its tip pressed toward its base
+        ys = np.arange(top, base)
+        src = base - (base - ys) / k
+        box = a[:, x0:x1].copy(); out = np.zeros_like(box[top:base])
+        for i, sy_ in enumerate(src):
+            if sy_ < 0: continue
+            lo = int(np.floor(sy_)); t = sy_ - lo
+            out[i] = box[lo] * (1 - t) + box[min(lo + 1, H_ - 1)] * t
+        a[top:base, x0:x1] = out
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+    frames = [rest, breath(1), breath(2), ear_flick()]
+    for j, kind in enumerate(BREATH):
+        if j in (14, 15): continue                                      # the half-blink, kept as drawn
+        sh.paste(frames[kind], (j * cw, 0))
+    sh.save(path)
+loaf_life()
 # Biscuit's peek (round 12: it was cut from the trot sheet at a third of the loaf's pixels, soft and a different cat):
 # the loaf's own frames, in the same cells (every figure sets the cell size, so the swap lines up pixel for pixel):
 # eyes shut, half open, open (she looks at Tilly, held), half, shut. 4 fps, 3 s
